@@ -20,12 +20,21 @@ python3 -m http.server 8080     # or: npm run serve
 ## The loop
 
 1. **Pre-enrollment** — 6 prologue chapters of the character's backstory. Choices set starting stats, bonds and flags.
-2. **The WS Program** — 3 years at Tracen, 24 turns a year (early/late each month). Train, rest, socialize, go out, work, race, bet. Year 1: break your maiden + a graded win (or G1 top-3). Years 2–3: two G2/G3 wins or one G1 — or you're expelled.
+2. **The WS Program** — 3 years at Tracen, 24 turns a year (early/late each month). Each turn: a morning (rested, hungover, slept badly…), one day action (train, rest, socialize, go out, work, race), then an **evening** (see someone, a date, a drink, call home, sleep early, or answer someone who asked for you). Free actions don't use the turn: bets, race entries, the shop, money. A recap closes every month. Year 1: break your maiden + a graded win (or G1 top-3). Years 2–3: two G2/G3 wins or one G1 — or you're expelled.
 3. **Post-stage** — expelled racers go solo (no stipend, rough training). Graduates *hail* a house (the old bloodline, Tracen, or — on some paths — no one), which sets stipend, support and inheritance. Race on, internationally, until you retire or age forces it.
 4. **The climb** — rolling ranking points: Kantō → Japan → Asia & Middle East → World. Top 3 opens the next tier. The goal is World No.1.
 5. **Endings** — each path has many, decided by bonds, stats, races, meters and choices.
 
 Six stats (Speed, Stamina, Strength, Willpower, Intelligence, Charisma) with ceilings that rise with age and events; four aptitudes; running styles; a five-phase tactical race sim against ~550 simulated NPCs.
+
+Underneath:
+
+- **Stress tiers** (Frayed 40+, Strained 60+, Breaking 80+) that make talking, resting and racing harder. G1s and G2s need entering in advance (two months and one), and waiting for the day wears on you. Miss the deadline and a late entry costs a fee.
+- **Vices with weight**: hangovers, withdrawal, cravings that hijack a turn, people who notice (and remember the lie), chasing a lost bet, debt with interest.
+- **A living cast**: everyone takes their own turns, has moods, goals and opinions of each other, invites you out, sends keitai mail, and has crises you can miss.
+- **Romance stages** (Lüft and Khan): Roommates → Thorn in your side → Something there → Together → Steady.
+- **Money**: the Program keeps 80% of prize money; post-stage you pay rent. A shop (earplugs, soundproofing, shoes, physio, gifts), money home to Ibaraki, hush money.
+- **The inside of her head**: a hidden self-worth that locks some choices in plain sight, a diary, and a voice that isn't anyone.
 
 ## Paths
 

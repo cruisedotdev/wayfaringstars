@@ -6,16 +6,22 @@ import { evalCond, describeCond } from './conditions.js';
 import { racesThisTurn, eligibility } from './races.js';
 import { fieldFor, runnerFromNpc, oddsFor } from './world.js';
 import { fromPool } from './events.js';
-import { playEvent } from './scenes.js';
-import { clamp, ordinal } from './util.js';
+import { playEvent, fmt } from './scenes.js';
+import { clamp, ordinal, fmtMoney } from './util.js';
+import { morningTrainMult, morningFail } from './life.js';
+import { stressTierOf, presence } from './conditions.js';
+import { upcomingEntries, register, withdraw } from './entries.js';
+import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
+import { giveGift } from './evening.js';
+import { suspect } from './vice.js';
 
 const FACILITY = {
   speed: { name: 'Sprint Track', noise: 1, lines: ['Gate drills until the bell stops making you flinch.', 'Flying 200-metre sprints, timed to the tenth of a second.'] },
   stamina: { name: 'Pool & Long Loop', noise: 2, lines: ['Lengths in the pool, with the echo bouncing off the tiles.', 'Two laps of the long loop behind the dorms, then a third.'] },
-  strength: { name: 'Hill & Weights', noise: 1.5, lines: ['Hill repeats until your thighs shake.', 'Squats and deadlifts in the weight room.'] },
+  strength: { name: 'Hill & Weights', noise: 1.5, lines: ['Hill repeats until your thighs burn.', 'Squats and deadlifts in the weight room.'] },
   willpower: { name: 'The Wall', noise: 0.5, lines: ['Wall sits, held until you shake and then a minute longer.', 'Cold-water drills. You count backwards from a hundred.'] },
   intelligence: { name: 'Film Room', noise: 0, lines: ['Race tape, frame by frame, looking for the moment the winner found her gap.', 'Pace charts and positioning maps until your eyes ache.'] },
-  charisma: { name: 'Media Room', noise: 2, lines: ['Mock press conferences. You practise smiling, and you practise not answering.', 'A fan event, and a long line of people who want to shake your hand.'] },
+  charisma: { name: 'Media Room', noise: 2, lines: ['Mock press conferences. You practise smiling, and you practise not answering.', 'A fan event, and a long queue of people who want to shake your hand.'] },
 };
 export const FACILITIES = FACILITY;
 
@@ -34,8 +40,16 @@ function atTracen(game) {
 function failChance(game) {
   const s = game.state;
   let p = s.m.energy < 50 ? ((50 - s.m.energy) / 50) * 0.55 : 0;
-  if (s.m.stress > 70) p += 0.05;
+  const tier = stressTierOf(game);
+  if (tier === 'strained') p += 0.05;
+  if (tier === 'breaking') p += 0.1;
+  p += morningFail(game);
   return clamp(p, 0, 0.9);
+}
+
+// Training gain multiplier from stress: steady 1, frayed .97, strained .92, breaking .85.
+function stressTrainMult(game) {
+  return { frayed: 0.97, strained: 0.92, breaking: 0.85 }[stressTierOf(game)] ?? 1;
 }
 
 // Which met characters are training at which facility this turn (deterministic per turn).
@@ -64,7 +78,7 @@ function trainPreview(game, stat, partners) {
   const broke = sup === 'solo' && s.m.money < T.soloCost;
   const supMult = T.support[broke ? 'rough' : sup];
   const moodMult = T.moodMult[String(s.m.mood)];
-  const stressMult = s.m.stress > 70 ? 0.9 : 1;
+  const stressMult = stressTrainMult(game) * morningTrainMult(game);
   const partnerBonus = (partners || []).reduce((a, id) => a + game.bond(id).bond / 250, 0);
   const mult = supMult * moodMult * stressMult * (1 + Math.min(0.5, partnerBonus));
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
@@ -88,14 +102,14 @@ export function hubModel(game) {
   const socialList = Object.entries(s.bonds)
     .filter(([id, b]) => b.met && game.content.cast[id] && id !== s.speaker && !game.content.cast[id].noSocial)
     .map(([id, b]) => {
-      const npc = s.world.npcs[id];
-      const away = npc && !npc.ret && npc.c !== 'JP' && s.time.phase !== 'pre';
+      const pr = presence(game, id);
+      const away = !pr.here;
       const gate = game.path.socialGate?.[id];
       const gateOk = !gate || evalCond(gate.req, game.ctx());
-      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, color: game.content.cast[id].color,
-        locked: away || !gateOk, reason: away ? 'Abroad' : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null) };
+      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color,
+        locked: away || !gateOk, reason: away ? pr.reason : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null) };
     });
-  actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone. Charisma helps.', options: socialList, locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
+  actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone. Charisma helps.', options: socialList, gifts: giftable(game), locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
   actions.push({
     id: 'outing', label: 'Go Out', desc: 'Leave the grounds for a while.',
     options: [
@@ -114,7 +128,9 @@ export function hubModel(game) {
   }
   if (s.time.phase === 'post') actions.push({ id: 'retire', label: 'Retire', desc: 'Stop racing for good. This ends the game.' });
   const betRaces = s.bet ? [] : game.content.calendar.byTurn[s.time.turn].filter((r) => r.grade !== 'G3' || r.marquee);
-  return { actions, partners, betAvailable: betRaces.length > 0 && !s.bet, betRaces, currentBet: s.bet };
+  const entries = s.time.phase === 'pre' ? [] : upcomingEntries(game);
+  const shop = shopModel(game);
+  return { actions, partners, betAvailable: betRaces.length > 0 && !s.bet, betRaces, currentBet: s.bet, entries, shop };
 }
 
 // ───────────────────────── resolution ─────────────────────────
@@ -148,7 +164,7 @@ export async function performAction(game, io, sel, runRace) {
       if (rng.next() < pv.fail) {
         eff.m.energy = -Math.round(pv.energy / 2);
         eff.mood = -1;
-        text = 'Halfway through, your body gives out and the session falls apart.';
+        text = 'Halfway through, your legs stop listening and the session falls apart.';
         if (s.m.energy < 25 && rng.next() < 0.4) eff.injury = { name: rng.pick(['Pulled hamstring', 'Shin splints', 'Twisted ankle', 'Strained calf']), turns: rng.int(2, 4) };
       } else {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
@@ -160,15 +176,26 @@ export async function performAction(game, io, sel, runRace) {
         if (pv.rough) text += ' You can’t pay for the facility, so you train on the riverbank instead.';
       }
       const noise = noiseStress(game, f.noise);
-      if (noise) { eff.m.stress = (eff.m.stress || 0) + noise; text += ' ' + (f.noise >= 2 ? 'The noise in here gets under your skin.' : 'Every clang lands right behind your eyes.'); }
+      if (noise) { eff.m.stress = (eff.m.stress || 0) + noise; text += ' ' + (f.noise >= 2 ? 'The noise in here never lets up.' : 'Every clang lands right behind your eyes.'); }
       await vignette(game, io, `TRAINING · ${f.name.toUpperCase()}`, text, eff);
       if (rng.next() < 0.22) await poolEvent(game, io, ['train', `train:${sel.stat}`], { stat: sel.stat });
       return;
     }
     case 'rest': {
-      const eff = { m: { energy: rng.int(45, 60), stress: -12 } };
-      if (rng.next() < 0.35) eff.mood = 1;
-      await vignette(game, io, 'REST', rng.pick(['You sleep through the afternoon. Nobody knocks.', 'You do nothing all day, and it helps more than you expected.', 'You lie on the floor with the lights off and let the building hum.']), eff);
+      // Rest wears thin if it's all you do, and it barely touches stress once she's strained.
+      const streak = s.restStreak || 0;
+      const fade = [1, 0.66, 0.4, 0.25][Math.min(3, streak)];
+      const tier = stressTierOf(game);
+      const strained = tier === 'strained' || tier === 'breaking';
+      const panels = s.owned?.panels ? 1.25 : 1;
+      const eff = { m: { energy: Math.round(rng.int(45, 60) * (strained ? 0.75 : 1)), stress: -Math.round(12 * fade * (strained ? 0.6 : 1) * panels) } };
+      if (rng.next() < 0.35 && !strained) eff.mood = 1;
+      const lines = strained
+        ? ['You lie awake. The ceiling has a crack in it shaped like a river, and you follow it for hours.', 'You lie awake and listen to the building. You don’t sleep so much as stop moving.']
+        : streak >= 2
+          ? ['Another day in bed. It doesn’t help the way it did.', 'You sleep, wake, sleep. The room is starting to feel like a waiting room.']
+          : ['You sleep through the afternoon. Nobody knocks.', 'You do nothing all day, and it helps more than you expected.', 'You lie on the floor with the lights off and the curtains shut.'];
+      await vignette(game, io, 'REST', rng.pick(lines), eff);
       if (rng.next() < 0.25) await poolEvent(game, io, 'rest');
       return;
     }
@@ -177,23 +204,26 @@ export async function performAction(game, io, sel, runRace) {
       const cha = s.stats.charisma;
       const at = s.time.phase === 'post' && s.career.hail !== 'tracen' ? 0.6 : 1;
       const gain = Math.round(rng.int(6, 10) * (1 + cha / 700) * at);
+      if (sel.gift) await giveGift(game, io, id, sel.gift);
       const ev = fromPool(game, `social:${id}`, { target: id });
-      const eff = { bond: { [id]: gain }, m: { stress: -8 } };
+      // Time with someone only lowers stress if she trusts them.
+      const trusted = game.bond(id).bond >= 40;
+      const eff = { bond: { [id]: gain }, m: { stress: trusted ? -8 : 0 } };
       if (rng.next() < 0.4) eff.mood = 1;
+      if (s.morning?.id === 'hungover' && rng.next() < 0.35) suspect(game, id, 1);
       if (ev) {
         await playEvent(game, io, ev, { target: id });
         const lines = applyEffects(eff, game.ctx());
         await io.notify(lines.map((l) => l.text).join(' · '));
       } else {
-        const chatter = game.content.cast[id].chatter || [`You spend the afternoon with ${game.name(id)}.`];
-        await vignette(game, io, `TIME WITH ${game.content.cast[id].short || game.name(id).toUpperCase()}`, rng.pick(chatter), eff);
+        await vignette(game, io, `TIME WITH ${game.content.cast[id].short || game.name(id).toUpperCase()}`, pickChatter(game, id), eff);
       }
       return;
     }
     case 'outing': {
       const dest = sel.dest;
       const cost = { quiet: 1000, town: 6000, night: 9000 }[dest];
-      const eff = { m: { energy: 12, stress: dest === 'quiet' ? -20 : dest === 'town' ? -15 : -10, money: -cost } };
+      const eff = { m: { energy: 12, stress: dest === 'quiet' ? -16 : dest === 'town' ? -11 : -8, money: -cost } };
       const ev = fromPool(game, [`outing:${dest}`, dest === 'quiet' ? null : 'outing'].filter(Boolean), { dest });
       if (ev) {
         await playEvent(game, io, ev, { dest });
@@ -223,7 +253,7 @@ export async function performAction(game, io, sel, runRace) {
       return;
     }
     case 'race': {
-      await runRace(sel.race);
+      await runRace(sel.race, { late: !!sel.late });
       return;
     }
     case 'retire': {
@@ -247,7 +277,32 @@ function noiseStress(game, level) {
   const s = game.state;
   if (!level || !s.traits.some((t) => game.content.traits[t]?.race?.noiseSensitivity) || s.traits.some((t) => game.content.traits[t]?.race?.noiseImmune)) return 0;
   const adapt = (s.m.adaptation ?? 0) / 100;
-  return Math.round(level * 3 * (1 - adapt * 0.85));
+  const plugs = s.owned?.earplugs ? 0.5 : 1;
+  return Math.round(level * 3 * (1 - adapt * 0.85) * plugs);
+}
+
+// Idle social lines: conditional ones (wins that echo, romance stage…) are preferred when they apply.
+export function pickChatter(game, id) {
+  const ctx = game.ctx({ target: id });
+  const list = (game.content.cast[id]?.chatter || []).filter((c) => typeof c === 'string' || !c.when || evalCond(c.when, ctx));
+  const special = list.filter((c) => typeof c !== 'string');
+  const pool = special.length && game.rng.next() < 0.65 ? special : list;
+  if (!pool.length) return `You spend the afternoon with ${game.name(id)}.`;
+  const c = pool[Math.floor(game.rng.next() * pool.length)];
+  return fmt(typeof c === 'string' ? c : c.text, ctx);
+}
+
+// ───────────────────────── free actions (don't use the turn) ─────────────────────────
+// sel: { action: 'free', op: 'register'|'withdraw'|'buy'|'sendHome'|'repay', ... } → summary text
+export function freeAction(game, sel) {
+  switch (sel.op) {
+    case 'register': return register(game, sel.raceId, sel.year) ? `Entered: ${game.content.calendar.byId[sel.raceId]?.name}.` : null;
+    case 'withdraw': return withdraw(game, sel.raceId, sel.year) ? `Withdrawn: ${game.content.calendar.byId[sel.raceId]?.name}.` : null;
+    case 'buy': { const l = buy(game, sel.item); return l.length ? l.map((x) => x.text).join(' · ') : null; }
+    case 'sendHome': { const l = sendHome(game, sel.idx); return l.length ? l.map((x) => x.text).join(' · ') : null; }
+    case 'repay': { const paid = repayDebt(game, sel.amount); return paid ? `Paid ${fmtMoney(paid)} off your debt.` : null; }
+    default: return null;
+  }
 }
 
 // ───────────────────────── betting (free action) ─────────────────────────

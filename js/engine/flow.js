@@ -3,19 +3,31 @@
 //
 // io contract (all async):
 //   sceneStart(meta) sceneEnd(meta) line(l) art(a) card(c) effects(lines) check(c) choose({prompt, options}) → index
-//   notify(text)  checkpoint()  hub(model) → selection
+//   notify(text)  checkpoint()  hub(model) → selection  evening(model) → selection  recap(model)
 //   raceStart(view, paddock)  raceDecision(view, options) → tacticId  racePhase(view, lines)  raceResult(result, summary)
 //   review(model)  ending(model)
-import { playEvent } from './scenes.js';
+//
+// A career turn: turn start (money, morning, withdrawal, dread, the cast's own turns, events,
+// cravings) → hub (free actions, then one day action) → evening → turn end (world, bets, vices,
+// debt, diary, month-end recap, year end).
+import { playEvent, fmt } from './scenes.js';
 import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
-import { hubModel, performAction, placeBet, settleBet } from './actions.js';
+import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
 import { RaceSim } from './racesim.js';
 import { fieldFor, runnerFromNpc, simulateWorldTurn } from './world.js';
 import { applyRaceResult, programReview, rollYear, inheritanceSources, inheritanceEffects, updateRanks, resolveEnding, careerSummary } from './progression.js';
 import { applyEffects } from './effects.js';
-import { evalCond } from './conditions.js';
+import { evalCond, checkChance, stressTierOf } from './conditions.js';
 import { eligibility, travelCost } from './races.js';
-import { ordinal } from './util.js';
+import { ordinal, fmtMoney } from './util.js';
+import { rollMorning, lingerTick, checkMilestones, drainCards, recapStart, recapModel, recapNote, writeDiary } from './life.js';
+import { withdrawalTick, viceTurnEnd, hijackChance, hijack, raceDayDrink } from './vice.js';
+import { monthlyMoney, sweepDebt } from './economy.js';
+import { dreadTick, scratchCheck, entryFor, needsEntry } from './entries.js';
+import { simulateCast, castRaceResults } from './castsim.js';
+import { romanceTick } from './romance.js';
+import { eveningModel, performEvening } from './evening.js';
+import { unreadMail } from './inbox.js';
 
 export async function runGame(game, io) {
   const s = game.state;
@@ -48,40 +60,85 @@ async function careerTurn(game, io) {
     if (s.pendingEnding) return;
     s.time.step = 'hub';
   }
-  // Hub loop: free actions (bets) keep you here; anything else spends the turn.
-  for (;;) {
-    await io.checkpoint();
-    const sel = await io.hub(hubModel(game));
-    if (sel.action === 'bet') {
-      const lines = placeBet(game, sel.raceId, sel.runnerId, sel.stake);
-      await io.notify(lines.map((l) => l.text).join(' · '));
-      continue;
+  if (s.time.step !== 'evening') {
+    // A scene can take the day away (`lose: 'day'`, e.g. depression keeping her in bed).
+    if (s.lostDay === s.absTurn) {
+      s.restStreak = 0;
+      await io.notify('You lost the day.');
+    } else
+    // Hub loop: free actions (bets, entries, shop, money) keep you here; anything else spends the day.
+    for (;;) {
+      await io.checkpoint();
+      const sel = await io.hub(hubModel(game));
+      if (sel.action === 'bet') {
+        const lines = placeBet(game, sel.raceId, sel.runnerId, sel.stake);
+        await io.notify(lines.map((l) => l.text).join(' · '));
+        continue;
+      }
+      if (sel.action === 'free') {
+        const t = freeAction(game, sel);
+        if (t) await io.notify(t);
+        continue;
+      }
+      s.time.step = 'acting';
+      s.restStreak = sel.action === 'rest' ? (s.restStreak || 0) + 1 : 0;
+      const p = hijackChance(game, sel);
+      const took = p > 0 && game.rng.next() < p ? await hijack(game, io, sel, applyEffects) : false;
+      if (!took) await performAction(game, io, sel, (race, opts) => runRace(game, io, race, opts));
+      break;
     }
-    s.time.step = 'acting';
-    await performAction(game, io, sel, (race) => runRace(game, io, race));
-    break;
+    if (s.flags.retiredEarly) { s.pendingEnding = resolveEnding(game); return; }
+    if (s.pendingEnding) return;
+    checkMilestones(game);
+    await drainCards(game, io);
+    s.time.step = 'evening';
+    await io.checkpoint();
   }
-  if (s.flags.retiredEarly) { s.pendingEnding = resolveEnding(game); return; }
-  if (s.pendingEnding) return;
+  // The evening.
+  if (io.evening) {
+    const sel = await io.evening(eveningModel(game));
+    await performEvening(game, io, sel);
+    if (s.pendingEnding) return;
+    checkMilestones(game);
+    await drainCards(game, io);
+  }
   await endTurn(game, io);
 }
 
 async function beginTurn(game, io) {
   const s = game.state;
-  const cfg = game.content.config;
-  // Monthly stipend.
+  const notes = [];
+  s.vice.drankToday = false;
+  // Monthly: stipend, rent and interest; a fresh page for the month-end recap.
   if (s.time.turn % 2 === 0) {
-    const st = cfg.stipend[s.time.phase === 'program' ? 'program' : (s.career.hail || 'solo')] || 0;
-    if (st) game.addMeter('money', st);
+    const money = monthlyMoney(game);
+    if (money) notes.push(money);
+    recapStart(game);
   }
   game.addMeter('energy', 5);
-  game.addMeter('stress', -2);
+  const wd = withdrawalTick(game);
+  if (wd) notes.push(`${wd.label}: stress +${wd.stress}${wd.cap < 100 ? `, energy capped at ${wd.cap}` : ''}.`);
+  rollMorning(game);
+  const lg = lingerTick(game);
+  if (lg) notes.push(`${lg.labels.join(' · ')}: stress +${lg.total}.`);
+  for (const d of dreadTick(game)) notes.push(d.away === 0 ? `Race day: the ${d.name}. Stress +${d.stress}.` : `The ${d.name} is ${d.away === 1 ? 'next turn' : `${d.away} turns away`}. Stress +${d.stress}.`);
+  romanceTick(game);
+  const cast = simulateCast(game);
+  if (s.invites.length) notes.push(`Tonight: ${s.invites.map((iv) => game.name(iv.from)).join(' and ')} asked for you.`);
+  if (cast.mails) notes.push(`✉ ${unreadMail(s)} unread mail.`);
+  s.turnNotes = notes;
   // Inheritance moments: each program year's first turn, and the first post-stage turn after hailing.
   if (s.time.turn === 0 && s.time.phase === 'program') await inheritance(game, io);
   if (s.time.phase === 'post' && s.career.hail && !s.flags._hailInherited) { s.flags._hailInherited = true; await inheritance(game, io); }
   if (game.path.hooks?.turnStart) {
     const lines = applyEffects(game.path.hooks.turnStart(game), game.ctx());
     if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+  }
+  // A letter back from home, a couple of turns after sending money.
+  if (s.flags.homeReplyAt && s.flags.homeReplyAt <= s.absTurn) {
+    s.flags.homeReplyAt = 0;
+    const ev = fromPool(game, 'home:letter');
+    if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
   }
   for (const ev of turnStartEvents(game)) {
     await playEvent(game, io, ev);
@@ -97,6 +154,8 @@ async function beginTurn(game, io) {
       if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
     }
   }
+  checkMilestones(game);
+  await drainCards(game, io);
 }
 
 async function inheritance(game, io) {
@@ -115,24 +174,68 @@ async function inheritance(game, io) {
   await io.sceneEnd({});
 }
 
-export async function runRace(game, io, race) {
+// Stats the player actually brings to the gate today: hangover, a drink, shoes, a prayer.
+function raceDayStats(game) {
   const s = game.state;
-  const el = eligibility(game, race);
-  if (!el.ok) { await io.notify(`Can't enter: ${el.reason}`); return; }
+  const st = { ...s.stats };
+  let noise = 1;
+  const labels = [];
+  const mult = (k, v) => { st[k] = Math.round(st[k] * v); };
+  const mr = s.morning?.mods?.race;
+  if (mr?.stats) for (const k of Object.keys(st)) mult(k, mr.stats);
+  if (mr?.noise) noise *= mr.noise;
+  if (s.raceDrink) { for (const k of ['speed', 'intelligence', 'strength']) mult(k, 0.95); noise *= 0.4; labels.push('a drink'); }
+  if (s.owned?.shoes) { mult('speed', 1.025); mult('strength', 1.015); }
+  if (s.owned?.earplugs) noise *= 0.88;
+  if (s.raceMods) {
+    for (const [k, v] of Object.entries(s.raceMods.stats || {})) mult(k, v);
+    noise *= s.raceMods.noise ?? 1;
+    labels.push(...(s.raceMods.labels || []));
+  }
+  return { stats: st, noise, labels };
+}
+
+export async function runRace(game, io, race, opts = {}) {
+  const s = game.state;
+  const el = eligibility(game, race, { late: !!opts.late });
+  if (!el.ok) { await io.notify(`Can’t enter: ${el.reason}`); return; }
+  // At breaking point, she might not make it into the gate at all.
+  if (stressTierOf(game) === 'breaking') {
+    const odds = checkChance(s.stats.willpower, 420, 70);
+    const ok = game.rng.next() < odds;
+    await io.sceneStart({ id: 'sys.refuse', title: 'THE GATE', sub: race.name, card: false, kind: 'system' });
+    await io.line({ text: 'The handler is holding the gate open for you. Everyone else is already in.', style: 'narr' });
+    await io.check({ label: 'Willpower', chance: odds, success: ok });
+    if (!ok) {
+      await io.line({ text: 'Your legs won’t take you in. You stand there until they lead you away.', style: 'narr' });
+      await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...(game.meterDef('worth') ? { worth: -3 } : {}) } }, game.ctx()));
+      await io.sceneEnd({});
+      game.log(`Refused to load for the ${race.name}.`);
+      s.ranRaceId = race.id; // already paid for it in standing; no second penalty as a scratch
+      return;
+    }
+    await io.line({ text: 'You go in. You don’t know how.', style: 'narr' });
+    await io.sceneEnd({});
+  }
+  if (el.fee) { game.addMeter('money', -el.fee); game.log(`Supplementary entry for the ${race.name}: ${fmtMoney(el.fee)}.`); }
   const cost = travelCost(game, race);
   if (cost) game.addMeter('money', -cost);
+  s.ranRaceId = race.id;
   const size = { G1: 16, G2: 14, G3: 14 }[race.grade] || (race.kind === 'debut' ? 10 : 12);
   const ids = fieldFor(game, race).slice(0, size - 1);
   const field = ids.map((id) => runnerFromNpc(game, s.world.npcs[id]));
-  const me = {
-    id: 'player', name: s.name, isPlayer: true, house: s.house, cast: false,
-    stats: { ...s.stats }, apt: s.apt, style: s.style, traits: s.traits.slice(), color: game.speaker(s.speaker)?.color,
-  };
-  const rng = game.rng;
-  field.splice(rng.int(0, field.length), 0, me);
   const extra = { race, fieldIds: ids };
   for (const ev of triggered(game, 'race_before', extra, 1)) await playEvent(game, io, ev, extra);
   if (s.pendingEnding) return;
+  await raceDayDrink(game, io, race, applyEffects);
+  const day = raceDayStats(game);
+  const me = {
+    id: 'player', name: s.name, isPlayer: true, house: s.house, cast: false,
+    stats: day.stats, baseStats: { ...s.stats }, noiseMult: day.noise, raceLabels: day.labels,
+    apt: s.apt, style: s.style, traits: s.traits.slice(), color: game.speaker(s.speaker)?.color,
+  };
+  const rng = game.rng;
+  field.splice(rng.int(0, field.length), 0, me);
   const sim = new RaceSim(game, race, field, `race-${s.seed}-${s.absTurn}-${race.id}`);
   await io.raceStart(sim.view(), sim.paddock());
   const tactics = [];
@@ -145,9 +248,62 @@ export async function runRace(game, io, race) {
   const result = sim.result();
   const summary = applyRaceResult(game, race, result, tactics);
   s.lastPlayerRun = race.generated ? null : { raceId: race.id, result: result.order.map((r) => ({ id: r.isPlayer ? 'player' : r.id, name: r.name, place: r.place, gapM: r.behindM })) };
+  s.raceDrink = false;
+  s.raceMods = null;
+  // Entry fulfilled.
+  s.career.entries = s.career.entries.filter((e) => !(e.raceId === race.id && e.year === s.time.year));
+  recapNote(game, `${race.name}: ${ordinal(summary.rec.place)} of ${summary.rec.field}.`);
   await io.raceResult(result, summary);
+  await recklessAftermath(game, io, tactics);
   const after = { race, lastRace: summary.rec };
   for (const ev of triggered(game, 'race_after', after, 1)) await playEvent(game, io, ev, after);
+  if (s.pendingEnding) return;
+  // Afterthoughts: small unbilled scenes (the papers, the inner voice on a hollow win…).
+  const echo = fromPool(game, 'race:after', after);
+  if (echo) await playEvent(game, io, echo, after);
+}
+
+// After a lost ticket: the urge to win it back, with a bigger stake each time.
+async function chase(game, io, lost) {
+  const s = game.state;
+  let stake = Math.max(2000, lost * 2);
+  let down = lost;
+  for (let round = 0; round < 5; round++) {
+    const odds = +(2.2 + game.rng.next() * 2.6).toFixed(1);
+    const venue = game.rng.pick(['Kokura', 'Niigata', 'Fukushima', 'Hakodate', 'Chukyo', 'Sapporo']);
+    const race = game.rng.int(6, 12);
+    await io.sceneStart({ id: 'sys.chase', title: 'WIN IT BACK', sub: `Race ${race} at ${venue}`, card: false, kind: 'system' });
+    await io.line({ text: round === 0 ? `The next race is already on another screen: race ${race} at ${venue}. The favourite is ${odds} to one.` : `Race ${race} at ${venue}. The favourite is ${odds} to one. You’re down ${fmtMoney(down)} tonight.`, style: 'narr' });
+    if (s.m.money < stake) await io.line({ text: 'You don’t have it. The man at the window will take an IOU.', style: 'dim' });
+    const idx = await io.choose({ prompt: null, options: [
+      { text: `Win it back: ${fmtMoney(stake)} on the favourite.`, hint: `Pays ${fmtMoney(Math.round(stake * odds))} if it wins.` },
+      { text: 'Walk away.' },
+    ] });
+    if (idx === 1) {
+      await io.effects(applyEffects({ stats: { willpower: 3 } }, game.ctx()));
+      await io.sceneEnd({});
+      return;
+    }
+    game.addMeter('money', -stake);
+    const won = game.rng.next() < 0.82 / odds;
+    const eff = { m: { gambling: 3 + Math.min(8, Math.floor(stake / 40000)) } };
+    if (won) {
+      eff.m.money = Math.round(stake * odds);
+      eff.mood = 1;
+      await io.line({ text: 'It wins. You were right. You were always going to be right.', style: 'narr' });
+      await io.effects(applyEffects(eff, game.ctx()));
+      game.log(`Won it back at ${venue}: +${fmtMoney(eff.m.money)}.`);
+      await io.sceneEnd({});
+      return;
+    }
+    eff.m.stress = 4;
+    await io.line({ text: game.rng.pick(['It finishes fourth.', 'It misses the break and never gets into it.', 'Beaten a neck.', 'It fades at the furlong pole.']), style: 'narr' });
+    await io.effects(applyEffects(eff, game.ctx()));
+    game.log(`Chased it at ${venue} and lost ${fmtMoney(stake)}.`);
+    await io.sceneEnd({});
+    down += stake;
+    stake *= 2;
+  }
 }
 
 async function endTurn(game, io) {
@@ -157,16 +313,20 @@ async function endTurn(game, io) {
     s.injury.turns -= 1;
     if (s.injury.turns <= 0) { game.notice(`Recovered from ${s.injury.name}.`); s.injury = null; }
   }
+  for (const n of scratchCheck(game, s.ranRaceId)) await io.notify(n);
+  s.ranRaceId = null;
   // The world races.
   const pr = s.lastPlayerRun ? { race: game.content.calendar.byId[s.lastPlayerRun.raceId], result: s.lastPlayerRun.result } : null;
   s.lastPlayerRun = null;
   const news = simulateWorldTurn(game, pr);
+  castRaceResults(game, news.castResults || []);
   for (const n of news) if (n.cast || n.winnerId === 'player') game.log(`${n.race}: ${n.winner} wins.`);
   const bet = settleBet(game);
   if (bet && !bet.refunded) {
     await io.notify(bet.won ? `BET: ${bet.runnerName} wins the ${bet.raceName}! +¥${bet.payout.toLocaleString()}` : `BET: ${bet.runnerName} finished ${bet.place > 90 ? 'nowhere' : ordinal(bet.place)}. You lose ¥${bet.stake.toLocaleString()}.`);
     const ev = fromPool(game, bet.won ? 'bet:won' : 'bet:lost', { bet });
     if (ev) await playEvent(game, io, ev, { bet });
+    if (!bet.won) await chase(game, io, bet.stake);
   }
   const climbs = updateRanks(game);
   for (const c of climbs) {
@@ -174,7 +334,17 @@ async function endTurn(game, io) {
     if (ev) await playEvent(game, io, ev, { climb: c });
   }
   if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
+  for (const n of viceTurnEnd(game)) await io.notify(n);
+  const short = sweepDebt(game);
+  if (short) await io.notify(short);
+  writeDiary(game, fmt);
+  s.invites = [];
   if (s.pendingEnding) return;
+  // Month end: the recap.
+  if (s.time.turn % 2 === 1 && io.recap) {
+    const m = recapModel(game);
+    if (m) await io.recap(m);
+  }
   if (s.time.turn === game.content.config.turnsPerYear - 1) {
     await yearEnd(game, io);
     if (s.pendingEnding) return;
@@ -223,6 +393,20 @@ async function yearEnd(game, io) {
   if (lines.length) await io.notify(`NEW YEAR ${s.time.year}: ${lines.map((l) => l.text).join(' · ')}`);
 }
 
+// Numb Lüft's reckless tactics cost something after the line: the stewards, or her legs.
+async function recklessAftermath(game, io, tactics) {
+  const lines = [];
+  if (tactics.includes('barge') && game.rng.next() < 0.45) {
+    lines.push('Stewards’ inquiry: you went through them.', ...applyEffects({ m: { standing: -8, honor: -3 } }, game.ctx()).map((l) => l.text));
+  }
+  if (tactics.includes('redline')) {
+    const eff = { m: { energy: -15 } };
+    if (game.rng.next() < 0.3) eff.injury = { name: 'Torn hamstring', turns: 3 };
+    lines.push(...applyEffects(eff, game.ctx()).map((l) => l.text));
+  }
+  if (lines.length) await io.notify(lines.join(' · '));
+}
+
 async function hailChoice(game, io) {
   const s = game.state;
   const ctx = game.ctx();
@@ -238,6 +422,7 @@ async function hailChoice(game, io) {
   const idx = await io.choose({ prompt: 'Whom do you hail?', options: opts.map((o) => ({ text: o.text, hint: o.hint, locked: o.req ? !evalCond(o.req, ctx) : false })) });
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;
+  game.path.onHail?.(game, s.career.hail);
   if (pick.do) await io.effects(applyEffects(pick.do, ctx));
   if (pick.then) await playEvent(game, io, eventById(game, pick.then));
   await io.sceneEnd({});

@@ -6,6 +6,7 @@ import { RaceView } from './race.js';
 import { careerSummaryView } from './summary.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
 import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
+import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -38,6 +39,8 @@ export class WebIO {
       h('span.brand', 'WAYFARING STARS'),
       h('span.when', s.time.phase === 'pre' ? `${s.name} · Before` : `${s.name} · ${phaseLabel(s)} · ${dateLabel(s)}`),
       h('span.menu',
+        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { await mailModal(this.game); this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail' }) : null,
+        s.time.phase !== 'pre' ? btn('DIARY', () => diaryModal(this.game), { cls: 'pixel ghost', title: 'Her diary' }) : null,
         btn('LOG', () => this.showLog(), { cls: 'pixel ghost', title: 'Recent events and past scenes' }),
         btn('SAVE', () => this.showSave(), { cls: 'pixel ghost', title: 'Save slot and export code' }),
         btn('OPTIONS', () => this.app.openSettings(), { cls: 'pixel ghost' }),
@@ -200,8 +203,8 @@ export class WebIO {
     const st = this.ensureStory();
     let el;
     if (l.style === 'say' && l.speaker) {
-      el = h('div.ln.say', h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), h('span.what', l.text));
-      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text });
+      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), l.intrude ? wobbly(l.text) : h('span.what', l.text));
+      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text, x: l.intrude ? 1 : 0 });
     } else if (l.style === 'pause') {
       st.append(h('div.ln.pause'));
       this.record({ s: 'pause' });
@@ -226,7 +229,7 @@ export class WebIO {
 
   async card(c) {
     const st = this.ensureStory();
-    st.append(h('div.card', h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
+    st.append(h(`div.card${c.kind ? '.' + c.kind : ''}`, c.kind === 'romance' ? h('div.ck', '♥') : c.kind === 'milestone' ? h('div.ck', 'UNLOCKED') : null, h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
     this.record({ s: 'card', t: c.title, sub: c.sub || '' });
     this.scrollDown();
     this.dirty = true;
@@ -265,18 +268,24 @@ export class WebIO {
         this.dirty = false;
         resolve(i);
       };
-      options.forEach((o, i) => {
+      const me = this.game.speaker(this.game.state.speaker);
+      const buttons = options.map((o, i) => {
         const meta = [];
         if (o.odds != null) meta.push(`${o.checkLabel || 'Check'} · ${Math.round(o.odds * 100)}%`);
         if (o.hint) meta.push(o.hint);
+        if (o.locked && o.lockStyle === 'inner') return innerLockButton(i, o, meta, me);
         if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
-        box.append(h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
-          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null));
+        return h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
+          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null);
       });
+      box.append(...buttons);
       const onKey = (e) => {
         if (modalOpen()) return;
         const n = parseInt(e.key, 10);
-        if (n >= 1 && n <= options.length && !options[n - 1].locked) { e.preventDefault(); pick(n - 1); }
+        if (!(n >= 1 && n <= options.length)) return;
+        e.preventDefault();
+        if (!options[n - 1].locked) pick(n - 1);
+        else buttons[n - 1].reveal?.();
       };
       document.addEventListener('keydown', onKey);
       st.append(box);
@@ -307,6 +316,18 @@ export class WebIO {
     return new Promise((resolve) => {
       renderHub(this, model, resolve);
     });
+  }
+
+  // ───────────── evening & month end ─────────────
+  evening(model) {
+    this.story = null;
+    this.renderTopbar();
+    return new Promise((resolve) => renderEvening(this, model, resolve));
+  }
+
+  async recap(model) {
+    this.story = null;
+    await recapModal(this.game, model);
   }
 
   // ───────────── racing ─────────────
@@ -392,7 +413,7 @@ const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
 // One line of a stored scene, rendered for the LOG transcript view.
 function transcriptLine(r) {
   switch (r.s) {
-    case 'say': return h('div.ln.say', h('span.who', { style: { color: r.c } }, r.who), h('span.what', r.t));
+    case 'say': return h(`div.ln.say${r.x ? '.intrude' : ''}`, h('span.who', { style: { color: r.c } }, r.who), r.x ? wobbly(r.t) : h('span.what', r.t));
     case 'pause': return h('div.ln.pause');
     case 'card': return h('div.card', h('div.ct', r.t), r.sub ? h('div.cs', r.sub) : null);
     case 'fx': return h('div.fx', r.fx.map(([t, tone]) => h(`span.${tone}`, t)));
@@ -403,3 +424,45 @@ function transcriptLine(r) {
 }
 
 export { alertBox, sleep };
+
+// The inner voice doesn't sit still: each letter drifts on its own slow loop.
+function wobbly(text) {
+  const what = h('span.what.wobbly');
+  String(text).split(/(\s+)/).forEach((part, wi) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) { what.append(document.createTextNode(part)); return; }
+    const word = h('span.w');
+    [...part].forEach((ch, ci) => {
+      const k = wi * 7 + ci;
+      word.append(h('span.wob', { style: { '--d': `${(-((k * 0.37) % 3)).toFixed(2)}s`, '--t': `${(2.2 + ((k * 0.53) % 1.6)).toFixed(2)}s` } }, ch));
+    });
+    what.append(word);
+  });
+  return what;
+}
+
+// A choice your own head won't let you take. It looks like any other choice until the cursor is
+// on it: then a grey circle follows the pointer, and inside it the text is you, talking yourself
+// out of it (the lockText, in the inner voice's hand).
+function innerLockButton(i, o, meta, me) {
+  const btn = h('button.btn.inner-lock', { type: 'button', 'aria-disabled': 'true', title: '' },
+    h('span.face', h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null),
+    h('span.under', { 'aria-hidden': 'true' }, h('span.you', me?.short || 'YOU'), wobbly(o.reason)));
+  const at = (x, y) => { btn.style.setProperty('--mx', `${x}px`); btn.style.setProperty('--my', `${y}px`); };
+  btn.addEventListener('pointermove', (e) => {
+    const r = btn.getBoundingClientRect();
+    at(e.clientX - r.left, e.clientY - r.top);
+    btn.classList.add('lit');
+  });
+  btn.addEventListener('pointerleave', () => btn.classList.remove('lit', 'full'));
+  // Keyboard or a tap: the whole box goes grey for a moment.
+  btn.reveal = () => {
+    const r = btn.getBoundingClientRect();
+    at(r.width / 2, r.height / 2);
+    btn.classList.add('lit', 'full');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => btn.classList.remove('lit', 'full'), 1600);
+  };
+  btn.addEventListener('click', (e) => { e.preventDefault(); if (e.pointerType !== 'mouse') btn.reveal(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); });
+  return btn;
+}

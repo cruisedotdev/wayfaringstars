@@ -7,12 +7,15 @@
 //   "!! WORDS"      noise — rendered as an assault (hyperacusis moments)
 //   "--"            a breath: an empty beat / divider
 //   anything else   narration
-import { evalCond, describeCond, checkChance } from './conditions.js';
+import { evalCond, describeCond, checkChance, stressTierOf } from './conditions.js';
 import { applyEffects } from './effects.js';
 import { statById } from '../content/stats.js';
+import { pickVoiceLine } from './life.js';
+import { fmtMoney } from './util.js';
 
 export async function playEvent(game, io, event, extra = {}) {
   const ctx = game.ctx({ event, ...extra });
+  ctx.voice = { used: false, kind: event.kind || 'story' };
   game.markSeen(event.id);
   if (event.cooldown) game.state.cooldown[event.id] = game.state.absTurn + event.cooldown;
   const beats = typeof event.beats === 'function' ? event.beats(ctx) : event.beats;
@@ -50,7 +53,9 @@ async function runBeat(game, io, beat, ctx) {
   if (typeof beat === 'function') return runBeats(game, io, beat(ctx), ctx);
   if (Array.isArray(beat)) return runBeats(game, io, beat, ctx);
   if (typeof beat === 'string') {
-    await io.line(parseLine(game, fmt(beat, ctx)));
+    const l = parseLine(game, fmt(beat, ctx));
+    await io.line(l);
+    if (l.speaker) await maybeIntrude(game, io, ctx, l.speaker.id);
     return null;
   }
   if (beat.label) return null;
@@ -91,8 +96,32 @@ async function runBeat(game, io, beat, ctx) {
   return null;
 }
 
+// The inner voice breaks in after someone else speaks, at most once a scene (see engine/life.js).
+async function maybeIntrude(game, io, ctx, speakerId) {
+  const v = ctx.voice;
+  if (!v || v.used || v.kind !== 'story' || ctx.isEnding) return;
+  const conf = game.path.innerVoice;
+  if (!conf || speakerId === game.state.speaker || speakerId === conf.speaker) return;
+  const line = pickVoiceLine(game, ctx, speakerId);
+  if (!line) return;
+  v.used = true;
+  const sp = game.speaker(conf.speaker);
+  await io.line({ speaker: sp, text: fmt(line, ctx), style: 'say', intrude: true });
+}
+
+// Stress makes some checks harder: Charisma from Frayed up.
+function stressPenalty(game, c) {
+  if (c.stat !== 'charisma') return 0;
+  const tier = stressTierOf(game);
+  return { frayed: 50, strained: 80, breaking: 110 }[tier] || 0;
+}
+
 function checkValue(game, c) {
-  if (c.stat) return { value: game.state.stats[c.stat], label: statById[c.stat]?.name ?? c.stat };
+  if (c.stat) {
+    const pen = stressPenalty(game, c);
+    const name = statById[c.stat]?.name ?? c.stat;
+    return { value: game.state.stats[c.stat] - pen, label: pen ? `${name} (${stressTierOf(game)})` : name };
+  }
   if (c.meter) return { value: game.state.m[c.meter] ?? 0, label: game.meterDef(c.meter)?.label ?? c.meter };
   if (c.bond) return { value: game.bond(c.bond).bond, label: `Bond (${game.name(c.bond)})` };
   return { value: 0, label: '?' };
@@ -116,13 +145,18 @@ async function runChoice(game, io, beat, ctx) {
   const visible = beat.choice.filter((o) => !(o.hide && !evalCond(o.req, ctx)) && (!o.if || evalCond(o.if, ctx)));
   const options = visible.map((o) => {
     const locked = o.req ? !evalCond(o.req, ctx) : false;
-    const out = { text: fmt(o.text, ctx), locked, reason: locked ? (describeCond(o.req, game) || 'Locked') : null };
+    // lockText: an in-character reason instead of the requirement ("You can't make yourself say it.").
+    const out = { text: fmt(o.text, ctx), locked, reason: locked ? (o.lockText ? fmt(o.lockText, ctx) : (describeCond(o.req, game) || 'Locked')) : null, lockStyle: locked && o.lockText ? 'inner' : null };
+    if (o.kind && !locked) {
+      const tier = stressTierOf(game);
+      if (tier !== 'steady') out.hint = [o.hint ? fmt(o.hint, ctx) : null, `costs more when ${tier}`].filter(Boolean).join(' · ');
+    }
     if (o.check) {
       const { label } = checkValue(game, o.check);
       out.odds = checkOdds(game, o.check);
       out.checkLabel = o.check.label || label;
     }
-    if (o.hint) out.hint = fmt(o.hint, ctx);
+    if (o.hint && !out.hint) out.hint = fmt(o.hint, ctx);
     return out;
   });
   if (!options.some((o) => !o.locked)) {
@@ -134,8 +168,10 @@ async function runChoice(game, io, beat, ctx) {
   const opt = visible[idx];
   ctx.choice = opt;
   if (opt.say !== false && opt.echo) await io.line({ speaker: game.speaker(game.state.speaker), text: fmt(opt.echo, ctx), style: 'say' });
-  if (opt.do) {
-    const summary = applyEffects(opt.do, ctx);
+  // Kind replies cost more when she's frayed: being gentle takes something out of her.
+  const kindCost = opt.kind ? ({ frayed: 3, strained: 5, breaking: 7 }[stressTierOf(game)] || 0) : 0;
+  if (opt.do || kindCost) {
+    const summary = applyEffects([opt.do, kindCost ? { m: { stress: kindCost } } : null].filter(Boolean), ctx);
     if (summary.length) await io.effects(summary);
     if (game.state.pendingEnding) return { end: true };
   }
@@ -177,6 +213,11 @@ export function fmt(text, ctx) {
       case 'trainer': return g.content.cast.trainer?.name ?? 'your trainer';
       case 'director': return g.content.cast.director?.name ?? 'the Director';
       case 'cast': return g.name(arg);
+      case 'target': return ctx.target ? (arg === 'short' ? g.content.cast[ctx.target]?.short || g.name(ctx.target) : g.name(ctx.target)) : '';
+      case 'gift': return ctx.gift?.name ?? '';
+      case 'date': return ctx.date?.name ?? '';
+      case 'money': return fmtMoney(s.m.money);
+      case 'debt': return fmtMoney(s.m.debt || 0);
       case 'm': return String(Math.round(s.m[arg] ?? 0));
       case 'flag': return String(s.flags[arg] ?? '');
       case 'stat': return String(s.stats[arg] ?? '');

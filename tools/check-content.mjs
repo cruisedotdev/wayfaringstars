@@ -33,15 +33,29 @@ function checkCond(cond, where, game = anyGame) {
     if (k === 'all' || k === 'any') checkCond(v, where, game);
     if (k === 'not') checkCond(v, where, game);
     if (k === 'flag' || k === 'notFlag') { const name = typeof v === 'string' ? v : v?.name ?? v; if (typeof name === 'string') flagsRead.set(name, where); }
-    if (['bond', 'rivalry', 'met', 'romance'].includes(k)) { const id = typeof v === 'string' ? v : v?.id; if (id && !cast[id]) err(where, `${k}: unknown cast "${id}"`); }
+    if (['bond', 'rivalry', 'met', 'romance', 'rstage', 'suspicion', 'lied', 'castStress', 'castMood', 'target', 'castRace', 'here'].includes(k)) { const id = typeof v === 'string' ? v : v?.id; if (id && !cast[id]) err(where, `${k}: unknown cast "${id}"`); }
+    if (k === 'rel') { const ids = String(typeof v === 'string' ? v : v?.pair ?? v?.id ?? '').split(':'); if (ids.length !== 2 || !ids.every((x) => cast[x])) err(where, `rel: bad pair "${JSON.stringify(v)}" (want 'a:b')`); }
+    if ((k === 'owned' || k === 'has') && !content.items[typeof v === 'string' ? v : v?.id]) err(where, `${k}: unknown item "${JSON.stringify(v)}"`);
     if ((k === 'trait' || k === 'notTrait') && !traitIds.has(v)) err(where, `${k}: unknown trait "${v}"`);
     if ((k === 'seen' || k === 'notSeen') && !eventIds.has(v)) warn(where, `${k}: unknown event "${v}"`);
     if (k === 'raceId' && ![].concat(v).every((r) => raceIds.has(r))) err(where, `raceId: unknown race ${v}`);
   }
 }
 
+const EFFECT_KEYS = new Set(['stats', 'roofs', 'm', 'mood', 'flags', 'add', 'meet', 'bond', 'rivalry', 'romance', 'rstage', 'suspicion', 'lied', 'rel', 'castMood', 'castStress', 'linger', 'raceMod', 'inv', 'own', 'card', 'mail', 'invite', 'peek', 'diary', 'traits', 'apt', 'style', 'injury', 'heal', 'queue', 'log', 'note', 'ending', 'fn', 'lose']);
+const meterIds = new Set(Object.keys(anyGame.state.m));
+
 function checkEffects(eff, where) {
   if (!eff || typeof eff === 'function') return;
+  if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where)); return; }
+  for (const k of Object.keys(eff)) if (!EFFECT_KEYS.has(k)) err(where, `unknown effect key "${k}"`);
+  for (const k of Object.keys(eff.m || {})) if (!meterIds.has(k)) err(where, `m: unknown meter "${k}"`);
+  for (const key of ['rstage', 'suspicion', 'castMood', 'castStress']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
+  for (const id of [].concat(eff.lied || [])) if (!cast[id]) err(where, `lied: unknown cast "${id}"`);
+  for (const pair of Object.keys(eff.rel || {})) if (!pair.split(':').every((x) => cast[x]) || pair.split(':').length !== 2) err(where, `rel: bad pair "${pair}"`);
+  for (const id of [...Object.keys(eff.inv || {}), ...[].concat(eff.own || [])]) if (!content.items[id] && !String(id).startsWith('newest:')) err(where, `item: unknown item "${id}"`);
+  for (const m of [].concat(eff.mail || [])) if (!cast[m.from]) err(where, `mail: unknown sender "${m.from}"`);
+  for (const iv of [].concat(eff.invite || [])) if (!cast[iv.from]) err(where, `invite: unknown sender "${iv.from}"`);
   for (const id of [].concat(eff.meet || [])) if (!cast[id]) err(where, `meet: unknown cast "${id}"`);
   for (const key of ['bond', 'rivalry', 'romance']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
   if (eff.traits) for (const t of [...[].concat(eff.traits.add || []), ...[].concat(eff.traits.remove || [])]) if (!traitIds.has(t)) err(where, `traits: unknown trait "${t}"`);
@@ -50,6 +64,7 @@ function checkEffects(eff, where) {
 }
 
 const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'art', 'caption', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt']);
+const CHOICE_KEYS = new Set(['text', 'hint', 'req', 'if', 'do', 'then', 'check', 'pass', 'fail', 'lockText', 'kind', 'goto', 'end', 'hide', 'echo', 'say']);
 
 function checkBeats(beats, where, labels, game) {
   if (beats == null || typeof beats === 'function') return;
@@ -74,6 +89,7 @@ function checkBeats(beats, where, labels, game) {
     beats.choice.forEach((o, i) => {
       const w = `${where} › choice ${i + 1}`;
       if (!o.text) err(w, 'choice without text');
+      for (const k of Object.keys(o)) if (!CHOICE_KEYS.has(k)) warn(w, `unknown choice key "${k}"`);
       checkCond(o.req, w, game); checkCond(o.if, w, game);
       checkEffects(o.do, w);
       if (o.check) checkBeats({ check: o.check }, w, labels, game);
@@ -82,8 +98,14 @@ function checkBeats(beats, where, labels, game) {
   }
 }
 
+{
+  const seen = new Map();
+  for (const ev of allEvents) { if (seen.has(ev.id)) err(ev.id, 'duplicate event id'); seen.set(ev.id, true); }
+}
+const POOL_CAST = /^(social|invite|evening|gift|intro|call):([a-z_]+)/;
 for (const ev of allEvents) {
   const where = ev.id;
+  if (ev.pool) { const m = POOL_CAST.exec(ev.pool); if (m && !['home', 'trouble'].includes(m[2]) && !cast[m[2]]) err(where, `pool "${ev.pool}": unknown cast "${m[2]}"`); }
   const game = games[ev.path] || anyGame;
   checkCond(ev.when, `${where} › when`, game);
   if (ev.at && ev.at.turn != null && (ev.at.turn < 0 || ev.at.turn > 23)) err(where, `at.turn ${ev.at.turn} out of range`);
@@ -95,9 +117,28 @@ for (const ev of allEvents) {
 for (const [pid, p] of Object.entries(content.paths)) {
   for (const id of p.prologue || []) if (!eventIds.has(id)) err(`${pid}.prologue`, `unknown event ${id}`);
   for (const [id, g] of Object.entries(p.socialGate || {})) { if (!cast[id]) err(`${pid}.socialGate`, `unknown cast ${id}`); checkCond(g.req, `${pid}.socialGate.${id}`, games[pid]); }
+  if (p.relocation) {
+    checkCond(p.relocation.when, `${pid}.relocation`, games[pid]);
+    for (const [id, w] of Object.entries(p.relocation.with || {})) { if (!cast[id]) err(`${pid}.relocation`, `unknown cast ${id}`); if (w !== true) checkCond(w, `${pid}.relocation.with.${id}`, games[pid]); }
+  }
   for (const h of p.hailOptions || []) { checkCond(h.req, `${pid}.hailOptions.${h.id}`, games[pid]); checkCond(h.if, `${pid}.hailOptions.${h.id}`, games[pid]); }
   for (const a of p.actions || []) checkCond(a.req, `${pid}.actions.${a.id}`, games[pid]);
   if (!(p.endings || []).some((e) => !e.when)) warn(pid, 'no fallback ending (one without `when`)');
+  // Depth-pass data.
+  const g = games[pid];
+  for (const [id, cl] of Object.entries(p.castLife || {})) {
+    if (!cast[id]) err(`${pid}.castLife`, `unknown cast ${id}`);
+    for (const k of ['invites', 'mail', 'hesitateMail', 'goals']) for (const [i, x] of (cl[k] || []).entries()) if (x && typeof x === 'object') { checkCond(x.when, `${pid}.castLife.${id}.${k}[${i}]`, g); if (!x.text) err(`${pid}.castLife.${id}.${k}[${i}]`, 'missing text'); }
+    for (const [other, lines] of Object.entries(cl.lines?.see || {})) { if (other !== '_' && !cast[other]) err(`${pid}.castLife.${id}.lines.see`, `unknown cast ${other}`); for (const x of lines) if (x && typeof x === 'object') checkCond(x.when, `${pid}.castLife.${id}.lines.see.${other}`, g); }
+  }
+  for (const [id, gl] of Object.entries(p.giftLines || {})) { if (!cast[id]) err(`${pid}.giftLines`, `unknown cast ${id}`); for (const it of Object.keys(gl.items || {})) if (!content.items[it]) err(`${pid}.giftLines.${id}`, `unknown item ${it}`); }
+  for (const [id, lines] of Object.entries(p.chatter || {})) { if (!cast[id]) err(`${pid}.chatter`, `unknown cast ${id}`); for (const [i, x] of lines.entries()) if (x && typeof x === 'object') { checkCond(x.when, `${pid}.chatter.${id}[${i}]`, g); if (!x.text) err(`${pid}.chatter.${id}[${i}]`, 'missing text'); } }
+  for (const cr of p.crises || []) { const w = `${pid}.crises.${cr.id}`; if (!cast[cr.cast]) err(w, `unknown cast ${cr.cast}`); checkCond(cr.when, w, g); checkCond(cr.need, w, g); for (const e of [cr.event, cr.missed]) if (e && !eventIds.has(e)) err(w, `unknown event ${e}`); }
+  for (const d of p.diary || []) { if (!d.id) err(`${pid}.diary`, 'entry without id'); checkCond(d.when, `${pid}.diary.${d.id}`, g); }
+  for (const [i, l] of (p.innerVoice?.lines || []).entries()) { checkCond(l.when, `${pid}.voice[${i}]`, g); for (const a of l.after || []) if (!cast[a]) err(`${pid}.voice[${i}]`, `after: unknown cast ${a}`); }
+  for (const d of p.dates || []) { checkCond(d.when, `${pid}.dates.${d.id}`, g); for (const id of Object.keys(d.taste || {})) if (!cast[id]) err(`${pid}.dates.${d.id}`, `unknown cast ${id}`); }
+  for (const [id, r] of Object.entries(p.romances || {})) { if (!cast[id]) err(`${pid}.romances`, `unknown cast ${id}`); for (const e of [r.yes, r.no]) if (e && !eventIds.has(e)) err(`${pid}.romances.${id}`, `unknown event ${e}`); checkCond(r.ready, `${pid}.romances.${id}`, g); }
+  for (const m of p.mornings || []) checkCond(m.when, `${pid}.mornings.${m.id}`, g);
   if (!cast[p.speaker]) err(pid, `speaker ${p.speaker} not in cast`);
 }
 

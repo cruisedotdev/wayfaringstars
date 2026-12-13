@@ -9,6 +9,10 @@
 import { PROLOGUE } from './prologue.js';
 import { STORY } from './story.js';
 import { ENDINGS } from './endings.js';
+import { mergeDepth } from './depth/index.js';
+import { DATES, ROMANCES, MORNINGS, EVENING_TEXT } from './depth/core.js';
+
+const DEPTH = mergeDepth();
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -52,6 +56,8 @@ export default {
     honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 10, desc: 'Standing in the eyes of the house. Feeds the oath.' },
     fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, something breaks.' },
     adaptation: { label: 'Adaptation', min: 0, max: 100, display: 'bar', start: 0, desc: 'Tolerance to sound. 70 = adapted.' },
+    // Self-worth. Never shown as a number: it shows in what she can't make herself say.
+    worth: { label: 'Self-worth', min: 0, max: 100, display: 'hidden', start: 18 },
   },
 
   inheritance: {
@@ -76,11 +82,16 @@ export default {
         eff.add.mowNews = 1; // something new for Man O' War to hear about
         if (rec.grade === 'G1') eff.add.unreportedG1 = 1; // a result to send the Akademi
         eff.m.fracture = -6;
+        // A win only lands if some part of her thinks she deserved it.
+        // Each win lands a little less the better she already thinks of herself.
+        if (s.m.worth < 30) { eff.flags.hollowWin = s.absTurn; eff.mood = -1; }
+        else eff.m.worth = Math.max(0, Math.round((graded ? 2 : 1) * (1 - s.m.worth / 80)));
       } else {
         eff.add.lossStreak = 1;
         let fr = graded && rec.place >= 4 ? 6 : 2;
         if ((s.flags.lossStreak || 0) + 1 >= 3) fr += 6;
         eff.m.fracture = fr;
+        if (graded && rec.place >= 6) eff.m.worth = -1;
       }
       if (rec.overwhelmed) eff.m.fracture += 2 * rec.overwhelmed;
       if (s.traits.includes('hyperacusis')) eff.m.adaptation = rec.overwhelmed ? 1 : 3;
@@ -89,7 +100,6 @@ export default {
     turnEnd(game) {
       const s = game.state;
       const m = {};
-      if (s.m.alcohol > 0) m.alcohol = -1;
       if (s.m.fracture > 0 && s.m.fracture < 100 && s.m.stress < 30) m.fracture = -1;
       return { m };
     },
@@ -122,15 +132,59 @@ export default {
     },
   ],
 
+  // Hailing the house sends Lüft home to Bavaria. König and Linder are there. Khan comes too if
+  // she's with Lüft (khanFollowed, set at the hailing); otherwise only for winter, and only if
+  // they were close (bond 50+). Everyone else stays behind.
+  relocation: {
+    when: { all: [{ phase: 'post' }, { hail: 'house' }] },
+    with: {
+      konig: true,
+      linder: true,
+      khan: { any: [
+        { all: [{ flag: 'khanFollowed', eq: 'house' }, { notFlag: 'khanLeft' }] },
+        { all: [{ not: { flag: 'khanFollowed', eq: 'house' } }, { bond: 'khan', gte: 50 }, { month: [12, 1, 2] }] },
+      ] },
+    },
+    reason: 'In Tokyo.',
+    drinkLabels: { machine: 'A bottle from the kiosk by the station', bar: 'The Gasthaus in the village' },
+    drinkTitles: { machine: 'THE STATION KIOSK', room: 'LIGHTS OFF', bar: 'THE GASTHAUS' },
+    eveningText: {
+      drinkMachine: ['The kiosk by the station sells beer to anyone who looks sixteen. The man behind the glass is watching football and takes your coins without looking.'],
+      drinkBar: ['The Gasthaus keeps a corner table behind the coat rack. Nobody from the Institute drinks here, which is why you do.'],
+      drinkRoom: ['You drink with the window open over the courtyard so the room won’t smell of it. The stone keeps the cold in all night.'],
+    },
+  },
   socialGate: {
     konig: {
       req: { any: [{ bond: 'konig', gte: 45 }, { flag: 'konigTruce' }, { rivalry: 'konig', gte: 40 }] },
       reason: 'She won’t see you yet. (Bond 45+, Rivalry 40+, or a truce)',
     },
+    flora: {
+      req: { calYear: { lte: 2003 } },
+      reason: 'Moved to Chiba.',
+    },
     linder: {
       req: { all: [{ notFlag: 'linderRecalled' }, { notFlag: 'linderStopped' }, { any: [{ phase: 'program' }, { hail: 'house' }] }] },
       reason: 'Linder is back in Bavaria.',
     },
+  },
+
+  // Khan, if she's with Lüft (Together or Steady), hails whoever Lüft hails.
+  onHail(game, hail) {
+    const s = game.state;
+    const b = s.bonds.khan;
+    if (b?.met && (b.rstage ?? 0) >= 3 && !s.flags.khanLeft && ['house', 'tracen', 'free'].includes(hail)) s.flags.khanFollowed = hail;
+  },
+  // Khan races out of Europe once she's followed Lüft to the house.
+  circuitFor(game, id) {
+    const f = game.state.flags;
+    if (id === 'khan' && f.khanFollowed === 'house' && !f.khanLeft) return 'EU';
+    return null;
+  },
+  // Living alone costs full rent; with Khan moved in, half.
+  rentShare(game) {
+    const s = game.state;
+    return s.career.hail === 'free' && s.flags.khanFollowed === 'free' && !s.flags.khanLeft ? 0.5 : 1;
   },
 
   hailOptions: [
@@ -147,7 +201,35 @@ export default {
     },
   ],
 
+  // ── Depth pass: the evening, the living cast, money, the voice, the diary ──
+  romances: ROMANCES,
+  dates: [...DATES, ...DEPTH.dates.filter((d) => !DATES.some((x) => x.id === d.id))],
+  mornings: MORNINGS,
+  eveningText: EVENING_TEXT,
+  sendHome: { to: 'your grandparents in Ibaraki' },
+  callHome: { label: 'Call Ibaraki', desc: 'Your grandparents, on the phone in the hall.', cost: 1200, title: 'IBARAKI, LONG DISTANCE' },
+  castLife: DEPTH.castLife,
+  giftLines: DEPTH.giftLines,
+  chatter: DEPTH.chatter,
+  crises: DEPTH.crises,
+  diary: DEPTH.diary,
+  goneAfterRetire: ['flora', 'caviar'],
+  innerVoice: {
+    speaker: 'voice',
+    // It starts after the stairs: its first words are scripted in prologue IV ("Forty."), which
+    // sets voiceAwake. Saves already past the prologue have it on.
+    when: { any: [{ flag: 'voiceAwake' }, { not: { phase: 'pre' } }] },
+    // Louder when she's low, depressed or drinking; quiet when she's all right.
+    chance: (game) => {
+      const s = game.state;
+      const low = Math.max(0, 40 - (s.m.worth ?? 40)) / 100;
+      const grey = s.traits.includes('depressed') ? 0.05 : 0;
+      return Math.min(0.4, 0.04 + low * 0.5 + grey + (s.m.stress >= 60 ? 0.08 : 0) + (s.m.alcohol >= 40 ? 0.05 : 0));
+    },
+    lines: DEPTH.voice,
+  },
+
   prologue: PROLOGUE.map((e) => e.id),
-  events: [...PROLOGUE, ...STORY],
+  events: [...PROLOGUE, ...STORY, ...DEPTH.events],
   endings: ENDINGS,
 };

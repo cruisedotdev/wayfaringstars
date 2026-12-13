@@ -3,6 +3,7 @@
 import { SeededRNG } from './rng.js';
 import { distCat } from '../content/stats.js';
 import { turnOf } from './calendar.js';
+import { needsEntry, entryFor, lateFee } from './entries.js';
 
 const KANTO = ['Tokyo', 'Nakayama', 'Fukushima', 'Niigata'];
 const COUNTRY_CIRCUIT = {
@@ -128,13 +129,16 @@ export function travelCost(game, race) {
   return 800000;
 }
 
-export function eligibility(game, race) {
+// opts.cy: judge for a projected career year (entries for next year).
+// opts.forEntry: checking whether she may register, not whether she can run today.
+// opts.late: she's paying the supplementary fee to run without an entry.
+export function eligibility(game, race, opts = {}) {
   const s = game.state;
-  const cy = s.time.careerYear;
+  const cy = opts.cy ?? s.time.careerYear;
   const E = game.content.config.eligibility;
   const wins = game.countWins('any');
-  if (s.injury) return { ok: false, reason: `Injured (${s.injury.name})` };
-  if (race.intl && s.time.phase !== 'post') return { ok: false, reason: 'International races open after the Program' };
+  if (s.injury && !opts.forEntry) return { ok: false, reason: `Injured (${s.injury.name})` };
+  if (race.intl && s.time.phase !== 'post' && !opts.forEntry) return { ok: false, reason: 'International races open after the Program' };
   if (race.kind === 'debut') return s.career.debuted ? { ok: false, reason: 'Already debuted' } : { ok: true };
   if (race.kind === 'maiden') {
     if (!s.career.debuted) return { ok: false, reason: 'Debut first' };
@@ -144,11 +148,21 @@ export function eligibility(game, race) {
   if (wins === 0) return { ok: false, reason: 'Break your maiden first' };
   if (race.kind === 'allowance') return wins <= 2 || s.m.renown < 2500 ? { ok: true } : { ok: false, reason: 'You’ve outgrown this class' };
   if (!agesOk(race.ages, cy)) return { ok: false, reason: `${agesText(race.ages)} runners only` };
-  const eff = effectiveRenown(game);
-  const gate = race.intl ? E.intl : E[race.grade];
-  const need = cy === 1 && gate.junior ? gate.junior : gate.renown;
-  if (eff < need) return { ok: false, reason: `Needs ${need} renown (you have ${eff})`, need, eff };
+  const entered = !opts.forEntry && needsEntry(race) && entryFor(game, race);
+  if (!entered) {
+    const eff = effectiveRenown(game);
+    const gate = race.intl ? E.intl : E[race.grade];
+    const need = cy === 1 && gate.junior ? gate.junior : gate.renown;
+    if (eff < need) return { ok: false, reason: `Needs ${need} renown (you have ${eff})`, need, eff };
+  }
+  if (opts.forEntry) return { ok: true };
   const cost = travelCost(game, race);
   if (cost && s.m.money < cost) return { ok: false, reason: `Can’t afford travel (¥${cost.toLocaleString()})` };
-  return { ok: true, cost };
+  if (needsEntry(race) && !entered) {
+    const fee = lateFee(game, race);
+    if (!opts.late) return { ok: false, late: true, fee, cost, reason: `Not entered. Late entry ¥${fee.toLocaleString()}` };
+    if (s.m.money < fee + cost) return { ok: false, reason: `Late entry costs ¥${fee.toLocaleString()} (you have ¥${Math.max(0, s.m.money).toLocaleString()})` };
+    return { ok: true, cost, fee, late: true };
+  }
+  return { ok: true, cost, entered: !!entered };
 }

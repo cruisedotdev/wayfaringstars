@@ -6,6 +6,9 @@ import { betBoard, FACILITIES } from '../engine/actions.js';
 import { programReview } from '../engine/progression.js';
 import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
+import { stageName } from '../engine/romance.js';
+import { stressTierOf, withdrawalStage } from '../engine/conditions.js';
+import { entriesPanel, shopPanel, morningWindow, peekStack } from './life.js';
 
 const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
 
@@ -30,10 +33,12 @@ export function renderHub(io, model, resolve) {
       h('span.k', 'Style'), h('span', STYLES[s.style]?.name || s.style),
       h('span.k', 'Mood'), h('span', { class: s.m.mood > 0 ? 'up' : s.m.mood < 0 ? 'down' : '' }, MOODS[String(s.m.mood)]),
       h('span.k', 'Money'), h('span', { class: s.m.money < 0 ? 'down' : '' }, fmtMoney(s.m.money)),
+      s.m.debt > 0 ? [h('span.k', 'Debt'), h('span.down', fmtMoney(s.m.debt))] : null,
       h('span.k', 'Renown'), h('span', Math.round(s.m.renown).toLocaleString())),
     h('hr.sep'),
     meterRow('Energy', s.m.energy, 100, s.m.energy < 35 ? 'danger' : ''),
-    meterRow('Stress', s.m.stress, 100, s.m.stress > 65 ? 'danger' : ''),
+    meterRow('Stress', s.m.stress, 100, s.m.stress >= 60 ? 'danger' : ''),
+    stressTierOf(game) !== 'steady' ? h('div.tier-line', h('span.tag.bad', stressTierOf(game).toUpperCase()), h('span.dim', ` ${TIER_NOTE[stressTierOf(game)]}`)) : null,
   ]);
 
   const cond = [];
@@ -54,9 +59,13 @@ export function renderHub(io, model, resolve) {
     h('div', { style: { marginTop: '8px' } }, vices),
     traits.length ? h('div', traits) : null,
     s.injury ? h('div', h('span.tag.bad', `INJURED · ${s.injury.name} · ${s.injury.turns} turn${s.injury.turns === 1 ? '' : 's'}`)) : null,
+    s.hangover > 0 ? h('div', h('span.tag.bad', 'HUNGOVER')) : null,
+    withdrawalStage(s) > 0 ? h('div', h('span.tag.bad', `WITHDRAWAL · ${['', 'shaky', 'sick', 'climbing out'][withdrawalStage(s)]}`)) : null,
+    Object.keys(s.owned || {}).length ? h('div', Object.keys(s.owned).map((id) => h('span.tag', game.content.items?.[id]?.name || id))) : null,
   ]);
 
   const goal = goalWindow(game);
+  const morning = morningWindow(game);
 
   // ── column 2 ──
   const statsWin = win('STATS', [
@@ -75,9 +84,14 @@ export function renderHub(io, model, resolve) {
 
   const panelBox = h('div.panel');
   const buttons = [];
-  const sameTurn = (a) => ['train', 'social', 'outing', 'race', 'bet'].includes(a.id);
+  const sameTurn = (a) => ['train', 'social', 'outing', 'race', 'bet', 'entries', 'shop'].includes(a.id);
   const list = [...model.actions];
   if (model.betAvailable || model.currentBet) list.splice(list.findIndex((a) => a.id === 'race') + 1, 0, { id: 'bet', label: model.currentBet ? 'Ticket' : 'Bet', desc: model.currentBet ? 'Your ticket on this turn’s card.' : 'Free action. Doesn’t use the turn.' });
+  if (s.time.phase !== 'pre') {
+    const entered = s.career.entries.length;
+    list.push({ id: 'entries', label: 'Entries', desc: entered ? `${entered} entered · free action` : 'Enter G1s and G2s ahead of time. Free action.' });
+    list.push({ id: 'shop', label: 'Money', desc: s.m.debt > 0 ? `Shop, home, debt (${fmtMoney(s.m.debt)}). Free.` : 'Shop, gifts, send money home. Free action.' });
+  }
   for (const a of list) {
     const b = h('button.btn', {
       type: 'button', disabled: a.locked || null, title: a.locked ? a.reason : a.desc,
@@ -94,13 +108,15 @@ export function renderHub(io, model, resolve) {
 
   const renderPanel = () => {
     clear(panelBox);
-    const a = ui.sel === 'bet' ? { id: 'bet' } : act(ui.sel);
+    const a = ['bet', 'entries', 'shop'].includes(ui.sel) ? { id: ui.sel } : act(ui.sel);
     if (!a) { panelBox.append(h('p.dim', { style: { margin: '4px 2px 0' } }, hint(game))); return; }
     if (a.id === 'train') panelBox.append(trainPanel(game, a, choose));
     if (a.id === 'social') panelBox.append(socialPanel(game, a, choose));
     if (a.id === 'outing') panelBox.append(outingPanel(game, a, choose));
     if (a.id === 'race') panelBox.append(racePanel(game, a, choose));
     if (a.id === 'bet') panelBox.append(betPanel(game, model, ui, choose, renderPanel));
+    if (a.id === 'entries') panelBox.append(entriesPanel(game, model, choose));
+    if (a.id === 'shop') panelBox.append(shopPanel(game, model, choose));
   };
   renderPanel();
 
@@ -114,10 +130,16 @@ export function renderHub(io, model, resolve) {
   const log = logWindow(io, ui);
 
   stage.append(h('div.hub',
-    h('div.col.c1', status, condition, goal),
+    h('div.col.c1', status, morning, condition, goal),
     h('div.col.c2', statsWin, actions),
-    h('div.col.c3', calendar, ranking, bonds, log)));
+    h('div.col.c3', peekStack(game), calendar, ranking, bonds, log)));
 }
+
+const TIER_NOTE = {
+  frayed: 'Talking people round is harder. Being kind costs more.',
+  strained: 'Rest barely touches it. You lie awake.',
+  breaking: 'Something is going to give. You might not make it into the gate.',
+};
 
 function meterRow(label, v, max, cls = '', title = null) {
   return h('div.meter-row', { title },
@@ -128,7 +150,7 @@ function hint(game) {
   const s = game.state;
   if (s.injury) return 'You’re hurt. Rest or see the clinic.';
   if (s.m.energy < 35) return 'You’re running on empty. Training now could fail or get you hurt.';
-  if (s.m.stress > 70) return 'Your stress is high. Training suffers and cravings get stronger.';
+  if (s.m.stress >= 60) return 'Your stress is high. Training suffers, rest helps less, and cravings get stronger.';
   return 'Choose how to spend this half-month.';
 }
 
@@ -178,9 +200,13 @@ function trainPanel(game, a, choose) {
 }
 
 function socialPanel(game, a, choose) {
-  return h('div', h('div.head', h('span.t', 'SOCIALIZE'), h('span.dim', 'Charisma helps')),
-    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id }) },
-      h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.romance ? h('span.up', ' ♥') : null),
+  let gift = '';
+  const giftSel = a.gifts?.length
+    ? h('select.gift', { onchange: (e) => { gift = e.target.value; } }, h('option', { value: '' }, 'Bring nothing'), a.gifts.map((g) => h('option', { value: g.id }, `Bring: ${g.name}${g.n > 1 ? ` (${g.n})` : ''}`)))
+    : h('span.dim', 'Charisma helps · only people you trust lower your stress');
+  return h('div', h('div.head', h('span.t', 'SOCIALIZE'), giftSel),
+    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
+      h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(o.rstage)}`) : null),
       h('span.oR', h('span', `♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
       h('span.o2', o.locked ? o.reason : clipWords(game.content.cast[o.id]?.bio || '', 110))))));
 }
@@ -205,14 +231,23 @@ function racePanel(game, a, choose) {
   const opts = a.options.slice().sort((x, y) => (GRADE_ORDER[x.race.grade] ?? 9) - (GRADE_ORDER[y.race.grade] ?? 9));
   if (!opts.length) return h('p.dim', 'No races for you this turn.');
   return h('div', h('div.head', h('span.t', 'RACE'), h('span.dim', `${opts.filter((o) => o.elig.ok).length} open to you`)),
+    s.m.stress >= 80 ? h('p.down', { style: { margin: '0 0 6px', fontSize: '12px' } }, 'At this much stress you might not make it into the gate.') : null,
     h('div.opt-list', opts.map(({ race: r, elig }) => {
       let castIn = [];
       if (elig.ok) {
         try { castIn = fieldFor(game, r).filter((id) => s.world.npcs[id]?.cast && s.bonds[id]?.met).map((id) => game.content.cast[id]); } catch { castIn = []; }
       }
       const apt = `${r.surface === 'dirt' ? 'Dirt' : 'Turf'} ${s.apt[r.surface]} · ${DIST_NAMES[r.distCat]} ${s.apt[r.distCat]}`;
+      const entered = s.career.entries.some((e) => e.raceId === r.id && e.year === s.time.year);
+      if (!elig.ok && elig.late) {
+        const afford = s.m.money >= (elig.fee || 0) + (elig.cost || 0);
+        return h('button.btn.opt', { type: 'button', disabled: !afford || null, onclick: async () => { if (await confirmBox('LATE ENTRY', `You missed the entry deadline for the ${r.name}. A supplementary entry costs ${fmtMoney(elig.fee)}.`, 'Pay and run')) choose({ action: 'race', race: r, late: true }); } },
+          h('span.o1', h('span', { class: `tag ${r.grade === 'G1' ? 'hi' : ''}` }, r.grade.toUpperCase()), ' ', r.name, r.marquee ? h('span.hi', ' ★') : null),
+          h('span.oR.dim', `${r.course || r.country || ''} · ${r.distance}m`),
+          h('span.o2', afford ? `Not entered · late entry ${fmtMoney(elig.fee)}` : `Not entered · late entry ${fmtMoney(elig.fee)} (you can’t afford it)`));
+      }
       return h('button.btn.opt', { type: 'button', disabled: !elig.ok || null, onclick: () => choose({ action: 'race', race: r }) },
-        h('span.o1', h('span', { class: `tag ${r.grade === 'G1' ? 'hi' : ''}` }, r.grade === 'allowance' ? '1-WIN' : r.grade.toUpperCase()), ' ', r.name, r.marquee ? h('span.hi', ' ★') : null),
+        h('span.o1', h('span', { class: `tag ${r.grade === 'G1' ? 'hi' : ''}` }, r.grade === 'allowance' ? '1-WIN' : r.grade.toUpperCase()), ' ', r.name, r.marquee ? h('span.hi', ' ★') : null, entered ? h('span.up', ' · ENTERED') : null),
         h('span.oR.dim', `${r.course || r.country || ''} · ${r.distance}m`),
         h('span.o2', elig.ok
           ? [apt, elig.cost ? ` · travel ${fmtMoney(elig.cost)}` : '', castIn.length ? ' · in the field: ' : '', castIn.map((c, i) => h('span', { style: { color: c.color } }, (i ? ', ' : '') + c.short))]
@@ -297,7 +332,7 @@ function bondsWindow(game) {
     .map(([id, b]) => {
       const c = game.content.cast[id];
       return h('div.bond-row', { title: c.bio || '' },
-        h('span', { style: { color: c.color } }, c.name, b.romance ? h('span.up', ' ♥') : null),
+        h('span', { style: { color: c.color } }, c.name, b.rstage ? h('span.up', { title: stageName(b.rstage) }, ` ♥${b.rstage >= 3 ? '' : '?'}`) : null, b.rstage ? h('div.stage.dim', stageName(b.rstage)) : null),
         h('span.bars', bar(b.bond / 100, { cls: 'thin', title: `Bond ${Math.round(b.bond)}` }), b.rivalry > 0 ? bar(b.rivalry / 100, { cls: 'thin danger', title: `Rivalry ${Math.round(b.rivalry)}` }) : null));
     });
   return win('BONDS', rows.length ? rows : h('span.dim', 'No one yet.'), { sub: '♦ bond  ⚔ rivalry' });

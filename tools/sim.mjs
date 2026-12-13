@@ -18,7 +18,8 @@ class BotIO {
   constructor(game, rnd) {
     this.g = game;
     this.rnd = rnd;
-    this.stats = { races: 0, wins: 0, yearSnapshots: [], reviews: [], events: {}, choices: 0, lastRaceTurn: -9 };
+    this.stats = { races: 0, wins: 0, yearSnapshots: [], reviews: [], events: {}, choices: 0, lastRaceTurn: -9, evenings: {}, invites: 0, recaps: 0, free: 0, late: 0, maxDebt: 0, maxStress: 0, breaking: 0 };
+    this.freeTurn = -1; this.freeCount = 0;
   }
   r() { return this.rnd(); }
   async sceneStart(m) { this.stats.events[m.id] = (this.stats.events[m.id] || 0) + 1; if (VERBOSE && m.kind !== 'action') console.log(`  [scene] ${m.title}`); }
@@ -39,9 +40,69 @@ class BotIO {
     const pool = good.length ? good : open;
     return pool[Math.floor(this.r() * pool.length)].i;
   }
+  // Free actions (entries, shop, money): a few per turn, then a real action.
+  free(model) {
+    const s = this.g.state;
+    if (this.freeTurn !== s.absTurn) { this.freeTurn = s.absTurn; this.freeCount = 0; }
+    if (this.freeCount >= 4) return null;
+    const go = (sel) => { this.freeCount++; this.stats.free++; return { action: 'free', ...sel }; };
+    const myScore = (r) => scoreStats(s.stats, s.apt, r.distCat, r.surface);
+    // Enter any open G1/G2 that looks winnable (a player planning ahead), up to 3 in hand.
+    const held = s.career.entries.length;
+    if (held < 3) {
+      const cands = (model.entries || []).filter((e) => !e.entered && e.open && !e.block && e.elig?.ok && !(this.skipEntry ||= new Set()).has(`${e.race.id}-${e.year}`));
+      for (const e of cands) {
+        this.skipEntry.add(`${e.race.id}-${e.year}`);
+        if (this.pickRace([e.race])) return go({ op: 'register', raceId: e.race.id, year: e.year });
+      }
+    }
+    const shop = model.shop;
+    if (shop) {
+      const want = ['earplugs', 'shoes', 'panels'].find((id) => { const r = shop.rows.find((x) => x.id === id); return r && !r.owned && r.afford && s.m.money > r.price + 150000; });
+      if (want) return go({ op: 'buy', item: want });
+      if (shop.debt > 0 && s.m.money > 60000) return go({ op: 'repay', amount: Math.min(shop.debt, s.m.money - 40000) });
+      const gift = shop.rows.find((x) => x.kind === 'gift' && x.afford && ['incense', 'mandarins'].includes(x.id));
+      if (gift && !s.inv[gift.id] && s.m.money > 60000 && this.r() < 0.25) return go({ op: 'buy', item: gift.id });
+      if (shop.home?.length && s.m.money > 400000 && this.r() < 0.2) return go({ op: 'sendHome', idx: 0 });
+    }
+    return null;
+  }
+  async evening(model) {
+    const s = this.g.state;
+    const opt = (id) => model.options.find((o) => o.id === id && !o.locked);
+    let sel;
+    if (model.invites.length && this.r() < 0.65) sel = { action: 'invite', idx: Math.floor(this.r() * model.invites.length) };
+    else if (opt('date') && opt('date').places.some((p) => p.afford) && this.r() < 0.35) {
+      const pl = opt('date').places.filter((p) => p.afford);
+      sel = { action: 'date', target: opt('date').target, place: pl[Math.floor(this.r() * pl.length)].id };
+    } else if (opt('trouble') && this.r() < 0.25) sel = { action: 'trouble' };
+    else if (model.withdrawal && this.r() < 0.6) sel = { action: 'drink', where: 'room' };
+    else if (s.m.alcohol >= 30 && this.r() < 0.25) sel = { action: 'drink', where: 'machine' };
+    else if (s.m.energy < 50) sel = { action: 'sleep' };
+    else if (opt('visit') && this.r() < 0.45) {
+      const v = opt('visit');
+      const open = v.people.filter((p) => !p.locked);
+      const p = open.find((x) => x.id === 'khan' && this.r() < 0.5) || open[Math.floor(this.r() * open.length)];
+      if (p?.canMove && this.r() < 0.5) sel = { action: 'visit', target: p.id, move: true };
+      else {
+        const gift = v.gifts?.[0];
+        sel = { action: 'visit', target: p.id, gift: gift && this.r() < 0.5 ? gift.id : undefined };
+      }
+    } else if (opt('call') && this.r() < 0.2) sel = { action: 'call' };
+    else if (opt('introduce') && this.r() < 0.3) { const ps = opt('introduce').pairs; const pr = ps[Math.floor(this.r() * ps.length)]; sel = { action: 'introduce', a: pr.a, b: pr.b }; }
+    else sel = { action: 'sleep' };
+    if (model.invites.length) this.stats.invites += model.invites.length;
+    this.stats.evenings[sel.action] = (this.stats.evenings[sel.action] || 0) + 1;
+    return sel;
+  }
+  async recap() { this.stats.recaps++; }
   async hub(model) {
     const s = this.g.state;
     const act = (id) => model.actions.find((a) => a.id === id);
+    this.stats.maxDebt = Math.max(this.stats.maxDebt, s.m.debt || 0);
+    this.stats.maxStress = Math.max(this.stats.maxStress, s.m.stress);
+    if (s.m.stress >= 80) this.stats.breaking++;
+    if (!RANDOM) { const f = this.free(model); if (f) return f; }
     if (RANDOM) {
       const opts = model.actions.filter((a) => !a.locked && a.id !== 'retire');
       const a = opts[Math.floor(this.r() * opts.length)];
@@ -50,9 +111,14 @@ class BotIO {
     if (s.injury) return { action: s.m.money > 20000 || s.time.phase === 'program' ? 'clinic' : 'rest' };
     // Race if a winnable race is available and we haven't raced in the last turn.
     const race = act('race');
+    const entered = !race.locked && race.options.find((o) => o.elig.ok && s.career.entries.some((e) => e.raceId === o.race.id && e.year === s.time.year));
+    if (entered && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: entered.race }; }
     if (!race.locked && s.absTurn - this.stats.lastRaceTurn >= 2 && s.m.energy >= 45) {
       const best = this.pickRace(race.options.filter((o) => o.elig.ok).map((o) => o.race));
       if (best) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: best }; }
+      const late = race.options.filter((o) => !o.elig.ok && o.elig.late && s.m.money > (o.elig.fee || 0) + 200000).map((o) => o.race);
+      const lb = late.length && this.r() < 0.5 ? this.pickRace(late) : null;
+      if (lb) { this.stats.lastRaceTurn = s.absTurn; this.stats.late++; return { action: 'race', race: lb, late: true }; }
     }
     if (s.m.energy < 45) return { action: 'rest' };
     if (s.m.stress > 65) return { action: 'outing', dest: 'quiet' };
@@ -83,7 +149,7 @@ class BotIO {
       case 'train': return { action: 'train', stat: STAT_IDS[Math.floor(this.r() * 6)] };
       case 'social': { const o = a.options.filter((x) => !x.locked); return o.length ? { action: 'social', target: o[0].id } : { action: 'rest' }; }
       case 'outing': return { action: 'outing', dest: ['quiet', 'town', 'night'][Math.floor(this.r() * 3)] };
-      case 'race': { const o = a.options.filter((x) => x.elig.ok); return { action: 'race', race: o[Math.floor(this.r() * o.length)].race }; }
+      case 'race': { const o = a.options.filter((x) => x.elig.ok); return o.length ? { action: 'race', race: o[Math.floor(this.r() * o.length)].race } : { action: 'rest' }; }
       default: return { action: a.id };
     }
   }
@@ -160,7 +226,7 @@ for (let i = 0; i < N; i++) {
   results.push({ seed, ending: s.ending, races: io.stats.races, wins: io.stats.wins, reviews: io.stats.reviews, snaps: io.stats.yearSnapshots,
     g1: s.career.races.filter((r) => r.place === 1 && r.grade === 'G1').length, peak: s.career.peak, years: s.time.careerYear, hail: s.career.hail, status: s.career.status,
     y1: s.career.races.filter((x) => x.cy === 1).map((x) => ({ grade: x.grade, dist: x.distance, place: x.place })),
-    deaf: s.traits.includes('silence'), khan: !!s.bonds.khan?.romance, konig: s.bonds.konig, honor: s.m.honor, alcohol: s.m.alcohol, money: s.m.money, size: JSON.stringify(s).length });
+    deaf: s.traits.includes('silence'), khan: !!s.bonds.khan?.romance, rstage: s.bonds.khan?.rstage ?? 0, io: io.stats, mail: s.inbox.length, mailRate: (s.mailSeq || 0) / Math.max(1, s.absTurn), mailBy: s.inbox.reduce((a, m) => { a[m.from] = (a[m.from] || 0) + 1; return a; }, {}), worth: s.m.worth, diary: s.diary.length, konig: s.bonds.konig, honor: s.m.honor, alcohol: s.m.alcohol, money: s.m.money, size: JSON.stringify(s).length });
   if (VERBOSE || N <= 3) console.log(`game ${i}: ${s.ending} · years ${s.time.careerYear} · races ${io.stats.races} wins ${io.stats.wins} G1 ${results.at(-1).g1} · reviews ${io.stats.reviews.map((p) => (p ? '✓' : '✗')).join('')} · peak world ${s.career.peak.world} · save ${(results.at(-1).size / 1024).toFixed(0)}KB`);
 }
 const dt = ((Date.now() - t0) / 1000).toFixed(1);
@@ -176,6 +242,16 @@ for (let y = 0; y < 3; y++) {
   console.log(`year ${y + 1}: reached ${ys.length}, passed ${ys.filter((x) => x.pass).length} · avg wins ${(ys.reduce((a, x) => a + x.wins, 0) / ys.length).toFixed(1)} graded ${(ys.reduce((a, x) => a + x.graded, 0) / ys.length).toFixed(1)} · stats ${STAT_IDS.map((k) => `${k.slice(0, 3)} ${avg(k)}`).join(' ')}`);
 }
 console.log(`avg races ${(results.reduce((a, r) => a + r.races, 0) / results.length).toFixed(1)} · avg wins ${(results.reduce((a, r) => a + r.wins, 0) / results.length).toFixed(1)} · G1 winners ${count((r) => r.g1 > 0)} · deaf ${count((r) => r.deaf)} · khan ${count((r) => r.khan)} · world top10 ${count((r) => r.peak.world <= 10)} · avg save ${(results.reduce((a, r) => a + r.size, 0) / results.length / 1024).toFixed(0)}KB`);
+{
+  const sum = (f) => results.reduce((a, r) => a + f(r), 0);
+  const eve = {};
+  for (const r of results) for (const [k, v] of Object.entries(r.io.evenings)) eve[k] = (eve[k] || 0) + v;
+  const mb = {};
+  for (const r of results) for (const [k, v] of Object.entries(r.mailBy || {})) mb[k] = (mb[k] || 0) + v;
+  console.log(`mail/turn ${(sum((r) => r.mailRate) / results.length).toFixed(2)} · last-60 senders ${JSON.stringify(mb)}`);
+  console.log(`evenings ${JSON.stringify(eve)} · invites ${sum((r) => r.io.invites)} · free actions ${sum((r) => r.io.free)} · late entries ${sum((r) => r.io.late)} · recaps ${sum((r) => r.io.recaps)}`);
+  console.log(`khan stages ${results.map((r) => r.rstage).join(',')} · max debt avg ${Math.round(sum((r) => r.io.maxDebt) / results.length)} · breaking turns avg ${(sum((r) => r.io.breaking) / results.length).toFixed(1)} · max stress avg ${Math.round(sum((r) => r.io.maxStress) / results.length)} · end alcohol ${results.map((r) => r.alcohol).join(',')} · worth ${results.map((r) => r.worth).join(',')} · mail ${results.map((r) => r.mail).join(',')} · diary ${results.map((r) => r.diary).join(',')}`);
+}
 if (args.includes('--y1')) {
   for (const r of results) console.log(`seed ${r.seed}: ${r.y1.map((x) => `${x.grade}:${x.dist}:${x.place}`).join(' ')}`);
 }

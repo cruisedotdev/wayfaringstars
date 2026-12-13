@@ -92,7 +92,7 @@ export const ENDINGS = [
       'konig: My sister came home.',
       'She doesn’t add anything. With her, that counts as an argument.',
       '--',
-      'Khan comes to Bavaria for the winter. At 04:30 every morning she sings hymns at the Institute’s bells, louder than they are. The elders complain in writing. You hold her hand through all of it.',
+      'Khan hailed the house with you, and she has lived in it ever since. At 04:30 every morning she sings hymns at the Institute’s bells, louder than they are. The elders complain in writing. You hold her hand through all of it.',
       { card: 'ENDING · ACKNOWLEDGED', sub: 'Middle honor. The house took you back, though not all the way.' },
     ],
   },

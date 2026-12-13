@@ -44,7 +44,7 @@ export const COMMON_EVENTS = [
     id: 'out.arcade', pool: 'outing:town', title: 'GAME CENTER', cooldown: 5,
     beats: [
       { if: LOUD, then: [
-        '!! A WALL OF ELECTRONIC SCREAMING.',
+        '!! WHY IS EVERYTHING BEEPING? WHO NEEDS THIS MANY FUCKING BEEPS?',
         'Every machine plays its own song at its own volume. Your teeth hurt.',
         { choice: [
           { text: 'Leave immediately.', do: { m: { stress: 4 } } },
@@ -75,7 +75,7 @@ export const COMMON_EVENTS = [
     beats: [
       'Classmates drag you into a karaoke box, a padded room with a television and one tambourine.',
       { if: LOUD, then: [
-        '!! THE BASS COMES UP THROUGH THE FLOOR AND INTO YOUR SPINE.',
+        '!! WHO TURNED THE BASS UP? I CAN FEEL IT IN MY GODDAMN SPINE!',
         { choice: [
           { text: 'Sing anyway, hands over one ear.', do: { stats: { charisma: 10 }, m: { stress: 10 } } },
           { text: 'Slip out after one song.', do: { stats: { charisma: 3 } } },
@@ -109,7 +109,7 @@ export const COMMON_EVENTS = [
     id: 'out.wins', pool: 'outing:night', title: 'THE OFF-TRACK BETTING HALL', cooldown: 4, weight: 9,
     beats: [
       'The off-track betting hall has ten floors of television screens and men in windbreakers holding folded newspapers.',
-      { if: LOUD, then: ['!! A HUNDRED SCREENS CALLING A HUNDRED RACES AT ONCE.'] },
+      { if: LOUD, then: ['!! A HUNDRED RACES AT ONCE? PICK ONE, YOU ANIMALS!'] },
       'One screen shows a race you know. Another shows a girl you know, losing.',
       { choice: [
         { text: 'Put ¥10,000 on a long shot.', do: { m: { money: -10000, gambling: 8 } },
@@ -131,7 +131,8 @@ export const COMMON_EVENTS = [
         { do: { m: { stress: -6, gambling: 3, money: -5000 } } },
       ], else: [
         { if: LOUD, then: [
-          '!! THE DOORS SLIDE OPEN ON TEN THOUSAND STEEL BALLS FALLING AT ONCE.',
+          'The doors slide open on ten thousand steel balls falling at once.',
+          '!! NO. NO. ABSOLUTELY FUCKING NOT.',
           'You are back on the pavement before you decide to leave.',
           { do: { m: { stress: 15 } } },
         ], else: [
@@ -171,6 +172,8 @@ export const COMMON_EVENTS = [
       'It starts as a dryness at the back of your throat and turns into a stabbing.',
       { choice: [
         { text: 'Give in. Just tonight.', do: { m: { alcohol: 8, stress: -12, energy: -10, money: -2000 } } },
+        { text: 'Breathe it down.', req: { stat: 'willpower', gte: 500 }, lockText: 'You’d need steadier hands than these.', do: { m: { alcohol: -5, stress: -3 }, stats: { willpower: 3 } },
+          then: ['You count breaths until the want is small enough to carry.'] },
         { text: 'Ride it out.', check: { stat: 'willpower', dc: 300 },
           pass: ['It passes, the way bad weather does if you wait it out.', { do: { m: { alcohol: -4 }, stats: { willpower: 6 } } }],
           fail: ['You hold on for an hour, and then you don’t.', { do: { m: { alcohol: 10, stress: -4, energy: -12 } } }] },
@@ -241,12 +244,12 @@ export const COMMON_EVENTS = [
   // ───────────────────────── money trouble ─────────────────────────
   {
     id: 'debt.collector', trigger: 'turn', title: 'INTEREST', once: false, cooldown: 6, priority: 20,
-    when: { money: { lt: -50000 } },
+    when: { meter: 'debt', gte: 50000 },
     beats: [
       'A man who isn’t from the academy is waiting outside your door.',
       'stranger: You owe some people money. They’d like it back, with interest.',
       { choice: [
-        { text: 'Hand over what you have.', do: { m: { money: 30000, stress: 8, standing: -2 } }, then: ['You hand over your watch, your good shoes, and hold back tears as he rips away the wallet you tried to hide. It takes a little off what you owe, nowhere near all of it.'] },
+        { text: 'Hand over what you have.', do: { m: { debt: -30000, stress: 8, standing: -2 } }, then: ['You hand over your watch, your good shoes, and hold back tears as he rips away the wallet you tried to hide. It takes a little off what you owe, nowhere near all of it.'] },
         { text: 'Refuse.', check: { stat: 'strength', dc: 400 },
           pass: ['He looks at you for a long time, then leaves. He’ll be back.', { do: { m: { stress: 10 } } }],
           fail: ['He doesn’t argue. He makes sure you’ll remember him.', { do: { injury: { name: 'Bruised hand', turns: 2 }, m: { stress: 18, standing: -4 } } }] },

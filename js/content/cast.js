@@ -237,6 +237,7 @@ export const WORLD_SCRIPT = [
   { year: 2002, race: 'takarazuka-kinen', order: ['konig', 'manowar'], note: 'König’s Japan debut. Man O’ War second, four lengths back.' },
   { year: 2002, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques by three lengths.' },
   { year: 2003, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques again.' },
+  { year: 2006, race: 'prix-de-larc-de-triomphe', order: ['konig', 'venus'], note: 'Zugzwang König beats Venus Paques. Four lengths.' },
 ];
 
 export function speakerList() {
@@ -252,7 +253,7 @@ export const CHATTER = {
     'A mandarin on your desk, with a note: “For the most glorious grump in Dormitory B.” You eat it.',
   ],
   konig: [
-    'Tea with your sister. She says four words in an hour, and two of them are about your posture.',
+    'Chess with your sister. She says four words in an hour, and two of them are about your posture.',
     'You walk the outer track with König. People coming the other way look up at her and step off the path.',
   ],
   caviar: [

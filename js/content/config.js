@@ -62,6 +62,33 @@ export const CONFIG = {
 
   // ---- Turn economy ----
   stipend: { program: 30000, tracen: 40000, house: 60000, free: 0, solo: 0 },
+  // Monthly rent, charged with the stipend. Program students, Tracen alumnae (they stay at the
+  // academy) and house racers are housed for free; hailing no one means a flat of your own.
+  rent: { program: 0, tracen: 0, house: 0, free: 90000, solo: 70000 },
+  // Share of prize money the runner keeps. During the Program, the Program keeps the rest.
+  prizeShare: { program: 0.2, default: 1 },
+  // Debt: whatever money you can't cover at the end of a turn goes on the books, and grows monthly.
+  debt: { interest: 0.05, collectorAt: 50000 },
+
+  // ---- Race registration (G1 and G2 need an entry made in advance) ----
+  //   lead: register at least this many turns before race day (G1 two months, G2 one).
+  //   window: how far ahead the entry list reaches.  supplementary: late-entry fee, as a share of the winner's prize.
+  //   dread: stress per turn while registered, indexed by turns to go (0 = race day).
+  registration: {
+    G1: { lead: 4, supplementary: 0.12, dread: [5, 4, 3, 2, 1] },
+    G2: { lead: 2, supplementary: 0.12, dread: [3, 2, 1] },
+    window: 12,
+    withdraw: { standing: -1 },
+    scratch: { standing: -3, stress: 4 },
+  },
+
+  // ---- Stress tiers (see engine/life.js) ----
+  stressTiers: [
+    { id: 'breaking', min: 80, label: 'BREAKING' },
+    { id: 'strained', min: 60, label: 'STRAINED' },
+    { id: 'frayed', min: 40, label: 'FRAYED' },
+    { id: 'steady', min: 0, label: '' },
+  ],
   training: {
     main: [38, 50],
     secondary: {

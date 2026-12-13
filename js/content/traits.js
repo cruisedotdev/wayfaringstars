@@ -14,6 +14,16 @@ export const TRAITS = {
     desc: 'Since the stairs, every sound fucks you over. Adaptation dulls it. So would... other things.',
     race: { noiseSensitivity: 1 },
   },
+  depressed: {
+    name: 'Depressed',
+    kind: 'curse',
+    desc: 'It’s been grey since the stairs. Stress hits you twice as hard, and some days it picks what you do for you. Love, a quiet world, beating your sister, or not caring at all would end it.',
+  },
+  numb: {
+    name: 'Numb',
+    kind: 'scar',
+    desc: 'You stopped caring the night you turned the dial up. Stress barely lands now, and nothing good does either. You’ll try things you used to know better than to try.',
+  },
   silence: {
     name: 'Silence',
     kind: 'scar',

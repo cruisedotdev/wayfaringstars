@@ -122,7 +122,7 @@ export class RaceView {
         this.appendComm(`› ${o.label}`, 'dim');
         resolve(o.id);
       };
-      const grid = h('div.tactics', options.map((o, i) => h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(o), title: o.locked ? o.reason : o.desc },
+      const grid = h('div.tactics', options.map((o, i) => h(`button.btn${o.reckless ? '.reckless' : ''}`, { type: 'button', disabled: o.locked || null, onclick: () => pick(o), title: o.locked ? o.reason : o.desc },
         o.odds != null ? h('span.to', `${Math.round(o.odds * 100)}%`) : null,
         h('span.tl', h('span.k', `${i + 1}`), o.label),
         h('span.td', o.locked ? `LOCKED: ${o.reason}` : o.desc))));
