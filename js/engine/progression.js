@@ -4,6 +4,7 @@ import { applyEffects } from './effects.js';
 import { evalCond } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
+import { prizeShare } from './economy.js';
 
 // ───────────────────────── races ─────────────────────────
 
@@ -28,6 +29,10 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
   const renown = table.renown[idx] ?? (place <= field / 2 ? 20 : 0);
   let prize = table.prize[idx] ?? 0;
   if (race.intl) prize = Math.round(prize * 1.5);
+  // The Program keeps most of a student's purse.
+  const purse = prize;
+  const share = prizeShare(game);
+  prize = Math.round((prize * share) / 1000) * 1000;
   const pts = Math.round((table.points[idx] ?? 0) * (race.intl ? cfg.intlPointsMult : 1));
   if (pts > 0) s.career.pts.push([s.world.t, pts]);
 
@@ -42,6 +47,7 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
   }
   if (Object.keys(riv).length) eff.rivalry = riv;
   const lines = applyEffects(eff, game.ctx({ lastRace: rec }));
+  if (purse && share < 1) lines.push({ text: `Program keeps ${fmtMoney(purse - prize)}`, tone: 'info' });
   if (pts > 0) lines.push({ text: `+${pts} ranking pts`, tone: 'up' });
   if (result.emptied && tacticLog.includes('allout') && game.rng.next() < 0.08) {
     lines.push(...applyEffects({ injury: { name: 'Overexertion strain', turns: 2 } }, game.ctx()));

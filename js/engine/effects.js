@@ -12,8 +12,21 @@
 //   queue:   'event.id' | { id, in: 2 }        ending: 'luft.end.lost'
 //   log:     'text'          note: 'shown as an info line'
 //   fn:      (ctx) => [summary lines] | void
+//   ── depth-pass additions ──
+//   rstage:  { khan: 3 | '+1' | '-1' }        romance stage (card on rise)
+//   suspicion: { khan: 2 }   lied: 'khan'      rel: { 'khan:flight': -5 }  (cast-to-cast)
+//   castMood: { flight: -1 }  castStress: { flight: 20 }
+//   linger:  { stress: 3, turns: 3, label: 'A letter from Bavaria' }   stress that stays a while
+//   raceMod: { noise: 0.8, stats: { willpower: 1.05 }, label: 'Khan’s prayer' }   next race only
+//   inv:     { mandarins: 1 }   own: ['earplugs']   card: { title, sub }
+//   mail:    { from: 'khan', text: '…' | ['…', '…'] }   invite: { from, kind, text }
+//   diary:   'an entry in the player character’s voice'   peek: 'KHAN · …'
 import { STAT_IDS, statById } from '../content/stats.js';
 import { signed, fmtMoney, clamp } from './util.js';
+import { fmt } from './scenes.js';
+import { onDrink } from './vice.js';
+import { setStage, stageName } from './romance.js';
+import { addMail, addInvite, addPeek, addDiary } from './inbox.js';
 
 export function applyEffects(eff, ctx) {
   if (!eff) return [];
@@ -43,13 +56,17 @@ export function applyEffects(eff, ctx) {
       const def = g.meterDef(k);
       if (!def) throw new Error(`Unknown meter "${k}"`);
       const before = s.m[k] ?? 0;
-      const after = clamp(before + v, def.min ?? -Infinity, def.max ?? Infinity);
+      // Self-worth is slow to build and quick to lose: gains shrink as it rises.
+      const dv = k === 'worth' && v > 0 ? Math.round(v * Math.max(0.2, 1 - before / 100)) : v;
+      const after = clamp(before + dv, def.min ?? -Infinity, def.max ?? Infinity);
       s.m[k] = after;
       const d = after - before;
+      if (k === 'alcohol' && d > 0) onDrink(g, d);
       if (d === 0 || def.display === 'hidden') continue;
       const good = def.invert ? d < 0 : d > 0;
       const tone = (k === 'stress' || def.vice) ? (d > 0 ? 'down' : 'up') : (good ? 'up' : 'down');
-      if (def.display === 'money') push(`${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone);
+      if (def.display === 'money' && k !== 'money') push(`${def.label} ${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone);
+      else if (def.display === 'money') push(`${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone);
       else if (def.display === 'arrow') push(`${def.label} ${d > 0 ? '↑' : '↓'}`, tone);
       else push(`${def.label} ${signed(Math.round(d))}`, tone);
     }
@@ -86,11 +103,68 @@ export function applyEffects(eff, ctx) {
     }
   }
   if (eff.romance) {
+    // Compatibility: true = at least Together (stage 3); false = back to Thorn in your side at most.
     for (const [id, v] of Object.entries(eff.romance)) {
-      g.bond(id).romance = !!v;
-      push(v ? `♥ ${g.name(id)}` : `♡ ${g.name(id)}`, v ? 'up' : 'down');
+      const b = g.bond(id);
+      const cur = b.rstage ?? 0;
+      const r = v ? (cur < 3 ? setStage(g, id, 3) : null) : (cur > 1 ? setStage(g, id, 1, { exact: true }) : null);
+      b.romance = (b.rstage ?? 0) >= 3;
+      if (r || !v) push(v ? `♥ ${g.name(id)}` : `♡ ${g.name(id)}`, v ? 'up' : 'down');
     }
   }
+  if (eff.rstage) {
+    for (const [id, v] of Object.entries(eff.rstage)) {
+      const r = setStage(g, id, v);
+      if (r) push(`${r.up ? '♥' : '♡'} ${g.name(id)}: ${stageName(r.to)}`, r.up ? 'up' : 'down');
+    }
+  }
+  if (eff.suspicion) {
+    for (const [id, v] of Object.entries(eff.suspicion)) {
+      s.suspicion[id] = Math.max(0, (s.suspicion[id] || 0) + v);
+      if (v > 0) push(`${g.content.cast[id]?.short || g.name(id)} noticed`, 'down');
+    }
+  }
+  if (eff.lied) for (const id of [].concat(eff.lied)) s.lied[id] = (s.lied[id] || 0) + 1;
+  if (eff.rel) {
+    for (const [pair, v] of Object.entries(eff.rel)) {
+      const [a, b] = pair.split(':');
+      for (const [x, y] of [[a, b], [b, a]]) {
+        const c = (s.cast[x] ||= { mood: 0, stress: 20, rel: {} });
+        c.rel ||= {};
+        c.rel[y] = clamp((c.rel[y] || 0) + v, -100, 100);
+      }
+      push(`${g.content.cast[a]?.short || a} ${v >= 0 ? '↔' : '⇹'} ${g.content.cast[b]?.short || b} ${signed(v)}`, 'info');
+    }
+  }
+  if (eff.castMood) for (const [id, v] of Object.entries(eff.castMood)) { const c = (s.cast[id] ||= { mood: 0, stress: 20, rel: {} }); c.mood = clamp((c.mood || 0) + v, -2, 2); }
+  if (eff.castStress) for (const [id, v] of Object.entries(eff.castStress)) { const c = (s.cast[id] ||= { mood: 0, stress: 20, rel: {} }); c.stress = clamp((c.stress || 0) + v, 0, 100); }
+  if (eff.linger) {
+    for (const l of [].concat(eff.linger)) {
+      s.linger.push({ stress: l.stress ?? 2, turns: l.turns ?? 3, label: l.label || 'Something on your mind' });
+      push(`${l.label || 'It stays with you'} (${l.turns ?? 3} turns)`, 'down');
+    }
+  }
+  if (eff.raceMod) {
+    const cur = s.raceMods || { noise: 1, stats: {}, labels: [] };
+    if (eff.raceMod.noise) cur.noise *= eff.raceMod.noise;
+    for (const [k, v] of Object.entries(eff.raceMod.stats || {})) cur.stats[k] = (cur.stats[k] || 1) * v;
+    if (eff.raceMod.label) cur.labels.push(eff.raceMod.label);
+    s.raceMods = cur;
+    if (eff.raceMod.label) push(`Next race: ${eff.raceMod.label}`, 'up');
+  }
+  if (eff.inv) {
+    for (const [id, v] of Object.entries(eff.inv)) {
+      s.inv[id] = Math.max(0, (s.inv[id] || 0) + v);
+      if (!s.inv[id]) delete s.inv[id];
+      push(`${v > 0 ? '+' : '−'} ${g.content.items?.[id]?.name ?? id}`, 'info');
+    }
+  }
+  if (eff.own) for (const id of [].concat(eff.own)) { if (!s.owned[id]) { s.owned[id] = true; push(`Got: ${g.content.items?.[id]?.name ?? id}`, 'up'); } }
+  if (eff.card) g.pushCard(eff.card.title, eff.card.sub || '');
+  if (eff.mail) for (const m of [].concat(eff.mail)) addMail(s, m.from, [].concat(m.text).map((t) => fmt(t, ctx)));
+  if (eff.invite) for (const iv of [].concat(eff.invite)) addInvite(s, iv);
+  if (eff.peek) addPeek(s, eff.peek);
+  if (eff.diary) addDiary(s, eff.diary);
   if (eff.traits) {
     for (const t of eff.traits.remove || []) {
       if (s.traits.includes(t)) { s.traits = s.traits.filter((x) => x !== t); push(`Lost trait: ${g.content.traits[t]?.name ?? t}`, 'info'); }

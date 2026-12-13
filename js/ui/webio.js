@@ -6,6 +6,7 @@ import { RaceView } from './race.js';
 import { careerSummaryView } from './summary.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
 import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
+import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -38,6 +39,8 @@ export class WebIO {
       h('span.brand', 'WAYFARING STARS'),
       h('span.when', s.time.phase === 'pre' ? `${s.name} · Before` : `${s.name} · ${phaseLabel(s)} · ${dateLabel(s)}`),
       h('span.menu',
+        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { await mailModal(this.game); this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail' }) : null,
+        s.time.phase !== 'pre' ? btn('DIARY', () => diaryModal(this.game), { cls: 'pixel ghost', title: 'Her diary' }) : null,
         btn('LOG', () => this.showLog(), { cls: 'pixel ghost', title: 'Recent events and past scenes' }),
         btn('SAVE', () => this.showSave(), { cls: 'pixel ghost', title: 'Save slot and export code' }),
         btn('OPTIONS', () => this.app.openSettings(), { cls: 'pixel ghost' }),
@@ -200,8 +203,8 @@ export class WebIO {
     const st = this.ensureStory();
     let el;
     if (l.style === 'say' && l.speaker) {
-      el = h('div.ln.say', h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), h('span.what', l.text));
-      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text });
+      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), h('span.what', l.text));
+      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text, x: l.intrude ? 1 : 0 });
     } else if (l.style === 'pause') {
       st.append(h('div.ln.pause'));
       this.record({ s: 'pause' });
@@ -226,7 +229,7 @@ export class WebIO {
 
   async card(c) {
     const st = this.ensureStory();
-    st.append(h('div.card', h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
+    st.append(h(`div.card${c.kind ? '.' + c.kind : ''}`, c.kind === 'romance' ? h('div.ck', '♥') : c.kind === 'milestone' ? h('div.ck', 'UNLOCKED') : null, h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
     this.record({ s: 'card', t: c.title, sub: c.sub || '' });
     this.scrollDown();
     this.dirty = true;
@@ -269,9 +272,10 @@ export class WebIO {
         const meta = [];
         if (o.odds != null) meta.push(`${o.checkLabel || 'Check'} · ${Math.round(o.odds * 100)}%`);
         if (o.hint) meta.push(o.hint);
-        if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
-        box.append(h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
-          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null));
+        if (o.locked && o.reason && o.lockStyle !== 'inner') meta.push(`LOCKED: ${o.reason}`);
+        box.append(h(`button.btn${o.lockStyle === 'inner' ? '.inner-lock' : ''}`, { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
+          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null,
+          o.locked && o.lockStyle === 'inner' ? h('span.meta.inner', o.reason) : null));
       });
       const onKey = (e) => {
         if (modalOpen()) return;
@@ -307,6 +311,18 @@ export class WebIO {
     return new Promise((resolve) => {
       renderHub(this, model, resolve);
     });
+  }
+
+  // ───────────── evening & month end ─────────────
+  evening(model) {
+    this.story = null;
+    this.renderTopbar();
+    return new Promise((resolve) => renderEvening(this, model, resolve));
+  }
+
+  async recap(model) {
+    this.story = null;
+    await recapModal(this.game, model);
   }
 
   // ───────────── racing ─────────────
@@ -392,7 +408,7 @@ const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
 // One line of a stored scene, rendered for the LOG transcript view.
 function transcriptLine(r) {
   switch (r.s) {
-    case 'say': return h('div.ln.say', h('span.who', { style: { color: r.c } }, r.who), h('span.what', r.t));
+    case 'say': return h(`div.ln.say${r.x ? '.intrude' : ''}`, h('span.who', { style: { color: r.c } }, r.who), h('span.what', r.t));
     case 'pause': return h('div.ln.pause');
     case 'card': return h('div.card', h('div.ct', r.t), r.sub ? h('div.cs', r.sub) : null);
     case 'fx': return h('div.fx', r.fx.map(([t, tone]) => h(`span.${tone}`, t)));

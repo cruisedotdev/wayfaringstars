@@ -33,7 +33,7 @@ const app = {
     try {
       state = await readSlot(slot);
       if (!state) throw new Error('That slot is empty.');
-      if (state.v !== SAVE_VERSION) throw new Error(`Save version ${state.v} doesn’t match this build (${SAVE_VERSION}).`);
+      if ((state.v ?? 1) > SAVE_VERSION) throw new Error(`This save is from a newer build (version ${state.v}; this build reads up to ${SAVE_VERSION}).`);
     } catch (e) {
       await alertBox('LOAD FAILED', e.message);
       return;

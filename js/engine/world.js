@@ -305,6 +305,7 @@ export function simulateWorldTurn(game, playerRun) {
   const s = game.state;
   const w = s.world;
   const news = [];
+  const castResults = [];
   const races = game.content.calendar.byTurn[s.time.turn];
   for (const race of races) {
     let result;
@@ -318,6 +319,7 @@ export function simulateWorldTurn(game, playerRun) {
       result = applyScript(game, race, result);
     }
     award(game, race, result);
+    for (const row of result) if (w.npcs[row.id]?.cast) castResults.push({ id: row.id, race: race.name, raceId: race.id, grade: race.grade, place: row.place, field: result.length });
     if (race.grade === 'G1') {
       const win = result[0];
       news.push({ t: w.t, year: s.time.year, turn: s.time.turn, race: race.name, winner: win.id === 'player' ? s.name : win.name, winnerId: win.id, second: result[1]?.name, cast: !!w.npcs[win.id]?.cast });
@@ -338,6 +340,7 @@ export function simulateWorldTurn(game, playerRun) {
   }
   w.news = [...news, ...w.news].slice(0, 40);
   w.t += 1;
+  news.castResults = castResults;
   return news;
 }
 

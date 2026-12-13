@@ -171,6 +171,8 @@ export const COMMON_EVENTS = [
       'It starts as a dryness at the back of your throat and turns into a stabbing.',
       { choice: [
         { text: 'Give in. Just tonight.', do: { m: { alcohol: 8, stress: -12, energy: -10, money: -2000 } } },
+        { text: 'Breathe it down.', req: { stat: 'willpower', gte: 500 }, lockText: 'You’d need steadier hands than these.', do: { m: { alcohol: -5, stress: -3 }, stats: { willpower: 3 } },
+          then: ['You count breaths until the want is small enough to carry.'] },
         { text: 'Ride it out.', check: { stat: 'willpower', dc: 300 },
           pass: ['It passes, the way bad weather does if you wait it out.', { do: { m: { alcohol: -4 }, stats: { willpower: 6 } } }],
           fail: ['You hold on for an hour, and then you don’t.', { do: { m: { alcohol: 10, stress: -4, energy: -12 } } }] },
@@ -241,12 +243,12 @@ export const COMMON_EVENTS = [
   // ───────────────────────── money trouble ─────────────────────────
   {
     id: 'debt.collector', trigger: 'turn', title: 'INTEREST', once: false, cooldown: 6, priority: 20,
-    when: { money: { lt: -50000 } },
+    when: { meter: 'debt', gte: 50000 },
     beats: [
       'A man who isn’t from the academy is waiting outside your door.',
       'stranger: You owe some people money. They’d like it back, with interest.',
       { choice: [
-        { text: 'Hand over what you have.', do: { m: { money: 30000, stress: 8, standing: -2 } }, then: ['You hand over your watch, your good shoes, and hold back tears as he rips away the wallet you tried to hide. It takes a little off what you owe, nowhere near all of it.'] },
+        { text: 'Hand over what you have.', do: { m: { debt: -30000, stress: 8, standing: -2 } }, then: ['You hand over your watch, your good shoes, and hold back tears as he rips away the wallet you tried to hide. It takes a little off what you owe, nowhere near all of it.'] },
         { text: 'Refuse.', check: { stat: 'strength', dc: 400 },
           pass: ['He looks at you for a long time, then leaves. He’ll be back.', { do: { m: { stress: 10 } } }],
           fail: ['He doesn’t argue. He makes sure you’ll remember him.', { do: { injury: { name: 'Bruised hand', turns: 2 }, m: { stress: 18, standing: -4 } } }] },

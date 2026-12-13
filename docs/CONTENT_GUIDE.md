@@ -21,7 +21,10 @@ npm run sim       # 20 headless full playthroughs (crashes + balance readout)
 | `races_au.js` | AU-only races. |
 | `art.js` | Text art blocks, referenced by key. |
 | `events_common.js` | Events any path can get (outings, cravings, training, betting…). |
-| `paths/<id>/` | A playable character: `index.js` (definition), `prologue.js`, `story.js`, `endings.js`. |
+| `life.js` | Romance stage names, morning states, stat milestones, default evening lines. |
+| `cast_ai.js` | The living cast: how often each character reaches out, who she seeks out, starting relationships, who notices a drink where. |
+| `shop.js` | Shop items, gift likes and dislikes, sending money home. |
+| `paths/<id>/` | A playable character: `index.js` (definition), `prologue.js`, `story.js`, `endings.js`, and `depth/` (evening, cast life, diary, voice; see Depth systems below). |
 | `index.js` | Registers paths. Sealed paths appear in the menu as "coming later". |
 
 ## Events
@@ -135,3 +138,120 @@ Copy `paths/eureka_luft/` and edit `index.js`:
 - `hailOptions` — graduation choices that replace or add to the defaults (house / Tracen).
 
 Then register it in `js/content/index.js` (replace its sealed placeholder).
+
+## Depth systems (evening, living cast, money, the voice)
+
+Each turn now runs: **turn start** (stipend/rent/interest, morning state, withdrawal, entry dread,
+the cast's own turns, events, cravings) → **hub** (free actions, then one day action) → **evening**
+(one more choice) → **turn end** (world, bets, vices, debt, diary, month-end recap). Engine files:
+`engine/evening.js`, `engine/castsim.js`, `engine/life.js`, `engine/vice.js`, `engine/economy.js`,
+`engine/entries.js`, `engine/romance.js`, `engine/inbox.js`.
+
+Lüft's depth content lives in `js/content/paths/eureka_luft/depth/`, one module per area. Each
+default-exports `{ events, castLife, giftLines, chatter, crises, diary, voice, dates }` (all
+optional) and `depth/index.js` merges them into the path.
+
+### Event pools the engine plays
+
+| pool | when | ctx extras |
+|---|---|---|
+| `invite:<id>:<kind>` · `invite:<id>` | you accept someone's invitation for the evening | `target`, `invite {from, kind, text}` |
+| `evening:<id>` | you drop by someone's room in the evening | `target` |
+| `gift:<id>:<itemId>` · `gift:<id>:<tier>` | you give a gift (tier: love/like/neutral/dislike/repeat) | `target`, `gift {id, name, tier}` |
+| `date:<placeId>` · `date` | an evening date (romance stage 3+) | `target`, `date {id, name, price, tier}` |
+| `drink:machine` · `drink:room` · `drink:bar` | drinking in the evening | `where` |
+| `call:home` | calling Ibaraki | |
+| `home:letter` | a couple of turns after sending money home | |
+| `intro:<a>:<b>` · `intro` | introducing two people (CHA 200+) | `pair [a, b]`, `introOk` |
+| `sleep` | rarely, on an early night | |
+| `race:after` | after every race, after `race_after` triggers | `race`, `lastRace` |
+| `social:<id>` · `craving:<vice>` · `bet:won`/`bet:lost` | as before | |
+
+The engine applies the base effects for these (bond, stress, money) itself, so a pool event only
+needs its own extra effects. Keep evening scenes short: 3–8 beats.
+
+### Romance stages
+
+`rstage` 0 Roommates → 1 Thorn in your side → 2 Something there → 3 Together → 4 Steady. Separate
+from bond, shown in BONDS, and every rise shows a full-screen card. `{ romance: 'khan' }` (old
+condition and effect) means stage 3+. Stage 0→1 is automatic once rivalry passes 20. Content
+moves the rest: `{ do: { rstage: { khan: 2 } } }` raises her to at least stage 2 (never lowers);
+`'+1'` / `'-1'` move one step; `'=1'` sets it exactly (use that to knock it back). "Make a move" in the evening plays `path.romances.khan.yes`
+when stage ≥ 2 and the `ready` condition holds, otherwise `.no` and a 6-turn cooldown.
+The turn a stage last changed is kept in `bond.rstageAt` (absolute turn), for "together for N
+turns" checks.
+
+Turn-trigger events can share a `group` (e.g. `group: 'khanArc'`): at most one event from a group
+plays in a turn, so a character's arc beats don't stack. `socialGate.<id>` (path data) locks a
+person in See someone and Social with a `reason` (and stops Linder's invites). `relocation: { when,
+with: { id: true | cond }, reason, drinkLabels, eveningText }` moves the player (Lüft home in
+Bavaria): only the people in `with` are around; the rest are locked with `reason` and send mail only.
+
+### New conditions
+
+```js
+{ rstage: 'khan', gte: 3 }        { suspicion: 'khan', gte: 3 }   { lied: 'khan' }  // lied to her before
+{ rel: 'flora:khan', gte: 40 }    { castStress: 'caviar', gte: 60 }   { castMood: 'manowar', lte: -1 }
+{ castRace: { id: 'caviar', won: true, grade: 'G1' } }   // something the cast did on the track this turn
+{ owned: 'earplugs' }   { has: 'mandarins' }               // upgrade owned / gift in inventory
+{ dry: { gte: 4 } }     { withdrawal: { gte: 1 } }          // turns without a drink; withdrawal stage 0–3
+{ hangover: { gte: 1 } } { morning: 'stairs' }  { slept: 'early' }  { drank: true }   // drank today
+{ here: 'khan' }   // she's where the player is (see path.relocation)
+{ lastRace: { won: true, recent: 2, intl: true } }   // recent: within 2 turns; intl: abroad
+{ stressTier: 'strained' }  // steady (<40) · frayed (40+) · strained (60+) · breaking (80+); also { in: [...] }
+{ registered: 'tenno-sho-autumn' }   { target: 'khan' }   { inviteKind: 'roof' }   { datePlace: 'roof' }
+{ gift: 'incense' }   { giftTier: 'love' }
+{ meter: 'worth', lt: 25 }   // Lüft's hidden self-worth (0–100, starts 18)
+{ meter: 'debt', gte: 50000 }
+```
+
+### New effects
+
+```js
+{ rstage: { khan: '+1' } }   { suspicion: { khan: 2 } }   { lied: 'khan' }   { rel: { 'flora:khan': 5 } }
+{ castMood: { caviar: -1 } }  { castStress: { flight: 20 } }
+{ linger: { stress: 2, turns: 4, label: 'The letter' } }   // stress every turn for a while
+{ raceMod: { noise: 0.7, stats: { willpower: 1.03 }, label: 'Khan prayed at the gate' } }  // next race only
+{ inv: { mandarins: 1 } }  { own: 'earplugs' }
+{ mail: { from: 'khan', text: ['line one', 'line two'] } }   { invite: { from: 'flight', kind: 'hangar', text: '…' } }
+{ peek: 'KHAN · Pray → Eureka Lüft (62)' }   { diary: 'a line in her diary' }   { card: { title, sub } }
+{ m: { worth: 2, debt: -30000 } }
+```
+
+### Choices
+
+```js
+{ text: 'Accept the compliment.', req: { meter: 'worth', gte: 35 }, lockText: 'You can’t make yourself say it.' }
+{ text: 'Tell her it’s fine.', kind: true }   // a kind reply: costs stress when Frayed or worse
+```
+
+Locked choices stay visible. With `lockText` the reason is shown in her voice instead of the
+requirement. Charisma checks are harder when Frayed or worse (the UI shows the label).
+
+### Path data
+
+- `castLife.<id>`: the words for the living cast (profiles in `content/cast_ai.js`):
+  - `invites: [{ text, kind, when, weight }]` the invitation line ("Khan bangs on the wall: roof, now.")
+  - `mail: [{ id, text: string | [strings], when, once, cooldown, weight }]` keitai mail. Each string
+    in an array is a separate message. Khan uses too many emoji; Flight sends three, then "nvm";
+    König sends one word.
+  - `hesitateMail`: mail sent when she wanted to invite you and talked herself out of it (Flight).
+  - `goals: [{ text, when }]` what she's after this month (shown in the peek/recap).
+  - `lines: { see: { <otherId>: [...], _: [...] }, train: [...], rest: [...], out: [...] }`
+    recap lines for what she did with her own turn; `{a}` = her short name, `{b}` = the other's.
+- `giftLines.<id>`: `{ love, like, neutral, dislike, repeat: [lines], items: { <itemId>: [lines] } }`.
+- `chatter.<id>`: extra idle lines for Socialize and evening visits; `{ when, text }` lines are
+  preferred when they match (wins that echo, romance stages, her state).
+- `crises: [{ id, cast, when, need, event, missed, missedMail, turns }]`: a cast member's own bad
+  turn. If `need` holds you get `event` (queued now), otherwise you hear secondhand (`missed`
+  event next turn, and/or `missedMail`). Fires once.
+- `diary: [{ id, when, text | [texts], weight, priority, cooldown (30), once, tone }]` one entry is
+  written at the end of each turn if any match; highest priority tier wins.
+- `voice: [{ text, when, after: [castIds], weight }]` the inner voice (`voice:` speaker, "???").
+  It cuts in uninvited after someone else's line in story scenes, at most once a scene, more often
+  when self-worth is low, stress high, or she's drinking. Lines with `after` only follow that speaker.
+- `dates: [{ id, name, price, loud, taste: { khan: 'love' }, desc, line, when }]`.
+
+### Placeholders
+
+Also `{target}` (`{target:short}`), `{gift}`, `{date}`, `{money}`, `{debt}`.

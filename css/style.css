@@ -375,3 +375,79 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
   #topbar .when { display: none; }
   .setting { grid-template-columns: 1fr; }
 }
+
+/* ── DEPTH PASS: evening, mail, diary, recap, entries, money ── */
+#topbar .btn.unread { color: var(--hi); border-color: var(--line); }
+.evening { max-width: 900px; margin: 0 auto; padding: 22px 20px 60px; }
+.eve-head { display: grid; grid-template-columns: 1fr 260px; gap: 4px 20px; align-items: end; border-bottom: 1px solid var(--faint); padding-bottom: 10px; margin-bottom: 18px; }
+.eve-title { font-family: var(--pixel); font-size: clamp(44px, 8vw, 80px); line-height: 0.85; color: var(--hi); letter-spacing: 4px; }
+.eve-sub { grid-column: 1; }
+.eve-meters { grid-column: 2; grid-row: 1 / span 2; }
+.eve-warn { grid-column: 1 / -1; font-size: 0.9em; }
+.invite { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dotted var(--ghost); }
+.invite .iv-text b { font-family: var(--pixel); font-size: 20px; font-weight: normal; letter-spacing: 1px; }
+.actions-grid .btn.tempt { border-color: var(--down); }
+.actions-grid .btn.tempt .al { color: var(--down); }
+.actions-grid .btn.tempt:hover .al { color: var(--bg); }
+.opt-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: stretch; }
+.opt-row .move { align-self: stretch; }
+.panel select, .panel .gift { background: var(--bg); color: var(--fg); border: 1px solid var(--faint); font: inherit; font-size: 0.85em; padding: 1px 4px; max-width: 220px; }
+.subhead { font-size: 11px; letter-spacing: 2px; margin: 12px 0 6px; }
+.row.wrap { flex-wrap: wrap; }
+.small { font-size: 12px; }
+.entry-row { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 8px; align-items: center; font-size: 0.86em; padding: 4px 0; border-bottom: 1px dotted var(--ghost); }
+.entry-row .es { font-size: 0.9em; text-align: right; }
+.tier-line { margin-top: 4px; font-size: 12px; }
+.bond-row .stage { font-size: 11px; }
+.win.morning .morning-text { margin: 6px 0; font-size: 0.9em; color: var(--fg); font-style: italic; }
+.win.morning .notes { font-size: 0.8em; color: var(--dim); }
+.win.morning .note { padding: 1px 0; border-bottom: 1px dotted var(--ghost); }
+.peeks { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 4px; }
+.peek { border: 1px solid var(--faint); padding: 2px 8px; font-size: 12px; color: var(--dim); animation: lnIn .5s; background: var(--bg); }
+.peek .pk-dot { color: var(--up); margin-right: 6px; animation: blink 1.4s steps(2) infinite; }
+/* keitai: a narrow phone screen inside the window vocabulary */
+.win.phone { max-width: 420px; margin: 0 auto; }
+.mail { max-height: 60vh; overflow: auto; scrollbar-width: thin; }
+.mail-grp { padding: 8px 0; border-bottom: 1px dotted var(--faint); }
+.mail-from { font-size: 0.85em; margin-bottom: 4px; }
+.mail-msg { border: 1px solid var(--faint); border-radius: 0; padding: 3px 8px; margin: 3px 0; max-width: 92%; font-size: 0.92em; color: var(--hi); }
+/* diary: ruled notebook */
+.diary { max-height: 62vh; overflow: auto; scrollbar-width: thin; padding-right: 6px; }
+.dentry { padding: 8px 0 10px; border-bottom: 1px dashed var(--faint); }
+.dentry .dd { font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+.dentry .dt { font-size: 15px; line-height: 1.55; font-style: italic; margin-top: 2px; }
+.dentry.dark .dt { color: var(--dim); }
+.dentry.warm .dt { color: var(--hi); }
+.dentry.shaky .dt { letter-spacing: 0.5px; animation: shake 4s ease-in-out infinite; }
+.dentry.flat .dt { font-style: normal; color: var(--dim); }
+@keyframes shake { 0%, 92%, 100% { transform: none; } 94% { transform: translateX(-1px); } 96% { transform: translateX(1px); } 98% { transform: translateX(-1px); } }
+body.calm .dentry.shaky .dt { animation: none; }
+/* month-end recap */
+.recap { max-width: 860px; }
+.recap-title { font-family: var(--pixel); font-size: clamp(40px, 7vw, 70px); color: var(--hi); line-height: 0.9; letter-spacing: 3px; text-align: center; }
+.recap-sub { text-align: center; margin-bottom: 14px; }
+.recap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 14px; }
+.recap .kv2 { display: flex; justify-content: space-between; gap: 10px; font-size: 0.86em; padding: 2px 0; border-bottom: 1px dotted var(--ghost); }
+.recap-line { font-size: 0.85em; padding: 2px 0; }
+.recap-stats { display: flex; flex-wrap: wrap; gap: 2px; }
+.modal:has(.recap) { max-width: 900px; }
+/* cards: romance stage / milestone fill the stage */
+.story .card.romance, .story .card.milestone { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
+.story .card .ck { font-family: var(--pixel); color: var(--dim); letter-spacing: 6px; font-size: 20px; margin-bottom: 10px; }
+.story .card.romance .ck { color: var(--down); font-size: 40px; letter-spacing: 0; }
+/* the voice that isn't anyone */
+.story .ln.say.intrude, .transcript .ln.say.intrude { opacity: 0.85; }
+.story .ln.say.intrude .what, .transcript .ln.say.intrude .what { color: var(--dim); font-style: italic; letter-spacing: 0.5px; }
+.story .ln.say.intrude { animation: intrude .5s steps(3), lnIn .35s; }
+@keyframes intrude { 0% { transform: translateX(-3px); opacity: 0.2; } 50% { transform: translateX(2px); } 100% { transform: none; } }
+body.calm .story .ln.say.intrude { animation: lnIn .35s; }
+/* a choice you can see and can't take */
+.story .choices .btn.inner-lock:disabled { color: var(--dim); border-style: dashed; }
+.story .choices .btn .meta.inner { font-style: italic; color: var(--dim); }
+@media (max-width: 760px) {
+  .eve-head { grid-template-columns: 1fr; }
+  .eve-meters { grid-column: 1; grid-row: auto; }
+  .entry-row { grid-template-columns: 34px 1fr auto; }
+  .entry-row .es { grid-column: 2; text-align: left; }
+}
+.recap { border: 1px solid var(--line); background: var(--bg); padding: 18px 18px 14px; }

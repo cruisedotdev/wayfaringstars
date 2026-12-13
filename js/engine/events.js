@@ -53,7 +53,15 @@ export function turnStartEvents(game) {
   out.push(...fixed);
   const cond = game.content.events.filter((ev) => ev.trigger === 'turn' && !ev.at && allowed(game, ev, ctx) && (!ev.chance || game.rng.next() < ev.chance));
   cond.sort((a, b) => (b.priority || 0) - (a.priority || 0));
-  out.push(...cond.slice(0, Math.max(0, 2 - fixed.length)));
+  // At most one event per `group` a turn (e.g. a romance arc), so beats don't stack.
+  const groups = new Set(out.map((e) => e.group).filter(Boolean));
+  const room = Math.max(0, 2 - fixed.length);
+  for (const ev of cond) {
+    if (out.length >= fixed.length + room + due.length) break;
+    if (ev.group && groups.has(ev.group)) continue;
+    if (ev.group) groups.add(ev.group);
+    out.push(ev);
+  }
   return dedupe(out);
 }
 

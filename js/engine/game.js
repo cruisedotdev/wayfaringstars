@@ -4,7 +4,39 @@ import { CORE_METERS, STAT_IDS } from '../content/stats.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld } from './world.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+
+// Fields added after a save format was first shipped. upgradeState() fills any that are missing, so
+// older saves load into newer builds (idempotent: safe to run on every load).
+export function freshExtras() {
+  return {
+    morning: null, hangover: 0, sleptEarly: false, restStreak: 0, linger: [],
+    vice: { dry: 0, lastDrink: -99, drankToday: false, relapses: 0, peakDry: 0 },
+    suspicion: {}, lied: {},
+    inv: {}, owned: {}, giftLog: {}, sentHome: {},
+    cast: {}, invites: [], inbox: [], mailSeq: 0, peeks: [],
+    diary: [], diaryUsed: {}, recap: null, pendingCards: [], raceMods: null, lastCastResults: [],
+    ranRaceId: null, raceDrink: false, turnNotes: [],
+  };
+}
+
+export function upgradeState(state, content) {
+  const p = content.paths[state.pathId];
+  const extras = freshExtras();
+  for (const [k, v] of Object.entries(extras)) if (state[k] === undefined) state[k] = v;
+  for (const [k, v] of Object.entries(freshExtras().vice)) if (state.vice[k] === undefined) state.vice[k] = v;
+  if (state.m.debt === undefined) state.m.debt = 0;
+  // A v1 save may carry negative money; that is debt now.
+  if (state.m.money < 0) { state.m.debt += -state.m.money; state.m.money = 0; }
+  for (const [k, d] of Object.entries(p?.meters || {})) if (state.m[k] === undefined) state.m[k] = d.start ?? 0;
+  state.career.entries ||= [];
+  for (const b of Object.values(state.bonds || {})) {
+    if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
+    if (b.dates === undefined) b.dates = 0;
+  }
+  state.v = SAVE_VERSION;
+  return state;
+}
 
 export class Game {
   constructor(content, state) {
@@ -13,12 +45,13 @@ export class Game {
     this.rng = new StateRNG(state);
     this.path = content.paths[state.pathId];
     if (!this.path) throw new Error(`Unknown path ${state.pathId}`);
+    upgradeState(state, content);
   }
 
   static create(content, pathId, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0) {
     const p = content.paths[pathId];
     const meters = {
-      energy: 100, stress: 0, mood: 0, money: 0, renown: 0, standing: 0, alcohol: 0, gambling: 0,
+      energy: 100, stress: 0, mood: 0, money: 0, debt: 0, renown: 0, standing: 0, alcohol: 0, gambling: 0,
       ...Object.fromEntries(Object.entries(p.meters || {}).map(([k, d]) => [k, d.start ?? 0])),
       ...(p.start.m || {}),
     };
@@ -37,6 +70,7 @@ export class Game {
       injury: null, bet: null, log: [], seen: {}, cooldown: {}, queue: [], absTurn: 0,
       pendingEnding: null, ending: null, notices: [],
       world: null,
+      ...freshExtras(),
     };
     const g = new Game(content, state);
     for (const [id, b] of Object.entries(p.start.bonds || {})) Object.assign(g.bond(id), b);
@@ -63,7 +97,7 @@ export class Game {
 
   bond(id) {
     const b = this.state.bonds;
-    if (!b[id]) b[id] = { bond: 0, rivalry: 0, met: false, romance: false };
+    if (!b[id]) b[id] = { bond: 0, rivalry: 0, met: false, romance: false, rstage: 0, dates: 0 };
     return b[id];
   }
 
@@ -80,7 +114,23 @@ export class Game {
 
   addMeter(k, v) {
     const def = this.meterDef(k);
-    this.state.m[k] = clamp((this.state.m[k] ?? 0) + v, def.min ?? -Infinity, def.max ?? Infinity);
+    const before = this.state.m[k] ?? 0;
+    if (k === 'worth' && v > 0) v = Math.round(v * Math.max(0.2, 1 - before / 100)); // see effects.js
+    this.state.m[k] = clamp(before + v, def.min ?? -Infinity, def.max ?? Infinity);
+  }
+
+  // Spend money; returns false (and spends nothing) if `allowDebt` is off and it can't be covered.
+  spend(amount, allowDebt = true) {
+    const s = this.state;
+    if (amount <= 0) return true;
+    if (!allowDebt && s.m.money < amount) return false;
+    s.m.money -= amount;
+    return true;
+  }
+
+  // Queue a full-screen card (romance stages, milestones). Drained by the flow between scenes.
+  pushCard(title, sub = '', kind = 'card') {
+    this.state.pendingCards.push({ title, sub, kind });
   }
 
   countWins(kind = 'any', scope) {

@@ -2,7 +2,7 @@
 // Every branch is wired and playable. Beats marked PLACEHOLDER are hooks for the full write.
 //
 // Path meters: honor (0–100), fracture (0–100; at 100 → The Overload), adaptation (0–100; 70 = adapted).
-// Key flags: oath, oathRenewed, oathRevoked, oathClaimed, motherDead, khanConfessed, khanRejected,
+// Key flags: oath, oathRenewed, oathRevoked, oathClaimed, motherDead, khanConfessed, khanRejected (asked too early; khanTooEarly counts),
 //            knighted, beatKonig, beatKonigG1, konigTruce, konigWar, rockBottom, stairsClue,
 //            mowNews / mowBored / mowDropped (Man O' War's boredom), linderMet / linderRisk /
 //            linderCovered / linderStopped / linderRecalled (Moka Linder).
@@ -143,7 +143,7 @@ export const STORY = [
     title: 'THE MACHINE BEHIND DORM B', sub: '01:30',
     beats: [
       'There’s a vending machine behind Dormitory B that sells beer. Nobody knows why, and nobody has ever asked.',
-      'It hums at 60 hertz and glows like a shrine.',
+      'It hums at 50 hertz and glows like a shrine.',
       { choice: [
         { text: 'Feed it coins.', do: { m: { alcohol: 10, stress: -10, money: -600 } }, then: ['The can is cold and the world gets a little smaller. You hate how good that feels.'] },
         { text: 'Unplug it.', check: { stat: 'willpower', dc: 220 },
@@ -319,7 +319,7 @@ export const STORY = [
       'A letter with the house seal, in your stepmother’s hand. Not your sister’s.',
       '~ “I watch all your results. Your left hand is still lazy at the turn. Fix it. I am proud of you. S.”',
       'That’s the whole letter. You read it eleven times.',
-      { do: { m: { honor: 3, stress: -6 }, stats: { willpower: 6 } } },
+      { do: { m: { honor: 3, stress: -6 }, stats: { willpower: 6 }, linger: { stress: 2, turns: 3, label: 'Her letter' } } },
     ],
   },
   {
@@ -360,7 +360,7 @@ export const STORY = [
   },
   {
     id: 'luft.y2.mother', at: { programYear: 2, turn: 13 }, priority: 100,
-    title: 'THE LETTER FROM BAVARIA', sub: 'Early July 2003',
+    title: 'THE LETTER FROM BAVARIA', sub: 'Late July 2003',
     beats: [
       'The Director comes to your room herself. She knocks so softly you nearly miss it.',
       'director: Eureka. Sit down.',
@@ -386,7 +386,7 @@ export const STORY = [
         { text: 'Find something to drink.', do: { m: { alcohol: 20, fracture: 8, stress: 5 }, add: { binges: 1 } },
           then: ['First the machine behind Dorm B, then a konbini, then a bar in Fuchu whose name you never learn.'] },
       ] },
-      { do: { flags: { motherDead: true } }, silent: true },
+      { do: { flags: { motherDead: true }, linger: { stress: 3, turns: 6, label: 'Spießkönig' } }, silent: true },
       // The oath now belongs to the new Head of Estate.
       { if: { any: [{ bond: 'konig', gte: 50 }, { flag: 'konigTruce' }] }, then: [
         '--', 'Three days later there’s a note under your door in your sister’s hand.', '~ “Her oath is mine now. I keep it. Z.”',
@@ -607,8 +607,10 @@ export const STORY = [
         { text: 'Go and get it.', do: { m: { alcohol: 9, stress: -12, energy: -8, money: -2500, honor: -2 } }, then: ['The world steps back from you. You hate how grateful you are.'] },
         { text: 'Wake Khan.', req: { bond: 'khan', gte: 40 }, do: { m: { alcohol: -6, stress: -6 }, bond: { khan: 4 }, rivalry: { khan: 2 } },
           then: ['khan: (instantly, at full volume) A TEMPTATION! Eejee, wake up!', 'She sits on the end of your bed and prays over you until three in the morning. By then you’re too annoyed to want anything except for her to stop.', 'player: I hate you.', 'khan: I know. Go to sleep.'] },
-        { text: 'Go out to the greenhouse. Flora’s usually up.', req: { bond: 'flora', gte: 25 }, do: { m: { alcohol: -5, stress: -8 }, bond: { flora: 4 } },
+        { text: 'Go out to the greenhouse. Flora’s usually up.', req: { all: [{ bond: 'flora', gte: 25 }, { calYear: { lte: 2003 } }] }, do: { m: { alcohol: -5, stress: -8 }, bond: { flora: 4 } },
           then: ['Flora doesn’t ask. She puts a trowel in your hand and has you repot seedlings until your hands stop shaking.'] },
+        { text: 'Breathe it down.', req: { stat: 'willpower', gte: 500 }, lockText: 'You’d have to be a lot steadier than this.', do: { m: { alcohol: -6, stress: -4 }, stats: { willpower: 3 } },
+          then: ['In for four, hold for four, out for eight. Dr. Ono taught it to you for the gate.', 'The cabinet is still there when you open your eyes. You leave it shut.'] },
         { text: 'Ride it out.', check: { stat: 'willpower', dc: 320 },
           pass: ['It passes the way a train passes: slowly, then all at once.', { do: { m: { alcohol: -5 }, stats: { willpower: 7 } } }],
           fail: ['You make it to 3 a.m. Then you don’t.', { do: { m: { alcohol: 10, honor: -2 } } }] },
@@ -616,7 +618,7 @@ export const STORY = [
     ],
   },
   {
-    id: 'luft.khan.confession', trigger: 'turn', when: { all: [{ bond: 'khan', gte: 70 }, { rivalry: 'khan', gte: 40 }, { careerYear: { gte: 2 } }, { notFlag: 'khanConfessed' }] }, priority: 60,
+    id: 'luft.khan.confession', trigger: 'turn', when: { all: [{ bond: 'khan', gte: 70 }, { rivalry: 'khan', gte: 40 }, { careerYear: { gte: 2 } }, { notFlag: 'khanConfessed' }, { rstage: 'khan', lt: 3 }] }, priority: 60,
     title: 'THE BOX', sub: 'Room 214',
     beats: [
       'You come back from training and half the room is empty. The shelf of goddesses is wrapped in newspaper. The drum is in a box.',
@@ -714,12 +716,12 @@ export const STORY = [
     ],
   },
   {
-    id: 'luft.khan.rooftop', pool: 'social:khan', priority: 1, when: { bond: 'khan', gte: 45, notFlag: 'khanConfessed' }, once: false, cooldown: 6,
+    id: 'luft.khan.rooftop', pool: 'social:khan', priority: 1, when: { all: [{ bond: 'khan', gte: 45 }, { notFlag: 'khanConfessed' }, { rstage: 'khan', lt: 3 }] }, once: false, cooldown: 6,
     title: 'ROOFTOP',
     beats: [
       'On the dorm roof at night, Khan names the stars after the goddesses’ lesser cousins, loudly and wrongly, until you correct her. You always do.',
       { choice: [
-        { text: 'Tell her how you feel.', then: [{ if: KHAN_ROMANCE, then: [
+        { text: 'Tell her how you feel.', then: [{ if: { all: [KHAN_ROMANCE, { rstage: 'khan', gte: 2 }] }, then: [
           'khan: ...',
           'For once she has nothing to say. It takes her ten seconds to find something.',
           'khan: I wrote a speech for this. It had eleven adjectives in it, and I’ve lost every one.',
@@ -728,7 +730,8 @@ export const STORY = [
           'khan: (gently, for once) Oh, my prickly duchess. You love the noise I make. It drowns out the other noise.',
           'khan: Hate me properly for a while, then ask again.',
           'You’d rather she had laughed.',
-          { do: { flags: { khanConfessed: true, khanRejected: true }, bond: { khan: -15 }, m: { fracture: 25, stress: 20 } } },
+          // Too early: not the end of it. She means "ask again".
+          { do: { flags: { khanRejected: true }, add: { khanTooEarly: 1 }, bond: { khan: -8 }, rivalry: { khan: 6 }, m: { fracture: 15, stress: 12, worth: -2 } } },
         ] }] },
         { text: 'Just correct the stars.', do: { bond: { khan: 3 }, rivalry: { khan: 2 }, stats: { intelligence: 3 } } },
       ] },
@@ -1063,6 +1066,8 @@ export const STORY = [
           then: ['linder: Understood. Thursday, then. Same time.'] },
         { text: 'Tell him to stop. You won’t cost him his post.', do: { flags: { linderStopped: true }, m: { honor: 4 }, bond: { linder: 6 } },
           then: ['linder: That is the correct decision.', 'He hands you a page of notes and doesn’t come to the back straight again. He was right, and you miss him anyway.'] },
+        { text: 'Find the girl and pay her to leave it out of her letters.', req: { money: { gte: 60000 } }, do: { m: { money: -60000, honor: -3 }, flags: { linderCovered: true, linderHush: true } },
+          then: ['She takes the envelope without looking inside. She has done this before.', 'Sunday comes. Whatever she writes home, it isn’t about Thursdays.'] },
         { text: 'Ask König to cover for him.', req: { any: [{ bond: 'konig', gte: 55 }, { flag: 'konigTruce' }] }, do: { flags: { linderCovered: true }, bond: { konig: 4 } },
           then: ['You tell your sister. She listens without moving.', 'konig: He trains me Mondays. Not Thursdays.', 'konig: Thursdays, he walks.', 'That’s all she says. Nobody from the house mentions it again.'] },
       ] },

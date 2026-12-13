@@ -44,6 +44,7 @@ export const CORE_METERS = {
   stress: { label: 'Stress', min: 0, max: 100, display: 'bar' },
   mood: { label: 'Mood', min: -2, max: 2, display: 'mood' },
   money: { label: 'Money', min: -99999999, max: 1e12, display: 'money' },
+  debt: { label: 'Debt', min: 0, max: 1e12, display: 'money', invert: true },
   renown: { label: 'Renown', min: 0, max: 1e9, display: 'number' },
   standing: { label: 'Standing', min: -100, max: 100, display: 'number' },
   alcohol: { label: 'Alcohol', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Sober', 'Thirsty', 'Craving', 'Dependent', 'Drowning'] },

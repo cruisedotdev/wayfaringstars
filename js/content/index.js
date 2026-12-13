@@ -10,6 +10,8 @@ import { JRA_RACES, INTL_RACES } from './races_real.js';
 import { AU_RACES } from './races_au.js';
 import { ART } from './art.js';
 import { COMMON_EVENTS } from './events_common.js';
+import { ITEMS } from './shop.js';
+import { NOTICE_TABLE } from './cast_ai.js';
 import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
@@ -24,7 +26,9 @@ export const PATHS = [
 ];
 
 export function buildContent() {
-  for (const [id, lines] of Object.entries(CHATTER)) if (CAST[id]) CAST[id].chatter = lines;
+  for (const [id, lines] of Object.entries(CHATTER)) if (CAST[id]) CAST[id].chatter = lines.slice();
+  // Paths can add idle lines (wins that echo, romance stages…); conditional ones are { when, text }.
+  for (const p of PATHS) for (const [id, lines] of Object.entries(p.chatter || {})) if (CAST[id]) CAST[id].chatter = [...(CAST[id].chatter || []), ...lines];
   const calendar = buildCalendar([...JRA_RACES, ...AU_RACES, ...INTL_RACES]);
   const paths = Object.fromEntries(PATHS.filter((p) => !p.sealed).map((p) => [p.id, p]));
   // Cast-level social gates apply on every path unless the path overrides that character.
@@ -58,5 +62,7 @@ export function buildContent() {
     eventIndex,
     paths,
     pathList: PATHS,
+    items: ITEMS,
+    noticeTable: NOTICE_TABLE,
   };
 }

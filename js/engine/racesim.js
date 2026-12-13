@@ -52,6 +52,7 @@ const DRAIN_PER_M = TUNE.drainPerM;
 export const TACTICS = {
   gate: [
     { id: 'focus', label: 'Focus on the break', desc: 'Watch the gate for a clean jump and fewer bad starts.', check: 'intelligence' },
+    { id: 'snap', label: 'Snap start', desc: 'Go on the click of the latch, not the clang. A clean, fast break.', v: 0.12, drain: 1.05, minStat: { speed: 500 } },
     { id: 'explode', label: 'Break hard', desc: 'Hit the gate hard for early position. Costs stamina.', v: 0.2, drain: 1.2 },
     { id: 'settle', label: 'Let them go', desc: 'Start easy and save stamina.', v: -0.2, drain: 0.85 },
   ],
@@ -61,6 +62,7 @@ export const TACTICS = {
     { id: 'settle', label: 'Settle in the pack', desc: 'Find a rhythm in mid-field.', v: 0, drain: 0.95 },
     { id: 'save', label: 'Drop back', desc: 'Give up ground now to save stamina for the stretch.', v: -0.18, drain: 0.82 },
     { id: 'intimidate', label: 'Intimidate the field', desc: 'Pressure the runners around you (CHA + WIL vs their WIL).', v: 0, drain: 1.08, intimidate: true },
+    { id: 'read', label: 'Read the pace', desc: 'Feel out the tempo and sit wherever it costs least.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
   ],
   middle: [
     { id: 'hold', label: 'Hold the pace', desc: 'Stay where you are.', v: 0, drain: 1 },
@@ -68,12 +70,15 @@ export const TACTICS = {
     { id: 'slip', label: 'Slipstream', desc: 'Tuck in behind the runner just ahead of you.', v: 0.05, drain: 0.8, needsCover: true },
     { id: 'conserve', label: 'Conserve', desc: 'Ease off and save stamina for the stretch.', v: -0.15, drain: 0.75 },
     { id: 'intimidate', label: 'Intimidate the field', desc: 'Pressure the runners around you.', v: 0, drain: 1.08, intimidate: true },
+    { id: 'read', label: 'Read the pace', desc: 'Feel out the tempo and sit wherever it costs least.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
+    { id: 'secondwind', label: 'Second wind', desc: 'Settle into a rhythm that gives a little back.', v: -0.05, drain: 0.7, secondWind: true, minStat: { stamina: 500 } },
   ],
   corner: [
     { id: 'wide', label: 'Swing wide', desc: 'Lose ground, but nobody can box you in.', v: -0.35, drain: 1, noBlock: true },
     { id: 'gap', label: 'Thread the gap', desc: 'Save ground on the rail, if the gap holds.', check: 'intelligence' },
     { id: 'hold', label: 'Hold your line', desc: 'Stay put and hope a lane opens.', v: 0, drain: 1 },
     { id: 'early', label: 'Go now', desc: 'Start the spurt before the turn ends.', v: 0.3, drain: 1.5 },
+    { id: 'force', label: 'Force a lane', desc: 'Shoulder your way out. Nobody boxes you in, and it costs.', v: -0.05, drain: 1.15, noBlock: true, minStat: { strength: 500 } },
   ],
   spurt: [
     { id: 'allout', label: 'All out', desc: 'Full spurt. Uses whatever stamina you have left.', v: 0.3, drain: 1.6 },
@@ -109,7 +114,7 @@ export class RaceSim {
     const adapt = game.state.m.adaptation ?? 0;
     this.runners = field.map((r, i) => {
       const mods = traitMods(game, r.traits || []);
-      if (r.isPlayer) mods.noiseSensitivity *= 1 - (adapt / 100) * 0.85;
+      if (r.isPlayer) mods.noiseSensitivity *= (1 - (adapt / 100) * 0.85) * (r.noiseMult ?? 1);
       const aptMult = (APT[r.apt[race.surface]] ?? 0.8) * (APT[r.apt[race.distCat]] ?? 0.8);
       const staApt = APT[r.apt[race.distCat]] ?? 0.8;
       const hpMax = (TUNE.hpBase + r.stats.stamina * TUNE.hpPerSta) * staApt * Math.pow(race.distance / 1600, TUNE.hpDistExp);
@@ -140,6 +145,10 @@ export class RaceSim {
     const p = this.player;
     return TACTICS[segId].map((t) => {
       const o = { id: t.id, label: t.label, desc: t.desc };
+      if (t.minStat) {
+        const miss = Object.entries(t.minStat).find(([k, v]) => (p.baseStats || p.stats)[k] < v);
+        if (miss) { o.locked = true; o.reason = `${miss[0][0].toUpperCase()}${miss[0].slice(1)} ${miss[1]}+`; return o; }
+      }
       if (t.check === 'intelligence' && segId === 'gate') o.odds = checkChance(p.stats.intelligence, 320);
       if (t.check === 'intelligence' && segId === 'corner') o.odds = clamp(checkChance(p.stats.intelligence * (1 + p.mods.awareness), 480, 110), 0.05, 0.95);
       if (t.check === 'willpower') o.odds = checkChance(p.stats.willpower, 450, 90);
@@ -216,6 +225,8 @@ export class RaceSim {
     for (const r of this.runners) if (r.tdef.intimidate) this.resolveIntimidate(r, say);
     for (const r of this.runners) if (r.tdef.press) this.resolvePress(r);
     if (segId === 'early') this.paceDuel(say);
+    for (const r of this.runners) if (r.tdef.read) this.resolveRead(r, say);
+    for (const r of this.runners) if (r.tdef.secondWind) r.hp = Math.min(r.hpMax, r.hp + r.hpMax * 0.03);
     if (segId === 'corner') this.resolveCorner(say);
     if (segId === 'spurt') for (const r of this.runners) if (r.tdef.check === 'willpower' && r.hp < r.hpMax * 0.15) {
       r.gritOk = this.rng.next() < checkChance(r.stats.willpower, 450, 90);
@@ -246,9 +257,10 @@ export class RaceSim {
   resolveGate(say) {
     const rng = this.rng;
     for (const r of this.runners) {
-      const bad = 0.1 * (1 - r.stats.intelligence / 1000) * (r.tactic === 'focus' ? 0.5 : 1) * (r.tactic === 'explode' && r.stats.intelligence < 400 ? 1.6 : 1);
+      const bad = 0.1 * (1 - r.stats.intelligence / 1000) * (r.tactic === 'focus' ? 0.5 : r.tactic === 'snap' ? 0.4 : 1) * (r.tactic === 'explode' && r.stats.intelligence < 400 ? 1.6 : 1);
       let jump = ((r.stats.intelligence * 0.5 + r.stats.speed * 0.2 + r.stats.strength * 0.3) / 1000) * 4 + rng.normal(0, 0.8);
       if (r.tactic === 'focus' && rng.next() < checkChance(r.stats.intelligence, 320)) jump += 1.5;
+      if (r.tactic === 'snap') jump += 1.9;
       if (r.tactic === 'explode') jump += 1.5;
       if (r.tactic === 'settle') { jump -= 2; r.hp = Math.min(r.hpMax * 1.04, r.hp + r.hpMax * 0.04); }
       if (rng.next() < bad) {
@@ -271,6 +283,13 @@ export class RaceSim {
         say(`${target.name} doesn’t give you an inch.`, 'dim');
       }
     }
+  }
+
+  // Read the pace: if the front is cooking itself, sit off it cheaply; if it's slow, move up for free.
+  resolveRead(r, say) {
+    const leaders = this.runners.filter((x) => x.tactic === 'lead' || x.tactic === 'press');
+    if (leaders.length >= 2) { r.segV += 0; r.segDrain *= 0.84; if (r.isPlayer) say('The front is burning itself up. You sit off it and let them.', 'you'); }
+    else { r.segV += 0.07; r.segDrain *= 0.93; if (r.isPlayer) say('The pace is soft. You ease forward into the space it leaves.', 'you'); }
   }
 
   resolvePress(r) {

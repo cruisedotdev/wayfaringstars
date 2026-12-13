@@ -15,6 +15,7 @@
 //   before/after a race: { raceKind: 'debut' } { raceGrade: ['G1','G2'] } { raceId: 'arima-kinen' } { marquee: true } { inField: 'konig' }
 //   { all: [...] }  { any: [...] }  { not: {...} }  { fn: (ctx) => boolean }
 import { statById } from '../content/stats.js';
+import { ROMANCE_STAGES } from '../content/life.js';
 
 const OPS = ['gte', 'gt', 'lte', 'lt', 'eq', 'ne', 'in'];
 
@@ -64,7 +65,30 @@ export function evalCond(cond, ctx) {
       case 'bond': ok = compare(g.bond(val).bond, opsOf(cond)); break;
       case 'rivalry': ok = compare(g.bond(val).rivalry, opsOf(cond)); break;
       case 'met': ok = !!g.bond(val).met; break;
-      case 'romance': ok = !!g.bond(val).romance; break;
+      case 'romance': { const b = g.bond(val); ok = !!b.romance || (b.rstage ?? 0) >= 3; break; }
+      case 'rstage': ok = compare(g.bond(val).rstage ?? 0, opsOf(cond)); break;
+      case 'suspicion': ok = compare(s.suspicion?.[val] ?? 0, opsOf(cond)); break;
+      case 'lied': ok = !!s.lied?.[val]; break;
+      case 'rel': ok = compare(castRel(s, val), opsOf(cond)); break;
+      case 'castStress': ok = compare(s.cast?.[val]?.stress ?? 0, opsOf(cond)); break;
+      case 'castMood': ok = compare(s.cast?.[val]?.mood ?? 0, opsOf(cond)); break;
+      case 'castRace': ok = matchCastRace(val, s); break;
+      case 'owned': ok = !!s.owned?.[val]; break;
+      case 'has': ok = hasOps(cond) ? compare(s.inv?.[val] ?? 0, opsOf(cond)) : (s.inv?.[val] ?? 0) > 0; break;
+      case 'dry': ok = compare(s.vice?.dry ?? 0, val); break;
+      case 'withdrawal': ok = compare(withdrawalStage(s), val); break;
+      case 'hangover': ok = compare(s.hangover ?? 0, val); break;
+      case 'drank': ok = !!s.vice?.drankToday === !!val; break;
+      case 'here': ok = presence(g, val).here; break;
+      case 'slept': ok = val === 'early' ? !!s.sleptEarly : !s.sleptEarly; break;
+      case 'morning': ok = compare(s.morning?.id ?? null, Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'stressTier': ok = compare(stressTierOf(g), Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'registered': ok = val === true ? (s.career.entries || []).length > 0 : (s.career.entries || []).some((e) => e.raceId === val); break;
+      case 'target': ok = ctx.target === val; break;
+      case 'inviteKind': ok = compare(ctx.invite?.kind, Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'datePlace': ok = compare(ctx.date?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'gift': ok = compare(ctx.gift?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'giftTier': ok = compare(ctx.gift?.tier, Array.isArray(val) ? { in: val } : { eq: val }); break;
       case 'trait': ok = s.traits.includes(val); break;
       case 'notTrait': ok = !s.traits.includes(val); break;
       case 'phase': ok = compare(s.time.phase, Array.isArray(val) ? { in: val } : { eq: val }); break;
@@ -102,6 +126,38 @@ export function evalCond(cond, ctx) {
   return true;
 }
 
+// Cast-to-cast relationship, symmetric: 'khan:flight'.
+export function castRel(s, pair) {
+  const [a, b] = String(pair).split(':');
+  return s.cast?.[a]?.rel?.[b] ?? s.cast?.[b]?.rel?.[a] ?? 0;
+}
+
+// 0 none · 1 shaky hands · 2 the sweats · 3 the worst of it. Needs Dependent (alcohol 60+) and a dry turn.
+export function withdrawalStage(s) {
+  if ((s.m?.alcohol ?? 0) < 60) return 0;
+  const d = s.vice?.dry ?? 0;
+  if (d <= 0) return 0;
+  return d <= 2 ? 1 : d <= 5 ? 2 : 3;
+}
+
+export function stressTierOf(game) {
+  const v = game.state.m.stress ?? 0;
+  const tiers = game.content.config.stressTiers || [];
+  return (tiers.find((t) => v >= t.min) || { id: 'steady' }).id;
+}
+
+// { id: 'caviar', won: true, grade: 'G1' } against last turn's cast results.
+function matchCastRace(spec, s) {
+  const list = s.lastCastResults || [];
+  return list.some((r) => {
+    if (spec.id && r.id !== spec.id) return false;
+    if ('won' in spec && (r.place === 1) !== spec.won) return false;
+    if (spec.grade && !(Array.isArray(spec.grade) ? spec.grade.includes(r.grade) : r.grade === spec.grade)) return false;
+    if ('placeGte' in spec && !(r.place >= spec.placeGte)) return false;
+    return true;
+  });
+}
+
 function matchLastRace(spec, ctx) {
   const r = ctx.lastRace || ctx.game.state.career.races.at(-1);
   if (!r) return false;
@@ -115,6 +171,7 @@ function matchLastRace(spec, ctx) {
   if (spec.lostTo && !((r.cast || {})[spec.lostTo] < r.place)) return false;
   if (spec.race && r.raceId !== spec.race) return false;
   if ('recent' in spec && ctx.game.state.absTurn - r.abs > spec.recent) return false;
+  if ('intl' in spec && !!r.intl !== !!spec.intl) return false;
   return true;
 }
 
@@ -142,6 +199,9 @@ export function describeCond(cond, game) {
       case 'rivalry': parts.push(`Rivalry: ${game.name(val)} ${opText(cond)}`); break;
       case 'met': parts.push(`Know ${game.name(val)}`); break;
       case 'romance': parts.push(`Together with ${game.name(val)}`); break;
+      case 'rstage': { const st = ROMANCE_STAGES[cond.gte ?? cond.gt ?? cond.eq ?? 0]; parts.push(`${game.name(val)}: ${st?.name || 'closer'}`); break; }
+      case 'owned': parts.push(`Own: ${game.content.items?.[val]?.name ?? val}`); break;
+      case 'has': parts.push(`Carry: ${game.content.items?.[val]?.name ?? val}`); break;
       case 'trait': parts.push(`Trait: ${game.content.traits[val]?.name ?? val}`); break;
       case 'notTrait': parts.push(`Not: ${game.content.traits[val]?.name ?? val}`); break;
       case 'money': parts.push(`Money ${opText(val)}`); break;
@@ -164,4 +224,20 @@ function joinParts(parts, sep) {
 export function checkChance(value, dc, spread = 70) {
   const p = 1 / (1 + Math.exp(-(value - dc) / spread));
   return Math.max(0.05, Math.min(0.95, p));
+}
+
+// Is this person where the player is? path.relocation moves the player (e.g. home to Bavaria
+// after hailing the house): only the people listed in `with` are around; everyone else is
+// `reason` away. Otherwise anyone racing on another circuit is abroad.
+export function presence(game, id) {
+  const s = game.state;
+  const rel = game.path.relocation;
+  if (rel && evalCond(rel.when, game.ctx())) {
+    const w = rel.with?.[id];
+    const here = w === true || (!!w && evalCond(w, game.ctx()));
+    return here ? { here: true } : { here: false, reason: rel.reason || 'Far away' };
+  }
+  const npc = s.world?.npcs?.[id];
+  if (npc && !npc.ret && npc.c !== 'JP' && s.time.phase !== 'pre') return { here: false, reason: 'Abroad' };
+  return { here: true };
 }
