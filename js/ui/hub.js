@@ -1,0 +1,329 @@
+// The turn hub: STATUS / CONDITION / GOAL · STATS / ACTIONS · CALENDAR / RANKING / BONDS / LOG.
+import { h, clear, win, bar, btn, confirmBox } from './dom.js';
+import { STATS, APT_KEYS, grade, STYLES, MOODS, CORE_METERS, viceLevel, standingLabel, DIST_NAMES } from '../content/stats.js';
+import { standings, fieldFor } from '../engine/world.js';
+import { betBoard, FACILITIES } from '../engine/actions.js';
+import { programReview } from '../engine/progression.js';
+import { turnDate } from '../engine/calendar.js';
+import { fmtMoney } from '../engine/util.js';
+
+const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
+
+export function renderHub(io, model, resolve) {
+  const game = io.game;
+  const s = game.state;
+  const ui = (io.hubUi ||= { sel: null, rankTab: null, logTab: 'log', betRace: null });
+  if (ui.turnKey !== s.absTurn) { ui.sel = null; ui.betRace = null; ui.turnKey = s.absTurn; }
+  const stage = io.stage;
+  clear(stage);
+
+  const act = (id) => model.actions.find((a) => a.id === id);
+  const choose = (sel) => { clear(stage); resolve(sel); };
+
+  // ── column 1 ──
+  const house = game.content.houses[s.house];
+  const status = win('STATUS', [
+    h('div.pixel.hi', { style: { fontSize: '30px', lineHeight: '1' } }, s.name),
+    h('div.dim', { style: { marginBottom: '8px' } }, `${house?.short || house?.name || '—'} · ${standingLabel(s.m.standing)} (${s.m.standing > 0 ? '+' : ''}${Math.round(s.m.standing)})`),
+    h('div.kv',
+      h('span.k', 'Age'), h('span', s.age),
+      h('span.k', 'Style'), h('span', STYLES[s.style]?.name || s.style),
+      h('span.k', 'Mood'), h('span', { class: s.m.mood > 0 ? 'up' : s.m.mood < 0 ? 'down' : '' }, MOODS[String(s.m.mood)]),
+      h('span.k', 'Money'), h('span', { class: s.m.money < 0 ? 'down' : '' }, fmtMoney(s.m.money)),
+      h('span.k', 'Renown'), h('span', Math.round(s.m.renown).toLocaleString())),
+    h('hr.sep'),
+    meterRow('Energy', s.m.energy, 100, s.m.energy < 35 ? 'danger' : ''),
+    meterRow('Stress', s.m.stress, 100, s.m.stress > 65 ? 'danger' : ''),
+  ]);
+
+  const cond = [];
+  for (const [k, def] of Object.entries(game.path.meters || {})) {
+    if (def.display === 'hidden') continue;
+    cond.push(meterRow(def.label, s.m[k] ?? 0, def.max ?? 100, def.danger && (s.m[k] ?? 0) >= 60 ? 'danger' : (k === 'adaptation' && s.m[k] >= 70 ? 'good' : ''), def.desc));
+  }
+  const vices = Object.entries(CORE_METERS).filter(([, d]) => d.vice).map(([k, d]) => {
+    const v = s.m[k] || 0;
+    return h('span', { class: `tag${v >= 50 ? ' bad' : v >= 25 ? ' hi' : ''}`, title: `${d.label}: shown as a level, not a number.` }, `${d.label}: ${viceLevel(d, v)}`);
+  });
+  const traits = s.traits.map((t) => {
+    const T = game.content.traits[t];
+    return h('span.tag.hi', { title: T?.desc || '' }, T?.name || t);
+  });
+  const condition = win('CONDITION', [
+    ...cond,
+    h('div', { style: { marginTop: '8px' } }, vices),
+    traits.length ? h('div', traits) : null,
+    s.injury ? h('div', h('span.tag.bad', `INJURED · ${s.injury.name} · ${s.injury.turns} turn${s.injury.turns === 1 ? '' : 's'}`)) : null,
+  ]);
+
+  const goal = goalWindow(game);
+
+  // ── column 2 ──
+  const statsWin = win('STATS', [
+    h('div.statgrid', STATS.map((st) => {
+      const v = Math.round(s.stats[st.id]);
+      const roof = Math.round(s.roofs[st.id]);
+      return [
+        h('span.n', { title: st.desc }, st.short),
+        h('span.g', grade(v)),
+        bar(v / 999, { mark: roof / 999, cls: 'statbar', title: `${st.name}: ${v} / ceiling ${roof}` }),
+        h('span.v', v, h('small', `/${roof}`)),
+      ];
+    })),
+    h('div.apts', APT_KEYS.map((k) => h('span', k.toUpperCase(), h('b', s.apt[k])))),
+  ], { sub: 'ceiling ▏' });
+
+  const panelBox = h('div.panel');
+  const buttons = [];
+  const sameTurn = (a) => ['train', 'social', 'outing', 'race', 'bet'].includes(a.id);
+  const list = [...model.actions];
+  if (model.betAvailable || model.currentBet) list.splice(list.findIndex((a) => a.id === 'race') + 1, 0, { id: 'bet', label: model.currentBet ? 'Ticket' : 'Bet', desc: model.currentBet ? 'Your ticket on this turn’s card.' : 'Free action. Doesn’t use the turn.' });
+  for (const a of list) {
+    const b = h('button.btn', {
+      type: 'button', disabled: a.locked || null, title: a.locked ? a.reason : a.desc,
+      class: ui.sel === a.id ? 'sel' : null,
+      onclick: async () => {
+        if (sameTurn(a)) { ui.sel = a.id; buttons.forEach((x) => x.classList.toggle('sel', x === b)); renderPanel(); return; }
+        if (a.id === 'retire') { if (await confirmBox('RETIRE', 'Retire now? This ends the game and plays your ending.', 'Retire')) choose({ action: 'retire' }); return; }
+        if (a.id === 'clinic' && a.cost && s.m.money < a.cost && !s.injury) { if (!(await confirmBox('CLINIC', `It costs ${fmtMoney(a.cost)} and you have ${fmtMoney(s.m.money)}. Go anyway and run up debt?`, 'Go'))) return; }
+        choose({ action: a.id });
+      },
+    }, h('span.al', a.label), h('span.ad', a.locked ? a.reason : (a.id === 'clinic' && a.cost ? `${a.desc} ${fmtMoney(a.cost)}.` : a.desc)));
+    buttons.push(b);
+  }
+
+  const renderPanel = () => {
+    clear(panelBox);
+    const a = ui.sel === 'bet' ? { id: 'bet' } : act(ui.sel);
+    if (!a) { panelBox.append(h('p.dim', { style: { margin: '4px 2px 0' } }, hint(game))); return; }
+    if (a.id === 'train') panelBox.append(trainPanel(game, a, choose));
+    if (a.id === 'social') panelBox.append(socialPanel(game, a, choose));
+    if (a.id === 'outing') panelBox.append(outingPanel(game, a, choose));
+    if (a.id === 'race') panelBox.append(racePanel(game, a, choose));
+    if (a.id === 'bet') panelBox.append(betPanel(game, model, ui, choose, renderPanel));
+  };
+  renderPanel();
+
+  const actions = win('ACTIONS', [h('div.actions-grid', buttons), panelBox], { sub: turnDate(s.time.turn).label + ' ' + s.time.year });
+
+  // ── column 3 ──
+  const calendar = calendarWindow(game);
+  const makeRanking = () => { const el = rankingWindow(game, ui, () => el.replaceWith(makeRanking())); return el; };
+  const ranking = makeRanking();
+  const bonds = bondsWindow(game);
+  const log = logWindow(io, ui);
+
+  stage.append(h('div.hub',
+    h('div.col.c1', status, condition, goal),
+    h('div.col.c2', statsWin, actions),
+    h('div.col.c3', calendar, ranking, bonds, log)));
+}
+
+function meterRow(label, v, max, cls = '', title = null) {
+  return h('div.meter-row', { title },
+    h('span.dim', label), bar(v / max, { cls }), h('span.v', Math.round(v)));
+}
+
+function hint(game) {
+  const s = game.state;
+  if (s.injury) return 'You’re hurt. Rest or see the clinic.';
+  if (s.m.energy < 35) return 'You’re running on empty. Training now could fail or get you hurt.';
+  if (s.m.stress > 70) return 'Your stress is high. Training suffers and cravings get stronger.';
+  return 'Choose how to spend this half-month.';
+}
+
+function goalWindow(game) {
+  const s = game.state;
+  if (s.time.phase === 'program') {
+    const rev = programReview(game);
+    return win('PROGRAM GOAL', [
+      h('div.dim', `Year ${s.time.programYear} of ${game.content.config.programYears} · reviewed Late December`),
+      h('ul.goal', rev.items.map((it) => h('li', h(`span.${it.ok ? 'up' : 'dim'}`, it.ok ? '[✓] ' : '[ ] '), it.label))),
+      h('div.dim', { style: { fontSize: '12px', marginTop: '6px' } }, `This year: ${rev.summary.starts} starts · ${rev.summary.wins} wins · ${rev.summary.gradedWins} graded`),
+    ]);
+  }
+  const tiers = game.content.config.tiers;
+  const cur = tiers[s.career.tier];
+  const next = tiers[s.career.tier + 1];
+  return win('THE CLIMB', [
+    h('div.kv',
+      h('span.k', 'Circuit'), h('span', cur.name),
+      h('span.k', 'Rank'), h('span', `#${s.career.rank[cur.id] ?? '—'}`),
+      h('span.k', 'Points'), h('span', s.career.points ?? 0),
+      h('span.k', 'World'), h('span', `#${s.career.rank.world ?? '—'} (peak #${s.career.peak.world ?? '—'})`)),
+    h('div.dim', { style: { fontSize: '12px', marginTop: '6px' } }, next ? `Top ${game.content.config.unlockRank} in ${cur.name} opens the ${next.name} rankings.` : (s.flags.worldNo1 ? 'World No.1. Stay there.' : 'Become World No.1.')),
+  ]);
+}
+
+// ── panels ──
+function trainPanel(game, a, choose) {
+  const s = game.state;
+  const sensitive = s.traits.includes('hyperacusis');
+  return h('div', h('div.head', h('span.t', 'TRAIN'), h('span.dim', `Fail risk ${Math.round(a.options[0].fail * 100)}%`)),
+    h('div.opt-list', a.options.map((o) => {
+      const [lo, hi] = o.gains[o.stat];
+      const sec = Object.entries(o.gains).filter(([k]) => k !== o.stat).map(([k, [v]]) => `+${v} ${k.slice(0, 3).toUpperCase()}`).join(' ');
+      const noise = FACILITIES[o.stat].noise;
+      const bits = [`−${o.energy} energy`];
+      if (sec) bits.unshift(sec);
+      if (o.cost) bits.push(`${fmtMoney(o.cost)} coaching`);
+      if (o.rough) bits.push('no coach, rough gains');
+      if (sensitive && noise) bits.push(`noise ${'▮'.repeat(Math.ceil(noise))}`);
+      return h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'train', stat: o.stat }) },
+        h('span.o1', h('b', o.name.toUpperCase()), h('span.dim', ` · ${o.facility}`),
+          o.partners.length ? h('span', ' · with ', o.partners.map((id, i) => h('span', { style: { color: game.content.cast[id]?.color } }, (i ? ', ' : '') + game.content.cast[id]?.short))) : null),
+        h('span.oR.hi', `+${lo}–${hi}`),
+        h('span.o2', bits.join(' · ')));
+    })));
+}
+
+function socialPanel(game, a, choose) {
+  return h('div', h('div.head', h('span.t', 'SOCIALIZE'), h('span.dim', 'Charisma helps')),
+    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id }) },
+      h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.romance ? h('span.up', ' ♥') : null),
+      h('span.oR', h('span', `♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
+      h('span.o2', o.locked ? o.reason : clipWords(game.content.cast[o.id]?.bio || '', 110))))));
+}
+
+// Shorten to `n` characters at a word boundary.
+function clipWords(t, n) {
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n + 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), n * 0.6)).replace(/[\s,.;:]+$/, '')}…`;
+}
+
+function outingPanel(game, a, choose) {
+  const s = game.state;
+  return h('div', h('div.head', h('span.t', 'GO OUT')),
+    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'outing', dest: o.id }) },
+      h('span.o1', o.label), h('span.oR', o.id === 'night' && (s.m.alcohol >= 25 || s.m.gambling >= 25) ? h('span.down', 'temptation') : ''),
+      h('span.o2', o.desc)))));
+}
+
+function racePanel(game, a, choose) {
+  const s = game.state;
+  const opts = a.options.slice().sort((x, y) => (GRADE_ORDER[x.race.grade] ?? 9) - (GRADE_ORDER[y.race.grade] ?? 9));
+  if (!opts.length) return h('p.dim', 'No races for you this turn.');
+  return h('div', h('div.head', h('span.t', 'RACE'), h('span.dim', `${opts.filter((o) => o.elig.ok).length} open to you`)),
+    h('div.opt-list', opts.map(({ race: r, elig }) => {
+      let castIn = [];
+      if (elig.ok) {
+        try { castIn = fieldFor(game, r).filter((id) => s.world.npcs[id]?.cast && s.bonds[id]?.met).map((id) => game.content.cast[id]); } catch { castIn = []; }
+      }
+      const apt = `${r.surface === 'dirt' ? 'Dirt' : 'Turf'} ${s.apt[r.surface]} · ${DIST_NAMES[r.distCat]} ${s.apt[r.distCat]}`;
+      return h('button.btn.opt', { type: 'button', disabled: !elig.ok || null, onclick: () => choose({ action: 'race', race: r }) },
+        h('span.o1', h('span', { class: `tag ${r.grade === 'G1' ? 'hi' : ''}` }, r.grade === 'allowance' ? '1-WIN' : r.grade.toUpperCase()), ' ', r.name, r.marquee ? h('span.hi', ' ★') : null),
+        h('span.oR.dim', `${r.course || r.country || ''} · ${r.distance}m`),
+        h('span.o2', elig.ok
+          ? [apt, elig.cost ? ` · travel ${fmtMoney(elig.cost)}` : '', castIn.length ? ' · in the field: ' : '', castIn.map((c, i) => h('span', { style: { color: c.color } }, (i ? ', ' : '') + c.short))]
+          : `✗ ${elig.reason}`));
+    })));
+}
+
+function betPanel(game, model, ui, choose, rerender) {
+  const s = game.state;
+  if (model.currentBet) {
+    const b = model.currentBet;
+    return h('div', h('div.head', h('span.t', 'TICKET')), h('p', `${fmtMoney(b.stake)} on ${b.runnerName} to win the ${b.raceName} at ${b.odds}×. Settles at the end of the turn.`));
+  }
+  const races = model.betRaces;
+  ui.betRace ||= races[0]?.id;
+  const board = ui.betRace ? betBoard(game, ui.betRace) : null;
+  let runner = board?.runners[0]?.id;
+  const stake = h('input', { type: 'number', min: 1000, step: 1000, value: Math.max(1000, Math.min(10000, Math.floor(Math.max(0, s.m.money) / 1000) * 1000)) });
+  const sel = h('select', { onchange: (e) => { ui.betRace = e.target.value; rerender(); } },
+    races.map((r) => h('option', { value: r.id, selected: r.id === ui.betRace || null }, `[${r.grade}] ${r.name}`)));
+  const runnersBox = h('div.opt-list', { style: { maxHeight: '230px', overflow: 'auto' } });
+  const runnerBtns = [];
+  for (const r of board?.runners || []) {
+    const b = h('button.btn.opt', { type: 'button', class: r.id === runner ? 'on' : null, onclick: () => { runner = r.id; runnerBtns.forEach((x) => x.classList.toggle('on', x === b)); } },
+      h('span.o1', { style: { color: r.cast ? r.color : null } }, r.name), h('span.oR', `${r.odds}×`));
+    runnerBtns.push(b);
+    runnersBox.append(b);
+  }
+  return h('div', h('div.head', h('span.t', 'BET'), h('span.dim', 'Win bets only. Doesn’t use the turn.')),
+    h('div.betbox', sel, runnersBox,
+      h('div.row', h('span.dim', 'Stake ¥'), h('span.grow', stake),
+        btn('Place bet', () => {
+          const amt = Math.floor(Number(stake.value) || 0);
+          if (amt < 1000) return;
+          choose({ action: 'bet', raceId: ui.betRace, runnerId: runner, stake: amt });
+        }, { cls: 'on' })),
+      s.m.money < 1000 ? h('div.down', 'You’re broke. The window will still take an IOU.') : null,
+      s.m.gambling >= 25 ? h('div.dim', { style: { fontSize: '12px' } }, 'You know how this usually ends.') : null));
+}
+
+// ── column 3 ──
+function calendarWindow(game) {
+  const s = game.state;
+  const rows = [];
+  for (let i = 0; i < 6; i++) {
+    const t = s.time.turn + i;
+    if (t > 23) break;
+    const races = game.content.calendar.byTurn[t].filter((r) => (s.time.phase === 'post' || !r.intl));
+    const g1 = races.filter((r) => r.grade === 'G1');
+    const rest = races.length - g1.length;
+    rows.push(h(`div.cal-row${i === 0 ? '.now' : ''}`,
+      h('span.d', turnDate(t).short),
+      h('span', g1.length ? g1.map((r, j) => h('span', { class: r.marquee ? 'hi' : null }, (j ? ' · ' : '') + r.name + (r.intl ? ` (${r.country})` : ''))) : h('span.faint', '—'), rest ? h('span.dim', `  +${rest}`) : null)));
+  }
+  return win('CALENDAR', rows, { sub: 'G1s · +other graded' });
+}
+
+function rankingWindow(game, ui, rerender) {
+  const s = game.state;
+  const tiers = game.content.config.tiers;
+  const maxTier = s.career.tier;
+  if (!ui.rankTab || tiers.findIndex((t) => t.id === ui.rankTab) > maxTier) ui.rankTab = tiers[maxTier].id;
+  const rows = standings(game, ui.rankTab);
+  const me = rows.find((r) => r.player);
+  const top = rows.slice(0, 8);
+  const out = top.map((r) => rankRow(r, game));
+  if (me && me.rank > 8) { out.push(h('div.rank-row.gap', '· · ·')); out.push(rankRow(me, game)); }
+  const tabs = h('div.tabs', tiers.map((t, i) => btn(t.name, () => { ui.rankTab = t.id; rerender?.(); }, { cls: `small${t.id === ui.rankTab ? ' on' : ''}`, disabled: i > maxTier, title: i > maxTier ? `Top ${game.content.config.unlockRank} in ${tiers[i - 1].name} to unlock` : null })));
+  return win('RANKING', [tabs, out, h('div.dim', { style: { fontSize: '11px', marginTop: '6px' } }, 'Rolling points over the last 24 turns.')]);
+}
+
+function rankRow(r, game) {
+  const c = r.cast ? game.content.cast[r.id] : null;
+  return h(`div.rank-row${r.player ? '.me' : ''}`, h('span.p', r.rank), h('span', { style: { color: !r.player && c ? c.color : null } }, r.name, r.circuit && r.circuit !== 'JP' ? h('span.dim', ` ${r.circuit}`) : null), h('span.p', r.pts));
+}
+
+function bondsWindow(game) {
+  const s = game.state;
+  const rows = Object.entries(s.bonds)
+    .filter(([id, b]) => b.met && id !== s.speaker && game.content.cast[id] && !game.content.cast[id].noSocial)
+    .sort((a, b) => b[1].bond - a[1].bond)
+    .map(([id, b]) => {
+      const c = game.content.cast[id];
+      return h('div.bond-row', { title: c.bio || '' },
+        h('span', { style: { color: c.color } }, c.name, b.romance ? h('span.up', ' ♥') : null),
+        h('span.bars', bar(b.bond / 100, { cls: 'thin', title: `Bond ${Math.round(b.bond)}` }), b.rivalry > 0 ? bar(b.rivalry / 100, { cls: 'thin danger', title: `Rivalry ${Math.round(b.rivalry)}` }) : null));
+    });
+  return win('BONDS', rows.length ? rows : h('span.dim', 'No one yet.'), { sub: '♦ bond  ⚔ rivalry' });
+}
+
+function logWindow(io, ui) {
+  const s = io.game.state;
+  const refs = new Set((s.backlog || []).map((r) => r.ref));
+  const box = h('div.log');
+  const fill = () => {
+    clear(box);
+    if (ui.logTab === 'news') {
+      for (const n of s.world.news.slice(0, 20)) box.append(h('div', h('span.d', `${turnDate(n.turn).short} ${n.year}`), `${n.race}: `, h('span', { class: n.winnerId === 'player' ? 'hi' : n.cast ? 'hi' : null }, n.winner), n.second ? h('span.dim', ` over ${n.second}`) : null));
+      if (!s.world.news.length) box.append(h('div.dim', 'No G1s run yet.'));
+    } else {
+      for (const l of s.log.slice(-24).reverse()) {
+        box.append(l.ref != null && refs.has(l.ref)
+          ? h('div.logrow.open', { title: 'Reread this scene', onclick: () => io.showLog(l.ref) }, h('span.d', l.date), l.text, h('span.go', ' ›'))
+          : h('div', h('span.d', l.date), l.text));
+      }
+      if (!s.log.length) box.append(h('div.dim', 'Nothing yet.'));
+    }
+  };
+  const tabs = h('div.tabs',
+    btn('LOG', () => { ui.logTab = 'log'; tabs.children[0].classList.add('on'); tabs.children[1].classList.remove('on'); fill(); }, { cls: `small${ui.logTab === 'log' ? ' on' : ''}` }),
+    btn('G1 NEWS', () => { ui.logTab = 'news'; tabs.children[1].classList.add('on'); tabs.children[0].classList.remove('on'); fill(); }, { cls: `small${ui.logTab === 'news' ? ' on' : ''}` }));
+  fill();
+  return win('LOG', [tabs, box, h('div.dim', { style: { fontSize: '11px', marginTop: '6px' } }, btn('Full log', () => io.showLog(), { cls: 'small' }), ' Click an entry marked › to reread it.')]);
+}

@@ -1,2 +1,58 @@
-# wayfaringstars
-text based umamusume rpg
+# Wayfaring Stars
+
+A text-based racing RPG set in the **Wayfaring Stars** AU: houses, bloodlines, the 2002–2004 racing calendar, and the girls who run it. White-on-black terminal windows, glyph art, 17776-style story beats. Non-profit fan work.
+
+> Contains mature themes: addiction (alcohol, gambling), violence, grief, family abuse, self-inflicted hearing loss. Romance is non-explicit.
+
+## Play
+
+It's a static site — no build step, no server code.
+
+```sh
+python3 -m http.server 8080     # or: npm run serve
+# open http://localhost:8080
+```
+
+(Opening `index.html` straight from disk won't work: browsers block ES modules on `file://`.)
+
+**Host it 24/7:** push to GitHub → Settings → Pages → deploy from `main` / root. Saves live in the player's browser (3 slots, autosave every turn) and can be moved between devices with an export code.
+
+## The loop
+
+1. **Pre-enrollment** — 6 prologue chapters of the character's backstory. Choices set starting stats, bonds and flags.
+2. **The WS Program** — 3 years at Tracen, 24 turns a year (early/late each month). Train, rest, socialize, go out, work, race, bet. Year 1: break your maiden + a graded win (or G1 top-3). Years 2–3: two G2/G3 wins or one G1 — or you're expelled.
+3. **Post-stage** — expelled racers go solo (no stipend, rough training). Graduates *hail* a house (the old bloodline, Tracen, or — on some paths — no one), which sets stipend, support and inheritance. Race on, internationally, until you retire or age forces it.
+4. **The climb** — rolling ranking points: Kantō → Japan → Asia & Middle East → World. Top 3 opens the next tier. The goal is World No.1.
+5. **Endings** — each path has many, decided by bonds, stats, races, meters and choices.
+
+Six stats (Speed, Stamina, Strength, Willpower, Intelligence, Charisma) with ceilings that rise with age and events; four aptitudes; running styles; a five-phase tactical race sim against ~550 simulated NPCs.
+
+## Paths
+
+| Path | Status |
+|---|---|
+| **Eureka Lüft** — *The Exiled Duchess* | Playable demo, 7 endings |
+| Zugzwang König, Man O' War, Agnes Flight, Black Caviar | Sealed (planned) |
+
+## Develop
+
+```sh
+npm run check     # validate content (speakers, conditions, ids, labels)
+npm run endings   # every ending resolves and plays
+npm run sim       # headless full playthroughs: crashes + balance readout
+node tools/sim.mjs 40 --peaks      # more games, per-game peak ranks
+```
+
+Add `?dev` to the URL for a dev panel (press `` ` ``).
+
+- `js/engine/` — UI-agnostic game logic (runs in Node too).
+- `js/ui/` — the browser front-end.
+- `js/content/` — everything the player reads. See [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md).
+
+## Credits
+
+- Wayfaring Stars AU and its original characters: the project author.
+- Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License (`assets/fonts/OFL.txt`).
+- Race calendar based on the real 2003 JRA graded schedule and international G1s.
+
+No characters, art, music or text from any commercial game are used. License: BSD-3-Clause.

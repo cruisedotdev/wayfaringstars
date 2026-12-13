@@ -1,0 +1,15 @@
+{
+  "name": "wayfaringstars",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wayfaring Stars: a text-based racing RPG (fan AU). Static site, no build step.",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "check": "node tools/check-content.mjs",
+    "endings": "node tools/endings.mjs",
+    "sim": "node tools/sim.mjs 20",
+    "test": "node tools/check-content.mjs && node tools/endings.mjs && node tools/sim.mjs 6"
+  },
+  "license": "BSD-3-Clause"
+}

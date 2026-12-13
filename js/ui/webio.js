@@ -1,0 +1,405 @@
+// WebIO: the browser implementation of the engine's io contract (see js/engine/flow.js).
+// Story scenes play 17776-style: big type, one beat per click, room to breathe.
+import { h, clear, win, btn, toast, modal, modalOpen, sleep, alertBox, confirmBox } from './dom.js';
+import { renderHub } from './hub.js';
+import { RaceView } from './race.js';
+import { careerSummaryView } from './summary.js';
+import { phaseLabel, dateLabel } from '../engine/calendar.js';
+import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
+
+export class WebIO {
+  constructor(app, game) {
+    this.app = app;
+    this.game = game;
+    this.stage = document.getElementById('stage');
+    this.story = null;
+    this.dirty = false;
+    this.skip = false;
+    this.auto = app.settings.textMode === 'auto';
+    this.pending = null; // resolver of the current advance-wait
+    this.race = null;
+    this.renderTopbar();
+    this._keys = (e) => {
+      if (e.key === 'Control') { if (e.type === 'keydown') { this.skip = true; this.flush(); } else this.skip = false; }
+    };
+    document.addEventListener('keydown', this._keys);
+    document.addEventListener('keyup', this._keys);
+    window.addEventListener('blur', () => { this.skip = false; });
+  }
+
+  get settings() { return this.app.settings; }
+
+  // ───────────── chrome ─────────────
+  renderTopbar() {
+    const s = this.game.state;
+    const bar = document.getElementById('topbar');
+    clear(bar);
+    bar.append(
+      h('span.brand', 'WAYFARING STARS'),
+      h('span.when', s.time.phase === 'pre' ? `${s.name} · Before` : `${s.name} · ${phaseLabel(s)} · ${dateLabel(s)}`),
+      h('span.menu',
+        btn('LOG', () => this.showLog(), { cls: 'pixel ghost', title: 'Recent events and past scenes' }),
+        btn('SAVE', () => this.showSave(), { cls: 'pixel ghost', title: 'Save slot and export code' }),
+        btn('OPTIONS', () => this.app.openSettings(), { cls: 'pixel ghost' }),
+        btn('MENU', async () => { if (await confirmBox('RETURN TO TITLE', 'Anything since the last autosave at the start of this turn will be lost.', 'Return')) this.app.reloadToTitle(); }, { cls: 'pixel ghost' }),
+      ),
+    );
+  }
+
+  // LOG: every scene, action and result, newest first. Entries with a transcript reopen the scene.
+  async showLog(ref = null) {
+    const s = this.game.state;
+    const backlog = s.backlog || [];
+    const byRef = new Map(backlog.map((r) => [r.ref, r]));
+    await modal((close) => {
+      const body = h('div');
+      const list = () => {
+        clear(body);
+        const rows = s.log.slice().reverse().map((l) => {
+          const rec = l.ref != null ? byRef.get(l.ref) : null;
+          return rec
+            ? h('div.logrow.open', { tabindex: 0, role: 'button', title: 'Reread this scene', onclick: () => view(rec), onkeydown: (e) => { if (e.key === 'Enter') view(rec); } }, h('span.d', l.date), l.text, h('span.go', ' ›'))
+            : h('div.logrow', h('span.d', l.date), l.text);
+        });
+        body.append(
+          h('p.dim', backlog.length ? 'Entries marked › open the full scene. The last 40 scenes are kept.' : 'Nothing has happened yet.'),
+          h('div.log', { style: { maxHeight: '60vh' } }, rows),
+          h('div.actions', btn('Close', () => close())));
+      };
+      const view = (rec) => {
+        clear(body);
+        body.append(
+          h('div.scene-head', h('span.st', rec.title || ''), h('span.ss', [rec.date, rec.sub].filter(Boolean).join(' · '))),
+          h('div.transcript', { style: { maxHeight: '60vh' } }, rec.lines.map(transcriptLine)),
+          h('div.actions', btn('‹ Back to log', list), btn('Close', () => close())));
+      };
+      const start = ref != null && byRef.get(ref);
+      if (start) view(start); else list();
+      return win('LOG', body);
+    });
+  }
+
+  async showSave() {
+    const s = this.game.state;
+    const code = await exportCode(s);
+    const meta = slotMeta()[this.app.slot];
+    await modal((close) => win('SAVE', [
+      h('p', `Autosaving to slot ${this.app.slot} at the start of every turn and in the hub.`, meta ? h('span.dim', ` Last save: ${new Date(meta.updated).toLocaleString()}.`) : null),
+      h('p.dim', 'Export code. Paste it into IMPORT on the title screen, on any device:'),
+      h('textarea', { readonly: true, onfocus: (e) => e.target.select() }, code),
+      h('div.actions',
+        btn('Copy code', async () => { try { await navigator.clipboard.writeText(code); toast('Copied.'); } catch { toast('Couldn’t copy. Select the text and copy it yourself.'); } }),
+        btn('Download file', () => {
+          const a = h('a', { href: URL.createObjectURL(new Blob([code], { type: 'text/plain' })), download: `wayfaring-${s.pathId}-${s.time.year}.wfs` });
+          document.body.appendChild(a); a.click(); a.remove();
+        }),
+        btn('Close', () => close(), { cls: 'on' })),
+    ]));
+  }
+
+  scrollDown() {
+    requestAnimationFrame(() => { this.stage.scrollTop = this.stage.scrollHeight; });
+  }
+
+  // Wait for the player to advance. Click/Space/Enter/→; Ctrl or SKIP fast-forwards; AUTO times out.
+  waitAdvance(label = 'CONTINUE', force = false) {
+    this.dirty = false;
+    if (!force && (this.skip || this.settings.textMode === 'instant')) return Promise.resolve();
+    return new Promise((resolve) => {
+      const ind = h('div.adv', label);
+      document.body.appendChild(ind);
+      let timer = null;
+      const done = () => {
+        if (this.pending !== done) return;
+        this.pending = null;
+        clearTimeout(timer);
+        ind.remove();
+        this.stage.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKey);
+        resolve();
+      };
+      const onClick = (e) => { if (e.target.closest('button, a, input, select, textarea')) return; done(); };
+      const onKey = (e) => {
+        if (modalOpen() || e.repeat && e.key !== 'Enter') return;
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); done(); }
+      };
+      this.pending = done;
+      this.stage.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKey);
+      if (this.auto && !force) timer = setTimeout(done, this.settings.autoDelay);
+    });
+  }
+
+  flush() { if (this.pending) this.pending(); }
+
+  ensureStory() {
+    if (!this.story || !this.story.isConnected) {
+      clear(this.stage);
+      this.story = h('div.story');
+      this.stage.append(this.story, this.storyTools());
+    }
+    return this.story;
+  }
+
+  storyTools() {
+    const auto = btn('AUTO', () => { this.auto = !this.auto; auto.classList.toggle('on', this.auto); if (this.auto) this.flush(); }, { cls: 'small' + (this.auto ? ' on' : ''), title: 'Advance automatically' });
+    const skip = btn('SKIP »', () => { this.skip = !this.skip; skip.classList.toggle('on', this.skip); if (this.skip) this.flush(); }, { cls: 'small', title: 'Fast-forward to the next choice (or hold Ctrl)' });
+    this.skipBtn = skip;
+    return h('div.story-tools', auto, skip);
+  }
+
+  // ───────────── scenes ─────────────
+  async sceneStart(meta) {
+    this.renderTopbar();
+    this.story = null;
+    const st = this.ensureStory();
+    this.sceneMeta = meta;
+    this.rec = { title: meta.title || '', sub: meta.sub || '', date: this.game.dateShort(), kind: meta.kind || 'story', lines: [], picked: null };
+    const isStory = meta.card && meta.kind !== 'action';
+    if (isStory && this.skipBtn && !this.settings.skipSeen) { this.skip = false; this.skipBtn.classList.remove('on'); }
+    if (isStory) {
+      const art = meta.art ? this.game.content.art[meta.art] : null;
+      const tc = h('div.titlecard', art ? h('pre', art.replace(/^\n/, '')) : null, h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
+      st.append(tc);
+      await this.waitAdvance('BEGIN', !this.skip);
+      tc.remove();
+    }
+    st.append(h('div.scene-head', h('span.st', meta.title || ''), h('span.ss', meta.sub || (meta.kind === 'action' ? dateLabel(this.game.state) : ''))));
+  }
+
+  async sceneEnd() {
+    if (this.dirty) await this.waitAdvance();
+    this.story = null;
+    this.archive();
+  }
+
+  // Store the finished scene in the save's backlog and give it a LOG entry that links to it.
+  archive() {
+    const rec = this.rec;
+    this.rec = null;
+    if (!rec || !rec.lines.length) return;
+    const s = this.game.state;
+    s.backlog ||= [];
+    s.backlogSeq = (s.backlogSeq || 0) + 1;
+    const ref = s.backlogSeq;
+    s.backlog.push({ ref, title: rec.title, sub: rec.sub, date: rec.date, kind: rec.kind, lines: rec.lines });
+    if (s.backlog.length > BACKLOG_MAX) s.backlog.splice(0, s.backlog.length - BACKLOG_MAX);
+    let text = rec.title || 'SCENE';
+    if (rec.picked) {
+      const said = /^[“"]/.test(rec.picked);
+      const t = clip(rec.picked.replace(/^[“"]|[”"]$/g, ''), 60);
+      text += said ? `: you said “${t}”` : `: ${t}`;
+    }
+    else if (rec.kind === 'action' && rec.fx) text += `: ${clip(rec.fx, 70)}`;
+    this.game.log(text, { ref });
+  }
+
+  record(entry) { if (this.rec) this.rec.lines.push(entry); }
+
+  async line(l) {
+    const st = this.ensureStory();
+    let el;
+    if (l.style === 'say' && l.speaker) {
+      el = h('div.ln.say', h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), h('span.what', l.text));
+      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text });
+    } else if (l.style === 'pause') {
+      st.append(h('div.ln.pause'));
+      this.record({ s: 'pause' });
+      this.scrollDown();
+      return;
+    } else {
+      el = h(`div.ln.${l.style || 'narr'}`, l.text);
+      this.record({ s: l.style || 'narr', t: l.text });
+    }
+    st.append(el);
+    this.scrollDown();
+    this.dirty = true;
+    await this.waitAdvance();
+  }
+
+  async art(a) {
+    const st = this.ensureStory();
+    st.append(h('div.art-block', h('pre', String(a.text).replace(/^\n/, '')), a.caption ? h('div.cap', a.caption) : null));
+    this.scrollDown();
+    this.dirty = true;
+  }
+
+  async card(c) {
+    const st = this.ensureStory();
+    st.append(h('div.card', h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
+    this.record({ s: 'card', t: c.title, sub: c.sub || '' });
+    this.scrollDown();
+    this.dirty = true;
+    await this.waitAdvance('CONTINUE', true);
+  }
+
+  async effects(lines) {
+    if (!lines?.length) return;
+    const st = this.ensureStory();
+    st.append(h('div.fx', lines.map((l) => h(`span.${l.tone || 'info'}`, l.text))));
+    this.record({ s: 'fx', fx: lines.map((l) => [l.text, l.tone || 'info']) });
+    if (this.rec && !this.rec.fx) this.rec.fx = lines.map((l) => l.text).join(' · ');
+    this.scrollDown();
+    this.dirty = true;
+  }
+
+  async check(c) {
+    const st = this.ensureStory();
+    st.append(h('div.check', h('span.dim', `${c.label} · ${Math.round(c.chance * 100)}% `), h(`b.${c.success ? 'up' : 'down'}`, c.success ? 'SUCCESS' : 'FAILED')));
+    this.record({ s: 'check', t: `${c.label} · ${Math.round(c.chance * 100)}%`, ok: !!c.success });
+    this.scrollDown();
+    this.dirty = true;
+  }
+
+  choose({ prompt, options }) {
+    const st = this.ensureStory();
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    return new Promise((resolve) => {
+      const box = h('div.choices', prompt ? h('div.prompt', prompt) : null);
+      const pick = (i) => {
+        document.removeEventListener('keydown', onKey);
+        box.replaceWith(h('div.chosen', '› ', options[i].text));
+        this.record({ s: 'chosen', t: options[i].text });
+        if (this.rec && !this.rec.picked) this.rec.picked = options[i].text;
+        this.dirty = false;
+        resolve(i);
+      };
+      options.forEach((o, i) => {
+        const meta = [];
+        if (o.odds != null) meta.push(`${o.checkLabel || 'Check'} · ${Math.round(o.odds * 100)}%`);
+        if (o.hint) meta.push(o.hint);
+        if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
+        box.append(h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
+          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null));
+      });
+      const onKey = (e) => {
+        if (modalOpen()) return;
+        const n = parseInt(e.key, 10);
+        if (n >= 1 && n <= options.length && !options[n - 1].locked) { e.preventDefault(); pick(n - 1); }
+      };
+      document.addEventListener('keydown', onKey);
+      st.append(box);
+      this.scrollDown();
+    });
+  }
+
+  async notify(text) {
+    const big = /^(NEW YEAR|ASCENSION|WORLD|BET|INJURED)/.test(text);
+    toast(text, big ? 'big' : 'info');
+  }
+
+  async checkpoint() {
+    this.renderTopbar();
+    const s = this.game.state;
+    for (const n of s.notices.splice(0)) toast(n.text, n.kind);
+    try {
+      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
+    } catch (e) {
+      toast(`Autosave failed: ${e.message}`, 'big');
+    }
+  }
+
+  // ───────────── hub ─────────────
+  hub(model) {
+    this.story = null;
+    this.renderTopbar();
+    return new Promise((resolve) => {
+      renderHub(this, model, resolve);
+    });
+  }
+
+  // ───────────── racing ─────────────
+  async raceStart(view, paddock) {
+    this.story = null;
+    this.race = new RaceView(this, view, paddock);
+    await this.race.paddock();
+  }
+  raceDecision(view, options) { return this.race.decide(view, options); }
+  racePhase(view, lines) { return this.race.phase(view, lines); }
+  async raceResult(result, summary) {
+    await this.race.result(result, summary);
+    this.race = null;
+  }
+
+  // ───────────── reviews & endings ─────────────
+  review(m) {
+    this.story = null;
+    clear(this.stage);
+    const s = this.game.state;
+    return new Promise((resolve) => {
+      const page = h('div.review');
+      if (m.kind === 'program') {
+        page.append(
+          h('div.center.dim.pixel', { style: { fontSize: '22px' } }, `WS PROGRAM · YEAR ${m.year} REVIEW`),
+          h(`div.verdict.${m.pass ? 'pass' : 'fail'}`, m.pass ? 'CONTINUE' : 'EXPELLED'),
+          win('REQUIREMENTS', h('ul.checklist', m.items.map((it) => h('li', h(`span.${it.ok ? 'up' : 'down'}`, it.ok ? '[✓] ' : '[✗] '), it.label)))),
+          win('THE YEAR', h('div.kv',
+            h('span.k', 'Starts'), h('span', m.summary.starts),
+            h('span.k', 'Wins'), h('span', m.summary.wins),
+            h('span.k', 'Graded wins'), h('span', `${m.summary.gradedWins} (G1 ${m.summary.g1Wins})`),
+            h('span.k', 'G1 top-3'), h('span', m.summary.g1Top3))),
+          h('p.dim.center', m.pass
+            ? (m.year >= 3 ? 'You’ve finished the Program. What happens next is up to you.' : 'The board signs off without looking up. You have another year.')
+            : 'The board says it’s sorry, and doesn’t sound it. Your seat goes to someone else. The tracks are still open to anyone who can pay the entry fee.'),
+          h('div.center', btn('CONTINUE', () => resolve(0), { cls: 'pixel on' })),
+        );
+      } else {
+        page.append(
+          h('div.center.dim.pixel', { style: { fontSize: '22px' } }, `END OF CAREER YEAR ${m.year} · AGE ${s.age}`),
+          h('div.verdict.pass', m.forced ? 'TIME' : 'ANOTHER YEAR?'),
+          careerSummaryView(this.game, m.summary),
+          m.forced ? h('p.center.dim', 'Your body has made the decision for you.') : h('p.center.dim', 'Racers start to decline at 25 and must retire at 30.'),
+          h('div.center.row', { style: { justifyContent: 'center', gap: '12px' } },
+            m.forced ? null : btn('KEEP RACING', () => resolve(0), { cls: 'pixel on' }),
+            btn('RETIRE', () => resolve(1), { cls: 'pixel' })),
+        );
+      }
+      this.stage.append(page);
+      this.stage.scrollTop = 0;
+    });
+  }
+
+  async ending(m) {
+    this.story = null;
+    const s = this.game.state;
+    recordEnding(s.pathId, m.id, { title: m.title, tier: m.tier, name: s.name });
+    await this.checkpoint();
+    clear(this.stage);
+    await new Promise((resolve) => {
+      this.stage.append(h('div.ending',
+        h('div.tier', `${m.tier} ENDING`),
+        h('div.et', m.title),
+        careerSummaryView(this.game, m.summary),
+        h('p.dim', `Endings found on this path: ${Object.keys((JSON.parse(localStorage.getItem('wfs.codex') || '{}'))[s.pathId] || {}).length} / ${m.total}`),
+        h('div.row', { style: { justifyContent: 'center', gap: '10px' } },
+          btn('CODEX', () => this.app.openCodex(), { cls: 'pixel' }),
+          btn('TITLE SCREEN', () => resolve(), { cls: 'pixel on' })),
+      ));
+      this.stage.scrollTop = 0;
+    });
+  }
+
+  dispose() {
+    document.removeEventListener('keydown', this._keys);
+    document.removeEventListener('keyup', this._keys);
+  }
+}
+
+const BACKLOG_MAX = 40;
+const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
+
+// One line of a stored scene, rendered for the LOG transcript view.
+function transcriptLine(r) {
+  switch (r.s) {
+    case 'say': return h('div.ln.say', h('span.who', { style: { color: r.c } }, r.who), h('span.what', r.t));
+    case 'pause': return h('div.ln.pause');
+    case 'card': return h('div.card', h('div.ct', r.t), r.sub ? h('div.cs', r.sub) : null);
+    case 'fx': return h('div.fx', r.fx.map(([t, tone]) => h(`span.${tone}`, t)));
+    case 'check': return h('div.check', h('span.dim', `${r.t} `), h(`b.${r.ok ? 'up' : 'down'}`, r.ok ? 'SUCCESS' : 'FAILED'));
+    case 'chosen': return h('div.chosen', '› ', r.t);
+    default: return h(`div.ln.${r.s}`, r.t);
+  }
+}
+
+export { alertBox, sleep };

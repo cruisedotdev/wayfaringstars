@@ -1,0 +1,62 @@
+// Content registry: assembles every data module into the single object the engine reads.
+// To add a new character path: create js/content/paths/<id>/index.js and register it in PATHS below.
+import { CONFIG } from './config.js';
+import { STATS, STYLES } from './stats.js';
+import { HOUSES, ancestorById } from './houses.js';
+import { TRAITS } from './traits.js';
+import { CAST, KNIGHTS, WORLD_SCRIPT, CHATTER } from './cast.js';
+import { NAME_PARTS, HOUSE_SCIONS } from './names.js';
+import { JRA_RACES, INTL_RACES } from './races_real.js';
+import { AU_RACES } from './races_au.js';
+import { ART } from './art.js';
+import { COMMON_EVENTS } from './events_common.js';
+import { buildCalendar } from '../engine/races.js';
+
+import eurekaLuft from './paths/eureka_luft/index.js';
+
+// Playable paths, in menu order. `sealed` paths show in the menu as "coming later".
+export const PATHS = [
+  eurekaLuft,
+  { id: 'zugzwang_konig', name: 'Zugzwang König', title: 'The New Age King of Europe', sealed: true, house: 'konigsstatten' },
+  { id: 'man_o_war', name: 'Man O’ War', title: 'Atom Bomb #3', sealed: true, house: 'riddle' },
+  { id: 'agnes_flight', name: 'Agnes Flight', title: 'Supersonic', sealed: true, house: 'agnes' },
+  { id: 'black_caviar', name: 'Black Caviar', title: 'Iridescent Pearl', sealed: true, house: 'hunter_victorium' },
+];
+
+export function buildContent() {
+  for (const [id, lines] of Object.entries(CHATTER)) if (CAST[id]) CAST[id].chatter = lines;
+  const calendar = buildCalendar([...JRA_RACES, ...AU_RACES, ...INTL_RACES]);
+  const paths = Object.fromEntries(PATHS.filter((p) => !p.sealed).map((p) => [p.id, p]));
+  // Cast-level social gates apply on every path unless the path overrides that character.
+  const castGates = Object.fromEntries(Object.entries(CAST).filter(([, c]) => c.socialGate).map(([id, c]) => [id, c.socialGate]));
+  for (const p of Object.values(paths)) p.socialGate = { ...castGates, ...(p.socialGate || {}) };
+  const events = [...COMMON_EVENTS];
+  for (const p of Object.values(paths)) {
+    for (const ev of p.events || []) events.push({ path: p.id, ...ev });
+    for (const e of p.endings || []) events.push({ path: p.id, ...e, ending: true, when: undefined, at: undefined, trigger: undefined, pool: undefined });
+  }
+  const eventIndex = {};
+  for (const ev of events) {
+    if (eventIndex[ev.id]) throw new Error(`Duplicate event id ${ev.id}`);
+    eventIndex[ev.id] = ev;
+  }
+  return {
+    config: CONFIG,
+    stats: STATS,
+    styles: STYLES,
+    houses: HOUSES,
+    ancestor: ancestorById,
+    traits: TRAITS,
+    cast: CAST,
+    knights: KNIGHTS,
+    worldScript: WORLD_SCRIPT,
+    nameParts: NAME_PARTS,
+    houseScions: HOUSE_SCIONS,
+    calendar,
+    art: ART,
+    events: events.filter((e) => !e.ending),
+    eventIndex,
+    paths,
+    pathList: PATHS,
+  };
+}
