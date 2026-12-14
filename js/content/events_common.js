@@ -44,7 +44,7 @@ export const COMMON_EVENTS = [
     id: 'out.arcade', pool: 'outing:town', title: 'GAME CENTER', cooldown: 5,
     beats: [
       { if: LOUD, then: [
-        '!! WHY IS EVERYTHING BEEPING? WHO NEEDS THIS MANY FUCKING BEEPS?',
+        '!! The doors open on a wall of beeps.',
         'Every machine plays its own song at its own volume. Your teeth hurt.',
         { choice: [
           { text: 'Leave immediately.', do: { m: { stress: 4 } } },
@@ -75,7 +75,7 @@ export const COMMON_EVENTS = [
     beats: [
       'Classmates drag you into a karaoke box, a padded room with a television and one tambourine.',
       { if: LOUD, then: [
-        '!! WHO TURNED THE BASS UP? I CAN FEEL IT IN MY GODDAMN SPINE!',
+        '!! The backing track starts, and the bass comes up through the seat.',
         { choice: [
           { text: 'Sing anyway, hands over one ear.', do: { stats: { charisma: 10 }, m: { stress: 10 } } },
           { text: 'Slip out after one song.', do: { stats: { charisma: 3 } } },
@@ -91,7 +91,7 @@ export const COMMON_EVENTS = [
 
   // ───────────────────────── outings: night district ─────────────────────────
   {
-    id: 'out.bar', pool: 'outing:night', title: 'A BAR WITH NO NAME', cooldown: 3, weight: 12,
+    id: 'out.bar', pool: 'outing:night', title: 'A BAR WITH NO NAME', cooldown: 3, weight: 12, when: { meter: 'alcohol', gte: 20 },
     beats: [
       'Six stools, and a bartender who, from what you’ve heard, doesn’t care how old you are.',
       'bartender: What’ll it be.',
@@ -109,7 +109,7 @@ export const COMMON_EVENTS = [
     id: 'out.wins', pool: 'outing:night', title: 'THE OFF-TRACK BETTING HALL', cooldown: 4, weight: 9,
     beats: [
       'The off-track betting hall has ten floors of television screens and men in windbreakers holding folded newspapers.',
-      { if: LOUD, then: ['!! A HUNDRED RACES AT ONCE? PICK ONE, YOU ANIMALS!'] },
+      { if: LOUD, then: ['!! Every screen is calling a different race.'] },
       'One screen shows a race you know. Another shows a girl you know, losing.',
       { choice: [
         { text: 'Put ¥10,000 on a long shot.', do: { m: { money: -10000, gambling: 8 } },
@@ -131,8 +131,7 @@ export const COMMON_EVENTS = [
         { do: { m: { stress: -6, gambling: 3, money: -5000 } } },
       ], else: [
         { if: LOUD, then: [
-          'The doors slide open on ten thousand steel balls falling at once.',
-          '!! NO. NO. ABSOLUTELY FUCKING NOT.',
+          '!! The doors slide open on ten thousand steel balls falling at once.',
           'You are back on the pavement before you decide to leave.',
           { do: { m: { stress: 15 } } },
         ], else: [

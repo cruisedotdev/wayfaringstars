@@ -11,6 +11,9 @@ const args = process.argv.slice(2);
 const N = parseInt(args.find((a) => /^\d+$/.test(a)) || '20', 10);
 const VERBOSE = args.includes('--verbose');
 const RANDOM = args.includes('--random');
+const STRONG = args.includes('--strong');
+const NOQTE = args.includes('--noqte'); // headless quicktime events: no answer, so no effects (A/B)
+const DRINKY = /drink|bottle|mouthful|\bcan\b|beer|sake|schnapps|whisk|pour|swig|glass|coins|bet|ticket|stake/i;
 const SEED = parseInt((args.find((a) => a.startsWith('--seed=')) || '').split('=')[1] || '0', 10);
 const PATH = (args.find((a) => a.startsWith('--path=')) || '--path=eureka_luft').split('=')[1];
 
@@ -22,9 +25,25 @@ class BotIO {
     this.freeTurn = -1; this.freeCount = 0;
   }
   r() { return this.rnd(); }
-  async sceneStart(m) { this.stats.events[m.id] = (this.stats.events[m.id] || 0) + 1; if (VERBOSE && m.kind !== 'action') console.log(`  [scene] ${m.title}`); }
+  async sceneStart(m) {
+    this.stats.events[m.id] = (this.stats.events[m.id] || 0) + 1;
+    if (m.id === 'luft.adapt.2') this.stats.adaptedAt = this.g.dateShort();
+    if (VERBOSE && m.kind !== 'action') console.log(`  [scene] ${m.title}`);
+  }
+  // A player at a noise quicktime event: a few looks at the wave and the quietest of them, and now
+  // and then the timing to hit a dead-quiet gap. --strong looks harder; --random presses blind.
+  async qte(spec) {
+    if (NOQTE) return undefined;
+    if (VERBOSE) console.log(`    ~ ${spec.caption}`);
+    const { wave } = spec;
+    const slices = Math.floor(spec.ms / wave.barMs);
+    if (!RANDOM && this.r() < (STRONG ? 0.1 : 0.04)) return { level: 0.03 };
+    let best = 1;
+    for (let i = 0, k = RANDOM ? 1 : STRONG ? 4 : 2; i < k; i++) best = Math.min(best, wave.bars[wave.behind + Math.floor(this.r() * slices)]);
+    return { level: Math.max(0.1, best) };
+  }
   async sceneEnd() {}
-  async line(l) { if (VERBOSE && l.style === 'noise') console.log(`    ${l.text}`); }
+  async line() {}
   async art() {}
   async card() {}
   async effects() {}
@@ -36,7 +55,9 @@ class BotIO {
     const open = options.map((o, i) => ({ o, i })).filter((x) => !x.o.locked);
     if (RANDOM) return open[Math.floor(this.r() * open.length)].i;
     // Prefer options with good odds, else random.
-    const good = open.filter((x) => x.o.odds == null || x.o.odds > 0.5);
+    let good = open.filter((x) => x.o.odds == null || x.o.odds > 0.5);
+    // --strong turns down the bottle when it has any other choice.
+    if (STRONG) { const dry = (good.length ? good : open).filter((x) => !DRINKY.test(x.o.text || '')); if (dry.length) good = dry; }
     const pool = good.length ? good : open;
     return pool[Math.floor(this.r() * pool.length)].i;
   }
@@ -77,8 +98,8 @@ class BotIO {
       sel = { action: 'date', target: opt('date').target, place: pl[Math.floor(this.r() * pl.length)].id };
     } else if (opt('trouble') && this.r() < 0.25) sel = { action: 'trouble' };
     else if (model.withdrawal && this.r() < 0.6) sel = { action: 'drink', where: 'room' };
-    else if (s.m.alcohol >= 30 && this.r() < 0.25) sel = { action: 'drink', where: 'machine' };
-    else if (s.m.energy < 50) sel = { action: 'sleep' };
+    else if (!STRONG && s.m.alcohol >= 30 && this.r() < 0.25) sel = { action: 'drink', where: 'machine' };
+    else if (s.m.energy < 50 || (STRONG && s.m.stress >= 50)) sel = { action: 'sleep' };
     else if (opt('visit') && this.r() < 0.45) {
       const v = opt('visit');
       const open = v.people.filter((p) => !p.locked);
@@ -102,6 +123,9 @@ class BotIO {
     this.stats.maxDebt = Math.max(this.stats.maxDebt, s.m.debt || 0);
     this.stats.maxStress = Math.max(this.stats.maxStress, s.m.stress);
     if (s.m.stress >= 80) this.stats.breaking++;
+    // Separate close calls: each time stress climbs to 90+ after having been below 70.
+    if (s.m.stress >= 90 && !this._hot) { this._hot = true; this.stats.spikes = (this.stats.spikes || 0) + 1; }
+    else if (s.m.stress < 70) this._hot = false;
     if (!RANDOM) { const f = this.free(model); if (f) return f; }
     if (RANDOM) {
       const opts = model.actions.filter((a) => !a.locked && a.id !== 'retire');
@@ -121,7 +145,7 @@ class BotIO {
       if (lb) { this.stats.lastRaceTurn = s.absTurn; this.stats.late++; return { action: 'race', race: lb, late: true }; }
     }
     if (s.m.energy < 45) return { action: 'rest' };
-    if (s.m.stress > 65) return { action: 'outing', dest: 'quiet' };
+    if (s.m.stress > (STRONG ? 55 : 65)) return { action: 'outing', dest: 'quiet' };
     const therapy = model.actions.find((a) => a.id === 'path:therapy');
     if (therapy && !therapy.locked && this.r() < 0.15) return { action: 'path:therapy' };
     const social = act('social');
@@ -132,12 +156,18 @@ class BotIO {
       if (target) return { action: 'social', target: target.id };
     }
     if (s.time.phase === 'post' && s.career.hail === null && s.m.money < 15000) return { action: 'work' };
+    const camp = act('camp');
+    if (camp && !camp.locked) {
+      const ok = camp.options.filter((o) => o.afford && s.m.money > o.cost + 250000);
+      if (ok.length) return { action: 'camp', camp: ok[Math.floor(this.r() * ok.length)].id };
+    }
     // Train the stat furthest below its target share.
+    // --strong plays the way a good player does: train toward the ceilings, not a fixed shape.
     const target = { speed: 1.1, stamina: 1.0, strength: 0.95, willpower: 0.85, intelligence: 0.85, charisma: 0.45 };
     const train = act('train').options;
     let bestStat = null; let bestScore = -1e9;
     for (const o of train) {
-      const gap = target[o.stat] * 800 - s.stats[o.stat];
+      const gap = STRONG ? (s.roofs[o.stat] - s.stats[o.stat]) * (o.stat === 'charisma' ? 0.4 : 1) + (o.friendship ? 60 : 0) : target[o.stat] * 800 - s.stats[o.stat];
       const room = s.roofs[o.stat] - s.stats[o.stat];
       const sc = room <= 5 ? -1e6 : gap + o.partners.length * 40;
       if (sc > bestScore) { bestScore = sc; bestStat = o.stat; }
@@ -149,6 +179,7 @@ class BotIO {
       case 'train': return { action: 'train', stat: STAT_IDS[Math.floor(this.r() * 6)] };
       case 'social': { const o = a.options.filter((x) => !x.locked); return o.length ? { action: 'social', target: o[0].id } : { action: 'rest' }; }
       case 'outing': return { action: 'outing', dest: ['quiet', 'town', 'night'][Math.floor(this.r() * 3)] };
+      case 'camp': { const o = a.options.filter((x) => x.afford); return o.length ? { action: 'camp', camp: o[0].id } : { action: 'rest' }; }
       case 'race': { const o = a.options.filter((x) => x.elig.ok); return o.length ? { action: 'race', race: o[Math.floor(this.r() * o.length)].race } : { action: 'rest' }; }
       default: return { action: a.id };
     }
@@ -226,7 +257,7 @@ for (let i = 0; i < N; i++) {
   results.push({ seed, ending: s.ending, races: io.stats.races, wins: io.stats.wins, reviews: io.stats.reviews, snaps: io.stats.yearSnapshots,
     g1: s.career.races.filter((r) => r.place === 1 && r.grade === 'G1').length, peak: s.career.peak, years: s.time.careerYear, hail: s.career.hail, status: s.career.status,
     y1: s.career.races.filter((x) => x.cy === 1).map((x) => ({ grade: x.grade, dist: x.distance, place: x.place })),
-    deaf: s.traits.includes('silence'), khan: !!s.bonds.khan?.romance, rstage: s.bonds.khan?.rstage ?? 0, io: io.stats, mail: s.inbox.length, mailRate: (s.mailSeq || 0) / Math.max(1, s.absTurn), mailBy: s.inbox.reduce((a, m) => { a[m.from] = (a[m.from] || 0) + 1; return a; }, {}), worth: s.m.worth, diary: s.diary.length, konig: s.bonds.konig, honor: s.m.honor, alcohol: s.m.alcohol, money: s.m.money, size: JSON.stringify(s).length });
+    deaf: s.traits.includes('silence'), summit: s.flags.worldNo1 ? s.flags.worldNo1At : null, peakWorld: s.career.peak?.world, scalps: Object.keys(s.flags).filter((k) => k.startsWith('scalp_')).map((k) => `${k.slice(6)}×${s.flags[k]}`).join(','), endYear: s.time.year, stretches: s.stretch?.n || 0, khan: !!s.bonds.khan?.romance, rstage: s.bonds.khan?.rstage ?? 0, io: io.stats, mail: s.inbox.length, mailRate: (s.mailSeq || 0) / Math.max(1, s.absTurn), mailBy: s.inbox.reduce((a, m) => { a[m.from] = (a[m.from] || 0) + 1; return a; }, {}), worth: s.m.worth, diary: s.diary.length, adaptedAt: io.stats.adaptedAt || '-', adaptEnd: Math.round(s.m.adaptation ?? 0), qte: s.qte || null, konig: s.bonds.konig, honor: s.m.honor, alcohol: s.m.alcohol, money: s.m.money, size: JSON.stringify(s).length });
   if (VERBOSE || N <= 3) console.log(`game ${i}: ${s.ending} · years ${s.time.careerYear} · races ${io.stats.races} wins ${io.stats.wins} G1 ${results.at(-1).g1} · reviews ${io.stats.reviews.map((p) => (p ? '✓' : '✗')).join('')} · peak world ${s.career.peak.world} · save ${(results.at(-1).size / 1024).toFixed(0)}KB`);
 }
 const dt = ((Date.now() - t0) / 1000).toFixed(1);
@@ -250,7 +281,15 @@ console.log(`avg races ${(results.reduce((a, r) => a + r.races, 0) / results.len
   for (const r of results) for (const [k, v] of Object.entries(r.mailBy || {})) mb[k] = (mb[k] || 0) + v;
   console.log(`mail/turn ${(sum((r) => r.mailRate) / results.length).toFixed(2)} · last-60 senders ${JSON.stringify(mb)}`);
   console.log(`evenings ${JSON.stringify(eve)} · invites ${sum((r) => r.io.invites)} · free actions ${sum((r) => r.io.free)} · late entries ${sum((r) => r.io.late)} · recaps ${sum((r) => r.io.recaps)}`);
-  console.log(`khan stages ${results.map((r) => r.rstage).join(',')} · max debt avg ${Math.round(sum((r) => r.io.maxDebt) / results.length)} · breaking turns avg ${(sum((r) => r.io.breaking) / results.length).toFixed(1)} · max stress avg ${Math.round(sum((r) => r.io.maxStress) / results.length)} · end alcohol ${results.map((r) => r.alcohol).join(',')} · worth ${results.map((r) => r.worth).join(',')} · mail ${results.map((r) => r.mail).join(',')} · diary ${results.map((r) => r.diary).join(',')}`);
+  console.log(`summits ${results.filter((r) => r.summit).length}/${results.length} ${results.filter((r) => r.summit).map((r) => r.summit).join(', ')} · peak world ${results.map((r) => r.peakWorld ?? '—').join(',')} · end years ${results.map((r) => r.endYear).join(',')} · stretches avg ${(sum((r) => r.stretches) / results.length).toFixed(1)}`);
+  console.log(`scalps ${results.map((r) => r.scalps || '-').join(' | ')}`);
+  {
+    const q = { n: 0, perfect: 0, quiet: 0, loud: 0, peak: 0 };
+    for (const r of results) if (r.qte) for (const k of Object.keys(q)) q[k] += r.qte[k] || 0;
+    const pc = (k) => `${Math.round((q[k] / Math.max(1, q.n)) * 100)}%`;
+    console.log(`quicktime ${(q.n / results.length).toFixed(1)}/game · perfect ${pc('perfect')} quiet ${pc('quiet')} loud ${pc('loud')} peak ${pc('peak')} · adapted at ${results.map((r) => r.adaptedAt).join(',')} · end adaptation ${results.map((r) => r.adaptEnd).join(',')}`);
+  }
+  console.log(`khan stages ${results.map((r) => r.rstage).join(',')} · max debt ${results.map((r) => (r.hail || r.status) + ":" + Math.round(r.io.maxDebt / 1000) + "k").join(",")} · breaking turns avg ${(sum((r) => r.io.breaking) / results.length).toFixed(1)} · max stress avg ${Math.round(sum((r) => r.io.maxStress) / results.length)} · 90+ spikes ${results.map((r) => r.io.spikes || 0).join(',')} · end alcohol ${results.map((r) => r.alcohol).join(',')} · worth ${results.map((r) => r.worth).join(',')} · mail ${results.map((r) => r.mail).join(',')} · diary ${results.map((r) => r.diary).join(',')}`);
 }
 if (args.includes('--y1')) {
   for (const r of results) console.log(`seed ${r.seed}: ${r.y1.map((x) => `${x.grade}:${x.dist}:${x.place}`).join(' ')}`);

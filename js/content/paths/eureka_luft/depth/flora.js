@@ -80,7 +80,7 @@ export default {
       title: 'HOW IS SHE', sub: 'The greenhouse',
       beats: [
         'flora: How’s Khan? Really. She tells me she’s “radiant beyond mortal comprehension,” which tells me nothing.',
-        { if: { rstage: 'khan', gte: 3 }, then: [
+        { if: { rstage: 'khan', gte: 2 }, then: [
           'You go red. Flora looks at you for exactly one second and puts her trowel down.',
           'flora: Oh. Oh, Eureka.',
           'flora: She hums in the mornings now. I heard her on the stairs and thought she was ill.',
@@ -520,7 +520,7 @@ export default {
       { when: { stressTier: 'breaking' }, text: 'Flora finds you behind the greenhouse sitting on the ground with your knees up. She sits down next to you in her good skirt, and stays.' },
       { when: { withdrawal: { gte: 1 } }, text: 'Flora puts both her hands round yours and holds them until they stop shaking. She doesn’t ask why they were shaking.' },
       { when: { morning: 'hungover' }, text: 'Flora puts a glass of water in your hand before you’ve said hello. Then another one. She doesn’t comment on either.' },
-      { when: { rstage: 'khan', gte: 3 }, text: 'Flora asks how Khan is. Then she asks how you are, with her eyebrows. You go red, and she looks delighted.' },
+      { when: { rstage: 'khan', gte: 2 }, text: 'Flora asks how Khan is. Then she asks how you are, with her eyebrows. You go red, and she looks delighted.' },
       { when: { met: 'khan' }, text: 'Flora asks whether Khan’s been eating. You find you know the answer, which surprises you.' },
       { when: { flag: 'floraSeeds' }, text: 'Your seeds are up in Flora’s greenhouse: a row of seedlings and a lolly-stick label that says LÜFT’S in round letters.' },
       { when: LATE_2003, text: 'Flora is labelling seed tins, slowly. A few of them she labels twice.' },

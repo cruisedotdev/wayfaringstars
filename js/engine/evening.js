@@ -13,7 +13,7 @@ import { moveState, stageName } from './romance.js';
 import { giftable, giftTier, giftSpecial, giftOutcome, logGift, itemDef } from './economy.js';
 import { declineEffects } from './castsim.js';
 import { noticeRolls, suspect } from './vice.js';
-import { castRel, presence } from './conditions.js';
+import { castRel, presence, retireYear } from './conditions.js';
 import { EVENING_TEXT } from '../content/life.js';
 import { fmtMoney } from './util.js';
 
@@ -41,7 +41,8 @@ function socialPeople(game) {
       const npc = s.world.npcs[id];
       const pr = presence(game, id);
       const away = !pr.here;
-      const gone = npc?.cast && game.content.cast[id].racer?.retireAfter && s.time.year > game.content.cast[id].racer.retireAfter && game.path.goneAfterRetire?.includes(id);
+      const ra = retireYear(game, id);
+      const gone = npc?.cast && ra && s.time.year > ra && game.path.goneAfterRetire?.includes(id);
       const gate = game.path.socialGate?.[id];
       const gateOk = !gate || evalCond(gate.req, game.ctx());
       const mv = moveState(game, id);
@@ -65,7 +66,9 @@ export function eveningModel(game) {
     opts.push({ id: 'date', label: 'A date', desc: `Take ${partner.name} somewhere.`, target: partner.id, places });
   }
   const temptation = s.m.alcohol >= 40 || s.vice?.dry > 0 && s.m.alcohol >= 60;
-  opts.push({
+  // Drinking is only on the menu once it's a habit (alcohol level 1, Thirsty, or worse). Sober
+  // Lüft doesn't think of it.
+  if (s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20)) opts.push({
     id: 'drink', label: 'Drink', temptation,
     desc: s.m.alcohol >= 60 && s.vice?.dry > 0 ? 'It would stop the shaking.' : 'Takes the edge off. Leaves one in the morning.',
     where: [
@@ -151,7 +154,7 @@ async function acceptInvite(game, io, inv) {
   const extra = { target: id, invite: inv };
   // Someone else reached out, so the bond moves less than when you start it.
   const eff = { bond: { [id]: socialGain(game, game.rng.int(3, 5)) } };
-  if (b.bond >= 40) eff.m = { stress: -5 };
+  if (b.bond >= (game.content.config.stress?.trustBond ?? 40)) eff.m = { stress: -5 };
   const ev = fromPool(game, [`invite:${id}:${inv.kind}`, `invite:${id}`], extra);
   if (ev) {
     await playEvent(game, io, ev, extra);
@@ -176,7 +179,7 @@ async function visit(game, io, sel) {
   if (sel.gift) return giveGift(game, io, id, sel.gift);
   const b = game.bond(id);
   const eff = { bond: { [id]: socialGain(game, game.rng.int(4, 6)) } };
-  if (b.bond >= 40) eff.m = { stress: -6 };
+  if (b.bond >= (game.content.config.stress?.trustBond ?? 40)) eff.m = { stress: -6 };
   const ev = fromPool(game, `evening:${id}`, extra);
   if (ev) {
     await playEvent(game, io, ev, extra);

@@ -60,7 +60,7 @@ A scene is a list of beats played top to bottom, one click each.
 beats: [
   'Plain narration.',
   '~ Quiet, dim, italic narration.',
-  '!! NOISE — RENDERED AS AN ASSAULT',     // hyperacusis moments
+  '!! Khan’s yell hits your ears.',        // noise quicktime event (see below)
   '--',                                     // a breath (divider)
   'khan: Dialogue from a cast id.',         // 'player:' or 'me:' = the path's own speaker
   { art: 'stairs', caption: 'optional' },
@@ -85,6 +85,18 @@ beats: [
 ```
 
 Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house}` `{trainer}` `{director}` `{cast:konig}` `{m:honor}` `{flag:x}` `{stat:speed}`.
+
+### Noise quicktime events (`!!`)
+
+`'!! caption'` is a hyperacusis moment played as a quicktime event (engine/qte.js, ui/qte.js). The caption sits small above a waveform that swings between loud and quiet and scrolls past a marker; the player presses Space or clicks once, and the level under the marker decides the cost: a dead-quiet gap raises adaptation, low costs nothing, middling costs stress, the peak (or no press) costs stress and adaptation. Tuning is `config.qte`.
+
+- Write the caption as calm narration that names the sound and where it lands: `'!! Khan’s yell hits your ears.'` Lüft doesn't shout about it. The checker warns on caps and on captions over 110 characters.
+- One quicktime event per scene: a second `!!` on the same path plays as a dim line. Write one per path.
+- The first one ever (the hospital, in the prologue) runs 12 seconds and is followed by a grey note; every later one runs 6.
+- They stop once she's adapted (flag `adapted`, THE VOLUME KNOB at 70 adaptation; then `!!` plays as a dim line) or deaf (Silence; then `!!` doesn't play). Keep gating `!!` lines on hyperacusis anyway.
+- `!!` only works in a plain string beat, not in `{ text: … }`.
+- Races: the first noise hit of a race is a quicktime event too, and its result scales that segment's noise penalty (`config.qte.race`). Later hits resolve on their own with a commentary line. Captions are `NOISE_LINES` and `BOOT_LINES` in engine/racesim.js.
+- A beat `{ text: '…', style: 'sys' }` is a small grey system note (used for the quicktime notes).
 
 ## Conditions
 
@@ -286,9 +298,49 @@ her bond is 50+.
 
 `path.circuitFor(game, id)` can move a cast racer's world-sim circuit at the new year (Khan races in
 Europe once she follows Lüft to the house). `WORLD_SCRIPT` in cast.js fixes results of named races:
-König beats Venus Paques in the 2006 Arc when both run (post.js reads it from `s.lastCastResults`).
-Khan can't say yes before the second Program year (`ROMANCES.khan.ready` and the rooftop scene
-both check `careerYear`).
+2005: Venus Paques beats König in the King George by a neck, then König beats her in the Arc by half a length (applied only when the player isn't in the race; post.js reads results from `s.lastCastResults`).
+Khan can't say yes before the third Program year (`ROMANCES.khan.ready`, the rooftop scene and
+THE BOX all check `careerYear`), so the first two years are the slow burn (depth/romance.js).
+
+### The climb to World No.1
+
+The world's top five are cast racers with `racer.star: { rank, floor }` (König, Venus Paques,
+Man O' War, T.M. Opera O, Strike Providence). On the board each has at least her `floor` in points
+(scaled down before 2005, rising 2% a year after), less a dent each time the player beats her.
+After the Program:
+- **Scalps**: finishing top 3 with one of the five behind you pays `config.world.scalp[rank]`
+  extra points and dents her by `dentShare` of it for a year. `flags.scalp_<id>` counts them. The
+  first time each is beaten, every roof rises (`firstScalpRoofs`) and trigger `'scalp'` plays
+  (gate on `{ flag: 'scalp_<id>', eq: 1 }`, `once`).
+- **Rank marks** (`world.marks`): first time inside each, every roof rises; trigger `'rankmark'`
+  with condition `{ mark: N }` (only the best mark crossed that turn plays).
+- **Roofs** after the Program rise by `trickle` each month and `newYearRoofs` at New Year (instead of
+  the age table), plus marks, scalps and camps.
+- **Summer camp** (action, June–August, once a year): `config.camps`; pool `camp:<id>`, condition
+  `{ camp: id }`.
+- **Rank pressure**: `world.pressure`, stress per turn near the top.
+- **Summit**: World No.1 plays trigger `'summit'` and ends the game: the ending resolves as usual,
+  then ui/finale.js shows the board, the road (rank history), the five, stat growth and
+  `path.epilogue` ([{ who, when, text }], first match per person) under `path.summitTagline`.
+- The five also travel to marquee G1s abroad after 2004 (world.js `starTravels`).
+
+### Stress pressure, bonds and friendship
+
+`config.stress`: Depressed doubles gains (`game.scaleGain`); **bad stretches** start at random
+(`stretch.chance` after `gap` turns), last 3–4 turns, add `perTurn` stress each turn and blunt
+relief (`stretchRelief`). Pool `stretch:start` plays at the start; condition `{ stretch: true }`.
+`config.bondGain` scales every positive bond change; `stress.trustBond` is the bond at which time
+with someone lowers stress. `config.friendship.levels` names bond levels and sets the training
+bonus beside a partner; Trusted and up is friendship training (pool `train:friend`, context
+`target`). Partners are any met cast racers who are around (`presence`). The evening Drink option
+only shows from `config.drinkOptionAt` alcohol.
+
+### NPC romance (König × Caviar)
+
+`flags.kcFate` ('together' | 'apart') is rolled once per run in the path's `hooks.turnStart`.
+`flags.kcTogether` keeps Caviar racing (path `retireYear`, `circuitFor`: Europe from 2005) and puts
+her in Bavaria (relocation); `kcBroken` undoes it. `retireYear(game, id)` in conditions.js is the
+one place retirement is decided.
 
 ### Placeholders
 

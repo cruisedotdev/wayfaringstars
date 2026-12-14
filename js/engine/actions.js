@@ -9,7 +9,7 @@ import { fromPool } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
 import { morningTrainMult, morningFail } from './life.js';
-import { stressTierOf, presence } from './conditions.js';
+import { stressTierOf, presence, retireYear } from './conditions.js';
 import { upcomingEntries, register, withdraw } from './entries.js';
 import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
 import { giveGift } from './evening.js';
@@ -32,11 +32,6 @@ function support(game) {
   return 'solo';
 }
 
-function atTracen(game) {
-  const s = game.state;
-  return s.time.phase === 'program' || s.career.hail === 'tracen';
-}
-
 function failChance(game) {
   const s = game.state;
   let p = s.m.energy < 50 ? ((50 - s.m.energy) / 50) * 0.55 : 0;
@@ -53,17 +48,32 @@ function stressTrainMult(game) {
 }
 
 // Which met characters are training at which facility this turn (deterministic per turn).
+// Friendship level for a bond value (config.friendship.levels): name, training bonus, and whether
+// training beside her counts as friendship training.
+export function friendLevel(game, bond) {
+  const L = game.content.config.friendship?.levels || [{ min: 0, name: '', train: bond / 250 }];
+  let i = 0;
+  for (let k = 0; k < L.length; k++) if (bond >= L[k].min) i = k;
+  return { lv: i, ...L[i] };
+}
+
+// Who turns up to train beside you this turn: anyone you've met who races and is around. Away from
+// a stable (expelled, or hailing nobody) she trains on public tracks, and only friends come out.
 export function partnersThisTurn(game) {
   const s = game.state;
-  if (!atTracen(game)) return {};
+  if (s.time.phase === 'pre') return {};
+  const offGrounds = s.time.phase === 'post' && !['tracen', 'house'].includes(s.career.hail);
+  const friendMin = game.content.config.friendship?.levels?.[2]?.min ?? 40;
   const rng = new SeededRNG(`partners-${s.seed}-${s.absTurn}`);
   const out = {};
   for (const [id, b] of Object.entries(s.bonds)) {
     const c = game.content.cast[id];
-    if (!b.met || !c?.racer) continue;
+    if (!b.met || !c?.racer || c.noSocial || id === s.speaker) continue;
     const npc = s.world.npcs[id];
-    if (!npc || npc.c !== 'JP' || npc.ret) continue;
-    if (rng.next() < 0.55) {
+    const ra = retireYear(game, id);
+    if (!npc || npc.ret || (ra && s.time.year > ra) || !presence(game, id).here) continue;
+    if (offGrounds && b.bond < friendMin) continue;
+    if (rng.next() < (offGrounds ? 0.35 : 0.55)) {
       const f = rng.pick(STAT_IDS);
       (out[f] ||= []).push(id);
     }
@@ -79,12 +89,14 @@ function trainPreview(game, stat, partners) {
   const supMult = T.support[broke ? 'rough' : sup];
   const moodMult = T.moodMult[String(s.m.mood)];
   const stressMult = stressTrainMult(game) * morningTrainMult(game);
-  const partnerBonus = (partners || []).reduce((a, id) => a + game.bond(id).bond / 250, 0);
-  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.5, partnerBonus));
+  const levels = (partners || []).map((id) => ({ id, ...friendLevel(game, game.bond(id).bond) }));
+  const partnerBonus = levels.reduce((a, l) => a + l.train, 0);
+  const friendship = levels.some((l) => l.friendship);
+  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus));
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
-  for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult), Math.round(v * mult)];
+  for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
   const cost = sup === 'solo' && !broke ? T.soloCost : 0;
-  return { stat, name: statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], cost, rough: broke };
+  return { stat, name: statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
 }
 
 export function hubModel(game) {
@@ -115,11 +127,14 @@ export function hubModel(game) {
     options: [
       { id: 'quiet', label: 'Somewhere quiet', desc: 'A shrine, the riverbank or the library.' },
       { id: 'town', label: 'Into town', desc: 'Arcades, cafés and karaoke.' },
-      { id: 'night', label: 'The night district', desc: 'Bars, betting halls and pachinko. Easy to find trouble here.' },
+      // The bar only turns up once she drinks (config.drinkOptionAt); sober, she walks past it.
+      { id: 'night', label: 'The night district', desc: s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20) ? 'Bars, betting halls and pachinko. Easy to find trouble here.' : 'Betting halls, pachinko and back alleys. Easy to find trouble here.' },
     ],
   });
   actions.push({ id: 'race', label: 'Race', desc: 'Enter a race this turn.', options: races, locked: !races.some((r) => r.elig.ok), reason: races.some((r) => r.elig.ok) ? null : 'Nothing you can enter this turn' });
   actions.push({ id: 'work', label: 'Work a Shift', desc: 'Earn some money. Costs energy.' });
+  const camp = campModel(game);
+  if (camp) actions.push(camp);
   actions.push({ id: 'clinic', label: 'Clinic', desc: injured ? 'Treat your injury faster.' : 'Physio, and a room where nobody talks.' , cost: s.time.phase === 'program' ? 0 : 15000 });
   for (const a of game.path.actions || []) {
     const ok = !a.req || evalCond(a.req, game.ctx());
@@ -134,6 +149,17 @@ export function hubModel(game) {
 }
 
 // ───────────────────────── resolution ─────────────────────────
+
+// A summer camp abroad: after the Program, June to August, once a year.
+function campModel(game) {
+  const s = game.state;
+  const camps = game.content.config.camps;
+  if (!camps?.length || s.time.phase !== 'post' || s.injury) return null;
+  const month = Math.floor(s.time.turn / 2) + 1;
+  if (month < 6 || month > 8 || s.flags.campYear === s.time.year) return null;
+  const options = camps.map((c) => ({ ...c, afford: s.m.money >= c.cost }));
+  return { id: 'camp', label: 'Summer Camp', desc: 'Two weeks away. Raises two stat ceilings. Once a year, June to August.', options, locked: !options.some((o) => o.afford), reason: 'You can’t afford a camp' };
+}
 
 async function vignette(game, io, title, text, eff, kind = 'action') {
   await io.sceneStart({ id: `act.${title}`, title, card: false, kind });
@@ -160,6 +186,7 @@ export async function performAction(game, io, sel, runRace) {
       const f = FACILITY[sel.stat];
       const eff = { m: {}, stats: {} };
       let text = rng.pick(f.lines);
+      let friendEv = null;
       if (pv.cost) eff.m.money = -pv.cost;
       if (rng.next() < pv.fail) {
         eff.m.energy = -Math.round(pv.energy / 2);
@@ -170,15 +197,24 @@ export async function performAction(game, io, sel, runRace) {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
         eff.m.energy = -pv.energy;
         if (partners.length) {
-          eff.bond = Object.fromEntries(partners.map((id) => [id, 3]));
+          eff.bond = Object.fromEntries(partners.map((id) => [id, pv.friendship ? 4 : 3]));
           text += ` ${partners.map((id) => game.name(id)).join(' and ')} ${partners.length > 1 ? 'train' : 'trains'} beside you.`;
+          // Friendship training: someone you trust sets the pace, and it shows.
+          if (pv.friendship) {
+            eff.m.stress = (eff.m.stress || 0) - 4;
+            const best = pv.levels.filter((l) => l.friendship).map((l) => l.id);
+            friendEv = fromPool(game, ['train:friend'], { stat: sel.stat, target: best[0] });
+            if (friendEv) friendEv = { ev: friendEv, target: best[0] };
+            else text += ` ${game.name(best[0])} won’t let you quit on a rep, and you don’t.`;
+          }
         }
         if (pv.rough) text += ' You can’t pay for the facility, so you train on the riverbank instead.';
       }
       const noise = noiseStress(game, f.noise);
       if (noise) { eff.m.stress = (eff.m.stress || 0) + noise; text += ' ' + (f.noise >= 2 ? 'The noise in here never lets up.' : 'Every clang lands right behind your eyes.'); }
       await vignette(game, io, `TRAINING · ${f.name.toUpperCase()}`, text, eff);
-      if (rng.next() < 0.22) await poolEvent(game, io, ['train', `train:${sel.stat}`], { stat: sel.stat });
+      if (friendEv) await playEvent(game, io, friendEv.ev, { stat: sel.stat, target: friendEv.target });
+      else if (rng.next() < 0.22) await poolEvent(game, io, ['train', `train:${sel.stat}`], { stat: sel.stat });
       return;
     }
     case 'rest': {
@@ -207,7 +243,7 @@ export async function performAction(game, io, sel, runRace) {
       if (sel.gift) await giveGift(game, io, id, sel.gift);
       const ev = fromPool(game, `social:${id}`, { target: id });
       // Time with someone only lowers stress if she trusts them.
-      const trusted = game.bond(id).bond >= 40;
+      const trusted = game.bond(id).bond >= (game.content.config.stress?.trustBond ?? 40);
       const eff = { bond: { [id]: gain }, m: { stress: trusted ? -8 : 0 } };
       if (rng.next() < 0.4) eff.mood = 1;
       if (s.morning?.id === 'hungover' && rng.next() < 0.35) suspect(game, id, 1);
@@ -231,6 +267,22 @@ export async function performAction(game, io, sel, runRace) {
       } else {
         await vignette(game, io, `OUT · ${dest.toUpperCase()}`, { quiet: 'You walk until the city thins out.', town: 'You drift through the shopping arcade.', night: 'The night district smells of fryer oil and spilled beer.' }[dest], eff);
       }
+      return;
+    }
+    case 'camp': {
+      const c = (game.content.config.camps || []).find((x) => x.id === sel.camp);
+      if (!c || s.m.money < c.cost) return;
+      s.flags.campYear = s.time.year;
+      const [lo, hi] = game.content.config.campGain;
+      const eff = { m: { money: -c.cost, energy: -30 }, roofs: {}, stats: {} };
+      for (const k of c.stats) { eff.roofs[k] = game.content.config.campRoofs; }
+      const lines = applyEffects({ roofs: eff.roofs }, game.ctx());
+      for (const k of c.stats) eff.stats[k] = rng.int(lo, hi);
+      delete eff.roofs;
+      const ev = await poolEvent(game, io, `camp:${c.id}`, { camp: c.id });
+      await vignette(game, io, `CAMP · ${c.name.toUpperCase()}`, ev ? null : `Two weeks at ${c.name}. ${c.desc}`, eff);
+      if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+      game.log(`Summer camp: ${c.name}.`);
       return;
     }
     case 'work': {

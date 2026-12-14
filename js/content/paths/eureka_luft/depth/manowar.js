@@ -86,7 +86,7 @@ const EVENTS = [
         ['A rock bar in Koenji where the band plays in the front window. She has been twice and calls it “my place.”'],
       ] },
       'You can feel the bass through your shoes from the street.',
-      { if: LOUD, then: ['!! OH, FUCK OFF, KICK DRUM! GET OUT OF MY CHEST!'] },
+      { if: LOUD, then: ['!! Someone opens the door, and the kick drum hits you in the chest.'] },
       { if: NEWS, then: ['manowar: This is for you, by the way. For the {race}. I told the guy on the door. He doesn’t care. I told him anyway.'] },
       { prompt: 'She’s already inside.', choice: [
         { text: 'Go in and stand it.', if: { not: { trait: 'silence' } }, do: { bond: { manowar: 4 }, m: { stress: 8, adaptation: 3 } },
@@ -131,7 +131,7 @@ const EVENTS = [
     title: 'THE NEW THING', card: false,
     beats: [
       { random: [
-        ['Bowling, in Ikebukuro. She bowls a strike, screams, bowls a gutter ball, screams louder, and by the sixth frame she’s decided bowling is “basically solved.”', { if: LOUD, then: ['!! TWENTY LANES OF FUCKING CUTLERY! ALL NIGHT?!', { do: { m: { stress: 5, adaptation: 2 } } }] }],
+        ['Bowling, in Ikebukuro. She bowls a strike, screams, bowls a gutter ball, screams louder, and by the sixth frame she’s decided bowling is “basically solved.”', { if: LOUD, then: ['!! Twenty lanes of pins go down like dropped cutlery.', { do: { m: { stress: 5, adaptation: 2 } } }] }],
         ['Tarot. She reads your cards on the floor of her room. You get the Tower, the Hermit and the Eight of Swords.', 'manowar: Okay, that’s bad, but in a hot way.', { do: { stats: { intelligence: 2 } } }],
         ['Roller skates, on the service road behind the track, after dark. She falls over eleven times and makes you count.', { do: { stats: { strength: 3 } } }],
         ['A shogi set she bought this morning. She doesn’t know how the pieces move. Neither do you. You make up rules together until two in the morning.', { do: { stats: { intelligence: 3 }, m: { stress: -4 } } }],
@@ -186,7 +186,7 @@ const EVENTS = [
     title: 'TYPING', card: false,
     beats: [
       'Man O’ War types on her keitai the whole time you’re there. Thumb, thumb, thumb.',
-      { if: LOUD, then: ['!! CLICK CLICK CLICK. TURN THE KEY TONES OFF, FOR FUCK’S SAKE!'] },
+      { if: LOUD, then: ['!! Her keitai beeps on every key she presses.'] },
       'manowar: Mm-hm. Totally. Yeah.',
       { choice: [
         { text: 'Take the phone out of her hand.', check: { stat: 'charisma', dc: 320 },
@@ -288,7 +288,7 @@ const EVENTS = [
     beats: [
       'You’re still in your silks when somebody shoves through the crowd at the rail and grabs both your hands.',
       'manowar: THAT WAS INSANE. Did you SEE yourself?',
-      { if: LOUD, then: ['!! FUCK! MY EAR! SHE’S TEN CENTIMETRES AWAY!'] },
+      { if: LOUD, then: ['!! She yells it ten centimetres from your ear.'] },
       'manowar: Lunch. Tomorrow. My table. I’m kicking the cow girl off.',
       { choice: [
         { text: 'Say yes.', do: { bond: { manowar: 4 } } },

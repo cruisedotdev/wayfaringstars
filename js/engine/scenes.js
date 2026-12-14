@@ -4,7 +4,7 @@
 // String shorthand:
 //   "luft: words"   dialogue from a registered speaker id
 //   "~ words"       quiet / dim narration
-//   "!! WORDS"      noise — rendered as an assault (hyperacusis moments)
+//   "!! caption"    noise: a hyperacusis quicktime event, the caption over the wave (engine/qte.js)
 //   "--"            a breath: an empty beat / divider
 //   anything else   narration
 import { evalCond, describeCond, checkChance, stressTierOf } from './conditions.js';
@@ -12,6 +12,7 @@ import { applyEffects } from './effects.js';
 import { statById } from '../content/stats.js';
 import { pickVoiceLine } from './life.js';
 import { fmtMoney } from './util.js';
+import { noiseBeat } from './qte.js';
 
 export async function playEvent(game, io, event, extra = {}) {
   const ctx = game.ctx({ event, ...extra });
@@ -54,6 +55,7 @@ async function runBeat(game, io, beat, ctx) {
   if (Array.isArray(beat)) return runBeats(game, io, beat, ctx);
   if (typeof beat === 'string') {
     const l = parseLine(game, fmt(beat, ctx));
+    if (l.style === 'noise') return noiseBeat(game, io, l.text, ctx);
     await io.line(l);
     if (l.speaker) await maybeIntrude(game, io, ctx, l.speaker.id);
     return null;

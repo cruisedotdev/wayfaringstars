@@ -4,7 +4,7 @@
 export const ENDINGS = [
   {
     id: 'luft.end.lost', tier: 'BAD', priority: 100, title: 'THE LOST RACER',
-    when: { any: [{ meter: 'alcohol', gte: 90 }, { flag: 'rockBottom', gte: 2 }] },
+    when: { all: [{ notFlag: 'worldNo1' }, { any: [{ meter: 'alcohol', gte: 90 }, { flag: 'rockBottom', gte: 2 }] }] },
     beats: [
       'There’s a bar in Fuchu with six stools and no name.',
       'On Saturdays, when the races are on the television above the bottles, the bartender turns the sound all the way down for the woman at the end of the counter.',
@@ -33,7 +33,7 @@ export const ENDINGS = [
       '--',
       'She lives in a small house near the sea with Agnes Khan, who still prays to the three goddesses at five every morning, out loud and in sign language at the same time, so that nobody in the house misses a word.',
       'Khan says the goddesses approve of the arrangement. Eureka says the goddesses can find their own damn house.',
-      { if: { flag: 'beatVenus', gte: 1 }, then: ['Europe still argues over which sister Venus Paques feared more. Venus won’t say.'] },
+      { if: { flag: 'beatVenus', gte: 1 }, then: ['Europe still argues over which sister Venus Paques was happier to lose to. Venus won’t say.'] },
       '--',
       'In a stable in Europe whose name means King, a squire is told for the first time that blood isn’t the only thing that makes a racer.',
       'The Head of Estate tells her herself, in four words, and doesn’t explain them.',
@@ -55,7 +55,7 @@ export const ENDINGS = [
       'She hands you the ring on its chain. She looks you in the eye the whole time, the way she was raised to.',
       '--',
       'Head of Estate Eureka is the first in seventy years without a drop of Brecher’s blood.',
-      { if: { flag: 'beatVenus', gte: 1 }, then: ['A card comes from Versailles: “Finally, a challenge. V. P.”'] },
+      { if: { flag: 'beatVenus', gte: 1 }, then: ['A card comes from Versailles: “Congratulations!! Will you teach me instead? V. P.”'] },
       { if: { bond: 'linder', gte: 40 }, then: ['Moka Linder runs the squires’ training now. He has never once said he’s proud of you. He moved his office next to yours.'] },
       'The squires whisper about you on the stairs at 04:30. You hear every word and let them talk.',
       { card: 'ENDING · ZUGZWANG', sub: 'High honor. You took the crown from her on the track, in front of everyone.' },
@@ -98,13 +98,26 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.wiped', tier: 'BAD', priority: 50, title: 'WIPED FROM HISTORY',
-    when: { all: [{ trait: 'silence' }, { any: [{ wins: 'G1', lt: 1 }, { peakRank: 'world', gt: 50 }] }] },
+    when: { all: [{ notFlag: 'worldNo1' }, { trait: 'silence' }, { any: [{ peakRank: 'world', gt: 50 }, { all: [{ wins: 'G1', lt: 1 }, { peakRank: 'world', gt: 10 }] }] }] },
     beats: [
       'She gave up her hearing to win, and then she didn’t win. Nobody tells the story, because there isn’t much of one to tell.',
       '--',
       'The Königsstätten registry lists her once, in the year of her squireship, with a note in the margin: “Released.” Nobody ever updated it.',
       'Some nights she walks out onto an empty track and stands where the gates used to be. She can’t hear them, and she can’t remember what they sounded like. She has never decided which is worse.',
       { card: 'ENDING · WIPED FROM HISTORY', sub: 'She broke herself to stop the noise, and the world forgot her.' },
+    ],
+  },
+  {
+    id: 'luft.end.summit', tier: 'WORLD No.1', priority: 5, title: 'FIRST',
+    when: { flag: 'worldNo1' },
+    beats: [
+      'The world rankings come out on Mondays. For a while, hers was the first name on them.',
+      'She kept every Monday page from that year in a shoebox under the bed. Nobody else has ever seen them.',
+      { if: { all: [{ romance: 'khan' }, { notFlag: 'khanLeft' }] }, then: ['Khan knows about the shoebox. She blesses it every New Year and pretends she has never looked inside.'] },
+      '--',
+      'One Monday it wasn’t her name at the top. She minded less than she’d always assumed she would.',
+      'She still reads the list, though. She still counts the names above hers, out of habit. Most weeks there aren’t many.',
+      { card: 'ENDING · FIRST', sub: 'World No.1. She went looking for quiet and found it at the top of the list.' },
     ],
   },
   {

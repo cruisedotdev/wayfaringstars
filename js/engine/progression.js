@@ -33,10 +33,28 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
   const purse = prize;
   const share = prizeShare(game);
   prize = Math.round((prize * share) / 1000) * 1000;
-  const pts = Math.round((table.points[idx] ?? 0) * (race.intl ? cfg.intlPointsMult : 1));
+  let pts = Math.round((table.points[idx] ?? 0) * (race.intl ? cfg.intlPointsMult : 1));
+  // After the Program: beating one of the world's top five head to head pays extra, and dents her.
+  const scalps = [];
+  const W = cfg.world;
+  if (W && s.time.phase === 'post' && place <= 3) {
+    for (const [id, p] of Object.entries(castPlaces)) {
+      const st = game.content.cast[id]?.racer?.star;
+      if (!st || p <= place) continue;
+      const v = W.scalp[st.rank] || 0;
+      scalps.push({ id, v, first: !(s.flags[`scalp_${id}`] > 0) });
+      s.flags[`scalp_${id}`] = (s.flags[`scalp_${id}`] || 0) + 1;
+      (s.world.dents ||= []).push([s.world.t, id, Math.round(v * W.dentShare)]);
+    }
+  }
+  const scalpPts = scalps.reduce((a, x) => a + x.v, 0);
+  pts += scalpPts;
+  rec.scalps = scalps.map((x) => x.id);
+  rec.newScalps = scalps.filter((x) => x.first).map((x) => x.id);
   if (pts > 0) s.career.pts.push([s.world.t, pts]);
 
   const eff = { m: { renown, money: prize, energy: -25 } };
+  if (rec.newScalps.length && W.firstScalpRoofs) eff.roofs = { all: W.firstScalpRoofs * rec.newScalps.length };
   if (place === 1) { eff.mood = race.grade === 'G1' ? 2 : 1; eff.m.stress = -15; }
   else if (place <= 3) { eff.m.stress = -3; }
   else { eff.m.stress = ['G1', 'G2', 'G3'].includes(race.grade) && place > 5 ? 10 : 5; if (place > 5) eff.mood = -1; }
@@ -49,6 +67,7 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
   const lines = applyEffects(eff, game.ctx({ lastRace: rec }));
   if (purse && share < 1) lines.push({ text: `Program keeps ${fmtMoney(purse - prize)}`, tone: 'info' });
   if (pts > 0) lines.push({ text: `+${pts} ranking pts`, tone: 'up' });
+  for (const x of scalps) lines.push({ text: `Beat ${game.name(x.id)}: +${x.v} pts, and she drops ${Math.round(x.v * W.dentShare)}`, tone: 'up' });
   if (result.emptied && tacticLog.includes('allout') && game.rng.next() < 0.08) {
     lines.push(...applyEffects({ injury: { name: 'Overexertion strain', turns: 2 } }, game.ctx()));
   }
@@ -89,8 +108,10 @@ export function agingEffects(game) {
   const A = game.content.config.aging;
   const eff = { roofs: {} };
   const step = A.growth.find((g) => s.age <= g.maxAge);
-  if (step) eff.roofs.all = step.roofs;
-  else if (s.age >= A.declineFromAge) eff.roofs.all = -A.declinePerYear;
+  if (s.age >= A.declineFromAge) eff.roofs.all = -A.declinePerYear;
+  // After the Program the roofs mostly rise through the climb itself (marks, rivals, camps).
+  else if (s.time.phase === 'post' && game.content.config.world) eff.roofs.all = game.content.config.world.newYearRoofs;
+  else if (step) eff.roofs.all = step.roofs;
   return eff.roofs.all ? eff : null;
 }
 
@@ -161,6 +182,19 @@ export function updateRanks(game) {
     s.career.peak[tier.id] = Math.min(s.career.peak[tier.id] ?? 9999, me.rank);
   }
   s.career.points = rollingPoints(s.career.pts, s.world.t, cfg.rollingWindow);
+  // The world-rank trail (once a month) for the finale, and first-time marks on the way up.
+  const wr = s.career.rank.world;
+  if (wr && s.time.turn % 2 === 1) {
+    const hist = (s.career.rankHist ||= []);
+    if (!hist.length || hist[hist.length - 1][0] !== s.absTurn) hist.push([s.absTurn, wr, s.time.year, s.time.turn]);
+    if (hist.length > 400) hist.splice(0, hist.length - 400);
+  }
+  if (wr && s.time.phase === 'post' && cfg.world) {
+    const done = (s.career.marks ||= []);
+    for (const m of cfg.world.marks) {
+      if (wr <= m && !done.includes(m)) { done.push(m); out.push({ mark: m }); }
+    }
+  }
   // Tier climbing: top N of your current tier opens the next one.
   while (s.career.tier < cfg.tiers.length - 1) {
     const cur = cfg.tiers[s.career.tier];
@@ -171,8 +205,10 @@ export function updateRanks(game) {
       game.notice(`ASCENSION: top ${cfg.unlockRank} in ${cur.name}. You now count in the ${next.name} rankings.`, 'big');
     } else break;
   }
-  if (s.career.rank.world === 1 && !s.flags.worldNo1) {
+  // World No.1 counts after the Program: that's the goal of the post-stage, and it ends the game.
+  if (s.career.rank.world === 1 && !s.flags.worldNo1 && s.time.phase === 'post') {
     s.flags.worldNo1 = true;
+    s.flags.worldNo1At = game.dateShort();
     game.notice('WORLD No.1: nobody is ranked above you.', 'big');
     out.push({ summit: true });
   }
@@ -195,7 +231,21 @@ export function careerSummary(game) {
   const races = s.career.races;
   const wins = races.filter((r) => r.place === 1);
   const byGrade = (g) => wins.filter((r) => r.grade === g).length;
+  const top = s.world ? standings(game, 'world').slice(0, 6) : [];
+  const stars = Object.entries(game.content.cast).filter(([, c]) => c.racer?.star).map(([id, c]) => ({
+    id, name: c.name, color: c.color, rank: c.racer.star.rank,
+    beaten: s.flags[`scalp_${id}`] || 0,
+    lost: races.filter((r) => r.cast?.[id] != null && r.cast[id] < r.place).length,
+  })).sort((a, b) => a.rank - b.rank);
   return {
+    summit: !!s.flags.worldNo1,
+    summitAt: s.flags.worldNo1At || null,
+    rankHist: (s.career.rankHist || []).slice(),
+    top: top.map((r) => ({ rank: r.rank, name: r.name, pts: r.pts, player: !!r.player, id: r.id, star: r.star })),
+    stars,
+    startStats: s.career.startStats || game.path.start?.stats || null,
+    firstG1: wins.find((r) => r.grade === 'G1') || null,
+    intlWins: wins.filter((r) => r.intl).length,
     name: s.name,
     years: s.time.careerYear,
     starts: races.length,

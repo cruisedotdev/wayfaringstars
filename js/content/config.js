@@ -82,6 +82,43 @@ export const CONFIG = {
     scratch: { standing: -3, stress: 4 },
   },
 
+  // ---- Stress pressure ----
+  //   depressedRelief: anything that lowers stress does this much of it while Depressed.
+  //   stretch: every so often a bad stretch starts (pool `stretch:start` plays its scene): for
+  //   `turns` turns stress rises by `perTurn` each turn (before Depressed doubles it) and relief is
+  //   blunted by `stretchRelief`. `chance` per turn once `gap` turns have passed since the last.
+  //   `firstYear` overrides those in the first Program year.
+  stress: {
+    depressedRelief: 1,
+    stretchRelief: 0.5,
+    stretch: { chance: 0.1, gap: 8, turns: [3, 5], perTurn: 7, firstYear: { chance: 0.05, perTurn: 5 } },
+    trustBond: 35,           // time with someone only lowers stress from this bond up
+  },
+  // Noise quicktime events (engine/qte.js). The first runs `firstMs`, the rest `ms`. The level
+  // under the marker at the press (0–1) picks the tier: ≤ perfect, ≤ quiet, ≤ loud, else peak.
+  // `effects` are meter changes per tier; `race` scales a race noise hit per tier (1 = full hit).
+  qte: {
+    firstMs: 12000, ms: 6000,
+    perfect: 0.06, quiet: 0.33, loud: 0.66,
+    effects: { perfect: { adaptation: 3 }, quiet: null, loud: { stress: 2 }, peak: { stress: 4, adaptation: -2 } },
+    race: { perfect: 0, quiet: 0.5, loud: 1, peak: 1.35 },
+  },
+  // The evening Drink option only shows from this alcohol level up (20 = level 1, Thirsty).
+  drinkOptionAt: 20,
+  // Relationships grow slowly: every positive bond change is scaled by this.
+  bondGain: 0.75,
+  // Friendship levels by bond, and what training beside someone at that level adds.
+  friendship: {
+    levels: [
+      { min: 0, name: 'Acquaintance', train: 0 },
+      { min: 20, name: 'Familiar', train: 0.05 },
+      { min: 40, name: 'Friend', train: 0.1 },
+      { min: 60, name: 'Close', train: 0.16 },
+      { min: 80, name: 'Trusted', train: 0.24, friendship: true },
+      { min: 95, name: 'Inseparable', train: 0.32, friendship: true },
+    ],
+  },
+
   // ---- Stress tiers (see engine/life.js) ----
   stressTiers: [
     { id: 'breaking', min: 80, label: 'BREAKING' },
@@ -104,6 +141,30 @@ export const CONFIG = {
     soloCost: 10000,
     moodMult: { '-2': 0.8, '-1': 0.9, '0': 1.0, '1': 1.1, '2': 1.2 },
   },
+
+  // ---- After the Program: the climb to World No.1 (reaching it ends the game) ----
+  world: {
+    // Beat one of the world's top five head to head (you place top 3, she finishes behind you) and
+    // the race pays a bonus on top of its points; a share of it comes off her ranking for a year.
+    scalp: { 1: 150, 2: 120, 3: 100, 4: 80, 5: 60 },
+    dentShare: 0.4,
+    firstScalpRoofs: 25,     // the first time you beat each of the five
+    marks: [50, 20, 10, 5, 3, 2], markRoofs: 20,   // world-rank marks, first time only
+    trickle: 3,              // every roof +3 at each month end after the Program
+    newYearRoofs: 20,        // replaces the age-based growth after the Program
+    // Near the top, the press and the expectations weigh on you: stress per turn by world rank.
+    pressure: [{ rank: 3, stress: 3 }, { rank: 10, stress: 2 }, { rank: 25, stress: 1 }],
+  },
+  // A summer camp abroad, once a year after the Program (June to August). Raises the roofs of
+  // its two stats and trains them hard. Pool `camp:<id>` plays its scene.
+  camps: [
+    { id: 'newmarket', name: 'Newmarket, England', desc: 'Long gallops up the Heath at dawn.', cost: 400000, stats: ['stamina', 'strength'] },
+    { id: 'chantilly', name: 'Chantilly, France', desc: 'Sand tracks through the forest.', cost: 400000, stats: ['speed', 'intelligence'] },
+    { id: 'kentucky', name: 'Lexington, Kentucky', desc: 'Dirt, heat and hills.', cost: 350000, stats: ['strength', 'speed'] },
+    { id: 'hokkaido', name: 'Hokkaido', desc: 'A cool summer, long hills, nobody around.', cost: 200000, stats: ['willpower', 'stamina'] },
+  ],
+  campRoofs: 30,
+  campGain: [25, 40],
 
   // ---- Aging (applied every new calendar year from career year 2 on) ----
   aging: {

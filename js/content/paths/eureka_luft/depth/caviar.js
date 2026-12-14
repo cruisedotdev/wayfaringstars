@@ -6,7 +6,9 @@
 //
 // Her Japan schedule (cast.js): 2002 Centaur Stakes (G3), Sprinters Stakes (G1), CBC Sho (G2);
 // 2003 Takamatsunomiya Kinen, Yasuda Kinen, Sprinters Stakes, Mile Championship (all G1);
-// 2004 Takamatsunomiya Kinen, Sprinters Stakes. She retires after 2004 and goes home.
+// 2004 Takamatsunomiya Kinen, Sprinters Stakes. She retires after 2004 and goes home, unless she and
+// König got together (konig_caviar.js sets kcTogether): then she hails the Akademi and races out of
+// Bavaria, and Lüft only sees her there if she hailed the house too.
 //
 // Nobody in NOTICE_TABLE is Caviar, so her suspicion grows from hungover visits and from scenes
 // here where she smells it on you.
@@ -23,14 +25,18 @@ function nth(n) {
   return n + (sx[(v - 20) % 10] || sx[v] || sx[0]);
 }
 
-// Dorm scenes need the Program: after it she's home in Australia, and an expelled Lüft lives in Fuchu.
+// Dorm scenes need the Program: after it she's home in Australia (or in Bavaria with König), and an
+// expelled Lüft lives in Fuchu.
 const DORM = { phase: 'program' };
+const STAYING = { all: [{ flag: 'kcTogether' }, { notFlag: 'kcBroken' }] };
+// Her Japan years (she can still be around after 2004 now, in Bavaria if König kept her).
+const JP_YEARS = { calYear: { lte: 2004 } };
 const SMELLS = { any: [{ hangover: { gte: 1 } }, { meter: 'alcohol', gte: 50 }] };
 
 const EVENTS = [
   // ═════════════════════════ EVENINGS (her room) ═════════════════════════
   {
-    id: 'luft.caviar.eve.photos', pool: 'evening:caviar', once: true, priority: 2,
+    id: 'luft.caviar.eve.photos', pool: 'evening:caviar', once: true, priority: 2, when: JP_YEARS,
     title: 'THE ALBUM', sub: 'Caviar’s side of the room', card: false,
     beats: [
       'Caviar’s mum has posted her a photo album, and Caviar has been waiting all day for someone to show it to.',
@@ -51,7 +57,7 @@ const EVENTS = [
   },
   {
     id: 'luft.caviar.eve.dark', pool: 'evening:caviar', once: true, priority: 1,
-    when: { bond: 'caviar', gte: 25 },
+    when: { all: [{ bond: 'caviar', gte: 25 }, DORM] },
     title: 'EVERY LAMP', sub: 'Caviar’s room', card: false,
     beats: [
       { if: { all: [{ flag: 'motherDead' }, { programYear: 2 }, { turn: { lte: 14 } }] },
@@ -69,7 +75,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'luft.caviar.eve.anzac', pool: 'evening:caviar', once: true, priority: 1,
+    id: 'luft.caviar.eve.anzac', pool: 'evening:caviar', once: true, priority: 1, when: DORM,
     title: 'GOLDEN SYRUP', sub: 'The dorm kitchen', card: false,
     beats: [
       'The kitchen at the end of the corridor smells of golden syrup. She’s making Anzac biscuits from her mum’s recipe, which is written on the back of a race card.',
@@ -110,7 +116,7 @@ const EVENTS = [
   },
   {
     id: 'luft.caviar.eve.sister', pool: 'evening:caviar', once: true, priority: 1,
-    when: { bond: 'caviar', gte: 30 },
+    when: { all: [{ bond: 'caviar', gte: 30 }, JP_YEARS] },
     title: 'WHEN SHE WAS LITTLE', sub: 'Caviar’s room', card: false,
     beats: [
       'caviar: Can I ask you something? What was König like? When she was small?',
@@ -142,7 +148,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'luft.caviar.inv.phone', pool: 'invite:caviar:phone', once: true,
+    id: 'luft.caviar.inv.phone', pool: 'invite:caviar:phone', once: true, when: JP_YEARS,
     title: 'VICTORIA, AGAIN', sub: 'The lobby payphone', card: false,
     beats: [
       'Caviar feeds a card into the payphone and hands you the receiver before you can back out.',
@@ -173,12 +179,12 @@ const EVENTS = [
     ],
   },
   {
-    id: 'luft.caviar.inv.dinner', pool: 'invite:caviar:dinner', once: true, when: { met: 'manowar' },
+    id: 'luft.caviar.inv.dinner', pool: 'invite:caviar:dinner', once: true, when: { all: [{ met: 'manowar' }, DORM] },
     title: 'THE CORNER TABLE', sub: 'The cafeteria', card: false,
     beats: [
       'You eat with Caviar at the corner table. Halfway through, Man O’ War spots you.',
       'manowar: CAVIAR! Miss Unbeaten! Get over here, and bring Bavaria!',
-      { if: { trait: 'hyperacusis' }, then: ['!! FUCK! SHE’S HALFWAY ACROSS THE ROOM AND SHE’S IN MY SKULL!'] },
+      { if: { trait: 'hyperacusis' }, then: ['!! Man O’ War shouts from halfway across the cafeteria.'] },
       'The whole cafeteria turns round. Caviar shrinks down behind her tray.',
       { prompt: 'What do you do?', choice: [
         { text: 'Go over, and take Caviar with you.', do: { rel: { 'caviar:manowar': 4 }, bond: { manowar: 2 }, castStress: { caviar: 5 } },
@@ -191,7 +197,7 @@ const EVENTS = [
     ],
   },
   {
-    id: 'luft.caviar.inv.stars', pool: 'invite:caviar:stars', once: true,
+    id: 'luft.caviar.inv.stars', pool: 'invite:caviar:stars', once: true, when: JP_YEARS,
     title: 'THE WRONG SKY', sub: 'The dorm roof', card: false,
     beats: [
       'Caviar has brought a blanket and a star map of the southern hemisphere, which is no use at all up here.',
@@ -387,10 +393,10 @@ const CHATTER = [
   { when: { stressTier: ['strained', 'breaking'] }, text: 'Caviar sits with you and doesn’t ask anything. After a while she leans on your shoulder and pretends it’s an accident.' },
   { when: { hangover: { gte: 1 } }, text: 'Caviar sniffs, once, and pretends she didn’t. She talks a bit faster after that.' },
   { when: { rel: 'caviar:konig', gte: 60 }, text: 'Caviar says König let her pick the radio station last night. “She hated it. She didn’t turn it off.”' },
-  { when: { flag: 'motherDead' }, text: 'Caviar tells you König has started leaving the light on all night. “I don’t think it’s for me any more.”' },
+  { when: { all: [{ flag: 'motherDead' }, JP_YEARS] }, text: 'Caviar tells you König has started leaving the light on all night. “I don’t think it’s for me any more.”' },
   { when: { flag: 'caviarFameHelped' }, text: 'Caviar makes her calls home with the booth door open now. When she sees you on the stairs she holds up the receiver so her mum can say hello.' },
   { when: { flag: 'caviarKnows' }, text: 'Caviar doesn’t ask about the drinking today. She just checks your face, the way she checks the sky before a race.' },
-  { when: { all: [{ calYear: 2004 }, { month: { gte: 9 } }] }, text: 'Caviar is counting the weeks until she goes home, and she feels terrible about counting.' },
+  { when: { all: [{ calYear: 2004 }, { month: { gte: 9 } }, { notFlag: 'kcTogether' }] }, text: 'Caviar is counting the weeks until she goes home, and she feels terrible about counting.' },
 ];
 
 export default {
@@ -401,10 +407,10 @@ export default {
       invites: [
         { text: 'A note under your door in tiny round handwriting: “Are you free tonight? It’s fine if you’re not!! Sorry. C.”', kind: 'visit' },
         { text: 'Your keitai: “Hi it’s Caviar!! Mum sent Tim Tams. Do you want some? Sorry for mailing so late.”', kind: 'snack' },
-        { text: 'Caviar is hovering outside your door without knocking. When you open it she jumps. “Oh! Hi. Do you want to get dinner? You can say no.”', kind: 'dinner' },
-        { text: 'Caviar, at your door with two phone cards: “Mum wants to say hi to you again. Only if you want!”', kind: 'phone', when: { bond: 'caviar', gte: 25 } },
+        { text: 'Caviar is hovering outside your door without knocking. When you open it she jumps. “Oh! Hi. Do you want to get dinner? You can say no.”', kind: 'dinner', when: DORM },
+        { text: 'Caviar, at your door with two phone cards: “Mum wants to say hi to you again. Only if you want!”', kind: 'phone', when: { all: [{ bond: 'caviar', gte: 25 }, JP_YEARS] } },
         { text: 'Caviar asks, very quietly, if she can sit in your room tonight. “Ours is fine. I just. Is that weird?”', kind: 'hide', when: { all: [{ castStress: 'caviar', gte: 30 }, DORM] } },
-        { text: 'Your keitai: “Are you awake? You can see stars from the roof tonight. Not mine. But stars.”', kind: 'stars', when: { bond: 'caviar', gte: 30 } },
+        { text: 'Your keitai: “Are you awake? You can see stars from the roof tonight. Not mine. But stars.”', kind: 'stars', when: { all: [{ bond: 'caviar', gte: 30 }, JP_YEARS] } },
       ],
       mail: [
         { id: 'c_eat', text: ['Hi! Did you eat today?', 'Sorry. Just checking!'] },
@@ -419,7 +425,7 @@ export default {
         { id: 'c_snow', text: ['It’s snowing here and it’s summer at home.', 'Mum says the chickens are all fine. I just wanted to tell somebody.'], when: { month: [1, 2] }, cooldown: 24 },
         { id: 'c_konig', text: ['König won!!', 'She won’t tell anyone so I’m telling you.'], when: { castRace: { id: 'konig', won: true, grade: 'G1' } }, cooldown: 8, weight: 20 },
         { id: 'c_ears', text: ['How are your ears today? One to ten.', 'Dad asked me to ask.'], when: { trait: 'hyperacusis' }, cooldown: 20 },
-        { id: 'c_home', text: ['Seven more months.', 'I’m not counting. Okay, I’m counting a little.'], when: { all: [{ calYear: 2004 }, { month: 5 }] }, once: true },
+        { id: 'c_home', text: ['Seven more months.', 'I’m not counting. Okay, I’m counting a little.'], when: { all: [{ calYear: 2004 }, { month: 5 }, { notFlag: 'kcTogether' }] }, once: true },
         { id: 'c_knows', text: ['Did you drink today?', 'You don’t have to answer. I’m just asking like I said I would.'], when: { flag: 'caviarKnows' }, cooldown: 10 },
       ],
       goals: [
@@ -428,11 +434,12 @@ export default {
         { text: 'Keep her face out of the magazines.' },
         { text: 'Find a way to the track that doesn’t go past the reporters.' },
         { text: 'Post Mum a photo where she isn’t hiding behind somebody.' },
-        { text: 'Win the Sprinters Stakes without anyone making a fuss.', when: { month: [9, 10] } },
-        { text: 'Win the Takamatsunomiya Kinen.', when: { all: [{ calYear: { gte: 2003 } }, { month: [2, 3] }] } },
+        { text: 'Win the Sprinters Stakes without anyone making a fuss.', when: { all: [{ month: [9, 10] }, { calYear: { lte: 2004 } }] } },
+        { text: 'Win the Takamatsunomiya Kinen.', when: { all: [{ calYear: { gte: 2003, lte: 2004 } }, { month: [2, 3] }] } },
         { text: 'Make König laugh. Once.', when: { rel: 'caviar:konig', gte: 50 } },
         { text: 'Learn all the words to one of Khan’s hymns.', when: { rel: 'khan:caviar', gte: 20 } },
-        { text: 'Go home.', when: { all: [{ calYear: 2004 }, { month: { gte: 10 } }] } },
+        { text: 'Go home.', when: { all: [{ calYear: 2004 }, { month: { gte: 10 } }, { notFlag: 'kcTogether' }] } },
+        { text: 'Find out whether Bavaria has chickens.', when: { all: [STAYING, { calYear: 2004 }] } },
       ],
       lines: {
         see: {

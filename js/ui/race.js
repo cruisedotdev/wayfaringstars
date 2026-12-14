@@ -3,6 +3,7 @@ import { h, clear, win, bar, btn, sleep, modalOpen } from './dom.js';
 import { SEGMENTS } from '../engine/racesim.js';
 import { STYLES, DIST_NAMES } from '../content/stats.js';
 import { lengthsShort, ordinal, marginText } from '../engine/util.js';
+import { qteWidget } from './qte.js';
 
 // Lane strip width in characters: fits the window (≈7.8px per glyph at 13px, ~34 chars of labels).
 const laneWidth = (el) => Math.max(10, Math.min(44, Math.floor((el.clientWidth || 640) / 7.9) - 36));
@@ -136,9 +137,11 @@ export class RaceView {
     });
   }
 
-  async phase(view, lines) {
-    const seg = SEGMENTS[Math.max(0, view.segIndex - 1)];
-    this.commEl.append(h('div.seg', `── ${seg?.name || ''} ──`));
+  // A segment split by a quicktime event comes in two parts: 'head' (before the segment has
+  // advanced) and 'rest' (no new header).
+  async phase(view, lines, { part = null } = {}) {
+    const seg = SEGMENTS[Math.max(0, part === 'head' ? view.segIndex : view.segIndex - 1)];
+    if (part !== 'rest') this.commEl.append(h('div.seg', `── ${seg?.name || ''} ──`));
     clear(this.ctrlEl).append(h('div.dim', 'Running…  (click to speed up)'));
     let hurry = this.io.settings.textMode === 'instant';
     const onClick = () => { hurry = true; };
@@ -149,6 +152,18 @@ export class RaceView {
     }
     this.io.stage.removeEventListener('click', onClick);
     this.drawTrack(view);
+  }
+
+  // A noise quicktime event in the DECISION window, mid-segment.
+  async qte(spec) {
+    this.segTitle.textContent = 'NOISE';
+    const w = qteWidget(spec, this.io.stage);
+    clear(this.ctrlEl).append(w.el);
+    w.start();
+    const out = await w.promise;
+    this.appendComm(`${spec.caption} ${w.label}.`, 'noise');
+    if (this.io.settings.textMode !== 'instant') await sleep(900);
+    return out;
   }
 
   result(result, summary) {

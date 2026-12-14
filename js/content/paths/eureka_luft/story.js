@@ -26,7 +26,7 @@ export const STORY = [
       'Half the room is already taken. Three small statues of horse-eared women stand on a shelf over the far bed, with incense, a bowl of milk, and a hand drum hung on a nail.',
       'Your roommate is standing on her bed so she can reach the shelf.',
       'khan: There you are. Eejee said you’d be late. What a predictable little creature!',
-      '!! OH, FUCK OFF. HOW IS ONE PERSON THIS LOUD?',
+      '!! Khan’s yell hits your ears.',
       'khan: Agnes Khan. The virulent, pure servant of the three goddesses. The staff told me you’re sensitive to sound. Good. That makes this faster.',
       'player: Makes what faster?',
       'khan: Nothing, cutie!',
@@ -56,7 +56,7 @@ export const STORY = [
     beats: [
       'They announce the Star Exchange Program in the great hall, with a brass band.',
       { if: { trait: 'hyperacusis' }, then: [
-        '!! FUCK. REALLY? I HATE THAT TUBA!',
+        '!! The brass band strikes up, tuba first.',
         'You stand at the very back with your fingers pressed so hard into your ears that your nails leave marks.',
       ] },
       'The exchange students are called up one at a time. You know some of the names from the racing papers.',
@@ -111,7 +111,7 @@ export const STORY = [
     beats: [
       'manowar: AND THEN IN THE BELMONT I TOLD HER, I SAID...',
       'Man O’ War has taken over the middle table of the cafeteria. Six girls sit around her laughing on cue. She has dyed one strand of her hair green this week, and three of them have done the same.',
-      '!! SHUT UP ABOUT THE BELMONT. NOBODY CARES ABOUT THE FUCKING BELMONT.',
+      '!! Man O’ War hits the punchline, and her whole table screams.',
       { choice: [
         { text: 'Ask her, politely, to keep it down.', check: { stat: 'charisma', dc: 180 },
           pass: ['manowar: Oh my god, the ear thing. You’re the ear girl! That is SO interesting.', 'She moves her whole court to your table and finishes the Belmont story in a stage whisper. It’s somehow worse, but you can tell she means well.', { do: { bond: { manowar: 10 }, stats: { charisma: 4 } } }],
@@ -266,16 +266,17 @@ export const STORY = [
     ],
   },
   {
-    id: 'luft.venus.card', trigger: 'race_before', when: { inField: 'venus' }, priority: 58, once: false, cooldown: 6,
+    id: 'luft.venus.card', trigger: 'race_before', when: { inField: 'venus' }, priority: 58,
     title: 'VERSAILLES', sub: 'The paddock',
     beats: [
-      'Venus Paques waits in the paddock like a cat in a sunny window. She looks you over once.',
-      'venus: Ah. The sister they sent away.',
+      'Venus Paques waits in the paddock like a cat in a sunny window. She sees you and lights up.',
+      'venus: Oh! The sister they sent away!',
+      'venus: Sorry. That came out wrong. I’m so happy to meet you.',
       'venus: She talks about you, you know. To an empty stable, when she thinks nobody’s listening.',
-      'venus: I have good ears too.',
+      'venus: I was outside, working up the nerve to ask her something. I didn’t mean to hear.',
       { choice: [
         { text: '“Then you know what I can do.”', do: { rivalry: { venus: 8 }, stats: { willpower: 4 } },
-          then: ['venus: I know what she thinks you can do.'] },
+          then: ['venus: I know what she thinks you can do. I can’t wait to see it!'] },
         { text: 'Walk past her without a word.', do: { rivalry: { venus: 4 }, stats: { charisma: 3 } },
           then: ['She smiles at your back as if you’d paid her a compliment.'] },
       ] },
@@ -539,7 +540,7 @@ export const STORY = [
       { if: { flag: 'beatings', gte: 1 }, then: ['The alley, the ground coming up at you, and the sound your own ribs made.'] },
       { if: { flag: 'lossStreak', gte: 3 }, then: ['Another race and another back to stare at, with the stand screaming for somebody else.'] },
       'Under all of it is the noise: the radiator, the clock, the trains, your own breath in your throat. A year of it, then two, and no end.',
-      '!! IT IS NEVER GOING TO FUCKING STOP.',
+      '!! A train goes past, and the window rattles in its frame.',
       '--',
       'Khan’s tape player is on the desk, the one she plays temple chants on at five in the morning, with her headphones plugged in. The volume dial goes to thirty.',
       'You could make it stop.',
@@ -548,12 +549,13 @@ export const STORY = [
         { text: 'Turn it all the way up. Make it stop for good.',
           do: { traits: { add: ['silence'], remove: ['hyperacusis'] }, flags: { overload: true }, m: { fracture: -60, stress: -30, honor: -5 } },
           then: [
-            '!! LOUDER. COME ON. LOUDER THAN ALL OF IT.',
+            '~ Louder. Come on. Louder than all of it.',
             '--',
             '--',
             'Then nothing.',
             'Khan is shaking you. Her mouth is moving, probably shouting, and you watch it move.',
             'You have never seen anything so peaceful.',
+            { when: { flag: 'qteSeen' }, text: 'There won’t be any more quicktime events.', style: 'sys' },
           ] },
         { text: 'Take your hand off the dial.', req: { all: [{ stat: 'willpower', gte: 450 }, { notFlag: 'resistedOverload' }] },
           do: { flags: { resistedOverload: true }, m: { fracture: -30, stress: 15 }, stats: { willpower: 15 } },
@@ -580,6 +582,7 @@ export const STORY = [
       'All the noise is still there. Somewhere in the last year you built a room in your head with a door that shuts.',
       { if: { met: 'khan' }, then: ['Khan notices the same day, when her five o’clock drum doesn’t wake you. She’s thrilled. Then she hits it harder, to check.'] },
       { do: { flags: { adapted: true }, roofs: { all: 20 }, m: { fracture: -20, honor: 4 } } },
+      { when: { flag: 'qteSeen' }, text: 'There won’t be any more quicktime events. You’ve found a way to live with your hyperacusis.', style: 'sys' },
     ],
   },
   {
@@ -620,7 +623,7 @@ export const STORY = [
     ],
   },
   {
-    id: 'luft.khan.confession', trigger: 'turn', when: { all: [{ bond: 'khan', gte: 70 }, { rivalry: 'khan', gte: 40 }, { careerYear: { gte: 2 } }, { notFlag: 'khanConfessed' }, { rstage: 'khan', lt: 3 }, { any: [{ not: { phase: 'post' } }, { hail: 'tracen' }] }] }, priority: 60,
+    id: 'luft.khan.confession', trigger: 'turn', when: { all: [{ bond: 'khan', gte: 70 }, { rivalry: 'khan', gte: 40 }, { careerYear: { gte: 3 } }, { notFlag: 'khanConfessed' }, { rstage: 'khan', lt: 3 }, { any: [{ not: { phase: 'post' } }, { hail: 'tracen' }] }] }, priority: 60,
     title: 'THE BOX', sub: 'Room 214',
     beats: [
       'You come back from training and half the room is empty. The shelf of goddesses is wrapped in newspaper. The drum is in a box.',
@@ -646,7 +649,7 @@ export const STORY = [
     title: 'FIVE O’CLOCK', sub: 'Room 214',
     beats: [
       'At five in the morning, Khan kneels in front of the shelf and beats the hand drum for the morning prayer, as she does every morning.',
-      '!! IT’S FIVE IN THE MORNING! WHAT IS WRONG WITH YOU?',
+      '!! The first beat of the drum drags you out of sleep.',
       'khan: Up, my sour little sunrise! The goddesses are awake, so you are too.',
       { choice: [
         { text: 'Take the drum off her and throw it out of the window.', do: { rivalry: { khan: 8 }, stats: { strength: 6 } },
@@ -723,7 +726,7 @@ export const STORY = [
     beats: [
       'On the dorm roof at night, Khan names the stars after the goddesses’ lesser cousins, loudly and wrongly, until you correct her. You always do.',
       { choice: [
-        { text: 'Tell her how you feel.', then: [{ if: { all: [KHAN_ROMANCE, { rstage: 'khan', gte: 2 }, { careerYear: { gte: 2 } }] }, then: [
+        { text: 'Tell her how you feel.', then: [{ if: { all: [KHAN_ROMANCE, { rstage: 'khan', gte: 2 }, { careerYear: { gte: 3 } }] }, then: [
           'khan: ...',
           'For once she has nothing to say. It takes her ten seconds to find something.',
           'khan: I wrote a speech for this. It had eleven adjectives in it, and I’ve lost every one.',

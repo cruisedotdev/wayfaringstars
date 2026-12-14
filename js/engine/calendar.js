@@ -28,7 +28,7 @@ export function phaseLabel(state) {
     const tag = { solo: 'Solo-Taught', tracen: 'Tracen Alumna', house: 'House Racer', free: 'Free Racer' }[state.career.hail || state.career.status] || 'Post-Stage';
     return `Post-Stage · ${tag} · Year ${t.careerYear}`;
   }
-  return 'Retired';
+  return state.flags?.summitEnd ? 'World No.1' : 'Retired';
 }
 
 export function dateLabel(state) {

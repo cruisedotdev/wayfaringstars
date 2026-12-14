@@ -70,6 +70,13 @@ function checkBeats(beats, where, labels, game) {
   if (beats == null || typeof beats === 'function') return;
   if (Array.isArray(beats)) { beats.forEach((b) => checkBeats(b, where, labels, game)); return; }
   if (typeof beats === 'string') {
+    // `!! caption` is a noise quicktime event: a short calm caption over the wave, not a shout.
+    if (beats.startsWith('!! ')) {
+      const cap = beats.slice(3);
+      const letters = cap.replace(/[^A-Za-z]/g, '');
+      if (letters && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.5) warn(where, `noise caption is shouting (quicktime captions are calm narration): "${cap}"`);
+      if (cap.length > 110) warn(where, `noise caption over 110 characters: "${cap}"`);
+    }
     const m = /^([a-z_0-9]+): /.exec(beats);
     if (m && m[1] !== 'player' && m[1] !== 'me' && !cast[m[1]]) warn(where, `"${m[1]}:" looks like a speaker but isn't in the cast (shown as narration)`);
     return;
@@ -79,6 +86,7 @@ function checkBeats(beats, where, labels, game) {
   if (beats.goto && !labels.has(beats.goto)) err(where, `goto "${beats.goto}" has no matching label at the top level`);
   if (beats.say && beats.say !== 'player' && !cast[beats.say]) err(where, `say: unknown speaker "${beats.say}"`);
   if (beats.art && !content.art[beats.art] && !String(beats.art).includes('\n')) warn(where, `art "${beats.art}" isn't in ART (shown as literal text)`);
+  if (typeof beats.text === 'string' && beats.text.startsWith('!! ')) warn(where, '`text:` doesn’t parse `!!`; use { if: …, then: [\'!! caption\'] }');
   if (beats.when) checkCond(beats.when, where, game);
   if (beats.if) checkCond(beats.if, where, game);
   if (beats.do) checkEffects(beats.do, where);
@@ -155,7 +163,10 @@ walk(new URL('../js/content', import.meta.url).pathname);
 walk(new URL('../js/engine', import.meta.url).pathname);
 const all = src.join('\n');
 for (const [flag, where] of flagsRead) {
-  const written = new RegExp(`add\\.${flag}\\s*=|flags\\.${flag}\\s*=|flags:\\s*\\{[^}]*\\b${flag}\\s*:|add:\\s*\\{[^}]*\\b${flag}\\s*:|flags\\[['"]${flag}['"]\\]`).test(all);
+  // Engine flags set by template (s.flags[`scalp_${id}`]) count as written for their prefix.
+  const prefix = flag.match(/^([a-z]+_)/)?.[1];
+  const written = new RegExp(`add\\.${flag}\\s*=|flags\\.${flag}\\s*=|flags:\\s*\\{[^}]*\\b${flag}\\s*:|add:\\s*\\{[^}]*\\b${flag}\\s*:|flags\\[['"]${flag}['"]\\]`).test(all)
+    || (prefix && all.includes(`flags[\`${prefix}\${`));
   if (!written) warn(where, `flag "${flag}" is read but never visibly set`);
 }
 

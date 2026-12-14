@@ -233,7 +233,7 @@ const EDGES = [
     beats: [
       STAMP,
       { if: AT_TRACEN, then: ['Sunday, and the racecourse next door is full.'], else: ['Sunday, and the racecourse at Fuchu is full.'] },
-      { if: LOUD, then: ['!! SEVENTY THOUSAND OF THEM AND A FUCKING FANFARE. ON A SUNDAY!'] },
+      { if: LOUD, then: ['!! The fanfare starts, and seventy thousand people cheer over it.'] },
       'You were going to spend the day with the pillow over your head. Instead you’re in the queue at window fourteen with an envelope of cash.',
       'The clerk doesn’t ask how old you are. Nobody at window fourteen has ever asked anybody anything.',
       'clerk: Next.',
@@ -310,7 +310,7 @@ const EDGES = [
       'There’s a pachinko parlour across from Fuchu-Honmachi station. You’ve crossed the road to avoid its doors every day since you got here.',
       'Today you walk straight in.',
       { if: LOUD, then: [
-        '!! FUCK! FUCK! IT’S LIKE STANDING INSIDE A CYMBAL!',
+        '!! The doors slide open, and it’s like standing inside a cymbal.',
         'Ten thousand steel balls going through three hundred machines, and a man on a microphone who never stops for breath. For a full minute you’d rather be back on the stairs.',
         'Then something in your head gives up and goes white, and you can’t hear yourself think at all.',
       ], else: [
@@ -454,7 +454,7 @@ const EDGES = [
     beats: [
       STAMP,
       'The bells go at half past four, and two hundred pairs of steel-soled boots hit the stone.',
-      { if: LOUD, then: ['!! FUCKING BELLS. EVERY FUCKING MORNING OF MY LIFE!'] },
+      { if: LOUD, then: ['!! The bells keep ringing above your bed.'] },
       'You used to be up at ten past, waiting for them. This morning you lie under the eiderdown and listen to the whole house go to work without you.',
       { prompt: 'The corridor empties.', choice: [
         { text: 'Stay under the eiderdown.', if: NO_RACE_TODAY, do: { lose: 'day', m: { stress: -12, energy: 10, standing: -3, honor: -2 } }, then: [

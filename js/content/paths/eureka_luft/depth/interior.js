@@ -90,7 +90,7 @@ const HOLLOW = [
     beats: [
       'reporter: Lüft-san! A smile, please! Just one!',
       'You do something with your face.',
-      { if: LOUD, then: ['!! CLACK CLACK CLACK. GET THAT THING OUT OF MY FACE.'] },
+      { if: LOUD, then: ['!! His shutter fires a dozen times a foot from your face.'] },
       'reporter: Maybe… a bigger one?',
       'You try. Whatever comes out, he lowers the camera and thanks you very politely, the way people thank you at a funeral.',
       'The next morning the paper runs a picture of the girl who came second. She’s crying, and she looks happier than you do.',
@@ -145,7 +145,7 @@ const BREAKDOWNS = [
     title: 'THE SHOWER', sub: 'Eleven at night',
     beats: [
       'You go to the showers at eleven because they’re empty at eleven.',
-      { if: LOUD, then: ['!! FUCK! TURN IT DOWN! TURN IT DOWN!', 'The water hits the tiles like gravel on a tin roof.'] },
+      { if: LOUD, then: ['!! The water hits the tiles like gravel on a tin roof.'] },
       'You turn it down. You turn it off. Then you sit down on the floor of the stall with your knees up, wet and cold, and find you can’t get up again.',
       '--',
       'At midnight someone tries the door and goes away.',
@@ -206,7 +206,7 @@ const BREAKDOWNS = [
     beats: [
       'Khan comes in from the bath singing and stops in the doorway.',
       'You’re on the floor between the beds with your hands over your ears. You don’t know how long you’ve been there.',
-      { if: LOUD, then: ['!! SHUT UP. SHUT UP, SHUT UP, SHUT UP.', 'You mean the radiator. It doesn’t.'] },
+      { if: LOUD, then: ['!! The radiator knocks against the wall behind your head.'] },
       'khan: Oh.',
       'She doesn’t shout. She closes the door so slowly the latch doesn’t click, and sits down on the floor facing you, not touching.',
       { if: { bond: 'khan', gte: 40 }, then: [
@@ -413,7 +413,7 @@ const QUITTING = [
     title: 'THE BAD NIGHT', sub: 'One in the morning',
     beats: [
       'You wake at one, soaked through, and the sheets are cold.',
-      { if: LOUD, then: ['!! I CAN HEAR THE FUCKING MOTH. I CAN HEAR MY OWN HEART.', 'A fridge somewhere below you, the moth on the window, your heart going much too fast.'],
+      { if: LOUD, then: ['!! A moth beats against the window over your bed.', 'A fridge somewhere below you, and your heart going much too fast.'],
         else: ['Your heart is going too fast. You can feel it in your teeth.'] },
       'One can would fix all of it. You think that very clearly, about forty times.',
       { choice: [
@@ -648,7 +648,7 @@ const PRAISE = [
         { text: '“Ask me when I’ve won something that matters.”', do: { m: { renown: 20 } },
           then: ['He likes that even more. It runs as THE DUCHESS IS NOT SATISFIED.'] },
         { text: 'Walk past him.', do: { m: { stress: 2 } },
-          then: [{ if: LOUD, then: ['!! CLICK CLICK CLICK. FUCK OFF WITH THAT THING!', 'His shutter fires six times at your back as you go.'],
+          then: [{ if: LOUD, then: ['!! His shutter fires six times at your back as you go.'],
             else: ['His shutter fires six times at your back.'] }] },
       ] },
     ],

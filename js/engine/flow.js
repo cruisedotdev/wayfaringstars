@@ -4,7 +4,8 @@
 // io contract (all async):
 //   sceneStart(meta) sceneEnd(meta) line(l) art(a) card(c) effects(lines) check(c) choose({prompt, options}) → index
 //   notify(text)  checkpoint()  hub(model) → selection  evening(model) → selection  recap(model)
-//   raceStart(view, paddock)  raceDecision(view, options) → tacticId  racePhase(view, lines)  raceResult(result, summary)
+//   raceStart(view, paddock)  raceDecision(view, options) → tacticId  racePhase(view, lines, {part})  raceResult(result, summary)
+//   qte(spec) → { t } (ms into the wave) | { level } | { timeout: true }   (see engine/qte.js)
 //   review(model)  ending(model)
 //
 // A career turn: turn start (money, morning, withdrawal, dread, the cast's own turns, events,
@@ -28,6 +29,7 @@ import { simulateCast, castRaceResults } from './castsim.js';
 import { romanceTick } from './romance.js';
 import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
+import { qteOn, qteConfig, noiseQte } from './qte.js';
 
 export async function runGame(game, io) {
   const s = game.state;
@@ -123,6 +125,8 @@ async function beginTurn(game, io) {
   if (lg) notes.push(`${lg.labels.join(' · ')}: stress +${lg.total}.`);
   for (const d of dreadTick(game)) notes.push(d.away === 0 ? `Race day: the ${d.name}. Stress +${d.stress}.` : `The ${d.name} is ${d.away === 1 ? 'next turn' : `${d.away} turns away`}. Stress +${d.stress}.`);
   romanceTick(game);
+  const stretch = stretchTick(game);
+  if (stretch) notes.push(stretch);
   const cast = simulateCast(game);
   if (s.invites.length) notes.push(`Tonight: ${s.invites.map((iv) => game.name(iv.from)).join(' and ')} asked for you.`);
   if (cast.mails) notes.push(`✉ ${unreadMail(s)} unread mail.`);
@@ -138,6 +142,11 @@ async function beginTurn(game, io) {
   if (s.flags.homeReplyAt && s.flags.homeReplyAt <= s.absTurn) {
     s.flags.homeReplyAt = 0;
     const ev = fromPool(game, 'home:letter');
+    if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
+  }
+  // A bad stretch that started this turn gets its scene.
+  if (s.stretch && s.stretch.from === s.absTurn) {
+    const ev = fromPool(game, 'stretch:start');
     if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
   }
   for (const ev of turnStartEvents(game)) {
@@ -156,6 +165,27 @@ async function beginTurn(game, io) {
   }
   checkMilestones(game);
   await drainCards(game, io);
+}
+
+// Bad stretches: a few turns where everything weighs more. Starts at random (after the
+// prologue), costs stress every turn it lasts, and blunts relief (game.scaleGain).
+function stretchTick(game) {
+  const s = game.state;
+  const base = game.content.config.stress?.stretch;
+  if (!base || s.time.phase === 'pre') return null;
+  // The debut year is already hard enough with Depressed: stretches come less often and lighter.
+  const S = s.time.phase === 'program' && s.time.careerYear === 1 ? { ...base, ...(base.firstYear || {}) } : base;
+  if (game.inStretch()) {
+    game.addMeter('stress', S.perTurn);
+    return `A bad stretch: stress +${game.scaleGain('stress', S.perTurn)}.`;
+  }
+  const last = s.stretch?.until ?? -99;
+  if (s.absTurn - last < S.gap || game.rng.next() >= S.chance) return null;
+  const n = game.rng.int(S.turns[0], S.turns[1]);
+  s.stretch = { from: s.absTurn, until: s.absTurn + n - 1, n: (s.stretch?.n || 0) + 1 };
+  s.flags.stretchStart = s.absTurn;
+  game.addMeter('stress', S.perTurn);
+  return `A bad stretch starts. Stress +${game.scaleGain('stress', S.perTurn)}, and nothing takes the edge off the way it should.`;
 }
 
 async function inheritance(game, io) {
@@ -239,11 +269,23 @@ export async function runRace(game, io, race, opts = {}) {
   const sim = new RaceSim(game, race, field, `race-${s.seed}-${s.absTurn}-${race.id}`);
   await io.raceStart(sim.view(), sim.paddock());
   const tactics = [];
+  let qtes = 0;
   while (!sim.done) {
     const choice = await io.raceDecision(sim.view(), sim.options());
     tactics.push(choice);
-    const lines = sim.step(choice);
-    await io.racePhase(sim.view(), lines);
+    const head = sim.stepStart(choice);
+    // The first noise hit of the race is a quicktime event; its result sizes the hit. Later hits
+    // (and every hit once she's adapted) resolve on their own.
+    if (sim.pendingNoise && qtes < 1 && qteOn(game)) {
+      qtes += 1;
+      await io.racePhase(sim.view(), head, { part: 'head' });
+      const tier = await noiseQte(game, io, sim.pendingNoise.caption, { where: 'race' });
+      const rest = sim.stepFinish(tier ? qteConfig(game).race[tier] : 1, !!tier);
+      await io.racePhase(sim.view(), rest, { part: 'rest' });
+    } else {
+      const lines = head.concat(sim.stepFinish());
+      await io.racePhase(sim.view(), lines);
+    }
   }
   const result = sim.result();
   const summary = applyRaceResult(game, race, result, tactics);
@@ -255,6 +297,12 @@ export async function runRace(game, io, race, opts = {}) {
   recapNote(game, `${race.name}: ${ordinal(summary.rec.place)} of ${summary.rec.field}.`);
   await io.raceResult(result, summary);
   await recklessAftermath(game, io, tactics);
+  // First time beating one of the world's top five: her scene (trigger 'scalp', gated on the
+  // `scalp_<id>` flag the result just set).
+  if (summary.rec.newScalps?.length) {
+    for (const ev of triggered(game, 'scalp', { lastRace: summary.rec }, summary.rec.newScalps.length)) await playEvent(game, io, ev, { lastRace: summary.rec });
+    if (s.pendingEnding) return;
+  }
   const after = { race, lastRace: summary.rec };
   for (const ev of triggered(game, 'race_after', after, 1)) await playEvent(game, io, ev, after);
   if (s.pendingEnding) return;
@@ -329,9 +377,38 @@ async function endTurn(game, io) {
     if (!bet.won) await chase(game, io, bet.stake);
   }
   const climbs = updateRanks(game);
+  // World-rank marks after the Program: every roof rises for each one crossed. Only the best mark
+  // crossed this turn gets its scene, and none if she went all the way to No.1.
+  const marks = climbs.filter((c) => c.mark);
+  if (marks.length) {
+    const W = game.content.config.world;
+    const lines = applyEffects({ roofs: { all: W.markRoofs * marks.length } }, game.ctx());
+    const best = Math.min(...marks.map((c) => c.mark));
+    game.notice(`WORLD TOP ${best}. ${lines.map((l) => l.text).join(' · ')}`, 'big');
+    if (!climbs.some((c) => c.summit)) {
+      const ev = triggered(game, 'rankmark', { mark: best }, 1)[0];
+      if (ev) await playEvent(game, io, ev, { mark: best });
+    }
+  }
   for (const c of climbs) {
+    if (c.mark) continue;
     const ev = triggered(game, c.summit ? 'summit' : 'tier', { climb: c }, 1)[0];
     if (ev) await playEvent(game, io, ev, { climb: c });
+    // World No.1 is the end of the road: the game closes on it.
+    if (c.summit) {
+      s.flags.summitEnd = true;
+      if (!s.pendingEnding) s.pendingEnding = resolveEnding(game);
+      return;
+    }
+  }
+  const W = game.content.config.world;
+  if (W && s.time.phase === 'post') {
+    // The weight of the top: stress each turn once you're near it.
+    const wr = s.career.rank.world ?? 9999;
+    const p = W.pressure.find((x) => wr <= x.rank);
+    if (p) game.addMeter('stress', p.stress);
+    // The roofs keep rising slowly through the year.
+    if (s.time.turn % 2 === 1 && W.trickle) applyEffects({ roofs: { all: W.trickle } }, game.ctx());
   }
   if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
   for (const n of viceTurnEnd(game)) await io.notify(n);

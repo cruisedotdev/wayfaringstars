@@ -244,7 +244,7 @@ const CALLS = [
       'player: It’s Eureka.',
       'A pause, long enough that you think the line has dropped. Then he takes the receiver away from his mouth.',
       'grandfather: (at the top of his lungs) BAA-SAN! THE PHONE! IT’S HER!',
-      { when: { trait: 'hyperacusis' }, text: '!! OW! FUCK, MY EAR!' },
+      { if: { trait: 'hyperacusis' }, then: ['!! His shout comes down the line straight into your ear.'] },
       'In all the months you lived in that house, you never heard him raise his voice.',
       'He sets the receiver down on the shelf. You listen to him not walk away.',
       'grandmother: (out of breath) Eureka?',
@@ -447,7 +447,7 @@ const PHOTO = [
       'stranger: Shūkan Raiden pays fifty thousand for something like this. I thought I’d give you the chance to outbid them. A hundred and fifty, negatives included. Friday.',
       { if: { trait: 'hyperacusis' }, then: [
         'He tries to light a fresh one while you look. The lighter won’t catch.',
-        '!! CLICK. CLICK. CLICK. JUST LIGHT THE FUCKING THING!',
+        '!! The lighter clicks again and again in his cupped hands.',
       ] },
       { prompt: 'What do you do?', choice: [
         { text: 'Pay him. ¥150,000.', req: { money: { gte: 150000 } }, lockText: 'With what money? Look at you.',

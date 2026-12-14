@@ -18,6 +18,7 @@ const SCENARIOS = {
     'luft.end.duchess': (s, g) => { s.career.hail = 'house'; s.m.adaptation = 80; s.m.honor = 80; g.bond('konig').bond = 60; },
     'luft.end.acknowledged': (s, g) => { s.career.hail = 'house'; s.m.adaptation = 80; s.m.honor = 65; g.bond('khan').romance = true; },
     'luft.end.wiped': (s) => { swapSilence(s); s.career.peak.world = 120; },
+    'luft.end.summit': (s) => { s.career.hail = 'tracen'; s.flags.worldNo1 = true; s.career.peak.world = 1; },
     'luft.end.gray': (s) => { s.career.hail = 'tracen'; },
   },
 };

@@ -12,9 +12,14 @@
 //
 // König and Venus Paques (group postKV) run on the world sim: s.lastCastResults holds last turn's
 // cast finishes, so these scenes play the turn after the two of them meet in a race (2005 on).
+// Venus takes the King George by a neck, König takes the Arc by half a length, and from then on
+// König is the stronger by a hair. Venus is thrilled either way and keeps asking to be her student,
+// which is exactly what König can't stand: it's the joy she lost herself (kv.triumph, that night).
 //
-// Flags set here: kvLosses (races Venus won against König), kvLossAt (turn stamp), kvHollow (König
-// beat her before she had a plan and won't count it), konigPlan ('wait' | 'own'), konigBeatVenus,
+// Flags set here: kvLosses (races Venus finished in front of König), kvLossAt (turn stamp), kvHollow
+// (König won before the one that counts and won't count it), konigPlan ('wait' | 'own'),
+// konigBeatVenus, kvFaced ('yard' | 'teach' | 'sit', what Lüft said that night), kvAsks (Venus's
+// letters after that), kvTeaching (König answered one with a chess problem: kvFaced 'teach' only),
 // khanVisitAt (turn stamp) / khanVisits (count) for Khan's winters in Bavaria, kandaTv (Mrs. Kanda
 // puts the racing on), trumpetHelp (you told the trumpet man which note), trumpetAt (turn stamp),
 // juniorAdvice ('truth' | 'gate' | 'splits'), roomAnswer ('bavaria' | 'duck' | 'yours').
@@ -53,14 +58,40 @@ const within = (flag, n) => ({ fn: (ctx) => ctx.game.state.flags[flag] != null &
 const stamp = (flag) => ({ do: { fn: (ctx) => { ctx.game.state.flags[flag] = ctx.game.state.absTurn; } }, silent: true });
 
 // ───────────────────────── König and Venus Paques ─────────────────────────
-// The races they share in 2005 (cast.js); later years come from the auto-schedule.
-const KV = {
-  'king-george-vi-and-queen-elizabeth-stakes': { name: 'the King George', far: true },
-  'grosser-preis-von-baden': { name: 'the Grosser Preis von Baden', near: true },
-  'konigsstatten-kronungsrennen': { name: 'the Krönungsrennen', near: true },
-  'prix-de-larc-de-triomphe': { name: 'the Arc', far: true },
+// They meet in Europe for the first time in the 2005 King George (cast.js WORLD_SCRIPT: Venus by a
+// neck) and again in the Arc (König by half a length). Baden and the Krönungsrennen in between are
+// the world sim's; later years come from the auto-schedule, so names and places are always read
+// from the result.
+const KG = 'king-george-vi-and-queen-elizabeth-stakes';
+const ARC = 'prix-de-larc-de-triomphe';
+const KV_NAMES = {
+  [KG]: 'the King George',
+  [ARC]: 'the Arc',
+  'grosser-preis-von-baden': 'the Grosser Preis von Baden',
+  'konigsstatten-kronungsrennen': 'the Krönungsrennen',
+  'japan-cup': 'the Japan Cup',
+  'arima-kinen': 'the Arima Kinen',
+  'tenno-sho-autumn': 'the autumn Tenno Sho',
+  'tenno-sho-spring': 'the spring Tenno Sho',
+  'takarazuka-kinen': 'the Takarazuka Kinen',
+  'coronation-cup': 'the Coronation Cup',
+  'prince-of-waless-stakes': 'the Prince of Wales’s',
+  'dubai-world-cup': 'the Dubai World Cup',
+  'breeders-cup-classic': 'the Breeders’ Cup Classic',
+  'melbourne-cup': 'the Melbourne Cup',
 };
-const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+// Far races on the satellite channel in Japan, and when (Tokyo time).
+const KV_TV = {
+  [KG]: 'at ten to midnight',
+  [ARC]: 'just after eleven at night',
+  'dubai-world-cup': 'at two in the morning',
+  'breeders-cup-classic': 'at seven in the morning',
+  'melbourne-cup': 'at one in the afternoon',
+  'coronation-cup': 'at half past eleven at night',
+  'prince-of-waless-stakes': 'at half past eleven at night',
+};
+const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth',
+  'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth'];
 const ord = (n) => ORD[n - 1] || `${n}th`;
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -73,25 +104,45 @@ function kv(ctx) {
   if (!v) return null;
   const mine = s.career.races.at(-1);
   const ran = !!mine && mine.raceId === k.raceId && s.absTurn - mine.abs <= 1;
+  const race = ctx.game.content.calendar.byId[k.raceId] || {};
   return {
-    raceId: k.raceId, name: KV[k.raceId]?.name || k.race, grade: k.grade, k: k.place, v: v.place,
+    raceId: k.raceId, name: KV_NAMES[k.raceId] || `the ${k.race}`, grade: k.grade, k: k.place, v: v.place,
     ahead: k.place < v.place, ran, mine: ran ? mine.place : null,
+    germany: race.country === 'Germany', japan: !race.intl, course: race.course,
+    // The two scripted 2005 finishes, when Lüft wasn't in the race to change them.
+    neck: k.raceId === KG && s.time.year === 2005 && !ran && !(k.place < v.place),
+    half: k.raceId === ARC && s.time.year === 2005 && !ran && k.place < v.place,
   };
 }
 // If Lüft won it herself, it's her day, not theirs (story.js has the Venus beats for that).
 const kvIs = (test) => ({ fn: (ctx) => { const m = kv(ctx); return !!m && !(m.ran && m.mine === 1) && test(m, ctx.game.state); } });
+// The win that counts: the 2005 Arc, or after that any G1 she wins in front of Venus.
+const kvCounts = (m, s) => m.ahead && m.k === 1 && m.grade === 'G1' && (m.raceId === ARC || s.time.year >= 2006);
+// König's mails after a race: four in the morning from Europe, or that evening from her hotel when
+// the race was in Japan.
+const kvMail = (m) => (m.japan ? 'That evening your keitai buzzes. Your sister, from her hotel.' : 'At four in the morning your keitai buzzes. Bavaria.');
 
-// Where she watches it from: in the race, at the rail, at a television, or nowhere (null).
+// Where she watches it from: in the race, at the rail, at a television, or nowhere (null: she gets
+// it from the paper or from König's keitai mails).
 function kvWatch(ctx, m) {
   const s = ctx.game.state;
-  const v = KV[m.raceId] || {};
   if (m.ran) return [`You were in ${m.name} yourself, ${ord(m.mine)}, close enough to see all of it.`];
+  const loud = s.traits.includes('hyperacusis');
   if (s.career.hail === 'house') {
-    if (v.near) return [`The Institute sends two buses of squires to ${m.name}. You watch from the rail with your hands in your pockets.`];
+    if (m.germany) return [`The Institute sends two buses of squires to ${m.name}. You watch from the rail with your hands in your pockets.`];
+    if (m.japan) return [`${cap(m.name)} is in Japan, at twenty to eight in the morning here. The squires watch it in the common room in their dressing gowns. You stand at the back, by the door.`];
     return [`Forty squires crowd round the common-room television for ${m.name}. You stand at the back, by the door.`];
   }
-  if (!v.far) return null;
-  const loud = s.traits.includes('hyperacusis');
+  if (m.japan) {
+    if (m.course === 'Tokyo') {
+      return [`${cap(m.name)} is at Tokyo Racecourse, twenty minutes’ walk away. You watch from the far end of the rail, where the crowd thins out.`,
+        ...(loud ? ['!! A hundred thousand people yell as the gates open.'] : [])];
+    }
+    return [`${cap(m.name)} is on Sunday afternoon, at ${m.course}. You watch it ${s.career.status === 'solo' ? 'on Mrs. Kanda’s set over the counter' : s.career.hail === 'tracen' ? 'in the Dormitory B common room' : 'on the little television on top of your fridge'}.`,
+      ...(loud ? ['You keep the sound off.'] : [])];
+  }
+  const when = KV_TV[m.raceId];
+  if (!when) return null;
   let where;
   if (s.career.status === 'solo') {
     where = s.flags.kandaTv
@@ -100,7 +151,7 @@ function kvWatch(ctx, m) {
   } else if (s.career.hail === 'tracen') where = 'in the Dormitory B common room';
   else where = 'on the little television on top of your fridge';
   return [
-    `${cap(m.name)} is on the satellite racing channel at ten to midnight, Tokyo time. You watch it ${where}.`,
+    `${cap(m.name)} is on the satellite racing channel ${when}, Tokyo time. You watch it ${where}.`,
     ...(loud ? ['You keep the sound off.'] : []),
   ];
 }
@@ -167,7 +218,7 @@ const WS = [
         'You hear the second intake before you see it. The brass band in the great hall carries all the way to the main gate, where you’ve stopped for no reason you’d say out loud.',
       ] }] },
       { if: LOUD, then: [
-        '!! THE TUBA. THEY KEPT THE FUCKING TUBA.',
+        '!! The tuba comes in a beat late and far too loud.',
         'Same player, by the sound of him. Three years and he hasn’t improved.',
       ] },
       { if: TRACEN, then: [
@@ -233,7 +284,9 @@ const WS = [
       'The Saturday racing paper gives a whole page to the Star Exchange Program’s first intake. Somebody at the paper has given you all a name: the Wayfaring Stars.',
       'There’s a photograph of the great hall in January 2002, the twelve of you in a row, squinting at the flashbulbs.',
       'The headline says the Program saved Tracen. The article underneath says it more carefully, and gives up being careful in the last paragraph.',
-      '~ Man O’ War, USA. Black Caviar, retired to Victoria. Agnes Flight, Japan. Zugzwang König, Head of Estate, Königsstätten Bayern.',
+      { if: { all: [{ flag: 'kcTogether' }, { notFlag: 'kcBroken' }] },
+        then: ['~ Man O’ War, USA. Black Caviar, Königsstätten Bayern. Agnes Flight, Japan. Zugzwang König, Head of Estate, Königsstätten Bayern.'],
+        else: ['~ Man O’ War, USA. Black Caviar, retired to Victoria. Agnes Flight, Japan. Zugzwang König, Head of Estate, Königsstätten Bayern.'] },
       { if: SOLO, then: [
         '~ Eureka Lüft, Germany (withdrawn).',
         'They’ve spelled the umlaut right, at least. Someone must have argued for it.',
@@ -345,7 +398,7 @@ const WS = [
       'The Director asks you to say a few words at the intake ceremony. You say no. She puts you on the programme anyway, between the brass band and the school song.',
       'Twelve new exchange students in the front row. The girl from Lyon is two rows back, with the rest of the second intake, grinning at you.',
       { if: DEAF, then: ['You can’t hear whether the microphone is on. You watch the front row to find out. It is.'],
-        else: [{ if: LOUD, then: ['!! FUCK! WHO SET THIS THING UP?!', 'The microphone screams when you touch it. Everybody in the hall flinches. For once it isn’t only you.'] }] },
+        else: [{ if: LOUD, then: ['!! The microphone squeals when you touch it.', 'Everybody in the hall flinches. For once it isn’t only you.'] }] },
       'One of the twelve is sitting on her hands.',
       { prompt: 'The hall waits.', choice: [
         { text: 'Tell them how you came in.', if: { not: SOLO }, kind: true, req: { meter: 'worth', gte: 50 }, lockText: 'Tell a whole hall? You? Sit down.', do: { m: { worth: 3 }, stats: { charisma: 5 } },
@@ -372,8 +425,56 @@ const WS = [
 const KONIG_VENUS = [
   // ───────────────────────── König against Venus Paques ─────────────────────────
   {
+    // The first time Venus finishes in front of her after the Program: the 2005 King George, by a neck,
+    // unless Lüft was in it and changed the order.
+    id: 'luft.post.kv.neck', trigger: 'turn', group: 'postKV', priority: 47,
+    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'kvLosses' }, { notFlag: 'konigBeatVenus' }, kvIs((m) => !m.ahead)] },
+    title: 'A NECK', sub: 'König and Venus Paques',
+    beats: (ctx) => {
+      const s = ctx.game.state;
+      const m = kv(ctx);
+      const house = s.career.hail === 'house';
+      const seen = kvWatch(ctx, m);
+      const out = [];
+      if (m.raceId === KG && s.time.year === 2005) out.push('They run the King George at Newbury this year, while Ascot is rebuilt. It’s the first time the two of them have met in Europe.');
+      if (seen) {
+        out.push(...seen,
+          'König takes the lead in the first hundred metres, the way she always does. Nobody goes with her.',
+          'Venus Paques sits two lengths behind her the whole way round, grinning.',
+          m.v === 1 && m.k === 2
+            ? 'At the furlong pole Venus comes to her. They go to the line together, stride for stride, and nobody else is in the picture.'
+            : m.v === 1 ? 'At the furlong pole Venus comes past her, and König has nothing left.' : 'In the straight they both run out of room, and somebody else gets first run.');
+        out.push(m.neck ? 'Venus by a neck.' : m.v === 1 && m.k === 2 ? 'Venus by a stride. König is second.' : m.v === 1 ? `König fades to ${ord(m.k)}.` : `Venus Paques ${ord(m.v)}, König ${ord(m.k)}.`);
+        out.push(m.ran
+          ? 'Venus thanks everyone within reach in the unsaddling enclosure: her lad, a steward, the man with the microphone, you. Then she goes and finds König.'
+          : 'Venus thanks everyone within reach: her lad, a steward, the man with the microphone. Then she goes and finds König.');
+        out.push(m.ran
+          ? 'venus: That was the best race of my whole life. Will you teach me now? Please?'
+          : s.seen['luft.venus.card'] ? 'You can see her ask. You know what she’s asking.' : 'You can see her ask König something. König shakes her head.');
+        if (m.ran) out.push('konig: No.', 'Venus beams at her anyway, as if no were a very good start.');
+      } else {
+        out.push(`${cap(m.name)} isn’t on television in Japan. You get it from the paper on the Monday: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.`);
+      }
+      if (house) {
+        out.push('--', m.ran || m.germany
+          ? 'Back at the Institute your sister goes straight to the chess room. At midnight she’s still there, playing both sides.'
+          : 'Your sister gets home on the Monday and goes straight to the chess room. At midnight she’s still there, playing both sides.',
+        'She doesn’t look up when you lean in the doorway.',
+        'konig: She enjoys it.',
+        'player: Winning?',
+        'konig: All of it.');
+      } else {
+        out.push(kvMail(m), `~ “${cap(ord(m.k))}.”`,
+          'Ten minutes later, another one.', '~ “She asked again.”');
+      }
+      out.push({ do: { add: { kvLosses: 1 }, bond: { konig: 2 } }, silent: true }, stamp('kvLossAt'));
+      return out;
+    },
+  },
+  {
+    // Every time after that, until König beats her when it counts. Real places, every time.
     id: 'luft.post.kv.loss', trigger: 'turn', group: 'postKV', once: false, cooldown: 1, priority: 46,
-    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'konigBeatVenus' }, kvIs((m) => !m.ahead)] },
+    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { flag: 'kvLosses', gte: 1 }, { notFlag: 'konigBeatVenus' }, kvIs((m) => !m.ahead)] },
     title: 'THE FURLONG POLE', sub: 'König and Venus Paques',
     beats: (ctx) => {
       const s = ctx.game.state;
@@ -383,38 +484,29 @@ const KONIG_VENUS = [
       const seen = kvWatch(ctx, m);
       const plan = s.flags.konigPlan;
       const out = [];
-      if (n === 0) {
-        if (seen) {
-          out.push(...seen,
-            'König takes the lead in the first hundred metres, the way she always does. Nobody goes with her.',
-            'Venus Paques sits two lengths behind her the whole way round, so relaxed she might be asleep.',
-            'At the furlong pole Venus comes past. She doesn’t even look as if she’s hurrying.',
-            m.k === 2 ? 'König is second.' : `König fades to ${ord(m.k)}.`);
-        }
-        if (house) {
-          out.push('--', m.ran || KV[m.raceId]?.near
-            ? 'Back at the Institute your sister goes straight to the chess room. At midnight she’s still there, playing both sides.'
-            : 'Your sister gets home on the Monday and goes straight to the chess room. At midnight she’s still there, playing both sides.',
-          'She doesn’t look up when you lean in the doorway.', 'konig: She waits.');
-        } else {
-          out.push(seen ? 'At four in the morning your keitai buzzes. Bavaria.' : `${cap(m.name)} isn’t on television in Japan. At four in the morning your keitai buzzes. Bavaria.`,
-            `~ “${cap(ord(m.k))}.”`);
-        }
-      } else if (n === 1) {
+      if (n === 1) {
         if (seen) {
           out.push(...seen);
           if (plan === 'wait') out.push('You see her try it at the thousand. She sits up and slows the field, and Venus Paques waits longer.');
           else if (plan === 'own') out.push('She goes for home much too early, and Venus Paques picks her up in the last hundred metres like something dropped.');
           else out.push('It goes the same way: König in front, Venus waiting, and then the furlong pole.');
-          out.push(m.k === 2 ? 'Second again.' : `${cap(ord(m.k))}.`);
+          out.push(m.v === 1 ? `Venus wins it. König is ${ord(m.k)}.` : `Venus Paques ${ord(m.v)}, König ${ord(m.k)}.`);
+          out.push('Venus waves to the stand with both arms all the way back to the enclosure.');
         } else {
           out.push(`You get ${m.name} from the back page of the paper, two days late: Venus Paques ${ord(m.v)}, König ${ord(m.k)}. The paper doesn’t say how.`);
         }
         if (house) out.push('This time the chess board stays in its box.');
-        else out.push('Your keitai, at four in the morning:', '~ “Same.”');
+        else out.push(m.japan ? 'Your keitai, that evening:' : 'Your keitai, at four in the morning:', '~ “Same.”');
       } else {
         if (seen) out.push(...seen);
         out.push(m.v === 1 ? `Venus Paques wins ${m.name}. König is ${ord(m.k)}.` : `${cap(m.name)}: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.`);
+        if (seen) {
+          out.push({ random: [
+            ['Venus thanks König before she thanks anyone else. König nods, once, and walks away.'],
+            ['Venus is laughing in the unsaddling enclosure, about nothing anyone can see.'],
+            ['Venus asks König something on the walk back. You don’t need to lip-read to know what.'],
+          ] });
+        }
         if (house) out.push('Nobody in the common room looks at you. You’re grateful.');
         else if (m.ran) out.push('You don’t stay for the presentation.');
         else out.push(seen ? 'You switch it off before the replay.' : 'You stop reading after the first line.');
@@ -424,20 +516,26 @@ const KONIG_VENUS = [
     },
   },
   {
+    // König wins before the one that counts (Baden or the Krönungsrennen in 2005, usually), and can't
+    // count it, because Venus was so pleased for her.
     id: 'luft.post.kv.hollow', trigger: 'turn', group: 'postKV', priority: 46,
-    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'konigPlan' }, { notFlag: 'konigBeatVenus' }, kvIs((m, s) => m.ahead && m.k === 1 && (s.flags.kvLosses || 0) < 2)] },
+    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'konigBeatVenus' }, kvIs((m, s) => m.ahead && m.k === 1 && !kvCounts(m, s))] },
     title: 'IT DOESN’T COUNT', sub: 'König and Venus Paques',
     beats: (ctx) => {
       const s = ctx.game.state;
       const m = kv(ctx);
       const seen = kvWatch(ctx, m);
-      const there = m.ran || (s.career.hail === 'house' && KV[m.raceId]?.near);
+      const there = m.ran || (s.career.hail === 'house' && m.germany);
       const out = [];
-      if (seen) out.push(...seen, `König leads from the gate and is never caught. Venus Paques finishes ${ord(m.v)} and doesn’t seem to mind at all.`);
+      if (seen) out.push(...seen, `König leads from the gate and is never caught. Venus Paques finishes ${ord(m.v)} and is the first to congratulate her.`);
       else out.push(`You read about ${m.name} in the paper, two days late. König from the gate, never caught. Venus Paques ${ord(m.v)}.`);
-      if (there) out.push('In the paddock afterwards Venus stretches like she’s just woken up from a nap.', 'venus: Congratulations, Head of Estate. I wasn’t in the mood today.');
-      if (s.career.hail === 'house') out.push('--', 'konig: It doesn’t count.', 'player: You won.', 'konig: She let me.');
-      else out.push('Your keitai, at four in the morning, from Bavaria:', '~ “Doesn’t count.”');
+      if (there) {
+        out.push('Venus gets to her before the stewards do and hugs her round the neck, laughing.',
+          'venus: You were wonderful! Will you teach me? Please?',
+          'König stands very straight until she lets go.');
+      }
+      if (s.career.hail === 'house') out.push('--', 'konig: It doesn’t count.', 'player: You won.', 'konig: She was pleased for me.');
+      else out.push(kvMail(m), '~ “Doesn’t count.”', 'And then:', '~ “She was pleased.”');
       out.push({ do: { flags: { kvHollow: true }, bond: { konig: 2 } }, silent: true });
       return out;
     },
@@ -460,8 +558,8 @@ const KONIG_VENUS = [
               'player: Then make her move first. Slow it down in the middle, so she has to come to you before she wants to.',
               'König looks at the pawn for a long time.',
               'konig: Wartezug.',
-              'player: A waiting move. She hates it when somebody else picks the moment.',
-              'konig: So do I.',
+              'player: A waiting move. Nobody likes it when somebody else picks the moment.',
+              'konig: I don’t.',
             ] },
           { text: '“Don’t lead. Sit behind her for once.”', do: { flags: { konigPlan: 'own' }, rivalry: { konig: 2 }, stats: { intelligence: 2 } },
             then: [
@@ -487,18 +585,20 @@ const KONIG_VENUS = [
     ],
   },
   {
-    id: 'luft.post.kv.triumph', trigger: 'turn', group: 'postKV', priority: 47,
-    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'konigBeatVenus' },
-      { any: [{ flag: 'konigPlan' }, { flag: 'kvLosses', gte: 2 }] },
-      kvIs((m) => m.ahead && m.k === 1 && m.grade === 'G1')] },
+    // The Arc in 2005 (half a length), or the first G1 after it that she wins with Venus behind her.
+    // Then the part that isn't about the race: Venus lost and laughed, and König has to look at that.
+    // kind 'quiet': no random inner-voice lines over the stairs.
+    id: 'luft.post.kv.triumph', trigger: 'turn', group: 'postKV', priority: 47, kind: 'quiet',
+    when: { all: [POST, { calYear: { gte: 2005 } }, { met: 'konig' }, { notFlag: 'konigBeatVenus' }, kvIs((m, s) => kvCounts(m, s))] },
     title: 'LOOKING AT HER BACK', sub: 'König and Venus Paques',
     beats: (ctx) => {
       const s = ctx.game.state;
       const m = kv(ctx);
       const house = s.career.hail === 'house';
+      const deaf = s.traits.includes('silence');
       const seen = kvWatch(ctx, m);
-      const there = m.ran || (house && KV[m.raceId]?.near);
       const plan = s.flags.konigPlan;
+      const inPerson = house || m.ran;
       const out = [];
       if (seen) {
         out.push(...seen, 'König takes the lead from the gate, like always.');
@@ -506,32 +606,85 @@ const KONIG_VENUS = [
           out.push('At the thousand-metre pole she does something she has never done in a race in her life. She sits up, and the whole field slows down behind her.',
             'Venus Paques has to decide early. You watch her decide.',
             'She comes for König a long way out, and König goes again.');
-        } else {
+        } else if (plan === 'own') {
           out.push('Six hundred metres out she kicks for home, much too early, and keeps going.',
             'Venus Paques has to chase her the whole length of the straight.');
+        } else {
+          out.push('Venus comes to her at the furlong pole, the same as before. This time König has something left.');
         }
         out.push('Venus Paques runs the last furlong looking at her back.');
-        out.push(m.v === 2 ? `König wins ${m.name}. Venus is second.` : `König wins ${m.name}. Venus is ${ord(m.v)}.`);
-        if (s.traits.includes('hyperacusis') && house && !m.ran && !KV[m.raceId]?.near) out.push('!! FORTY SQUIRES. ONE ROOM. CHRIST.', 'You don’t leave.');
-        else if (house && !m.ran && !KV[m.raceId]?.near) out.push('The common room goes up like a bonfire. Squires on the furniture. Somebody is crying, and it isn’t you, probably.');
+        out.push(m.half ? 'Half a length.' : m.v === 2 ? `König wins ${m.name}. Venus is second.` : `König wins ${m.name}. Venus is ${ord(m.v)}.`);
+        out.push('Venus is laughing before she’s pulled up. She’s still laughing when she reaches König, and she throws both arms round her, and König lets her.');
+        if (s.traits.includes('hyperacusis') && house && !m.ran && !m.germany) out.push('!! Forty squires scream at the television in one small room.', 'You don’t leave.');
+        else if (house && !m.ran && !m.germany) out.push('The common room goes up like a bonfire. Squires on the furniture. Somebody is crying, and it isn’t you, probably.');
       } else {
         out.push(`${cap(m.name)} isn’t on television in Japan. You find out at four in the morning, from your keitai.`, '~ “Won.”');
-        if (plan === 'wait') out.push('Ten minutes later, a second mail:', '~ “Wartezug.”');
       }
-      if (there) {
+      if (m.ran) {
         out.push('--', s.seen['luft.venus.card']
-          ? 'In the unsaddling enclosure Venus Paques finds you, of all people, and looks you over the way she did the first time.'
-          : 'In the unsaddling enclosure Venus Paques finds you, of all people, and looks you over as if she’s heard a great deal about you.');
-        out.push(plan === 'wait' ? 'venus: Somebody taught her to wait. I wonder who.' : 'venus: Well. She learned to count.');
+          ? 'In the unsaddling enclosure Venus Paques finds you too, still out of breath, and hugs you because you’re there.'
+          : 'In the unsaddling enclosure Venus Paques finds you, of all people, and hugs you too, because you’re there.',
+        'venus: Did you see her? Did you SEE her? Now I really want lessons.');
         if (plan === 'wait') out.push('Your sister passes you on her way to the presentation. She stops, and says very quietly, without turning round:', 'konig: Thank you.');
         else out.push('Your sister passes you on her way to the presentation. She doesn’t stop, but she touches your shoulder going by, once, which she hasn’t done since you were small.');
       } else if (house) {
-        out.push('--', 'She comes home on the Tuesday. At the top of the east stairs she stops and nods to you, once.');
+        out.push('--', m.germany ? 'On the bus home she sits at the front, alone, with the trophy on her knees.' : 'She comes home on the Tuesday. At the top of the east stairs she stops and nods to you, once.');
         if (plan === 'wait') out.push('konig: Wartezug.');
       } else if (seen) {
-        out.push('At four in the morning your keitai buzzes. Bavaria.', '~ “Won.”');
+        out.push(kvMail(m), '~ “Won.”');
         if (plan === 'wait') out.push('Ten minutes later, a second mail:', '~ “Wartezug.”');
+      } else if (plan === 'wait') {
+        out.push('Ten minutes later, a second mail:', '~ “Wartezug.”');
       }
+
+      // ── that night ──
+      out.push('--');
+      const faced = [];
+      if (inPerson) {
+        out.push(m.ran
+          ? 'That night you find her on the hotel fire stairs, halfway up, in the dark, with the trophy on the step beside her.'
+          : 'That night you find her on the east stairs, halfway up, in the dark, with the trophy on the step beside her.',
+        'konig: She laughed.',
+        'player: She lost.',
+        'konig: She laughed anyway. And asked again.',
+        'You sit down one step below her. Her shoulders are still going up and down, as if she hasn’t stopped running.',
+        'konig: The yard. The frost.',
+        'konig: You liked the sound.',
+        'player: So did you.',
+        'konig: Yes.',
+        'She turns the trophy a quarter turn on the step, and back.',
+        'konig: When did I stop?');
+        faced.push({ prompt: 'The timer light on the landing goes out. Neither of you gets up for it.', choice: [
+          { text: '“Come down to the yard with me. Half past four.”', do: { flags: { kvFaced: 'yard' }, bond: { konig: 5 }, m: { stress: -4 } },
+            then: [
+              'konig: It’s cold.',
+              'player: It was always cold.',
+              'At half past four she’s in the yard before you. She runs the length of it once on the frost, and her steel soles ring on the stones.',
+              deaf ? 'You can’t hear it. You watch her face instead.' : 'She doesn’t say anything about it, and neither do you.',
+            ] },
+          { text: '“Then teach her. She might teach you back.”', do: { flags: { kvFaced: 'teach' }, bond: { konig: 3 }, stats: { intelligence: 2 } },
+            then: ['konig: No.', 'She picks up the trophy and goes up three steps, and stops.', 'konig: Not yet.'] },
+          { text: 'Say nothing. Stay on the step.', do: { flags: { kvFaced: 'sit' }, bond: { konig: 4 } },
+            then: ['You stay. Neither of you says anything.', 'After a while she hands you the trophy to hold, the way she used to hand you her gloves, and goes up to bed.'] },
+        ] });
+      } else {
+        out.push('An hour later, another one.',
+          '~ “She lost. She laughed.”',
+          m.japan ? 'Then, near midnight:' : 'Then, just before six:',
+          '~ “We used to.”');
+        faced.push({ prompt: 'Your keitai is warm in your hand.', choice: [
+          { text: 'Write back: “The yard. Half past four. Remember?”', do: { flags: { kvFaced: 'yard' }, bond: { konig: 5 }, m: { stress: -4 } },
+            then: ['~ “Yes.”', 'A week later, a postcard of the Institute yard under frost. Nothing on the back at all.'] },
+          { text: 'Write back: “Then teach her.”', do: { flags: { kvFaced: 'teach' }, bond: { konig: 3 }, stats: { intelligence: 2 } },
+            then: ['~ “No.”', 'The next morning, one more:', '~ “Not yet.”'] },
+          deaf
+            ? { text: 'Write back: “I know.”', do: { flags: { kvFaced: 'sit' }, bond: { konig: 4 } },
+              then: ['She doesn’t answer. You know she read it, and that she’s still awake.'] }
+            : { text: 'Ring her.', do: { flags: { kvFaced: 'sit' }, bond: { konig: 4 }, m: { money: -3000 } },
+              then: ['She picks up on the first ring. Neither of you says anything for a minute and a half, at international rates.', 'konig: Goodnight.', 'She hangs up first. She always did.'] },
+        ] });
+      }
+      out.push(...faced);
       if (s.traits.includes('numb')) out.push('You wait to feel it. Something comes, from a long way off, like a train you feel in the rails before you see it.');
       // Her idea won it: the house hears about that.
       const m2 = plan === 'wait' ? { stress: -6, worth: 2, honor: 2 } : { stress: -6, worth: 1 };
@@ -540,9 +693,57 @@ const KONIG_VENUS = [
     },
   },
   {
+    // After that she's the stronger one, by a hair, and Venus keeps asking anyway.
+    id: 'luft.post.kv.again', trigger: 'turn', group: 'postKV', once: false, cooldown: 4, priority: 45,
+    when: { all: [POST, { met: 'konig' }, { flag: 'konigBeatVenus' }, { seen: 'luft.post.kv.door' }, kvIs(() => true)] },
+    title: 'VERSAILLES', sub: 'König and Venus Paques',
+    beats: (ctx) => {
+      const s = ctx.game.state;
+      const m = kv(ctx);
+      const n = s.flags.kvAsks || 0;
+      const house = s.career.hail === 'house';
+      const teach = s.flags.kvFaced === 'teach';
+      const out = [];
+      out.push(m.ahead
+        ? (m.k === 1 ? `König wins ${m.name}. Venus Paques is ${ord(m.v)}.` : `${cap(m.name)}: König ${ord(m.k)}, Venus Paques ${ord(m.v)}.`)
+        : (m.v === 1 ? `Venus Paques wins ${m.name}, and apologises to König for it in the paddock. König is ${ord(m.k)}.` : `${cap(m.name)}: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.`));
+      if (n === 0) {
+        if (house) out.push('The week after, a letter comes from Versailles for your sister: thick cream paper with a gold edge, and a sun drawn on the back in coloured pencil.', 'She leaves it on the hall table for nine days without opening it. On the tenth day it’s gone.');
+        else out.push('A card from Versailles, addressed to you, with a sun drawn in the corner.', '~ “I asked her again!! She said no again!! How is she? Is she eating? V.”');
+      } else if (n === 1) {
+        if (house) out.push('Another letter from Versailles. This time she opens it at breakfast and reads it twice.', 'konig: She wants lessons.', 'player: She always wants lessons.', 'konig: She says please.', 'It goes in her breast pocket.');
+        else out.push('Another card from Versailles.', '~ “She OPENED my letter!! I have a spy at the Institute. I won’t say who. V.”');
+      } else if (n === 2) {
+        if (teach) {
+          if (house) out.push('A letter goes the other way. You see it on the hall table, addressed to Versailles in your sister’s hand.', 'Inside, you find out later, there’s no letter at all, just a chess position: white to play and mate in three.');
+          else out.push('A card from Versailles. The handwriting has gone all over the place.', '~ “She sent me a PUZZLE!! Mate in three!! I have been looking at it for four days and I have no idea!! Best thing that has EVER happened to me. V.”');
+          out.push({ do: { flags: { kvTeaching: true } }, silent: true });
+        } else if (house) {
+          out.push('Your sister writes back. You see the envelope on the hall table, and she tells you what’s in it without being asked.', 'konig: No.', 'A month later Venus tells L’Équipe she has had it framed. She says it’s the nicest letter anyone has ever sent her.');
+        } else {
+          out.push('A card from Versailles.', '~ “She wrote back!! She said NO!! I’m having it framed. V.”');
+        }
+      } else if (teach && s.flags.kvTeaching) {
+        out.push({ random: [
+          ['Another chess problem goes to Versailles. Another card comes back, mostly exclamation marks.'],
+          ['Venus solves one. She sends König a photograph of herself holding the board over her head.', house ? 'König puts it in the drawer with the chess clocks, face up.' : 'König posts it on to you. No note, just the photograph.'],
+        ] });
+      } else {
+        out.push({ random: [
+          ['Venus asks again in the paddock. König says no again. Venus seems to like this better every time.'],
+          [house ? 'Another letter from Versailles. König opens this one straight away, which is new.' : 'A card from Versailles: “Still no!! Still asking!! V.”'],
+          ['venus: (to a reporter, afterwards) One day she’ll say yes. I’m very patient. I’m not, actually. But I’m going to be.'],
+        ] });
+      }
+      if (house && n >= 1 && m.ahead) out.push('konig: She thanked me again.');
+      out.push({ do: { add: { kvAsks: 1 } }, silent: true });
+      return out;
+    },
+  },
+  {
     // The world sim never gave her the race: the year closes on it anyway.
     id: 'luft.post.kv.notyet', trigger: 'turn', group: 'postKV', priority: 40,
-    when: { all: [POST, { calYear: { gte: 2007 } }, { month: 12 }, { flag: 'kvLosses', gte: 2 }, { notFlag: 'konigBeatVenus' }] },
+    when: { all: [POST, { calYear: { gte: 2006 } }, { month: 12 }, { flag: 'kvLosses', gte: 1 }, { notFlag: 'konigBeatVenus' }] },
     title: 'NEXT YEAR', sub: 'König and Venus Paques',
     beats: [
       { if: HOUSE, then: [
@@ -627,7 +828,7 @@ const KHAN = [
     title: 'RETURN TICKET', sub: 'Munich · departures',
     beats: [
       'You take her to the airport on the first bus. She wears her del, as a statement, and everyone on the bus stares, as a response.',
-      { if: LOUD, then: ['!! WHO PUTS A FUCKING TANNOY OVER EVERY GATE.', 'Khan reaches round from behind and puts her hands over your ears, in the middle of the queue, and leaves them there until it stops.'] },
+      { if: LOUD, then: ['!! A tannoy above the gate starts reading out flight numbers.', 'Khan reaches round from behind and puts her hands over your ears, in the middle of the queue, and leaves them there until it stops.'] },
       'At security she turns round with her boarding pass in her hand.',
       { if: { rstage: 'khan', eq: 2 }, then: [
         'khan: Ask me something. Anything. Quickly, there’s a queue.',
@@ -673,7 +874,7 @@ const KHAN = [
       'khan: Your bells and my goddesses have been introduced. I want them to get along.',
       'The bells go at half past four, two of them, enormous.',
       { if: DEAF, then: ['You feel them in the stone. You feel her, too, singing next to you, through the hand she’s holding.'],
-        else: [{ if: LOUD, then: ['!! JESUS. THE BELLS. AND HER.', 'She sings straight into them, louder than they are, and somehow the two noises cancel out into something you can stand.'],
+        else: [{ if: LOUD, then: ['!! The big bell swings over your head.', 'She sings straight into them, louder than they are, and somehow the two noises cancel out into something you can stand.'],
           else: ['She sings straight into them, louder than they are.'] }] },
       'Somewhere below, a window opens and an elder shouts something about the codex.',
       'khan: (waving) GOOD MORNING!',
@@ -900,7 +1101,7 @@ const LIVES = [
     title: 'FRIDAY', sub: 'Fuchu · 23:40',
     beats: [
       'The man upstairs plays mahjong on Fridays with three friends. They play until two.',
-      { if: LOUD, then: ['!! CLACK. CLACK. CLACK. EVERY FUCKING TILE.', 'They shuffle by tipping the whole set out onto a bare table and stirring it with both hands. It sounds like gravel thrown at a window.'],
+      { if: LOUD, then: ['!! Mahjong tiles clatter through the ceiling above your bed.', 'They shuffle by tipping the whole set out onto a bare table and stirring it with both hands. It sounds like gravel thrown at a window.'],
         else: ['The tiles go down on a bare table. Through the ceiling it sounds like somebody tidying gravel.'] },
       { prompt: 'Half past eleven.', choice: [
         { text: 'Go up and knock.', do: { stats: { charisma: 3 }, m: { stress: -3 } },
@@ -974,7 +1175,7 @@ const LIVES = [
       'Today he stops you. He’s about seventy, in a cardigan, with the case open at his feet. Nobody has ever put a coin in it.',
       '~ “My granddaughter gets married in October. I promised her ‘Ave Maria’ on this. I learned it when I was your age. I’ve forgotten everything.”',
       'He plays you the first line to show you.',
-      { if: LOUD, then: ['!! JESUS CHRIST. THAT NOTE.'] },
+      { if: LOUD, then: ['!! His trumpet goes flat a metre from your ear.'] },
       { choice: [
         { text: 'Tell him which note is flat.', do: { flags: { trumpetHelp: true }, stats: { intelligence: 2 } },
           then: [
@@ -1029,7 +1230,7 @@ const PEOPLE = [
   // ───────────────────────── Where everyone went ─────────────────────────
   {
     id: 'luft.post.caviar.home', trigger: 'turn', group: 'post', priority: 44,
-    when: { all: [POST, { calYear: 2005 }, { month: [1, 2] }, postFor(1), { met: 'caviar' }, { bond: 'caviar', gte: 20 }] },
+    when: { all: [POST, { calYear: 2005 }, { month: [1, 2] }, postFor(1), { met: 'caviar' }, { bond: 'caviar', gte: 20 }, { any: [{ notFlag: 'kcTogether' }, { flag: 'kcBroken' }] }, { notFlag: 'kcToldCaviar' }] },
     title: 'VICTORIA', sub: 'Caviar goes home',
     beats: [
       { if: { all: [HOUSE, DEAF] }, then: [
@@ -1057,7 +1258,7 @@ const PEOPLE = [
   },
   {
     id: 'luft.post.caviar.letter', trigger: 'turn', group: 'post', priority: 36,
-    when: { all: [POST, { calYear: 2005 }, { month: [9, 10, 11] }, { met: 'caviar' }, { bond: 'caviar', gte: 20 }] },
+    when: { all: [POST, { calYear: 2005 }, { month: [9, 10, 11] }, { met: 'caviar' }, { bond: 'caviar', gte: 20 }, { any: [{ notFlag: 'kcTogether' }, { flag: 'kcBroken' }] }, { notFlag: 'kcToldCaviar' }] },
     title: 'THIRTEEN CHICKENS', sub: 'A letter from Victoria',
     beats: [
       'A fat envelope from Australia with a koala on the stamp, addressed in her mum’s handwriting and then corrected in hers.',
@@ -1136,7 +1337,7 @@ const PEOPLE = [
         'You take the Jōban line on Saturday.',
         'The plane is yellow, smaller than a car, and held together with a great many more rivets than it needs.',
         { if: { flag: 'flightCrashed' }, then: ['She’s wearing a helmet this time. You notice, and she notices you noticing.'] },
-        { if: LOUD, then: ['!! FUCK. IT’S A LAWNMOWER WITH WINGS.'] },
+        { if: LOUD, then: ['!! The lawnmower engine coughs and catches, ten metres away.'] },
         'She taxis to the end of the strip and turns round, and doesn’t look at you. Then she does.',
         'She’s in the air for eleven minutes.',
         'flight: Did you time it?',
@@ -1214,8 +1415,10 @@ const DIARY = [
   // Tied to scenes (once each, ahead of the mood pool).
   { id: 'd.post.ws', priority: 7, once: true, tone: 'flat', when: { seen: 'luft.post.ws.numbers' },
     text: 'Four hundred and twelve. I keep thinking about the twelve who’ll get in, and the four hundred who won’t, and how one of them is probably sitting at a gate somewhere tonight.' },
-  { id: 'd.post.kv.loss', priority: 7, once: true, tone: 'flat', when: { all: [{ seen: 'luft.post.kv.loss' }, { notFlag: 'konigBeatVenus' }] },
-    text: 'Venus again. Z. will be playing both sides of the board tonight. I hope she at least lets herself lose to herself.' },
+  { id: 'd.post.kv.loss', priority: 7, once: true, tone: 'flat', when: { all: [{ seen: 'luft.post.kv.neck' }, { notFlag: 'konigBeatVenus' }] },
+    text: 'Venus Paques beat Z. and then went round thanking everybody, her lad, the man with the microphone, Z., and Z. looked like somebody had handed her a bill. She’ll be playing both sides of the board tonight. I hope she at least lets herself lose to herself.' },
+  { id: 'd.post.kv.faced', priority: 8, once: true, tone: 'warm', when: { flag: 'kvFaced' },
+    text: 'When did she stop? I don’t know. I was small. I remember the sound on the stones and her laughing at me for liking it, and I can’t remember the last time she laughed at anything, which I think is the answer..!' },
   { id: 'd.post.kv.win', priority: 30, once: true, tone: 'warm', when: { flag: 'konigBeatVenus' },
     text: (ctx) => (ctx.state.traits.includes('numb')
       ? 'She did it. Venus ran the last furlong looking at her back. I read it twice to see if I’d feel more the second time. A bit. Enough to write down.'

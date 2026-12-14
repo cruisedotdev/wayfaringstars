@@ -18,8 +18,12 @@ import interior from './interior.js';
 import money from './money.js';
 import depression from './depression.js';
 import post from './post.js';
+import summit from './summit.js';
+import konigCaviar from './konig_caviar.js';
+import romance from './romance.js';
+import stress from './stress.js';
 
-export const DEPTH = [core, khan, khanLife, konig, caviar, linder, manowar, flight, flora, group, interior, money, depression, post];
+export const DEPTH = [core, khan, khanLife, konig, caviar, linder, manowar, flight, flora, group, interior, money, depression, post, summit, konigCaviar, romance, stress];
 
 function mergeInto(dst, src) {
   for (const [k, v] of Object.entries(src || {})) {

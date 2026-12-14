@@ -25,7 +25,9 @@ export const CAST = {
     bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. Taller than anyone in the field. She takes the lead at the gate and dares you to come and get it. Has never once said how she feels.',
     racer: {
       cy2002: 2,
-      peak: { speed: 870, stamina: 860, strength: 860, willpower: 920, intelligence: 840, charisma: 800 },
+      // World No.1 once the Program is over, and only just: Venus Paques is a hair behind her.
+      star: { rank: 1, floor: 1500 },
+      peak: { speed: 975, stamina: 970, strength: 960, willpower: 990, intelligence: 965, charisma: 900 },
       apt: { turf: 'A', dirt: 'C', sprint: 'D', mile: 'B', medium: 'A', long: 'A' },
       style: 'front', traits: ['ironboots', 'doctrine'],
       circuit: { 2002: 'JP', 2003: 'JP', 2004: 'JP', default: 'EU' },
@@ -34,7 +36,7 @@ export const CAST = {
         2003: ['sankei-osaka-hai', 'tenno-sho-spring', 'takarazuka-kinen', 'tenno-sho-autumn', 'japan-cup', 'arima-kinen'],
         2004: ['tenno-sho-spring', 'takarazuka-kinen', 'tenno-sho-autumn', 'japan-cup', 'arima-kinen'],
         2005: ['king-george-vi-and-queen-elizabeth-stakes', 'grosser-preis-von-baden', 'konigsstatten-kronungsrennen', 'prix-de-larc-de-triomphe'],
-        auto: 0.5,
+        auto: 0.7,
       },
     },
   },
@@ -79,7 +81,8 @@ export const CAST = {
     socialGate: { req: { notFlag: 'mowDropped' }, reason: 'She dropped you. Win something worth talking about.' },
     racer: {
       cy2002: 3,
-      peak: { speed: 860, stamina: 770, strength: 850, willpower: 780, intelligence: 690, charisma: 830 },
+      star: { rank: 3, floor: 1340 },
+      peak: { speed: 960, stamina: 890, strength: 955, willpower: 930, intelligence: 870, charisma: 970 },
       apt: { turf: 'B', dirt: 'A', sprint: 'C', mile: 'A', medium: 'A', long: 'C' },
       style: 'front', traits: ['showboat'],
       circuit: { 2002: 'JP', 2003: 'JP', 2004: 'JP', default: 'US' },
@@ -87,7 +90,7 @@ export const CAST = {
         2002: ['takarazuka-kinen', 'mainichi-okan', 'japan-cup-dirt', 'arima-kinen'],
         2003: ['february-stakes', 'sankei-osaka-hai', 'yasuda-kinen', 'tenno-sho-autumn', 'japan-cup-dirt'],
         2004: ['yasuda-kinen', 'takarazuka-kinen', 'tenno-sho-autumn', 'japan-cup'],
-        auto: 0.45,
+        auto: 0.7,
       },
     },
   },
@@ -127,10 +130,11 @@ export const CAST = {
   // ───────────────────────── world racers (no social) ─────────────────────────
   venus: {
     name: 'Venus Paques', short: 'VENUS', color: '#e6c7f2', house: 'versailles', noSocial: true,
-    bio: 'Royal Stables of Versailles. Owns most of Europe’s big races, and can go stride for stride with König, which almost nobody can.',
+    bio: 'Royal Stables of Versailles. Owns most of Europe’s big races and still thanks the starter every time. She can go stride for stride with König, which almost nobody can, and has asked her more than once to take her on as a student.',
     racer: {
       cy2002: 2,
-      peak: { speed: 900, stamina: 870, strength: 850, willpower: 890, intelligence: 870, charisma: 840 },
+      star: { rank: 2, floor: 1420 },
+      peak: { speed: 970, stamina: 960, strength: 950, willpower: 975, intelligence: 955, charisma: 960 },
       apt: { turf: 'A', dirt: 'D', sprint: 'E', mile: 'B', medium: 'A', long: 'A' },
       style: 'closer', traits: [],
       circuit: { default: 'EU' },
@@ -139,7 +143,7 @@ export const CAST = {
         2003: ['coronation-cup', 'king-george-vi-and-queen-elizabeth-stakes', 'prix-de-larc-de-triomphe', 'japan-cup'],
         2004: ['prince-of-waless-stakes', 'king-george-vi-and-queen-elizabeth-stakes', 'prix-de-larc-de-triomphe', 'japan-cup'],
         2005: ['king-george-vi-and-queen-elizabeth-stakes', 'grosser-preis-von-baden', 'konigsstatten-kronungsrennen', 'prix-de-larc-de-triomphe'],
-        auto: 0.5,
+        auto: 0.7,
       },
     },
   },
@@ -148,12 +152,12 @@ export const CAST = {
     bio: 'The Late Era. Races about once a year. Her private academy has yet to debut a single runner.',
     racer: {
       cy2002: 6,
-      peak: { speed: 870, stamina: 900, strength: 860, willpower: 910, intelligence: 860, charisma: 900 },
+      star: { rank: 4, floor: 1260 },
+      peak: { speed: 945, stamina: 965, strength: 935, willpower: 960, intelligence: 930, charisma: 950 },
       apt: { turf: 'A', dirt: 'E', sprint: 'E', mile: 'C', medium: 'A', long: 'A' },
       style: 'stalker', traits: ['showboat'],
       circuit: { default: 'JP' },
-      retireAfter: 2005,
-      schedule: { 2002: ['tenno-sho-spring'], 2003: ['arima-kinen'], 2004: ['takarazuka-kinen'], auto: 0.03 },
+      schedule: { 2002: ['tenno-sho-spring'], 2003: ['arima-kinen'], 2004: ['takarazuka-kinen'], auto: 0.3 },
     },
   },
   // Exchange students who race in the world but aren't written as companions (no social, no path).
@@ -174,11 +178,12 @@ export const CAST = {
     bio: 'Godolphin’s exchange student.',
     racer: {
       cy2002: 2,
-      peak: { speed: 820, stamina: 720, strength: 790, willpower: 720, intelligence: 760, charisma: 700 },
+      star: { rank: 5, floor: 1180 },
+      peak: { speed: 950, stamina: 860, strength: 940, willpower: 900, intelligence: 920, charisma: 860 },
       apt: { turf: 'A', dirt: 'D', sprint: 'B', mile: 'A', medium: 'B', long: 'D' },
       style: 'stalker', traits: [],
       circuit: { 2002: 'JP', 2003: 'JP', 2004: 'JP', default: 'EU' },
-      schedule: { 2002: ['nhk-mile-cup', 'mile-championship'], 2003: ['yasuda-kinen', 'mile-championship'], auto: 0.35 },
+      schedule: { 2002: ['nhk-mile-cup', 'mile-championship'], 2003: ['yasuda-kinen', 'mile-championship'], auto: 0.6 },
     },
   },
 
@@ -237,7 +242,8 @@ export const WORLD_SCRIPT = [
   { year: 2002, race: 'takarazuka-kinen', order: ['konig', 'manowar'], note: 'König’s Japan debut. Man O’ War second, four lengths back.' },
   { year: 2002, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques by three lengths.' },
   { year: 2003, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques again.' },
-  { year: 2006, race: 'prix-de-larc-de-triomphe', order: ['konig', 'venus'], note: 'Zugzwang König beats Venus Paques. Four lengths.' },
+  { year: 2005, race: 'king-george-vi-and-queen-elizabeth-stakes', order: ['venus', 'konig'], note: 'Venus Paques beats König at their first meeting in Europe. A neck.', gapM: 0.6 },
+  { year: 2005, race: 'prix-de-larc-de-triomphe', order: ['konig', 'venus'], note: 'Zugzwang König beats Venus Paques in the Arc. Half a length.', gapM: 1.2 },
 ];
 
 export function speakerList() {

@@ -39,15 +39,15 @@ const FIREWORKS_GO = [
     'It’s loud the way the sea is loud, and you let it be.',
     { do: { m: { stress: -4 } } },
   ], else: [{ if: { owned: 'earplugs' }, then: [
-    '!! FUCK! THE PLUGS ARE IN! HOW?!',
-    'The first shell gets through anyway. Then the moulded plugs settle, and the rest are doors slamming in a building down the street. You can stand it. You can even look up.',
+    '!! The first shell bursts over the bridge, straight through your earplugs.',
+    'Then the moulded plugs settle, and the rest are doors slamming in a building down the street. You can stand it. You can even look up.',
     { do: { m: { stress: 4, adaptation: 3 } } },
   ], else: [{ if: { meter: 'adaptation', gte: 70 }, then: [
-    '!! OKAY. OKAY. THAT IS A LOT OF FUCKING FIREWORKS.',
+    '!! Shells start going off over the river, one after another.',
     'The door you built in your head swings on its hinges, and holds. You watch the whole display with your jaw clenched.',
     { do: { m: { stress: 6, adaptation: 2 } } },
   ], else: [
-    '!! FUCK! IT’S A WAR! TWENTY THOUSAND OF THEM?!',
+    '!! The first shell cracks open above the bridge.',
     'Every shell is a rifle shot, and then the next one, and the next. You get through ten minutes with your teeth shut and your fists balled up in your sleeves.',
     'Then Khan is behind you with her hands over your ears. She keeps them there for an hour and twenty minutes. Her arms are shaking by the end, and she never once looks up at the sky.',
     { do: { m: { stress: 12, adaptation: 5, fracture: 4 } } },
@@ -74,6 +74,12 @@ export default {
             'khan: That one owes me a favour.',
             'You fall asleep up there. When you wake, her coat is over you and she’s shivering, and she says she isn’t.',
           ],
+          [
+            'It’s clear enough tonight for the real stars. Khan names them all wrong, and you correct every one, and she’s outraged every time.',
+            'Somewhere around Cassiopeia she stops being outraged and kisses you instead.',
+            'player: That isn’t a star.',
+            'khan: It’s the Third Goddess’s favourite. She told me. Hush.',
+          ],
         ] },
         { do: { m: { fracture: -3 } } },
       ],
@@ -97,6 +103,12 @@ export default {
             'khan: It had it coming.',
             'player: What did the river do?',
             'khan: Ask it.',
+          ],
+          [
+            'The grass on the bank is wet. Khan spreads her coat out for you and sits on the bare ground herself. She says the goddesses made her waterproof.',
+            'You lie back. Every few minutes a train goes over the Keiō bridge, lit up and far away.',
+            { if: LOUD, then: ['From down here the trains are only a long hush, like the sea.'] },
+            'She kisses you between trains. Then through one.',
           ],
         ] },
       ],
@@ -150,7 +162,7 @@ export default {
       beats: [
         'The festival fills three streets, and there’s a taiko troupe on a stage in front of the main hall.',
         { if: LOUD, then: [
-          '!! FORTY DRUMS! WHO NEEDS FORTY FUCKING DRUMS?!',
+          '!! Forty drums start at once.',
           { if: { owned: 'earplugs' }, then: ['The moulded plugs take the top off it. What’s left, you can mostly stand.'],
             else: ['You last ten minutes by the stage. Then Khan sees your face and steers you round the back of the stalls, where it’s only very loud.'] },
         ], else: [{ if: { trait: 'silence' }, then: ['You can’t hear the taiko. You feel all forty drums in your chest at once, and you stand there and let them hit you.'] }] },
@@ -179,7 +191,7 @@ export default {
     {
       id: 'luft.khan.date.arcade', pool: 'date:arcade', title: 'THE GAME CENTRE', sub: '{date}', card: false,
       beats: [
-        { if: LOUD, then: ['!! A HUNDRED SONGS AT ONCE. FUCK THIS PLACE.', 'Every machine in the building is playing its own tune, and none of them will stop.'] },
+        { if: LOUD, then: ['!! A hundred arcade machines play at you as the doors open.', 'Every machine in the building is playing its own tune, and none of them will stop.'] },
         'Khan doesn’t see the point of crane games. She spends ¥1,500 on one anyway, out of spite, and wins a plush seal on the last go.',
         'Then she finds the drum cabinet: two taiko drums in front of a screen of scrolling notes.',
         'She plays it on the hardest setting, the way she plays the prayer drum at five in the morning. A crowd of middle-school boys gathers to watch her hit every note.',
@@ -208,10 +220,10 @@ export default {
           'You can’t hear a single one. You feel them land in your chest a beat after the light, and you don’t flinch once.',
         ], else: [{ if: LOUD, then: [
           { if: { owned: 'earplugs' }, then: [
-            '!! SHIT! RIGHT THROUGH THE PLUGS!',
-            'The first one still gets through. With the plugs settled, the rest are doors slamming somewhere down the street. Khan watches about half the display. The other half she watches you.',
+            '!! The first shell over the river gets through your earplugs.',
+            'With the plugs settled, the rest are doors slamming somewhere down the street. Khan watches about half the display. The other half she watches you.',
           ], else: [
-            '!! FUCK! FUCK! THAT’S A GUNSHOT!',
+            '!! The first shell cracks over the river like a gunshot.',
             'You last eleven of them. Khan has her hands over your ears before the twelfth, and she keeps them there.',
           ] },
         ] }] },
@@ -233,7 +245,7 @@ export default {
       id: 'luft.khan.date.batting', pool: 'date:batting', title: 'THE BATTING CENTRE', sub: '{date}', card: false,
       beats: [
         { if: LOUD, then: [
-          '!! TWELVE CAGES OF ALUMINIUM BATS. WHOSE IDEA WAS THIS? MINE?!',
+          '!! Aluminium bats ring in all twelve cages.',
           { if: { owned: 'earplugs' }, then: ['With the plugs in, it’s a building site two streets away. You can bear it.'],
             else: ['You stand at the back by the vending machines, where it’s only a building site.'] },
         ] },
@@ -893,7 +905,7 @@ export default {
         { id: 'k.s3.hum', text: 'learned a new way to do the dawn prayer ♪ very small. like a cat purring (=^･ω･^=) you will hear tomorrow ♡', when: TOGETHER, once: true },
         { id: 'k.s3.lamp', text: ['training ran late (T_T)', 'leave the lamp on for me?', 'the small one. not the big one. the big one hums at you ♡'], when: { all: [TOGETHER, HOME] } },
         { id: 'k.s3.duchess', text: 'my prickly duchess ★ my glorious grump ★ my virulent little thundercloud ★ i ran out of adjectives on the bus (T_T) more tonight ♡', when: TOGETHER },
-        { id: 'k.s3.whisper', text: 'whispered the whole morning prayer today. flora cried (´；ω；`) she says she is proud of me ♡', when: { all: [TOGETHER, { calYear: { lte: 2003 } }] }, once: true },
+        { id: 'k.s3.whisper', text: 'whispered the whole morning prayer today ☆ caviar asked if i was ill (´・ω・`) i said no i am in LOVE. she ran away ♡', when: { all: [TOGETHER, { phase: 'program' }, { met: 'caviar' }] }, once: true },
         { id: 'k.drink', text: ['you smelled like the machine this morning', 'i am not saying anything', 'i am praying very loudly about it (｀・ω・´)🙏'], when: { suspicion: 'khan', gte: 1 } },
         { id: 'k.grey', text: 'you looked very grey at breakfast ☁ i put a mandarin in your bag. and a hymn. the hymn is on paper. read it or don’t (´・ω・`)', when: { meter: 'stress', gte: 60 } },
         { id: 'k.fireworks', text: 'sumida fireworks this month ☆☆☆ twenty thousand shells (≧▽≦) i know. i KNOW. we could watch from very far away ♡', when: { all: [{ month: 7 }, { rstage: 'khan', gte: 2 }, { not: { programYear: 2 } }, NOT_LEFT, NEAR] }, cooldown: 20 },

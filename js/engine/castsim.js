@@ -3,7 +3,7 @@
 // picks someone else, their relationship moves. She also sends keitai mail, has a current goal,
 // and can hit a crisis of her own. Profiles: content/cast_ai.js; words: path.castLife.
 import { CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from '../content/cast_ai.js';
-import { evalCond, presence } from './conditions.js';
+import { evalCond, presence, retireYear } from './conditions.js';
 import { addMail, addInvite, addPeek } from './inbox.js';
 import { recapNote } from './life.js';
 import { fmt } from './scenes.js';
@@ -61,8 +61,8 @@ export function castRoster(game) {
     const npc = s.world?.npcs[id];
     if (npc) {
       if (npc.ret) return false;
-      const c = game.content.cast[id];
-      if (c.racer?.retireAfter && s.time.year > c.racer.retireAfter) return false;
+      const ra = retireYear(game, id);
+      if (ra && s.time.year > ra) return false;
     }
     if (!presence(game, id).here) return false;
     const gate = game.path.socialGate?.[id];

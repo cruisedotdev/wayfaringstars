@@ -45,7 +45,7 @@ const togetherFor = (n) => ({ fn: (ctx) => {
   if (s.flags.khanTogetherAt == null) { s.flags.khanTogetherAt = s.absTurn; return false; }
   return s.absTurn - s.flags.khanTogetherAt >= n;
 } });
-// THE BOX (story.js) is about to fire: the pre-BOX method scenes stand aside for it.
+// THE BOX (story.js) is about to fire (from the third year): the pre-BOX method scenes stand aside for it.
 const BOX_DUE = { all: [{ bond: 'khan', gte: 70 }, { rivalry: 'khan', gte: 40 }] };
 // Lüft went home to Bavaria and Khan isn't there (she didn't follow, it isn't winter, or she left).
 const APART = { all: [{ phase: 'post' }, { hail: 'house' }, { not: { here: 'khan' } }] };
@@ -80,7 +80,7 @@ export default {
       title: 'LABELLED', sub: 'Room 214', card: false,
       beats: [
         'Khan has bought a label maker, the old kind where you turn a wheel and squeeze, and every letter goes in with a crack.',
-        '!! CRACK! CRACK! WHERE DO YOU EVEN BUY THAT THING?!',
+        '!! The label maker cracks through a whole word beside your bed.',
         'Your toothbrush says THE DUCHESS’S TOOTHBRUSH. Your lamp says LAMP OF THE MOST SULLEN WOMAN IN JAPAN.',
         'khan: Now the goddesses will know whose everything is. It saves them time.',
         'Your hand goes to your ear before you can stop it. She sees. The label maker goes in a drawer, and she does your pillow in marker pen instead.',
@@ -135,7 +135,7 @@ export default {
         'khan: I HAVE COME DOWN FROM THE MOUNTAIN!',
         'She kicks the door open with an armful of pine branches and a paper bag of Takao manjū. It’s ten past six in the morning.',
         { if: { notTrait: 'silence' }, then: [
-          '!! SIX IN THE MORNING, KHAN! SIX!',
+          '!! The door bangs off the wall, with Khan’s yell right behind it.',
           'It hurts the way it always does. Some idiot part of you sits up in bed glad.',
         ], else: [
           'You don’t hear a word. You feel the door hit the wall through the floor, and some idiot part of you sits up in bed glad.',
@@ -213,7 +213,7 @@ export default {
         'It’s lighter than you expected. There’s a dark patch in the middle of the skin, worn there by years of the same hand.',
         { choice: [
           { text: 'Hit it once.', then: [
-            { if: { trait: 'silence' }, then: ['You feel it in your palm and your breastbone. That’s all you get now.'], else: ['!! FUCK. WHY DID I DO THAT?', 'It goes through your skull the way it always did.'] },
+            { if: { trait: 'silence' }, then: ['You feel it in your palm and your breastbone. That’s all you get now.'], else: ['!! The prayer drum booms under your palm.', 'It goes through your skull the way it always did.'] },
             'You hang it back up and sit on the edge of the bed until it gets light.',
           ] },
           { text: 'Put it back.', then: ['You hang it back on the nail without a sound and go for a run in the dark.'] },
@@ -235,7 +235,7 @@ export default {
           { text: '“That’s fine. That’s good.”', kind: true, do: { bond: { khan: 3 } },
             then: ['khan: Good.', 'She reads the rest at exactly that volume. You’re asleep before the second goddess has finished with the first.'] },
           { text: '“Louder. I can’t hear the heresy.”', do: { rivalry: { khan: 4 } },
-            then: ['She grins and gives you the next verse right in your face.', 'khan: AND THE SECOND GODDESS SAID: NO!', '!! JESUS! I DIDN’T MEAN IT!', 'Then she drops back to a murmur, very pleased with herself.'] },
+            then: ['She grins and gives you the next verse right in your face.', 'khan: AND THE SECOND GODDESS SAID: NO!', '!! Khan bellows the verse into your face.', 'Then she drops back to a murmur, very pleased with herself.'] },
         ] },
       ],
     },
@@ -405,8 +405,14 @@ export default {
             'She stops. You’ve never heard her not finish a sentence.',
             'khan: Not yet. Ask me again. I mean that part.',
           ], else: [
-            'khan: You’ve known me less than a year, you impatient creature. My grandmother made my grandfather wait six before she let him near her stove.',
-            'khan: Ask me in the new year. Ask me properly, and I’ll answer you properly.',
+            { if: { careerYear: 1 }, then: [
+              'khan: You’ve known me less than a year, you impatient creature. My grandmother made my grandfather wait six before she let him near her stove.',
+              'khan: Ask me in our final year. Ask me properly then, and I’ll answer you properly.',
+            ], else: [
+              'khan: Not this year, cutie. Look how fast you’ve got, hating me. I want one more season of it.',
+              'khan: Wait until January. My grandmother made my grandfather wait six years, so you’re getting off lightly.',
+              'khan: Then ask me properly.',
+            ] },
             'She goes back to her scripture. She reads the same verse three times.',
           ] }] },
           { do: { rivalry: { khan: 4 }, m: { stress: 5, worth: -1 } } },
@@ -418,7 +424,7 @@ export default {
     // ───────────────────────── Her method breaks (before THE BOX) ─────────────────────────
     {
       id: 'luft.khan.method.litany', trigger: 'turn', group: 'khanArc', priority: 22, chance: 0.5,
-      when: { all: [{ any: [{ careerYear: { gte: 2 } }, { turn: { gte: 12 } }] }, ROOM214, STAGE(2), { bond: 'khan', gte: 50 }, { rivalry: 'khan', gte: 30 }, { notFlag: 'khanConfessed' }, { not: { all: [BOX_DUE, { careerYear: { gte: 2 } }] } }, since('khanVigilAt', 4), since('khanSpeakAt', 3)] },
+      when: { all: [{ any: [{ careerYear: { gte: 2 } }, { turn: { gte: 12 } }] }, ROOM214, STAGE(2), { bond: 'khan', gte: 50 }, { rivalry: 'khan', gte: 30 }, { notFlag: 'khanConfessed' }, { not: { all: [BOX_DUE, { careerYear: { gte: 3 } }] } }, since('khanVigilAt', 4), since('khanSpeakAt', 3)] },
       title: 'ONE HUNDRED AND EIGHT', sub: 'Room 214',
       beats: [
         'You come back from the track and every surface in Room 214 is covered in paper.',
@@ -445,7 +451,7 @@ export default {
     },
     {
       id: 'luft.khan.method.ledger', trigger: 'turn', group: 'khanArc', priority: 21, chance: 0.5,
-      when: { all: [ROOM214, { seen: 'luft.khan.method.litany' }, since('khanLitanyAt', 3), { rstage: 'khan', lt: 3 }, { bond: 'khan', gte: 55 }, { notFlag: 'khanConfessed' }, { not: { all: [BOX_DUE, { careerYear: { gte: 2 } }] } }] },
+      when: { all: [ROOM214, { seen: 'luft.khan.method.litany' }, since('khanLitanyAt', 3), { rstage: 'khan', lt: 3 }, { bond: 'khan', gte: 55 }, { notFlag: 'khanConfessed' }, { not: { all: [BOX_DUE, { careerYear: { gte: 3 } }] } }] },
       title: 'THE NOTEBOOK', sub: 'Room 214 · behind the goddesses',
       beats: [
         'The radiator knocks hard enough to shake the shelf, and something drops from behind the goddesses: a cheap school notebook with a rubber band round it.',
@@ -635,10 +641,10 @@ export default {
           ] },
           '--',
           { if: ROOM214, then: [
-            { if: { notTrait: 'silence' }, then: ['At five the next morning, for the first time in months, she drums.', '!! OKAY. OKAY, I GET IT. I FUCKING GET IT.'],
+            { if: { notTrait: 'silence' }, then: ['At five the next morning, for the first time in months, she drums.', '!! She hits the drum two metres from your pillow.'],
               else: ['At five the next morning she kneels at the shelf with her back to you and prays with her hands, and she doesn’t turn round.'] },
           ], else: [
-            'The next morning there’s no mail from her. There has been one every morning for a year.',
+            'The next morning there’s no mail from her. There’s been one every morning since you got together, even the mornings she was two metres away.',
           ] },
           { do: { rstage: { khan: '=1' }, flags: { khanLeft: true }, bond: { khan: -15 }, m: { stress: 15, worth: -3, fracture: 10 } } },
         ], else: [{ if: { flag: 'khanSawRelapse', gte: 2 }, then: [
@@ -653,7 +659,7 @@ export default {
           // Second time: loud.
           'This time she shouts.',
           'khan: HOW MANY TIMES, EUREKA?',
-          { if: LOUD, then: ['!! FUCK! NOT AT ME, KHAN!', 'It hits you like the gate. She sees it land, and her hand goes over her own mouth.'],
+          { if: LOUD, then: ['!! Khan shouts it straight at you.', 'It hits you like the gate. She sees it land, and her hand goes over her own mouth.'],
             else: ['You don’t hear it. You see all of it in her face, and then her hand goes over her own mouth.'] },
           'khan: (quieter, shaking) How many times?',
           'player: I don’t know.',

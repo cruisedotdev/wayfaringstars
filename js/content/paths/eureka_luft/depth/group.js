@@ -168,7 +168,7 @@ export default {
           'Khan climbs onto a cafeteria chair.',
           'khan: EVERYONE! BLACK CAVIAR! UNBEATEN! LOOK AT HER!',
           'A hundred chairs scrape round at once.',
-          { if: { trait: 'hyperacusis' }, then: ['!! EVERY CHAIR IN THE ROOM. GODDAMMIT, KHAN!'] },
+          { if: { trait: 'hyperacusis' }, then: ['!! The scrape comes back off the cafeteria walls.'] },
           'Caviar is behind you before the echo stops, with a fistful of the back of your shirt. She’s shaking.',
           { do: { castStress: { caviar: 10 } }, silent: true },
           { prompt: 'Khan is still up on the chair.', choice: [
@@ -193,7 +193,7 @@ export default {
         { if: OK, then: [
           'manowar: …With a COLD.',
           'For a second it could go either way. Then Man O’ War laughs, so loud that two tables away somebody drops a tray.',
-          { if: { trait: 'hyperacusis' }, then: ['!! AND THE TRAY. OF COURSE THE FUCKING TRAY.'] },
+          { if: { trait: 'hyperacusis' }, then: ['!! The tray rattles on the tiles until it stops spinning.'] },
           'manowar: Sit down, you giant. I’m going to beat you next time and I want you to see it coming.',
           'König sits. Man O’ War talks at her for an hour and calls it a conversation. König says nine words. Two of them are “no.”',
         ], else: [
@@ -316,7 +316,7 @@ export default {
       beats: [
         'You’re helping Flora pot up cuttings when the greenhouse door bangs open.',
         'Khan, mid-hymn, at full volume.',
-        { if: { trait: 'hyperacusis' }, then: ['!! KHAN, FOR FUCK’S SAKE! IT’S A GREENHOUSE!'] },
+        { if: { trait: 'hyperacusis' }, then: ['!! Her hymn rings off every pane of glass.'] },
         'flora: Inside voice, sweetheart.',
         'Khan drops to a hum.',
         'player: How did you do that?',
@@ -538,7 +538,7 @@ export default {
         'Khan has talked about nothing else since March. Flora made you all eat first. Flight says, twice, that she only came for the drum carriages, and Caviar came because Flora asked her.',
         { if: { trait: 'hyperacusis' }, then: [
           'The first drum goes past, and your ribs ring with it.',
-          '!! WHO BUILDS A DRUM THE SIZE OF A CAR? WHO DOES THAT?!',
+          '!! The second drum starts up behind the first.',
           { if: { owned: 'earplugs' }, then: ['The earplugs take the top off it. The bottom comes up through your shoes.'],
             else: [{ if: { seen: 'luft.flight.headset' }, then: ['Flight’s headset takes the edge off. She checks the fit twice without being asked.'] }] },
         ], else: [

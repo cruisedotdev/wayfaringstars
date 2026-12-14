@@ -3,7 +3,9 @@
 import { h, clear, win, btn, toast, modal, modalOpen, sleep, alertBox, confirmBox } from './dom.js';
 import { renderHub } from './hub.js';
 import { RaceView } from './race.js';
+import { qteWidget } from './qte.js';
 import { careerSummaryView } from './summary.js';
+import { summitFinale } from './finale.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
 import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
 import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
@@ -200,6 +202,8 @@ export class WebIO {
   record(entry) { if (this.rec) this.rec.lines.push(entry); }
 
   async line(l) {
+    // Mid-race (a quicktime event's first-time note): into the commentary, not over the race.
+    if (this.race) { this.race.appendComm(l.text, l.style === 'sys' ? 'sys' : 'dim'); return; }
     const st = this.ensureStory();
     let el;
     if (l.style === 'say' && l.speaker) {
@@ -238,6 +242,7 @@ export class WebIO {
 
   async effects(lines) {
     if (!lines?.length) return;
+    if (this.race) { this.race.appendComm(lines.map((l) => l.text).join(' · '), 'fx'); return; }
     const st = this.ensureStory();
     st.append(h('div.fx', lines.map((l) => h(`span.${l.tone || 'info'}`, l.text))));
     this.record({ s: 'fx', fx: lines.map((l) => [l.text, l.tone || 'info']) });
@@ -293,6 +298,22 @@ export class WebIO {
     });
   }
 
+  // A noise quicktime event (engine/qte.js). Stops skip, like a choice does.
+  async qte(spec) {
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    if (this.race) return this.race.qte(spec);
+    const st = this.ensureStory();
+    const w = qteWidget(spec, this.stage);
+    st.append(w.el);
+    this.scrollDown();
+    w.start();
+    const out = await w.promise;
+    this.record({ s: 'qte', t: spec.caption, r: w.label, tone: w.tone });
+    this.dirty = true;
+    return out;
+  }
+
   async notify(text) {
     const big = /^(NEW YEAR|ASCENSION|WORLD|BET|INJURED)/.test(text);
     toast(text, big ? 'big' : 'info');
@@ -337,7 +358,7 @@ export class WebIO {
     await this.race.paddock();
   }
   raceDecision(view, options) { return this.race.decide(view, options); }
-  racePhase(view, lines) { return this.race.phase(view, lines); }
+  racePhase(view, lines, opts) { return this.race.phase(view, lines, opts); }
   async raceResult(result, summary) {
     await this.race.result(result, summary);
     this.race = null;
@@ -386,9 +407,11 @@ export class WebIO {
     const s = this.game.state;
     recordEnding(s.pathId, m.id, { title: m.title, tier: m.tier, name: s.name });
     await this.checkpoint();
+    if (m.summary?.summit) await summitFinale(this, m.summary);
     clear(this.stage);
     await new Promise((resolve) => {
       this.stage.append(h('div.ending',
+        m.summary?.summit ? h('div.tier.summit', 'WORLD No.1') : null,
         h('div.tier', `${m.tier} ENDING`),
         h('div.et', m.title),
         careerSummaryView(this.game, m.summary),
@@ -419,6 +442,7 @@ function transcriptLine(r) {
     case 'fx': return h('div.fx', r.fx.map(([t, tone]) => h(`span.${tone}`, t)));
     case 'check': return h('div.check', h('span.dim', `${r.t} `), h(`b.${r.ok ? 'up' : 'down'}`, r.ok ? 'SUCCESS' : 'FAILED'));
     case 'chosen': return h('div.chosen', '› ', r.t);
+    case 'qte': return h('div.ln.qte', h('span.qcap', r.t), ' ', h(`b.${r.tone || 'info'}`, r.r));
     default: return h(`div.ln.${r.s}`, r.t);
   }
 }

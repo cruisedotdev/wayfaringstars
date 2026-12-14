@@ -125,6 +125,9 @@ export function evalCond(cond, ctx) {
       case 'marquee': ok = !!ctx.race?.marquee === !!val; break;
       case 'inField': ok = !!ctx.fieldIds?.includes(val); break;
       case 'path': ok = s.pathId === val; break;
+      case 'stretch': ok = g.inStretch() === !!val; break;
+      case 'mark': ok = compare(ctx.mark, Array.isArray(val) ? { in: val } : { eq: val }); break;
+      case 'camp': ok = ctx.camp === val; break;
       default:
         throw new Error(`Unknown condition key "${key}"`);
     }
@@ -236,10 +239,18 @@ export function checkChance(value, dc, spread = 70) {
 // Is this person where the player is? path.relocation moves the player (e.g. home to Bavaria
 // after hailing the house): only the people listed in `with` are around; everyone else is
 // `reason` away. Otherwise anyone racing on another circuit is abroad.
+// The year a cast racer stops racing (null = never). A path can change it (`path.retireYear`:
+// Caviar stays on in Bavaria if she and König got together).
+export function retireYear(game, id) {
+  const over = game.path.retireYear?.(game, id);
+  if (over !== undefined) return over;
+  return game.content.cast[id]?.racer?.retireAfter ?? null;
+}
+
 export function presence(game, id) {
   const s = game.state;
-  const c = game.content.cast[id];
-  if (c?.racer?.retireAfter && s.time.year > c.racer.retireAfter && game.path.goneAfterRetire?.includes(id)) return { here: false, reason: 'Moved away' };
+  const ra = retireYear(game, id);
+  if (ra && s.time.year > ra && game.path.goneAfterRetire?.includes(id)) return { here: false, reason: 'Moved away' };
   const rel = game.path.relocation;
   if (rel && evalCond(rel.when, game.ctx())) {
     const w = rel.with?.[id];

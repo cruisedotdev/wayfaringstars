@@ -93,12 +93,12 @@ export function titleScreen(app) {
 
 // Shooting stars: a dotted streak every second or two, mostly drifting right to left and down.
 // Off in calm mode and for prefers-reduced-motion.
-function shootingStars(layer, app) {
+export function shootingStars(layer, app, every = 600) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const spawn = () => {
     if (!layer.isConnected) return;
     if (!document.hidden && !app.settings.calm && !reduce) launchMeteor(layer);
-    setTimeout(spawn, 600 + Math.random() * 2000);
+    setTimeout(spawn, every + Math.random() * every * 3.3);
   };
   setTimeout(spawn, 300);
 }

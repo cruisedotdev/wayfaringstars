@@ -132,13 +132,13 @@ pre, .art { font-family: var(--mono); white-space: pre; line-height: 1.15; margi
 .title .logo h1 { margin: 0; font-weight: normal; font-size: clamp(42px, 8vw, 96px); line-height: 0.85; letter-spacing: 2px; }
 .title .logo .tagline { font-size: 21px; color: var(--fg); margin-top: 18px; }
 .title .logo .tagline:empty { margin-top: 0; }
-.title .meteors { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.title .meteor { position: absolute; height: 2px; transform-origin: 0 50%; opacity: 0; }
-.title .meteor::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, #fff 85%);
+.meteors { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.meteor { position: absolute; height: 2px; transform-origin: 0 50%; opacity: 0; }
+.meteor::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, #fff 85%);
   -webkit-mask-image: repeating-linear-gradient(to right, #000 0 3px, transparent 3px 6px); mask-image: repeating-linear-gradient(to right, #000 0 3px, transparent 3px 6px); }
-.title .meteor::after { content: ''; position: absolute; right: -2px; top: -1px; width: 4px; height: 4px; background: #fff; box-shadow: 0 0 6px 1px rgba(255,255,255,0.7); }
-.title .meteor.bright { height: 3px; }
-.title .meteor.bright::after { width: 5px; height: 5px; top: -1px; }
+.meteor::after { content: ''; position: absolute; right: -2px; top: -1px; width: 4px; height: 4px; background: #fff; box-shadow: 0 0 6px 1px rgba(255,255,255,0.7); }
+.meteor.bright { height: 3px; }
+.meteor.bright::after { width: 5px; height: 5px; top: -1px; }
 .title .menu { position: absolute; z-index: 1; right: 34px; bottom: 30px; display: flex; flex-direction: column; gap: 6px; min-width: 220px; background: var(--bg); padding: 10px; border: 1px solid var(--line); }
 .title .menu .btn { font-family: var(--pixel); font-size: 22px; padding: 2px 12px; }
 .title .fineprint { position: absolute; left: 34px; top: 16px; right: 34px; color: var(--dim); font-size: 12px; display: flex; justify-content: space-between; gap: 20px; pointer-events: none; }
@@ -186,6 +186,22 @@ pre, .art { font-family: var(--mono); white-space: pre; line-height: 1.15; margi
 body.calm .story .ln.noise { animation: lnIn .2s; }
 @keyframes noise { 0% { transform: translate(-3px, 1px) skewX(-6deg); } 50% { transform: translate(3px, -2px) skewX(5deg); } 100% { transform: none; } }
 @keyframes lnIn { from { opacity: 0; transform: translateY(4px); } }
+/* noise quicktime event (ui/qte.js) */
+.qte { margin: 0.9em 0 1.1em; animation: lnIn .15s; user-select: none; }
+.qte-cap { font-size: 14px; color: var(--fg); margin-bottom: 6px; }
+.qte-wave { display: block; width: 100%; height: 92px; cursor: pointer; }
+.qte-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.qte-time { flex: 1; height: 3px; background: var(--ghost); position: relative; }
+.qte-time i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--fg); }
+.qte-secs { font-size: 12px; color: var(--dim); min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.qte-hint { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.qte-res { font-family: var(--pixel); font-size: 24px; letter-spacing: 2px; line-height: 1; min-height: 0; margin-top: 4px; }
+.qte.done .qte-foot, .qte.done .qte-hint { display: none; }
+.qte.t-perfect .qte-res { color: var(--up); }
+.qte.t-quiet .qte-res { color: var(--hi); }
+.qte.t-loud .qte-res { color: var(--warn); }
+.qte.t-peak .qte-res { color: var(--down); }
+.story .ln.sys { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
 .story .art-block { margin: 0.4em auto 1.2em; color: var(--fg); font-size: 14px; display: table; }
 .story .art-block .cap { color: var(--dim); font-size: 13px; text-align: center; margin-top: 4px; }
 .story .card { text-align: center; margin: 1.6em 0 1.8em; animation: lnIn .6s; }
@@ -277,6 +293,10 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .transcript .ln.say { display: grid; grid-template-columns: minmax(70px, max-content) 1fr; gap: 0 12px; }
 .transcript .ln.say .who { font-family: var(--pixel); font-size: 1.15em; line-height: 1.3; text-align: right; }
 .transcript .ln.say .what { color: var(--hi); }
+.transcript .ln.qte { font-size: 13px; color: var(--dim); }
+.transcript .ln.qte b { font-weight: normal; padding: 0 6px; border: 1px solid var(--faint); }
+.transcript .ln.qte b.up { color: var(--up); } .transcript .ln.qte b.down { color: var(--down); }
+.transcript .ln.sys { font-size: 12px; color: var(--dim); }
 .transcript .ln.noise { font-family: var(--pixel); font-size: 1.4em; line-height: 1.1; color: var(--hi); text-align: center; letter-spacing: 2px; }
 .transcript .card { text-align: center; margin: 12px 0; }
 .transcript .card .ct { font-family: var(--pixel); font-size: 30px; line-height: 1; color: var(--hi); letter-spacing: 2px; }
@@ -316,7 +336,9 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .commentary .c.you { color: var(--hi); }
 .commentary .c.you::before { content: '▸ '; }
 .commentary .c.dim { color: var(--dim); }
-.commentary .c.noise { font-family: var(--pixel); font-size: 1.5em; line-height: 1.1; color: var(--hi); letter-spacing: 2px; animation: noise 0.09s steps(2) 6; }
+.commentary .c.noise { color: var(--warn); }
+.commentary .c.fx { color: var(--dim); font-size: 12px; text-align: right; }
+.commentary .c.sys { color: var(--dim); font-size: 12px; }
 .commentary .seg { font-family: var(--pixel); color: var(--dim); font-size: 18px; letter-spacing: 2px; margin: 10px 0 4px; }
 .tactics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 8px; }
 .tactics .btn { padding: 8px 10px; }
@@ -487,3 +509,56 @@ body.calm .story .choices .btn.inner-lock.shake { animation: none; }
 /* ── Numb: reckless race tactics ── */
 .tactics .btn.reckless { border-style: double; border-width: 3px; }
 .tactics .btn.reckless .tl { letter-spacing: 1px; }
+
+/* ── after the Program: the goal panel ── */
+.summit-now { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.summit-now .big { font-size: 40px; line-height: 1; color: var(--hi); }
+.five .rank-row { grid-template-columns: 30px 84px 1fr 48px; }
+.five .rank-row.passed { color: var(--faint); text-decoration: line-through; }
+.five .rank-row.passed span { color: var(--faint) !important; }
+
+/* ── training beside a friend ── */
+.btn.opt .flv { font-size: 0.82em; color: var(--dim); }
+.btn.opt.friend-train { border-style: double; border-width: 3px; }
+.btn.opt.friend-train .ftag { color: var(--hi); letter-spacing: 2px; font-size: 0.78em; }
+
+/* ── the World No.1 finale ── */
+.finale { position: relative; min-height: 100%; }
+.finale-sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.finale-body { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+.finale .reveal { opacity: 0; transform: translateY(10px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.finale .reveal.in { opacity: 1; transform: none; }
+.finale-head { text-align: center; margin-bottom: 26px; }
+.finale-head .kicker { letter-spacing: 6px; font-size: 13px; }
+.finale-head .no1 { font-size: clamp(90px, 18vw, 190px); line-height: 0.85; color: var(--hi); letter-spacing: 6px; margin: 10px 0 4px; text-shadow: 0 0 18px rgba(255,255,255,0.35); }
+.finale-head .who { font-family: var(--pixel); font-size: 34px; letter-spacing: 8px; }
+.finale-head .tag { margin-top: 8px; font-style: italic; }
+.fboard { position: relative; }
+.fboard .frow { font-size: 1em; padding: 3px 6px; }
+.fboard .frow.climb { position: relative; z-index: 2; animation: climb 1.6s cubic-bezier(.3,.1,.2,1) 0.4s both; }
+@keyframes climb { from { transform: translateY(var(--from)); } to { transform: none; } }
+.road { width: 100%; height: auto; display: block; }
+.road .grid { stroke: var(--ghost); stroke-width: 1; }
+.road .lbl { fill: var(--dim); font: 11px var(--mono); }
+.road .line { fill: none; stroke: var(--hi); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s ease-out 0.3s forwards; }
+.road .g1 { fill: var(--bg); stroke: var(--hi); stroke-width: 1.5; }
+.road .top { fill: var(--hi); font: 18px var(--pixel); letter-spacing: 2px; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.fnums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0; text-align: center; }
+.fnum .v { font-size: 46px; line-height: 1; color: var(--hi); }
+.fnum .k { letter-spacing: 3px; font-size: 12px; }
+.ffive { display: grid; gap: 10px; }
+.fstar { border-left: 2px solid var(--faint); padding-left: 10px; }
+.fstar .fline { margin-top: 2px; }
+.fgrow { display: grid; gap: 4px; }
+.fg { display: grid; grid-template-columns: 40px 1fr 150px; gap: 10px; align-items: center; }
+.fbar { position: relative; height: 8px; border: 1px solid var(--faint); }
+.fbar .was { position: absolute; left: 0; top: 0; bottom: 0; background: var(--faint); }
+.fbar .now { position: absolute; top: 0; bottom: 0; background: var(--hi); }
+.epi p { margin: 0 0 8px; }
+.finale-go { justify-content: center; margin-top: 26px; }
+.ending .tier.summit { color: var(--hi); letter-spacing: 10px; font-size: 18px; margin-bottom: 4px; }
+body.calm .finale .reveal, body.calm .fboard .frow.climb, body.calm .road .line { animation: none; transition: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .finale .reveal, .fboard .frow.climb, .road .line { animation: none; transition: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+}

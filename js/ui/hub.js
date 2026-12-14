@@ -2,7 +2,7 @@
 import { h, clear, win, bar, btn, confirmBox } from './dom.js';
 import { STATS, APT_KEYS, grade, STYLES, MOODS, CORE_METERS, viceLevel, standingLabel, DIST_NAMES } from '../content/stats.js';
 import { standings, fieldFor } from '../engine/world.js';
-import { betBoard, FACILITIES } from '../engine/actions.js';
+import { betBoard, FACILITIES, friendLevel } from '../engine/actions.js';
 import { programReview } from '../engine/progression.js';
 import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
@@ -113,6 +113,7 @@ export function renderHub(io, model, resolve) {
     if (a.id === 'train') panelBox.append(trainPanel(game, a, choose));
     if (a.id === 'social') panelBox.append(socialPanel(game, a, choose));
     if (a.id === 'outing') panelBox.append(outingPanel(game, a, choose));
+    if (a.id === 'camp') panelBox.append(campPanel(game, a, choose));
     if (a.id === 'race') panelBox.append(racePanel(game, a, choose));
     if (a.id === 'bet') panelBox.append(betPanel(game, model, ui, choose, renderPanel));
     if (a.id === 'entries') panelBox.append(entriesPanel(game, model, choose));
@@ -167,6 +168,7 @@ function goalWindow(game) {
   const tiers = game.content.config.tiers;
   const cur = tiers[s.career.tier];
   const next = tiers[s.career.tier + 1];
+  if (s.time.phase === 'post') return summitGoal(game, cur, next);
   return win('THE CLIMB', [
     h('div.kv',
       h('span.k', 'Circuit'), h('span', cur.name),
@@ -191,9 +193,14 @@ function trainPanel(game, a, choose) {
       if (o.cost) bits.push(`${fmtMoney(o.cost)} coaching`);
       if (o.rough) bits.push('no coach, rough gains');
       if (sensitive && noise) bits.push(`noise ${'▮'.repeat(Math.ceil(noise))}`);
-      return h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'train', stat: o.stat }) },
+      if (o.partnerBonus) bits.unshift(`friends +${Math.round(o.partnerBonus * 100)}%`);
+      return h(`button.btn.opt${o.friendship ? '.friend-train' : ''}`, { type: 'button', onclick: () => choose({ action: 'train', stat: o.stat }),
+        style: o.friendship ? { borderColor: game.content.cast[o.levels.find((l) => l.friendship).id]?.color } : null },
         h('span.o1', h('b', o.name.toUpperCase()), h('span.dim', ` · ${o.facility}`),
-          o.partners.length ? h('span', ' · with ', o.partners.map((id, i) => h('span', { style: { color: game.content.cast[id]?.color } }, (i ? ', ' : '') + game.content.cast[id]?.short))) : null),
+          (o.levels || []).length ? h('span', ' · with ', o.levels.map((l, i) => h('span', (i ? ', ' : ''),
+            h('span', { style: { color: game.content.cast[l.id]?.color } }, game.content.cast[l.id]?.short),
+            h('span.flv', ` Lv${l.lv}`)))) : null,
+          o.friendship ? h('span.ftag', ' ♦ FRIENDSHIP TRAINING') : null),
         h('span.oR.hi', `+${lo}–${hi}`),
         h('span.o2', bits.join(' · ')));
     })));
@@ -207,7 +214,7 @@ function socialPanel(game, a, choose) {
   return h('div', h('div.head', h('span.t', 'SOCIALIZE'), giftSel),
     h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
       h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(o.rstage)}`) : null),
-      h('span.oR', h('span', `♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
+      h('span.oR', h('span', { title: friendLevel(game, o.bond).name }, `Lv${friendLevel(game, o.bond).lv} ♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
       h('span.o2', o.locked ? o.reason : clipWords(game.content.cast[o.id]?.bio || '', 110))))));
 }
 
@@ -224,6 +231,14 @@ function outingPanel(game, a, choose) {
     h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'outing', dest: o.id }) },
       h('span.o1', o.label), h('span.oR', o.id === 'night' && (s.m.alcohol >= 25 || s.m.gambling >= 25) ? h('span.down', 'temptation') : ''),
       h('span.o2', o.desc)))));
+}
+
+function campPanel(game, a, choose) {
+  const T = game.content.config;
+  return h('div', h('div.head', h('span.t', 'SUMMER CAMP'), h('span.dim', `Ceilings +${T.campRoofs} in two stats`)),
+    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: !o.afford || null, onclick: () => choose({ action: 'camp', camp: o.id }) },
+      h('span.o1', o.name), h('span.oR', fmtMoney(o.cost)),
+      h('span.o2', `${o.desc} · ${o.stats.map((k) => k.slice(0, 3).toUpperCase()).join(' + ')}`)))));
 }
 
 function racePanel(game, a, choose) {
@@ -319,6 +334,33 @@ function rankingWindow(game, ui, rerender) {
   return win('RANKING', [tabs, out, h('div.dim', { style: { fontSize: '11px', marginTop: '6px' } }, 'Rolling points over the last 24 turns.')]);
 }
 
+// After the Program the goal is one thing: World No.1. Shows the gap to the next name up and the
+// five who stand in the way (the stars in cast.js), with how often you've beaten each.
+function summitGoal(game, cur, next) {
+  const s = game.state;
+  const rows = standings(game, 'world');
+  const me = rows.find((r) => r.player);
+  const above = me && me.rank > 1 ? rows[me.rank - 2] : null;
+  const five = rows.filter((r) => r.star).sort((a, b) => a.star - b.star);
+  const W = game.content.config.world;
+  return win('GOAL · WORLD No.1', [
+    h('div.summit-now',
+      h('span.pixel.big', `#${me?.rank ?? '—'}`),
+      h('span.dim', above ? ` ${above.pts - me.pts + 1} pts to pass ${above.name}` : ' Nobody above you.')),
+    h('div.five', five.map((r) => {
+      const c = game.content.cast[r.id];
+      const beat = s.flags[`scalp_${r.id}`] || 0;
+      return h(`div.rank-row${r.rank < (me?.rank ?? 9999) ? '' : '.passed'}`,
+        h('span.p', `#${r.rank}`),
+        h('span', { style: { color: c?.color } }, c?.short || r.name),
+        h('span.dim', beat ? ` beaten ×${beat}` : (W ? ` +${W.scalp[r.star]} if you beat her` : '')),
+        h('span.p', r.pts));
+    })),
+    h('div.dim', { style: { fontSize: '12px', marginTop: '6px' } },
+      `Finish ahead of any of the five for bonus points. ${next ? `Top ${game.content.config.unlockRank} in ${cur.name} opens the ${next.name} board.` : ''} No.1 ends the game.`),
+  ]);
+}
+
 function rankRow(r, game) {
   const c = r.cast ? game.content.cast[r.id] : null;
   return h(`div.rank-row${r.player ? '.me' : ''}`, h('span.p', r.rank), h('span', { style: { color: !r.player && c ? c.color : null } }, r.name, r.circuit && r.circuit !== 'JP' ? h('span.dim', ` ${r.circuit}`) : null), h('span.p', r.pts));
@@ -332,7 +374,7 @@ function bondsWindow(game) {
     .map(([id, b]) => {
       const c = game.content.cast[id];
       return h('div.bond-row', { title: c.bio || '' },
-        h('span', { style: { color: c.color } }, c.name, b.rstage ? h('span.up', { title: stageName(b.rstage) }, ` ♥${b.rstage >= 3 ? '' : '?'}`) : null, b.rstage ? h('div.stage.dim', stageName(b.rstage)) : null),
+        h('span', { style: { color: c.color } }, c.name, h('span.dim', { title: `${friendLevel(game, b.bond).name} · training beside her +${Math.round(friendLevel(game, b.bond).train * 100)}%` }, ` Lv${friendLevel(game, b.bond).lv}`), b.rstage ? h('span.up', { title: stageName(b.rstage) }, ` ♥${b.rstage >= 3 ? '' : '?'}`) : null, b.rstage ? h('div.stage.dim', stageName(b.rstage)) : null),
         h('span.bars', bar(b.bond / 100, { cls: 'thin', title: `Bond ${Math.round(b.bond)}` }), b.rivalry > 0 ? bar(b.rivalry / 100, { cls: 'thin danger', title: `Rivalry ${Math.round(b.rivalry)}` }) : null));
     });
   return win('BONDS', rows.length ? rows : h('span.dim', 'No one yet.'), { sub: '♦ bond  ⚔ rivalry' });

@@ -10,6 +10,8 @@ import { PROLOGUE } from './prologue.js';
 import { STORY } from './story.js';
 import { ENDINGS } from './endings.js';
 import { mergeDepth } from './depth/index.js';
+import { SeededRNG } from '../../../engine/rng.js';
+import { EPILOGUE, SUMMIT_TAGLINE } from './depth/summit.js';
 import { DATES, ROMANCES, MORNINGS, EVENING_TEXT } from './depth/core.js';
 
 const DEPTH = mergeDepth();
@@ -37,7 +39,7 @@ export default {
     ['Inheritance', 'Oath of Spießkönig'],
     ['Strengths', 'Medium–Long, Turf'],
     ['Curse', 'Hyperacusis'],
-    ['Endings', '7'],
+    ['Endings', '8'],
   ],
 
   start: {
@@ -97,6 +99,14 @@ export default {
       if (s.traits.includes('hyperacusis')) eff.m.adaptation = rec.overwhelmed ? 1 : 3;
       return eff;
     },
+    // König × Caviar: whether they'd find each other if nobody interfered is decided once per run,
+    // a coin toss (`kcFate`: 'together' | 'apart'). depth/konig_caviar.js plays it out, and Lüft
+    // can change it.
+    turnStart(game) {
+      const s = game.state;
+      if (s.flags.kcFate) return {};
+      return { flags: { kcFate: new SeededRNG(`kc-${s.seed}`).next() < 0.5 ? 'together' : 'apart' } };
+    },
     turnEnd(game) {
       const s = game.state;
       const m = {};
@@ -140,6 +150,7 @@ export default {
     with: {
       konig: true,
       linder: true,
+      caviar: { flag: 'kcTogether' },
       khan: { any: [
         { all: [{ flag: 'khanFollowed', eq: 'house' }, { notFlag: 'khanLeft' }] },
         { all: [{ not: { flag: 'khanFollowed', eq: 'house' } }, { bond: 'khan', gte: 50 }, { month: [12, 1, 2] }] },
@@ -169,17 +180,29 @@ export default {
     },
   },
 
+  // The World No.1 finale (ui/finale.js): a line under her name, and where everyone ended up.
+  summitTagline: SUMMIT_TAGLINE,
+  epilogue: EPILOGUE,
+
   // Khan, if she's with Lüft (Together or Steady), hails whoever Lüft hails.
   onHail(game, hail) {
     const s = game.state;
     const b = s.bonds.khan;
     if (b?.met && (b.rstage ?? 0) >= 3 && !s.flags.khanLeft && ['house', 'tracen', 'free'].includes(hail)) s.flags.khanFollowed = hail;
   },
-  // Khan races out of Europe once she's followed Lüft to the house.
+  // Khan races out of Europe once she's followed Lüft to the house; Caviar does too if she and
+  // König got together (she hails the Akademi instead of retiring).
   circuitFor(game, id) {
     const f = game.state.flags;
     if (id === 'khan' && f.khanFollowed === 'house' && !f.khanLeft) return 'EU';
+    if (id === 'caviar' && f.kcTogether && !f.kcBroken && game.state.time.year >= 2005) return 'EU';
     return null;
+  },
+  // Caviar retires after 2004 unless she's with König.
+  retireYear(game, id) {
+    const f = game.state.flags;
+    if (id === 'caviar' && f.kcTogether && !f.kcBroken) return null;
+    return undefined;
   },
   // Living alone costs full rent; with Khan moved in, half.
   rentShare(game) {
@@ -224,7 +247,8 @@ export default {
       const s = game.state;
       const low = Math.max(0, 40 - (s.m.worth ?? 40)) / 100;
       const grey = s.traits.includes('depressed') ? 0.05 : 0;
-      return Math.min(0.4, 0.04 + low * 0.5 + grey + (s.m.stress >= 60 ? 0.08 : 0) + (s.m.alcohol >= 40 ? 0.05 : 0));
+      const stretch = game.inStretch?.() ? 0.08 : 0;
+      return Math.min(0.4, 0.04 + low * 0.5 + grey + stretch + (s.m.stress >= 60 ? 0.08 : 0) + (s.m.alcohol >= 40 ? 0.05 : 0));
     },
     lines: DEPTH.voice,
   },

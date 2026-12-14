@@ -3,7 +3,7 @@
 
 // Dates (evening, once Khan is at Together or above). taste: how Khan feels about the place.
 // loud: costs a hyperacusic Lüft stress unless she has the earplugs (and gives a little adaptation).
-// Tokyo places are out while she's home in Bavaria (post-stage, hailed the house); the last three
+// Tokyo places are out while she's home in Bavaria (post-stage, hailed the house); the last four
 // are Bavaria's, for when Khan is there with her.
 const BAVARIA = { all: [{ phase: 'post' }, { hail: 'house' }] };
 const TOKYO = { not: BAVARIA };
@@ -18,6 +18,10 @@ export const DATES = [
   { id: 'arcade', name: 'The game centre', price: 3000, loud: true, taste: { khan: 'neutral' }, when: TOKYO, desc: 'Crane games and a rhythm cabinet.' },
   { id: 'french', name: 'A French restaurant in Ginza', price: 28000, taste: { khan: 'dislike' }, when: TOKYO, desc: 'Tiny portions on white tablecloths. The silence costs extra.' },
   { id: 'fireworks', name: 'The Sumida River fireworks', price: 2000, loud: true, taste: { khan: 'love' }, desc: 'Twenty thousand shells over the river. Every one of them a gunshot.', when: { all: [TOKYO, { month: [7, 8] }] } },
+  // Scenes for these four are in romance.js (date:<id>).
+  { id: 'yamanote', name: 'The Yamanote line, all the way round', price: 400, taste: { khan: 'like' }, when: TOKYO, desc: 'An hour on the loop line after the rush, going nowhere.' },
+  { id: 'snow', name: 'Fuchu under snow', price: 0, taste: { khan: 'love' }, when: { all: [TOKYO, { month: [1, 2] }] }, desc: 'The one night a year it settles. Snow eats sound.' },
+  { id: 'hakone', name: 'A night in Hakone', price: 38000, taste: { khan: 'love' }, when: { all: [TOKYO, { phase: 'post' }] }, desc: 'A ryokan on the river with paper doors that slide shut, and a stone bath under the trees.' },
   {
     id: 'chapel', name: 'The old chapel above the village', price: 0, taste: { khan: 'love' }, when: BAVARIA,
     desc: 'Whitewash, one candle and somebody else’s god. She brings her own.',
@@ -33,13 +37,17 @@ export const DATES = [
     desc: 'Roast almonds, wooden stars, and a brass band on the town-hall balcony.',
     line: 'Khan buys a wooden star for each goddess and a paper cone of almonds for you, and stands right under the band with her eyes shut.',
   },
+  {
+    id: 'hut', name: 'The hut above the treeline', price: 2500, taste: { khan: 'love' }, when: { all: [BAVARIA, { month: [6, 7, 8, 9] }] },
+    desc: 'Three hours’ climb to a stone hut with a stove and one window. She says it’s the nearest thing to the steppe in Europe.',
+  },
 ];
 
 export const ROMANCES = {
   khan: {
     thorn: { id: 'khan', rivalry: 20 },
-    // Not in the first year: it's enemies to lovers, and it should take a while.
-    ready: { all: [{ bond: 'khan', gte: 60 }, { rivalry: 'khan', gte: 35 }, { careerYear: { gte: 2 } }] },
+    // Not before the third year: it's enemies to lovers, a slow burn.
+    ready: { all: [{ bond: 'khan', gte: 60 }, { rivalry: 'khan', gte: 35 }, { careerYear: { gte: 3 } }] },
     yes: 'luft.khan.move.yes',
     no: 'luft.khan.move.no',
     cooldown: 6,
@@ -58,6 +66,19 @@ export const MORNINGS = [
       { when: { flag: 'stairsClue', eq: 'lilies' }, text: 'The stairwell smelled of lilies again. You can still smell them with your eyes open.' },
       { when: { flag: 'stairsClue', eq: 'boots' }, text: 'Steel soles on stone, coming down after you. You wake up with your hands over your ears.' },
       { when: { flag: 'stairsClue', eq: 'humming' }, text: 'Somebody humming on the landing above. You almost know the tune this time.' },
+    ],
+  },
+  // A bad stretch (config.stress.stretch): the morning says so before the hub does.
+  {
+    id: 'heavy', label: 'Heavy', priority: 20, path: 'eureka_luft', when: { stretch: true }, chance: 0.6,
+    mods: { energy: -5 },
+    text: [
+      'The alarm goes three times before your body does anything about it.',
+      'You sit on the edge of the bed with one sock on for twenty minutes. Then the other sock.',
+      'You find yourself at the sink with the toothbrush in your mouth and no idea how long you’ve been standing there.',
+      'Breakfast is a cup of tea that goes cold next to your hand.',
+      { when: { all: [{ phase: 'post' }, { hail: 'house' }] }, text: 'The bells go at six. You count them and lose count at four, and stay in bed while the yard fills up.' },
+      { when: { trait: 'depressed' }, text: 'Nothing happened. Nothing’s going to happen. You lie under it anyway and watch the light crawl across the ceiling.' },
     ],
   },
 ];

@@ -4,6 +4,7 @@ import { SeededRNG } from './rng.js';
 import { APT, STAT_IDS } from '../content/stats.js';
 import { agesOk, classRaces } from './races.js';
 import { clamp } from './util.js';
+import { retireYear } from './conditions.js';
 
 const CURVE = [0.56, 0.76, 0.9, 0.98, 1.0, 0.97, 0.93, 0.88, 0.83, 0.78, 0.72];
 export function curve(cyFloat) {
@@ -13,7 +14,8 @@ export function curve(cyFloat) {
   return CURVE[i] + (CURVE[Math.min(i + 1, CURVE.length - 1)] - CURVE[i]) * f;
 }
 
-// elite: generational talents per circuit (talent ~860–970) — the ones you must beat for World No.1.
+// elite: generational talents per circuit (talent ~830–930). They make the top twenty; the world's
+// top five are the named stars in cast.js (`racer.star`), who sit above them.
 const POOLS = {
   JP: { size: 220, juniors: 52, turf: 0.75, elite: 4 },
   EU: { size: 110, juniors: 26, turf: 0.96, elite: 4 },
@@ -21,7 +23,7 @@ const POOLS = {
   OC: { size: 60, juniors: 14, turf: 0.92, elite: 2 },
   AS: { size: 50, juniors: 12, turf: 0.85, elite: 1 },
 };
-const eliteTalent = (rng) => clamp(Math.round(rng.normal(900, 35)), 850, 975);
+const eliteTalent = (rng) => clamp(Math.round(rng.normal(875, 28)), 830, 930);
 const CY_DIST = [0.25, 0.23, 0.19, 0.14, 0.11, 0.08];
 
 const SPECIALTY = {
@@ -138,8 +140,18 @@ function prewarm(game, rng) {
 
 // ───────────────────────── stats & scoring ─────────────────────────
 
-export function npcStats(npc, cyFloat) {
-  const c = curve(cyFloat);
+// The world's top five don't fade on the usual curve: from their fifth season they hold their
+// peak, and after the Program they keep getting a little better every year.
+export function starOf(game, npc) {
+  return npc?.cast ? game.content.cast[npc.id]?.racer?.star || null : null;
+}
+function starForm(game, cyFloat) {
+  if (cyFloat < 5) return curve(cyFloat);
+  return 1 + Math.min(0.03, 0.008 * Math.max(0, game.state.time.year - 2005));
+}
+
+export function npcStats(npc, cyFloat, game) {
+  const c = game && starOf(game, npc) ? starForm(game, cyFloat) : curve(cyFloat);
   const out = {};
   if (npc.peak) for (const k of STAT_IDS) out[k] = Math.round(npc.peak[k] * c);
   else for (const k of STAT_IDS) out[k] = Math.round(npc.tal * npc.sh[k] * c);
@@ -182,14 +194,22 @@ function castWantsRace(game, npc, race) {
   return new SeededRNG(`auto-${game.state.seed}-${npc.id}-${year}-${race.id}`).next() < sch.auto;
 }
 
+function starTravels(game, npc, race) {
+  if (!starOf(game, npc) || race.grade !== 'G1' || !race.marquee || game.state.time.year < 2005) return false;
+  const fit = (APT[npc.apt[race.surface]] ?? 0) * (APT[npc.apt[race.distCat]] ?? 0);
+  if (fit < 0.95) return false;
+  return new SeededRNG(`travel-${game.state.seed}-${npc.id}-${game.state.time.year}-${race.id}`).next() < 0.35;
+}
+
 function active(game, npc) {
   if (npc.ret) return false;
   if (npc.cast) {
-    const c = game.content.cast[npc.id];
-    if (c.racer.retireAfter && game.state.time.year > c.racer.retireAfter) return false;
+    const ra = retireYear(game, npc.id);
+    if (ra && game.state.time.year > ra) return false;
   }
   return true;
 }
+
 
 export function fieldFor(game, race, excludeIds = []) {
   const s = game.state;
@@ -201,9 +221,12 @@ export function fieldFor(game, race, excludeIds = []) {
   const size = FIELD_SIZE[race.grade] || 12;
   const chosen = [];
   const all = Object.values(w.npcs).filter((n) => active(game, n));
-  // Scheduled cast first.
+  // Scheduled cast first. The world's top five also travel for the big international G1s
+  // (marquee races) after the Program years, wherever they're run.
   for (const n of all) {
-    if (n.cast && n.c === race.circuit && agesOk(race.ages, n.cy) && castWantsRace(game, n, race)) chosen.push(n.id);
+    if (!n.cast || !agesOk(race.ages, n.cy)) continue;
+    if (n.c === race.circuit && castWantsRace(game, n, race)) chosen.push(n.id);
+    else if (starTravels(game, n, race)) chosen.push(n.id);
   }
   // Pool of regular NPCs.
   const cyMatch = (n) => {
@@ -237,7 +260,7 @@ export function fieldFor(game, race, excludeIds = []) {
 export function runnerFromNpc(game, npc) {
   return {
     id: npc.id, name: npc.n, house: npc.h, cast: !!npc.cast, knight: !!npc.knight,
-    stats: npcStats(npc, cyNow(game, npc)), apt: npc.apt, style: npc.st, traits: npc.tr || [],
+    stats: npcStats(npc, cyNow(game, npc), game), apt: npc.apt, style: npc.st, traits: npc.tr || [],
     color: npc.cast ? game.content.cast[npc.id]?.color : null,
   };
 }
@@ -280,7 +303,7 @@ function applyScript(game, race, result) {
   const rest = result.filter((x) => !sc.order.includes(x.id));
   const fixed = sc.order.map((id) => result.find((x) => x.id === id));
   const out = [...fixed, ...rest].map((x, i) => ({ ...x, place: i + 1 }));
-  out[1].gapM = 9.6; // four lengths
+  out[1].gapM = sc.gapM ?? 9.6; // default four lengths
   return out;
 }
 
@@ -329,7 +352,7 @@ export function simulateWorldTurn(game, playerRun) {
   // Pseudo graded races on foreign circuits keep their rankings alive.
   const rng = new SeededRNG(`pseudo-${s.seed}-${w.t}`);
   for (const circuit of ['EU', 'US', 'OC', 'AS']) {
-    for (const [grade, p] of [['G1', 0.5], ['G2', 0.6], ['G3', 1]]) {
+    for (const [grade, p] of [['G1', 0.3], ['G2', 0.45], ['G3', 1]]) {
       if (rng.next() > p) continue;
       const pseudo = { id: `pseudo-${circuit}-${grade}-${w.t}`, grade, ages: '3yo+', circuit, distCat: rng.pick(['mile', 'medium', 'medium', 'long', 'sprint']), surface: circuit === 'US' ? 'dirt' : 'turf', intl: false };
       const ids = fieldFor(game, pseudo);
@@ -355,6 +378,7 @@ export function worldNewYear(game) {
     if (npc.ret) continue;
     npc.cy += 1;
     npc.pts = npc.pts.filter(([t]) => t > w.t - 30);
+    if (w.dents) w.dents = w.dents.filter(([t]) => t > w.t - 30);
     if (npc.cast) {
       npc.c = game.path.circuitFor?.(game, npc.id) || circuitFor(game.content.cast[npc.id], s.time.year);
       continue;
@@ -385,6 +409,21 @@ export function tierFilter(tierId) {
   }
 }
 
+// A star's ranking points after the Program: her own results, but never below the standing her
+// name carries (`star.floor`, rising a little each year), less whatever the player has taken off
+// her by beating her head to head this past year (`world.dents`).
+export function starPoints(game, npc, raw) {
+  const st = starOf(game, npc);
+  const s = game.state;
+  if (!st) return raw;
+  const w = s.world;
+  const win = game.content.config.rollingWindow;
+  const dent = (w.dents || []).reduce((a, [t, id, v]) => a + (id === npc.id && t > w.t - win ? v : 0), 0);
+  const y = s.time.year;
+  const floor = st.floor * (y < 2005 ? Math.max(0.6, 0.9 - 0.1 * (2004 - y)) : 1 + 0.02 * Math.min(4, y - 2005));
+  return Math.max(0, Math.round(Math.max(raw, floor) - dent));
+}
+
 export function standings(game, tierId) {
   const s = game.state;
   const w = s.world;
@@ -393,9 +432,9 @@ export function standings(game, tierId) {
   const rows = [];
   for (const npc of Object.values(w.npcs)) {
     if (!active(game, npc) || !f(npc)) continue;
-    const pts = rollingPoints(npc.pts, w.t, win);
+    const pts = starPoints(game, npc, rollingPoints(npc.pts, w.t, win));
     if (pts <= 0 && !npc.cast) continue;
-    rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast });
+    rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast, star: starOf(game, npc)?.rank || null });
   }
   rows.push({ id: 'player', name: s.name, house: s.house, circuit: 'JP', pts: rollingPoints(s.career.pts, w.t, win), player: true });
   rows.sort((a, b) => b.pts - a.pts || (a.player ? -1 : 1));

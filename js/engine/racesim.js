@@ -205,11 +205,18 @@ export class RaceSim {
 
   // Run the current segment with the player's chosen tactic. Returns commentary lines.
   step(playerTacticId) {
+    const head = this.stepStart(playerTacticId);
+    return head.concat(this.stepFinish());
+  }
+
+  // Segment start: tactics and the segment-start resolutions. A noise hit on the player is held in
+  // `pendingNoise` ({ eff, caption }) so the flow can run a quicktime event before stepFinish.
+  stepStart(playerTacticId) {
     const seg = this.segment;
     const segId = seg.id;
-    const out = [];
-    const say = (text, style = 'call') => out.push({ text, style });
-    const p = this.player;
+    const out = (this._out = []);
+    const say = (this._say = (text, style = 'call') => out.push({ text, style }));
+    this.pendingNoise = null;
 
     // 1. pick tactics
     for (const r of this.runners) {
@@ -236,6 +243,31 @@ export class RaceSim {
       if (r.isPlayer) say(r.gritOk ? 'Your legs are empty, and you find a little more anyway.' : 'You reach for more and there isn’t any.', 'you');
     }
     this.resolveNoise(segId, say);
+    return out.slice();
+  }
+
+  // The rest of the segment. `scale` sizes the player's held noise hit (the quicktime result:
+  // 0 shrugs it off, 1 is the old full hit); any hit at all counts as overwhelmed for the
+  // post-race adaptation. `shown` means the event already showed its caption.
+  stepFinish(scale = 1, shown = false) {
+    const seg = this.segment;
+    const segId = seg.id;
+    const out = this._out;
+    const say = this._say;
+    const from = out.length;
+    const p = this.player;
+    const pn = this.pendingNoise;
+    this.pendingNoise = null;
+    if (pn) {
+      if (!shown) say(pn.caption, 'noise');
+      const eff = pn.eff * scale;
+      if (eff > 0) {
+        p.noise = eff;
+        p.segV -= 0.12 * eff;
+        p.segDrain *= 1 + 0.08 * eff;
+        p.overwhelmed = (p.overwhelmed || 0) + 1;
+      }
+    }
 
     // 3. run ticks until the leader passes the segment end
     const endM = seg.end * this.race.distance;
@@ -254,7 +286,7 @@ export class RaceSim {
     this.seg += 1;
     if (this.seg >= SEGMENTS.length) this.done = true;
     this.lines.push(...out);
-    return out;
+    return out.slice(from);
   }
 
   resolveGate(say) {
@@ -342,15 +374,15 @@ export class RaceSim {
       const eff = exposure * r.mods.noiseSensitivity;
       const p = Math.min(0.85, eff * 0.22);
       if (this.rng.next() < p) {
+        if (r.isPlayer) {
+          const boots = loud.find((x) => x.mods.noiseAura >= 1);
+          const pool = boots ? BOOT_LINES.map((f) => f(boots.name)) : NOISE_LINES[segId];
+          this.pendingNoise = { eff, caption: pool[Math.floor(this.rng.next() * pool.length)] };
+          continue;
+        }
         r.noise = eff;
         r.segV -= 0.12 * eff;
         r.segDrain *= 1 + 0.08 * eff;
-        if (r.isPlayer) {
-          this.player.overwhelmed = (this.player.overwhelmed || 0) + 1;
-          const boots = loud.find((x) => x.mods.noiseAura >= 1);
-          const pool = boots ? BOOT_LINES.map((f) => f(boots.name.toUpperCase())) : NOISE_LINES[segId];
-          say(pool[Math.floor(this.rng.next() * pool.length)], 'noise');
-        }
       }
     }
   }
@@ -493,17 +525,18 @@ export class RaceSim {
   }
 }
 
-// What a hyperacusic runner says (to herself, at the top of her lungs) when the noise gets in.
+// What reaches a hyperacusic runner when the noise gets in: the caption over the quicktime wave,
+// or a commentary line when the hit resolves on its own.
 const NOISE_LINES = {
-  gate: ['FUCK! THAT LATCH! RIGHT IN MY TEETH!', 'SHIT. THE GATES. WHO DESIGNED THESE, A DRUMMER?', 'OW. WHY IS IT ALWAYS THE GATES?'],
-  early: ['SHUT UP, ALL OF YOU, YOUR FEET ARE SO LOUD.', 'WHO RUNS IN TAP SHOES? WHO DOES THAT?'],
-  middle: ['STOP BREATHING SO LOUD. I CAN HEAR YOUR LUNGS.', 'WHY IS THE RAIL CREAKING? SOMEBODY OIL THE FUCKING RAIL!'],
-  corner: ['OH NO. THE STANDS. NO NO NO.', 'I CAN HEAR YOU FROM HERE! ALL OF YOU! FUCK OFF!'],
-  spurt: ['FIFTY THOUSAND PEOPLE AND EVERY ONE OF THEM IS SCREAMING IN MY EAR.', 'SHUT UP! SHUT UP SHUT UP SHUT UP!'],
+  gate: ['The gates crash open right beside your head.', 'The latch on your stall goes off like a gunshot.', 'Every gate on the line bangs open at once.'],
+  early: ['Spikes hammer the ground on both sides of you.', 'The runner behind you lands every stride right at your heels.'],
+  middle: ['The girl beside you is breathing hard, right at your ear.', 'The running rail rattles as the field brushes along it.'],
+  corner: ['The stands get louder as you come round the turn.', 'The grandstand comes into view, and the roar with it.'],
+  spurt: ['The whole stand is on its feet and screaming.', 'The crowd noise comes down on you in the straight.'],
 };
 const BOOT_LINES = [
-  (n) => `${n}! YOUR FUCKING BOOTS! RIGHT IN MY EAR!`,
-  (n) => `GET YOUR STEEL FEET AWAY FROM ME, ${n}!`,
+  (n) => `${n}’s steel soles ring on the turf beside you.`,
+  (n) => `${n}’s boots clang right next to your ear.`,
 ];
 
 function ordinalWord(n) {

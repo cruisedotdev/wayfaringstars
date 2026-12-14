@@ -66,7 +66,7 @@ export class Game {
       flags: { ...(p.start.flags || {}) },
       bonds: {},
       time: { phase: 'pre', pre: 0, year: content.config.startYear, turn: 0, careerYear: 1, programYear: 1, step: 'start' },
-      career: { status: 'program', hail: null, races: [], debuted: false, tier: 0, rank: {}, peak: {}, pts: [], reviews: [] },
+      career: { status: 'program', hail: null, races: [], debuted: false, tier: 0, rank: {}, peak: {}, pts: [], reviews: [], startStats: { ...p.start.stats } },
       injury: null, bet: null, log: [], seen: {}, cooldown: {}, queue: [], absTurn: 0,
       pendingEnding: null, ending: null, notices: [],
       world: null,
@@ -119,11 +119,19 @@ export class Game {
     this.state.m[k] = clamp(before + v, def.min ?? -Infinity, def.max ?? Infinity);
   }
 
-  // Traits that bend meter gains: Depressed doubles stress; Numb halves it and stops self-worth
-  // rising. Self-worth gains also shrink as it climbs. Used by addMeter and effects.js.
+  // Traits that bend meter gains: Depressed doubles stress and blunts relief; Numb halves stress
+  // and stops self-worth rising. A bad stretch blunts relief too. Self-worth gains also shrink as
+  // it climbs. Used by addMeter and effects.js.
   scaleGain(k, v) {
-    if (!(v > 0)) return v;
     const t = this.state.traits || [];
+    if (k === 'stress' && v < 0) {
+      const S = this.content.config.stress || {};
+      let f = 1;
+      if (t.includes('depressed')) f *= S.depressedRelief ?? 1;
+      if (this.inStretch()) f *= S.stretchRelief ?? 1;
+      return f === 1 ? v : Math.round(v * f);
+    }
+    if (!(v > 0)) return v;
     if (k === 'stress') {
       if (t.includes('depressed')) v *= 2;
       if (t.includes('numb')) v *= 0.5;
@@ -136,9 +144,18 @@ export class Game {
     return v;
   }
 
-  // Positive bond changes are halved while Numb.
+  // Positive bond changes grow slowly (config.bondGain), and are halved again while Numb.
   scaleBond(v) {
-    return v > 0 && (this.state.traits || []).includes('numb') ? Math.max(1, Math.round(v / 2)) : v;
+    if (!(v > 0)) return v;
+    let f = this.content.config.bondGain ?? 1;
+    if ((this.state.traits || []).includes('numb')) f /= 2;
+    return Math.max(1, Math.round(v * f));
+  }
+
+  // A bad stretch (see flow.js): a few turns where everything weighs more.
+  inStretch() {
+    const st = this.state.stretch;
+    return !!st && this.state.absTurn <= st.until;
   }
 
   // Spend money; returns false (and spends nothing) if `allowDebt` is off and it can't be covered.

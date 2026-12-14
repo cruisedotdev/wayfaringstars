@@ -422,7 +422,7 @@ const EVENTS = [
         { text: 'Sit back. Make safe moves and let her clock run.', check: { stat: 'willpower', dc: 360 },
           pass: [
             'She hates it. She starts hitting the clock harder.',
-            { if: { trait: 'hyperacusis' }, then: ['!! REALLY? YOU TAPE OVER THE BEEP AND THEN PUNCH THE FUCKING CLOCK?'] },
+            { if: { trait: 'hyperacusis' }, then: ['!! The clock jumps on the table each time she slaps it.'] },
             'With nine seconds left she gives up a rook to make something happen. Nothing does, and her flag falls.',
             'konig: Hm.',
             { do: { stats: { willpower: 4, intelligence: 2 }, bond: { konig: 2 } } },
@@ -457,7 +457,7 @@ const EVENTS = [
       'player: You never chase.',
       'konig: Tonight I do. Find out what it’s like.',
       { if: { trait: 'hyperacusis' },
-        then: ['!! FUCK YOUR BOOTS, ZUGZWANG! I CAN HEAR THEM IN MY TEETH!'],
+        then: ['!! Her steel soles hit the track one length behind you.'],
         else: ['Steel soles one length behind you, every stride.'] },
       { check: { stat: 'willpower', dc: 350 },
         pass: [
@@ -706,7 +706,8 @@ export default {
         { text: 'Lead every race from the gate.' },
         { text: 'Win the Arima Kinen.', when: { all: [{ month: [10, 11, 12] }, { calYear: { lte: 2004 } }] } },
         { text: 'The Krönungsrennen at home, in front of the elders. Then the Arc.', when: { calYear: { gte: 2005 } } },
-        { text: 'Make Venus Paques run the last furlong looking at her back.', when: { flag: 'venusKnown' } },
+        { text: 'Make Venus Paques run the last furlong looking at her back.', when: { all: [{ flag: 'venusKnown' }, { notFlag: 'konigBeatVenus' }] } },
+        { text: 'Find out what Venus Paques is so happy about.', when: { flag: 'konigBeatVenus' } },
         { text: 'Answer every letter from the house the day it comes.', when: { flag: 'motherDead' } },
         { text: 'Get Mother’s ring to fit her finger.', when: { flag: 'motherDead' } },
         { text: 'Keep Linder’s Thursdays out of the house records.', when: { all: [{ flag: 'linderCovered' }, DORM] } },

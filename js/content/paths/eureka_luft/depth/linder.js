@@ -163,7 +163,7 @@ export default {
         'The practice gate is a dark shape on the track. It’s colder out here than it looked from the window.',
         'linder: The latch releases first. The doors follow two tenths later. The noise you hate is the doors.',
         'linder: So you go on the latch. When the doors are loud, you are already gone.',
-        { if: LOUD, then: ['!! FUCK! FUCKING DOORS! EVERY TIME!'], else: ['The doors bang open.'] },
+        { if: LOUD, then: ['!! The doors bang open in front of your face.'], else: ['The doors bang open.'] },
         'He springs it nine times. On the ninth you’re clear before the doors bang.',
         { do: { m: { adaptation: 3 }, stats: { speed: 3 } } },
         MEET,
