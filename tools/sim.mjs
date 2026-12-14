@@ -6,6 +6,7 @@ import { Game } from '../js/engine/game.js';
 import { runGame } from '../js/engine/flow.js';
 import { scoreStats, fieldFor, runnerFromNpc } from '../js/engine/world.js';
 import { STAT_IDS } from '../js/content/stats.js';
+import { qteOn, qteWindow } from '../js/engine/qte.js';
 
 const args = process.argv.slice(2);
 const N = parseInt(args.find((a) => /^\d+$/.test(a)) || '20', 10);
@@ -35,6 +36,8 @@ class BotIO {
   async qte(spec) {
     if (NOQTE) return undefined;
     if (VERBOSE) console.log(`    ~ ${spec.caption}`);
+    (this.stats.qteBy ||= {})[spec.id] = (this.stats.qteBy[spec.id] || 0) + 1;
+    if (this.g.state.time.phase !== 'pre') { const w = qteWindow(this.g); (this.stats.qteWin ||= {})[w] = (this.stats.qteWin[w] || 0) + 1; }
     const { wave } = spec;
     const slices = Math.floor(spec.ms / wave.barMs);
     if (!RANDOM && this.r() < (STRONG ? 0.1 : 0.04)) return { level: 0.03 };
@@ -49,7 +52,12 @@ class BotIO {
   async effects() {}
   async check() {}
   async notify(t) { if (VERBOSE) console.log(`  · ${t}`); }
-  async checkpoint() { JSON.stringify(this.g.state); }
+  async checkpoint() {
+    JSON.stringify(this.g.state);
+    // Two-month windows that end with quicktime events still on (for the pacing readout).
+    const s = this.g.state;
+    if (s.time.phase !== 'pre' && s.time.phase !== 'ended' && qteOn(this.g) && (s.time.turn + 1) % 4 === 0 && s.time.step === 'evening') (this.stats.qteWins ||= new Set()).add(qteWindow(this.g));
+  }
   async choose({ options }) {
     this.stats.choices++;
     const open = options.map((o, i) => ({ o, i })).filter((x) => !x.o.locked);
@@ -287,6 +295,12 @@ console.log(`avg races ${(results.reduce((a, r) => a + r.races, 0) / results.len
     const q = { n: 0, perfect: 0, quiet: 0, loud: 0, peak: 0 };
     for (const r of results) if (r.qte) for (const k of Object.keys(q)) q[k] += r.qte[k] || 0;
     const pc = (k) => `${Math.round((q[k] / Math.max(1, q.n)) * 100)}%`;
+    const by = {};
+    for (const r of results) for (const [k, v] of Object.entries(r.io.qteBy || {})) by[k] = (by[k] || 0) + v;
+    if (args.includes('--qte')) console.log('quicktime sources', Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / results.length).toFixed(2)}`).join(' · '));
+    const dist = {};
+    for (const r of results) for (const w of r.io.qteWins || []) { const n = Math.min(3, r.io.qteWin?.[w] || 0); dist[n] = (dist[n] || 0) + 1; }
+    console.log(`quicktime per two-month window (while on): ${Object.entries(dist).sort().map(([n, c]) => `${n === '3' ? '3+' : n}×${c}`).join(' ')}`);
     console.log(`quicktime ${(q.n / results.length).toFixed(1)}/game · perfect ${pc('perfect')} quiet ${pc('quiet')} loud ${pc('loud')} peak ${pc('peak')} · adapted at ${results.map((r) => r.adaptedAt).join(',')} · end adaptation ${results.map((r) => r.adaptEnd).join(',')}`);
   }
   console.log(`khan stages ${results.map((r) => r.rstage).join(',')} · max debt ${results.map((r) => (r.hail || r.status) + ":" + Math.round(r.io.maxDebt / 1000) + "k").join(",")} · breaking turns avg ${(sum((r) => r.io.breaking) / results.length).toFixed(1)} · max stress avg ${Math.round(sum((r) => r.io.maxStress) / results.length)} · 90+ spikes ${results.map((r) => r.io.spikes || 0).join(',')} · end alcohol ${results.map((r) => r.alcohol).join(',')} · worth ${results.map((r) => r.worth).join(',')} · mail ${results.map((r) => r.mail).join(',')} · diary ${results.map((r) => r.diary).join(',')}`);

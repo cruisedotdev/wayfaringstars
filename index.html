@@ -6,7 +6,8 @@
   <title>Wayfaring Stars</title>
   <meta name="description" content="Wayfaring Stars, a text-based racing RPG. A non-profit fan work.">
   <link rel="preload" href="assets/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
+  <style>html, body { margin: 0; background: #000; color: #e8e8e8; }</style>
+  <!-- css/style.css is attached by js/boot.js once it has checked every file is current -->
 </head>
 <body>
   <div id="frame">
@@ -20,6 +21,6 @@
     <div id="modal-root"></div>
   </div>
   <noscript><p style="color:#fff;padding:2em;font-family:monospace">Wayfaring Stars needs JavaScript.</p></noscript>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/boot.js"></script>
 </body>
 </html>

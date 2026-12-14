@@ -97,8 +97,12 @@ export const CONFIG = {
   // Noise quicktime events (engine/qte.js). The first runs `firstMs`, the rest `ms`. The level
   // under the marker at the press (0–1) picks the tier: ≤ perfect, ≤ quiet, ≤ loud, else peak.
   // `effects` are meter changes per tier; `race` scales a race noise hit per tier (1 = full hit).
+  // Pacing, outside the prologue: every `window` turns (4 = two months, Jan–Feb, Mar–Apr…) has at
+  // least `min` and at most `max`. Past `max`, noise lines play as plain narration; if a window
+  // reaches its last turn with fewer than `min`, an everyday noise scene plays (pool noise:ambient).
+  // A race only gets one if its crowd noise is at least `raceMinNoise` (G3 = 2).
   qte: {
-    firstMs: 12000, ms: 6000,
+    firstMs: 12000, ms: 6000, window: 4, min: 1, max: 2, raceMinNoise: 2,
     perfect: 0.06, quiet: 0.33, loud: 0.66,
     effects: { perfect: { adaptation: 3 }, quiet: null, loud: { stress: 2 }, peak: { stress: 4, adaptation: -2 } },
     race: { perfect: 0, quiet: 0.5, loud: 1, peak: 1.35 },

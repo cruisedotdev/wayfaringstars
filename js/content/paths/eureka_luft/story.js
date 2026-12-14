@@ -56,7 +56,7 @@ export const STORY = [
     beats: [
       'They announce the Star Exchange Program in the great hall, with a brass band.',
       { if: { trait: 'hyperacusis' }, then: [
-        '!! The brass band strikes up, tuba first.',
+        '!! The band strikes up, tuba first.',
         'You stand at the very back with your fingers pressed so hard into your ears that your nails leave marks.',
       ] },
       'The exchange students are called up one at a time. You know some of the names from the racing papers.',

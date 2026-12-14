@@ -140,7 +140,7 @@ export const PROLOGUE = [
       'You put the plugs in. Now you can hear your own blood.',
       '--',
       'You’re awake at ten past four, like always. Now you lie there for twenty minutes waiting for the bells, the way you’d wait to be slapped.',
-      '!! The first bell goes off over the dormitory roof, then the second.',
+      'The first bell goes off over the dormitory roof, then the second.',
       'Then two hundred pairs of steel-soled boots hit the stone at once.',
       '--',
       'Spießkönig puts you back on the yard that week, the same as she would anyone.',

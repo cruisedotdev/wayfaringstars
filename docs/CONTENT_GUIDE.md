@@ -91,11 +91,11 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 `'!! caption'` is a hyperacusis moment played as a quicktime event (engine/qte.js, ui/qte.js). The caption sits small above a waveform that swings between loud and quiet and scrolls past a marker; the player presses Space or clicks once, and the level under the marker decides the cost: a dead-quiet gap raises adaptation, low costs nothing, middling costs stress, the peak (or no press) costs stress and adaptation. Tuning is `config.qte`.
 
 - Write the caption as calm narration that names the sound and where it lands: `'!! Khan’s yell hits your ears.'` Lüft doesn't shout about it. The checker warns on caps and on captions over 110 characters.
-- One quicktime event per scene: a second `!!` on the same path plays as a dim line. Write one per path.
-- The first one ever (the hospital, in the prologue) runs 12 seconds and is followed by a grey note; every later one runs 6.
+- Pacing. The prologue has three (hospital, plane, phone). After it, every two-month window (Jan–Feb, Mar–Apr…; `config.qte.window/min/max`) gets at least one and at most two, shared with races, and never two in one scene. Past two, a `!!` line plays as plain narration, so write captions that also read well as an ordinary line after the one before. A window that reaches its last turn with none gets an everyday noise scene from the pool `noise:ambient` (depth/noise.js: the radiator, a crow, the level crossing, the yard in Bavaria…), gated on where she lives.
+- The first one ever (the hospital, in the prologue) runs 12 seconds and is followed by a grey note; every later one runs 6. Skip and auto never get past one: the event turns skip off and waits for a press or the timer.
 - They stop once she's adapted (flag `adapted`, THE VOLUME KNOB at 70 adaptation; then `!!` plays as a dim line) or deaf (Silence; then `!!` doesn't play). Keep gating `!!` lines on hyperacusis anyway.
 - `!!` only works in a plain string beat, not in `{ text: … }`.
-- Races: the first noise hit of a race is a quicktime event too, and its result scales that segment's noise penalty (`config.qte.race`). Later hits resolve on their own with a commentary line. Captions are `NOISE_LINES` and `BOOT_LINES` in engine/racesim.js.
+- Races: the first noise hit of a graded race (crowd noise ≥ `config.qte.raceMinNoise`) is a quicktime event too when one is due, and its result scales that segment's noise penalty (`config.qte.race`). Every other hit resolves on its own with a commentary line. Captions are `NOISE_LINES` and `BOOT_LINES` in engine/racesim.js.
 - A beat `{ text: '…', style: 'sys' }` is a small grey system note (used for the quicktime notes).
 
 ## Conditions

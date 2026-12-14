@@ -6,13 +6,17 @@
 //   quiet    low                                          nothing
 //   loud     middling                                     stress
 //   peak     loud, or no press                            stress, adaptation down
-// The first one ever runs 12 s, every later one 6 s. They stop for good once she has adapted
-// (flag `adapted`, THE VOLUME KNOB) or can't hear at all (Silence). Tuning: config.qte.
+// The first one ever runs 12 s, every later one 6 s. Pacing: the prologue has its own three; after
+// it, each two-month window (config.qte.window turns) gets at least `min` and at most `max`. Past
+// the max a noise line is plain narration, and a window that reaches its last turn short of the
+// min gets an everyday noise scene (pool 'noise:ambient', run from the flow). They stop for good
+// once she has adapted (flag `adapted`, THE VOLUME KNOB) or can't hear at all (Silence).
+// Tuning: config.qte.
 import { applyEffects } from './effects.js';
 import { SeededRNG } from './rng.js';
 
 const DEFAULTS = {
-  firstMs: 12000, ms: 6000, barMs: 30, ahead: 240, behind: 100,
+  firstMs: 12000, ms: 6000, window: 4, min: 1, max: 2, raceMinNoise: 2, barMs: 30, ahead: 240, behind: 100,
   perfect: 0.06, quiet: 0.33, loud: 0.66,
   effects: { perfect: { adaptation: 3 }, quiet: null, loud: { stress: 2 }, peak: { stress: 4, adaptation: -2 } },
   race: { perfect: 0, quiet: 0.5, loud: 1, peak: 1.35 },
@@ -35,6 +39,30 @@ export function hearsNoise(game) {
 // Quicktime events are still on: she hears it and hasn't adapted yet.
 export function qteOn(game) {
   return hearsNoise(game) && !game.state.flags.adapted;
+}
+
+// The two-month window this turn falls in, and how many quicktime events it has had.
+export function qteWindow(game) {
+  const s = game.state;
+  return `${s.time.year}.${Math.floor(s.time.turn / qteConfig(game).window)}`;
+}
+function windowCount(game) {
+  const w = game.state.qteWin;
+  return w && w.id === qteWindow(game) ? w.n : 0;
+}
+
+// One may play now: they're on, and (outside the prologue) this window isn't full.
+export function qteDue(game) {
+  if (!qteOn(game)) return false;
+  return game.state.time.phase === 'pre' || windowCount(game) < qteConfig(game).max;
+}
+
+// The window ends with this turn and is still short of its minimum.
+export function qteShort(game) {
+  const s = game.state;
+  const cfg = qteConfig(game);
+  if (s.time.phase === 'pre' || !qteOn(game)) return false;
+  return (s.time.turn + 1) % cfg.window === 0 && windowCount(game) < cfg.min;
 }
 
 export function tierOf(level, cfg) {
@@ -94,8 +122,13 @@ export async function noiseQte(game, io, caption, { where = 'scene', ctx = null 
     bars: makeWave(`qte-${s.seed}-${s.absTurn}-${s.qteN}`, ms, s.m.adaptation ?? 0, cfg),
     behind: cfg.behind, ahead: cfg.ahead, barMs: cfg.barMs,
   };
-  const res = await io.qte?.({ caption, ms, wave, first, where, cut: { perfect: cfg.perfect, quiet: cfg.quiet, loud: cfg.loud } });
+  const res = await io.qte?.({ caption, ms, wave, first, where, id: ctx?.event?.id || where, cut: { perfect: cfg.perfect, quiet: cfg.quiet, loud: cfg.loud } });
   if (!res) return null;
+  if (s.time.phase !== 'pre') {
+    const id = qteWindow(game);
+    if (s.qteWin?.id !== id) s.qteWin = { id, n: 0 };
+    s.qteWin.n += 1;
+  }
   const level = res.level ?? (res.timeout ? null : levelAt(wave, res.t));
   const tier = tierOf(level, cfg);
   s.flags.qteSeen = true;
@@ -110,15 +143,16 @@ export async function noiseQte(game, io, caption, { where = 'scene', ctx = null 
   return tier;
 }
 
-// A `!! caption` beat. One quicktime event per scene; any further noise in the same scene, and
-// all of it once she's adapted, is a plain dim line. If she can't hear, the line doesn't play.
+// A `!! caption` beat. At most one quicktime event per scene, and only while the window has room;
+// otherwise the caption plays as plain narration (dim once she's adapted). If she can't hear, it
+// doesn't play.
 export async function noiseBeat(game, io, caption, ctx) {
   if (!hearsNoise(game)) return null;
-  if (qteOn(game) && !ctx.qteUsed) {
+  if (!ctx.qteUsed && qteDue(game)) {
     ctx.qteUsed = true;
     await noiseQte(game, io, caption, { ctx });
     return game.state.pendingEnding && !ctx.event?.isEnding ? { end: true } : null;
   }
-  await io.line({ text: caption, style: 'dim' });
+  await io.line({ text: caption, style: game.state.flags.adapted ? 'dim' : 'narr' });
   return null;
 }

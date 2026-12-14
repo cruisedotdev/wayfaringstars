@@ -29,7 +29,7 @@ import { simulateCast, castRaceResults } from './castsim.js';
 import { romanceTick } from './romance.js';
 import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
-import { qteOn, qteConfig, noiseQte } from './qte.js';
+import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
 
 export async function runGame(game, io) {
   const s = game.state;
@@ -103,6 +103,11 @@ async function careerTurn(game, io) {
     if (s.pendingEnding) return;
     checkMilestones(game);
     await drainCards(game, io);
+  }
+  // Quicktime pacing: a two-month window ending this turn with none yet gets an everyday noise.
+  if (qteShort(game)) {
+    const ev = fromPool(game, 'noise:ambient');
+    if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
   }
   await endTurn(game, io);
 }
@@ -274,9 +279,9 @@ export async function runRace(game, io, race, opts = {}) {
     const choice = await io.raceDecision(sim.view(), sim.options());
     tactics.push(choice);
     const head = sim.stepStart(choice);
-    // The first noise hit of the race is a quicktime event; its result sizes the hit. Later hits
-    // (and every hit once she's adapted) resolve on their own.
-    if (sim.pendingNoise && qtes < 1 && qteOn(game)) {
+    // The first noise hit of a graded race can be a quicktime event (if the two-month window has
+    // room); its result sizes the hit. Every other hit resolves on its own.
+    if (sim.pendingNoise && qtes < 1 && (race.noise ?? 1) >= qteConfig(game).raceMinNoise && qteDue(game)) {
       qtes += 1;
       await io.racePhase(sim.view(), head, { part: 'head' });
       const tier = await noiseQte(game, io, sim.pendingNoise.caption, { where: 'race' });
