@@ -151,7 +151,7 @@ async function runChoice(game, io, beat, ctx) {
     const out = { text: fmt(o.text, ctx), locked, reason: locked ? (o.lockText ? fmt(o.lockText, ctx) : (describeCond(o.req, game) || 'Locked')) : null, lockStyle: locked && o.lockText ? 'inner' : null };
     if (o.kind && !locked) {
       const tier = stressTierOf(game);
-      if (tier !== 'steady') out.hint = [o.hint ? fmt(o.hint, ctx) : null, `costs more when ${tier}`].filter(Boolean).join(' · ');
+      if (tier !== 'steady') out.hint = [o.hint ? fmt(o.hint, ctx) : null, `costs stress when ${tier}`].filter(Boolean).join(' · ');
     }
     if (o.check) {
       const { label } = checkValue(game, o.check);

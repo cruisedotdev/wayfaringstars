@@ -28,10 +28,9 @@ export default {
   nationality: 'German',
   warning: 'This path depicts alcohol addiction, self-inflicted harm, violence, family abuse, grief and gambling, and has strong language.',
   blurb: [
-    'She was the Duchess of Königsstätten Bayern, half-sister to its heiress through a cheating father.',
-    'Someone she can’t name pushed her down forty-one stairs. Since then she has had hyperacusis, and starting gates, crowds and anything above a whisper all cut like knives.',
-    'The codex released her from the house and she was sent to Japan. The Director of Tracen found her drunk at the academy gates at 2 a.m. and gave her the empty seat in the Star Exchange Program.',
-    'Win your honor back. Learn to stand in the noise, or find some other coping method to make it stop.',
+    'Eureka Lüft was the Duchess of Königsstätten Bayern, the strictest racing house in Europe, and half-sister to its heiress, Zugzwang König, by way of a father who cheated.',
+    'Due to ill circumstance, she obtained four straight racing losses in a row, and the house’s codex released her, and she was shipped off to her grandparents in Japan. The Director of Tracen Academy found her and gave her the one empty seat in the Star Exchange Program: three years, and if she doesn’t win, she’s out. She has nowhere else to go.',
+    'Win your honor back. Win what they took from you.',
   ],
   dossier: [
     ['House', 'Königsstätten Bayern (released)'],
@@ -52,12 +51,15 @@ export default {
     bonds: { konig: { met: true, bond: 30, rivalry: 5 } },
     flags: {},
   },
+  // She starts her career at level 2 of both habits (levels count from 0: Craving, Hooked; 40–59),
+  // whatever the prologue chose. The prologue's drinking still sets where in the band she lands.
+  careerStart: { level: { alcohol: 2, gambling: 2 } },
 
   // Path-specific meters (shown in the status window).
   meters: {
-    honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 10, desc: 'Standing in the eyes of the house. Feeds the oath.' },
-    fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, something breaks.' },
-    adaptation: { label: 'Adaptation', min: 0, max: 100, display: 'bar', start: 0, desc: 'Tolerance to sound. 70 = adapted.' },
+    honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 10, desc: 'Your standing in the eyes of the house. This is an exclusive feature to Zugzwang and Eureka.' },
+    fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'How close you are to cracking. At 100, you will break.' },
+    adaptation: { label: 'Adaptation', min: 0, max: 100, display: 'bar', start: 0, desc: 'Noise costs you less in races and training. At 70, you’ve adapted.' },
     // Self-worth. Never shown as a number: it shows in what she can't make herself say.
     worth: { label: 'Self-worth', min: 0, max: 100, display: 'hidden', start: 18 },
   },
@@ -118,24 +120,24 @@ export default {
   actions: [
     {
       id: 'therapy', label: 'Sound Therapy', title: 'SOUND THERAPY', hide: true,
-      desc: 'Tolerance training at the audiology clinic. Raises Adaptation, and it’s stressful.',
+      desc: 'Raise Adaptation & Stress',
       req: { trait: 'hyperacusis' },
       text: () => pick([
-        'Pink noise through headphones, one decibel louder than last week. You grip the arms of the chair until it’s over.',
-        'You sit in a booth lined with grey foam while the tones climb, and you try to climb with them.',
-        'Dr. Ono plays a recording of a starting gate opening, twenty times, a little louder each time.',
+        'Pink noise through headphones, a steady hiss, one decibel louder than last week. You grip the arms of the chair until it’s over.',
+        'You sit in a booth lined with gray foam while the tones get higher and louder, until your eyes water.',
+        'Dr. Ono, the Tracen audiologist, plays a recording of a starting gate opening, twenty times, a little louder each time. By the twelfth you’re shaking, and you tell her to keep going.',
       ]),
       effects: (game) => ({ m: { adaptation: 6 + Math.round(game.state.stats.willpower / 120), stress: 6, energy: -8, money: game.state.time.phase === 'program' ? 0 : -8000 } }),
       pool: 'therapy',
     },
     {
       id: 'letter', label: 'Write to the Akademi', title: 'A PETITION', hide: true,
-      desc: 'Petition the Akademi in Bavaria with your results. Earns Honor slowly, if anyone reads it.',
+      desc: 'Based on Race Results, raise Honor.',
       req: { all: [{ phase: ['program', 'post'] }, { not: { hail: 'house' } }] },
       text: () => pick([
         'You send the Akademi registrar your results in your best German, and ask, politely, to be remembered.',
         'The Akademi doesn’t accept typed petitions. You copy your results out by hand and sign your full name.',
-        'Three drafts. The first two are angry. You send the third.',
+        'It takes three drafts, because the first two are mostly swearing. You send the third.',
       ]),
       effects: { m: { energy: -4 } },
       pool: 'letter',
@@ -160,15 +162,15 @@ export default {
     drinkLabels: { machine: 'A bottle from the kiosk by the station', bar: 'The Gasthaus in the village' },
     drinkTitles: { machine: 'THE STATION KIOSK', room: 'LIGHTS OFF', bar: 'THE GASTHAUS' },
     eveningText: {
-      drinkMachine: ['The kiosk by the station sells beer to anyone who looks sixteen. The man behind the glass is watching football and takes your coins without looking.'],
-      drinkBar: ['The Gasthaus keeps a corner table behind the coat rack. Nobody from the Institute drinks here, which is why you do.'],
+      drinkMachine: ['Frau Pichler at the station kiosk sells you beer without looking up from the football on her little television. She’s known you since you were small enough to sit on her counter, so you’re glad she doesn’t.'],
+      drinkBar: ['The Gasthaus, the village inn, keeps a corner table behind the coat rack. Nobody from the Institute drinks here, which is why you do.'],
       drinkRoom: ['You drink with the window open over the courtyard so the room won’t smell of it. The stone keeps the cold in all night.'],
     },
   },
   socialGate: {
     konig: {
       req: { any: [{ bond: 'konig', gte: 45 }, { flag: 'konigTruce' }, { rivalry: 'konig', gte: 40 }] },
-      reason: 'She won’t see you yet. (Bond 45+, Rivalry 40+, or a truce)',
+      reason: 'Bond 45+ or Rivalry 40+ or a truce',
     },
     flora: {
       req: { calYear: { lte: 2003 } },
@@ -214,13 +216,13 @@ export default {
     {
       id: 'house', replaces: 'house', hail: 'house',
       text: 'Hail Königsstätten Bayern. Go home.',
-      hint: 'The house must take you back. Honor 50+, or answer your sister’s challenge.',
+      hint: 'Honor 50+ or Direct Invite or Challenge',
       req: { any: [{ meter: 'honor', gte: 50 }, { flag: 'konigChallenge' }] },
     },
     {
       id: 'free', hail: 'free',
       text: 'Hail no one. Run under your own name.',
-      hint: 'No stipend and no inheritance. Every stat ceiling rises by 40.',
+      hint: 'No stipend and no inheritance. A lone woman’s route.',
     },
   ],
 
@@ -230,7 +232,7 @@ export default {
   mornings: MORNINGS,
   eveningText: EVENING_TEXT,
   sendHome: { to: 'your grandparents in Ibaraki' },
-  callHome: { label: 'Call Ibaraki', desc: 'Your grandparents, on the phone in the hall.', cost: 1200, title: 'IBARAKI, LONG DISTANCE' },
+  callHome: { label: 'Call Ibaraki', desc: 'Call your grandparents. Lowers stress.', cost: 1200, title: 'IBARAKI, LONG DISTANCE' },
   castLife: DEPTH.castLife,
   giftLines: DEPTH.giftLines,
   chatter: DEPTH.chatter,

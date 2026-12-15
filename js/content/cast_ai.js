@@ -10,7 +10,8 @@
 //   decline  — effect when the player turns an invitation down
 //   peek     — verb shown in the peek window ("KHAN · Socialize → Eureka Lüft (62)")
 
-const prog = (game) => game.state.time.phase === 'program' || game.state.career.hail === 'tracen';
+// Where Linder can reach her: during the Program, at Tracen if she hailed it, or at the Institute if she hailed the house.
+const near = (game) => game.state.time.phase === 'program' || ['tracen', 'house'].includes(game.state.career.hail);
 
 export const CAST_AI = {
   khan: {
@@ -72,11 +73,11 @@ export const CAST_AI = {
   },
   linder: {
     social: 0.3, train: 3, rest: 0.5, out: 0,
-    reach: (game, b) => (b.met && b.bond >= 30 && prog(game) && !game.state.flags.linderStopped && !game.state.flags.linderRecalled ? 0.35 : 0),
+    reach: (game, b) => (b.met && b.bond >= 30 && near(game) && !game.state.flags.linderStopped && !game.state.flags.linderRecalled ? 0.35 : 0),
     partners: {},
     mailRate: () => 0,
     decline: {},
-    peek: 'Time',
+    peek: 'Coach',
   },
 };
 
@@ -100,7 +101,7 @@ export const NOTICE_TABLE = {
 // Recap lines when cast members spend time with each other: '{a}' and '{b}' are short names.
 export const CAST_SEE_DEFAULT = ['{a} spent an evening with {b}.', '{a} and {b} got lunch.', '{a} found {b} on the track and stayed for a lap.'];
 export const CAST_ACT_DEFAULT = {
-  train: ['{a} trained hard all week.'],
-  rest: ['{a} took it easy.'],
+  train: ['{a} trained hard for two weeks straight.'],
+  rest: ['{a} took it easy and slept in.'],
   out: ['{a} went into town.'],
 };

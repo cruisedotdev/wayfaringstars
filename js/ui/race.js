@@ -4,6 +4,7 @@ import { SEGMENTS } from '../engine/racesim.js';
 import { STYLES, DIST_NAMES } from '../content/stats.js';
 import { lengthsShort, ordinal, marginText } from '../engine/util.js';
 import { qteWidget } from './qte.js';
+import { sfx } from './sfx.js';
 
 // Lane strip width in characters: fits the window (≈7.8px per glyph at 13px, ~34 chars of labels).
 const laneWidth = (el) => Math.max(10, Math.min(44, Math.floor((el.clientWidth || 640) / 7.9) - 36));
@@ -103,7 +104,7 @@ export class RaceView {
       h('td.num.dim', `#${p.fav}`)));
     this.appendComm(`They’re in the paddock for the ${this.view.race.name}.`, 'dim');
     const me = this.pad.find((p) => p.isPlayer);
-    this.appendComm(`You’re drawn in gate ${me.gate}, ${ordinal(me.fav)} favourite at ${me.odds}×.`, 'you');
+    this.appendComm(`You’ve drawn position ${me.gate}, ${ordinal(me.fav)} favorite at ${me.odds}×.`, 'you');
     return new Promise((resolve) => {
       clear(this.ctrlEl).append(
         h('table.paddock', h('tr', h('th', '#'), h('th', 'Runner'), h('th', 'Style'), h('th.num', 'Odds'), h('th.num', 'Fav')), rows),
@@ -120,10 +121,11 @@ export class RaceView {
     return new Promise((resolve) => {
       const pick = (o) => {
         document.removeEventListener('keydown', onKey);
+        sfx.play('select');
         this.appendComm(`› ${o.label}`, 'dim');
         resolve(o.id);
       };
-      const grid = h('div.tactics', options.map((o, i) => h(`button.btn${o.reckless ? '.reckless' : ''}`, { type: 'button', disabled: o.locked || null, onclick: () => pick(o), title: o.locked ? o.reason : o.desc },
+      const grid = h('div.tactics', options.map((o, i) => h(`button.btn${o.reckless ? '.reckless' : ''}`, { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(o), title: o.locked ? o.reason : o.desc },
         o.odds != null ? h('span.to', `${Math.round(o.odds * 100)}%`) : null,
         h('span.tl', h('span.k', `${i + 1}`), o.label),
         h('span.td', o.locked ? `LOCKED: ${o.reason}` : o.desc))));
@@ -142,12 +144,14 @@ export class RaceView {
   async phase(view, lines, { part = null } = {}) {
     const seg = SEGMENTS[Math.max(0, part === 'head' ? view.segIndex : view.segIndex - 1)];
     if (part !== 'rest') this.commEl.append(h('div.seg', `── ${seg?.name || ''} ──`));
+    if (part !== 'rest' && seg === SEGMENTS[0]) sfx.play('gate');
     clear(this.ctrlEl).append(h('div.dim', 'Running…  (click to speed up)'));
     let hurry = this.io.settings.textMode === 'instant';
     const onClick = () => { hurry = true; };
     this.io.stage.addEventListener('click', onClick);
     for (const l of lines) {
       this.appendComm(l.text, l.style);
+      if (!hurry) sfx.play(l.style === 'noise' ? 'crowd' : 'comm');
       if (!hurry) await sleep(l.style === 'noise' ? 700 : 420);
     }
     this.io.stage.removeEventListener('click', onClick);
@@ -170,6 +174,7 @@ export class RaceView {
     const me = result.order.find((r) => r.isPlayer);
     const won = me.place === 1;
     this.segTitle.textContent = 'RESULT';
+    sfx.play(won ? 'win' : me.place <= 3 ? 'place' : 'lose');
     const rows = result.order.slice(0, 10).map((r) => h(`tr${r.isPlayer ? '.me' : ''}`,
       h('td.num', r.place),
       h('td', { style: { color: !r.isPlayer && r.cast ? this.game.content.cast[r.id]?.color : null } }, r.isPlayer ? this.game.state.name : r.name),

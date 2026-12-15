@@ -1,0 +1,580 @@
+# String table for js/content/paths/eureka_luft/depth/romance.js (ROM)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ROM-0066	title	THE OTHER SISTER
+ROM-0066b	sub	Room 214
+ROM-0068	-	Khan has taped the racing paper to the wardrobe door. Under your name it says “the other sister,” and she’s gone over it in red pen.
+ROM-0069	-	On König’s name she’s drawn a crown. A big one, with jewels.
+ROM-0070	-	khan: They think you’re the spare. I agree with them. A spare duchess, in a spare bed, on two spare little legs.
+ROM-0072	text	Tear it down.
+ROM-0073	-	It comes away in three pieces. She watches you do it with her chin in her hands.
+ROM-0073b	-	khan: Good. Keep that face for the weekend.
+ROM-0074	text	“Say that again.”
+ROM-0076	-	You cross the tape. She doesn’t get off her bed, so you end up standing over her.
+ROM-0077	-	You end up standing over her bed. She doesn’t move.
+ROM-0078	-	khan: (slower, smiling) A spare. Duchess.
+ROM-0079	-	You’re close enough to see she’s got a chip out of one front tooth. Neither of you steps back until the radiator knocks.
+ROM-0081	text	Get into bed and switch the light off.
+ROM-0082	-	She reads it out to the dark five more times, with the stress on a different word each time.
+ROM-0084	-	An hour later you’re still awake and still furious. Over on her side her shoulder goes up and down, slow and even. She’s asleep. That makes it worse.
+ROM-0085	-	An hour later you’re still awake and still furious. Over on her side she’s breathing slow and even. She’s asleep. That makes it worse.
+ROM-0091	title	BY THE COLLAR
+ROM-0091b	sub	The training track
+ROM-0093	-	You’re stretching too long, according to Khan. She takes you by the collar and walks you to the start line like a dog that’s been in the bins.
+ROM-0094	-	khan: Lazy, lazy duchess. The goddesses have been watching you warm up and they’re bored stiff.
+ROM-0095	-	You shove her off. She laughs, comes straight back and gets your collar again.
+ROM-0096	-	She stands at the rail with a sheet of card and holds up a split every two hundred. Every one of them is a lie.
+ROM-0097	-	She shouts a split at you from the rail every two hundred. Every one of them is a lie.
+ROM-0098	-	You run the thousand fast enough that Hisame checks her stopwatch against the clock on the stand.
+ROM-0100	-	In the shower afterwards it occurs to you that Khan only ever touches you when she’s trying to make you angry.
+ROM-0101	-	Your collar is still crooked where she had hold of it. You leave it.
+ROM-0108	title	LAUNDRY
+ROM-0108b	sub	Room 214
+ROM-0110	-	The laundry came back from the dorm machines mixed up again. You’re halfway through your reading before you notice the T-shirt you put on is hers.
+ROM-0111	-	It’s too big in the shoulders. It smells of sandalwood and the cheap soap she likes.
+ROM-0112	-	You don’t take it off.
+ROM-0113	-	Khan comes back from the showers with a towel on her head, sees it, and stops in the doorway. She doesn’t say a word for about four seconds. You’ve never known her manage three.
+ROM-0114	-	khan: That’s mine.
+ROM-0116	text	“I know.”
+ROM-0117	-	She opens her mouth, shuts it again, and gets into bed with her back to you.
+ROM-0117b	-	At lights out she says goodnight twice.
+ROM-0118	text	“It was on my side.”
+ROM-0119	-	khan: Everything ends up on your side. My mandarins. My sleep.
+ROM-0119b	-	She doesn’t ask for the shirt back.
+ROM-0120	text	Change in the bathroom and give it back.
+ROM-0121	-	You hand it to her folded. She holds it a while, then puts it under her pillow and doesn’t explain.
+ROM-0128	title	TYPHOON
+ROM-0128b	sub	Room 214 · the power’s out
+ROM-0130	-	The typhoon comes in after dark. By nine the power’s gone, and the dorm mother is going door to door with a torch telling everyone to keep away from the windows.
+ROM-0132	-	The building leans over in the gusts and comes back. Through the floor you can feel the window frame shuddering in its putty.
+ROM-0133	-	Khan lights one candle in front of the goddesses and sits on the floor with her back against your bed.
+ROM-0134	-	At some point she turns round. Her forehead is against yours, and you don’t know which of you did that.
+ROM-0136	-	!! The wind starts screaming through the gap in the window frame.
+ROM-0137	-	It holds one note, then a higher one. The rain sounds like gravel thrown at the glass, over and over.
+ROM-0138	-	You’re on the floor between the beds with your hands over your ears. You don’t remember getting down there.
+ROM-0139	-	Khan gets one candle lit on the shelf, then kneels in front of you and puts her hands over yours. She doesn’t say a word, and she doesn’t take them away.
+ROM-0140	-	At some point her forehead is against yours. You don’t know which of you did that.
+ROM-0142	-	The wind howls through the gap in the window frame. Khan lights one candle in front of the goddesses and sits on the floor with her back against your bed.
+ROM-0143	-	At some point she turns round. Her forehead is against yours, and you don’t know which of you did that.
+ROM-0145	-	The candle is going sideways in the draught. She’s close enough that you can feel her breathing.
+ROM-0146	prompt	Neither of you moves.
+ROM-0147	text	Stay exactly where you are.
+ROM-0147b	-	You stay. So does she. Her thumb moves once along your jaw, and stops.
+ROM-0148	text	Say her name.
+ROM-0149	-	player: Khan.
+ROM-0150	-	khan: (barely) Don’t. If you say anything I’ll have to answer it.
+ROM-0153	-	Then the lights come back on, all at once, and the dorm mother bangs on the door to ask if everyone in 214 is alive.
+ROM-0154	-	Khan is on her own bed before the door has finished opening.
+ROM-0155	-	khan: ALIVE! BOTH OF US! THE GODDESSES SEND THEIR REGARDS!
+ROM-0157	-	She talks about the goddesses of wind until two in the morning and doesn’t look at you once.
+ROM-0158	-	At breakfast she calls you a damp little heretic seven times. You count.
+ROM-0165	title	THIRTY-NINE TWO
+ROM-0165b	sub	Room 214
+ROM-0167	-	You come back from the track shivering. By nine the nurse’s thermometer says thirty-nine point two, and she sends you to bed with two paracetamol and a look.
+ROM-0168	-	Khan is unbearable for about ten minutes. She wants to pray over you. She wants to fetch her grandmother’s remedy, which is mutton fat.
+ROM-0169	-	Then she sees you can’t lift your head, and stops.
+ROM-0170	-	After that she does everything without a sound. You never hear her come or go. The flannel on your forehead just keeps turning cold again.
+ROM-0171	-	After that you only know she’s there because the flannel on your forehead keeps being cold.
+ROM-0173	-	You wake at three. The fever has broken, and you’re soaked.
+ROM-0174	-	Khan is asleep on the floor, sitting up, with her head on the edge of your mattress. Her hand is round your wrist.
+ROM-0175	-	You think about moving your hand, and don’t.
+ROM-0177	-	In the morning she’s kneeling at the shelf as if none of it happened.
+ROM-0179	text	“You slept on the floor.”
+ROM-0180	-	khan: I was praying. You were in the way.
+ROM-0180b	-	player: You were holding my wrist.
+ROM-0180c	-	khan: Taking your pulse. It was very slow and very boring.
+ROM-0181	text	Say nothing about it.
+ROM-0182	-	She does the dawn prayer a little louder than usual, in case you thought she’d gone soft.
+ROM-0190	title	THE MIDDLE TABLE
+ROM-0190b	sub	The cafeteria, then Room 214
+ROM-0192	-	At lunch Man O’ War tells a story about a pig that got into the stewards’ room at Churchill Downs, and you laugh out loud. In the cafeteria. In front of people.
+ROM-0193	-	Across the room, Khan puts her spoon down.
+ROM-0195	-	That evening she’s very loud about nothing in particular.
+ROM-0196	-	khan: That girl laughs like a goose in a drainpipe. Have you noticed? You must have noticed. You were sitting right next to the drainpipe.
+ROM-0197	-	player: Are you jealous?
+ROM-0198	-	khan: I serve three goddesses. I haven’t got time to be jealous. I have a timetable.
+ROM-0199	-	She goes back to her scripture. She’s holding it upside down.
+ROM-0201	text	“It was a very good pig story.”
+ROM-0202	-	khan: It was a mediocre pig.
+ROM-0202b	-	She reads the upside-down scripture at you, loudly, until lights out.
+ROM-0203	text	“You’re louder than her.”
+ROM-0204	-	khan: (turning the book the right way up) Much louder.
+ROM-0204b	-	khan: Obviously. Thank you. Much.
+ROM-0204c	-	She goes to sleep looking extremely pleased with herself.
+ROM-0212	title	AT THE RAIL
+ROM-0214	-	Khan is two stalls down. While the handlers fuss with the doors she leans out as far as they’ll let her.
+ROM-0215	-	Khan has got herself to the rail by the gate. Nobody has managed to stop her.
+ROM-0216	-	She knows you can’t hear her, so she says it slowly enough to read off her lips.
+ROM-0218	-	khan: Your sister says you run like a folding chair.
+ROM-0218b	-	player: She never said that.
+ROM-0218c	-	khan: She thought it. She has a very loud face.
+ROM-0219	-	khan: I bet the girl on your outside a mandarin you’d finish behind her. Don’t embarrass me.
+ROM-0219b	-	khan: No, wait. Do. I love mandarins.
+ROM-0220	-	khan: The Second Goddess has seen your warm-up. She asks me to apologise to everyone on her behalf.
+ROM-0222	-	You glare at her. For half a second before the grin, she looks worried she’s gone too far.
+ROM-0223	-	You glare at her. She grins as if you’ve given her a present.
+ROM-0224	label	Khan wound you up at the gate
+ROM-0235	title	THE SECOND ONE
+ROM-0235b	sub	A few days later
+ROM-0237	-	It’s been days, and neither of you has done it again.
+ROM-0238	-	Khan has gone strange. She’s polite. On Tuesday she knocked on the door of her own room. She asked if she could sit on your bed, then sat on the floor.
+ROM-0239	-	Khan has gone strange. She’s polite. She keeps turning up and talking about the weather, which she has never done in her life.
+ROM-0240	-	Tonight she stands in front of your desk with her hands behind her back, like a girl at a school recital.
+ROM-0241	-	khan: I would like to formally request a second kiss.
+ROM-0242	-	player: Formally.
+ROM-0243	-	khan: I prayed about it. The First Goddess said ask. The Second said ask nicely, and I resent that.
+ROM-0244	prompt	She’s still got her hands behind her back.
+ROM-0245	text	Kiss her.
+ROM-0246	-	You stand up and do it before she can start her next sentence. She makes a noise like a kettle coming to the boil.
+ROM-0246b	-	khan: Granted, then. Noted. Wonderful. I’ll file it.
+ROM-0247	text	Make her ask nicely.
+ROM-0249	-	khan: (through her teeth) Please. My prickly, unbearable... please.
+ROM-0250	-	player: That’ll do.
+ROM-0251	-	She kisses you so hard your chair tips back against the desk.
+ROM-0253	text	“You don’t have to ask.”
+ROM-0253b	lockText	Make it easy and she’ll stop wanting it.
+ROM-0254	-	She stares at you. Then she kisses you about eleven times in a row, to clear the backlog.
+ROM-0256	-	By breakfast she’s back to full volume. She kisses the top of your head in the queue for rice, in front of half the corridor, and a first-year drops her tray.
+ROM-0257	-	By morning she’s back to full volume. You’d have been worried otherwise.
+ROM-0265	title	THREE WORDS
+ROM-0265b	sub	Lights out
+ROM-0267	-	Every night for weeks, before she goes to sleep, Khan takes your hand and writes the same thing on your palm with one finger. Three words, in letters you don’t know.
+ROM-0268	-	Every night for weeks, just before she goes to sleep, Khan says the same three words into the dark. It’s the quietest thing she says all day.
+ROM-0269	-	You took it for a prayer. She has a prayer for everything: doors, rice, your left knee.
+ROM-0270	-	Then one night she’s too tired to pray at all, and she still says the three words.
+ROM-0272	-	One night you copy the shapes off your palm onto the back of a receipt before you can forget them.
+ROM-0274	-	The Institute library has one book on Mongolian: a grammar from 1911, in German, by a missionary who disapproved of everything.
+ROM-0275	-	It takes you an afternoon. Bi. Chamd. Khairtai.
+ROM-0276	-	You check it against the table at the back twice. The librarian, who is about ninety, asks if you need a chair.
+ROM-0278	-	The city library in Fuchu has a Mongolian dictionary on the bottom shelf, and nobody’s name on its card.
+ROM-0279	-	It takes you an afternoon and a headache. Bi. Chamd. Khairtai.
+ROM-0280	-	You check it twice. The librarian asks if you’re all right.
+ROM-0283	-	That night she writes it on your palm again.
+ROM-0283b	-	That night she says it again.
+ROM-0284	prompt	She’s nearly asleep.
+ROM-0285	text	Say it back, in Mongolian.
+ROM-0285b	lockText	Say that. To her. Out loud. Who do you think you are?
+ROM-0288	-	Your vowels are wrong. All of them.
+ROM-0289	-	She sits up so fast she cracks her head on the shelf.
+ROM-0290	-	khan: WHO TOLD YOU?
+ROM-0291	-	player: A dictionary.
+ROM-0292	-	She says it again, slowly, so you can get it right, and makes you say it back until you do. It takes most of an hour. She cries through the second half and won’t admit to it.
+ROM-0294	text	Say it back, in German.
+ROM-0294b	lockText	Say that. To her. Out loud. Who do you think you are?
+ROM-0297	-	player: Ich liebe dich.
+ROM-0298	-	khan: (half asleep) What does that mean?
+ROM-0299	-	player: Look it up.
+ROM-0300	-	She’s at the library when it opens. You hear about it from three separate people.
+ROM-0302	text	Let her think it’s still a prayer.
+ROM-0303	-	She’s asleep in minutes. You lie awake a long time with the three words in your mouth, not saying them.
+ROM-0311	title	FORTY-ONE
+ROM-0311b	sub	Four in the morning
+ROM-0313	-	The hand between your shoulder blades. The stairs. You wake before the bottom, the way you always do, with your heart going like the bell at the gate.
+ROM-0314	-	Before you’ve got your breath back Khan is out of her bed and into yours. It’s ninety centimetres wide. She doesn’t care.
+ROM-0315	-	Before you’ve got your breath back Khan has rolled over and wrapped herself round you from behind, knees and all.
+ROM-0316	-	You don’t feel much of anything these days. You can feel her feet, though. They’re freezing.
+ROM-0317	-	Her feet are freezing. She smells of incense and toothpaste.
+ROM-0319	-	She doesn’t try to talk. She counts on your back with one finger instead, a tap for each stair, starting at the bottom.
+ROM-0321	-	khan: (low, into your neck) How many?
+ROM-0322	-	player: Forty-one.
+ROM-0323	-	khan: Then we go back up. One.
+ROM-0324	-	She keeps going, one stair to every breath.
+ROM-0326	-	You’re asleep somewhere in the thirties. She isn’t. In the morning there are rings under her eyes, and she says she slept like a stone.
+ROM-0333	title	ONE, TWO, THREE
+ROM-0335	-	Khan finds out the house made you learn to waltz when you were seven, and won’t let it go.
+ROM-0336	-	khan: Teach me. Now. The goddesses have never seen a waltz. They’ll be livid.
+ROM-0337	-	There’s no music, and you couldn’t hear it if there were. You count on her shoulder with your fingers instead: one, two, three.
+ROM-0338	-	There’s no music. You count it under your breath, the way the dancing master used to, with his stick tapping on the parquet.
+ROM-0339	-	She treads on your feet and insists on leading, because the goddesses, she says, don’t go backwards for anybody.
+ROM-0340	-	Somewhere around the twentieth time round the room she stops fighting it, and then you’re waltzing.
+ROM-0341	-	It’s three steps from the wardrobe to the window. You turn there every time, and every time she laughs.
+ROM-0342	-	At the end she doesn’t let go. She puts her forehead against yours and you sway there, not counting anything.
+ROM-0343	-	khan: (low) Again tomorrow?
+ROM-0345	text	“Again tomorrow.”
+ROM-0345b	-	You kiss her before she can ask about the day after.
+ROM-0346	text	“You were terrible.”
+ROM-0347	-	khan: I was MAGNIFICENT. I was a swan.
+ROM-0347b	-	player: You were a goose.
+ROM-0347c	-	She kisses you anyway, still offended.
+ROM-0355	title	MWAH
+ROM-0357	-	On her way past your chair Khan kisses you on the cheek, a big smacking one, right next to your ear.
+ROM-0358	-	!! The smack lands on your eardrum.
+ROM-0359	-	She’s horrified. She apologises to you, then to each goddess separately, then to your ear.
+ROM-0360	-	She spends the rest of the evening practising silent kisses on the back of her own hand, and makes you score them.
+ROM-0361	-	khan: That one?
+ROM-0362	-	player: Six. Too wet.
+ROM-0363	-	khan: That one?
+ROM-0364	-	player: Four. I heard it.
+ROM-0365	-	khan: You did NOT hear that one.
+ROM-0366	-	Around ten she crosses the room and tries one on your cheek. You don’t hear a thing.
+ROM-0368	text	“Ten.”
+ROM-0368b	-	khan: Liar.
+ROM-0368c	-	She looks absurdly happy about it.
+ROM-0369	text	“Eight. Needs work.”
+ROM-0369b	-	khan: Then I’ll WORK.
+ROM-0369c	-	She practises on you until you fall asleep, and writes the scores down.
+ROM-0376	title	DEAD LEG
+ROM-0378	-	You’re watching race tapes with the sound off. Khan is doing the commentary, and then she isn’t, because she’s asleep with her head on your thigh.
+ROM-0379	-	You don’t move for two hours.
+ROM-0380	-	Her mouth is open. Every so often her eyebrows go up at something in a dream, as if someone’s said something outrageous to her.
+ROM-0381	-	She snores. Of course she snores. It’s small and whistly, and of every noise there is, it’s the one you’d keep if they let you pick.
+ROM-0382	-	You count her eyelashes on the side you can see, and lose count somewhere past sixty.
+ROM-0383	-	Your leg went dead an hour ago. You leave it dead.
+ROM-0384	-	khan: (waking) Did I sleep? I never sleep. Why didn’t you wake me?
+ROM-0385	-	player: I couldn’t feel my leg.
+ROM-0386	-	She thinks that’s the funniest thing she’s ever heard, and makes you try to stand up so she can watch.
+ROM-0393	title	INSPECTION
+ROM-0393b	sub	Room 214
+ROM-0395	-	While you’re at the track, Khan pushes the two beds together. She says the goddesses prefer it.
+ROM-0396	-	On Friday the dorm mother does her inspection, looks at the beds for a long moment, and pushes them apart.
+ROM-0397	-	On Saturday Khan pushes them back.
+ROM-0398	-	It goes on like that for three weeks. Neither of them mentions it to the other.
+ROM-0399	-	In the end the dorm mother leaves a note on your pillow in neat pencil.
+ROM-0400	-	~ “Beds stay where the dormitory put them. Forty centimetres. I measured.”
+ROM-0401	-	khan: A worthy enemy. I respect her enormously.
+ROM-0402	-	That night Khan measures the gap again with your ruler. Forty centimetres, exactly. She reaches across it and holds your hand until she falls asleep, and keeps holding it after.
+ROM-0409	title	THE UMBRELLA
+ROM-0409b	sub	Fuchu · rain
+ROM-0411	-	It starts raining on the way back from town. Khan has an umbrella. You don’t.
+ROM-0413	-	!! Under the umbrella the rain is a snare drum a hand’s width from your head.
+ROM-0414	-	Khan takes one look at you, folds the umbrella up and gives it to a schoolboy at the crossing.
+ROM-0415	-	You walk the rest of the way in the rain. She holds your hand the whole way and pretends it’s so you won’t slip.
+ROM-0417	-	She holds it so all of it is over you. By the station she’s soaked down one side.
+ROM-0418	-	player: You’re getting wet.
+ROM-0419	-	khan: The goddesses love a wet servant. It shows commitment.
+ROM-0421	-	At the bus stop she kisses you with rain running off the end of her nose. An old man in the queue says something to his wife, and his wife laughs.
+ROM-0428	title	THE POST
+ROM-0428b	sub	The training track
+ROM-0430	-	Khan waits at the finishing post with a towel while you run your last thousand.
+ROM-0431	-	You come past her blowing hard, and she kisses you before you’ve stopped moving. You’re soaked in sweat, and now so is she.
+ROM-0432	-	Hisame clicks her stopwatch.
+ROM-0433	-	trainer: That wasn’t in the plan.
+ROM-0434	-	khan: It was in mine!
+ROM-0435	-	trainer: Good split. Do it again without the interruption.
+ROM-0436	-	You run it again. Khan is waiting at the post again, and Hisame looks the other way.
+ROM-0443	title	SEGMENTS
+ROM-0443b	sub	The cafeteria
+ROM-0445	-	Khan peels a mandarin at lunch and feeds it to you a segment at a time, in public, because you “eat like a sick pigeon.”
+ROM-0446	-	You let her. You aren’t sure when you started letting her.
+ROM-0447	-	From the middle table, Man O’ War cups her hands round her mouth.
+ROM-0448	-	manowar: GET A ROOM!
+ROM-0449	-	khan: WE HAVE ONE! IT’S 214!
+ROM-0450	-	!! Man O’ War yells from across the room and Khan yells back beside you.
+ROM-0451	-	The whole cafeteria laughs. Khan takes a small bow and gives you the next segment.
+ROM-0457	title	A PARCEL FROM MÖRÖN
+ROM-0457b	sub	Addressed to two
+ROM-0459	-	The parcel is wrapped in a flour sack and tied with horsehair. It has both your names on it, yours spelled three different ways.
+ROM-0460	-	Last time there was tea and dried curd. There’s tea and curd again, and under them, a coat.
+ROM-0461	-	Inside there’s a brick of tea, a bag of dried curd hard enough to crack a tooth, and under them, a coat.
+ROM-0462	-	It’s a del: deep blue and quilted, with a high collar and a yellow sash. Somebody cut it for a girl your height and about half Khan’s width.
+ROM-0463	-	khan: (reading the letter) She says the German girl will be cold. She says, tell her there’s a place for her by the stove in the ger.
+ROM-0464	-	khan: She says...
+ROM-0465	-	Khan stops reading aloud and goes red.
+ROM-0466	-	player: What?
+ROM-0467	-	khan: She says it’s about time.
+ROM-0469	text	Put it on.
+ROM-0471	-	It fits. Khan ties the sash for you, three times round, and steps back.
+ROM-0472	-	khan: Oh no. Oh, no. You look like one of us.
+ROM-0473	-	She takes a photo with a disposable camera, sends a print to Mörön and keeps one in her wallet.
+ROM-0475	text	“Tell her thank you.”
+ROM-0476	-	khan: Tell her yourself. I’ll teach you the words.
+ROM-0476b	-	It takes a week. The letter you send in the end is four lines long. Khan says it’s perfect, which is a lie, and copies it out so she can keep one.
+ROM-0484	title	THREE HUNDRED AND SIXTY-FIVE
+ROM-0484b	sub	A year
+ROM-0486	-	Khan gives you a school notebook with a rubber band round it.
+ROM-0487	-	For a second your stomach drops. Then you see it’s new, and pale blue.
+ROM-0488	-	There’s one word on every line, in her enormous capitals: one for every day since the first kiss.
+ROM-0489	-	~ IMPOSSIBLE. IMPOSSIBLE. STILL IMPOSSIBLE. PRICKLY. PRICKLY (AFFECTIONATE).
+ROM-0490	-	~ Further in: RADIANT, crossed out. SULKY. A MIRACLE. A WEDNESDAY. VIRULENT. MINE.
+ROM-0491	-	~ For a few days in a row there’s no word, only a knot drawn in red pen. She doesn’t explain them.
+ROM-0492	-	The last line is blank.
+ROM-0493	-	khan: I left today for you. You pick.
+ROM-0494	prompt	Day three hundred and sixty-five.
+ROM-0495	text	“Hers.”
+ROM-0495b	lockText	Write that where she can read it? You’d never live it down.
+ROM-0497	-	You write it in small letters under all her big ones.
+ROM-0497b	-	She reads it, shuts the notebook, and holds it against her chest without a word.
+ROM-0498	text	“Tired.”
+ROM-0499	-	khan: Honest. I’ll allow it.
+ROM-0499b	-	She draws a tiny bed next to it.
+ROM-0500	text	“Lucky.”
+ROM-0501	-	khan: Lucky! From you! I’ll have it framed.
+ROM-0501b	-	She doesn’t frame it. She leaves it open in front of the goddesses, so they can read it every morning.
+ROM-0511	title	WHEREVER
+ROM-0511b	sub	The dorm roof
+ROM-0513	-	A month of the Program left. Khan takes you up on the roof with a blanket and a net of mandarins. It’s far too cold to be up here.
+ROM-0514	-	khan: They’ll make you choose soon. The house, or Tracen, or nobody.
+ROM-0515	-	player: I know.
+ROM-0516	-	khan: I’m not asking which. I want to tell you before you choose, so it doesn’t count as an argument.
+ROM-0517	-	khan: Wherever you hail, I hail. Even if it’s nobody. I’ve informed the goddesses. They had questions, and I answered them.
+ROM-0518	prompt	She’s peeling a mandarin and not looking at you.
+ROM-0519	text	“Even Bavaria?”
+ROM-0519b	-	khan: Especially Bavaria. Somebody has to be loud in that house.
+ROM-0519c	-	khan: Your sister will hate me. I’m looking forward to it enormously.
+ROM-0520	text	“You don’t have to.”
+ROM-0520b	-	khan: I know. I vowed it in front of all three goddesses, you clever, stupid creature. If I take it back now they’ll laugh at me for a thousand years.
+ROM-0521	text	Take her hand.
+ROM-0521b	-	You take the hand with the mandarin in it. She lets you have the mandarin as well.
+ROM-0523	-	You stay up there until you can’t feel your feet. She hums the dawn prayer six hours early, to get it in.
+ROM-0530	title	THE TUNNEL
+ROM-0533	-	Khan is waiting at the mouth of the tunnel, past two stewards who tried.
+ROM-0534	-	She picks you up off the ground, silks, mud and all, and swings you round once. You’re too tired to fight it.
+ROM-0535	-	She doesn’t shout. She says it into your hair instead, over and over: my crooked miracle, my crooked miracle.
+ROM-0536	-	khan: LOOK AT YOU! YOU CROOKED, MUDDY MIRACLE!
+ROM-0538	-	Khan is waiting at the mouth of the tunnel.
+ROM-0539	-	She doesn’t say a word about the race. She puts her arms round you, mud and all, and holds on until the next field starts coming through.
+ROM-0549	title	THE WALL
+ROM-0549b	sub	Morning
+ROM-0551	-	In the morning the three goddesses are facing the wall.
+ROM-0552	-	player: Why are they facing the wall?
+ROM-0553	-	khan: (not looking up from her tea) They’ve seen enough.
+ROM-0554	-	After breakfast she turns them back round one at a time and apologises to each. The Second Goddess gets the longest apology.
+ROM-0561	title	DO NOT DISTURB
+ROM-0561b	sub	The Institute
+ROM-0563	-	The doors at the Institute don’t lock from the inside. They’ve never needed to, the bursar says.
+ROM-0564	-	Khan solves this by hanging her drum on the outside handle.
+ROM-0565	-	On Sunday afternoon your sister comes down the east corridor with a chess problem for you, sees the drum, and stops.
+ROM-0566	-	She turns round and goes back the way she came, on the toes of her steel-soled boots. Nobody at the Institute has ever seen her do that.
+ROM-0568	-	That evening, over the board:
+ROM-0569	-	konig: Your drum was on the door.
+ROM-0570	-	khan: It was!
+ROM-0571	-	Your sister moves a knight. She doesn’t look at either of you.
+ROM-0572	-	konig: Check.
+ROM-0579	title	SEVEN O’CLOCK
+ROM-0579b	sub	Morning
+ROM-0581	-	Khan wakes at seven, sees the clock, and sits bolt upright.
+ROM-0582	-	khan: The dawn prayer. I missed the dawn prayer. I have never once missed the dawn prayer. Not with flu. Not on a camel.
+ROM-0583	-	player: They’ll live.
+ROM-0584	-	She lies back down, slowly, and thinks about it.
+ROM-0585	-	khan: They were young once. They’ll understand.
+ROM-0586	-	player: Were they?
+ROM-0587	-	khan: No. But they’ll have heard about it.
+ROM-0588	-	She says the prayer at half past seven, in bed, at a whisper, with her face in your neck. It takes twice as long as usual, because she keeps laughing.
+ROM-0597	title	THE CHAPEL
+ROM-0597b	sub	{date}
+ROM-0599	-	Six pews and whitewashed walls. It smells of cold stone and old wax.
+ROM-0600	-	Khan lights a candle for each of her goddesses in somebody else’s church and asks you not to tell the priest.
+ROM-0601	-	It’s the quietest room in Bavaria. Even her whisper hangs in the air a second before it goes.
+ROM-0602	-	The candle flames hardly move. Nothing in here does.
+ROM-0603	-	You sit at the back for an hour. Halfway through she puts her head on your shoulder and goes on praying from there.
+ROM-0604	-	In the porch on the way out she kisses you, under a sign that asks visitors to be respectful.
+ROM-0605	-	khan: I was! I was very respectful. I kept my voice down the whole time.
+ROM-0609	title	STARNBERG
+ROM-0609b	sub	{date}
+ROM-0611	-	The lake is grey and flat, and the boathouse is shut, as always.
+ROM-0612	-	Khan tries to bless a swan. It hisses at her, and she says that counts.
+ROM-0614	-	You sit on the boathouse step out of the wind. She tells you about the big lake north of Mörön, which freezes so hard the lorries drive straight across it all winter. She always wanted to ride on one.
+ROM-0615	-	You sit on the end of the jetty with your boots over the water. She leans on you and you lean back, and between you, you stay upright.
+ROM-0617	-	It’s bitterly cold. She grew up somewhere colder, and reminds you every few minutes, very smug, with her teeth chattering.
+ROM-0618	-	On the S-Bahn home she keeps your hand on her knee and hisses at anyone who looks, like the swan.
+ROM-0622	title	THE CHRISTMAS MARKET
+ROM-0622b	sub	{date}
+ROM-0624	-	Marienplatz is packed shoulder to shoulder, and the whole square smells of roast almonds.
+ROM-0626	-	!! A brass band starts up on the town-hall balcony.
+ROM-0627	-	The plugs take the top off it. Khan keeps herself between you and the town-hall balcony all evening anyway, like a wall that won’t stop talking.
+ROM-0628	-	Khan keeps herself between you and the town-hall balcony all evening, like a wall that won’t stop talking.
+ROM-0630	-	She buys a wooden star for each goddess and a paper cone of almonds for you, and feeds you the almonds one at a time as you walk.
+ROM-0631	-	At the Glühwein stall she buys two mugs of the children’s punch without asking, hands you one, and doesn’t say a word about it.
+ROM-0632	-	Under the town-hall clock she kisses you with sugar on her mouth, in front of about four thousand Bavarians.
+ROM-0633	-	khan: Merry Christmas. That’s the right one, isn’t it? It’s his birthday.
+ROM-0637	title	THE LOOP
+ROM-0637b	sub	{date}
+ROM-0639	-	The Yamanote line goes round central Tokyo in a circle: twenty-nine stations, about an hour. If you never get off, you only pay once.
+ROM-0640	-	You get on at Shinjuku at ten at night, after the rush, and take the end seats.
+ROM-0641	-	The brakes shriek into every station. By Ōtsuka Khan has worked out which ones are worst, and puts her hands over your ears for those.
+ROM-0642	-	Khan names every station as it comes up, and blesses most of them. She refuses to bless Shibuya.
+ROM-0643	-	Somewhere after Tokyo station she falls asleep on your shoulder. Her hair is in your mouth. You don’t move it.
+ROM-0644	-	You go round twice. You don’t wake her at Shinjuku the second time either, and you only just make the last train back to Fuchu.
+ROM-0648	title	SNOW
+ROM-0648b	sub	{date}
+ROM-0650	-	It snows in Fuchu overnight, five centimetres, enough to stop the buses.
+ROM-0652	-	You go out at eleven, and the whole city has gone soft. Snow eats sound. Even the trains on the Keiō line sound wrapped in a blanket.
+ROM-0653	-	You stand in the middle of the road and listen to nothing. You didn’t know Tokyo could do that.
+ROM-0654	-	You go out at eleven. The street is white and empty, and yours are the only footprints in it.
+ROM-0655	-	Khan is unbearably smug. Where she grew up, five centimetres is a light dusting, and she tells every snowman you pass.
+ROM-0656	-	Then she builds one anyway, a very small one, with a mandarin for a nose and three pebbles on its front for the goddesses.
+ROM-0657	-	Under the streetlight she kisses you with snow in her eyelashes. Her nose is freezing.
+ROM-0661	title	HAKONE
+ROM-0661b	sub	{date}
+ROM-0663	-	Two hours on the Odakyū line and a bus up the mountain. The ryokan is on the river, all dark wood and paper doors.
+ROM-0664	-	Dinner comes to your room on twelve small plates. Khan wants to know the name of every one, and then eats yours as well.
+ROM-0665	-	All evening the only sound is the river going over rocks under the window. You keep waiting for it to get to you. It never does.
+ROM-0667	-	The maid lays out two futons side by side, bows, and slides the door shut behind her.
+ROM-0668	-	Khan looks at the door, then at you.
+ROM-0669	-	khan: I left the goddesses at home. On purpose.
+ROM-0671	-	In the morning breakfast is laid out in the next room, and the maid is very careful not to look at either of you.
+ROM-0672	-	khan: (pouring the tea) She knows.
+ROM-0673	-	player: She doesn’t know.
+ROM-0674	-	khan: She knows. She’s a professional.
+ROM-0676	-	The maid lays out two futons a polite distance apart. Khan drags hers across the moment the door shuts.
+ROM-0677	-	You fall asleep talking, hands linked over the join, with the river going under the window.
+ROM-0682	title	THE HUT
+ROM-0682b	sub	{date}
+ROM-0684	-	Three hours up through the pines and then over bare rock, until the trees give up.
+ROM-0685	-	The hut is one stone room with a stove and a single window. Below it the whole valley goes blue in the evening.
+ROM-0686	-	Up here there’s the wind, and cowbells somewhere far below, and that’s all. You sit on the step and let your shoulders come down from round your ears.
+ROM-0687	-	Khan stands on the rock outside with her arms out and says this is the first place in Europe that’s the right size.
+ROM-0688	-	khan: My grandmother would like it. She’d say it needs more sky.
+ROM-0689	-	There’s one bunk.
+ROM-0690	-	khan: (delighted) One bed. Scandalous. I’m telling the elders.
+ROM-0692	-	In the morning the stove has gone out and neither of you wants to get up and light it. Khan loses, by rules she makes up on the spot.
+ROM-0704	title	WITH KHAN
+ROM-0707	-	Khan jogs beside you holding up the racing paper, open at its verdict on you, so you can’t miss it.
+ROM-0707b	-	~ THE OTHER SISTER IS A PASSENGER.
+ROM-0708	-	Khan jogs beside you reading the racing paper’s verdict on you out loud.
+ROM-0708b	-	khan: “THE OTHER SISTER IS A PASSENGER!”
+ROM-0709	-	You finish the last rep a full second up, mostly to get away from it.
+ROM-0710	-	khan: (wheezing) Passenger! HA!
+ROM-0715	title	WITH KHAN
+ROM-0718	-	Khan holds your feet for sit-ups and kisses your knee on every tenth one.
+ROM-0719	-	Hisame becomes very interested in her clipboard.
+ROM-0720	-	khan: Ninety-nine. A hundred. Both knees. Magnificent knees.
+ROM-0725	title	WITH KHAN
+ROM-0728	-	Khan swims the lane next to yours and comes up at every wall to tell you you’re beautiful, with her goggles on.
+ROM-0729	-	The pool hall throws it back at you three times. You swim faster to get out from under it.
+ROM-0734	title	WITH KHAN
+ROM-0737	-	Khan sits in on your film session and gives every runner on the tape the name of a minor demon.
+ROM-0738	-	She’s right about the pace in the second race. That annoys you enough to go back through it frame by frame.
+ROM-0743	title	WITH KHAN
+ROM-0746	-	Khan plays the press at your mock press conference, from the back row, at full volume.
+ROM-0747	-	khan: MISS LÜFT! MISS LÜFT! IS IT TRUE YOU SULK IN YOUR SLEEP?
+ROM-0748	-	You answer without blinking. After her, the real ones are going to be easy.
+ROM-0753	title	WITH KHAN
+ROM-0756	-	Khan trains in the next lane and doesn’t say a word to you.
+ROM-0757	-	On the last rep, when you start to fade, she touches the back of your hand once on the way past.
+ROM-0758	-	On the last rep, when you start to fade, she says your name once, at a normal volume.
+ROM-0759	-	You don’t fade.
+ROM-0765	title	TWO FINGERS
+ROM-0768	-	Your sister runs the yard beside you at half past four in the dark, without a word.
+ROM-0769	-	König runs a lap beside you without a word.
+ROM-0770	-	At the six hundred she reaches over and taps your right hip twice with two fingers. Your stride opens up by a hand.
+ROM-0771	-	She doesn’t look round, and you don’t say thank you. Your stride stays longer all week.
+ROM-0776	title	LITTLE FINGER
+ROM-0779	-	König takes the wall next to yours, back flat, eyes on nothing. Neither of you speaks.
+ROM-0780	-	When your legs start to shake, she moves her little finger across so it rests against yours.
+ROM-0781	-	You last another full minute.
+ROM-0786	title	WHERE
+ROM-0789	-	König puts on the tape of one of her own races and stops it at the four hundred.
+ROM-0790	-	konig: Where?
+ROM-0791	-	You point at a gap on the rail. She runs it on. She went exactly there.
+ROM-0792	-	konig: Good.
+ROM-0797	title	THE FOURTH QUESTION
+ROM-0800	-	König watches your mock press conference from the back with her arms folded.
+ROM-0801	-	Afterwards, on the stairs, without stopping:
+ROM-0802	-	konig: You smiled at the fourth question. Don’t.
+ROM-0803	-	Nobody else noticed.
+ROM-0807	title	IN STEP
+ROM-0810	-	König trains beside you all session without a word. When you finish she hands you her stopwatch, already stopped on your time, and walks off.
+ROM-0815	title	SPLITS
+ROM-0818	-	König gives you splits and nothing else. Every one of them is right to the tenth.
+ROM-0824	title	SORRY
+ROM-0827	-	Caviar runs the two hundreds with you and finishes a length up every time.
+ROM-0828	-	caviar: Sorry! Sorry. I’ll go slower.
+ROM-0829	-	player: Don’t you dare.
+ROM-0830	-	She doesn’t. She apologises at every finish line anyway, out of breath, until you’re both laughing too hard to run.
+ROM-0835	title	LENGTHS
+ROM-0838	-	Caviar swims the next lane and waits for you at the end of every length, treading water, and apologises for waiting.
+ROM-0839	-	She counts your lengths for you at the volume you once told her was best. She wrote it down.
+ROM-0843	title	WITH CAVIAR
+ROM-0847	-	In the Institute yard Caviar trains in borrowed Königsstätten whites, too long at the cuffs.
+ROM-0848	-	She still beats you to the wall, and says sorry to the wall.
+ROM-0850	-	Caviar stretches beside you and tells you about her mum’s chickens, all eleven, by name.
+ROM-0851	-	By the last chicken your hamstrings have stopped complaining.
+ROM-0858	title	HUNDREDTHS
+ROM-0861	-	Flight has built a stopwatch out of a calculator, a relay and a lot of solder. It reads to the hundredth.
+ROM-0862	-	There’s a little red bulb on the top that flashes at every split. She wired it in for you and won’t talk about it.
+ROM-0863	-	It used to beep. She took the beeper out for you, put a red bulb in its place, and won’t talk about it.
+ROM-0864	-	It beeps at every split. She calls the beep “a design concession.”
+ROM-0865	-	flight: Your second two hundred was eleven hundredths slow. Don’t argue. The machine doesn’t lie. You do.
+ROM-0870	title	FOUR CENTIMETRES
+ROM-0873	-	Flight runs your race tape through her own projector one frame at a time and measures your stride off the wall with a steel rule.
+ROM-0874	-	flight: Your left foot lands four centimetres long. It’s been costing you since spring.
+ROM-0875	-	flight: You’re welcome. No, don’t say it.
+ROM-0880	title	WITH FLIGHT
+ROM-0883	-	Flight times you from the infield with her arms folded and says nothing encouraging all session.
+ROM-0884	-	That night your keitai buzzes three times.
+ROM-0885	-	~ “good session”
+ROM-0886	-	~ “statistically”
+ROM-0887	-	~ “nvm”
+ROM-0893	title	PROPERLY
+ROM-0896	-	Flora brings a thermos of tea to the track and won’t let you near it until you’ve stretched properly.
+ROM-0897	-	Properly turns out to be twenty minutes. She does every one of them with you, in her old boots.
+ROM-0898	-	The tea is chamomile and something from the greenhouse she won’t name.
+ROM-0903	title	THE GREENHOUSE STEP
+ROM-0906	-	Afterwards Flora sits you on the greenhouse step for your hamstring stretch, holding your heel up with one hand and pouring tea with the other.
+ROM-0907	-	flora: Breathe out. Further. There. That’s what you’ve been carrying around all week.
+ROM-0912	title	THE LONG LOOP
+ROM-0915	-	Flora jogs the long loop beside you at an easy pace and talks about compost the whole way.
+ROM-0916	-	You’re three kilometres further on than you meant to be before you notice she’s doing it on purpose.
+ROM-0922	title	MELON BREAD
+ROM-0925	-	Man O’ War turns hill repeats into a contest, with half the middle table watching from the top. Loser buys melon bread for everyone.
+ROM-0926	-	!! Man O’ War blows a referee’s whistle to start each rep.
+ROM-0927	-	You lose five to four and buy melon bread for eleven people.
+ROM-0928	-	manowar: Rematch Thursday. New rules.
+ROM-0933	title	NEW RULES
+ROM-0936	-	Man O’ War invents a new rule for every rep. Hop the last ten metres. Run it while she reads your horoscope out loud.
+ROM-0937	-	Every rule is stupid. You get faster anyway, and she claims the credit.
+ROM-0941	title	WITH MAN O’ WAR
+ROM-0945	-	Man O’ War trains beside you for half the session, then spots someone more interesting across the track and goes.
+ROM-0946	-	You finish without her. You were nearly at her pace.
+ROM-0948	-	Man O’ War bets you a week of lunches on the session. You don’t remember agreeing.
+ROM-0949	-	You win. She pays up in full at the middle table, in front of everyone, with a speech.
+ROM-0958	text	Khan steals the last mandarin off your desk, eats it in front of you, and leaves the peel in your shoe. You hate her all through morning training, which is your fastest of the week.
+ROM-0959	text	You catch yourself watching the door for Khan. You decide it’s because she’s loud and you want some warning.
+ROM-0961	text	Khan reads herself to sleep on your bed instead of hers. You do your homework on hers, and in the morning neither of you mentions it.
+ROM-0962	text	Khan calls you “cutie” at lunch, the way she always does, except this time it comes out soft. She spends the rest of the meal insulting your posture to make up for it.
+ROM-0963	text	Khan works a knot out of your calf after training with both thumbs, scowling the whole time, as if it’s a punishment and she hasn’t decided for which of you.
+ROM-0965	text	Khan kisses the top of your head every time she passes your chair, as if she’s blessing it. You stop flinching by the evening. By the end of the week you’re leaning into it.
+ROM-0966	text	Khan hugs you from behind while you lace your boots, and stays there with her chin on your head, narrating your knots.
+ROM-0967	text	Khan walks you to the gym swinging your hand like a child on the way to school. You’d deny it under oath.
+ROM-0968	text	Khan calls you “my magnificent sour plum” in front of Hisame. Hisame writes something down.
+ROM-0969	text	Khan falls asleep halfway through a sentence about the Second Goddess, with her face in your shoulder. You finish the sentence for her in your head. You’ve heard it enough times.
+ROM-0970	text	You fix the collar of Khan’s coat without thinking. She stands very still and lets you, and walks round for an hour afterwards touching it.
+ROM-0971	text	Khan puts her freezing hands on the back of your neck to watch you jump, then leaves them there to warm up. You tip your head back into them.
+ROM-0973	text	Khan tells a stranger at the station that you’re the finest, crossest woman in the hemisphere. The stranger agrees, to be polite.
+ROM-0974	text	You catch yourself humming her dawn prayer while you brush your teeth. You stop. Khan saw. She is never, ever going to let it go.
+ROM-0978	-	good luck today cutie ♡
+ROM-0978b	-	that heart is a mistake
+ROM-0978c	-	the phone did it (｀Д´)
+ROM-0979	-	my sulky little miracle
+ROM-0979b	-	my crooked winner ★
+ROM-0979c	-	my duchess of nothing in particular ♡
+ROM-0979d	-	(i made a list on the train. it is long. you get one a day) ☆
+ROM-0980	text	goodnight ☆ (i am two metres away. i am mailing anyway) (≧▽≦) ♡
+ROM-0981	-	one kiss for each knee ♡♡
+ROM-0981b	-	and one for the face. the sulky one. you know the one (≧▽≦)
+ROM-0982	text	your hands were cold at lunch (´・ω・`) i am knitting you gloves. i cannot knit. the goddesses will guide the needles ♪
+ROM-0983	-	it is three in the morning here
+ROM-0983b	-	i put your sweater on the other pillow so it looks like you
+ROM-0983c	-	it does not look like you (T_T)♡
+ROM-0987	text	Stop saying “cutie” to the German girl like I mean it.
+ROM-0988	text	A new word for the German girl every day. No repeats.
+ROM-0989	text	Learn to waltz. Lead.
+ROM-0997	-	Khan said my stride looks like a folding chair. I ran the thousand two tenths faster to spite her and then she looked so happy about it I wanted to throw my spikes at her. She does it on purpose. I KNOW she does it on purpose. It still works, which is the worst part, honestly.
+ROM-0998	-	She laughed at something I said at dinner. A real one, not her shouting laugh. I’ve been trying to work out what I said ever since so I can say it again.
+ROM-1002	-	She talks in her sleep, in Mongolian. I don’t know what about. Hell, it could be about me. It’s probably about yaks.
+ROM-1003	-	Her bed is forty centimetres from mine. I didn’t measure. I’m just good with distances.
+ROM-1006	text	The lights came back on. That’s the whole entry. The lights came back on and the dorm mother knocked and Khan was on her own bed so fast I thought I’d dreamt it, and I didn’t, I know I didn’t. I’ve never wanted the power company to be worse at its job before.
+ROM-1008	text	Still wearing her shirt. Day three. It needs a wash. Tomorrow. Maybe.
+ROM-1010	text	She said ask her later. Properly. LATER, like it’s a train timetable and I’ve turned up on the wrong platform. I want to be angry about it and mostly I’ve just been counting weeks on the calendar.
+ROM-1013	text	Second kiss. She asked for it FORMALLY. Hands behind her back like she was about to sing at a school concert. I think I’ll be seeing that for the rest of my life.
+ROM-1015	text	Three words. Every night for weeks, and I thought they were for my knees. Hell. I said it back and she cried and pretended it was because she’d hit her head, which she had, but that wasn’t why. I don’t know what to do with my hands today.
+ROM-1017	text	Said it back in German so she’d have to go and look it up. She was outside the library before it opened. Three people told me. I picked German because I didn’t trust myself to say it in anything she could answer straight away, which is cowardly, and it still counts. It counts..!
+ROM-1019	text	I know what it means now. Every night she says it, and every night I don’t. I want to, I want to so much it’s like trying to talk underwater, and then she’s asleep and it’s tomorrow.
+ROM-1021	text	Stairs dream. She counted me back up. I don’t remember getting past thirty. It’s the first time I’ve ever woken up from that one glad I was still here. Strange thing to write down. I’m leaving it in.
+ROM-1024	-	She calls me hers in front of people now. I pretend I hate it. I don’t hate it. I’m writing that down so there’s a record somewhere, and then I’m hiding this book.
+ROM-1025	-	Woke up first. She sleeps with one arm over her head like she’s waving at somebody in a dream. I watched her for ten minutes like a creep and I’d do it again.
+ROM-1026	-	Her hands are always cold and she always puts them on my neck, on purpose, every time. I’ve started wearing my collar down for it. What is wrong with me..!
+ROM-1027	-	Kissed her on the stairs before training. Nobody saw. Now I think about it every time I go up those stairs, which is about eight times a day.
+ROM-1028	-	She asked what I was thinking and I said nothing. It was her. It’s basically always her, which is embarrassing, and I’m not telling her, she’s loud enough already.
+ROM-1031	text	She fell asleep on my shoulder on the Keiō line and I missed our stop on purpose. Two stops. We walked back in the dark with her hanging off my arm, complaining about my bony shoulder the whole way.
+ROM-1034	-	Steady, she said again at breakfast, like a weather report. Steady, with a chance of drum. I laughed into my rice and she looked at me like I’d hung the moon. I want to note that I have not hung the moon.
+ROM-1035	-	Bought her the good incense from the temple shop and didn’t make it an event. Just left it on her pillow. Who am I.
+ROM-1038	text	Her grandmother sent me a coat. Me. Blue, with a yellow sash, and it fits, which means somebody in Mongolia has been told exactly how thin I am. I wore it to breakfast. Nobody laughed. Khan nearly did, and then didn’t, and looked at me instead.
+ROM-1040	text	Missed my alarm. Khan missed her prayer, which has never happened, she says, not even on a camel. Neither of us is sorry. I’m not writing down why.
+ROM-1045	text	You’re a job. She told you so on the roof.
+ROM-1046	text	Four girls in that notebook. You’re page five.
+ROM-1047	text	She says “mine” about her mandarins too.
+ROM-1048	text	Give it a year. Loud people get bored.
+ROM-1049	text	She hasn’t seen the bad nights yet. Not properly.

@@ -1,0 +1,200 @@
+# String table for js/content/cast.js (CST)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+CST-0018	name	Eureka Lüft
+CST-0018b	short	LÜFT
+CST-0019	bio	Once the Duchess of Königsstätten, now the exiled half-sister of Zugzwang König.
+CST-0024	name	Zugzwang König
+CST-0024b	short	KÖNIG
+CST-0025	bio	Heiress of Königsstätten Bayern, later its Head of Estate. Taller than anyone in the field. She takes the lead at the gate and dares you to come and get it. Has never once said how she feels.
+CST-0031	turf	A
+CST-0031b	dirt	C
+CST-0031c	sprint	D
+CST-0031d	mile	B
+CST-0031e	medium	A
+CST-0031f	long	A
+CST-0033	-	JP
+CST-0033b	-	JP
+CST-0033c	-	JP
+CST-0033d	default	EU
+CST-0044	name	Agnes Khan
+CST-0044b	short	KHAN
+CST-0045	bio	Your roommate. Agnes blood, raised in Mongolia, devoted to the three goddesses at the top of her voice. Never met an adjective she didn’t like. When the faith really takes her, she hears from Eejee, a spirit only she can feel. Doesn’t care if she wins, as long as you’re annoyed enough to.
+CST-0049	turf	A
+CST-0049b	dirt	D
+CST-0049c	sprint	C
+CST-0049d	mile	A
+CST-0049e	medium	A
+CST-0049f	long	B
+CST-0051	default	JP
+CST-0061	name	Black Caviar
+CST-0061b	short	CAVIAR
+CST-0062	bio	König’s roommate. Unbeaten, shy, and friendly to everyone she meets. Phones her parents in Victoria every night. Being famous frightens her.
+CST-0066	turf	A
+CST-0066b	dirt	C
+CST-0066c	sprint	S
+CST-0066d	mile	B
+CST-0066e	medium	E
+CST-0066f	long	G
+CST-0068	-	JP
+CST-0068b	-	JP
+CST-0068c	-	JP
+CST-0068d	default	OC
+CST-0079	name	Man O’ War
+CST-0079b	short	MAN O’ WAR
+CST-0080	bio	Three American G1s and the biggest temper at Tracen. Runs the cafeteria like a court. Picks up new hobbies and new people constantly, and drops both the moment they bore her.
+CST-0081	reason	She dropped you. Win something worth talking about.
+CST-0086	turf	B
+CST-0086b	dirt	A
+CST-0086c	sprint	C
+CST-0086d	mile	A
+CST-0086e	medium	A
+CST-0086f	long	C
+CST-0088	-	JP
+CST-0088b	-	JP
+CST-0088c	-	JP
+CST-0088d	default	US
+CST-0098	name	Agnes Flight
+CST-0098b	short	FLIGHT
+CST-0099	bio	Agnes blood. Lives in a dorm room she has half turned into an aircraft workshop. Tells you she is the smartest person in the room, then worries for a week that she said it too hard.
+CST-0103	turf	A
+CST-0103b	dirt	E
+CST-0103c	sprint	E
+CST-0103d	mile	C
+CST-0103e	medium	A
+CST-0103f	long	A
+CST-0105	default	JP
+CST-0114	name	Agnes Flora
+CST-0114b	short	FLORA
+CST-0115	bio	The eldest Agnes at Tracen. Keeps the greenhouse behind Dormitory B and blends perfumes in little brown bottles. Every birthday in the dorm gets one of her bouquets. Even Khan lowers her voice for her.
+CST-0119	turf	A
+CST-0119b	dirt	D
+CST-0119c	sprint	C
+CST-0119d	mile	A
+CST-0119e	medium	A
+CST-0119f	long	C
+CST-0121	default	JP
+CST-0132	name	Venus Paques
+CST-0132b	short	VENUS
+CST-0133	bio	Royal Stables of Versailles. Owns most of Europe’s big races and still thanks the starter every time. She can go stride for stride with König, which almost nobody can, and has asked her more than once to take her on as a student.
+CST-0138	turf	A
+CST-0138b	dirt	D
+CST-0138c	sprint	E
+CST-0138d	mile	B
+CST-0138e	medium	A
+CST-0138f	long	A
+CST-0140	default	EU
+CST-0151	name	T.M. Opera O
+CST-0151b	short	OPERA O
+CST-0152	bio	The Late Era. Races about once a year. Her private academy has yet to debut a single runner.
+CST-0157	turf	A
+CST-0157b	dirt	E
+CST-0157c	sprint	E
+CST-0157d	mile	C
+CST-0157e	medium	A
+CST-0157f	long	A
+CST-0159	default	JP
+CST-0165	name	Kentu Khrome
+CST-0165b	short	KHROME
+CST-0166	bio	Claiborne’s exchange student.
+CST-0170	turf	B
+CST-0170b	dirt	A
+CST-0170c	sprint	D
+CST-0170d	mile	A
+CST-0170e	medium	A
+CST-0170f	long	C
+CST-0172	-	JP
+CST-0172b	-	JP
+CST-0172c	-	JP
+CST-0172d	default	US
+CST-0177	name	Strike Providence
+CST-0177b	short	PROVIDENCE
+CST-0178	bio	Godolphin’s exchange student.
+CST-0183	turf	A
+CST-0183b	dirt	D
+CST-0183c	sprint	B
+CST-0183d	mile	A
+CST-0183e	medium	B
+CST-0183f	long	D
+CST-0185	-	JP
+CST-0185b	-	JP
+CST-0185c	-	JP
+CST-0185d	default	EU
+CST-0192	name	Spießkönig
+CST-0192b	short	SPIEßKÖNIG
+CST-0193	bio	Head of Estate of Königsstätten Bayern. Zugzwang’s mother by blood and Eureka’s by oath. Strict, and kind in a way that makes you work harder.
+CST-0196	name	Zwischenzug König
+CST-0196b	short	ZWISCHENZUG
+CST-0197	bio	Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR).
+CST-0199	name	Leon Weber
+CST-0199b	short	WEBER
+CST-0199c	bio	Spießkönig’s husband. Father of two daughters, only one of them by his wife.
+CST-0201	name	Moka Linder
+CST-0201b	short	LINDER
+CST-0202	bio	Of the Linder training house at the Akademi in Bavaria, and König’s trainer for the Star Exchange. He was a teenager when the two sisters learned to walk. Shows almost nothing. He said nothing when the house sent you away, and he has felt he owes you ever since. Being seen with you could cost him his post.
+CST-0206	name	The Director
+CST-0206b	short	DIRECTOR
+CST-0206c	bio	Director of Tracen Academy. Placeholder name.
+CST-0207	name	Trainer Hisame
+CST-0207b	short	HISAME
+CST-0207c	bio	Your WS Program trainer. Dry, quiet, and never without the stopwatch on its string. Placeholder name.
+CST-0210	name	Grandmother
+CST-0210b	short	OBAA-SAN
+CST-0210c	bio	Lüft’s maternal grandmother.
+CST-0211	name	Grandfather
+CST-0211b	short	OJII-SAN
+CST-0211c	bio	Lüft’s maternal grandfather.
+CST-0214	name	???
+CST-0214b	short	???
+CST-0215	name	A squire
+CST-0215b	short	SQUIRE
+CST-0216	name	Another squire
+CST-0216b	short	SQUIRE
+CST-0217	name	Announcer
+CST-0217b	short	PA
+CST-0218	name	Nurse
+CST-0218b	short	NURSE
+CST-0219	name	Reporter
+CST-0219b	short	PRESS
+CST-0220	name	Bartender
+CST-0220b	short	BARKEEP
+CST-0221	name	Stranger
+CST-0221b	short	STRANGER
+CST-0222	name	Clerk
+CST-0222b	short	CLERK
+CST-0223	name	Dr. Ono
+CST-0223b	short	DR. ONO
+CST-0229	name	Fürstin der Klingen
+CST-0230	name	Die Fürstin im Nebel
+CST-0231	name	Dornenfürstin
+CST-0232	name	Nachtkaiserin
+CST-0233	name	Aschenkönigin
+CST-0234	name	Silberfürstin
+CST-0235	name	Rabenherrin
+CST-0236	name	Königin im Endspiel
+CST-0237	name	Hannah Schulz
+CST-0242	note	König’s Japan debut. Man O’ War second, four lengths back.
+CST-0243	note	Venus Paques by three lengths.
+CST-0244	note	Venus Paques again.
+CST-0245	note	Venus Paques beats König at their first meeting in Europe. A neck.
+CST-0246	note	Zugzwang König beats Venus Paques in the Arc. Half a length.
+CST-0256	-	Five a.m., hand drum, morning prayer. You throw a pillow at Khan, and she thanks the goddesses for your “deeply sincere offering.”
+CST-0257	-	Khan reads you scripture through a rolled-up magazine for a whole lap.
+CST-0258	-	Khan says your stride looks “apologetic, and a little damp.” You run the next lap furious, and she applauds the whole way round.
+CST-0259	-	A mandarin on your desk, with a note: “For the most glorious grump in Dormitory B.” You eat it.
+CST-0262	-	Chess with your sister. She says four words in an hour, and two of them are about your posture.
+CST-0263	-	You walk the outer track with König. People coming the other way look up at her and step off the path.
+CST-0266	-	Black Caviar shows you photos of her parents’ back garden in Victoria. She knows every chicken by name.
+CST-0267	-	Caviar asks if you’ve eaten and gives you half her lunch before you can answer. When someone asks for her autograph, she hides behind you.
+CST-0270	-	Man O’ War drags you to a new crêpe stand and decides halfway through that the old one was better. “This is shit,” she tells the owner.
+CST-0271	-	Man O’ War spends the afternoon learning the shamisen. By dinner she has given up and wants to try fencing.
+CST-0274	-	Flight’s room smells of glue and machine oil. Every question you ask is “stupid as hell,” and she answers each one at length.
+CST-0275	-	Flight’s new glider crosses the whole quad. She tells you it was supposed to, and asks, without looking at you, whether you’ll be around tomorrow for the next one.
+CST-0278	-	Flora hands you a watering can and talks about soil for an hour.
+CST-0279	-	Flora tucks rosemary into your jacket pocket. “For your head.” It helps, a bit.
+CST-0280	-	You spend twenty minutes choosing the ribbon for one of Flora’s birthday bouquets. She doesn’t hurry you once.
+CST-0283	-	Linder watches you run one lap and writes three numbers in a notebook. “Better,” he says, and nothing else.
+CST-0284	-	Linder corrects your arm carriage with two fingers, the way they did in Bavaria. He checks the door twice while he does it.
+CST-0287	-	Hisame walks the course with you and points out every patch where the turf runs soft.
+CST-0288	-	Hisame buys you a canned coffee and says nothing for twenty minutes. It’s the easiest company you’ve had all week.

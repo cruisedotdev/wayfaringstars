@@ -1,0 +1,49 @@
+# String table for js/content/shop.js (SHP)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+SHP-0007	name	Custom earplugs
+SHP-0008	desc	Moulded to your ear canals at a clinic in Shinjuku. Training and outings stress you half as much, and they don’t slow your adaptation. A little help in races too.
+SHP-0011	name	Soundproof panels for your room
+SHP-0012	desc	Grey foam over the wall by your bed. Rest does more, and you sleep badly less often.
+SHP-0015	name	Hand-lasted racing shoes
+SHP-0016	desc	From a cobbler in Asakusa who has made shoes for four Derby winners. A small edge in every race.
+SHP-0019	name	Private physio session
+SHP-0020	desc	An hour on the table with someone who knows what she’s doing. +25 energy, and an injury heals a turn faster. Doesn’t use your turn.
+SHP-0022	name	International phone card
+SHP-0022b	desc	Fifty minutes to anywhere. Somebody you know calls Victoria every night.
+SHP-0023	name	Heirloom seed packets
+SHP-0023b	desc	Old varieties from a seed shop in Kichijoji, in brown paper.
+SHP-0024	name	Surplus aircraft parts
+SHP-0024b	desc	A servo, a carbon spar and a bag of rivets from the junk market in Akihabara.
+SHP-0025	name	Temple incense
+SHP-0025b	desc	Sandalwood sticks from the temple shop.
+SHP-0026	name	A bag of mandarins
+SHP-0026b	desc	Ten of them, in a net.
+SHP-0027	name	Loose-leaf Assam
+SHP-0027b	desc	A tin from the import shop. Strong enough to stand a spoon in.
+SHP-0028	name	A book of endgame studies
+SHP-0028b	desc	Secondhand, from the Jimbōchō book town. Two hundred positions where every move but one loses.
+SHP-0029	name	A florist’s bouquet
+SHP-0029b	desc	Roses and baby’s breath in cellophane.
+SHP-0030	name	Good chocolate
+SHP-0030b	desc	A small box from a Ginza chocolatier.
+SHP-0031	name	Something new
+SHP-0031b	desc	Whatever this month’s craze is.
+SHP-0036	name	A Game Boy Advance in this season’s colour
+SHP-0037	name	A camera-phone strap and case set
+SHP-0038	name	Tapioca tea from the new stand
+SHP-0039	name	A purikura sticker album
+SHP-0040	name	A MiniDisc of this week’s chart
+SHP-0041	name	Platform sandals
+SHP-0042	name	A new-model virtual pet
+SHP-0043	name	A waterproof disposable camera
+SHP-0044	name	Glitter nail art kit
+SHP-0045	name	A folding kick scooter
+SHP-0046	name	A region-free DVD of a film not out here yet
+SHP-0047	name	This week’s manga anthology, the day it came out
+SHP-0068	-	{who} goes quiet, then very pleased. She keeps turning it over in her hands.
+SHP-0069	-	{who} thanks you, and means it.
+SHP-0070	-	{who} says thank you the way people do.
+SHP-0071	-	{who} looks at it, then at you. “Oh. Thanks.”
+SHP-0072	-	{who} holds it up. “You already gave me one of these.”

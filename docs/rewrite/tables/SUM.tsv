@@ -1,0 +1,515 @@
+# String table for js/content/paths/eureka_luft/depth/summit.js (SUM)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+SUM-0064	-	-${ONES[n % 10]}
+SUM-0065	-	${ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${words(n % 100)}` : ''}
+SUM-0066	-	en-GB
+SUM-0070	-	${TENS[Math.floor(n / 10)]}-${ONES_TH[n % 10]}
+SUM-0071	-	${ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${nth(n % 100)}` : 'th'}
+SUM-0074	-	en-GB
+SUM-0088	-	That night your keitai buzzes. Your sister, from a kilometre up the road.
+SUM-0088b	-	At four in the morning your keitai buzzes. Bavaria.
+SUM-0097	title	FIVE NAMES
+SUM-0097b	sub	The world rankings
+SUM-0102	-	~ ${r.rank}. ${r.name}
+SUM-0103	-	~ ${me}. ${s.name}
+SUM-0109	-	Linder’s office is over the boot room. The world rankings are on his desk, nine typed pages from Paris, with his coffee cup on one corner to stop them curling.
+SUM-0110	-	linder: Sit.
+SUM-0111	-	He has ruled a pencil line under the fifth name. He hasn’t marked anything below it.
+SUM-0113	-	You find yourself on page ${words(page)}.
+SUM-0113b	-	You find yourself on the first page, which surprises both of you.
+SUM-0115	-	linder: The elders measure honor. Everyone else counts points.
+SUM-0116	-	linder: I would like you to give them a number they can’t argue with.
+SUM-0117	-	player: Which number?
+SUM-0118	-	linder: One.
+SUM-0119	-	linder: Your sister you know.
+SUM-0120	-	linder: The American ate lunch at the next table for three years. Opera O runs when she likes. Providence belongs to Godolphin, and Godolphin is patient.
+SUM-0121	-	player: And Paques?
+SUM-0122	-	linder: Paques is happy.
+SUM-0123	-	linder: Finish in the first three with one of them behind you. The list remembers that for a year. It remembers very little else.
+SUM-0124	-	Boots on the stairs. Your sister stops in the doorway, looks at the desk, and reaches past you to put one finger on the top of the first page.
+SUM-0125	-	konig: Here.
+SUM-0127	-	She taps it twice. The coffee shivers in the cup. Then she goes.
+SUM-0128	-	Then she goes.
+SUM-0129	-	Khan, who has been on the landing the whole time, says “here” under her breath in exactly your sister’s voice. Linder looks at the ceiling.
+SUM-0133	-	The Director has taped the world rankings to her office wall, all nine pages end to end. The list goes round a corner and stops behind the filing cabinet.
+SUM-0134	-	director: Aha! Ms. Germany! Find yourself.
+SUM-0135	-	You find yourself somewhere near the filing cabinet. She has circled you in green felt-tip anyway.
+SUM-0135b	-	You find yourself near the window. She has already circled you in green felt-tip.
+SUM-0137	-	director: Now look at the top, dearie.
+SUM-0139	-	director: Five girls. Then a great many girls. Then you. I want you at the top of my wall.
+SUM-0140	-	trainer: (from the doorway) She’s already ordered the brochure.
+SUM-0141	-	director: I have NOT. I’ve made enquiries.
+SUM-0142	-	trainer: Same race, top three, one of them behind you. That’s the only thing the list pays for. Start with whoever turns up.
+SUM-0144	-	khan: (from the corridor, where she was definitely not listening) FIVE HEATHENS!
+SUM-0144b	-	director: Aha! Agnes! Exactly!
+SUM-0149	-	Khan comes up the stairs holding the English paper from the station kiosk out in front of her like a hymn sheet. It’s the only paper that prints the whole world list.
+SUM-0150	-	khan: FIVE. Five heathens between you and the top of the world, my grim little comet!
+SUM-0152	-	!! It’s seven in the morning, and she reads it out at full volume.
+SUM-0155	-	She has ringed all five in red biro. Further down she has ringed you four times and drawn a crown on you.
+SUM-0157	-	khan: The goddesses want you first. They were very specific.
+SUM-0158	-	player: They told you that?
+SUM-0159	-	khan: Loudly. They want you to beat every one of them yourself, in the same race, where everybody can see. I’m paraphrasing.
+SUM-0164	-	The English paper from the station kiosk prints the whole world list on Mondays, nine columns of it, in type so small you read it under the lamp.
+SUM-0166	-	You find yourself a long way down. You need your finger.
+SUM-0166b	-	You find yourself in the first column.
+SUM-0168	-	You cut the top off the page with your grandmother’s scissors and put it on the fridge, under a magnet shaped like a mandarin.
+SUM-0169	-	Nobody’s going to tell you to go and get them, and nobody’s paying for it. You knew that when you bought the white silks.
+SUM-0170	-	~ Beat them in the same race. That list doesn’t notice anything else.
+SUM-0176	-	Mrs. Kanda has the sports paper open on the counter at the page with the world list. She doesn’t read the sports paper.
+SUM-0177	-	~ “My nephew circled it.”
+SUM-0178	-	Five names, circled in biro.
+SUM-0180	-	Further down, a long way down, so is yours.
+SUM-0180b	-	Just under them, so is yours.
+SUM-0183	-	Three of the five are a kilometre up the road at Tracen, in the Program you got thrown out of.
+SUM-0185	-	~ “He says you have to beat them yourself. In the same race. The list doesn’t care about anything else.”
+SUM-0186	-	~ “He says it like it’s easy.”
+SUM-0189	-	There’s an egg in your noodles. You haven’t done anything yet.
+SUM-0190	-	There’s an egg in your noodles. She doesn’t say why.
+SUM-0207	title	THE FIRST NAME
+SUM-0207b	sub	The paddock
+SUM-0213	-	You travelled together. She didn’t say a word the whole way, and she carried your bag from the car without asking.
+SUM-0214	-	You came on the train. She came on the Tracen bus with the others, in the blue jacket you used to have.
+SUM-0215	-	She flew in on the Thursday. You found out from the paper, the same as everyone else.
+SUM-0217	-	In the paddock your sister is the tallest thing there, and the only thing nobody stands near.
+SUM-0218	-	She looks down at you.
+SUM-0219	-	konig: ${cap(nth(me))}.
+SUM-0220	-	player: You read the list?
+SUM-0221	-	konig: Mondays.
+SUM-0223	-	konig: Above me.
+SUM-0223b	-	She stays where she is, looking at you, until they call the field to the gate.
+SUM-0224	-	konig: Come up. I’ll wait.
+SUM-0225	-	konig: Come up.
+SUM-0225b	-	She walks off to the gate before you can answer.
+SUM-0233	title	SECOND IN THE WORLD
+SUM-0233b	sub	The paddock
+SUM-0238	-	Venus Paques spots you from the far end of the paddock and waves with her whole arm.
+SUM-0239	-	venus: {first}! You’re here!
+SUM-0240	-	venus: I saw you on the list! ${cap(nth(me))}! I cut it out.
+SUM-0241	-	She has. It’s folded very small in her pocket, and she shows you.
+SUM-0243	-	venus: Is she here? She’s here. I’m going to ask her again after. Don’t tell her.
+SUM-0244	-	venus: How is she? Does she still do the thing at the thousand? Does she sleep? Sorry. I’m asking you everything.
+SUM-0245	-	venus: I’ve asked her to teach me four times now. She says no very nicely. Well. She says no.
+SUM-0247	text	“Ask her again.”
+SUM-0247b	-	venus: I will! I always do.
+SUM-0248	text	“She’ll never say yes.”
+SUM-0248b	-	venus: Probably not!
+SUM-0248c	-	This seems to delight her too.
+SUM-0249	text	“Why her? You beat everyone.”
+SUM-0250	-	venus: Not her. Not always. And she thinks while she runs. I only run.
+SUM-0250b	-	venus: I’d love to try thinking. It looks wonderful.
+SUM-0252	-	At the gate she thanks the starter by name.
+SUM-0259	title	THE AMERICAN
+SUM-0259b	sub	The paddock
+SUM-0262	-	You hear Man O’ War before you see her. Everybody in the paddock does.
+SUM-0263	-	manowar: BAVARIA!
+SUM-0264	-	!! Man O’ War’s shout carries fifty metres across the paddock.
+SUM-0265	-	She crosses the paddock in about four strides and lifts you off the ground.
+SUM-0266	-	manowar: Look at you! On MY list! I’m third, you know. Third is so boring. Come and beat me so I’ve got something to do.
+SUM-0267	-	manowar: Tokyo says hi. Tokyo’s the dog. I told you about Tokyo.
+SUM-0268	-	manowar: After, we’re getting food. Something I’ve never eaten. You pick.
+SUM-0271	-	Man O’ War is holding court at the paddock rail, the same as she did in the cafeteria, with a new set of girls who laugh on cue.
+SUM-0272	-	Her eyes go over you like you’re part of the fence.
+SUM-0273	-	manowar: Oh, hey, Bavaria.
+SUM-0274	-	She turns back to her girls.
+SUM-0275	-	~ Beat her, then. She’ll notice that.
+SUM-0278	-	Man O’ War sees you at the rail and grins like it’s the cafeteria again.
+SUM-0279	-	manowar: Oh, it is ON, Bavaria.
+SUM-0282	-	Man O’ War, third in the world, is signing autographs at the rail with both hands at once.
+SUM-0291	title	HATS OFF
+SUM-0291b	sub	The paddock
+SUM-0293	-	T.M. Opera O again. The old trainers on the rail take their hats off as she passes, the same as last time.
+SUM-0294	-	One of them, very old, keeps his off for you too.
+SUM-0295	-	Opera O passes you on the way to the gate and speaks without slowing down.
+SUM-0296	-	~ “I’ve seen your tapes.”
+SUM-0304	title	GODOLPHIN BLUE
+SUM-0304b	sub	The paddock
+SUM-0306	-	Strike Providence warms up in the far corner of the paddock in Godolphin blue, with two trainers, a physio, and a man whose whole job seems to be holding her water.
+SUM-0307	-	She was in the first intake with you. You shared corridors with her until they threw you out, and you never once heard her speak to anyone outside her own team.
+SUM-0308	-	She was in the first intake with you. Three years of the same corridors, and you never once heard her speak to anyone outside her own team.
+SUM-0310	-	Her team talks in low voices. You hear all of it: the going, the girl drawn outside her, the pace. Then, for about four seconds, you.
+SUM-0312	-	Her team talks with their heads close together. You can read lips a little, even through this crowd. They aren’t talking about you.
+SUM-0314	-	Her team talks among themselves. Nobody looks your way.
+SUM-0316	-	She looks straight through you on the way to the gate.
+SUM-0324	title	VERSAILLES
+SUM-0324b	sub	The paddock
+SUM-0327	-	Venus Paques waves at you across the paddock with both arms, the way people wave at ships.
+SUM-0328	-	Venus Paques is helping a groom find a dropped number cloth. She finds it, and hugs him.
+SUM-0328b	-	venus: (to you, over his shoulder) Good luck! Not too much!
+SUM-0329	-	venus: {first}! Did you eat? There’s a stand by the gate with crêpes. I’ve had three. Don’t tell anyone.
+SUM-0330	-	Venus Paques is in the parade ring, laughing at something nobody else heard. She sees you and waves, still laughing.
+SUM-0333	-	venus: Have you thought about it? Teaching me? You don’t have to answer. You can answer.
+SUM-0334	-	venus: I asked your sister again in the spring. She said no. Will you? No? That’s all right! Next time.
+SUM-0352	title	UNDER YOURS
+SUM-0352b	sub	{race}
+SUM-0359	-	The result goes up on the board: your number at the top, and somewhere under it, hers.
+SUM-0360	-	The result goes up on the board. You’re ${nth(mine)}. She’s ${nth(kp)}.
+SUM-0361	-	You’ve finished in front of her before. This time the world list counts it, and she reads the list on Mondays.
+SUM-0362	-	In a race, with a number on, you had never once finished in front of her. Until about a minute ago.
+SUM-0363	-	!! The whole stand comes up off its seats, shouting.
+SUM-0364	-	You can’t hear the stand. You can see it, all of it, on its feet.
+SUM-0365	-	On Monday the list will take a few points off her and give them to you. Not many. Some.
+SUM-0373	title	MERCI
+SUM-0373b	sub	{race}
+SUM-0375	-	Venus Paques finishes ${nth(placeOf(ctx, 'venus') || 2)}, behind you. She catches you before you’re off the track and takes both your hands, laughing.
+SUM-0376	-	venus: You went at the two hundred and I thought, oh no, oh, she’s going to do it. And you did it!
+SUM-0377	-	venus: Will you teach me?
+SUM-0378	-	player: You asked my sister that.
+SUM-0379	-	venus: I did! I’m asking you too. I’m not choosing.
+SUM-0381	text	“No.”
+SUM-0381b	-	venus: That’s what she says! You really are sisters.
+SUM-0382	text	“Ask me again next time.”
+SUM-0382b	-	venus: I will!
+SUM-0382c	-	She will.
+SUM-0389	title	BAVARIA
+SUM-0389b	sub	{race}
+SUM-0394	-	Man O’ War finishes ${p}, behind you. On the walk back she falls into step beside you like she never left.
+SUM-0395	-	manowar: Okay. Okay, Bavaria. That was actually insane.
+SUM-0396	-	manowar: There’s a diner by the track. I’ve never been. You’ve never been. That’s two new things. Come on.
+SUM-0399	-	Man O’ War crosses the line ${p}, behind you, and the first thing she does is scream.
+SUM-0400	-	manowar: BAVARIA! You BEAT me!
+SUM-0401	-	!! Man O’ War screams it into your ear.
+SUM-0402	-	manowar: Nobody beats me! Okay, two people beat me. Now three. That’s the most interesting thing that’s happened to me all year. I’m painting it on my truck.
+SUM-0405	-	Man O’ War finishes ${p}, behind you. She stares at you all the way back to the weighing room. You can see her trying to remember your name.
+SUM-0413	title	HATS
+SUM-0413b	sub	{race}
+SUM-0415	-	T.M. Opera O finishes ${nth(placeOf(ctx, 'opera') || 2)}, behind you.
+SUM-0416	-	On the walk back the old trainers on the rail take their hats off. For a second you think it’s for her.
+SUM-0417	-	Opera O stops beside you and nods, very slightly.
+SUM-0418	-	~ “There you are,” she says, as if she’d been waiting, and walks on.
+SUM-0425	title	WHO
+SUM-0425b	sub	{race}
+SUM-0427	-	Strike Providence finishes ${nth(placeOf(ctx, 'providence') || 2)}, behind you.
+SUM-0429	-	On the walk back she leans in to her trainer and says something. You read it off her mouth. Three words.
+SUM-0430	-	~ “Who was that?”
+SUM-0432	-	On the walk back you hear her voice for the first time in your life. She isn’t talking to you.
+SUM-0433	-	providence: (to her trainer) Who was that?
+SUM-0435	-	You were in the same intake.
+SUM-0436	-	Her trainer writes something down. It’s short. It could be your name.
+SUM-0448	title	TOP FIFTY
+SUM-0448b	sub	The world rankings
+SUM-0453	-	Every Monday the Institute pins the world’s top fifty to the board by the boot room, typed by the office secretary, who has opinions about the font.
+SUM-0454	-	This Monday you’re on it. ${cap(nth(r))}.
+SUM-0455	-	By the second bell somebody has underlined your name in pencil, and by lunch somebody else has rubbed it out. At supper it’s underlined again, in pen.
+SUM-0458	-	The Dormitory B lobby has a corkboard for the world’s top fifty. The juniors pin it up on Mondays and argue about it.
+SUM-0459	-	This Monday you’re on it, ${nth(r)}. One of the first-years has drawn a small star next to your name, and somebody else has drawn a small star next to the star.
+SUM-0462	-	The Monday racing paper prints the world’s top fifty in a box on page nine.
+SUM-0463	-	You’re in the box. ${cap(nth(r))}.
+SUM-0464	-	Khan buys eleven copies and leaves ten of them in the laundromat.
+SUM-0465	-	The paper is on the counter at Mrs. Kanda’s, folded to page nine. She stays in the back until you’ve read it.
+SUM-0465b	-	~ “My nephew left that there.”
+SUM-0467	-	You read it the way you’d read a bus timetable.
+SUM-0468	-	You read it three times. It doesn’t get any more true.
+SUM-0468b	-	You read it more times than you’re ever going to admit.
+SUM-0476	title	A CARD FROM FRANCE
+SUM-0476b	sub	World top twenty
+SUM-0478	-	A card comes from France: thick cream card with a gold edge, and a sun drawn in the corner in coloured pencil.
+SUM-0480	-	~ “${cap(nth(myRank(ctx)))} in the world!! I am SO happy for you. I saw it in L’Équipe and shouted on the train. Keep going! Your friend (I hope), Venus P.”
+SUM-0482	-	~ “${cap(nth(myRank(ctx)))} in the world!! We haven’t met yet, but I watch everybody’s races, and I watched yours twice. Keep going! Venus Paques (the one from Versailles)”
+SUM-0485	-	It was addressed to the Institute. Your sister found it on the hall table before you did. She didn’t touch it, but she was still standing over it when you came down.
+SUM-0487	-	It came care of Tracen. The Director forwarded it with a green felt-tip arrow pointing at the sun.
+SUM-0490	text	Write back.
+SUM-0491	-	You write four drafts. The one you send just says “Thank you.”
+SUM-0492	text	Keep it.
+SUM-0493	-	It goes in the drawer with the letters you keep. There are more of them than there used to be.
+SUM-0500	title	TOP TEN
+SUM-0500b	sub	The press
+SUM-0502	-	Top ten in the world, and the press finds out where you live.
+SUM-0503	-	They can’t get past the Institute gates, so they stand at them all day with long lenses. The squires march past in step to annoy them.
+SUM-0504	-	The Director keeps them at the main gate. She has had practice with worse.
+SUM-0505	-	Two of them wait outside the laundromat. One asks the owner for a quote, and she gives him her price list for service washes.
+SUM-0506	-	Mrs. Kanda sells three of them noodles, tells them nothing at all, and charges them double for it.
+SUM-0507	-	reporter: Lüft-san! Top ten in the world! How does it feel?
+SUM-0508	-	!! Twenty camera shutters go off together.
+SUM-0509	-	You can’t hear the question. You can see the shape of it on a dozen mouths at once.
+SUM-0510	prompt	They wait.
+SUM-0511	text	“Heavy.”
+SUM-0512	-	You hadn’t meant to say the true thing. They print it in a box with a border round it.
+SUM-0513	text	“Ask me at one.”
+SUM-0513b	lockText	Say that? With your face? They’d laugh.
+SUM-0514	-	They laugh. Then they write it down.
+SUM-0515	text	Walk past.
+SUM-0516	-	They photograph your back. It runs on page two anyway.
+SUM-0518	-	That night at board twenty your sister moves her first pawn and says one word.
+SUM-0518b	-	konig: Ten.
+SUM-0519	-	That night your keitai buzzes. Your sister, from a kilometre up the road.
+SUM-0519b	-	At four in the morning your keitai buzzes. Bavaria.
+SUM-0519c	-	~ “Ten.”
+SUM-0525	title	THE FIVE
+SUM-0525b	sub	World top five
+SUM-0527	-	The racing paper prints the world’s top five in bold. This Monday one of them is you.
+SUM-0529	-	Just under the bold, in ordinary type for the first time in years: ${below[0].rank}. ${below[0].name}.
+SUM-0532	-	Your keitai rings. A number far too long. America.
+SUM-0533	-	manowar: BAVARIA. You’re in the FIVE. Do you know how annoying that is? I love it. I hate it. The dog’s barking. He loves it too.
+SUM-0536	-	A keitai mail from America:
+SUM-0537	-	~ “BAVARIA. THE FIVE. ok i’m being cool about it”
+SUM-0538	-	~ “i’m not being cool about it”
+SUM-0541	-	Linder reads the paper at breakfast, turns it over, and reads the back as well.
+SUM-0542	-	linder: Four.
+SUM-0543	-	player: Four what?
+SUM-0544	-	linder: Names in bold that are not yours.
+SUM-0546	-	A letter from the Director in green felt-tip, on the back of a cafeteria menu. It’s a graph. The line goes up.
+SUM-0547	-	~ “ONE MORE PAGE OF THIS AND I RUN OUT OF MENU. Aha!”
+SUM-0557	title	TWO NAMES
+SUM-0557b	sub	World top three
+SUM-0562	-	Two names above yours now: ${top.map((r) => r.name).join(', then ')}.
+SUM-0564	-	The last time you saw those two names this close together, one of them was pinned to your sister’s door with a neat cross over her face.
+SUM-0567	-	A telegram from Versailles the same afternoon. Venus has paid for every word and used capitals for all of them.
+SUM-0568	-	~ “TOP THREE!! COME UP HERE WITH US!! V.”
+SUM-0571	-	voice: Two names, and one of them’s hers. You’ve never once beaten her when it counted.
+SUM-0580	title	OPPOSITION
+SUM-0580b	sub	Second in the world
+SUM-0588	-	Sunday, board twenty. Your sister clears every piece off the board except the two kings and one white pawn.
+SUM-0589	-	She sets the kings on the same file, one square between them.
+SUM-0590	-	konig: Opposition.
+SUM-0591	-	player: Whoever has to move gives ground.
+SUM-0592	-	konig: Yes.
+SUM-0593	-	She sits back.
+SUM-0594	-	konig: Your move.
+SUM-0595	prompt	Two kings, one square apart.
+SUM-0596	text	“Then I’ll go round.”
+SUM-0597	-	konig: Show me.
+SUM-0597b	-	You show her. It takes eleven moves. She makes you do the last one twice.
+SUM-0598	text	Push the pawn.
+SUM-0599	-	She takes it. Of course she takes it.
+SUM-0599b	-	konig: Again.
+SUM-0604	-	Second in the world. One name above yours, and it’s hers.
+SUM-0605	-	${konigMail(ctx)} One word.
+SUM-0606	-	~ “Opposition.”
+SUM-0607	-	Two kings on the same file, one square between them. Whoever has to move gives ground.
+SUM-0608	-	You write back one word too.
+SUM-0609	-	~ “Coming.”
+SUM-0615	-	Second in the world. The one name above yours is Venus Paques.
+SUM-0616	-	A card from Versailles the same week, with two suns drawn on it, one a little bigger than the other.
+SUM-0617	-	~ “Come and get me!! I mean it!! (Please.)”
+SUM-0621	-	Your sister is ${nth(k)}. She doesn’t write at all that month.
+SUM-0623	-	Second in the world. One name above yours: ${first?.name || 'one name'}.
+SUM-0636	title	THE HEATH
+SUM-0636b	sub	Newmarket, England
+SUM-0638	-	Newmarket is one long street of tack shops and bakeries, with the Heath on either side of it like the sea.
+SUM-0639	-	You go up Warren Hill at dawn behind the strings from the big yards, in the rain, three times, until your legs stop arguing.
+SUM-0640	-	Men in flat caps stand about the Heath with binoculars and stopwatches, writing down everybody’s times. None of them will tell you who they work for.
+SUM-0641	-	Up on the Heath there’s nothing but rooks and wind. You hadn’t known England could be this quiet.
+SUM-0642	-	You feel a string coming before you see it, a drumming up through the turf and into your shins.
+SUM-0643	-	On the fourth morning a string in royal blue comes past on the next gallop. Godolphin. Strike Providence is at the front of it and doesn’t turn her head.
+SUM-0644	-	Khan prays on the Heath at dawn, at full volume, facing roughly east. An old man in a flat cap takes his cap off and stands beside her until she’s finished.
+SUM-0650	title	THE HEATH
+SUM-0650b	sub	Newmarket, again
+SUM-0652	-	The same digs on the High Street. Your landlady remembers you take your tea black and puts milk in it anyway.
+SUM-0653	-	Warren Hill is exactly as steep as last year. You get up it faster, and the men with the binoculars write that down.
+SUM-0659	title	THE FOREST
+SUM-0659b	sub	Chantilly, France
+SUM-0661	-	Chantilly’s gallops are sand tracks cut through the forest, kilometres of them, soft and grey under the trees.
+SUM-0662	-	You run them in the cool before eight. The château sits at the end of the lawns like the picture on a biscuit tin.
+SUM-0663	-	On the second morning somebody is waiting at the end of your gallop with a paper bag.
+SUM-0665	-	venus: {first}! Somebody at the yard told me you were here! I brought croissants. I didn’t know which kind, so I brought all of them.
+SUM-0667	-	venus: You’re Lüft! You don’t know me. I’m Venus. I brought croissants. I didn’t know which kind, so I brought all of them.
+SUM-0669	-	Venus Paques sits down on the sand next to you and eats a pain au chocolat with both hands.
+SUM-0670	-	venus: Tell me about your sister. What does she do at the thousand? Why does she never look back? Does she sleep?
+SUM-0672	text	Tell her.
+SUM-0673	-	You tell her about the frost in the yard, and the Sunday board, and what your sister does at the thousand. She listens like it’s a lesson, and takes notes on the paper bag.
+SUM-0674	text	“Ask her yourself.”
+SUM-0675	-	venus: I have! Five times!
+SUM-0675b	-	She laughs so hard she drops the pain au chocolat in the sand, and then eats it anyway.
+SUM-0681	title	THE FOREST
+SUM-0681b	sub	Chantilly, again
+SUM-0683	-	Venus is waiting at the station this time, holding a sign that says LÜFT in letters bigger than she is.
+SUM-0684	-	venus: I asked her again! In April! She said no!
+SUM-0685	-	She seems thrilled about it. She carries your bag to the car and won’t give it back.
+SUM-0691	title	BLUEGRASS
+SUM-0691b	sub	Lexington, Kentucky
+SUM-0693	-	Lexington in July is a wet towel over your face. The dirt is red-brown and deep, and it eats your stride.
+SUM-0694	-	You work the hills behind a farm whose white fences go on for miles, and come back every evening with grit in your teeth.
+SUM-0696	-	At dusk the cicadas start. They’re a different kind from Tokyo’s, and they’ve found a way to be worse.
+SUM-0697	-	!! A cicada starts up on the fence post beside your head.
+SUM-0700	-	On the third day a pickup truck pulls up at the fence with a dog in the passenger seat.
+SUM-0701	-	manowar: BAVARIA! In AMERICA!
+SUM-0702	-	manowar: This is Tokyo. Tokyo, this is Bavaria.
+SUM-0702b	-	manowar: This is Tokyo! He’s a dog! I got a dog!
+SUM-0703	-	Tokyo licks your hand. Man O’ War takes you to Keeneland, a diner, a bowling alley and a church supper in one evening, because she has never been to a church supper.
+SUM-0706	-	One afternoon at Keeneland a pickup goes past with a loud girl in it. It doesn’t stop. You weren’t expecting it to.
+SUM-0713	title	BLUEGRASS
+SUM-0713b	sub	Lexington, again
+SUM-0715	-	The same farm, and the same red dirt in your teeth.
+SUM-0716	-	The farm manager has had the fences painted. He mentions it twice. You think it might have been for you.
+SUM-0717	-	Man O’ War comes by with Tokyo, who is bigger now and has learned to open the truck door himself.
+SUM-0723	title	HIDAKA
+SUM-0723b	sub	Hokkaido
+SUM-0725	-	Hidaka is long hills and pasture along the coast, a hundred kilometres of it. In summer the fog comes in off the Pacific every morning and the hills go into it.
+SUM-0726	-	You rent a room over a farm office. You run the hills in the fog until you can’t see your own feet, and again when it lifts.
+SUM-0727	-	It is the quietest place you have ever been. Cows, the wind, a radio playing enka somewhere very softly. You stop bracing on the second day, and you don’t notice until the fourth.
+SUM-0728	-	In the fog nobody can see any further than you can hear. For once you’re even.
+SUM-0730	-	Khan comes. She prays to the fog, which she says is the goddesses being shy.
+SUM-0731	-	At night there are more stars than she has adjectives for. She tries anyway, under her breath, and falls asleep on your shoulder halfway through one.
+SUM-0733	-	The farmer’s wife sends you home with a melon the size of your head.
+SUM-0739	title	HIDAKA
+SUM-0739b	sub	Hokkaido, again
+SUM-0741	-	The same room over the farm office. The farmer has put your picture from the racing paper up in the cowshed, next to the calendar.
+SUM-0742	-	The fog comes in at six. You go out to meet it.
+SUM-0756	title	MONDAY
+SUM-0756b	sub	The world rankings
+SUM-0778	-	The bells go at 04:30. You were awake at ten past, the way you are every morning.
+SUM-0779	-	From the window you can see Khan in the yard, singing at the bell tower with her breath smoking.
+SUM-0779b	-	Down in the yard Khan is singing at the bells, louder than they are.
+SUM-0780	-	At twenty to five there are boots on the east stairs. You count them without meaning to.
+SUM-0780b	-	Forty-one.
+SUM-0781	-	Your sister is at the door with the Monday fax from Paris. It’s still warm.
+SUM-0781b	-	konig: Read it.
+SUM-0783	-	At six on Monday morning somebody runs the whole length of the Dormitory B corridor.
+SUM-0784	-	!! Slippers slap down the corridor past your door.
+SUM-0785	-	You feel it through the floor before you see the door shake.
+SUM-0786	-	It’s the Director, in her dressing gown, with the racing paper in one hand and a green felt-tip in the other.
+SUM-0787	-	Khan sits up in the other bed with her hair flat on one side.
+SUM-0788	-	director: Look! LOOK, dearie!
+SUM-0790	-	Your keitai goes at five in the morning and buzzes itself across the bedside table. Khan is asleep across two thirds of the bed with an arm over your stomach. She never wakes for the keitai.
+SUM-0791	-	Your keitai goes at five in the morning and buzzes itself across the floor.
+SUM-0792	-	~ “ARE YOU UP? GO AND BUY A PAPER. Aha! D.”
+SUM-0792b	-	director: Aha! Are you up? Go and buy a paper!
+SUM-0793	-	The konbini under the station has three copies left. You buy all three and read the first one standing at the magazine rack.
+SUM-0795	-	You come down at seven. Mrs. Kanda is already up, with the sports paper open on the counter.
+SUM-0795b	-	She doesn’t say anything. She turns it round so it faces you.
+SUM-0799	card	1. ${s.name.toUpperCase()}
+SUM-0799b	sub	World rankings
+SUM-0800	-	~ ${i + 2}. ${r.name}
+SUM-0802	-	You count the names above yours. You always do. The first Monday after the Program there were ${words(from - 1)} of them.
+SUM-0803	-	You count the names above yours. You always do.
+SUM-0804	-	Today you put your finger on the page and there’s nothing above it but the date.
+SUM-0807	-	Your sister is ${nth(kRank)}.
+SUM-0810	-	She hasn’t come in. She’s been in the doorway the whole time, watching you read it.
+SUM-0810b	-	konig: Mother would have...
+SUM-0811	-	She stops there, where she always stops. Then she starts again.
+SUM-0811b	-	She stops, and starts again.
+SUM-0812	-	konig: Mother would have been proud.
+SUM-0813	-	She says it to the fax in your hands. Then she goes back down the stairs. Forty-one. She doesn’t hurry any of them.
+SUM-0815	-	konig: Hold it, then.
+SUM-0815b	-	She takes the fax out of your hands, folds it in four, and puts it in her breast pocket.
+SUM-0817	-	By breakfast it’s pinned to her door, on the paler square where the Venus page used to be, with a small, neat cross over your name.
+SUM-0818	-	By breakfast it’s pinned to her door, next to the Venus page, with a small, neat cross over your name.
+SUM-0819	-	You go past her door twice before lunch, to look at it.
+SUM-0821	-	konig: Good.
+SUM-0821b	-	She puts a hand on your shoulder, once, and takes it away again, and goes.
+SUM-0824	-	Your keitai buzzes. Your sister, from a kilometre up the road.
+SUM-0825	-	Your keitai again. Bavaria, where it’s still Sunday night.
+SUM-0825b	-	Your keitai buzzes. Bavaria, where it’s still Sunday night.
+SUM-0826	-	~ “Mother would have”
+SUM-0826b	-	Nothing after it, not even a full stop.
+SUM-0826c	-	Ten minutes later, a second one.
+SUM-0826d	-	~ “been proud.”
+SUM-0827	-	~ “For now.”
+SUM-0827b	-	A week later a padded envelope comes, addressed in her hand: the Monday list, a small neat cross over your name, and a pin hole in every corner.
+SUM-0827c	-	You pin it over your bed, through the same four holes.
+SUM-0828	-	~ “Good.”
+SUM-0834	-	Khan comes up from the bells with her cheeks red from the cold.
+SUM-0835	-	khan: Your sister just walked past me on the stairs and I think she was smiling. Is it the end of the world?
+SUM-0835b	-	khan: Why is everyone in the yard whispering? Is it the end of the world?
+SUM-0837	-	Khan wakes up when you sit on the bed with three newspapers.
+SUM-0837b	-	khan: Who died?
+SUM-0837c	-	player: Nobody.
+SUM-0841	-	You show her. She reads it twice, the second time with her finger, the way you do.
+SUM-0842	-	khan: (very quietly) First.
+SUM-0843	-	She kisses you, then the paper, then you again, slower.
+SUM-0845	-	khan: I’m going to tell the bells.
+SUM-0846	-	!! All the bells in the tower go at once.
+SUM-0847	-	You watch her run back across the yard to the tower. You feel the first bell through the window glass.
+SUM-0847b	-	She tells the bells.
+SUM-0849	-	Then she opens the window and tells the whole of Fuchu.
+SUM-0850	-	!! Khan’s yell echoes back off the flats across the street.
+SUM-0851	-	You watch the lights come on up and down the street, one window at a time.
+SUM-0851b	-	A man across the street shouts back that he knows, he saw the paper, now shut up. She blesses him.
+SUM-0853	-	khan: My first. My impossible, ungrateful first.
+SUM-0853b	-	The Director pretends to be very interested in the radiator.
+SUM-0856	-	Khan’s mail comes in three parts, the way it always does.
+SUM-0857	-	~ “FIRST ☆☆☆☆☆ FIRST FIRST FIRST (≧▽≦)”
+SUM-0858	-	~ “i am coming. do not argue. i am already at narita”
+SUM-0858b	-	~ “i am coming. do not argue. i am already on the train”
+SUM-0859	-	~ “the goddesses said so in 2002 and NOBODY LISTENED ♡”
+SUM-0861	-	One mail from Khan, sent at 05:01.
+SUM-0861b	-	~ “first”
+SUM-0861c	-	No capitals and no stars. You read it more times than you read the list.
+SUM-0863	-	khan: THE GODDESSES CALLED IT. I CALLED IT. In 2002! Nobody listened!
+SUM-0864	-	She hugs you so hard your feet leave the floor, and sets you down, and does it again.
+SUM-0866	-	A mail from Khan in Tokyo, sent at lunchtime her time:
+SUM-0866b	-	A mail from Khan before six:
+SUM-0866c	-	~ “THE GODDESSES CALLED IT IN 2002 ☆ nobody listened (￣^￣) i listened”
+SUM-0871	-	~ Man O’ War: “BAVARIA. I’M TELLING TOKYO.”
+SUM-0871b	-	~ Man O’ War: “BAVARIA!!!!!”
+SUM-0872	-	~ A telegram from Versailles: “BRAVO!! NOW THERE ARE TWO OF YOU TO ASK. V.”
+SUM-0874	-	~ Caviar cries at breakfast and apologises to the toast.
+SUM-0874b	-	~ Caviar, from Bavaria: “I cried at breakfast! Sorry! She read it out loud twice!”
+SUM-0875	-	~ Caviar, from Victoria: “I cried on the tram! Sorry! Mum says well done!”
+SUM-0877	-	~ Flight: “congratulations” “that was very formal” “nvm”
+SUM-0878	-	~ Flora: “So proud of you, sweetheart. Eat something.”
+SUM-0880	-	By noon your keitai has buzzed itself off the table twice.
+SUM-0880b	-	By noon there are messages from everyone who has your number, and a few who don’t.
+SUM-0884	-	That evening the page is taped to the till with the other clippings, and there are two eggs in your noodles.
+SUM-0889	-	You wait to feel it.
+SUM-0889b	-	Your hands are shaking. You didn’t tell them to.
+SUM-0889c	-	You sit down where you are and let them.
+SUM-0891	-	voice: Luck.
+SUM-0891b	-	You don’t argue. You read the list out loud to it instead, from the top, the way you used to read out your splits.
+SUM-0891c	-	It only takes one line.
+SUM-0893	-	You wait for the voice to have something to say about it. It always has an opinion about good news. You wait as long as a kettle takes to boil, and it doesn’t say a word.
+SUM-0897	house	Then the noise comes, all at once: squires on the stairs, the office telephone, then the whole house. You stand in it.
+SUM-0898	tracen	Then the noise comes, all at once: juniors banging on the door and the telephone at the end of the hall. You stand in it.
+SUM-0899	free	Then the noise comes, all at once: the keitai again, and the dryers starting up downstairs. You stand in it.
+SUM-0900	solo	Then the noise comes, all at once: the shutters going up and the keitai going off. You stand in it.
+SUM-0901	-	Then the noise comes, all at once, and you stand in it.
+SUM-0903	-	It’s quiet. It’s always quiet now. You sit in it with the paper on your knees.
+SUM-0915	-	Five names. I copied them out in my neatest hand and looked at them for a while. They look like five names.
+SUM-0916	-	Five names. I wrote them on the inside of my wrist in biro like a kid before a test, and then I had to scrub it off before anyone saw, and now my wrist is red and I can still read the K..!
+SUM-0918	text	I beat her. Number on my back, real race card, and on Monday it goes on the list she reads. I keep writing it down and crossing it out because in my handwriting it looks like a lie. I checked the paper twice. It’s in the paper.
+SUM-0920	text	Venus Paques asked me to teach her. ME. She was laughing the whole time and she meant every word, which is the worst part, honestly, because how are you meant to hate somebody like that? Z. manages. I don’t know how she does it.
+SUM-0922	text	Top ten. A man from a magazine asked what I eat for breakfast. I said rice. He wrote it down like I’d told him a secret.
+SUM-0925	text	Two weeks somewhere else. I slept nine hours a night and for the first three days nobody knew my name, and honestly that was better than the training..!
+SUM-0931	text	Ten. Think how far down it is from ten.
+SUM-0932	text	They’re all watching now. Every Monday, every one of them.
+SUM-0933	text	She’s been first for years. You’ve been first at nothing.
+SUM-0934	text	She laughs when she loses. Imagine being able to.
+SUM-0942	text	Expelled from the Program. First in the world anyway.
+SUM-0943	text	Plain white silks, and a crowd she never heard.
+SUM-0944	text	Plain white silks, one black line at the collar. Nobody’s racer but her own.
+SUM-0945	text	Königsstätten Bayern. Squired under Spießkönig, by oath.
+SUM-0946	text	Tracen Academy. Seat seven of the first intake.
+SUM-0947	text	The Exiled Duchess.
+SUM-0952	text	Handed you the ring at the foot of the east stairs. She still races for the house, from the front, the way she always has.
+SUM-0953	text	Head of Estate. Lets you have white on Sundays now, and still wins.
+SUM-0954	text	Runs the length of the training yard on frosty mornings at half past four. Nobody has asked her why.
+SUM-0955	text	Keeps the Monday list pinned to her door with a neat cross over your name. She’s training to take it back.
+SUM-0956	text	Head of Estate. Sends one word after every race you run. Lately it’s been longer words.
+SUM-0957	text	Head of Estate of Königsstätten Bayern. Reads the list every Monday, from the top.
+SUM-0959	text	Gets a chess problem from König every month, and never a letter. She has solved two. She calls them her lessons.
+SUM-0960	text	Still asks you to teach her, every time. Still asks König too. She says she isn’t choosing.
+SUM-0961	text	Lost to König again and laughed all the way to the unsaddling enclosure. Still writes every spring to ask her for lessons.
+SUM-0962	text	Still owns most of Europe’s big races. Still thanks the starter, every time.
+SUM-0964	text	Dropped you, then picked you up again the week you went first. She says she always knew.
+SUM-0965	text	Had “BAVARIA” painted on the side of her truck after you beat her. Tokyo rides shotgun.
+SUM-0966	text	Racing in America. Bought a truck, learned the banjo, gave up the banjo. Bored of third, so she says.
+SUM-0968	text	Still races about once a year. Her academy hasn’t debuted anyone yet. She has your tapes.
+SUM-0969	text	Her “Late Era”, the papers call it. Still races about once a year, and the old trainers still take their hats off.
+SUM-0971	text	Asked her trainer who you were. She knows now.
+SUM-0972	text	Godolphin’s, a miler at heart. She has still never said a word to you.
+SUM-0975	text	Gone. One mail every New Year, no capitals. This year it said “first.”
+SUM-0976	text	Taught the children next door two hymns and one rude word in Mongolian. Their mothers are still trying to find out which one.
+SUM-0977	text	Sings at the Institute bells every morning at 04:30. The elders have stopped writing to the bursar about it. The bursar has started humming.
+SUM-0978	text	Still splits the rent and blesses every coin first. Says the top of the world was the goddesses’ idea, and she only passed it on.
+SUM-0979	text	Room 214. Your Monday list is up on the shelf with the goddesses now, propped against their bowl of milk.
+SUM-0980	text	Calls you her World Number One in front of everyone, at full volume, every day.
+SUM-0981	text	Still your loudest friend. Rings after every race to tell you which goddess was responsible.
+SUM-0982	text	Still at Tracen, still loud, still making other girls angry enough to win.
+SUM-0984	text	Races out of Bavaria beside König. They still both act surprised whenever anyone calls them a couple.
+SUM-0985	text	Home in Victoria. The letters stopped after you told her. You still write.
+SUM-0986	text	Went home to Victoria after all. Writes about the chickens, and never about Bavaria.
+SUM-0987	text	Home in Victoria with her parents and thirteen chickens. One of them is called Eureka, and she lays the best eggs.
+SUM-0988	text	Home in Victoria. Helps with the little ones at the picnic races on Saturdays.
+SUM-0990	text	Flies the yellow plane most Saturdays. Eleven minutes became forty. She still sends three mails and then “nvm.”
+SUM-0991	text	Still in Japan, still building things in a room that was never meant for it.
+SUM-0993	text	Forty greenhouses in Chiba and a dog called Kuri. Sent a brown bottle of lavender every time you moved up the list.
+SUM-0994	text	Retired to Chiba. Grows lavender for the little brown bottles, and still asks if you’re eating.
+SUM-0996	text	Back with the Linder house in Bavaria. Kept every split he ever timed for you, in the same notebook.
+SUM-0997	text	His father finally wrote him a letter that wasn’t about his knees. It was about you.
+SUM-0999	text	Moved you to page one of the prospectus and still walks the gates most nights, with a bag of pork buns, in case.
+SUM-1000	text	Still walks the gates most nights. Has a new graph. The line goes up.
+SUM-1002	text	Gave you her stopwatch. Not the spare. Hers.
+SUM-1003	text	Told the first-years you were “fine.” It’s the most she has ever said about anyone.
+SUM-1005	text	Keeps every race programme in a rice-cracker tin in Ibaraki. She can’t read the English ones and keeps them anyway.

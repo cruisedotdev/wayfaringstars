@@ -1,12 +1,12 @@
 // The six core stats, grade bands, aptitudes, running styles, moods and meters.
 
 export const STATS = [
-  { id: 'speed', short: 'SPD', name: 'Speed', desc: 'Top speed. Matters most at the break and in the final spurt.' },
-  { id: 'stamina', short: 'STA', name: 'Stamina', desc: 'How long you can hold a pace before your legs give out. Essential over 2400m.' },
-  { id: 'strength', short: 'STR', name: 'Strength', desc: 'Power out of the gate and through the corners. Also helps in a fight.' },
-  { id: 'willpower', short: 'WIL', name: 'Willpower', desc: 'Keeps you going when your stamina is gone. Helps resist cravings, intimidation and breakdowns.' },
-  { id: 'intelligence', short: 'INT', name: 'Intelligence', desc: 'Clean breaks, positioning and reading a race. Opens up smarter choices in scenes.' },
-  { id: 'charisma', short: 'CHA', name: 'Charisma', desc: 'Friendships. Also helps you intimidate a field.' },
+  { id: 'speed', short: 'SPD', name: 'Speed', desc: 'Top speed.' },
+  { id: 'stamina', short: 'STA', name: 'Stamina', desc: 'Increases usable energy in races.' },
+  { id: 'strength', short: 'STR', name: 'Strength', desc: 'Power in crowds and corners.' },
+  { id: 'willpower', short: 'WIL', name: 'Willpower', desc: 'Keeps you going on empty. Resists cravings, intimidation and breakdowns.' },
+  { id: 'intelligence', short: 'INT', name: 'Intelligence', desc: 'Clean breaks, positioning and racereading.' },
+  { id: 'charisma', short: 'CHA', name: 'Charisma', desc: 'Making friends, and keeping them.' },
 ];
 export const STAT_IDS = STATS.map((s) => s.id);
 export const statById = Object.fromEntries(STATS.map((s) => [s.id, s]));
@@ -29,10 +29,10 @@ export function distCat(distance) {
 export const DIST_NAMES = { sprint: 'Sprint', mile: 'Mile', medium: 'Medium', long: 'Long' };
 
 export const STYLES = {
-  front: { name: 'Front-runner', short: 'FRT', desc: 'Breaks fast and tries to stay ahead of everyone. Burns stamina early.' },
-  stalker: { name: 'Stalker', short: 'STK', desc: 'Sits just behind the leaders and goes past them in the stretch.' },
-  closer: { name: 'Closer', short: 'CLS', desc: 'Settles mid-pack and finishes hard. Can get boxed in.' },
-  deep: { name: 'Deep Closer', short: 'DEP', desc: 'Drops to the back and saves everything for one late run.' },
+  front: { name: 'Front-runner', short: 'FRT', desc: 'Fastest early, slowest in the stretch. Burns the most stamina early.' },
+  stalker: { name: 'Stalker', short: 'STK', desc: 'Sits just behind the leaders. Faster than front-runners in the stretch.' },
+  closer: { name: 'Closer', short: 'CLS', desc: 'Slow early, fast in the stretch. Saves stamina. Gets boxed in more often.' },
+  deep: { name: 'Deep Closer', short: 'DEP', desc: 'Slowest early, fastest in the stretch. Saves the most stamina. Gets boxed in more often.' },
 };
 
 export const MOODS = { '-2': 'Awful', '-1': 'Low', '0': 'Steady', '1': 'Good', '2': 'Great' };
@@ -47,8 +47,8 @@ export const CORE_METERS = {
   debt: { label: 'Debt', min: 0, max: 1e12, display: 'money', invert: true },
   renown: { label: 'Renown', min: 0, max: 1e9, display: 'number' },
   standing: { label: 'Standing', min: -100, max: 100, display: 'number' },
-  alcohol: { label: 'Alcohol', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Sober', 'Thirsty', 'Craving', 'Dependent', 'Drowning'] },
-  gambling: { label: 'Gambling', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Clean', 'Curious', 'Hooked', 'Chasing', 'Ruined'] },
+  alcohol: { label: 'Alcohol', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Sober', 'Thirsty', 'Craving', 'Dependent', 'Drowning Addict'] },
+  gambling: { label: 'Gambling', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Clean', 'Curious', 'Hooked', 'Chasing', 'Ruined Addict'] },
 };
 
 export function viceLevel(def, v) {

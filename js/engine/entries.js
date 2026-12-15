@@ -79,7 +79,7 @@ export function withdraw(game, raceId, year) {
   const lead = cfg(game)[e.grade]?.lead ?? 0;
   if (away < lead) {
     game.addMeter('standing', cfg(game).withdraw.standing);
-    game.log(`Withdrew from the ${e.name} after entries closed. It was noticed.`);
+    game.log(`Withdrew from the ${e.name} after entries closed.`);
   } else game.log(`Withdrew from the ${e.name}.`);
   return true;
 }
@@ -117,7 +117,7 @@ export function scratchCheck(game, ranRaceId) {
       }
       game.addMeter('standing', C.scratch.standing);
       game.addMeter('stress', C.scratch.stress);
-      notes.push(`Scratched from the ${e.name}. The stewards write your name down.`);
+      notes.push(`Scratched from the ${e.name}. Sucks.`);
       game.log(`Scratched from the ${e.name}.`);
     }
     return false;

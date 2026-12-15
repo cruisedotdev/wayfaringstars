@@ -5,35 +5,35 @@
 export const ITEMS = {
   earplugs: {
     name: 'Custom earplugs', price: 80000, kind: 'upgrade', req: { trait: 'hyperacusis' },
-    desc: 'Moulded to your ear canals at a clinic in Shinjuku. Training and outings stress you half as much, and they don’t slow your adaptation. A little help in races too.',
+    desc: 'Halves noise stress from training. Loud dates cost less stress, and Adaptation still rises. 12% less noise in races.',
   },
   panels: {
-    name: 'Soundproof panels for your room', price: 250000, kind: 'upgrade',
-    desc: 'Grey foam over the wall by your bed. Rest does more, and you sleep badly less often.',
+    name: 'Soundproof panels', price: 250000, kind: 'upgrade',
+    desc: 'Rest lowers 25% more stress. Fewer “Slept badly” mornings.',
   },
   shoes: {
-    name: 'Hand-lasted racing shoes', price: 400000, kind: 'upgrade',
-    desc: 'From a cobbler in Asakusa who has made shoes for four Derby winners. A small edge in every race.',
+    name: 'Handmade racing shoes', price: 400000, kind: 'upgrade',
+    desc: 'Speed +2.5% and Strength +1.5% in every race.',
   },
   physio: {
     name: 'Private physio session', price: 30000, kind: 'service',
-    desc: 'An hour on the table with someone who knows what she’s doing. +25 energy, and an injury heals a turn faster. Doesn’t use your turn.',
+    desc: 'Energy +25. An injury heals one turn sooner. Doesn’t use your turn.',
   },
-  phonecard: { name: 'International phone card', price: 5000, kind: 'gift', desc: 'Fifty minutes to anywhere. Somebody you know calls Victoria every night.' },
-  seeds: { name: 'Heirloom seed packets', price: 3000, kind: 'gift', desc: 'Old varieties from a seed shop in Kichijoji, in brown paper.' },
-  parts: { name: 'Surplus aircraft parts', price: 12000, kind: 'gift', desc: 'A servo, a carbon spar and a bag of rivets from the junk market in Akihabara.' },
+  phonecard: { name: 'International phone card', price: 5000, kind: 'gift', desc: 'Fifty minutes of calls abroad. Someone you know calls home to Australia every night.' },
+  seeds: { name: 'Heirloom seed packets', price: 3000, kind: 'gift', desc: 'Old varieties from a seed shop in Kichijoji.' },
+  parts: { name: 'Surplus aircraft parts', price: 12000, kind: 'gift', desc: 'A servo, a carbon spar and a bag of rivets.' },
   incense: { name: 'Temple incense', price: 2500, kind: 'gift', desc: 'Sandalwood sticks from the temple shop.' },
-  mandarins: { name: 'A bag of mandarins', price: 1500, kind: 'gift', desc: 'Ten of them, in a net.' },
-  tea: { name: 'Loose-leaf Assam', price: 4000, kind: 'gift', desc: 'A tin from the import shop. Strong enough to stand a spoon in.' },
-  chess: { name: 'A book of endgame studies', price: 3000, kind: 'gift', desc: 'Secondhand, from the Jimbōchō book town. Two hundred positions where every move but one loses.' },
+  mandarins: { name: 'A bag of mandarins', price: 1500, kind: 'gift', desc: 'Ten mandarins in a red net.' },
+  tea: { name: 'Loose-leaf Assam', price: 4000, kind: 'gift', desc: 'A tin of strong black tea.' },
+  chess: { name: 'A book of endgame studies', price: 3000, kind: 'gift', desc: 'Two hundred chess endgames where only one move wins. Secondhand.' },
   flowers: { name: 'A florist’s bouquet', price: 6000, kind: 'gift', desc: 'Roses and baby’s breath in cellophane.' },
-  chocolate: { name: 'Good chocolate', price: 3500, kind: 'gift', desc: 'A small box from a Ginza chocolatier.', req: { month: [1, 2, 3, 12] } },
-  newest: { name: 'Something new', price: 9000, kind: 'gift', rotating: true, desc: 'Whatever this month’s craze is.' },
+  chocolate: { name: 'Good chocolate', price: 3500, kind: 'gift', desc: 'A small box from a chocolate shop in Ginza.', req: { month: [1, 2, 3, 12] } },
+  newest: { name: 'Something new', price: 9000, kind: 'gift', rotating: true, desc: 'This month’s craze. It changes every month.' },
 };
 
 // "Something new" rotates every month (Man O' War has to have the newest thing).
 export const NEWEST = [
-  { id: 'gba_sp', name: 'A Game Boy Advance in this season’s colour' },
+  { id: 'gba_sp', name: 'A Game Boy Advance in this season’s color' },
   { id: 'camera_phone', name: 'A camera-phone strap and case set' },
   { id: 'tapioca', name: 'Tapioca tea from the new stand' },
   { id: 'purikura', name: 'A purikura sticker album' },
@@ -43,7 +43,7 @@ export const NEWEST = [
   { id: 'disposable', name: 'A waterproof disposable camera' },
   { id: 'glitter', name: 'Glitter nail art kit' },
   { id: 'scooter', name: 'A folding kick scooter' },
-  { id: 'dvd', name: 'A region-free DVD of a film not out here yet' },
+  { id: 'dvd', name: 'A region-free DVD of a movie not out here yet' },
   { id: 'mangamag', name: 'This week’s manga anthology, the day it came out' },
 ];
 
@@ -67,7 +67,7 @@ export const GIFT_BOND = { love: 8, like: 5, neutral: 2, dislike: -3, repeat: -4
 export const GIFT_LINES_DEFAULT = {
   love: ['{who} goes quiet, then very pleased. She keeps turning it over in her hands.'],
   like: ['{who} thanks you, and means it.'],
-  neutral: ['{who} says thank you the way people do.'],
+  neutral: ['{who} says thanks and puts it aside.'],
   dislike: ['{who} looks at it, then at you. “Oh. Thanks.”'],
   repeat: ['{who} holds it up. “You already gave me one of these.”'],
 };

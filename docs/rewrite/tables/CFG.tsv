@@ -1,0 +1,32 @@
+# String table for js/content/config.js (CFG)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+CFG-0005	title	WAYFARING STARS
+CFG-0015	-	Break your maiden (win any race)
+CFG-0015b	-	Win a graded race (G1 to G3), or finish top 3 in a G1
+CFG-0017	label	Break your maiden
+CFG-0018	label	Win a graded race, or finish top 3 in a G1
+CFG-0022	-	Win 2 G2/G3 races, or win 1 G1
+CFG-0024	label	Win 2 G2/G3 races, or 1 G1
+CFG-0056	name	Kantō Circuit
+CFG-0057	name	Japan
+CFG-0058	name	Asia & Middle East
+CFG-0059	name	World
+CFG-0117	name	Acquaintance
+CFG-0118	name	Familiar
+CFG-0119	name	Friend
+CFG-0120	name	Close
+CFG-0121	name	Trusted
+CFG-0122	name	Inseparable
+CFG-0128	label	BREAKING
+CFG-0129	label	STRAINED
+CFG-0130	label	FRAYED
+CFG-0165	name	Newmarket, England
+CFG-0165b	desc	Long gallops up the Heath at dawn.
+CFG-0166	name	Chantilly, France
+CFG-0166b	desc	Sand tracks through the forest.
+CFG-0167	name	Lexington, Kentucky
+CFG-0167b	desc	Dirt, heat and hills.
+CFG-0168	name	Hokkaido
+CFG-0168b	desc	A cool summer, long hills, nobody around.

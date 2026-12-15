@@ -1,0 +1,345 @@
+# String table for js/content/paths/eureka_luft/depth/flight.js (FLI)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+FLI-0019	title	THE HANGAR
+FLI-0019b	sub	An equipment shed behind the dirt track
+FLI-0021	-	Flight’s “hangar” is an equipment shed behind the dirt track that nobody has used since the eighties. She has a key. You don’t ask.
+FLI-0022	-	On two sawhorses inside there’s a wing. A real one, longer than the shed is wide; the tip goes out through a hole she has cut in the wall.
+FLI-0023	-	flight: Hang glider. Mostly. I redesigned the mostly.
+FLI-0024	-	flight: It carries sixty kilos. I weigh fifty-one. Don’t say anything about the nine kilos.
+FLI-0026	text	“Is that legal?”
+FLI-0027	-	flight: It’s a glider. Gliders are legal.
+FLI-0027b	-	flight: Mostly.
+FLI-0028	text	Hold the leading edge while she checks the fabric.
+FLI-0029	-	Two hours. She tells you every time you move it a centimetre.
+FLI-0029b	-	When she’s done she says “adequate,” and goes pink.
+FLI-0030	text	“You’re going to fly that yourself?”
+FLI-0031	-	flight: Who else would I trust with it? You?
+FLI-0031b	-	She looks at you a moment too long, like she’s doing the maths on it.
+FLI-0031c	-	flight: No. Absolutely not. Hold this.
+FLI-0038	title	TEST FLIGHT
+FLI-0038b	sub	The Tama riverbank, at dusk
+FLI-0040	-	Mist on the water. Flight is waiting on the bank in a parka three sizes too big, the radio glider held over her head.
+FLI-0042	-	Flight opens her mouth to warn you about the engine, remembers, and shuts it again. She points at the wind instead.
+FLI-0043	-	She checks your ears first. You’re wearing her headset. She looks away, satisfied.
+FLI-0044	-	flight: The engine’s a lawnmower. Put your fingers in, or whatever it is you do.
+FLI-0045	-	flight: Run with it, into the wind. Let go when I say. Not before. Not after. When I SAY.
+FLI-0047	-	You run. She yells “NOW” and the glider climbs off your hands like it was waiting to.
+FLI-0047b	-	It goes out over the water, banks, comes back. Flight doesn’t breathe the whole time.
+FLI-0047c	-	flight: Forty metres. FORTY. Did you see? Obviously you saw, you were there.
+FLI-0048	-	You trip on a tussock and let go early. The glider noses into the reeds.
+FLI-0048b	-	flight: ...
+FLI-0048c	-	flight: My fault. I said “now” late. Probably. Again.
+FLI-0048d	-	It flies the second time.
+FLI-0054	title	SMALL HANDS
+FLI-0054b	sub	Flight’s room, near midnight
+FLI-0056	-	flight: Hold this. No, by the edges. You have small hands. It’s the one useful thing about you.
+FLI-0057	-	You hold a circuit board while she solders. The iron hisses every time it touches. She hums when she concentrates and has no idea she does it.
+FLI-0058	-	flight: Khan came by earlier and prayed at my servo. Said it had “a frightened little soul.”
+FLI-0059	-	player: Did it?
+FLI-0060	-	flight: It had a bad capacitor. Same thing, to her.
+FLI-0062	text	“You two are more alike than you think.”
+FLI-0063	-	flight: Take that back.
+FLI-0063b	-	flight: Cousins share a grandmother. Not a brain.
+FLI-0064	text	Ask about the Agnes family.
+FLI-0065	-	flight: Khan’s grandmother took her to Mongolia. My father took me to the science museum in Ueno every Sunday and made me read the plaques out loud.
+FLI-0065b	-	flight: Flora got the garden. Khan got the goddesses. I got the plaques.
+FLI-0066	text	Say nothing. Hold the board.
+FLI-0067	-	At one in the morning she says “done,” and then “thanks,” very fast.
+FLI-0074	title	I DIDN’T ASK
+FLI-0076	-	You knock. Flight opens the door four centimetres.
+FLI-0077	-	flight: What?
+FLI-0078	-	player: You asked me to come.
+FLI-0079	-	flight: I didn’t ask. I mentioned it. Different thing.
+FLI-0080	-	She leaves the door open and goes back to her bench. After a minute she hooks the second stool with her foot and pushes it toward you.
+FLI-0081	-	There’s a cushion on it now. There didn’t used to be.
+FLI-0089	title	GO AWAY
+FLI-0091	-	flight: (through the door) GO AWAY.
+FLI-0092	-	The door opens.
+FLI-0093	-	flight: Not you. I thought you were Khan. She keeps leaving incense outside my door. I have SOLVENT in here. She’s going to blow up the dorm for the goddesses.
+FLI-0095	text	Take the incense back to Khan.
+FLI-0096	-	Khan accepts it back with enormous dignity and lights it in Room 214 instead.
+FLI-0097	text	Light one. Just to see what happens.
+FLI-0098	-	flight: GET OUT.
+FLI-0098b	-	Ten minutes later she lets you back in. The window is wide open, and she has put on safety goggles to make a point.
+FLI-0104	title	YOUR SPLITS
+FLI-0106	-	Flight has your {race} on graph paper. Every split, every lane change, in red and blue pencil.
+FLI-0107	-	flight: Your left arm drops at the far turn. Four degrees. You lose a tenth there every single time. It’s a leak.
+FLI-0108	-	flight: And you look at the crowd. Why do you look at the crowd? It’s the loudest thing there.
+FLI-0110	text	“That’s why I look at it.”
+FLI-0111	-	She stops. She looks at the paper, then at your ears, and writes something very small in the margin.
+FLI-0112	text	Ask her to show you the leak.
+FLI-0113	-	Two hours. By the end of it you can feel the four degrees.
+FLI-0114	text	Tell her to mind her own fucking business.
+FLI-0114b	-	the arm thing
+FLI-0114c	-	i was right
+FLI-0114d	-	i could have said it nicer
+FLI-0115	-	flight: Fine.
+FLI-0115b	-	She rolls the graph paper up and doesn’t look at you again.
+FLI-0121	title	TOO MANY FLOWERS
+FLI-0123	-	Flora is in Flight’s room when you get there, on the one clear corner of the bed, holding an armful of cosmos.
+FLI-0124	-	flora: She says there’s nowhere to put them. So I brought a vase.
+FLI-0125	-	flight: There’s nowhere to put the vase.
+FLI-0126	-	Flora puts it on the lathe. Flight stares at it and doesn’t move it.
+FLI-0127	-	flora: Flight. Tell Eureka what you told me on Tuesday.
+FLI-0128	-	flight: No.
+FLI-0129	-	flora: Flight.
+FLI-0130	-	flight: (to the floor) I said you’re the only person who doesn’t touch things without asking. That’s all. It was a technical observation.
+FLI-0132	text	Thank her.
+FLI-0133	-	flight: Don’t. Flora, she’s thanking me. Make her stop.
+FLI-0134	text	“That’s the nicest thing anyone’s said to me in Japan.”
+FLI-0134b	lockText	You don’t say things like that. Things like that get used.
+FLI-0135	-	Flight goes red to the collar.
+FLI-0135b	-	flora: (softly) There. Was that so hard?
+FLI-0135c	-	flight: YES.
+FLI-0142	title	AGNES BLOOD
+FLI-0144	-	You’re halfway through Flight’s door when Khan comes through it behind you, holding her hand drum.
+FLI-0145	-	khan: COUSIN! The goddesses want your workshop blessed. It reeks of sorrow and burnt plastic.
+FLI-0146	-	flight: It reeks of WORK. Out. Take the drum.
+FLI-0147	-	!! Khan hits the hand drum once, next to your head.
+FLI-0148	-	khan: You see what I endure, Eureka? A sour little lemon of a cousin.
+FLI-0149	-	flight: She failed long division until she was eleven.
+FLI-0150	-	khan: I was on a HORSE.
+FLI-0151	prompt	They’re both looking at you.
+FLI-0152	text	Side with Khan.
+FLI-0152b	-	the drum was 104 decibels
+FLI-0152c	-	i measured it
+FLI-0152d	-	i hope your ears are ok
+FLI-0153	-	flight: Traitor. Both of you, out.
+FLI-0154	text	Side with Flight.
+FLI-0155	-	khan: Betrayed! In my own family’s room!
+FLI-0155b	-	flight: It’s MY room.
+FLI-0155c	-	She doesn’t thank you. She lets you pick the radio station, though, and nobody is allowed to pick the radio station.
+FLI-0156	text	Tell them both to shut up.
+FLI-0157	-	They both shut up and look at each other.
+FLI-0157b	-	khan: She’s very rude.
+FLI-0157c	-	flight: Very rude. Finally, something we agree on.
+FLI-0157d	-	They spend the rest of the evening ganging up on you.
+FLI-0165	title	THE WINDOW
+FLI-0167	-	Flight opens the window when you come in. She doesn’t say why.
+FLI-0168	-	She works for twenty minutes without a word. Then, to the wing spar:
+FLI-0169	-	flight: I’m not going to say anything.
+FLI-0170	-	flight: I’m just saying I’m not saying anything. So you know I noticed.
+FLI-0172	text	Tell her it’s nothing.
+FLI-0173	-	flight: Okay.
+FLI-0173b	-	She says it the way she says “adequate” about a weld she’s going to redo later.
+FLI-0174	text	Tell her it isn’t nothing.
+FLI-0174b	lockText	Then it’s real, and she knows. Say it’s nothing.
+FLI-0175	-	flight: Okay.
+FLI-0175b	-	flight: ...Do you want me to do something? I don’t know what. I could build something. I build things.
+FLI-0175c	-	player: Just leave the window open.
+FLI-0175d	-	After that it’s open every time you come, whatever the weather.
+FLI-0176	text	Leave.
+FLI-0176b	-	i wasn’t going to say anything
+FLI-0176c	-	i DIDN’T say anything
+FLI-0176d	-	come back tomorrow
+FLI-0177	-	flight: You don’t have to go.
+FLI-0177b	-	You’re already in the corridor.
+FLI-0186	title	PASSING
+FLI-0186b	sub	The corridor outside Room 214
+FLI-0188	-	You open your door to go to the bathroom and Agnes Flight is in the corridor with her hand up, about to knock.
+FLI-0189	-	She puts the hand in her pocket.
+FLI-0190	-	flight: I was passing.
+FLI-0191	-	player: 214’s a dead end.
+FLI-0192	-	flight: I was passing slowly.
+FLI-0194	text	Let her in.
+FLI-0195	-	Khan is asleep. Flight sits on your floor with her knees up and explains wing-warping in a whisper until two in the morning.
+FLI-0195b	-	She never says what she came for.
+FLI-0196	text	Ask what she wanted.
+FLI-0197	-	flight: Nothing. Forget it.
+FLI-0197b	-	flight: The glider did a hundred metres today. I didn’t have anyone to tell.
+FLI-0197c	-	flight: That’s all. Goodnight.
+FLI-0198	text	“Goodnight, Flight.”
+FLI-0198b	-	i was going to tell you something
+FLI-0198c	-	it was about the glider
+FLI-0198d	-	it can wait
+FLI-0199	-	flight: Goodnight.
+FLI-0199b	-	She doesn’t move until you’ve shut the door.
+FLI-0209	title	FRONT PAGE
+FLI-0212	-	G1
+FLI-0213	-	Agnes Flight won the ${r.race}.
+FLI-0213b	-	Agnes Flight won a G1.
+FLI-0215	-	Her photo is on the front of the racing paper, mid-stride, glaring at the camera like it owes her money.
+FLI-0216	-	She beat you in it. She manages not to mention it for almost a whole minute.
+FLI-0217	-	She has pinned the page over her bench, where the Air Shakur front page used to hang.
+FLI-0219	text	Congratulate her.
+FLI-0220	-	flight: Obviously I won. I ran the numbers.
+FLI-0220b	-	flight: ...Thanks. Okay. Get out, I’m busy being pleased.
+FLI-0221	text	Draw a moustache on it.
+FLI-0222	-	She watches you do it and doesn’t stop you.
+FLI-0222b	-	flight: That’s a good moustache.
+FLI-0222c	-	It stays up.
+FLI-0230	title	CROSSWIND
+FLI-0230b	sub	The infirmary
+FLI-0232	-	Khan comes back to Room 214 at a run, and for once she doesn’t shout.
+FLI-0233	-	khan: Flight. The river. She flew the big one.
+FLI-0235	-	Flight is sitting up in an infirmary bed with her left arm in plaster to the elbow and four stitches through one eyebrow. Her parka is in a plastic bag on the chair, still dripping.
+FLI-0236	-	The wing you held in the shed is in pieces on the riverbank. Khan says the spar snapped clean in half.
+FLI-0237	-	flight: Before you say anything. It flew. Eleven seconds. Then a crosswind came off the bridge, which I didn’t account for, which is embarrassing. But the data’s good.
+FLI-0238	-	flight: The data is very good.
+FLI-0239	-	Her right hand is holding the blanket. It hasn’t stopped shaking since you came in.
+FLI-0240	-	nurse: Five minutes. She needs to sleep.
+FLI-0241	-	flight: I don’t need to sleep. I need my notebook.
+FLI-0242	prompt	She won’t look at you.
+FLI-0243	text	Go and get her notebook.
+FLI-0244	-	You bring the notebook and three pencils, sharpened. She writes for the whole five minutes without looking up.
+FLI-0244b	-	When the nurse throws you out she says, “Tomorrow. Bring the blue one.”
+FLI-0245	text	Take the hand that’s shaking.
+FLI-0246	-	She lets you. She keeps talking about the crosswind, faster and faster, and doesn’t let go until the nurse comes back.
+FLI-0247	-	flight: Don’t. I’m fine. Don’t.
+FLI-0247b	-	She pulls the hand under the blanket.
+FLI-0247c	-	flight: ...You can stay. Just don’t do that.
+FLI-0248	text	“You scared me.”
+FLI-0248b	lockText	Scared? You? Talk about the weather.
+FLI-0249	-	flight: That’s stupid. I was fine. I was mostly fine.
+FLI-0249b	-	flight: I was scared too. A bit. For about eleven seconds.
+FLI-0249c	-	flight: Don’t tell Khan.
+FLI-0256	title	FRIDAY
+FLI-0256b	sub	Breakfast
+FLI-0258	-	khan: (across the dining hall, at full volume) Did you hear about my idiot cousin?
+FLI-0259	-	You didn’t.
+FLI-0260	-	khan: She flew her giant kite off the Tama embankment on Tuesday. A crosswind put her in the river. Broken wrist, stitches, the poor drowned little bird. Flora sat up with her all night.
+FLI-0261	-	Tuesday. It’s Friday.
+FLI-0262	-	khan: She asked who’d been to see her. Flora told her: Flora, me, a nurse. She said “right” and went to sleep.
+FLI-0264	-	That evening you knock on her door.
+FLI-0265	-	flight: (through the door) I’m busy.
+FLI-0266	-	You can hear her pencil on the other side. It doesn’t stop.
+FLI-0274	title	THE SECOND FLIGHT
+FLI-0274b	sub	The Tama riverbank, spring
+FLI-0276	-	The glider is rebuilt with a new spar and the old harness. The cast came off in December, and she hasn’t stopped flexing the wrist since.
+FLI-0277	-	flight: If it goes wrong I want somebody there who won’t scream. Everybody screams.
+FLI-0278	-	player: I don’t scream.
+FLI-0279	-	flight: I know. That’s the only reason you’re here.
+FLI-0280	-	She runs down the bank and the wind takes her, and for about six seconds Agnes Flight is flying.
+FLI-0281	-	She comes down in the shallows, on her feet, soaked to the knee.
+FLI-0283	-	Her mouth is wide open. It takes you a second to see she’s laughing, so hard she can’t stand up.
+FLI-0284	-	!! A scream carries up the bank from the water.
+FLI-0284b	-	Someone is screaming.
+FLI-0284c	-	It’s her. She’s laughing so hard she can’t stand up.
+FLI-0292	title	NOT A PRESENT
+FLI-0294	-	Flight tips the bag out on her bench and sorts the rivets by size without a word.
+FLI-0295	-	Three days later there’s a small brass bird on your desk, made from your rivets. Wind it up and it flaps once and falls over.
+FLI-0296	-	A note underneath, in tiny capitals: “PROTOTYPE. NOT A PRESENT.”
+FLI-0308	text	A note taped to your door in tiny, exact capitals: “HANGAR. 8 P.M. BRING NOTHING. TOUCH NOTHING. A.F.”
+FLI-0309	text	Flight in your doorway, looking at the floor: “The wing’s finished. You can see it. If you want. I already said you could, so.”
+FLI-0310	text	Flight mails you a time, a spot on the Tama, and nothing else. A test flight, then.
+FLI-0311	text	A mail from Flight: “test flight at the river tonight. also your last 600 in the {race} was 35.2. that’s not a compliment, it’s a number”
+FLI-0312	text	Two knocks on your door, then fast footsteps going away. A note on the floor: “Need hands. Small ones. Yours are adequate.”
+FLI-0313	text	Three mails from Flight: “i need someone to hold a thing”, then “not you specifically”, then “ok you specifically”.
+FLI-0314	text	Flight passes you on the stairs and says, to the banister, “I’ll be in my room tonight. Not that it matters.”
+FLI-0318	-	did you see the
+FLI-0318b	-	the crosswind thing at the river today
+FLI-0318c	-	never mind it was stupid
+FLI-0319	-	are you awake
+FLI-0319b	-	the wing held at forty metres
+FLI-0319c	-	it’s 2am. obviously you’re not awake
+FLI-0320	-	found a servo at the junk market
+FLI-0320b	-	300 yen. it’s worth 9000
+FLI-0320c	-	you don’t care about servos
+FLI-0321	-	your left arm drops at the turn
+FLI-0321b	-	four degrees. i measured from the stand
+FLI-0321c	-	that sounds weird. i wasn’t watching you specifically
+FLI-0322	-	khan is singing in the corridor again
+FLI-0322b	-	make her stop. you live with her, it’s your job
+FLI-0322c	-	actually don’t. it’s fine. she’s fine
+FLI-0323	-	flora brought flowers again
+FLI-0323b	-	there’s a propeller on every surface so i put them in a fuel can
+FLI-0323c	-	she said that was “sweet”
+FLI-0324	-	air shakur has a new single
+FLI-0324b	-	they play it in the konbini
+FLI-0324c	-	it’s good. i hate this
+FLI-0325	-	thanks for thursday
+FLI-0325b	-	you held the wing straight. mostly
+FLI-0325c	-	that’s all
+FLI-0326	-	do you want to come to the river on sunday
+FLI-0326b	-	the field’s wet so it’ll be a bad flight
+FLI-0326c	-	you’ll be bored
+FLI-0326d	-	nvm. no. come
+FLI-0327	-	saw the race
+FLI-0327b	-	your last 600 was ok
+FLI-0327c	-	better than ok. don’t tell anyone i said that
+FLI-0328	-	you lost
+FLI-0328b	-	that came out wrong
+FLI-0328c	-	you ran well AND lost. different thing
+FLI-0329	-	you looked bad at breakfast
+FLI-0329b	-	not BAD. tired
+FLI-0329c	-	i have spare earplugs. the good ones
+FLI-0330	-	you smelled like the machine behind dorm b
+FLI-0330b	-	i’m not saying anything
+FLI-0330c	-	i’m not
+FLI-0331	-	so you and khan
+FLI-0331b	-	she told the whole corridor. she told the vending machine
+FLI-0331c	-	congratulations. it’s gross. congratulations
+FLI-0332	-	i won
+FLI-0332b	-	you probably saw
+FLI-0332c	-	it was a good race. objectively
+FLI-0333	-	typing one handed is slow
+FLI-0333b	-	that’s why these are short
+FLI-0333c	-	not because of anything else
+FLI-0337	-	are you
+FLI-0338	-	the hangar
+FLI-0339	-	do you want
+FLI-0340	-	i was going to ask you something
+FLI-0341	-	forget it
+FLI-0342	-	sorry. testing the phone
+FLI-0343	-	i was outside your door for ten minutes
+FLI-0344	-	come over
+FLI-0344b	-	no. i mean it. come over
+FLI-0347	text	Get the glider past a hundred metres without anyone watching it go wrong.
+FLI-0348	text	Write the Institute in Tsukuba a letter. Not send it. Write it.
+FLI-0349	text	Fix the lawnmower engine. It hates cold mornings.
+FLI-0350	text	Win an argument with Khan. Any argument.
+FLI-0351	text	The Satsuki Sho.
+FLI-0352	text	The Derby. As far as she’s concerned it’s Air Shakur’s race until she wins it.
+FLI-0353	text	The Kikuka Sho. Three thousand metres, and a split planned for every hundred.
+FLI-0354	text	The Tenno Sho in spring. Thirty-two hundred metres. She has a spreadsheet.
+FLI-0355	text	The Takarazuka Kinen.
+FLI-0356	text	The Japan Cup.
+FLI-0357	text	Get the cast off. Get back in the air.
+FLI-0362	-	{a} and {b} argued about whether the goddesses allow powered flight. They both lost.
+FLI-0363	-	{a} told {b} she prays like a car alarm. {b} prayed for her, loudly, through the door.
+FLI-0364	-	{a} and {b} had a two-hour family argument about a cousin neither of them likes.
+FLI-0365	-	{b} borrowed {a}’s soldering iron to fix her hand drum. {a} pretended not to help.
+FLI-0368	-	{b} brought {a} too many flowers again. {a} kept every one.
+FLI-0369	-	{a} let {b} sit in the workshop while she worked. She was polite for three hours, a record.
+FLI-0370	-	{b} got {a} to eat a vegetable.
+FLI-0372	-	{a} explained lift to {b} with a paper plane. {b} clapped.
+FLI-0373	-	{b} wanted a remote-control car. {a} built it in one night, and was furious when {b} got bored of it by Friday.
+FLI-0374	-	{a} told {b} her stride was inefficient. {b} looked down at her until she left.
+FLI-0375	-	{a} spent an evening with {b} and said nothing rude for almost an hour.
+FLI-0377	-	{a} trained alone with a stopwatch and a clipboard.
+FLI-0377b	-	{a} ran the long course twice and wrote down every split.
+FLI-0378	-	{a} didn’t leave her room all week. The lathe ran until two every night.
+FLI-0378b	-	{a} slept fourteen hours after finishing a wing.
+FLI-0379	-	{a} went to the junk market in Akihabara and came back with a bag of something that clanks.
+FLI-0379b	-	{a} flew the glider at the river. Nobody went with her.
+FLI-0386	-	{who} goes very still, then very pleased, and tells you it’s “adequate.”
+FLI-0387	-	{who} says it’s fine, and puts it somewhere it won’t get solder on it.
+FLI-0388	-	{who} says “thanks,” to the bench.
+FLI-0389	-	{who} looks at it, then at you. “What am I supposed to do with that?”
+FLI-0392	-	{who} snatches the bag and tips it out on the bench. “Where did you get a carbon spar? Never mind. Don’t tell me. Don’t touch it.” She spends an hour not looking at you and smiling at the spar.
+FLI-0393	-	{who} weighs the servo in her palm like a jeweller. “This is a decent servo.” It goes on the shelf over her bed, where the good things go.
+FLI-0394	-	“Rivets,” {who} says. “You bought me rivets.” She says it like you bought her a puppy.
+FLI-0396	-	“What’s it for?” {who} asks. You tell her. She has it in pieces before you leave.
+FLI-0397	-	{who} eats the whole box while explaining wing loading and doesn’t offer you one. Then she offers you the last one.
+FLI-0398	-	{who} looks at the bouquet. “Flora gives me these. I have nowhere to put them.” They go in a fuel can.
+FLI-0399	-	{who} holds the incense at arm’s length. “That’s Khan’s stuff. I have solvent in here. Do you want to blow up the dorm?”
+FLI-0406	-	Flight shows you a wind tunnel made from a box fan and three hundred drinking straws. You aren’t allowed to breathe near it.
+FLI-0407	-	Flight explains why every plane you’ve ever flown in was designed wrong. It takes all afternoon, and she’s in a better mood at the end of it.
+FLI-0408	-	Flight lets you sand a rib for the new wing. She redoes it when she thinks you aren’t looking.
+FLI-0409	text	Flight has your race on tape. She pauses it every few seconds to tell you what you did wrong, then rewinds the finish four times.
+FLI-0410	text	Flight has your {race} result cut out of the paper, with her own sectional times pencilled down the margin. “They round,” she says. “The paper. To the tenth. Like animals.”
+FLI-0411	text	Flight doesn’t mention the race. She hands you a screwdriver and a broken servo, and you take it apart for an hour without either of you saying a word.
+FLI-0412	text	Flight says your record is “statistically defensible now,” and goes back to soldering before you can answer.
+FLI-0413	text	Khan is in Flight’s workshop when you get there, holding a wing spar and praying over it. Flight lets her.
+FLI-0414	text	Flight looks at you for a long second, turns the lathe off, and works by hand for the rest of the evening.
+FLI-0415	text	Before you sit down, Flight moves the solvent tins to the far shelf. She doesn’t explain, and she doesn’t move them back.
+FLI-0416	text	Flight types one-handed with her arm in a sling and calls the cast “structurally interesting.”
+FLI-0428	-	i’m fine
+FLI-0428b	-	in case anyone asked
+FLI-0428c	-	nobody asked
+FLI-0433	text	Flight sent three mails and then “nvm.” I’m starting to think “nvm” means come over.
+FLI-0434	text	Flight put her glider in the Tama and spent the whole five minutes the nurse gave us telling me the data was good. It probably was, she’d know..! Her other hand never stopped shaking. Not once.
+FLI-0435	text	Flight crashed on Tuesday. I found out on Friday, from Khan, at breakfast. She’d mailed me. I thought it was nothing.
+FLI-0439	text	She only puts up with you because nobody else comes.

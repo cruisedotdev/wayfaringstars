@@ -1,0 +1,18 @@
+# String table for js/engine/game.js (EGA)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EGA-0047	-	Unknown path ${state.pathId}
+EGA-0203	-	PROLOGUE
+EGA-0204	-	JAN
+EGA-0204b	-	FEB
+EGA-0204c	-	MAR
+EGA-0204d	-	APR
+EGA-0204e	-	MAY
+EGA-0204f	-	JUN
+EGA-0204g	-	JUL
+EGA-0204h	-	AUG
+EGA-0204i	-	SEP
+EGA-0204j	-	OCT
+EGA-0204k	-	NOV
+EGA-0204l	-	DEC

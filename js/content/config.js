@@ -162,10 +162,10 @@ export const CONFIG = {
   // A summer camp abroad, once a year after the Program (June to August). Raises the roofs of
   // its two stats and trains them hard. Pool `camp:<id>` plays its scene.
   camps: [
-    { id: 'newmarket', name: 'Newmarket, England', desc: 'Long gallops up the Heath at dawn.', cost: 400000, stats: ['stamina', 'strength'] },
-    { id: 'chantilly', name: 'Chantilly, France', desc: 'Sand tracks through the forest.', cost: 400000, stats: ['speed', 'intelligence'] },
-    { id: 'kentucky', name: 'Lexington, Kentucky', desc: 'Dirt, heat and hills.', cost: 350000, stats: ['strength', 'speed'] },
-    { id: 'hokkaido', name: 'Hokkaido', desc: 'A cool summer, long hills, nobody around.', cost: 200000, stats: ['willpower', 'stamina'] },
+    { id: 'newmarket', name: 'Newmarket, England', desc: 'Fog so thick, you can’t see ten feet in front of you', cost: 400000, stats: ['stamina', 'strength'] },
+    { id: 'chantilly', name: 'Chantilly, France', desc: 'Sand tracks through a quiet forest outside Paris. Venus must be relaxed.', cost: 400000, stats: ['speed', 'intelligence'] },
+    { id: 'kentucky', name: 'Lexington, Kentucky', desc: 'Dirt, hills, and a heat that doesn’t let up even at night. How does Man O’ War do this..?', cost: 350000, stats: ['strength', 'speed'] },
+    { id: 'hokkaido', name: 'Hokkaido', desc: 'A cool summer up north, long hills, and nothing louder than the wind for kilometers.', cost: 200000, stats: ['willpower', 'stamina'] },
   ],
   campRoofs: 30,
   campGain: [25, 40],

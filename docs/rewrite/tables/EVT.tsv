@@ -1,0 +1,5 @@
+# String table for js/engine/events.js (EVT)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EVT-0015	-	Unknown event "${id}"

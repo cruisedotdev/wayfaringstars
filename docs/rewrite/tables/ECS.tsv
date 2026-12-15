@@ -1,0 +1,9 @@
+# String table for js/engine/castsim.js (ECS)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ECS-0126	-	player?
+ECS-0130	-	${game.name(id)} wants to see you tonight.
+ECS-0175	-	crisis_${cr.id}
+ECS-0201	-	${short(game, r.id)} won the ${r.race}.
+ECS-0202	-	${short(game, r.id)} finished ${r.place}th in the ${r.race}.

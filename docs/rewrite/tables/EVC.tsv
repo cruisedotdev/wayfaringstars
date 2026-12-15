@@ -1,0 +1,149 @@
+# String table for js/content/events_common.js (EVC)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EVC-0010	title	SHRINE STEPS
+EVC-0012	-	A small shrine sits between a laundromat and a parking lot. Somebody keeps it swept.
+EVC-0013	-	You buy a fortune for a hundred yen.
+EVC-0015	-	~ 小吉, small blessing: "What you lost will not come back the way it was."
+EVC-0016	-	~ 末吉, future blessing: "Wait. The road will come around to you."
+EVC-0017	-	~ 凶, misfortune. You tie it to the rack by the gate and leave it behind.
+EVC-0022	title	THE RIVERBANK
+EVC-0024	-	The river is wide, brown and slow. A few joggers go by, and a man fishes without catching anything.
+EVC-0025	-	For once, the loudest thing is water. You sit until your shoulders come down from your ears.
+EVC-0026	-	You sit and watch the water carry things away.
+EVC-0028	text	Run the bank until the light goes.
+EVC-0029	text	Just sit.
+EVC-0034	title	LIBRARY HOURS
+EVC-0036	-	The city library keeps a racing section nobody visits, with decades of bound race programs and results tables.
+EVC-0037	-	In a 1960s German race report you find a photograph of a woman in teal silks, caught mid-stride with her mouth shut.
+EVC-0044	title	GAME CENTER
+EVC-0047	-	!! The doors open on a wall of beeps.
+EVC-0048	-	Every machine plays its own song at its own volume. Your teeth hurt.
+EVC-0050	text	Leave immediately.
+EVC-0051	text	Stay, and practice not flinching.
+EVC-0052	-	You last ten minutes, then twenty. The noise never lets up, and you stay anyway.
+EVC-0053	-	You last four minutes and end up outside, pressing your palms against your ears.
+EVC-0056	-	The machines flash in complete silence, like fish tanks. You play a rhythm game by watching the notes and turn out to be good at it.
+EVC-0057	-	You lose ¥2,000 at a crane game trying to win a plush of some idol.
+EVC-0063	title	A CORNER CAFÉ
+EVC-0065	-	The owner of this café plays jazz so quietly it sounds like an apology.
+EVC-0066	-	Someone at the next table recognises the Tracen jacket and asks for a photo.
+EVC-0068	text	Smile for the photo.
+EVC-0069	text	Politely decline.
+EVC-0074	title	KARAOKE BOX
+EVC-0076	-	Classmates drag you into a karaoke box, a padded room with a television and one tambourine.
+EVC-0078	-	!! The backing track starts, and the bass comes up through the seat.
+EVC-0080	text	Sing anyway, hands over one ear.
+EVC-0081	text	Slip out after one song.
+EVC-0085	text	Take the mic.
+EVC-0086	text	Manage the song queue harshly.
+EVC-0094	title	A BAR WITH NO NAME
+EVC-0096	-	Six stools, and a bartender who, from what you’ve heard, doesn’t care how old you are.
+EVC-0097	-	bartender: What’ll it be.
+EVC-0099	text	Just water.
+EVC-0100	-	He pours it without comment. You drink it slowly, like it’s something else.
+EVC-0101	-	You mean to say water. You order something else. What is wrong with you?
+EVC-0102	text	One drink. Just one.
+EVC-0103	text	Keep them coming.
+EVC-0104	-	Later you remember the night in pieces, and not in the right order.
+EVC-0109	title	THE OFF-TRACK BETTING HALL
+EVC-0111	-	The off-track betting hall has ten floors of television screens and men in windbreakers holding folded newspapers.
+EVC-0112	-	!! Every screen is calling a different race.
+EVC-0113	-	One screen shows a race you know. Another shows a girl you know, losing.
+EVC-0115	text	Put ¥10,000 on a long shot.
+EVC-0117	-	It comes in at forty to one. The machine counts out ¥400,000 in new bills, and your chest lights up like a pinball table.
+EVC-0118	-	It finishes ninth. You tear the ticket in half and drop it with the others.
+EVC-0119	-	It finishes second by a nose. You keep the ticket anyway.
+EVC-0121	text	Study the form.
+EVC-0122	text	Walk out.
+EVC-0127	title	PACHINKO
+EVC-0130	-	Thousands of silver balls pour through rows of flashing machines, and none of it makes a sound. You stay longer than you meant to.
+EVC-0134	-	!! The doors slide open on ten thousand steel balls falling at once.
+EVC-0135	-	You are back on the pavement before you decide to leave.
+EVC-0138	-	The hall is all machines and cigarette smoke. You feed one ¥5,000 and it takes every ball.
+EVC-0145	title	BACK ALLEY
+EVC-0148	-	Three upperclassmen from a rival academy are drunk and looking for something to do.
+EVC-0149	-	stranger: Hey, Tracen. Heard they let anybody in now.
+EVC-0151	text	Keep walking.
+EVC-0152	-	You keep walking. Their laughter follows you for a block and then fades away.
+EVC-0153	-	You make it three steps before you turn around.
+EVC-0154	text	Talk them down.
+EVC-0155	-	You make a joke at your own expense and they lose interest.
+EVC-0156	-	Whatever you said, it was the wrong thing.
+EVC-0157	text	The Akademi never taught you to be a pussy.
+EVC-0162	-	It’s short and ugly, and they’re the ones who leave. Your knuckles are split.
+EVC-0163	-	It’s short and ugly, and you end up on the ground.
+EVC-0163b	name	Cracked ribs
+EVC-0169	title	THE PULL
+EVC-0171	-	It starts as a dryness at the back of your throat and turns into a stabbing.
+EVC-0173	text	Give in. Just tonight.
+EVC-0174	text	Breathe it down.
+EVC-0174b	lockText	You’d need steadier hands than these.
+EVC-0175	-	You count breaths until the want is small enough to carry.
+EVC-0176	text	Ride it out.
+EVC-0177	-	It passes, the way bad weather does if you wait it out.
+EVC-0178	-	You hold on for an hour, and then you don’t.
+EVC-0183	title	JUST ONE MORE
+EVC-0185	-	Your hand keeps drifting to the pocket where the betting slips used to be.
+EVC-0187	text	Place a bet. A small one.
+EVC-0188	-	It wins, which is how it keeps you coming back.
+EVC-0188b	-	It loses.
+EVC-0189	text	Delete the betting number from your phone.
+EVC-0190	-	You delete it and put the phone face down.
+EVC-0191	-	You delete it, but you already know the number by heart.
+EVC-0198	title	SOMETHING CLICKS
+EVC-0200	-	Halfway through the session, your stride gets easier all of a sudden, and it stays that way.
+EVC-0205	title	STOPWATCH
+EVC-0208	-	trainer: Again.
+EVC-0209	-	You do it again.
+EVC-0210	-	trainer: Better. Still not good.
+EVC-0215	title	A BAD NIGHT
+EVC-0218	-	You dream about falling again.
+EVC-0223	title	SLEEP
+EVC-0224	-	You sleep twelve hours and wake up feeling like a person.
+EVC-0227	title	A REGULAR
+EVC-0228	-	An old man at the counter recognises you from the racing paper and leaves a tip that’s far too big.
+EVC-0231	title	SPORTS MEDICINE
+EVC-0232	-	The physio shows you a stretch for your hips that you will do every night for the rest of your career.
+EVC-0235	title	PAYOUT
+EVC-0236	-	You hold the payout slip up to the light. It feels like being chosen.
+EVC-0239	title	TORN TICKET
+EVC-0240	-	You tell yourself the next one will come in, and then notice you’ve said that before.
+EVC-0245	title	INTEREST
+EVC-0248	-	A man who isn’t from the academy is waiting outside your door.
+EVC-0249	-	stranger: You owe some people money. They’d like it back, with interest.
+EVC-0251	text	Hand over what you have.
+EVC-0251b	-	You hand over your watch, your good shoes, and hold back tears as he rips away the wallet you tried to hide. It takes a little off what you owe, nowhere near all of it.
+EVC-0252	text	Refuse.
+EVC-0253	-	He looks at you for a long time, then leaves. He’ll be back.
+EVC-0254	-	He doesn’t argue. He makes sure you’ll remember him.
+EVC-0254b	name	Bruised hand
+EVC-0261	title	ASCENSION
+EVC-0263	-	Your name moves up a list you used to read about other people on.
+EVC-0268	title	NO ONE ABOVE
+EVC-0270	-	You are ranked first in the world.
+EVC-0271	-	You always imagined it would be loud at the top. It’s quiet.
+EVC-0281	title	THE RACING PAPER
+EVC-0281b	sub	End of an era
+EVC-0283	-	The weekend supplement does eight pages on Oguri Cap’s generation. Nearly all of them have retired.
+EVC-0284	-	Half the photos are also in the current Tracen brochure.
+EVC-0290	title	THE RACING PAPER
+EVC-0290b	sub	Retirement
+EVC-0292	-	~ GENTILDONNA RETIRES “FOR FUN”
+EVC-0293	-	Asked why, she said racing had stopped being difficult. She quit chess the same way at twelve.
+EVC-0294	-	She’s fencing now. The fencers are nervous.
+EVC-0300	title	THE RACING PAPER
+EVC-0300b	sub	Where are they now
+EVC-0302	-	Vodka and Daiwa Scarlet won all over the world. Now they’re married and keep a small farm.
+EVC-0303	-	They threw the magazine’s photographer off the property before lunch. The one shot he got is of two pairs of muddy boots by a back door.
+EVC-0309	title	THE RACING PAPER
+EVC-0309b	sub	Local news
+EVC-0311	-	Race-day crowds outside Tokyo Racecourse keep stopping to stare at the traffic officer. It’s Fenomeno, two-time Tenno Sho winner. She joined the police after graduating.
+EVC-0312	-	~ “Keep it moving.”
+EVC-0318	title	THE RACING PAPER
+EVC-0318b	sub	Academies
+EVC-0320	-	~ T.M. OPERA O ACADEMY: STILL NO DEBUT
+EVC-0321	-	Eleven students, no race entries. Her staff say the first debut is “imminent,” same as every year.
+EVC-0327	title	THE END OF THE ROAD
+EVC-0328	-	Your career ends the way most do. One day you don’t race again, and nobody makes an announcement.

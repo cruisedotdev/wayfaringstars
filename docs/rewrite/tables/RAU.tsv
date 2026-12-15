@@ -1,0 +1,21 @@
+# String table for js/content/races_au.js (RAU)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+RAU-0006	name	Wayfarer Juvenile Stakes
+RAU-0007	course	Nakayama
+RAU-0007b	ages	2yo
+RAU-0008	note	AU race. Founded with the Star Exchange Program to give its youngest entrants a graded race of their own.
+RAU-0011	name	Star Exchange Cup
+RAU-0012	course	Nakayama
+RAU-0012b	ages	3yo+
+RAU-0013	note	AU race. The exchange students against Tracen’s own, and the Program’s big day of the year.
+RAU-0016	name	Eclipse Memorial
+RAU-0017	course	Tokyo
+RAU-0017b	ages	3yo+
+RAU-0018	note	AU race. Honours Tracen’s founder. "Eclipse first, the rest nowhere."
+RAU-0021	name	Königsstätten Krönungsrennen
+RAU-0022	course	Galopprennbahn Königsstätten
+RAU-0022b	ages	3yo+
+RAU-0022c	country	Germany
+RAU-0023	note	AU race. The Coronation Race, run on the house track Königsstätten funded in 1966.

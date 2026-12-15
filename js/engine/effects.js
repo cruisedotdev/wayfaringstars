@@ -36,12 +36,12 @@ export function applyEffects(eff, ctx) {
   const g = ctx.game;
   const s = g.state;
   const out = [];
-  const push = (text, tone = 'info') => out.push({ text, tone });
+  const push = (text, tone = 'info', key = null) => out.push(key ? { text, tone, key } : { text, tone });
 
   if (eff.stats) {
     for (const [k, v] of expandAll(eff.stats)) {
       const got = g.addStat(k, v);
-      if (got !== 0) push(`${signed(got)} ${statById[k].name}`, got > 0 ? 'up' : 'down');
+      if (got !== 0) push(`${signed(got)} ${statById[k].name}`, got > 0 ? 'up' : 'down', 'stat');
       else if (v > 0) push(`${statById[k].name} at its ceiling`, 'info');
     }
   }
@@ -65,16 +65,16 @@ export function applyEffects(eff, ctx) {
       if (d === 0 || def.display === 'hidden') continue;
       const good = def.invert ? d < 0 : d > 0;
       const tone = (k === 'stress' || def.vice) ? (d > 0 ? 'down' : 'up') : (good ? 'up' : 'down');
-      if (def.display === 'money' && k !== 'money') push(`${def.label} ${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone);
-      else if (def.display === 'money') push(`${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone);
-      else if (def.display === 'arrow') push(`${def.label} ${d > 0 ? '↑' : '↓'}`, tone);
-      else push(`${def.label} ${signed(Math.round(d))}`, tone);
+      if (def.display === 'money' && k !== 'money') push(`${def.label} ${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone, k);
+      else if (def.display === 'money') push(`${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone, k);
+      else if (def.display === 'arrow') push(`${def.label} ${d > 0 ? '↑' : '↓'}`, tone, k);
+      else push(`${def.label} ${signed(Math.round(d))}`, tone, k);
     }
   }
   if (eff.mood) {
     const before = s.m.mood;
     s.m.mood = clamp(before + eff.mood, -2, 2);
-    if (s.m.mood !== before) push(`Mood ${eff.mood > 0 ? '↑' : '↓'}`, eff.mood > 0 ? 'up' : 'down');
+    if (s.m.mood !== before) push(`Mood ${eff.mood > 0 ? '↑' : '↓'}`, eff.mood > 0 ? 'up' : 'down', 'mood');
   }
   if (eff.flags) Object.assign(s.flags, eff.flags);
   if (eff.add) for (const [k, v] of Object.entries(eff.add)) s.flags[k] = (s.flags[k] || 0) + v;
@@ -90,7 +90,7 @@ export function applyEffects(eff, ctx) {
       b.met = true;
       const before = b.bond;
       b.bond = clamp(b.bond + g.scaleBond(v), 0, 100);
-      if (b.bond !== before) push(`${g.name(id)} ♦ ${signed(b.bond - before)}`, b.bond > before ? 'up' : 'down');
+      if (b.bond !== before) push(`${g.name(id)} ♦ ${signed(b.bond - before)}`, b.bond > before ? 'up' : 'down', 'bond');
     }
   }
   if (eff.rivalry) {
@@ -141,7 +141,7 @@ export function applyEffects(eff, ctx) {
   if (eff.linger) {
     for (const l of [].concat(eff.linger)) {
       s.linger.push({ stress: l.stress ?? 2, turns: l.turns ?? 3, label: l.label || 'Something on your mind' });
-      push(`${l.label || 'It stays with you'} (${l.turns ?? 3} turns)`, 'down');
+      push(`${l.label || 'It stays with you'}: stress for ${l.turns ?? 3} turns`, 'down');
     }
   }
   if (eff.raceMod) {
@@ -175,7 +175,7 @@ export function applyEffects(eff, ctx) {
   }
   if (eff.apt) for (const [k, v] of Object.entries(eff.apt)) { s.apt[k] = v; push(`Aptitude ${k}: ${v}`, 'info'); }
   if (eff.style) { s.style = eff.style; push(`Running style: ${g.content.styles[eff.style].name}`, 'info'); }
-  if (eff.lose === 'day') { s.lostDay = s.absTurn; push('The day is gone', 'down'); }
+  if (eff.lose === 'day') { s.lostDay = s.absTurn; push('No day action this turn', 'down'); }
   if (eff.injury) {
     const cur = s.injury;
     if (!cur || cur.turns < eff.injury.turns) s.injury = { name: eff.injury.name, turns: eff.injury.turns };

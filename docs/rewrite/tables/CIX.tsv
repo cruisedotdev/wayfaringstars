@@ -1,0 +1,13 @@
+# String table for js/content/index.js (CIX)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+CIX-0022	name	Zugzwang König
+CIX-0022b	title	The New Age King of Europe
+CIX-0023	name	Man O’ War
+CIX-0023b	title	Atom Bomb #3
+CIX-0024	name	Agnes Flight
+CIX-0024b	title	Supersonic
+CIX-0025	name	Black Caviar
+CIX-0025b	title	Iridescent Pearl
+CIX-0044	-	Duplicate event id ${ev.id}

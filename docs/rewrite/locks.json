@@ -1,0 +1,998 @@
+{
+ "CAV.md": {
+  "your_edited_ids": [
+   "CAV-0418b",
+   "CAV-0424b",
+   "CAV-0425b",
+   "CAV-0428b",
+   "CAV-0433"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## castLife.caviar.goals · what Caviar’s after this month",
+   "## castLife.caviar.mail · Caviar’s keitai mail"
+  ]
+ },
+ "CFG.md": {
+  "your_edited_ids": [
+   "CFG-0165b",
+   "CFG-0166b",
+   "CFG-0167b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## camps · summer camps abroad (after the Program)"
+  ]
+ },
+ "CIX.md": {
+  "your_edited_ids": [
+   "CIX-0023b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [
+   "CIX-0023b"
+  ],
+  "scenes_you_edited": [
+   "## Sealed paths"
+  ]
+ },
+ "COR.md": {
+  "your_edited_ids": [
+   "COR-0011",
+   "COR-0011b",
+   "COR-0013b",
+   "COR-0015b",
+   "COR-0016b",
+   "COR-0017b",
+   "COR-0018b",
+   "COR-0019b",
+   "COR-0020b",
+   "COR-0022",
+   "COR-0023b",
+   "COR-0024b",
+   "COR-0027",
+   "COR-0028",
+   "COR-0032",
+   "COR-0033",
+   "COR-0037",
+   "COR-0038",
+   "COR-0042",
+   "COR-0064",
+   "COR-0077",
+   "COR-0080",
+   "COR-0102"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## DATES · where you can take Khan",
+   "## EVENING_TEXT · plain evening lines",
+   "## MORNINGS · how the turn starts"
+  ]
+ },
+ "DEP-1.md": {
+  "your_edited_ids": [
+   "DEP-0089",
+   "DEP-0097",
+   "DEP-0100b",
+   "DEP-0132",
+   "DEP-0137",
+   "DEP-0199",
+   "DEP-0207",
+   "DEP-0238",
+   "DEP-0443"
+  ],
+  "your_new_lines": [
+   "It’s depression. You know the word. You’ve just never said it out loud to anybody, because nobody likes a self-diagnosis.",
+   "khan: (in a sleepy croak) Bad night? Sit, then. Sit as long as you need. I’ll pray you a nice dream."
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.depr.edge.alarm · SIX O'CLOCK",
+   "## luft.depr.edge.flat · THE FLAT",
+   "## luft.depr.edge.machine · BEHIND DORMITORY B",
+   "## luft.depr.edge.window · WINDOW FOURTEEN",
+   "## luft.depr.onset · GRAY"
+  ]
+ },
+ "DEP-2.md": {
+  "your_edited_ids": [
+   "DEP-0935"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.numb.trouble.turf · TRESPASS"
+  ]
+ },
+ "EAC.md": {
+  "your_edited_ids": [
+   "EAC-0019b",
+   "EAC-0019c",
+   "EAC-0020b",
+   "EAC-0020c",
+   "EAC-0021b",
+   "EAC-0021c",
+   "EAC-0022b",
+   "EAC-0022c",
+   "EAC-0023b",
+   "EAC-0023c",
+   "EAC-0024b",
+   "EAC-0024c",
+   "EAC-0109b",
+   "EAC-0113b",
+   "EAC-0124b",
+   "EAC-0126b",
+   "EAC-0131b",
+   "EAC-0131c",
+   "EAC-0138c",
+   "EAC-0161b",
+   "EAC-0194",
+   "EAC-0201",
+   "EAC-0208",
+   "EAC-0211",
+   "EAC-0214",
+   "EAC-0230",
+   "EAC-0232",
+   "EAC-0232b",
+   "EAC-0233",
+   "EAC-0233c",
+   "EAC-0268b",
+   "EAC-0268d",
+   "EAC-0297",
+   "EAC-0300",
+   "EAC-0301"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## CLINIC",
+   "## FACILITY · training facilities",
+   "## REST",
+   "## SOCIALIZE / GO OUT / CAMP",
+   "## TRAIN · resolving a training session",
+   "## hubModel · hub buttons"
+  ]
+ },
+ "EEC.md": {
+  "your_edited_ids": [
+   "EEC-0039"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## Turn-start money"
+  ]
+ },
+ "EEN.md": {
+  "your_edited_ids": [
+   "EEN-0082",
+   "EEN-0120"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## Withdrawing and scratching"
+  ]
+ },
+ "EEV.md": {
+  "your_edited_ids": [
+   "EEV-0063b",
+   "EEV-0073b",
+   "EEV-0082b",
+   "EEV-0083",
+   "EEV-0086b",
+   "EEV-0088b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## eveningModel · evening options"
+  ]
+ },
+ "EFL.md": {
+  "your_edited_ids": [
+   "EFL-0127",
+   "EFL-0131b",
+   "EFL-0193",
+   "EFL-0242",
+   "EFL-0503"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## THE GATE · refusing to load",
+   "## THE HAILING",
+   "## Turn start notices"
+  ]
+ },
+ "END.md": {
+  "your_edited_ids": [
+   "END-0016b",
+   "END-0026",
+   "END-0029",
+   "END-0040b",
+   "END-0055",
+   "END-0058",
+   "END-0059",
+   "END-0061b",
+   "END-0075",
+   "END-0078b",
+   "END-0091",
+   "END-0092",
+   "END-0093",
+   "END-0095",
+   "END-0096b",
+   "END-0107b",
+   "END-0114",
+   "END-0116",
+   "END-0120b",
+   "END-0131",
+   "END-0132b"
+  ],
+  "your_new_lines": [
+   "konig: You… deserve this.",
+   "player: Thank you, Koni’.",
+   "khan: They wrote to me again, cutie! Four whole pages! Some big fat complaint from… err… ‘Hauptmann Klause’? What a dumb name!"
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.end.acknowledged · ACKNOWLEDGED",
+   "## luft.end.canon · WAYFARING STAR",
+   "## luft.end.duchess · THE DUCHESS RETURNS",
+   "## luft.end.gray · GRAY",
+   "## luft.end.lost · THE LOST RACER",
+   "## luft.end.summit · FIRST",
+   "## luft.end.usurper · ZUGZWANG",
+   "## luft.end.wiped · WIPED FROM HISTORY"
+  ]
+ },
+ "ERS.md": {
+  "your_edited_ids": [
+   "ERS-0054",
+   "ERS-0054b",
+   "ERS-0055",
+   "ERS-0055b",
+   "ERS-0056b",
+   "ERS-0062b",
+   "ERS-0063b",
+   "ERS-0065b",
+   "ERS-0070b",
+   "ERS-0071b",
+   "ERS-0073b",
+   "ERS-0074b",
+   "ERS-0078b",
+   "ERS-0079b",
+   "ERS-0080b",
+   "ERS-0081b",
+   "ERS-0082b",
+   "ERS-0088b",
+   "ERS-0243",
+   "ERS-0316",
+   "ERS-0538"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## Intimidation and reading the pace",
+   "## NOISE_LINES / BOOT_LINES · noise captions",
+   "## Running out of stamina",
+   "## TACTICS · choices at each stage"
+  ]
+ },
+ "EVI.md": {
+  "your_edited_ids": [
+   "EVI-0052",
+   "EVI-0132",
+   "EVI-0136",
+   "EVI-0151",
+   "EVI-0153b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## THE FLASK · before a race",
+   "## Withdrawal",
+   "## YOU MEANT TO · a craving takes the day"
+  ]
+ },
+ "FLO.md": {
+  "your_edited_ids": [
+   "FLO-0377",
+   "FLO-0423",
+   "FLO-0425",
+   "FLO-0426",
+   "FLO-0429",
+   "FLO-0429b",
+   "FLO-0430b",
+   "FLO-0433b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## castLife.flora.mail · Flora's keitai mail",
+   "## luft.flora.letter.spring · A PARCEL FROM CHIBA"
+  ]
+ },
+ "GRP.md": {
+  "your_edited_ids": [
+   "GRP-0523",
+   "GRP-0578"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.group.hungover · BREAKFAST",
+   "## luft.group.kitchen · TWO A.M."
+  ]
+ },
+ "INT.md": {
+  "your_edited_ids": [
+   "INT-0470"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.inner.danshu · DANSHUKAI"
+  ]
+ },
+ "KCV-2.md": {
+  "your_edited_ids": [
+   "KCV-0906"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.kc.post.decoy · DECOY"
+  ]
+ },
+ "KHA.md": {
+  "your_edited_ids": [
+   "KHA-0380"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.khan.move.no · NOT YET"
+  ]
+ },
+ "KHL-1.md": {
+  "your_edited_ids": [
+   "KHL-0312",
+   "KHL-0363",
+   "KHL-0441",
+   "KHL-0447b",
+   "KHL-0476",
+   "KHL-0543",
+   "KHL-0544",
+   "KHL-0566"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.khan.cal.christmas · CHRISTMAS EVE",
+   "## luft.khan.cal.fireworks · TWENTY THOUSAND",
+   "## luft.khan.cal.tanabata · TANABATA",
+   "## luft.khan.cal.valentine · GIRI"
+  ]
+ },
+ "KHL-2.md": {
+  "your_edited_ids": [
+   "KHL-0680",
+   "KHL-0692",
+   "KHL-0738",
+   "KHL-0740",
+   "KHL-0839",
+   "KHL-0871",
+   "KHL-0872",
+   "KHL-0875",
+   "KHL-0878",
+   "KHL-0888",
+   "KHL-0889",
+   "KHL-0889b",
+   "KHL-0889c",
+   "KHL-0890",
+   "KHL-0891",
+   "KHL-0891b",
+   "KHL-0891c",
+   "KHL-0892",
+   "KHL-0893",
+   "KHL-0894",
+   "KHL-0895",
+   "KHL-0896",
+   "KHL-0897",
+   "KHL-0898",
+   "KHL-0898b",
+   "KHL-0898c",
+   "KHL-0899",
+   "KHL-0899b",
+   "KHL-0900",
+   "KHL-0901",
+   "KHL-0901b",
+   "KHL-0901c",
+   "KHL-0902",
+   "KHL-0903",
+   "KHL-0903b",
+   "KHL-0903c",
+   "KHL-0904",
+   "KHL-0904b",
+   "KHL-0904c",
+   "KHL-0905",
+   "KHL-0906",
+   "KHL-0906b",
+   "KHL-0906c",
+   "KHL-0907",
+   "KHL-0908",
+   "KHL-0909",
+   "KHL-0909b",
+   "KHL-0909c",
+   "KHL-0910",
+   "KHL-0911",
+   "KHL-0912",
+   "KHL-0912b",
+   "KHL-0912c",
+   "KHL-0915",
+   "KHL-0916",
+   "KHL-0920",
+   "KHL-0921",
+   "KHL-0922",
+   "KHL-0923",
+   "KHL-0924",
+   "KHL-0925",
+   "KHL-0927",
+   "KHL-0928",
+   "KHL-0933",
+   "KHL-0993",
+   "KHL-1002",
+   "KHL-1009",
+   "KHL-1020",
+   "KHL-1039",
+   "KHL-1040",
+   "KHL-1089"
+  ],
+  "your_new_lines": [
+   "khan: She won, yeah, whatever!",
+   "khan: So? I am having my recreation."
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## castLife.khan.goals · what Khan’s after this month",
+   "## castLife.khan.invites · what Khan asks you to do tonight",
+   "## castLife.khan.mail · Khan’s keitai mail",
+   "## chatter.khan · idle lines (Socialize and evening visits)",
+   "## dates · two more places to take her",
+   "## giftLines.khan · when you give Khan something",
+   "## luft.khan.caught.3 · TWO IN THE MORNING",
+   "## luft.khan.eve.study · THE MEIJI RESTORATION",
+   "## luft.khan.inv.food · BUUZ",
+   "## luft.khan.inv.tv · THE TAPES",
+   "### with Flora"
+  ]
+ },
+ "KON.md": {
+  "your_edited_ids": [
+   "KON-0720"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## castLife.konig.goals · what König’s after this month"
+  ]
+ },
+ "LIX.md": {
+  "your_edited_ids": [
+   "LIX-0058b",
+   "LIX-0059b",
+   "LIX-0121",
+   "LIX-0133",
+   "LIX-0217",
+   "LIX-0223"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## Actions · Sound Therapy and the petition",
+   "## Meters · shown in CONDITION",
+   "## hailOptions · the graduation choice"
+  ]
+ },
+ "MOW.md": {
+  "your_edited_ids": [
+   "MOW-0135b",
+   "MOW-0193b",
+   "MOW-0196",
+   "MOW-0227",
+   "MOW-0245",
+   "MOW-0292",
+   "MOW-0311",
+   "MOW-0312",
+   "MOW-0325",
+   "MOW-0388",
+   "MOW-0389",
+   "MOW-0391",
+   "MOW-0395",
+   "MOW-0397b",
+   "MOW-0397c",
+   "MOW-0425",
+   "MOW-0426",
+   "MOW-0427",
+   "MOW-0430",
+   "MOW-0431",
+   "MOW-0432",
+   "MOW-0435",
+   "MOW-0435b",
+   "MOW-0435c",
+   "MOW-0437b",
+   "MOW-0437c",
+   "MOW-0438c",
+   "MOW-0439",
+   "MOW-0439c",
+   "MOW-0440",
+   "MOW-0440b",
+   "MOW-0440c",
+   "MOW-0441",
+   "MOW-0442",
+   "MOW-0442b",
+   "MOW-0442c",
+   "MOW-0443b",
+   "MOW-0443c",
+   "MOW-0444b",
+   "MOW-0444c",
+   "MOW-0445b",
+   "MOW-0445c",
+   "MOW-0447c",
+   "MOW-0448c",
+   "MOW-0453"
+  ],
+  "your_new_lines": [
+   "player: When did you take this?",
+   "~ “you looked FLASHY ASF!!! sick SHIT!!”",
+   "manowar: I fell! I fell on the back straight like a baby, and nobody was even here to see it! Fuck, man! It wasn’t flashy at all.",
+   "player: I’ve been the boring one my whole life, dude. At home I was the quiet sister. Then I was the girl who fell down the stairs. Here I’m the ear girl. Nobody saved me a seat till you did, jackass. You’re the bigshot, not me."
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## castLife.manowar.goals · what she's after this month",
+   "## castLife.manowar.invites · what Man O' War asks you to do tonight",
+   "## castLife.manowar.mail · Man O' War's keitai mail",
+   "## luft.mow.back.g1 · INTERESTING",
+   "## luft.mow.back.late · NOON",
+   "## luft.mow.crisis · OFF THE BOARD",
+   "## luft.mow.eve.monday · LIKE A MONDAY",
+   "## luft.mow.eve.phone · TYPING",
+   "## luft.mow.gift.new · SOMETHING NEW",
+   "## luft.mow.inv.darkroom · THE DARKROOM",
+   "## luft.mow.inv.hobby · THE NEW THING",
+   "## luft.mow.stale · SECONDHAND"
+  ]
+ },
+ "NOI.md": {
+  "your_edited_ids": [
+   "NOI-0023",
+   "NOI-0024",
+   "NOI-0029",
+   "NOI-0039",
+   "NOI-0050",
+   "NOI-0054",
+   "NOI-0064",
+   "NOI-0070"
+  ],
+  "your_new_lines": [
+   "player: Khan. What the fuck?!"
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.noise.alarm · FOUR A.M.",
+   "## luft.noise.almabtrieb · ALMABTRIEB",
+   "## luft.noise.birthday · HAPPY BIRTHDAY",
+   "## luft.noise.crossing · THE CROSSING",
+   "## luft.noise.election · ELECTION SEASON",
+   "## luft.noise.radiator · TWO IN THE MORNING",
+   "## luft.noise.yard · HALF PAST FOUR"
+  ]
+ },
+ "PRO.md": {
+  "your_edited_ids": [
+   "PRO-0024b",
+   "PRO-0027",
+   "PRO-0028",
+   "PRO-0036",
+   "PRO-0043",
+   "PRO-0054",
+   "PRO-0108",
+   "PRO-0124",
+   "PRO-0126",
+   "PRO-0130",
+   "PRO-0150",
+   "PRO-0152",
+   "PRO-0153",
+   "PRO-0155",
+   "PRO-0167",
+   "PRO-0174",
+   "PRO-0178",
+   "PRO-0179",
+   "PRO-0209",
+   "PRO-0210",
+   "PRO-0211",
+   "PRO-0215",
+   "PRO-0219",
+   "PRO-0275",
+   "PRO-0303",
+   "PRO-0304",
+   "PRO-0319",
+   "PRO-0320",
+   "PRO-0322",
+   "PRO-0323",
+   "PRO-0330",
+   "PRO-0332",
+   "PRO-0352",
+   "PRO-0355",
+   "PRO-0365",
+   "PRO-0367",
+   "PRO-0374"
+  ],
+  "your_new_lines": [
+   "~ The Wall is the squires’ punishment. You run the estate’s back wall until whoever sent you says stop.",
+   "player: Yeah. Everything does, Koni’.",
+   "konig: I… Then I’ll stop talking. I’m not leaving, though.",
+   "player: Thanks.",
+   "You feel like this voice is going to make a lot of decisions for you until you can get it to go away.",
+   "Whatever. Fuck, fine. I’ll get up.",
+   "voice: Will you, now?"
+  ],
+  "your_original_game_lines": [
+   "PRO-0196",
+   "PRO-0363"
+  ],
+  "scenes_you_edited": [
+   "## luft.pro.1 · I. SQUIRE",
+   "## luft.pro.2 · II. THE DUCHESS",
+   "## luft.pro.3 · III. FORTY-ONE STEPS",
+   "## luft.pro.3b · IV. TWO BELLS",
+   "## luft.pro.4 · V. THE CODEX",
+   "## luft.pro.5 · VII. SALT",
+   "## luft.pro.5b · VIII. FIVE O’CLOCK",
+   "## luft.pro.6 · IX. THE GATES"
+  ]
+ },
+ "ROM-1.md": {
+  "your_edited_ids": [
+   "ROM-0519b",
+   "ROM-0519c"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.romance.lastnight · WHEREVER"
+  ]
+ },
+ "STA.md": {
+  "your_edited_ids": [
+   "STA-0004c",
+   "STA-0005c",
+   "STA-0006c",
+   "STA-0008c",
+   "STA-0009c",
+   "STA-0050f",
+   "STA-0051f"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## METERS · meter labels and vice levels",
+   "## STATS · the six stats"
+  ]
+ },
+ "STO-1.md": {
+  "your_edited_ids": [
+   "STO-0034",
+   "STO-0039b",
+   "STO-0049",
+   "STO-0057",
+   "STO-0080",
+   "STO-0086b",
+   "STO-0100",
+   "STO-0101",
+   "STO-0113",
+   "STO-0121c",
+   "STO-0133",
+   "STO-0136",
+   "STO-0137",
+   "STO-0145",
+   "STO-0175",
+   "STO-0213",
+   "STO-0243",
+   "STO-0252",
+   "STO-0263",
+   "STO-0272",
+   "STO-0275",
+   "STO-0281",
+   "STO-0302",
+   "STO-0311",
+   "STO-0324",
+   "STO-0345",
+   "STO-0349",
+   "STO-0351",
+   "STO-0356b",
+   "STO-0358",
+   "STO-0375",
+   "STO-0381",
+   "STO-0395b",
+   "STO-0416",
+   "STO-0418d",
+   "STO-0420",
+   "STO-0495",
+   "STO-0528",
+   "STO-0571"
+  ],
+  "your_new_lines": [
+   "player: You’re rather quiet for an Agnes.",
+   "khan: (from the snowdrift) You pushed a holy woman into the snow on the holiest night of the year! They saw that..! You’re very much so being cursed tonight!",
+   "player: Jeez, dude. Then sing quieter.",
+   "She lies there laughing and keeps singing, quieter now, until the song is over. It’s hard to resist a small laugh of your own. For once, even in the frigid weather, it feels warm.",
+   "player: I wasn’t going to…",
+   "~ “NOW!!*”",
+   "Mother.",
+   "Whoever pushed you, whoever ruined you, they’re here.",
+   "A chill hits your skin.",
+   "You really oughta’ watch out, now.",
+   "The oath that tied you to Spießkönig, the one thing the house couldn’t take, is König’s now. It’s sweet, in a way. You’re forever inseperable by this single formality.",
+   "Something tells you this split between you two is now rather unrepairable.",
+   "~ Zugzwang is a chess word, for when every move you have possible makes your position worse. Hell of a thing to name a baby. She was named that to mirror the style the Akademi puts in place, but now, it seems to fit her in a new position of power with so many mistakes to make.",
+   "~ Then comes the hailing: saying out loud who you’ll race for now. Your house, the academy, or nobody. It’s a hard decision, and you probably should have thought about this earlier.",
+   "When König walks out, they stamp all at once, like a shipyard dropping every anchor it owns, right into your ears. When you walk out, they stop. It’s horrifying, really. The absolute loyalty they have for the crown.",
+   "You really, REALLY, want that honor.",
+   "player: I know. I saw dipshit.",
+   "Somewhere up in the stand, way off key, somebody starts a hymn to the three goddesses in Mongolian, the whole front row of elders turns to glare, and for the first time all day you want to laugh. She’s praying for you, as she always does. This one feels extra heartfelt.",
+   "khan: You slept through it all! A miracle, my sleepy little heathen! I have to tell Eejee. They will be proud of my efforts.",
+   "khan: You’re awake! Oh, goddesses. Don’t you ever do this to me again, you stupid, stubborn, pickled little German, do you hear me? Two days in this chair! F..Fuck! They threatened to throw me out for praying, and I’d have prayed from the parking lot! This really, really worried me!",
+   "khan: Drink your water. All of it. I’m watching. Please."
+  ],
+  "your_original_game_lines": [
+   "STO-0032",
+   "STO-0035",
+   "STO-0037",
+   "STO-0046",
+   "STO-0047",
+   "STO-0067",
+   "STO-0118"
+  ],
+  "scenes_you_edited": [
+   "## luft.adapt.1 · FILTERS",
+   "## luft.adapt.2 · THE VOLUME KNOB",
+   "## luft.debut · THE GATE",
+   "## luft.footsteps · FOOTSTEPS",
+   "## luft.graduation · THREE YEARS",
+   "## luft.knighted · SPURS",
+   "## luft.linder.intro · THE MAN FROM THE AKADEMI",
+   "## luft.manowar.back · NEW AGAIN",
+   "## luft.opera.card · THE LATE ERA",
+   "## luft.post.crown · THE CORONATION RACE",
+   "## luft.post.tracen · TRACEN RED",
+   "## luft.rockbottom · ROCK BOTTOM",
+   "## luft.sisters.card · THE SAME CARD",
+   "## luft.venus.card · VERSAILLES",
+   "## luft.venus.paper · THE QUEEN OF LONGCHAMP",
+   "## luft.y1.arrival · ROOM 214",
+   "## luft.y1.ceremony · THE EXCHANGE HALL",
+   "## luft.y1.flora · THE GREENHOUSE",
+   "## luft.y1.fourlengths · FOUR LENGTHS",
+   "## luft.y1.manowar · VOLUME",
+   "## luft.y1.vending · THE MACHINE BEHIND DORM B",
+   "## luft.y1.yearend · SNOW ON THE RAIL",
+   "## luft.y2.coronation · ZUGZWANG",
+   "## luft.y2.letter · RETURN ADDRESS",
+   "## luft.y2.mother · THE LETTER FROM BAVARIA"
+  ]
+ },
+ "STO-2.md": {
+  "your_edited_ids": [
+   "STO-0637",
+   "STO-0638",
+   "STO-0638b",
+   "STO-0638c",
+   "STO-0638d",
+   "STO-0639",
+   "STO-0656b",
+   "STO-0674",
+   "STO-0678c",
+   "STO-0680",
+   "STO-0680b",
+   "STO-0702",
+   "STO-0703",
+   "STO-0707",
+   "STO-0719",
+   "STO-0727",
+   "STO-0729",
+   "STO-0732",
+   "STO-0735",
+   "STO-0741",
+   "STO-0761",
+   "STO-0774",
+   "STO-0775",
+   "STO-0788",
+   "STO-0789",
+   "STO-0799",
+   "STO-0800",
+   "STO-0801",
+   "STO-0826",
+   "STO-0829b",
+   "STO-0832",
+   "STO-0841",
+   "STO-0857",
+   "STO-0871",
+   "STO-0894c",
+   "STO-0899",
+   "STO-0920c",
+   "STO-0940",
+   "STO-0941",
+   "STO-0944",
+   "STO-0946b",
+   "STO-0958",
+   "STO-0960",
+   "STO-0962",
+   "STO-1043",
+   "STO-1056",
+   "STO-1077b",
+   "STO-1077c",
+   "STO-1099",
+   "STO-1100",
+   "STO-1161b"
+  ],
+  "your_new_lines": [
+   "khan: And now I like you, more than any scripture allows! I wake up before the drum to look at your stupid sleeping face. If I stay you’ll stop hating me and go soft, and that’ll be my fault. So I’m going. Eejee says this is the easiest path.",
+   "khan: I feel like this ruins things, Eureka.",
+   "khan: Fine! Fine. Okay.",
+   "player: Ah. That’s… really weird.",
+   "player: Khan, dude. I like you. Like, actually like you. You’re loud, and you wake me up at five, and I’d still rather be up here freezing with you.",
+   "player: It’s weird, and I hate it myself, but I can’t stop thinking of you.",
+   "player: Sorry.",
+   "She signs back, slow, tongue between her teeth, “You can’t ignore me anymore.”",
+   "player: Cavi’, I can’t wait to tell you even more.",
+   "You grin, and eagerly spend an hour gossiping back and forth about your sister. It’s nice knowing someone who’s as fond for her as you are.",
+   "player: Dude, what the hell does that even mean?",
+   "manowar: Hah! I have zero damn clue, girl!",
+   "flight: Quieter! It means quieter. Thirty decibels off everything over two kilohertz, which is the band you hate. I measured you in the cafeteria.",
+   "player: That’s really weird.",
+   "flight: Shut up! You simply don’t appreciate good craft.",
+   "player: I’d like that."
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.caviar.cover · THE COVER",
+   "## luft.caviar.konig · ROOMMATES",
+   "## luft.flight.door · THE DOOR",
+   "## luft.flight.headset · THE HEADSET",
+   "## luft.flight.shakur · TWO THOUSAND",
+   "## luft.flight.workshop · THE WORKSHOP",
+   "## luft.flora.bottle · THE BOTTLE IN THE BIN",
+   "## luft.flora.khan · ABOUT KHAN",
+   "## luft.inherit.2 · THE OATH",
+   "## luft.khan.confession · THE BOX",
+   "## luft.khan.dawn · FIVE O'CLOCK",
+   "## luft.khan.eejee · EEJEE",
+   "## luft.khan.rooftop · ROOFTOP",
+   "## luft.khan.signs · HANDS",
+   "## luft.khan.steppe · THE STEPPE",
+   "## luft.khan.why · THE JOB",
+   "## luft.konig.boots · IRON",
+   "## luft.konig.grief · THE RING",
+   "## luft.konig.tea · COFFEE AT 94 DEGREES",
+   "## luft.linder.notebook · THE LINDER NOTEBOOK",
+   "## luft.linder.seen · SEEN",
+   "## luft.linder.session · LINDER",
+   "## luft.manowar.court · THE MIDDLE TABLE",
+   "## luft.manowar.visit · MAN O' WAR",
+   "## luft.manowar.whisper · INDOOR VOICE",
+   "## luft.therapy.first · PINK NOISE",
+   "## luft.trainer.plan · A PLAN FOR YOUR EARS"
+  ]
+ },
+ "SUM.md": {
+  "your_edited_ids": [
+   "SUM-0185"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.summit.goal · FIVE NAMES"
+  ]
+ },
+ "TRT.md": {
+  "your_edited_ids": [
+   "TRT-0020",
+   "TRT-0025",
+   "TRT-0030"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## Lüft's conditions"
+  ]
+ },
+ "UHB.md": {
+  "your_edited_ids": [
+   "UHB-0154",
+   "UHB-0249b",
+   "UHB-0265b",
+   "UHB-0268",
+   "UHB-0268b"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## ACTIONS",
+   "## RACE panel and late entry"
+  ]
+ },
+ "ULF.md": {
+  "your_edited_ids": [
+   "ULF-0066"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## EVENING panel"
+  ]
+ },
+ "USC.md": {
+  "your_edited_ids": [
+   "USC-0041",
+   "USC-0082",
+   "USC-0082b",
+   "USC-0265b",
+   "USC-0266",
+   "USC-0267"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## ABOUT",
+   "## Title screen"
+  ]
+ },
+ "UWB.md": {
+  "your_edited_ids": [
+   "UWB-0386"
+  ],
+  "your_new_lines": [],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## WS PROGRAM · YEAR REVIEW"
+  ]
+ },
+ "ROM-2.md": {
+  "your_edited_ids": [
+   "ROM-0551",
+   "ROM-0552",
+   "ROM-0553",
+   "ROM-0564",
+   "ROM-0566",
+   "ROM-0581",
+   "ROM-0582",
+   "ROM-0586",
+   "ROM-0587",
+   "ROM-0588"
+  ],
+  "your_new_lines": [
+   "player: …Seen enough of what?",
+   "khan: We… should do that more often.",
+   "player: What? Bang?",
+   "khan: Please be less crude!",
+   "player: You’re one to talk, Khan.",
+   "player: Can we not.",
+   "You peel the blanket back over yourself and grunt.",
+   "A pillow gets thrown at your face.",
+   "khan: There’s always a priest, you suspicious little creature."
+  ],
+  "your_original_game_lines": [],
+  "scenes_you_edited": [
+   "## luft.romance.adult.drum · DO NOT DISTURB",
+   "## luft.romance.adult.late · SEVEN O'CLOCK",
+   "## luft.romance.adult.wall · FACING THE WALL",
+   "## luft.romance.date.chapel · THE CHAPEL"
+  ]
+ }
+}

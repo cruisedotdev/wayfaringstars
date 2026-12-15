@@ -1,0 +1,24 @@
+# String table for js/content/traits.js (TRT)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+TRT-0012	name	Hyperacusis
+TRT-0014	desc	Since the stairs, every sound fucks you over. Adaptation dulls it. So would... other things.
+TRT-0018	name	Depressed
+TRT-0020	desc	It’s been grey since the stairs. Stress hits you twice as hard, and some days it picks what you do for you. Love, a quiet world, beating your sister, or not caring at all would end it.
+TRT-0023	name	Numb
+TRT-0025	desc	You stopped caring the night you turned the dial up. Stress barely lands now, and nothing good does either. You’ll try things you used to know better than to try.
+TRT-0028	name	Silence
+TRT-0030	desc	She turned the volume up until her ears gave out. Noise and intimidation can’t touch her now, and she can’t hear the field coming up behind her.
+TRT-0034	name	Iron Boots
+TRT-0036	desc	Königsstätten boots with steel plates in the soles. Every stride rings.
+TRT-0040	name	Königsstätten Doctrine
+TRT-0042	desc	Taught from childhood to slow a field down. Tells you where to sit, where to look, and when to change the pace.
+TRT-0046	name	Showboat
+TRT-0048	desc	Runs for the crowd and gets faster when it’s big. Gets louder too.
+TRT-0052	name	Shy Star
+TRT-0054	desc	Unbeaten, and frightened of what that does to people. Shrinks a little on the biggest stages.
+TRT-0058	name	Zealot
+TRT-0060	desc	Prays out loud on the gallop.
+TRT-0064	name	Engineer
+TRT-0066	desc	Agnes blood. Yeah? Your perfect stride? She calculated how to beat it already.

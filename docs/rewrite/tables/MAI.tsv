@@ -1,0 +1,13 @@
+# String table for js/main.js (MAI)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+MAI-0035	-	That slot is empty.
+MAI-0036	-	This save is from a newer build (version ${state.v}; this build reads up to ${SAVE_VERSION}).
+MAI-0038	-	LOAD FAILED
+MAI-0048	-	Prologue
+MAI-0071	-	SOMETHING BROKE
+MAI-0072	-	The engine hit an error. Your last autosave (start of this turn) is safe in its slot. If you report this, include the text below.
+MAI-0073	-	${err.stack || err}\n\npath=${game.state.pathId} phase=${game.state.time.phase} year=${game.state.time.year} turn=${game.state.time.turn} step=${game.state.time.step}
+MAI-0074	-	Back to title
+MAI-0084	-	Content failed to load:\n\n${err.stack || err}

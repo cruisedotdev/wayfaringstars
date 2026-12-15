@@ -1,0 +1,639 @@
+# String table for js/content/paths/eureka_luft/depth/khan_life.js (KHL)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+KHL-0033	-	You stand on the Azuma Bridge with ten thousand strangers, shoulder to shoulder, waiting for dark.
+KHL-0035	-	You can’t hear them. You feel each one land in your sternum a beat after the light.
+KHL-0036	-	Khan keeps checking your face. You’re smiling, and it seems to worry her.
+KHL-0039	-	It’s loud the way the sea is loud, and you let it be.
+KHL-0042	-	!! The first shell bursts over the bridge, straight through your earplugs.
+KHL-0043	-	Then the moulded plugs settle, and the rest are doors slamming in a building down the street. You can stand it. You can even look up.
+KHL-0046	-	!! Shells start going off over the river, one after another.
+KHL-0047	-	The door you built in your head swings on its hinges, and holds. You watch the whole display with your jaw clenched.
+KHL-0050	-	!! The first shell cracks open above the bridge.
+KHL-0051	-	Every shell is a rifle shot, and then the next one, and the next. You get through ten minutes with your teeth shut and your fists balled up in your sleeves.
+KHL-0052	-	Then Khan is behind you with her hands over your ears. She keeps them there for an hour and twenty minutes. Her arms are shaking by the end, and she never once looks up at the sky.
+KHL-0061	title	THE ROOF
+KHL-0061b	sub	{date}
+KHL-0065	-	You carry the mandarins up the fire stairs. Khan carries a blanket, two cushions and the hand drum, which you make her leave on the landing.
+KHL-0066	-	khan: That one is the Second Goddess’s little brother. He sulks.
+KHL-0067	-	player: That’s Vega.
+KHL-0068	-	khan: He sulks either way.
+KHL-0069	-	She peels a mandarin in one long spiral and hands you the peel first.
+KHL-0072	-	The city is a low roar from up here, far enough off to pass for weather.
+KHL-0073	-	Khan lies with her head on your stomach and prays at the sky under her breath. Now and then she stops to tell you which star she’s asking.
+KHL-0074	-	khan: That one owes me a favour.
+KHL-0075	-	You fall asleep up there. When you wake, her coat is over you and she’s shivering, and she says she isn’t.
+KHL-0078	-	It’s clear enough tonight for the real stars. Khan names them all wrong, and you correct every one, and she’s outraged every time.
+KHL-0079	-	Somewhere around Cassiopeia she stops being outraged and kisses you instead.
+KHL-0080	-	player: That isn’t a star.
+KHL-0081	-	khan: It’s the Third Goddess’s favourite. She told me. Hush.
+KHL-0088	title	THE TAMA
+KHL-0088b	sub	{date}
+KHL-0092	-	The Tama smells of cut grass and diesel at night. On the far bank a man is practising the same four bars of trumpet, over and over.
+KHL-0094	-	You flinch at every high note. Khan gets up, cups her hands and bellows a hymn across the water until he packs the trumpet away.
+KHL-0095	-	khan: Mercy is for the goddesses. I’m only staff.
+KHL-0097	-	Khan applauds every attempt, louder each time, until he gives up and goes home.
+KHL-0099	-	You walk two kilometres downstream with her hand in your coat pocket, because her coat doesn’t have any.
+KHL-0102	-	You skim stones. Khan can’t skim stones. She throws them overarm, to hurt the river.
+KHL-0103	-	khan: It had it coming.
+KHL-0104	-	player: What did the river do?
+KHL-0105	-	khan: Ask it.
+KHL-0108	-	The grass on the bank is wet. Khan spreads her coat out for you and sits on the bare ground herself. She says the goddesses made her waterproof.
+KHL-0109	-	You lie back. Every few minutes a train goes over the Keiō bridge, lit up and far away.
+KHL-0110	-	From down here the trains are only a long hush, like the sea.
+KHL-0111	-	She kisses you between trains. Then through one.
+KHL-0117	title	THE DOME
+KHL-0117b	sub	{date}
+KHL-0119	-	The planetarium in Ikebukuro has two hundred seats under a grey dome. Tonight eleven of them are taken.
+KHL-0120	-	The narrator is soft and recorded, and for a whole hour nothing in the room is louder than he is. You could live in here.
+KHL-0121	-	Halfway through the autumn sky, Khan leans over and whispers, at what she believes is a whisper, that the Pleiades are seven nieces of the Third Goddess and the narrator is a liar.
+KHL-0122	-	Somebody in row C shushes her. She shushes him back with enormous dignity.
+KHL-0123	-	In the dark she finds your hand on the armrest and holds it through the whole winter sky, which she doesn’t argue with at all.
+KHL-0128	title	THE BIG TANK
+KHL-0128b	sub	{date}
+KHL-0130	-	The aquarium at Shinagawa is blue and dim, and everyone in it talks in a murmur, as if the fish might mind.
+KHL-0131	-	Khan doesn’t murmur. She puts both hands on the glass of the big tank and tells a sand tiger shark it’s a magnificent, cold-blooded servant of nothing.
+KHL-0132	-	The shark goes past without looking at her.
+KHL-0133	-	khan: Rude. Like you, the first week.
+KHL-0134	-	player: I’m still rude.
+KHL-0135	-	khan: To other people.
+KHL-0136	-	In the jellyfish room she goes quiet. You time it: nine minutes, a record.
+KHL-0140	title	SHIN-ŌKUBO
+KHL-0140b	sub	{date}
+KHL-0144	-	The place in Shin-Ōkubo has six tables, a felt hanging of a white horse, and a cook from Ulaanbaatar who greets Khan by shouting at her.
+KHL-0145	-	She shouts back. It sounds like a fight. Later she tells you they were discussing the weather.
+KHL-0146	-	khan: Bite the buuz, drink the soup out, then the rest. No. Bite. You’re squeezing it like it owes you money.
+KHL-0147	-	The cook says something from the kitchen, and Khan throws a napkin at him.
+KHL-0148	-	player: What did he say?
+KHL-0149	-	khan: That you’re too thin, and I talk about you too much. He’s wrong on both counts.
+KHL-0152	-	The milk tea is salted. You hate it. You drink the whole bowl anyway, because she’s watching you drink it with her chin in her hands.
+KHL-0153	-	khan: My grandmother makes it with a ladle. Up and down, a hundred times, to wake it up.
+KHL-0154	-	khan: You’d like her. She’s quiet. Like a cliff.
+KHL-0161	title	THE TEMPLE FESTIVAL
+KHL-0161b	sub	{date}
+KHL-0163	-	The festival fills three streets, and there’s a taiko troupe on a stage in front of the main hall.
+KHL-0165	-	!! Forty drums start at once.
+KHL-0166	-	The moulded plugs take the top off it. What’s left, you can mostly stand.
+KHL-0167	-	You last ten minutes by the stage. Then Khan sees your face and steers you round the back of the stalls, where it’s only very loud.
+KHL-0168	-	You can’t hear the taiko. You feel all forty drums in your chest at once, and you stand there and let them hit you.
+KHL-0169	-	Khan wins you a goldfish, loses it, wins it again, and names it after the Third Goddess’s least favourite cousin.
+KHL-0170	-	khan: Disgraceful little thing. I love him.
+KHL-0171	-	On the way out she prays at the main hall, briskly, to a god who isn’t hers.
+KHL-0172	-	khan: He’s got a good crowd tonight. Good for him.
+KHL-0176	title	BOX SIX
+KHL-0176b	sub	{date}
+KHL-0178	-	The karaoke box is two metres by three, with a vinyl sofa and a songbook as thick as a dictionary.
+KHL-0179	-	Before she picks up the microphone, Khan turns the volume down to two and hides the tambourine under the sofa.
+KHL-0180	-	There are no hymns on the machine. She sings an enka ballad about a fishing village to the three goddesses anyway, with the words changed.
+KHL-0181	prompt	Your turn.
+KHL-0182	text	Sing the harmony with her.
+KHL-0183	-	Your harmony is a semitone flat the whole way through. The machine gives it 61. Khan overrules the machine and gives it a hundred.
+KHL-0184	text	Find the one German song in the book.
+KHL-0185	-	It’s “99 Luftballons.” You sing it start to finish in German with a perfectly straight face.
+KHL-0185b	-	khan: (crying with laughter) It’s about you! There are ninety-nine of you!
+KHL-0186	text	Make her sing alone.
+KHL-0187	-	khan: A solo for my prickly duchess. Sit down. Sit DOWN.
+KHL-0187b	-	She sings for forty minutes, and you never touch the microphone.
+KHL-0192	title	THE GAME CENTRE
+KHL-0192b	sub	{date}
+KHL-0194	-	!! A hundred arcade machines play at you as the doors open.
+KHL-0194b	-	Every machine in the building is playing its own tune, and none of them will stop.
+KHL-0195	-	Khan doesn’t see the point of crane games. She spends ¥1,500 on one anyway, out of spite, and wins a plush seal on the last go.
+KHL-0196	-	Then she finds the drum cabinet: two taiko drums in front of a screen of scrolling notes.
+KHL-0197	-	She plays it on the hardest setting, the way she plays the prayer drum at five in the morning. A crowd of middle-school boys gathers to watch her hit every note.
+KHL-0198	-	khan: I’ve been training for this since I was six. I didn’t even know it existed.
+KHL-0199	-	On the train home she hands you the seal without a word. It sits on your desk for the rest of the year.
+KHL-0203	title	GINZA
+KHL-0203b	sub	{date}
+KHL-0205	-	The waiter pulls out Khan’s chair for her. She looks at it as though it might bite.
+KHL-0206	-	The first course is one scallop on a very large plate.
+KHL-0207	-	khan: Is that it? Is the rest coming separately?
+KHL-0208	-	Everyone here talks at library volume. You can hear cutlery three tables away and nothing else, and for once you’re the one at ease. Khan sits with her shoulders up round her ears.
+KHL-0209	-	khan: (whispering, which costs her) How do people live like this?
+KHL-0210	-	player: This is how I grew up.
+KHL-0211	-	She spends the cheese course looking at you as if you’d told her a secret.
+KHL-0212	-	On the way home she buys two bowls of ramen at the station and eats both.
+KHL-0216	title	THE SUMIDA
+KHL-0216b	sub	{date}
+KHL-0218	-	Twenty thousand shells over the river, and nearly a million people on the banks to watch them.
+KHL-0220	-	You can’t hear a single one. You feel them land in your chest a beat after the light, and you don’t flinch once.
+KHL-0223	-	!! The first shell over the river gets through your earplugs.
+KHL-0224	-	With the plugs settled, the rest are doors slamming somewhere down the street. Khan watches about half the display. The other half she watches you.
+KHL-0226	-	!! The first shell cracks over the river like a gunshot.
+KHL-0227	-	You last eleven of them. Khan has her hands over your ears before the twelfth, and she keeps them there.
+KHL-0230	-	khan: Gold! Gold and green! That one looks like a jellyfish!
+KHL-0234	title	KAMAKURA
+KHL-0234b	sub	{date}
+KHL-0236	-	You take the Enoden down the coast after training. It’s one carriage long and rattles like a biscuit tin.
+KHL-0237	-	Khan bows to every shrine you pass, short and brisk, the way you’d nod to a colleague.
+KHL-0238	-	khan: Professional courtesy. They’re working too.
+KHL-0239	-	On the beach at Yuigahama she wades in up to her knees and shouts at the sea that it’s cold. It is.
+KHL-0240	-	The sea is the loudest thing for a kilometre in any direction, and it doesn’t hurt at all. Khan watches you work that out.
+KHL-0241	-	You catch the last train back with sand in your shoes. She’s asleep on your shoulder before Fujisawa.
+KHL-0245	title	THE BATTING CENTRE
+KHL-0245b	sub	{date}
+KHL-0248	-	!! Aluminium bats ring in all twelve cages.
+KHL-0249	-	With the plugs in, it’s a building site two streets away. You can bear it.
+KHL-0250	-	You stand at the back by the vending machines, where it’s only a building site.
+KHL-0252	-	Khan takes the 120 km/h cage. She misses the first nine pitches and swears at the machine in two languages.
+KHL-0253	-	Then she hits one so hard it rings off the back net, and turns round with both arms in the air as if she’s won the Derby.
+KHL-0254	-	khan: Did you SEE? Did the goddesses see?
+KHL-0255	-	player: All of Fuchu saw.
+KHL-0263	title	AT THE GATE
+KHL-0266	-	Khan is in the field today, two stalls down from you.
+KHL-0267	-	While the handlers fuss with the doors, she leans out as far as they’ll let her and prays across the gap, low and fast. The handler beside her pretends not to hear.
+KHL-0268	-	khan: There. Now try and beat me.
+KHL-0270	-	Khan is at the rail by the gate. She smells it on you before you get there. Her face doesn’t change.
+KHL-0271	-	She prays anyway, a little longer than usual, with her hand flat on the rail next to yours.
+KHL-0272	-	khan: (quietly) Run. We’ll talk after.
+KHL-0277	-	Khan has talked her way past two stewards to the rail by the gate. Nobody has managed to tell her she isn’t allowed there.
+KHL-0278	-	For once she keeps her voice down: both hands flat on the rail, praying in her grandmother’s language, just loud enough for you.
+KHL-0279	-	khan: Done. They’ve heard. Now go and be insufferable.
+KHL-0282	-	You find her by the gate holding a stick of incense she isn’t allowed to light. A steward is explaining this to her slowly. She nods along as if he’s the one who doesn’t understand.
+KHL-0283	-	As the handlers lead you past, she reaches over the rail and presses her thumb to your forehead. Three words. You don’t know what they mean.
+KHL-0284	-	player: What was that?
+KHL-0285	-	khan: Between me and them. You just have to win.
+KHL-0288	-	The stand is already roaring when you walk out. Underneath it, from the rail by the gate, somebody is humming.
+KHL-0289	-	It’s the dawn prayer, the quiet version she learned for you.
+KHL-0290	-	You shouldn’t be able to pick it out of all that. You can.
+KHL-0291	-	khan: Ears up, duchess.
+KHL-0295	label	Khan prayed at the gate
+KHL-0303	title	GIRI
+KHL-0303b	sub	Valentine’s Day
+KHL-0305	-	Valentine’s Day. In Japan the girls give the chocolate, and there are rules.
+KHL-0307	-	~ Giri-choco, obligation chocolate, goes to everyone you owe: teammates, your trainer, the man at the konbini. Honmei-choco goes to one person, and if you can help it, you make it yourself.
+KHL-0311	-	Khan has bought a sack of the cheapest chocolate in the konbini and is handing it out along the corridor like alms, with a blessing for each girl.
+KHL-0312	-	She gets to you last and drops one square into your palm.
+KHL-0313	-	khan: Obligation chocolate! I’m so deeply obliged to you. You exhaust me.
+KHL-0317	-	Khan hands out giri-choco all along the corridor, a square and a blessing for every girl on the floor.
+KHL-0318	-	You don’t get a square.
+KHL-0319	-	That night there’s a box outside your door, wrapped in newspaper and tied with the red cord off her drum. Inside is a lump of handmade chocolate shaped roughly like a horse. Or a goddess. Possibly both.
+KHL-0320	-	At breakfast Khan won’t look at you. She prays at her rice, louder than usual.
+KHL-0321	-	khan: (without looking up) It’s giri. Obligation. I’m extremely obliged.
+KHL-0322	-	player: Giri doesn’t come tied up with your drum cord.
+KHL-0323	-	khan: ...It was the only string I had.
+KHL-0327	-	Khan has told the whole corridor that giri-choco is suspended this year by order of the goddesses.
+KHL-0328	-	She made yours in the dormitory kitchen at four in the morning. You know because you heard her. Everyone heard her. She dropped the tray twice.
+KHL-0330	-	Khan made yours in the kitchen at four in the morning. You know because you were asleep two metres away until she dropped the tray. She dropped it twice.
+KHL-0332	-	Khan turns up at your door before training with a parcel wrapped in newspaper. She made it in the Dormitory B kitchen at four in the morning, she says, and got thrown out of the kitchen twice.
+KHL-0334	-	It’s a slab of dark chocolate with a lopsided crown scratched into the top with a fork.
+KHL-0335	-	khan: Honmei. Obviously. Look at it. Look how serious it is.
+KHL-0338	prompt	And from you?
+KHL-0339	text	Give her the chocolate from Ginza.
+KHL-0339b	lockText	You didn’t buy any. Of course you didn’t.
+KHL-0342	-	Khan reads the gold lettering on the lid. Then she looks at you for a long time.
+KHL-0343	-	khan: That isn’t obligation chocolate.
+KHL-0344	-	player: It’s whatever I say it is.
+KHL-0345	-	She doesn’t eat it. It goes up on the shelf with the goddesses, and it stays there.
+KHL-0347	-	Khan eats one piece with her eyes shut. Then she closes the box and puts it up on the shelf with the goddesses.
+KHL-0348	-	khan: They can look. They can’t have any.
+KHL-0350	text	Buy her a square of giri-choco at the konbini.
+KHL-0352	-	khan: Obligation! From you! I’ll treasure the insult forever.
+KHL-0355	-	She takes it and thanks you, very properly.
+KHL-0356	-	For the rest of the night she doesn’t call you anything, not duchess, not creature.
+KHL-0359	text	Nothing. The confectioners made this holiday up.
+KHL-0361	-	khan: A purist! The goddesses respect a purist.
+KHL-0363	-	khan: Hm.
+KHL-0364	-	That’s all she says about it, all night.
+KHL-0373	title	WHITE DAY
+KHL-0373b	sub	A month later
+KHL-0376	-	~ White Day: a month after Valentine’s, whoever got chocolate gives something back. The rule is three times the value. Nobody has ever checked.
+KHL-0378	-	White Day again. Three times the value.
+KHL-0380	-	Khan’s present is a cassette tape, in a case she has covered with moon stickers.
+KHL-0381	-	Side A is forty-five minutes of her humming the dawn prayer, recorded under a blanket to keep it quiet. Side B is the Tama at night.
+KHL-0382	-	khan: For when I’m away at races. Three times the value. I did the maths.
+KHL-0385	-	Khan lines three things up on your desk: a white handkerchief folded into a crane, three mandarins, and a stick of her good sandalwood.
+KHL-0386	-	khan: Three times. I counted. Don’t look at me like that.
+KHL-0390	-	Your turn.
+KHL-0390b	-	Your turn. Khan is pretending very hard not to know what day it is.
+KHL-0391	prompt	What do you give her?
+KHL-0392	text	The good chocolate from Ginza.
+KHL-0392b	lockText	You haven’t got any. Great.
+KHL-0394	-	khan: Ginza! That’s three times the value at least. Five.
+KHL-0395	text	Incense and mandarins from the temple shop.
+KHL-0397	-	She lights a stick straight away and eats a mandarin in the smoke, very pleased with you.
+KHL-0398	text	Write her something.
+KHL-0398b	lockText	Every line sounds like somebody else’s. Forget it.
+KHL-0401	-	Four lines in German, with the Japanese underneath, badly.
+KHL-0402	-	Of course she reads them out loud. Twice. The second time, quietly.
+KHL-0403	-	khan: Again. The German ones.
+KHL-0405	text	Forget.
+KHL-0407	-	She doesn’t mention it. The next morning she drums the dawn prayer at full volume for the first time in months.
+KHL-0408	-	khan: Forgotten! Completely, gloriously forgotten. I’ll put it in my prayers.
+KHL-0412	-	Khan counts three squares of konbini chocolate onto your desk, one at a time.
+KHL-0413	-	khan: Three times. The goddesses are sticklers.
+KHL-0417	-	Khan follows you around all day reminding you that you owe her for one square of obligation chocolate, at three times the value.
+KHL-0418	-	In the end you buy her three squares at the konbini to make it stop. She counts them twice.
+KHL-0428	title	TANABATA
+KHL-0428b	sub	Early July
+KHL-0430	-	Somebody has tied a bamboo branch to the railing outside Dormitory B, and by evening it’s heavy with paper strips.
+KHL-0431	-	The shopping arcade by Fuchu station has put its Tanabata bamboo up, and by evening it’s heavy with paper strips. Khan meets you there after training.
+KHL-0433	-	~ Once a year the weaver and the herdsman are allowed across the river of stars to meet. You write a wish on a strip of paper and tie it to the bamboo, and maybe it comes true.
+KHL-0436	-	khan: Two minor sky spirits with a scheduling problem. Not my department. I’m writing to them anyway, it’s polite.
+KHL-0438	-	Her strip goes on the top branch, in letters three centimetres high: MAY MY ROOMMATE GROW TO HATE ME ENOUGH TO WIN.
+KHL-0439	-	Her strip goes on the top branch, in letters three centimetres high: MAY MY RIVAL GROW TO HATE ME ENOUGH TO WIN.
+KHL-0440	-	She writes hers with her back to you and ties it so high you’d need a ladder.
+KHL-0441	-	She writes hers in Mongolian so you can’t read it, then tells you what it says anyway. It’s about you. It goes on for some time.
+KHL-0442	prompt	What do you write?
+KHL-0443	text	“Let me win.”
+KHL-0443b	-	khan: Greedy. Good.
+KHL-0444	text	“Let it be quiet.”
+KHL-0445	-	You tie it low on the branch, where nobody will look. Khan finds it anyway. She talks at half volume for the rest of the night and doesn’t say why.
+KHL-0446	text	“Let me go home.”
+KHL-0447	-	khan: Home to them?
+KHL-0447b	-	You don’t answer. She doesn’t push.
+KHL-0448	text	“Let her stay.”
+KHL-0448b	lockText	Not where she could read it. Not ever.
+KHL-0451	-	You don’t say who “her” is. Khan reads it and doesn’t say anything for a long time.
+KHL-0452	-	khan: The weaver and the herdsman get one night a year. Amateurs.
+KHL-0456	-	It starts to rain at nine, which means the weaver and the herdsman don’t get across this year. Khan goes out and shouts at the sky on their behalf until she’s soaked through.
+KHL-0465	title	TWENTY THOUSAND
+KHL-0465b	sub	The Sumida River fireworks
+KHL-0467	-	Saturday is the Sumida River fireworks: twenty thousand shells over the river in ninety minutes, and nearly a million people on the banks.
+KHL-0469	-	Khan is going with half of Dormitory B. She invites you in the corridor, at the top of her voice, where everyone can hear you say no.
+KHL-0470	-	khan: Twenty thousand explosions, duchess! Every one a little prayer!
+KHL-0471	prompt	The whole corridor is listening.
+KHL-0472	text	Go, to spite her.
+KHL-0473	-	On the train home she doesn’t gloat once. You keep waiting for it.
+KHL-0474	text	Say no.
+KHL-0476	-	You spend the evening with the window shut and a pillow over your head, and you still hear the first one go up.
+KHL-0477	-	She comes back at eleven with a paper fan for you, a goldfish printed on it, and a burn on her thumb she won’t explain.
+KHL-0481	-	Khan has wanted to see them for years. She bought a yukata for it in May. She hasn’t asked you to come. She’s spent two weeks not asking.
+KHL-0482	-	khan: I don’t have to go. Truly. It’s only fire. The goddesses have seen plenty of fire.
+KHL-0483	prompt	She’s already holding the yukata.
+KHL-0484	text	Go with her.
+KHL-0485	-	khan: Next year we watch from very far away. Chiba. The moon.
+KHL-0486	text	Tell her to go without you.
+KHL-0488	-	khan: Are you sure? I’ll be back by ten. By nine.
+KHL-0489	-	She goes. At eight your keitai rings, and it’s her, on the bridge, holding the phone up to the sky so you can hear one shell go off, small and far away, like a knock on a door down the corridor.
+KHL-0490	-	khan: That was a gold one!
+KHL-0491	-	She comes home at ten, quieter than she left.
+KHL-0492	-	At ten she knocks on your door on her way back, quieter than she left.
+KHL-0494	text	Let her stay in with you.
+KHL-0496	-	She stays, and makes a show of not minding: barley tea, the window shut, the radio on low.
+KHL-0497	-	At half past seven the shells start going up thirty kilometres away. You watch her not look at the window for an hour and a half.
+KHL-0507	title	SATURDAY
+KHL-0507b	sub	The Sumida River fireworks
+KHL-0509	-	Khan has talked about the Sumida fireworks since May. This week she doesn’t mention them once.
+KHL-0510	-	At half past seven the first shells go up thirty kilometres away. You hear them anyway through the shut window, faint as knocking.
+KHL-0511	-	At half past seven the curtains flicker. The fireworks have started, thirty kilometres away.
+KHL-0512	-	Khan gets up, pulls the curtains, and sits on the floor with her back against the side of your bed.
+KHL-0513	-	She sits with her shoulder against your knee and doesn’t move until it’s over.
+KHL-0514	-	She hums all evening, some tune from the steppe that isn’t a prayer, so you have something else to listen to.
+KHL-0521	title	CHRISTMAS EVE
+KHL-0521b	sub	Late December
+KHL-0523	-	In Japan, Christmas Eve is a night for couples. Every bakery in Tokyo has a queue out the door for strawberry shortcake.
+KHL-0525	-	Khan has opinions about other people’s gods, and tonight she shares them with the little plastic tree in the dormitory lobby.
+KHL-0526	-	khan: Born in a stable with the animals watching. I like him. He’d have done well on the steppe.
+KHL-0527	-	She leaves a mandarin under the tree for him, one professional to another.
+KHL-0528	-	Then she sits at the lobby window and narrates the couples going past, loudly, through the glass.
+KHL-0530	-	Khan turns up at your door at nine, scandalised. She had to queue behind forty couples for the bus.
+KHL-0531	-	khan: Born in a stable with the animals watching. I like him. He’d have done well on the steppe.
+KHL-0532	-	She left a mandarin under the plastic tree in the Dormitory B lobby, she says, one professional to another.
+KHL-0533	-	Then she stands at your window and narrates the couples going past in the street, loudly, through the glass.
+KHL-0535	-	khan: You, March. You, never. You, the tall one, you could do better.
+KHL-0536	-	You nearly laugh. She sees it, and she’ll be insufferable about it for a week.
+KHL-0540	-	Khan has found out what Christmas Eve is for in this country. She’s outraged about it, at length, to the room in general, without once looking at you.
+KHL-0541	-	Khan turns up at your door at eight. She has found out what Christmas Eve is for in this country, and she’s outraged about it, at length, without once looking at you.
+KHL-0542	-	khan: A god’s birthday, and they spend it holding hands under some light bulbs. If it were the Second Goddess’s birthday...
+KHL-0543	-	player: What would you do?
+KHL-0544	-	khan: Something much louder.
+KHL-0545	-	She has a shortcake with her, in a box from the bakery by the station. It’s the size for two.
+KHL-0546	-	khan: It was the only size they had.
+KHL-0547	-	The bakery has a window full of every size there is. You walk past it every day.
+KHL-0548	prompt	The cake is sitting there.
+KHL-0549	text	Get two forks.
+KHL-0549b	-	khan: Fine. For the god. It is his birthday.
+KHL-0550	text	Say nothing about the cake.
+KHL-0550b	-	She eats the whole thing herself, very slowly, staring at you the entire time.
+KHL-0554	-	Khan has decided the two of you are going to see the Christmas lights in Shinjuku, because every couple in Tokyo will be there and she wants them to see you.
+KHL-0555	prompt	Where do you spend it?
+KHL-0556	text	Shinjuku, with everyone else.
+KHL-0557	-	Every tree on the south side of the station is strung with white lights, and fifty thousand people shuffle under them at a murmur.
+KHL-0558	-	Fifty thousand murmurs add up to a roar. You keep your hand in her coat pocket and your eyes on the lights.
+KHL-0559	-	Khan tells three separate strangers that you’re spoken for, by order of the three goddesses. None of them asked.
+KHL-0560	-	On the way back a church has its doors open and a choir going. She stops and listens to the whole carol with her hat in her hands, then critiques it all the way to the platform.
+KHL-0561	-	khan: Good tenor. Weak theology. I’d go again.
+KHL-0563	text	Stay in. The floor, the cake, two forks.
+KHL-0564	-	You eat a strawberry shortcake off the lid of its box on the floor of your room, with two forks and the radiator knocking.
+KHL-0565	-	You eat a strawberry shortcake off the lid of its box on the floor, with two forks and the kerosene heater ticking.
+KHL-0566	-	khan: Yours is the one with the stable?
+KHL-0567	-	player: He’s not mine.
+KHL-0568	-	khan: He’s somebody’s, and it’s his birthday.
+KHL-0569	-	She sings him a Mongolian birthday song, very softly. Then a second verse to the same tune, which is for you.
+KHL-0580	title	THE SMELL
+KHL-0580b	sub	Khan noticed
+KHL-0583	-	khan: You came in at two last night. You were very careful with the door.
+KHL-0584	-	khan: You’re never careful with the door.
+KHL-0586	-	Khan sniffs the air when you come in, like a dog at a picnic.
+KHL-0587	-	khan: You smell like the machine behind Dormitory B, my sour little sunrise. Did you lie down in it?
+KHL-0588	-	khan: You smell like the bottom of a beer crate, my sour little sunrise. Did you sleep in one?
+KHL-0590	prompt	She’s waiting.
+KHL-0591	text	Say somebody spilled a beer on you.
+KHL-0592	-	khan: You told me something like that before. I believed you before.
+KHL-0593	-	She goes back to her prayers and doesn’t say goodnight.
+KHL-0596	-	khan: Ah. Somebody. How careless of somebody.
+KHL-0597	-	You watch her decide to let it go.
+KHL-0600	text	Tell her the truth. A can. Maybe two.
+KHL-0602	-	She goes quiet for a while. With Khan, that’s the bad sign.
+KHL-0603	-	khan: Thank you for not lying. I’d have known, and then I’d have had to pretend I didn’t, and I’m terrible at pretending.
+KHL-0604	-	khan: Next time, wake me up. I love being woken up for a fight.
+KHL-0606	text	“That’s none of your business.”
+KHL-0608	-	khan: It’s a very small room, duchess. Everything in it is my business.
+KHL-0609	-	khan: I sleep two metres from you, duchess. Everything in here is my business.
+KHL-0610	-	The drum the next morning is louder than it’s been in weeks.
+KHL-0618	title	EVIDENCE
+KHL-0618b	sub	Khan noticed again
+KHL-0620	-	You come back from training to three empty cans and half a bottle of shōchū lined up on your desk, labels facing out.
+KHL-0621	-	Khan is sitting on her bed with her hands in her lap. She isn’t praying. You’ve never seen her sit still without praying.
+KHL-0623	-	khan: I counted. I didn’t want to count. Then I counted again, in case I’d got it wrong.
+KHL-0624	-	khan: I’m not your mother. I’m nobody’s mother, the goddesses forbid it. But I’m the one who’d find you.
+KHL-0625	prompt	The bottle is between you.
+KHL-0626	text	Say they’re old. Months old. You forgot to throw them out.
+KHL-0627	-	khan: You lied to me once already. I let you have that one.
+KHL-0628	-	She pours the shōchū down the sink while you watch, then drops the cans in the bin one at a time.
+KHL-0631	-	khan: Months.
+KHL-0632	-	She looks at the can with your thumbprint still in the dent. Then at you.
+KHL-0633	-	khan: All right.
+KHL-0634	-	She puts them in the bin herself.
+KHL-0637	text	Tell her. All of it, or most of it.
+KHL-0640	-	You tell her about the kiosk by the station, and the corner table at the Gasthaus, and how long it’s been going on. She listens to the whole thing without interrupting once.
+KHL-0641	-	You tell her about the machine, and the bar with no name, and how long it’s been going on. She listens to the whole thing without interrupting once.
+KHL-0642	-	khan: Right.
+KHL-0643	-	She pours the bottle down the sink, rinses it, and stands it on the goddesses’ shelf with a stick of incense in it.
+KHL-0644	-	khan: Now it’s holy. Now you can’t touch it.
+KHL-0646	text	Say nothing. Put them in your bag.
+KHL-0648	-	She watches you do it, and doesn’t say a word all evening.
+KHL-0649	-	In the morning there’s no drum. There’s no prayer at all.
+KHL-0657	title	TWO IN THE MORNING
+KHL-0657b	sub	Khan stops pretending
+KHL-0659	-	It’s two in the morning. The lamp clicks on before you’ve got the door shut.
+KHL-0660	-	Khan is sitting up in bed, fully dressed. She’s been waiting.
+KHL-0661	-	khan: Sit down. No, on my bed, where I can see you.
+KHL-0663	-	khan: There were four before you. I watched every one of them win and walk away from me, and I didn’t mind, because that was the job.
+KHL-0664	-	khan: You don’t get to walk away from me into a bottle. I won’t have it. I’ll drum at five every morning for the rest of your life if I have to.
+KHL-0666	-	khan: I make girls hate me so they run. That’s all I do. I don’t make them drink.
+KHL-0667	-	khan: Is it me? The noise I make? Tell me if it’s the noise.
+KHL-0667b	-	khan: Is it me? Tell me if it’s me.
+KHL-0669	prompt	She means it.
+KHL-0670	text	“It was one drink.”
+KHL-0671	-	khan: No.
+KHL-0672	-	That’s all. She doesn’t argue. She turns the lamp off and lies down facing the wall, and neither of you sleeps.
+KHL-0675	-	She looks at you for a long time. Then she turns off the lamp.
+KHL-0676	-	khan: One drink. All right. Goodnight, duchess.
+KHL-0677	-	At five there’s no drum. You can’t tell if she’s asleep.
+KHL-0680	text	Tell her it isn’t her. It’s the quiet it buys.
+KHL-0683	-	player: It isn’t you. You’re the loudest thing in my life, and you’re not why.
+KHL-0684	-	player: It makes everything step back. Nothing else does that.
+KHL-0685	-	khan: I could learn to.
+KHL-0686	-	She says it so quietly you nearly miss it.
+KHL-0687	-	khan: Wake me. Every time. I’m not asking.
+KHL-0689	text	“Leave it alone, Khan.”
+KHL-0691	-	khan: No. If you want someone who’ll leave it alone, find someone who doesn’t care. That isn’t me.
+KHL-0692	-	She doesn’t turn the lamp off. She sits up with it on until you fall asleep.
+KHL-0700	title	THE ROOF
+KHL-0700b	sub	Tonight
+KHL-0704	-	She’s brought a bag of mandarins and a thermos of tea gone lukewarm. It’s too cloudy for stars, so she prays at the clouds instead, to shame them.
+KHL-0705	-	They stay put. She takes it personally.
+KHL-0706	-	You sit with your back against the water tank and eat four mandarins. It’s the quietest place in Fuchu, apart from her.
+KHL-0709	-	Up on the roof the traffic is a long way down. Khan lies flat on her back and tells you about her grandmother’s ger, and how the felt walls breathe in and out with the wind.
+KHL-0710	-	khan: You could sleep for a week there. Nothing to hear but sheep.
+KHL-0711	-	player: I’d hear the sheep.
+KHL-0712	-	khan: I’d shout at them for you.
+KHL-0719	title	EVENING PRAYER
+KHL-0719b	sub	Tonight
+KHL-0722	-	Three sticks of incense, the drum on her knee, and you on the second cushion, sullen as required.
+KHL-0723	-	Khan lights the incense and tells you which goddess is on duty tonight. The Second. She’s in a mood, so kneel up straight.
+KHL-0725	-	She plays with her palm flat on the skin so it thuds instead of ringing, and doesn’t mention it.
+KHL-0726	-	khan: Repeat after me. No, louder. No, that’s too loud. Who taught you to pray, a goose?
+KHL-0728	text	Repeat after her.
+KHL-0728b	-	You get through the whole prayer. She looks so pleased you almost regret it.
+KHL-0729	text	Kneel there and say nothing.
+KHL-0729b	-	She prays for both of you, twice as loud, to make up the volume.
+KHL-0734	title	BUUZ
+KHL-0734b	sub	Tonight
+KHL-0738	-	Khan has a bag of buuz from Shin-Ōkubo, still warm, and a great many opinions about how you eat them.
+KHL-0739	-	Your first one squirts hot soup down your chin.
+KHL-0740	-	khan: You BITE first. Then you drink. Then you eat. A child could do it.
+KHL-0741	-	She hands you a tissue, and while you’re using it she eats two of yours.
+KHL-0744	-	Twenty-four buuz in a paper bag. Khan ate five of them on the train.
+KHL-0745	-	khan: The cook sent extra. He says the German girl looks like a coat hanger.
+KHL-0746	-	player: Tell him thanks.
+KHL-0747	-	khan: I told him you’d say something rude. Don’t make me a liar.
+KHL-0748	-	You eat nine. She counts every one out loud.
+KHL-0755	title	MILK TEA
+KHL-0755b	sub	Room 214
+KHL-0757	-	The hot plate lives under Khan’s bed, behind a box marked SCRIPTURE. The dorm mother has never opened a box marked SCRIPTURE.
+KHL-0758	-	She pours the tea from a height with a soup ladle, again and again, until it froths. There’s a brown spot on the ceiling over her desk from last winter.
+KHL-0759	-	khan: Two bowls. One for you and one for the goddesses. I drink theirs. They don’t mind.
+KHL-0765	title	TONIGHT
+KHL-0768	-	You eat dinner at the same table. She talks to the girl on her other side the whole time, loudly, and passes you the soy sauce before you ask for it.
+KHL-0769	-	She walks you back from the track at your pace, half a step behind, and talks about the weather in Ulaanbaatar. She’s never once talked about the weather.
+KHL-0770	-	She reads scripture on her own bed, facing the wall, under her breath. You read on yours. Neither of you turns the light off until one.
+KHL-0771	-	She rings at ten and says nothing for a minute. Then she says goodnight and hangs up.
+KHL-0776	title	THE DRUM
+KHL-0776b	sub	Room 214
+KHL-0778	-	Khan sits you on the floor and puts the hand drum in your lap.
+KHL-0779	-	khan: It crossed the Gobi on a camel, so be respectful. Thumb here. Heel of the hand there. Gently.
+KHL-0781	-	Your first beat is barely a tap, and it still goes through your teeth. She puts her hand over yours and shows you how to damp the skin so it thuds instead of ringing.
+KHL-0783	-	You hit it hard. She winces. You enjoy that more than you should.
+KHL-0784	-	khan: Good. Now you can wake me up at five for a change.
+KHL-0788	title	THE TAPES
+KHL-0788b	sub	Tonight
+KHL-0790	-	Khan has taped the weekend’s races off the common-room television. She plays them for you with the sound off and does the commentary herself.
+KHL-0791	-	khan: And there goes the favourite, a mournful little potato of a runner, carrying the hopes of a nation that should know better.
+KHL-0792	-	She taped your race too. She fast-forwards to the last furlong and makes you watch it four times.
+KHL-0797	title	A PARCEL FROM MÖRÖN
+KHL-0799	-	The parcel is wrapped in a flour sack and tied with horsehair.
+KHL-0800	-	Inside there’s a brick of tea, a bag of dried curd hard enough to crack a tooth, and a letter in Mongolian that Khan reads aloud, translating as she goes.
+KHL-0801	-	khan: She says eat. She says pray. She says, is the German girl still angry. I told her about you.
+KHL-0802	-	player: What did you tell her?
+KHL-0803	-	khan: That you’re angry.
+KHL-0804	-	She gives you a piece of the curd. You can’t bite it, so you suck on it for an hour while she reads the letter again, quietly, for herself.
+KHL-0809	title	A QUIET NIGHT
+KHL-0809b	sub	Her words
+KHL-0811	-	Her idea of a quiet night: the lamp off, the window open a crack, the drum wrapped in a towel on the shelf where neither of you can see it.
+KHL-0812	-	For a long time neither of you says anything. You keep waiting for her to crack. She doesn’t.
+KHL-0813	-	khan: (very low) Is this right? Is this how you do it?
+KHL-0814	-	player: You’re doing fine.
+KHL-0815	-	khan: It’s horrible. I love it.
+KHL-0824	title	SUNDAY LETTERS
+KHL-0824b	sub	Room 214
+KHL-0826	-	Khan writes to her grandmother every Sunday, at enormous length, with her tongue between her teeth.
+KHL-0827	-	khan: How do you spell your name? The one with the dots.
+KHL-0828	-	player: Why?
+KHL-0829	-	khan: She asks about you. I complain about you. I want to spell it properly when I complain.
+KHL-0830	-	You spell it for her. She writes it a centimetre high and underlines it twice.
+KHL-0835	title	THE MEIJI RESTORATION
+KHL-0835b	sub	Room 214
+KHL-0837	-	Khan is supposed to be studying for the history exam. Instead she reads the textbook aloud in the voice of the Second Goddess, who is not impressed by the Meiji Restoration.
+KHL-0838	-	khan: “In 1868 the emperor...” Pathetic. She was old in 1868.
+KHL-0839	-	You get through two chapters of your own anyway. Afterwards she quizzes you on hers and gets every answer right, in the wrong order, on purpose.
+KHL-0845	title	DRAUGHT TAPE
+KHL-0845b	sub	Room 214
+KHL-0847	-	They’ve been digging up the main road all week. Khan comes back with two rolls of draught tape and spends the evening sealing the window, explaining every strip at full volume.
+KHL-0848	-	khan: This one is for the drill. This one is for the man who shouts at the drill.
+KHL-0849	-	It doesn’t do much. It does a little.
+KHL-0855	title	A PATTERN FOR TRAVELLING
+KHL-0857	-	Khan wants to braid your hair the way her grandmother braided hers, tight, in a pattern for travelling.
+KHL-0858	-	khan: For when you go somewhere. So you come back.
+KHL-0859	-	It takes forty minutes and pulls the whole time. You don’t tell her to stop.
+KHL-0869	text	A mandarin on your pillow with ROOF written on it in marker.
+KHL-0870	text	Khan bangs on the door from the corridor: “Roof. Now. The stars are misbehaving and I need a witness.”
+KHL-0871	text	A note in Khan’s enormous capitals, slid under the bathroom door: COME UP. BRING NOTHING. I HAVE MANDARINS.
+KHL-0872	text	Khan wants you at evening prayer. “You don’t have to believe,” she says. “Kneel near me and look sullen. They like it.”
+KHL-0873	text	Khan has lit three sticks of incense and put a cushion out on your side of the shelf.
+KHL-0874	text	Khan has a bag of buuz from Shin-Ōkubo and says she can’t possibly eat twenty-four by herself. She can.
+KHL-0875	text	Khan is making milk tea on a hot plate that is absolutely against dormitory rules, and there are two bowls out.
+KHL-0876	text	Khan rings your keitai: the cook in Shin-Ōkubo made too many buuz again, and she’s bringing you a bag.
+KHL-0877	text	Khan wants to teach you the drum. “Gently,” she says, a word she has never before used about the drum.
+KHL-0878	text	Khan is in the doorway in her running shoes. “Night run. Ten kilometres. I’ll read you scripture the whole way.”
+KHL-0879	text	Khan has taped the weekend’s races off the common-room television and wants to heckle them with an expert.
+KHL-0880	text	A parcel has come from Khan’s grandmother in Mörön, and Khan won’t open it unless you’re there.
+KHL-0881	text	Khan asks, at an ordinary volume, whether you’d like a quiet night in with her. She’s practising the words.
+KHL-0882	text	Khan leans over your desk and says, very low, right by your ear: “Roof?”
+KHL-0884	text	A mandarin on your desk when you get back. No note, no marker pen.
+KHL-0885	text	Khan asks, without looking at you, whether you’re eating dinner tonight.
+KHL-0888	text	GOOD MORNING my sour little sunrise ☆☆☆ the goddesses are UP (≧▽≦) are you up?? you are now ♪♪
+KHL-0889	-	curry in the cafeteria today!!! ★
+KHL-0889b	-	saving you a seat by the window (far from MOW ♡)
+KHL-0889c	-	the seat is guarded. i am the guard (｀・ω・´)ゞ
+KHL-0890	text	saw your 1000m split from the stand ☆ “apologetic” (^_^;) run it again ANGRIER 🔥🔥🔥
+KHL-0891	-	FLIGHT set fire to a rug (#｀Д´)
+KHL-0891b	-	small fire!! small!!
+KHL-0891c	-	she says it was a “controlled test” ← it was not controlled ★
+KHL-0892	text	flora gave me lavender for our room ♪ she says it is for YOUR head (´・ω・`) i said my head is fine. she gave me another bag
+KHL-0893	text	praying for your knees tonight 🙏🙏🙏 both of them!! even the sulky one (￣▽￣)
+KHL-0894	text	left a mandarin on your desk 🍊 do NOT give it to caviar, she has had FOUR (｀ε´)
+KHL-0895	text	the rain is so loud on the roof ☂☂☂ are you ok?? i can sing over it if you want ♪ (joke) (unless you want)
+KHL-0896	text	blessed your sister in the corridor ☆ she did not even slow down!! like a tall cold mountain ⛰ i respect it (≧∇≦)
+KHL-0897	text	exam tomorrow (T_T) i know all the answers. i will write them in the wrong order to see if anyone notices ★
+KHL-0898	-	you have a race coming!!! ☆☆☆
+KHL-0898b	-	i will be at the rail
+KHL-0898c	-	i will be LOUD at the rail \(^o^)/
+KHL-0899	-	race soon ☆
+KHL-0899b	-	i will be at the gate. quiet. (quiet for me) ♡
+KHL-0900	text	YOU WON YOU WON YOU WON ★★★★★ crooked ugly beautiful win (≧▽≦)(≧▽≦)(≧▽≦) the goddesses SAW
+KHL-0901	-	that was not your fault
+KHL-0901b	-	ok some of it was your fault (￣ー￣)
+KHL-0901c	-	the rest was the turf!!! i will go and pray at the turf ☆
+KHL-0902	text	G1 PODIUM ☆☆☆ i told the whole dorm. then the dorm next door. then the man at the konbini \(≧▽≦)/ he says congratulations
+KHL-0903	-	where are you?? ☆
+KHL-0903b	-	dinner is going cold
+KHL-0903c	-	MY dinner. i am not waiting for you. i am just sitting here (｀へ´) ♡
+KHL-0904	-	goodnight predictable little creature ☆♪♡
+KHL-0904b	-	that heart was a typo
+KHL-0904c	-	this phone puts them in by itself (￣▽￣;)
+KHL-0905	text	learned a new way to do the dawn prayer ♪ very small. like a cat purring (=^･ω･^=) you will hear tomorrow ♡
+KHL-0906	-	training ran late (T_T)
+KHL-0906b	-	leave the lamp on for me?
+KHL-0906c	-	the small one. not the big one. the big one hums at you ♡
+KHL-0907	text	my prickly duchess ★ my glorious grump ★ my virulent little thundercloud ★ i ran out of adjectives on the bus (T_T) more tonight ♡
+KHL-0908	text	whispered the whole morning prayer today ☆ caviar asked if i was ill (´・ω・`) i said no i am in LOVE. she ran away ♡
+KHL-0909	-	you smelled like the machine this morning
+KHL-0909b	-	i am not saying anything
+KHL-0909c	-	i am praying very loudly about it (｀・ω・´)🙏
+KHL-0910	text	you looked very grey at breakfast ☁ i put a mandarin in your bag. and a hymn. the hymn is on paper. read it or don’t (´・ω・`)
+KHL-0911	text	sumida fireworks this month ☆☆☆ twenty thousand shells (≧▽≦) i know. i KNOW. we could watch from very far away ♡
+KHL-0912	-	went to water flora’s greenhouse out of habit (T_T)(T_T)
+KHL-0912b	-	she left me the key and a whole box of lavender
+KHL-0912c	-	i am not crying. the lavender is very strong
+KHL-0915	text	goodnight
+KHL-0916	text	still counting
+KHL-0919	text	Make the German girl angry enough to win something.
+KHL-0920	text	Count the dry days. Say nothing about it.
+KHL-0921	text	Learn to whisper. Properly, this time.
+KHL-0922	text	Get through a whole dawn prayer without waking anyone. One person in particular.
+KHL-0923	text	Read the Book of the Second Goddess aloud in the common room, all of it, in one sitting.
+KHL-0924	text	Get the cook in Shin-Ōkubo to admit his buuz are worse than her grandmother’s.
+KHL-0925	text	Keep Flight from burning down Dormitory B.
+KHL-0926	text	Get Flora to take one evening off.
+KHL-0927	text	Run the Classics and make every girl in the field hate her a little faster.
+KHL-0928	text	Keep Lüft away from the machine behind Dormitory B.
+KHL-0933	-	{b} made {a} sit still long enough for a haircut. It took all afternoon.
+KHL-0934	-	{a} helped {b} in the greenhouse and prayed over every seedling. {b} let her.
+KHL-0935	-	{b} sent {a} to bed at ten like a child. {a} went.
+KHL-0936	text	{a} spent an evening in the greenhouse asking {b} questions about you, and pretending they were about somebody else.
+KHL-0939	-	{a} and {b} argued about aerodynamics and the afterlife for three hours. Both claim they won.
+KHL-0940	-	{a} blessed {b}’s new glider. {b} says that’s why it crashed.
+KHL-0941	-	{b} called {a} “a medieval foghorn.” {a} called {b} “a lonely little toaster.” They had dinner together afterwards.
+KHL-0944	-	{a} taught {b} a Mongolian lullaby to sing down the phone to her parents.
+KHL-0945	-	{a} told {b} her fame was a gift from the goddesses. {b} went white.
+KHL-0948	-	{b} tried to add {a} to her table. {a} preached at the whole table until it broke up.
+KHL-0949	-	{a} and {b} had a shouting contest in the cafeteria. Nobody knows who won. Nobody could hear.
+KHL-0952	-	{a} blessed {b} in the corridor. {b} didn’t slow down.
+KHL-0953	-	{a} followed {b} round the outer track for a lap, praying. {b} let her, which surprised everyone.
+KHL-0955	-	{a} spent an evening with {b} and did all the talking.
+KHL-0958	-	{a} trained with her eyes shut, “to listen to the goddesses.” She ran into a hurdle.
+KHL-0959	-	{a} ran laps reading scripture aloud and lapped two girls who were trying to get away from her.
+KHL-0962	-	{a} slept until noon and called it a fast.
+KHL-0963	-	{a} spent the whole day praying. Nobody on the second floor got any sleep.
+KHL-0964	text	{a} spent a day praying, quietly. People on the second floor keep asking if she’s ill.
+KHL-0967	-	{a} went to Shin-Ōkubo and argued with a cook for four hours.
+KHL-0968	-	{a} went into Tokyo to pray at a shrine that isn’t hers, out of courtesy.
+KHL-0978	-	{who} holds it up to the light, then to her nose, then over her head like a trophy. She thanks the goddesses for you, out loud, by name.
+KHL-0979	-	{who} goes quiet for a whole second, which is a long time for her.
+KHL-0982	-	“Adequate!” {who} says. “Gloriously adequate.” She’s grinning.
+KHL-0983	-	{who} thanks you very properly, then spends the evening showing it to people.
+KHL-0986	-	{who} turns it over in her hands. “Thank you, cutie. What’s it for?”
+KHL-0987	-	{who} puts it on the shelf next to the goddesses, where things go when she doesn’t know what they are.
+KHL-0990	-	{who} looks at it, then at you. “Did Man O’ War tell you to buy me this?”
+KHL-0993	-	{who} grins. “Another one! You’re learning. Slowly, like a tortoise with a grudge.”
+KHL-0997	-	{who} lights a stick straight away. The room smells of sandalwood for a week, and so do you.
+KHL-0998	-	“From the temple shop? The good one?” {who} sets one stick aside for the Third Goddess and puts the rest under her pillow.
+KHL-1001	-	{who} eats three before you’ve got your coat off. She peels the fourth in one long spiral and gives it back to you.
+KHL-1002	-	{who} lines the mandarins up on the shelf in front of the goddesses. “They get first pick,” she says. “They never pick.”
+KHL-1005	-	{who} reads the lid. “Ginza?” She looks at you for a long time. “This isn’t giri-choco, is it.”
+KHL-1006	-	{who} eats one piece very slowly with her eyes shut, then hides the box from herself.
+KHL-1009	-	{who} looks at the bouquet for a long time. “Cut flowers. They’re already dead. You’ve brought me a funeral.” She puts them in water anyway, and prays over them every morning until they go.
+KHL-1020	-	Three words of Mongolian from Khan today. Two of them are insults, and she won’t say which.
+KHL-1021	-	Khan decides your desk lamp looks “spiritually malnourished” and props a photograph of her grandmother against it.
+KHL-1022	text	You stretch on the floor of Room 214 while Khan reads the racing paper aloud and makes up a scandal for every runner on the page.
+KHL-1023	-	Khan eats a mandarin whole, peel and all, to prove a point. You never find out what the point was.
+KHL-1024	text	Khan sits on the end of your bed doing your maths homework wrong on purpose, out loud, until you take the pencil off her.
+KHL-1025	-	Khan holds your stopwatch for a lap and calls the split “disappointing, but in a hopeful way.”
+KHL-1026	-	Khan bets you a mandarin she can pray longer than you can hold a plank. She’s still going when you collapse. She eats the mandarin standing over you.
+KHL-1027	text	Two bowls of curry come back from the cafeteria with Khan. She eats most of yours and calls it a tithe.
+KHL-1028	-	You ask Khan to keep it down. She manages nine seconds, a personal best, and tells you so at full volume.
+KHL-1029	-	Khan narrates your warm-up as a temple oracle. Stretch, says the oracle. Now the other leg. Now repent.
+KHL-1030	-	Khan finds a cicada shell on the windowsill and holds a short funeral for it. Attendance is compulsory.
+KHL-1031	text	Khan knows which floorboards in Room 214 creak and steps over every one of them when she comes in late. She still sings in the shower.
+KHL-1034	text	Khan tells the whole lunch table how slow you were this morning. It isn’t true. She times your afternoon session anyway, and beams at the number.
+KHL-1035	text	A note on your pillow in Khan’s beautiful handwriting: “The goddesses find your stride adequate. I find it hilarious.”
+KHL-1036	text	Khan calls you a predictable little creature six times in one afternoon. You start counting out loud. She goes for seven.
+KHL-1037	text	Khan prays over you in the middle of the cafeteria, one hand on your head, for your “sad little knees.”
+KHL-1039	text	Khan starts to call you a predictable little creature and stops halfway. She covers it with a hymn.
+KHL-1040	text	You catch Khan watching you lace your shoes. She says she’s checking the knots for sin.
+KHL-1041	text	Khan nods off in the middle of evening prayer with her head on your shoulder. You sit very still for forty minutes.
+KHL-1042	text	Khan buys two canned coffees from the machine and pretends the second one fell out by itself.
+KHL-1044	text	Across the whole cafeteria: “My prickly duchess!” Then Khan looks round to see if anyone wants to make something of it. Nobody does.
+KHL-1045	text	Five o’clock, and Khan is praying, same as ever. Now she keeps one hand flat on the drum so it can’t ring, and hums the parts she used to shout.
+KHL-1046	text	Your new haircut, says Khan, is “virulent.” You’ve lived with her long enough to know that’s good.
+KHL-1047	text	On the track Khan still reads scripture at you, but she stops at the corner to fix your collar.
+KHL-1048	text	Khan swapped beds with you in the spring so you’d get the wall away from the radiator. She’s never said so. You worked it out.
+KHL-1049	text	Khan’s word for you on Monday is “unforgivable.” On Thursday, very quietly, it’s “mine.”
+KHL-1050	text	You come back from sound therapy with your ears ringing. Khan holds a cold mandarin against each of them and doesn’t say a word for an hour.
+KHL-1051	text	At night Khan reaches across the gap between the beds and holds your wrist until she falls asleep. The gap is forty centimetres. She measured.
+KHL-1052	text	Khan whispers now. Badly, at about the volume of anyone else talking, but she whispers.
+KHL-1053	text	Khan still tells anyone who’ll listen that you’re a sulking little gremlin. Then she makes you tea.
+KHL-1055	text	Khan has moved the goddesses’ shelf a hand’s width to the left, so the incense smoke doesn’t drift over your bed.
+KHL-1056	text	Khan introduces you to a first-year as “my duchess, so keep your voice down.” The first-year whispers at you for a month.
+KHL-1057	text	Khan still shouts at you from the rail. Now it’s your splits, your knees and your breakfast, all of it glorious, loud enough to reach the car park.
+KHL-1060	text	Khan doesn’t mention the smell on you. She throws the window open and prays at it, very loudly, until you leave.
+KHL-1061	text	Khan doesn’t mention last night. All day she doesn’t call you a single name.
+KHL-1062	text	Khan takes one look at you and drops her blanket over your head. “There,” she says. “Now nothing can see you.”
+KHL-1063	text	Khan puts a mandarin in each of your shaking hands and tells you to hold them still for the goddesses. You can’t. She pretends you can.
+KHL-1066	text	Khan has cut your win out of the racing paper and pinned it up next to the incense, where the goddesses can see it.
+KHL-1067	text	Khan tells everyone in the corridor that you won, then how ugly it was. “Crooked,” she keeps saying, delighted. “So crooked.”
+KHL-1068	text	Khan has stuck your race number inside her locker door. She says it’s a relic now.
+KHL-1069	text	Khan bought every copy of the racing paper at the station konbini and is handing them out to strangers.
+KHL-1070	text	Khan replays your last race on the common-room tape deck, pausing at every mistake to tell you what the Second Goddess thinks of it.
+KHL-1071	text	Khan won’t talk about the race. She’s furious on your behalf with the gate, the turf, the weather, and a man in the stand who was wearing a hat.
+KHL-1072	text	Khan slid a drawing of the three goddesses under your sister’s door. Unsigned. Everybody knows.
+KHL-1083	name	An evening in Kamakura
+KHL-1084	desc	The Enoden down the coast, the sea at Yuigahama, and a shrine on every corner for her to be polite to.
+KHL-1085	line	You take the Enoden down to the sea at Yuigahama and walk the beach until the last train.
+KHL-1088	name	The batting centre in Fuchu
+KHL-1089	desc	Machines that throw baseballs at you at 120 km/h. She takes it personally.
+KHL-1090	line	Khan swings at every pitch as if it had insulted her grandmother.

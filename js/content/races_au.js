@@ -15,7 +15,7 @@ export const AU_RACES = [
   {
     id: 'eclipse-memorial', name: 'Eclipse Memorial', grade: 'G1', month: 10, half: 'early',
     course: 'Tokyo', surface: 'turf', distance: 2400, ages: '3yo+', au: true,
-    note: 'AU race. Honours Tracen’s founder. "Eclipse first, the rest nowhere."',
+    note: 'AU race. Honors Tracen’s founder. “Eclipse first, the rest nowhere.”',
   },
   {
     id: 'konigsstatten-kronungsrennen', name: 'Königsstätten Krönungsrennen', grade: 'G1', month: 9, half: 'late',

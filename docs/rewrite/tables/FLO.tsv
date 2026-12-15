@@ -1,0 +1,352 @@
+# String table for js/content/paths/eureka_luft/depth/flora.js (FLO)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+FLO-0022	title	MOONFLOWERS
+FLO-0022b	sub	The greenhouse · 23:40
+FLO-0024	-	Flora has two deckchairs set up in front of a trellis of tight white buds, with a thermos between them.
+FLO-0025	-	flora: Any minute now. They’ve been thinking about it since nine.
+FLO-0026	-	You wait. The glass ticks as it cools, and somewhere outside a sprinkler clicks off.
+FLO-0027	-	~ Then the first bud starts to unwind, a quarter turn at a time, slow enough to watch.
+FLO-0028	-	It makes no sound at all. You listen for one anyway.
+FLO-0029	-	flora: There. Worth staying up for?
+FLO-0031	text	“Yeah.”
+FLO-0032	-	She pours you the last of the tea. Five more open before either of you speaks.
+FLO-0033	text	“It didn’t make a sound.”
+FLO-0034	-	flora: No. I’ve wanted to show you that since the night you first walked in here.
+FLO-0041	title	THREE IN THE MORNING
+FLO-0041b	sub	The greenhouse
+FLO-0043	-	You ask her why she’s always up at three.
+FLO-0044	-	Flora goes on potting for a while.
+FLO-0045	-	flora: My uncle lived with us when I was small, up in Hokkaido. He used to come home about then. Loud on the stairs, then loud in the kitchen.
+FLO-0046	-	flora: Mum put a lamp in the garden shed so I’d have somewhere to be. I’d had a plot at school, but the other girls kept pulling it up, so I brought it all home and grew it in there instead. Cress on blotting paper, beans in yoghurt pots, and then I couldn’t stop..!
+FLO-0047	-	flora: He stopped when I was twelve. I still wake up at three. Isn’t that silly?
+FLO-0048	prompt	She’s looking at her hands.
+FLO-0049	text	Tell her where you learned to drink.
+FLO-0051	-	You tell her about Ibaraki. The sake in your grandmother’s kitchen. Nobody counted the bottles. Why would they?
+FLO-0052	-	flora: No. Why would they.
+FLO-0053	-	She puts a seedling in your palm and keeps her hand over yours a second longer than it needs.
+FLO-0055	text	Hand her the next pot.
+FLO-0056	-	flora: Thank you.
+FLO-0056b	-	You work until the sky goes grey.
+FLO-0062	title	PRICKING OUT
+FLO-0062b	sub	The greenhouse
+FLO-0064	-	Flora watches you separate seedlings for a while without saying anything.
+FLO-0065	-	flora: You’ve got good hands for this. Patient. I say that to about two people.
+FLO-0066	-	flora: You come in here like you’re apologising for taking up room. You’re not taking up room, sweetheart. I saved you this bench.
+FLO-0068	text	“Thanks, Flora.”
+FLO-0068b	lockText	Make a joke. Quick, make a joke.
+FLO-0070	-	flora: You’re welcome.
+FLO-0070b	-	She goes back to her tray, pleased. Your shoulders come down an inch.
+FLO-0071	text	Make a joke about Khan.
+FLO-0072	-	Flora laughs at the joke. She doesn’t take back a word of what she said.
+FLO-0073	text	“You say that to everyone.”
+FLO-0074	-	flora: I really don’t.
+FLO-0074b	-	She sounds a little hurt. You wish you could have the sentence back.
+FLO-0080	title	HOW IS SHE
+FLO-0080b	sub	The greenhouse
+FLO-0082	-	flora: How’s Khan? Really. She tells me she’s “radiant beyond mortal comprehension,” which tells me nothing.
+FLO-0084	-	You go red. Flora looks at you for exactly one second and puts her trowel down.
+FLO-0085	-	flora: Oh. Oh, Eureka.
+FLO-0086	-	flora: She hums in the mornings now. I heard her on the stairs and thought she was ill.
+FLO-0090	text	“Loud. She eats, though. I make sure.”
+FLO-0091	-	flora: You make sure. Listen to you.
+FLO-0092	text	“Ask her yourself.”
+FLO-0093	-	flora: I do. She lies to me at the top of her voice. I hoped you’d be easier.
+FLO-0094	text	“Why do you care so much?”
+FLO-0095	-	flora: She’s my cousin, strictly. I’ve always counted her as a little sister. All of them, really.
+FLO-0095b	-	flora: I was three when she was born. They let me hold her for about four seconds.
+FLO-0095c	-	flora: Somebody has to remember she was small once. Don’t tell her I said that.
+FLO-0102	title	THE DECKCHAIR
+FLO-0102b	sub	The greenhouse
+FLO-0104	-	Flora takes one look at you and unfolds the deckchair between the tomato plants.
+FLO-0105	-	flora: Sit. No, lie back. I’m not asking.
+FLO-0106	-	She puts a blanket over your knees and a sprig of something green on your chest, then goes back to her potting.
+FLO-0108	-	The tomatoes smell of August even in the dark. You count the drips in the pipes and lose count.
+FLO-0109	-	flora: (very softly, to the plants) There. Now everybody’s been watered.
+FLO-0111	-	You wake an hour later. She hasn’t left the bench, and someone has tucked the blanket in again.
+FLO-0118	title	TWO HUNDRED AND ELEVEN
+FLO-0118b	sub	The greenhouse · autumn
+FLO-0120	-	Flora is counting pots and writing the total on the back of her hand.
+FLO-0121	-	flora: I’m not racing next year. I meant to tell you properly, with tea, and here I am telling you with a pot in my hand.
+FLO-0122	-	flora: The Hanshin Himba in December, and that’s me done. I’ve known since spring. I wanted one more summer out here first.
+FLO-0123	-	flora: I scraped into this place by two marks, you know. I ran my first season in Mum’s old boots because I wouldn’t let her buy me new ones, and I won the Oka-Sho in them, and I still don’t quite believe that one..!
+FLO-0124	-	flora: I don’t mind if nobody remembers the races. I’d like the little ones to say it was me, though. Flight, Khan. That they watched me do it and thought, well, if Flora can.
+FLO-0125	-	flora: That’s all. That, and a greenhouse.
+FLO-0126	-	player: Where will you go?
+FLO-0127	-	flora: My aunt’s, in Chiba. She grows for the flower markets. Forty greenhouses and a dog who steals tomatoes.
+FLO-0129	text	“You’ll be good at it.”
+FLO-0130	-	flora: I will, won’t I? I’ll be very good.
+FLO-0130b	-	She writes another number on her hand, smiling at it.
+FLO-0131	text	“Who’s going to sit up with the moonflowers?”
+FLO-0132	-	flora: I’ve been trying to work that out all summer.
+FLO-0132b	-	She looks at you over the pots and doesn’t finish the thought.
+FLO-0133	text	Say nothing. Help her count.
+FLO-0134	-	You count to two hundred and eleven with her. The last forty, neither of you says the numbers out loud.
+FLO-0141	title	REPOTTING
+FLO-0141b	sub	The potting bench
+FLO-0144	-	Flora tips a chilli out of its pot and shows you how the roots have gone round and round, looking for a way out.
+FLO-0144b	-	flora: Poor thing. It thought this was the whole world.
+FLO-0144c	-	You tease the roots apart with your thumbs and settle it into something bigger.
+FLO-0145	-	Forty pots of compost while Flora talks about soil. Loam, grit, leaf mould. She has strong feelings about leaf mould.
+FLO-0145b	-	Somewhere around pot twenty your hands stop shaking and start working.
+FLO-0146	-	flora: Gently. You’re not strangling it. Hold it like it might bite you and you’d forgive it.
+FLO-0146b	-	You hold it like that. It goes in straight first time.
+FLO-0153	title	THE GREENHOUSE
+FLO-0153b	sub	After dark
+FLO-0156	-	Flora is reading a seed catalogue by torchlight and turning down corners. She turns down nearly every corner.
+FLO-0156b	-	flora: Look at this one. “Black Krim.” Isn’t that a wonderful name for a tomato?
+FLO-0157	-	Flora has you mist the ferns.
+FLO-0157b	-	flora: Not like that. Like you’re telling them a secret.
+FLO-0157c	-	You do it like that. The spray bottle is the loudest thing in the room.
+FLO-0158	-	You sit on an upturned bucket sorting seeds into envelopes while Flora writes the labels. Her handwriting is round and careful. Yours isn’t, and she uses yours anyway.
+FLO-0159	-	flora: Smell this.
+FLO-0159b	-	A leaf crushed under your nose. Lemon first, then something like pepper.
+FLO-0159c	-	flora: Lemon verbena. For when Khan’s been at the incense.
+FLO-0160	-	The roof vent is propped open with a pencil, even though it’s getting cold.
+FLO-0160b	-	flora: For the bees. In my first year I kept a window box and left the window open all spring so they could get in, and the dorm mother nearly had a fit..! They were very polite bees. They know the way in here now.
+FLO-0169	title	CHECKING ON YOU
+FLO-0169b	sub	The greenhouse · 21:00
+FLO-0171	-	The greenhouse light is on. A second mug is already poured on the bench.
+FLO-0172	-	flora: You came. Good. Sit down before you fall down.
+FLO-0174	-	flora: You’ve been walking round all week like you’re carrying something up a hill. Put it down in here. Nobody will steal it.
+FLO-0175	-	flora: I’m not going to ask what’s wrong. I’m going to give you a job, you’ll do it badly, and you’ll feel better.
+FLO-0175b	-	She gives you a job. You do it very badly.
+FLO-0176	-	flora: Khan says you aren’t sleeping. She said it at a normal volume, so I knew it was serious.
+FLO-0178	-	Halfway down the mug your hands start to shake. Flora takes it off you before it spills and holds your hands round the warmth instead.
+FLO-0184	title	VICTORIA AT NIGHT
+FLO-0184b	sub	Flora’s room
+FLO-0186	-	Flora’s desk is covered in brown bottles and strips of blotting paper.
+FLO-0187	-	flora: It’s for Caviar’s mum. She told Caviar she misses how the garden smells after rain, and the post to Australia takes forever.
+FLO-0188	-	flora: I’ve got it down to three. My nose has given up. You pick.
+FLO-0190	text	Eucalyptus and wet earth.
+FLO-0191	-	flora: That’s the one I hoped you’d pick.
+FLO-0191b	-	A month later Caviar stops you in the corridor, says “sorry” twice and hugs you. Her mum wore it to church.
+FLO-0192	text	Wattle. It smells like honey.
+FLO-0193	-	flora: Bold. She’ll love it or be terribly polite about it.
+FLO-0193b	-	She loves it. Caviar tells you twice, and apologises both times.
+FLO-0194	text	Sea salt and something green.
+FLO-0195	-	flora: That one’s you, not her. You’re picking what you’d want.
+FLO-0195b	-	She bottles a second, smaller one anyway and writes your name on the label.
+FLO-0201	title	RIBBON
+FLO-0201b	sub	Flora’s room
+FLO-0203	-	Twelve ribbons laid out on the bed. In a jug, cosmos and rosemary and something white you don’t know the name of.
+FLO-0204	-	flora: It’s for Khan’s birthday. She’ll say the goddesses sent it, and I’ll let her.
+FLO-0205	-	flora: Red’s loud. Gold’s louder. She likes loud. I can’t decide.
+FLO-0207	text	“Gold. It’s Khan.”
+FLO-0208	-	Khan carries the bouquet over her head twice round Dormitory B, announcing a miracle.
+FLO-0209	text	Tuck in a card: “From 214.”
+FLO-0210	-	When Khan finds the card she goes completely silent for nine seconds. You time it.
+FLO-0210b	-	Then she shouts “TWO-FOURTEEN!” and keeps shouting it, on and off, for a week.
+FLO-0211	text	“The plain white one. Let the flowers do the shouting.”
+FLO-0212	-	flora: Oh, that’s clever. That’s much better than mine.
+FLO-0218	title	TEA IN THE GREENHOUSE
+FLO-0218b	sub	After dark
+FLO-0221	-	Flora pours mint tea from a thermos into two odd cups. Hers says WORLD’S BEST GRANDMA. She got it at a jumble sale and won’t explain any further.
+FLO-0222	-	Flora shows you a seedling she’s been worried about all week. It has put out one new leaf. She’s ridiculously proud of it, and somehow so are you.
+FLO-0223	-	You help Flora drag a sack of compost up from the gate. She talks all the way, low and even, about nothing much. It’s easy to listen to.
+FLO-0232	title	BROWN PAPER
+FLO-0232b	sub	The greenhouse
+FLO-0234	-	Flora tips the seeds into her palm and turns them over with one finger.
+FLO-0235	-	flora: Where did you find these? No, let me guess. Kichijoji. The shop with the cat asleep in the window.
+FLO-0236	-	flora: We’re planting them now. Don’t argue. You can’t give someone seeds and not see them go in.
+FLO-0237	-	She has you press each one into the compost with your little finger, one knuckle deep.
+FLO-0238	-	flora: There. Now they’re half yours.
+FLO-0247	title	CHAMOMILE
+FLO-0247b	sub	Behind Dormitory B · 01:50
+FLO-0249	-	When you come back round the corner from the machine, Flora is on the bench outside the greenhouse with two mugs.
+FLO-0250	-	One of them is for you.
+FLO-0251	-	flora: Sit with me a minute.
+FLO-0252	-	You sit. The can in your coat pocket is still cold against your hip.
+FLO-0253	-	flora: I found the one in the compost, and I said I wouldn’t lecture. I’m still not going to.
+FLO-0254	-	flora: I’ve seen you at the machine. Three times, I think. More, probably, on nights I wasn’t up.
+FLO-0255	-	flora: I’m not cross. I wanted you to know someone saw. It’s lonely when nobody does.
+FLO-0256	prompt	She’s holding out the mug.
+FLO-0257	text	Tell her the truth.
+FLO-0258	-	You tell her. Not all of it. More than you’ve told anyone else.
+FLO-0258b	-	She doesn’t try to say anything wise. She holds on to your sleeve until the tea’s gone.
+FLO-0259	text	“It’s for my ears. The doctor says it helps me sleep.”
+FLO-0260	-	flora: Oh. Oh, all right. I didn’t know that.
+FLO-0260b	-	She believes you. She looks so relieved you want to put your head through the greenhouse glass.
+FLO-0261	text	Take the mug and say nothing.
+FLO-0262	-	flora: That’s all right too.
+FLO-0262b	-	She tells you about the frost due on Thursday as if nothing has happened. You let her.
+FLO-0269	title	THE SAME TWO MUGS
+FLO-0269b	sub	Behind Dormitory B
+FLO-0271	-	Two mugs on the bench again.
+FLO-0273	-	flora: I asked Dr. Ono about it. I hope you don’t mind. I said it was for a friend.
+FLO-0274	-	flora: She said no doctor would ever tell anyone that.
+FLO-0275	-	player: Flora...
+FLO-0276	-	flora: It’s all right. I’d have lied to me too. I lied to my mum about my uncle for two years.
+FLO-0278	text	Tell her the truth this time.
+FLO-0279	-	She listens with both hands round her mug.
+FLO-0279b	-	flora: Thank you, sweetheart.
+FLO-0279c	-	She doesn’t let go of your sleeve for a long time.
+FLO-0280	text	Lie again.
+FLO-0280b	lockText	She knows what your lies sound like now.
+FLO-0281	text	Get up and walk away.
+FLO-0282	-	She doesn’t call after you. In the morning there’s a jar of honey on your desk with no note.
+FLO-0285	-	She doesn’t mention the machine.
+FLO-0286	-	flora: I’ve planted chamomile by the back door. A whole bed of it, so there’s always some.
+FLO-0288	-	flora: Is it worse, or the same?
+FLO-0290	text	“Worse.”
+FLO-0290b	lockText	Saying it would make it true.
+FLO-0291	-	flora: Thank you for telling me.
+FLO-0291b	-	She doesn’t say what you should do about it. She refills your mug.
+FLO-0292	text	“The same.”
+FLO-0293	-	She nods as if she believes you. She might.
+FLO-0296	-	She hands you the mug. You drink it, and she talks about the chamomile until it’s gone.
+FLO-0306	title	THE LAST WATERING
+FLO-0306b	sub	The greenhouse · December 2003
+FLO-0308	-	Flora’s mail says only: “Come before Sunday.” You take the train back to Tracen for the first time in months.
+FLO-0309	-	The greenhouse is half empty. The long bench where the seedlings stood is bare boards now, and there’s a stack of plastic trays by the door.
+FLO-0310	-	Flora is wrapping the moonflower trellis in newspaper.
+FLO-0311	-	flora: Oh, good. I was going to come and find you, and then I kept finding things to wrap.
+FLO-0313	-	You’ve known since the autumn. It helps less than you expected.
+FLO-0315	-	player: You’re leaving.
+FLO-0316	-	flora: After New Year. One more race, the Hanshin Himba, and then I’m done, sweetheart. I’ve known since spring.
+FLO-0317	-	flora: My aunt has a nursery out in Chiba, forty greenhouses and a dog, and she can’t lift the sacks any more.
+FLO-0319	-	flora: I wanted to give you something, and I couldn’t choose, so it’s two things.
+FLO-0320	-	She puts a brass key in your hand. It’s warm from her pocket.
+FLO-0321	-	flora: The greenhouse. Somebody has to sit up with the moonflowers. The Director says it can be you, if you want it.
+FLO-0322	-	Then a twist of brown paper.
+FLO-0323	-	flora: Seed from these. Plant it in May, somewhere you’ll be at night.
+FLO-0324	-	flora: And if you ever smell that lily again, you write to me. Wherever I am. I meant it.
+FLO-0325	-	flora: Khan’s going to be impossible about this. Let her, would you? Just for a week.
+FLO-0327	prompt	She’s waiting to see if you’ll say anything.
+FLO-0328	text	Take the key. Say thank you.
+FLO-0329	-	flora: You’re welcome. Water them at night. They sulk if you do it in the day.
+FLO-0330	text	Tell her what the greenhouse did for you. All of it.
+FLO-0330b	lockText	As if you mattered to her. She’s nice to everyone.
+FLO-0333	-	You tell her about three in the morning. The trowel, your hands, all the nights you’d have gone to the machine instead.
+FLO-0334	-	She listens to all of it with her fingers over her mouth.
+FLO-0335	-	flora: Oh, sweetheart. You did that. All I did was leave the door open.
+FLO-0337	text	Help her wrap the rest.
+FLO-0338	-	You wrap pots until midnight. She hums, low enough that it doesn’t hurt, and never once asks you to talk.
+FLO-0340	diary	Flora gave me the key to the greenhouse. I keep putting my hand in my pocket to check it’s there.
+FLO-0345	title	THE EMPTY BENCH
+FLO-0345b	sub	The greenhouse · late December 2003
+FLO-0348	-	You go out to the greenhouse at three in the morning, the way you used to.
+FLO-0349	-	One night in late December you take the last train back to Tracen, for no reason you’d admit to, and go round to the greenhouse at three in the morning, the way you used to.
+FLO-0350	-	The door isn’t locked and the light is off. The benches are bare. Someone has swept the floor.
+FLO-0351	-	On the potting bench, under a stone, is a notice in round handwriting. The same one is pinned up in every common room in the dorm.
+FLO-0352	-	~ “Moving out after New Year. Thank you all for everything! Please take a plant. The moonflowers need watering at night. Love, Flora.”
+FLO-0353	-	Most of the pots have gone. Someone took the lavender.
+FLO-0355	-	khan: (from the doorway, quieter than you’ve ever heard her) She asked about you. At her party.
+FLO-0356	-	khan: I said you were busy. You weren’t busy, were you, you sad little ghost.
+FLO-0359	-	One moonflower is left on the trellis, half dead. You carry it back to Room 214 and put it on the windowsill.
+FLO-0360	-	One moonflower is left on the trellis, half dead. You take it home on the first train, on your knees.
+FLO-0369	title	A PARCEL FROM CHIBA
+FLO-0372	-	A parcel comes for you, done up in brown paper and garden twine.
+FLO-0373	-	Inside: four packets of seeds, and a photograph of an enormous dog sitting in a greenhouse.
+FLO-0375	-	Did it come? The dog is Kuri. He eats tomatoes straight off the vine and looks pleased with himself.
+FLO-0376	-	Sweet peas against the south wall, please. Cold feet, head in the sun.
+FLO-0377	-	Are you sleeping? You don’t have to answer that. F.
+FLO-0380	-	A postcard comes to Room 214, addressed to Khan. On the front, forty greenhouses in a row, and a dog.
+FLO-0381	-	Khan reads it out whether you want her to or not. Three lines about tomatoes. Then, at the bottom, smaller:
+FLO-0382	-	~ “Say hello to your roommate. I hope she’s sleeping. F.”
+FLO-0390	title	SECOND BATCH
+FLO-0392	-	A small padded envelope. Inside, wrapped in a handkerchief, a brown bottle with a handwritten label: QUIET MORNING II.
+FLO-0395	-	I planted a rose for your G1 out here. My aunt asked who it was for and I said a knight.
+FLO-0396	-	The bottle’s stronger than the first. Wrist, before the gate. You know how. F.
+FLO-0400	-	Stronger than the first one. I thought you might be racing somewhere loud this year.
+FLO-0401	-	Wrist, before the gate. You know how. F.
+FLO-0404	label	Flora’s perfume on your wrist
+FLO-0412	text	A note under the door in round, careful handwriting: “Greenhouse tonight? There’s tea, and more seedlings than I have hands. F.”
+FLO-0413	text	Flora catches you on the stairs. “I’m sitting up with the moonflowers again. Come and keep me awake?”
+FLO-0414	text	Flora holds up a tray of little brown bottles in the corridor. “I need a nose. Mine’s worn out. After dinner?”
+FLO-0415	text	A mail from Flora: “The chillies have outgrown their pots. Wear something you don’t love.”
+FLO-0416	text	Flora waves you over across the quad. “It’s a birthday tomorrow and I can’t pick a ribbon to save my life. Help me tonight?”
+FLO-0417	text	“Khan’s up on the roof shouting at the moon,” Flora says. “Come and have tea somewhere you can’t hear her.”
+FLO-0418	text	Flora sits down next to you at lunch, looks at your tray, then at you. “Greenhouse. Tonight. That wasn’t a question, sweetheart.”
+FLO-0419	text	A sprig of rosemary is tied to your door handle with garden twine. The note says: “Nine o’clock. I’ll leave the light on. F.”
+FLO-0420	text	A mail from Flora: “Sorting the seed tins tonight. Easier with two. Harder to get sad about it with two.”
+FLO-0423	-	The moonflowers opened at 11:40 tonight. Six of them.
+FLO-0423b	-	I’ll knock next time. You’d have liked it.
+FLO-0424	text	Have you drunk any water today? Real water, not tea. F.
+FLO-0425	text	Is the lavender still under your pillow? Give it a squeeze. It wakes up again.
+FLO-0426	-	Khan was in the greenhouse at midnight singing hymns to the tomatoes.
+FLO-0426b	-	They do look very blessed. Is she all right? She only does that when something’s on her mind.
+FLO-0427	text	Flight let me into the workshop today. She made me wear goggles to look at a screw. I think that means she likes me.
+FLO-0428	text	Caviar asked me which flowers mean “thank you” and nothing else. Sweet peas, I said. Someone’s getting sweet peas.
+FLO-0429	-	I watched it in the common room with both hands over my mouth.
+FLO-0429b	-	Well done, sweetheart. Come and get your flowers. I’ve already cut them, so you have to.
+FLO-0430	-	A G1. I had to sit down.
+FLO-0430b	-	I’m planting something for it. Something that comes back every year. Pick a colour.
+FLO-0431	text	Rotten luck today. The greenhouse is open all night if you want somewhere nobody will ask about it.
+FLO-0432	text	You looked very far away at breakfast. I’m not asking. Only saying I noticed. F.
+FLO-0433	-	You looked very green at breakfast.
+FLO-0433b	-	Ginger and honey in hot water. There’s a jar on the potting bench with your name on it.
+FLO-0434	text	Your hands were shaking at lunch. Come and hold a watering can for me later. It gives them something to do. F.
+FLO-0435	text	Rainy season. The slugs have found the lettuces. I’ve declared war, very politely.
+FLO-0436	text	Frost tonight. At home in Hokkaido this would count as a mild night. I’m going out at two to cover the beds, so if you hear someone in the garden, it’s only me.
+FLO-0437	-	The cosmos you weeded round are up.
+FLO-0437b	-	You did that. Just so you know.
+FLO-0438	-	Your seeds came up!
+FLO-0438b	-	Every single one. I’ve given them a label. Come and see.
+FLO-0439	text	Counted the pots again tonight. Two hundred and eleven. I don’t know how I ended up with so many. F.
+FLO-0442	text	Keep the moonflowers alive through the winter.
+FLO-0443	text	Get Khan to eat one vegetable she hasn’t blessed first.
+FLO-0444	text	Finish a perfume for Caviar’s mother.
+FLO-0445	text	Get Flight to sleep more than four hours a night.
+FLO-0446	text	Repot everything before the rainy season.
+FLO-0447	text	The Hanshin Himba Stakes. Her last race.
+FLO-0448	text	Find someone to keep the greenhouse.
+FLO-0449	text	Keep an eye on Khan’s roommate.
+FLO-0454	-	{a} made {b} sit still long enough to eat something green.
+FLO-0455	-	{a} sewed up the hem of {b}’s prayer robe. {b} blessed the needle.
+FLO-0456	-	{a} and {b} spent an evening in the greenhouse. You could hear {b} from Dormitory B. You couldn’t hear {a} at all.
+FLO-0459	-	{a} took {b} a thermos of soup and stayed until she’d drunk it.
+FLO-0460	-	{a} sat in {b}’s workshop holding things while {b} soldered. {b} was almost polite.
+FLO-0463	-	{a} walked {b} back from a photo shoot the long way, round the garden.
+FLO-0464	-	{a} asked {b} if she was sleeping. {b} said yes too quickly.
+FLO-0466	-	{a} took {b} a cutting from the greenhouse in a yoghurt pot.
+FLO-0468	-	{a} ran easy laps in the morning and weeded all afternoon.
+FLO-0468b	-	{a} trained, then turned up at the gym with soil still under her nails.
+FLO-0469	-	{a} spent her day off asleep in a deckchair between the tomatoes.
+FLO-0469b	-	{a} spent the day blending perfume. Dormitory B smelled of orange peel until Thursday.
+FLO-0470	-	{a} went to the seed shop in Kichijoji and came back with far too many packets.
+FLO-0470b	-	{a} went into town for compost and came back with a fern nobody asked for.
+FLO-0478	-	{who} tips the packet into her palm and reads the name twice. “Where did you find these?”
+FLO-0479	-	{who} holds the brown paper packet against her chest like a letter. “These are going in the good bed.”
+FLO-0481	-	{who} smiles all the way up to her eyes. “You didn’t have to. I’m glad you did.”
+FLO-0482	-	{who} thanks you warmly and finds it a place on the shelf, next to the brown bottles.
+FLO-0483	-	{who} takes it and says it’s lovely. She means the thought.
+FLO-0484	-	{who} laughs. “Another one? You’ll spoil me.”
+FLO-0487	-	{who} reads the packet. “Pre-war tomatoes. Sweetheart, these are older than my grandmother.” She’s already looking round for a pot.
+FLO-0488	-	{who} shakes the packet next to her ear and grins. “Hear that? That’s August.”
+FLO-0489	-	{who} pockets the seeds and kisses the top of your head, quickly, the way she does with Khan. “You’re helping me plant them.”
+FLO-0492	-	{who} takes the roses and holds them a moment. “They’re beautiful.” She puts them in water straight away, and you can see her working out how many days they’ve got.
+FLO-0493	-	{who} thanks you and means it. Then she trims the stems at an angle and tells you, very gently, that she grows these out the back by the hundred.
+FLO-0495	-	{who} opens the tin and breathes in. “Assam. Goodness, that’s strong. I’ll cut it with mint for you.”
+FLO-0496	-	{who} eats one on the spot and puts the rest on the shelf for the girls who come by at night. “Shared chocolate counts double.”
+FLO-0497	-	{who} sniffs the sandalwood and smiles. “Khan will want this. Can I give her half?”
+FLO-0498	-	{who} peels one in a single long spiral and hands you half.
+FLO-0499	-	{who} turns the servo over, baffled and pleased. “I’ll give this to Flight. She’ll be thrilled somebody thought of her.”
+FLO-0500	-	{who} looks at the card, then at you. “This is for Caviar, isn’t it? Wrong girl, sweetheart. I’ll pass it on.”
+FLO-0501	-	{who} turns it over, completely lost, and thanks you anyway. “You’ll have to show me what it does.”
+FLO-0508	-	Flora has you hold the torch while she checks the underside of every leaf for aphids. She names them as she squashes them.
+FLO-0509	-	Flora shows you how to take a rosemary cutting. “Cut below the node, strip the bottom, then leave it alone. Don’t check on it every hour. Khan checks on hers every hour.”
+FLO-0510	-	You sit on an upturned pot while Flora blends something with bergamot in it. She asks which of two bottles smells more like rain. You’re right, apparently.
+FLO-0511	-	Flora reads you the Latin off the seed tins. It sounds like a spell. Khan would approve.
+FLO-0512	-	Flora tucks a sprig of mint in your pocket and sends you to bed.
+FLO-0513	-	There’s a bee asleep on the rim of Flora’s mug. She drinks round it.
+FLO-0514	-	Flora’s Oka-Sho trophy is holding the greenhouse door open. “It’s exactly the right weight,” she says. “I tried everything else first.”
+FLO-0515	text	Flora has tied a ribbon round the greenhouse door handle. “For the {race},” she says, as if that explains it.
+FLO-0516	text	Flora cuts you a buttonhole from the long bed. “Winners wear flowers. That’s the rule. I made it up just now.”
+FLO-0517	text	There’s a new rose bush by the greenhouse door. The wooden tag in Flora’s handwriting has your name on it, and the date of your G1.
+FLO-0518	text	Flora doesn’t mention the {race}. She hands you a trowel and lets you dig until you’ve stopped being angry.
+FLO-0519	text	Flora takes one look at you and sits you in the deckchair between the tomatoes. “Twenty minutes, eyes shut. I’ll wake you.” She lets you sleep an hour.
+FLO-0520	text	Flora finds you behind the greenhouse sitting on the ground with your knees up. She sits down next to you in her good skirt, and stays.
+FLO-0521	text	Flora puts both her hands round yours and holds them until they stop shaking. She doesn’t ask why they were shaking.
+FLO-0522	text	Flora puts a glass of water in your hand before you’ve said hello. Then another one. She doesn’t comment on either.
+FLO-0523	text	Flora asks how Khan is. Then she asks how you are, with her eyebrows. You go red, and she looks delighted.
+FLO-0524	text	Flora asks whether Khan’s been eating. You find you know the answer, which surprises you.
+FLO-0525	text	Your seeds are up in Flora’s greenhouse: a row of seedlings and a lolly-stick label that says LÜFT’S in round letters.
+FLO-0526	text	Flora is labelling seed tins, slowly. A few of them she labels twice.
+FLO-0527	text	Flora shows you where the spare greenhouse key lives: under the third pot from the door. “In case,” she says.
+FLO-0541	text	Flora left. I found out from a notice. A notice, pinned up next to the laundry rota.
+FLO-0542	text	The moonflowers opened tonight. Eleven. I counted so I could tell her.
+FLO-0543	text	I told Flora. She held on to my sleeve and didn’t say anything clever.
+FLO-0547	text	She sits up with dying chilli plants too.
+FLO-0548	text	She can smell it on you. She’s being polite.

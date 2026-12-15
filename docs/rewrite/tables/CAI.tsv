@@ -1,0 +1,17 @@
+# String table for js/content/cast_ai.js (CAI)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+CAI-0022	peek	Socialize
+CAI-0030	peek	Summon
+CAI-0038	peek	Socialize
+CAI-0053	peek	Hang out
+CAI-0063	peek	Socialize
+CAI-0071	peek	Check on
+CAI-0079	peek	Time
+CAI-0101	-	{a} spent an evening with {b}.
+CAI-0101b	-	{a} and {b} got lunch.
+CAI-0101c	-	{a} found {b} on the track and stayed for a lap.
+CAI-0103	-	{a} trained hard all week.
+CAI-0104	-	{a} took it easy.
+CAI-0105	-	{a} went into town.

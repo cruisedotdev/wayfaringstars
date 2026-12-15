@@ -1,0 +1,652 @@
+# String table for js/content/paths/eureka_luft/depth/depression.js (DEP)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+DEP-0073	-	The greenhouse light is on. Through the glass Flora straightens up from her seedlings and looks right at you. Then she goes back to them, slowly.
+DEP-0086	title	GREY
+DEP-0086b	sub	Room 214 · lights out
+DEP-0089	-	Khan falls asleep in the middle of her night prayer, somewhere between one goddess and the next.
+DEP-0090	-	You lie on the new bed in your clothes. There’s a seat in the Program with your name on it, and a trainer with a stopwatch. You wait to feel something about it.
+DEP-0092	-	Lights out. You lie on your bed in your clothes and wait to feel something about the day.
+DEP-0094	-	Nothing comes. The thing from Ibaraki comes instead, the one that kept you in bed between the radio exercises and the five o’clock song.
+DEP-0095	-	You’d hoped it would stay in that house. It got on the last train with you, and now it’s sitting on the end of this bed.
+DEP-0096	-	voice: Did you really think it was the house?
+DEP-0097	-	It makes everything weigh twice what it should, from your boots to the next thing you have to say.
+DEP-0098	-	The radiator knocks. You count the knocks until the window goes grey.
+DEP-0098b	-	You lie there until the window goes grey.
+DEP-0100	card	DEPRESSED
+DEP-0100b	sub	Stress lands twice as hard, and some days it picks what you do.
+DEP-0113	title	SIX O’CLOCK
+DEP-0113b	sub	Morning
+DEP-0116	-	The alarm goes at six. You turn it off and lie there.
+DEP-0117	-	You slept nine hours and woke up heavier than you went to bed, as if somebody had filled you with wet sand while you were out.
+DEP-0118	-	Down on the track somebody is already doing strides. You can hear every footfall from up here, and your legs couldn’t care less about any of them.
+DEP-0119	-	The flat is cold. The kettle is four steps away, and four steps is a lot this morning.
+DEP-0120	prompt	The day is waiting.
+DEP-0121	text	Pull the blanket over your head.
+DEP-0122	-	You stay under it while the light goes all the way across the ceiling.
+DEP-0124	-	At four a note comes under the door in Hisame’s capitals: TRACK. SIX. TOMORROW. She has underlined TOMORROW twice.
+DEP-0129	text	The bottle in your boot.
+DEP-0130	-	Two fingers in the toothbrush mug, before you’ve brushed your teeth.
+DEP-0131	-	The sand drains out of your arms. Enough of it to get your boots on, anyway.
+DEP-0132	-	Khan comes back from the showers and stops in the doorway. She sniffs, once, and then she looks at the mug, and keeps looking at it the whole time she’s drying her hair.
+DEP-0135	text	The bottle under the sink.
+DEP-0136	-	You drink it standing at the sink, out of a teacup, while the kettle you didn’t fill stays cold.
+DEP-0137	-	Khan pads in behind you for the kettle and stops with her hand out. She breathes in through her nose. Then she fills the kettle and stands there with her back to you until it boils.
+DEP-0140	text	Get up and run until it stops.
+DEP-0141	-	You go out in yesterday’s clothes and run with no watch, lap after lap, until your lungs are louder than your head.
+DEP-0142	-	You go out in yesterday’s clothes and run along the river with no watch, until your lungs are louder than your head.
+DEP-0143	-	Somewhere past the hour, something at the back of your thigh goes twang like a guitar string.
+DEP-0143b	name	Strained hamstring
+DEP-0144	-	You stop when your legs stop. Your head stays quiet for most of an hour.
+DEP-0147	text	Count to sixty. Then get up.
+DEP-0147b	lockText	A normal day. Sure. Whose?
+DEP-0148	-	You count to sixty with your eyes open. Then you do it again.
+DEP-0149	-	Somewhere in the fourth sixty you put one foot on the floor, and the rest of you follows it.
+DEP-0158	title	THE TRACK
+DEP-0158b	sub	04:00
+DEP-0161	-	You give up on sleep at a quarter to four and go down to the track.
+DEP-0162	-	The floodlights are off and the rail is wet. Out on the infield the sprinklers tick round, and at this hour you can stand them.
+DEP-0163	-	Something has to give before six. You don’t know what yet.
+DEP-0164	prompt	The rail is cold under your hands.
+DEP-0165	text	Run until something gives.
+DEP-0166	-	Two thousand metres, then another two. You stop counting after the fifth.
+DEP-0167	-	Somewhere on the far turn your left shin starts to burn. You keep going, because at least it’s something to listen to that isn’t you.
+DEP-0167b	name	Shin splints
+DEP-0168	-	The sun comes up while you’re flat on your back on the wet grass with your heart banging away. Your head is completely empty. It’s the best you’ve felt all week.
+DEP-0171	text	The can in your jacket pocket.
+DEP-0172	-	You bought it at the machine last night and put it in your pocket for later. You don’t remember deciding to.
+DEP-0173	-	You drink it sitting on the rail while the lights come on one by one in the stable block.
+DEP-0175	-	At six Hisame comes through the gate with her stopwatch and stops ten metres away. She looks at the can, then at you, and writes something in her notebook.
+DEP-0180	text	Go back to bed and stay there.
+DEP-0181	-	You climb the stairs again and get into bed in your running shoes. That’s the day.
+DEP-0184	text	Hold the rail and let it come.
+DEP-0184b	lockText	Feel all of it? No chance.
+DEP-0185	-	You stand there with both hands on the rail.
+DEP-0186	-	It’s bad, and then it’s bad for longer than you thought it could be. Then the first string comes out for the six o’clock gallops and you’re still standing there.
+DEP-0195	title	BEHIND DORMITORY B
+DEP-0195b	sub	22:40
+DEP-0198	-	You don’t remember putting your shoes on. You’re standing in front of the machine behind Dormitory B in your pyjamas, and the coins are already in your hand.
+DEP-0199	-	It hums at fifty hertz. Tonight it’s the only thing in the world that sounds like it knows what it’s doing.
+DEP-0200	prompt	The beer button is lit.
+DEP-0201	text	One can.
+DEP-0202	-	You drink it on the back step. It takes about four minutes for the weight on your chest to shift over and make room.
+DEP-0206	text	Keep feeding it.
+DEP-0207	-	Three. Four. You line the empties up on the step in the order you stopped tasting them.
+DEP-0209	-	You get back to Room 214 after midnight and miss the bed by a foot. In the morning Khan steps over you to get to the shelf, and stops, and breathes in.
+DEP-0212	text	Walk past it and keep walking.
+DEP-0213	-	You walk out of the gate in your pyjamas and all the way round the outside of the Tracen fence, twice. It’s gone two when you get in, and the soles of your feet are raw.
+DEP-0216	text	Put the coins back in your pocket.
+DEP-0216b	lockText	And lie there wanting it? Great plan.
+DEP-0218	-	You put them away, go back upstairs and sit on the end of Khan’s bed in the dark. She wakes, looks at you, and moves her feet over without a word.
+DEP-0219	-	You stay there until the want comes down to something you can carry.
+DEP-0221	-	You put the coins back in your pocket one at a time, and stand there with your hand over them until the want comes down to something you can carry.
+DEP-0232	title	WINDOW FOURTEEN
+DEP-0232b	sub	Tokyo Racecourse · Sunday
+DEP-0235	-	Sunday, and the racecourse next door is full.
+DEP-0235b	-	Sunday, and the racecourse at Fuchu is full.
+DEP-0236	-	!! The fanfare starts, and seventy thousand people cheer over it.
+DEP-0237	-	You were going to spend the day with the pillow over your head. Instead you’re in the queue at window fourteen with an envelope of cash.
+DEP-0238	-	The clerk doesn’t ask how old you are. Nobody at window fourteen has ever asked anybody anything.
+DEP-0239	-	clerk: Next.
+DEP-0240	prompt	The eleventh race goes off in nine minutes.
+DEP-0241	text	All of it on number seven.
+DEP-0242	-	For two minutes and twenty-six seconds you don’t feel anything at all.
+DEP-0244	-	Seven is last at the top of the straight and wins by a neck. The window pays you out in ten-thousand-yen notes, and your hands don’t shake once while you count them.
+DEP-0245	-	Seven finishes eleventh. You look at the ticket for a long time, then fold it very small.
+DEP-0246	-	Seven is beaten a nose. You watch the photo go up on the board, and the board takes its time.
+DEP-0250	text	A thousand yen, just to hold a ticket.
+DEP-0251	-	You hold the ticket all the way round, and for two and a half minutes it’s the only thing you think about.
+DEP-0252	-	It comes in at four to one.
+DEP-0252b	-	It doesn’t come in.
+DEP-0252c	-	It doesn’t come in.
+DEP-0255	text	The beer stand under the grandstand.
+DEP-0256	-	Two plastic cups of draught, standing by the bins with the men who lost on the tenth.
+DEP-0258	-	A man with a racing paper keeps glancing over. He looks at the cup in your hand, then folds the paper back to your picture.
+DEP-0263	text	Step out of the queue.
+DEP-0263b	lockText	With the envelope still full? Funny.
+DEP-0264	-	You step out of the queue and stand by a pillar with the envelope in both hands, and let the race go off without you.
+DEP-0265	-	The roar goes up and comes down, and the envelope is still full. You feel about the same as before, plus thirty thousand yen.
+DEP-0274	title	THE KONBINI
+DEP-0274b	sub	02:10
+DEP-0277	-	The konbini on the corner is the only lit thing for two streets.
+DEP-0278	-	You don’t need anything. You go in for the cold air and the night clerk, who says irasshaimase at about four decibels.
+DEP-0279	-	You walk the aisles twice. The third time round you stop at the end, where they keep the cup sake.
+DEP-0280	prompt	The clerk is pretending not to watch you.
+DEP-0281	text	Two cup sakes, and a rice ball so it looks like shopping.
+DEP-0282	-	He rings them up without looking at your face. That’s kind of him, or he’s just tired.
+DEP-0283	-	You drink the first one on the wall outside, and the second one slower.
+DEP-0286	text	Buy nothing. Go home to bed and stay there.
+DEP-0287	-	You sleep until three in the afternoon, wake up, and decide that counts as the day.
+DEP-0290	text	Run home the long way. The very long way.
+DEP-0291	-	Out past the cemetery and back through streets you don’t know, until you’re lost and the sky is going pale.
+DEP-0292	-	At the bottom of a dark street you find the kerb with your ankle.
+DEP-0292b	name	Turned ankle
+DEP-0293	-	You get home at five and fall asleep in your shoes.
+DEP-0296	text	A rice ball. Just a rice ball.
+DEP-0296b	lockText	Like a normal person. Good one.
+DEP-0297	-	You buy a tuna mayo rice ball and eat it on the wall outside, slowly, all of it, with nothing to wash it down.
+DEP-0298	-	Then you walk home and go to bed like a normal person, more or less.
+DEP-0307	title	PACHINKO
+DEP-0307b	sub	Fuchu-Honmachi
+DEP-0310	-	There’s a pachinko parlour across from Fuchu-Honmachi station. You’ve crossed the road to avoid its doors every day since you got here.
+DEP-0311	-	Today you walk straight in.
+DEP-0313	-	!! The doors slide open, and it’s like standing inside a cymbal.
+DEP-0314	-	Ten thousand steel balls going through three hundred machines, and a man on a microphone who never stops for breath. For a full minute you’d rather be back on the stairs.
+DEP-0315	-	Then something in your head gives up and goes white, and you can’t hear yourself think at all.
+DEP-0317	-	Three hundred machines and ten thousand steel balls, all going at once. There’s no room left in your head for anything else.
+DEP-0319	-	The old woman on the next stool doesn’t look up. Nobody in here looks at anything but the balls.
+DEP-0320	prompt	There’s an empty stool by the window.
+DEP-0321	text	Buy a tray. Then another one.
+DEP-0322	-	You sit there for three hours and watch the balls fall.
+DEP-0324	-	Around four the machine goes mad, all lights, and pays out in a silver waterfall. The man next to you claps you on the back. You barely feel it.
+DEP-0325	-	The trays go, and then the money goes. You walk out at dusk and the whole street sounds like cotton wool.
+DEP-0326	-	The trays go, and then the money goes. You walk out at dusk and the whole street sounds like cotton wool.
+DEP-0330	text	Back outside. The machine by the bike racks sells beer.
+DEP-0331	-	You drink it with your back against the parlour wall, which is still shaking a little.
+DEP-0334	text	Turn round and walk back out.
+DEP-0334b	lockText	Leave? Your head’s finally quiet.
+DEP-0335	-	You make yourself walk out. The doors slide shut behind you and the whole week comes back at once, right there on the pavement.
+DEP-0336	-	You stand in it while people step round you, until it’s only very bad.
+DEP-0345	title	THE BACK STAIRS
+DEP-0345b	sub	Dormitory B · 23:50
+DEP-0348	-	Dormitory B has a back stairwell nobody uses after ten: four flights of concrete under a green exit sign.
+DEP-0349	-	You count them on the way down, the way you count every staircase. Forty-eight. You count again to make sure. Forty-eight.
+DEP-0350	-	Then you turn round and run back up.
+DEP-0351	prompt	Your legs are already burning.
+DEP-0352	text	Up and down until your legs quit.
+DEP-0353	-	Up, down, up. You lose count of the trips somewhere in the twenties, but every flight is still twelve steps, every time, and you count every one.
+DEP-0355	-	Somewhere past the thirtieth trip down, your foot misses the edge of a step.
+DEP-0356	-	For half a second you’re on the east staircase in Bavaria with a hand between your shoulder blades. Then you’re sitting on the landing holding the rail, and your ankle is already swelling.
+DEP-0357	name	Turned ankle
+DEP-0358	-	At one in the morning your legs fold on the bottom step, and you sit there soaked through, panting like a dog under the exit sign.
+DEP-0361	text	Sit down on the landing and don’t get up.
+DEP-0362	-	You’re still there when the cleaner comes in at seven with her mop. She mops round you, does the next flight, then comes back and mops round you again.
+DEP-0363	-	You go up to bed at noon and stay in it.
+DEP-0366	text	Sit down and breathe, the way Dr. Ono showed you.
+DEP-0366b	lockText	In for four, out for eight. That’ll fix it.
+DEP-0367	-	You sit on the step with your head between your knees. In for four, hold for four, out for eight.
+DEP-0368	-	It takes forty minutes. You walk back up slowly, one step at a time, and you don’t count them.
+DEP-0377	title	THE TAMA
+DEP-0377b	sub	The riverbank · afternoon
+DEP-0380	-	The Tama is wide and brown and slow down here, and the wind off it takes the edge off most things, even the trains on the bridge.
+DEP-0381	-	You came down to do your session. You’ve been sitting on the concrete steps for an hour with your laces undone.
+DEP-0382	prompt	The light’s already going.
+DEP-0383	text	Run to Futako-Tamagawa and back.
+DEP-0384	-	It’s seventeen kilometres there. You know that before you start, and you start anyway.
+DEP-0385	-	By the turn your knee is clicking on every stride. You walk the last eight.
+DEP-0385b	name	Sore knee
+DEP-0386	-	You get back in the dark with salt dried white on your face and nothing at all left to think with.
+DEP-0389	text	A can from the machine by the baseball pitches.
+DEP-0390	-	You drink it on the steps while a boys’ team does fielding drills, very badly and very seriously.
+DEP-0393	text	Stay on the steps.
+DEP-0394	-	You’re still there when the floodlights come on over the baseball pitches.
+DEP-0397	text	Tie your laces.
+DEP-0397b	lockText	And train? Look at you.
+DEP-0398	-	You tie your left shoe. It takes a while. Then the right one.
+DEP-0399	-	You jog half your session at a pace Hisame would laugh at, and you don’t stop.
+DEP-0408	title	THE FLAT
+DEP-0408b	sub	03:00
+DEP-0412	-	The noodle shop downstairs shut at two. Its extractor fan is still going, and you can hear every blade of it through the floor.
+DEP-0413	-	The noodle shop downstairs shut at two. The flat still smells of its broth.
+DEP-0415	-	The coin laundry downstairs never shuts. Somebody has left a dryer going, and it thumps round under the floorboards with their towels in it, every two seconds, for an hour.
+DEP-0416	-	The coin laundry downstairs is still lit. Somebody has left a dryer going, and the floor is faintly warm.
+DEP-0418	-	You haven’t slept. You’ve been lying on the floor of the main room with your knees up, looking at a water stain on the ceiling that’s shaped a bit like Bavaria if you squint. You’ve been squinting.
+DEP-0419	prompt	Three in the morning.
+DEP-0420	text	The bottle in the fridge.
+DEP-0421	-	You drink it on the floor, straight from the neck.
+DEP-0422	-	In the morning Khan kisses the top of your head on her way past, and stops halfway through. She stays there a second longer than she needs to, breathing in.
+DEP-0425	text	The mahjong parlour by the station is open until five.
+DEP-0426	-	Three old men and a table that clacks every time anyone moves. They take you seriously for exactly one hand.
+DEP-0428	-	You win the last hand of the night on a tile you didn’t know was a tile.
+DEP-0429	-	You lose steadily and politely until five.
+DEP-0430	-	You lose steadily and politely until five.
+DEP-0434	text	Stay on the floor.
+DEP-0435	-	The stain goes from grey to yellow to grey again. You’re still watching it at dusk.
+DEP-0438	text	Get up off the floor.
+DEP-0438b	lockText	And do what?
+DEP-0440	-	Khan finds you there when she gets up for water. She doesn’t ask. She lies down on the floor next to you with her head by yours and tells the stain it looks nothing like Bavaria, it looks like a goat.
+DEP-0441	-	It does, a bit. You stay there together until you’re cold enough to go to bed.
+DEP-0443	-	You get up and fill the kettle. You drink the tea standing at the window while the street goes blue, and the first bicycle goes past, and then the paper boy.
+DEP-0453	title	HALF PAST FOUR
+DEP-0453b	sub	The Institute
+DEP-0456	-	The bells go at half past four, and two hundred pairs of steel-soled boots hit the stone.
+DEP-0457	-	!! The bells keep ringing above your bed.
+DEP-0458	-	You used to be up at ten past, waiting for them. This morning you lie under the eiderdown and listen to the whole house go to work without you.
+DEP-0459	prompt	The corridor empties.
+DEP-0460	text	Stay under the eiderdown.
+DEP-0461	-	By breakfast your name is chalked on the absence board outside the refectory, where everyone walking past can read it.
+DEP-0462	-	At noon somebody rubs it out. You heard the boots go down the stairs a minute before, and you’d know that stride anywhere.
+DEP-0465	text	Down to the yard. Run until you can’t feel your feet.
+DEP-0466	-	There’s frost on the rail, like there always was.
+DEP-0466b	-	The rail is wet with dew, and the yard still smells of yesterday’s rain.
+DEP-0467	-	You run the yard in the dark until your own breath is the only thing you can hear.
+DEP-0468	-	On the far corner your feet go out from under you on the wet stone.
+DEP-0468b	name	Bruised hip
+DEP-0469	-	When the squires come out for first lesson you’re bent double by the gate, soaked through.
+DEP-0472	text	The bottle behind the wardrobe.
+DEP-0473	-	Kiosk schnapps, the cheap kind that tastes of pears and paint thinner. You drink it with the window open over the courtyard so the room won’t smell.
+DEP-0475	-	At noon König passes you on the stairs and stops one step below, which makes you the same height. She breathes in. Then she looks up the stairs toward your room, where you left the window open.
+DEP-0480	text	Get up. Late, but up.
+DEP-0480b	lockText	Like a good little squire? Please.
+DEP-0481	-	You get up at a quarter to five, late, and walk into the yard with your back straight, because that’s the one part you can still do.
+DEP-0482	-	It isn’t much. It gets you as far as breakfast.
+DEP-0491	title	THE KIOSK
+DEP-0491b	sub	The village station · 21:00
+DEP-0494	-	You came down the hill for stamps. The kiosk by the station is pulling its shutter halfway down, and you duck under it before you’ve thought about why.
+DEP-0495	-	Frau Pichler has known you since you were small enough to be lifted onto the counter for a sweet. She looks at the Institute coat, then at your face, and waits.
+DEP-0496	-	Behind her the little bottles stand in rows, and under the glass there are scratch cards in a fan.
+DEP-0497	prompt	She has her hand on the shutter.
+DEP-0498	text	Four of the little bottles, for the walk.
+DEP-0499	-	She puts them in a paper bag and counts your change into your hand. Her mouth has gone thin.
+DEP-0500	-	You drink two before the first bend and the other two at the top, looking down at the station lights.
+DEP-0502	-	Somebody in the village tells somebody at the Institute. At supper König looks at you down the length of the table, once, for longer than she needs to.
+DEP-0507	text	Scratch cards. A row of them.
+DEP-0508	-	You scratch them on the counter with a ten-cent coin while she sweeps round your feet.
+DEP-0510	-	The seventh one comes up three pigs in a row. Frau Pichler counts it out to you from the till, slowly, as if she might change her mind.
+DEP-0511	-	Every one of them is nothing. You leave the grey curls of foil on the counter, and she sweeps those up too.
+DEP-0515	text	Run back up the hill. Don’t stop at the bend.
+DEP-0516	-	You run it in your coat in the dark, three kilometres of switchbacks, with the stamps in your fist.
+DEP-0517	-	On the last bend your foot goes down a rut you’ve known about since you were eight.
+DEP-0517b	name	Turned ankle
+DEP-0518	-	At the gate you’re sick into the hedge, and then you feel much better.
+DEP-0521	text	Just the stamps.
+DEP-0521b	lockText	Like a grown-up? Since when?
+DEP-0522	-	You buy the stamps. She gives you a sweet from the jar with your change, the same as when you were small, and you’re out under the shutter before your face can do anything about it.
+DEP-0523	-	You walk back up the hill with it in your cheek.
+DEP-0532	title	THE WETTBÜRO
+DEP-0532b	sub	By the station
+DEP-0535	-	The betting shop by the village station sits between the kiosk and a bakery that shut years ago. There’s English racing on all three televisions, and a man behind the glass who never looks up.
+DEP-0536	-	Nobody from the Institute would be seen dead in here, which is most of what you like about it.
+DEP-0537	prompt	Newmarket, the 3.40.
+DEP-0538	text	Everything in your wallet on number four.
+DEP-0540	-	Four gets up on the line. The man behind the glass counts out your winnings and looks up, once, at your face.
+DEP-0541	-	Four runs on into fifth. You stay for the 4.15 anyway, with nothing on it, and watch it like it’s yours.
+DEP-0542	-	Four is never in it. You leave the slip on the counter.
+DEP-0546	text	A Weißbier from the kiosk next door. Then another.
+DEP-0547	-	You drink them on the bench outside the shut bakery, where the bus stops twice an hour and nobody gets off.
+DEP-0550	text	Walk back the long way, over the hill.
+DEP-0551	-	Nine kilometres in the wrong shoes. By the top of the hill your heels are bleeding into your socks, and you’re glad of it, because it’s something to think about.
+DEP-0554	text	Watch it with nothing on it.
+DEP-0554b	lockText	The Duchess, being sensible. Sure.
+DEP-0555	-	You stand at the back with your hands in your pockets and your wallet still full.
+DEP-0556	-	Four wins, of course. You call it a bastard under your breath most of the way up the hill.
+DEP-0566	card	THE GREY LIFTS
+DEP-0572	title	LIGHTER
+DEP-0572b	sub	Five in the morning
+DEP-0575	-	Khan is kneeling at the shelf, humming the dawn prayer into her hands so it won’t wake you. It wakes you anyway.
+DEP-0576	-	The floorboards creak as Khan gets up to pray, and you wake.
+DEP-0578	-	You wake at five with your keitai on the pillow, still open at last night’s mail from Khan.
+DEP-0580	-	You lie there and wait for it to land on your chest, the way it does the second you remember who you are. It has landed every morning since the stairs.
+DEP-0581	-	It doesn’t land.
+DEP-0582	-	When you go looking for it, it’s still around, further off, like a radiator in another room.
+DEP-0583	-	You lift your arm to see. It weighs what an arm weighs.
+DEP-0585	-	A laugh gets out of you, once, into your sleeve.
+DEP-0586	-	khan: (without turning round) Did you just laugh? You sulky little miracle. I’m telling the goddesses.
+DEP-0587	-	player: Don’t you dare.
+DEP-0588	-	She’s already telling them.
+DEP-0590	-	A laugh gets out of you, once, into the pillow. Then you read her mail again.
+DEP-0593	-	Depressed is gone. Stress lands at its normal weight again.
+DEP-0599	title	NORMAL VOLUME
+DEP-0599b	sub	Morning
+DEP-0602	-	The bells go at half past four, both of them, and then the boots. You’re halfway into your socks before you notice you didn’t brace for any of it.
+DEP-0604	-	On the way to the track you cut through the quad, where the brass band is practising. You’ve gone the long way round it since the day you got here.
+DEP-0605	-	The tuba is flat. You stop in the middle of the quad and listen to it go wrong, one fat brass note at a time, with your hands down at your sides.
+DEP-0607	-	The busker outside Fuchu station is murdering the same song on his trumpet as always.
+DEP-0608	-	You stop and listen to the whole thing with your hands in your pockets, and drop a hundred yen in his case.
+DEP-0610	-	Everything has come down to the volume everybody else lives at.
+DEP-0611	-	With the noise down there’s room in your head. You can hear yourself think, and what you think, standing there, is that you’re hungry.
+DEP-0612	-	You go and get breakfast, and you eat all of it.
+DEP-0614	-	Depressed is gone. The world is at a normal volume.
+DEP-0622	title	THE WALK BACK
+DEP-0622b	sub	After the race
+DEP-0624	-	You’re halfway to the weighing room before you notice.
+DEP-0625	-	Your legs are shaking and the stand is still going. Under all that, in the place where the grey has sat since Ibaraki, there’s room.
+DEP-0626	-	Zugzwang König, a head taller than anybody on the card, crossed the line behind you.
+DEP-0627	-	You wait for the voice to say luck. It doesn’t say anything.
+DEP-0628	-	You want to eat something, and sleep for a week, and then do it again.
+DEP-0630	-	Depressed is gone. You beat your sister.
+DEP-0636	title	NOTHING
+DEP-0636b	sub	The week after
+DEP-0638	-	The grey has gone.
+DEP-0639	-	You wait for something to come in after it, the way water comes into a footprint. Nothing does.
+DEP-0641	-	You eat breakfast and you train. In class the clock over the blackboard ticks without a sound, and you watch the second hand go round and feel about it exactly what you feel about everything else now.
+DEP-0643	-	You eat breakfast and you train. You feel about both exactly what you feel about everything else now.
+DEP-0645	-	You keep pressing on it the way you’d press a bruise. It doesn’t hurt anywhere.
+DEP-0648	-	On Thursday you cross Kōshū Kaidō without looking. A lorry stops so hard it leaves black rubber on the road. You see the driver’s mouth going behind the windscreen.
+DEP-0650	-	On Thursday you cross the village road without looking. A tractor stops so hard its trailer slews across both lanes. You see the farmer’s mouth going in the cab.
+DEP-0652	-	You keep walking. Your heart doesn’t even speed up.
+DEP-0654	-	Khan was a step behind you. When you look round she’s on the kerb with both hands over her mouth.
+DEP-0655	-	She catches you up and takes your sleeve and turns you, so you can see her face.
+DEP-0656	-	khan: (slowly, giving every word its own shape so you can read it) You didn’t look.
+DEP-0657	-	player: No.
+DEP-0658	-	You smile at her, because her face is very funny right now.
+DEP-0659	-	She lets go of your sleeve as if it were hot.
+DEP-0660	-	khan: Don’t. Eureka, don’t smile at me like that.
+DEP-0661	-	That night she doesn’t pray. She sits up in bed with the lamp on and watches you sleep, and you sleep fine.
+DEP-0663	-	Nobody you know saw it. You find you don’t mind that either.
+DEP-0666	card	NUMB
+DEP-0666b	sub	The grey is gone, and so is the fear. Stress barely lands now. Nothing good does either.
+DEP-0679	title	KABUKICHŌ
+DEP-0679b	sub	Shinjuku · 23:40
+DEP-0681	-	You take the Keiō line into Shinjuku because it’s the loudest place in Tokyo, and you can’t hear any of it.
+DEP-0682	-	Kabukichō at twenty to midnight: touts and neon, and a crowd parting round a salaryman asleep in a doorway with his tie over his shoulder.
+DEP-0683	-	A man in a white suit steps into your path and starts talking. His mouth is very busy. You don’t bother reading it.
+DEP-0684	-	You walk through him, and he grabs your arm.
+DEP-0685	prompt	His hand is on your arm.
+DEP-0686	text	Hit him.
+DEP-0688	-	He goes down on the wet pavement, more surprised than hurt. Heads turn all along the street. You can’t hear what anybody’s shouting, so you don’t stop.
+DEP-0689	-	He has friends. You don’t remember much after the second one, except the pavement, very close, and not minding.
+DEP-0689b	name	Cracked ribs
+DEP-0692	-	You get back at two. Khan is awake. She looks at your knuckles and doesn’t say or sign anything at all.
+DEP-0696	text	Smile at him until he lets go.
+DEP-0697	-	He lets go. Whatever he sees in your face, he doesn’t want any of it.
+DEP-0699	text	Pick him up by his lapels.
+DEP-0700	-	He weighs about as much as a starting-gate door. You hold him up with his shoes dangling, then put him down very gently in the doorway next to the salaryman.
+DEP-0709	title	LAST ORDERS
+DEP-0709b	sub	Closing time
+DEP-0712	-	The Gasthaus keeps a corner table behind the coat rack. The landlord takes one look at your face and brings the bottle instead of a glass.
+DEP-0714	-	At the bar with no name, the bartender sees you come in and reaches for the remote to turn the television down.
+DEP-0715	-	You tell him not to bother. You can’t hear it either way. He looks at you a second, then turns it back up for the others.
+DEP-0717	-	You drink like it’s a job you’re trying to get promoted at.
+DEP-0718	prompt	Somewhere around the sixth, the room starts to tilt.
+DEP-0719	text	Keep going until they cut you off.
+DEP-0721	-	You wake up on a bench at the station with your shoes on the wrong feet. A schoolgirl is taking your picture with her phone.
+DEP-0722	-	You don’t remember leaving. You remember the stairs, and that you didn’t count them.
+DEP-0725	text	Stop when the bottle’s empty.
+DEP-0726	-	It’s empty by one. You walk home in a straight line, very carefully, as if somebody’s marking you.
+DEP-0728	text	Buy the whole bar a round. Then another.
+DEP-0729	-	Five strangers toast you. One of them cries on your shoulder about his wife, and you pat his back the whole time and feel nothing about it.
+DEP-0733	-	Khan smells it on you from across the room before you’ve got the door shut.
+DEP-0737	-	By breakfast the whole Institute knows where the Duchess spent the night. König doesn’t look at you once.
+DEP-0746	title	THE PARAPET
+DEP-0746b	sub	Dormitory B · the roof
+DEP-0748	-	The padlock on the roof door of Dormitory B hasn’t locked anything since before you came.
+DEP-0749	-	A parapet runs round the edge of the roof, knee-high and a hand wide. You step up onto it.
+DEP-0750	-	Below there’s the car park, and the glass roof of the greenhouse catching the lamps.
+DEP-0751	-	You walk it heel to toe, the long way round, the way you walked the beam at the Institute when you were nine. The wind leans on you and you lean back.
+DEP-0752	-	You look down at the drop the way you’d look at a puddle.
+DEP-0753	prompt	One lap done.
+DEP-0754	text	Go round again. Faster.
+DEP-0756	-	On the north corner your heel goes off the edge. You come down on the roof side, on your hip, and lie on the gravel looking up at the sky.
+DEP-0756b	-	You laugh. You can’t tell what it sounds like.
+DEP-0756c	name	Bruised hip
+DEP-0757	-	You do a third lap with your hands in your pockets, and a fourth, and get bored before the wind does.
+DEP-0760	text	Sit on the parapet and wait for morning.
+DEP-0761	-	You sit there knocking your heels against the brick. A cat crosses the car park. The lamps go off one at a time, and somewhere around five you get bored.
+DEP-0765	-	Through the soles of your feet you feel the roof door bang open.
+DEP-0766	-	Khan, barefoot, in her nightdress. She doesn’t come any closer. She sits down on the gravel a long way off and holds her hand out, palm up, and waits.
+DEP-0767	-	You get down eventually. She doesn’t let go of your hand all the way down four flights.
+DEP-0776	title	THE FLOODLIGHT
+DEP-0776b	sub	The back straight · midnight
+DEP-0778	-	Man O’ War’s court finds you on the back straight: six girls with a green streak in their hair, and Man O’ War in the middle with a bottle of something blue.
+DEP-0779	-	manowar: (big and slow, so you can read it) BAVARIA. Is it true? You went deaf and now you don’t care about anything? Like, literally anything?
+DEP-0780	-	player: Literally anything.
+DEP-0781	-	manowar: Oh my GOD. Okay. Prove it.
+DEP-0782	-	She points up at the floodlight tower over the back straight, forty metres of steel with a maintenance ladder up one side. The sign at the bottom is red and mostly exclamation marks.
+DEP-0783	prompt	Six girls are watching you.
+DEP-0784	text	Climb it.
+DEP-0786	-	You’re at the top before they’ve finished laughing. You sit on the lamp housing with your legs dangling and wave down at them.
+DEP-0787	-	manowar: (you can read this one from forty metres) LEGEND!
+DEP-0791	-	Two-thirds of the way up, a rung is wet. Your hand comes off it, and you hang by the other one for a while, thinking about nothing in particular.
+DEP-0792	-	You climb down with your wrist already swelling.
+DEP-0793	name	Sprained wrist
+DEP-0795	text	Climb it with her bottle in your teeth.
+DEP-0797	-	At the top you take the bottle out of your teeth and drink it, all of it, with your legs over the edge.
+DEP-0798	-	Down on the grass six girls stand with their mouths shut, which for Man O’ War’s court is a first.
+DEP-0802	-	The bottle goes first. You nearly follow it, and catch the ladder with your elbow, and climb down one-handed through the broken glass.
+DEP-0803	name	Cut hand
+DEP-0805	text	“You climb it.”
+DEP-0806	-	manowar: ...What?
+DEP-0807	-	For a second her whole court looks at her. Then she hands the bottle to one of them and goes up the ladder as if it had been her idea.
+DEP-0808	-	She gets halfway and comes down a lot faster, and says it was boring. Her hands are shaking, and you watch them shake.
+DEP-0813	-	By Monday Hisame has heard. She runs the whole session without mentioning it, and watches you the entire time as if you might come apart in her hands.
+DEP-0822	title	SOMEBODY’S BICYCLE
+DEP-0822b	sub	Fuchu station
+DEP-0824	-	There are four hundred bicycles outside Fuchu station, and about half of them aren’t locked.
+DEP-0825	-	You take a pink one with a basket and a bell. You ring the bell all the way down Kōshū Kaidō and never hear it once.
+DEP-0826	prompt	The hill down to the river is right there.
+DEP-0827	text	No hands, all the way down.
+DEP-0829	-	At the bottom the front wheel finds a drain cover, and you find the road.
+DEP-0829b	name	Gravel rash
+DEP-0830	-	You hit the bottom doing fifty with your arms out, and roll to a stop by the river with the front wheel still spinning.
+DEP-0833	text	Ride it straight past the koban.
+DEP-0836	-	The officer is out of his box and waving before you’re past. You can’t hear the whistle. You see his cheeks puff out.
+DEP-0838	-	He walks you back to the station and writes in his notebook for a long time. At one in the morning Hisame comes to collect you in her tracksuit, and spends the whole taxi ride looking out of her own window.
+DEP-0841	-	He writes in his notebook for a long time. Two days later it’s in a sports paper: a racer, a stolen bicycle, a koban. They get the colour of the bicycle wrong.
+DEP-0845	-	He looks up from his paperwork a second too late.
+DEP-0848	text	Ride it into the river.
+DEP-0849	-	You ride it down the concrete steps of the bank and straight into the shallows.
+DEP-0850	-	You stand up to your knees in the Tama in the dark, holding somebody’s pink bicycle. The water is so cold you can feel it in your back teeth.
+DEP-0851	-	By morning you’re coughing.
+DEP-0851b	name	Chest cold
+DEP-0860	title	THE EMBANKMENT
+DEP-0860b	sub	The Tama · 21:00
+DEP-0862	-	Along this stretch the railway runs on top of the embankment for half a kilometre before the bridge, behind a chain-link fence, and the path runs right beside it.
+DEP-0863	-	You used to run here with your hands over your ears whenever a train came. Now you can’t hear them at all. You feel them, though, through your soles, a long way off.
+DEP-0864	-	One is coming now.
+DEP-0865	prompt	The fence has started to shiver.
+DEP-0866	text	Race it to the bridge.
+DEP-0868	-	For two hundred metres you’re level with the driver’s window. He’s on his feet with his mouth wide open.
+DEP-0869	-	You beat him to the bridge by a length. Then the train is past, and the wind off it nearly knocks you flat.
+DEP-0873	-	It pulls away from you at the halfway mark, one carriage at a time, a row of lit windows full of people not looking at you.
+DEP-0874	-	You run until you can’t, then stand on the path with your hands on your knees.
+DEP-0877	text	Stand at the fence and let it go by.
+DEP-0878	-	It goes by an arm’s length away. The fence shakes, your teeth shake, and you can feel it in your chest like a second heart going much too fast.
+DEP-0879	-	The next one’s due in eight minutes. You hook your fingers through the wire and wait for that one too.
+DEP-0884	-	The driver reports it: a girl in a Tracen jacket on the embankment at night, much too close to his train. By Wednesday it has reached the Director.
+DEP-0885	-	director: (on her memo pad, in big friendly capitals, underlined) PLEASE DON’T RACE THE TRAINS, DEARIE.
+DEP-0888	-	The driver reports it. A railway policeman walks the embankment the next night with a torch, looking for a girl who isn’t there.
+DEP-0898	title	THE BACK ROOM
+DEP-0898b	sub	Kabukichō · 01:00
+DEP-0900	-	A man at the bar with no name knows a man who knows a room above a pachinko parlour where they play cards for real money.
+DEP-0901	-	You can’t hear the pachinko. You feel it in the stair rail all the way up.
+DEP-0902	-	Five men round a green table in smoke you can taste, and a sixth by the door who isn’t playing. They look at your Tracen jacket, then at each other.
+DEP-0903	prompt	They deal you in.
+DEP-0904	text	Play until the money’s gone.
+DEP-0906	-	It goes the other way. By four you have a stack of notes you didn’t bring, and five men who’ve stopped smiling.
+DEP-0907	-	It goes, all of it, and then forty thousand more on a slip of paper with your name on it, written out by the man at the door.
+DEP-0908	-	It goes, all of it, and then forty thousand more on a slip of paper with your name on it, written out by the man at the door.
+DEP-0911	text	One hand. Everything on it.
+DEP-0913	-	You turn your cards over and the table goes still. The man at the door laughs, which you can’t hear, and claps.
+DEP-0914	-	You turn your cards over. The man across the table turns his over too, slowly, and lights a cigarette.
+DEP-0917	text	Watch their hands instead of their faces.
+DEP-0918	-	You can’t hear them muttering to each other, and it turns out that helps. You watch their hands. The one with the gold ring taps twice when he’s bluffing.
+DEP-0919	-	By three you’ve cleaned out the table. Two of them are waiting at the bottom of the stairs.
+DEP-0921	-	You don’t remember the next part well. You remember keeping hold of the money.
+DEP-0921b	name	Black eye
+DEP-0922	-	You walk straight between them with the money in your fist. Neither of them moves.
+DEP-0932	title	TRESPASS
+DEP-0932b	sub	Tokyo Racecourse · 02:00
+DEP-0934	-	The racecourse fence is three metres high. On the Fuchu-Honmachi side somebody has left a bin pushed up against it.
+DEP-0935	-	The turf course at night is the biggest empty place in Tokyo. The stand and the big screen are both dark, and the grass is wet and very short and goes on forever.
+DEP-0936	-	You take your shoes off.
+DEP-0937	prompt	Two thousand metres of somebody else’s turf.
+DEP-0938	text	Run the whole course flat out.
+DEP-0940	-	On the back straight a torch comes on by the stables. Then three. You can’t hear them shouting, but you see the beams swing round toward you.
+DEP-0940b	-	You finish the lap anyway and go out over the fence at the far end with a guard ten metres behind you.
+DEP-0942	-	A torch picks you out at the top of the straight and won’t let go.
+DEP-0943	-	The guard copies your name off your jacket, very neatly. By morning the Director has it too.
+DEP-0944	-	The guard copies your name out of your wallet, very neatly. By Tuesday a racing paper has it too.
+DEP-0948	-	Nobody comes. You run it twice and walk back to your shoes with grass stuck to your feet.
+DEP-0951	text	Lie down on the finish line.
+DEP-0952	-	You lie there with your arms out, right where the photo-finish camera would be pointing, while the grass soaks through your shirt.
+DEP-0953	-	A long time later the sky over the stand starts to go pale. You put your shoes back on.
+DEP-0962	title	THE BELL TOWER
+DEP-0962b	sub	The Institute · 04:25
+DEP-0964	-	The bell tower has a ladder inside it that nobody has climbed in years, and a trapdoor at the top you open with your shoulder.
+DEP-0965	-	You sit on the beam beside the big bell with your legs over the drop and wait for half past four.
+DEP-0966	-	It goes. You can’t hear it. It goes through you like a lorry over a bridge, every bone at once. The beam bucks, and pigeons burst out of the louvres all round you.
+DEP-0967	prompt	Down in the yard, two hundred squires are coming out.
+DEP-0968	text	Stay for the second bell.
+DEP-0970	-	The second one shakes you off the beam. You catch the frame with both arms and hang over the drop until it stops, then climb back up.
+DEP-0970b	name	Bruised ribs
+DEP-0971	-	The second one is better. You close your eyes for it.
+DEP-0974	text	Stand up on the beam and wave at the yard.
+DEP-0975	-	Two hundred faces turn up toward the tower at once.
+DEP-0976	-	One of them is a head taller than the rest.
+DEP-0981	-	When you climb down, your sister is at the bottom of the ladder with one hand on it, holding it steady. She keeps it there until you’re all the way down.
+DEP-0994	title	WHERE
+DEP-0994b	sub	04:10
+DEP-0996	-	You come in at ten past four with your shoes in your hand.
+DEP-0997	-	The desk lamp is on. Khan is sitting up in bed in her coat, and six sticks of incense have burned down to stubs on the shelf.
+DEP-0998	-	She writes in her notebook and turns it round so you can see it. WHERE.
+DEP-0999	-	player: Out.
+DEP-1000	-	She writes again, harder, and the pen goes through the paper. WHAT ARE YOU DOING TO YOURSELF
+DEP-1001	-	You think about it, you really do, and you can’t find anything in you that minds.
+DEP-1002	-	khan: (out loud and slow, so you can read every word) I can’t make you hate me. I can’t make you anything. What am I supposed to do with you, you beautiful empty girl?
+DEP-1003	prompt	She’s waiting.
+DEP-1004	text	Shrug.
+DEP-1005	-	She turns the lamp off.
+DEP-1006	-	You can’t hear her. You can feel her bed shaking through the floorboards, though, and it goes on a long time, and you’re asleep before it stops.
+DEP-1008	text	Sit on the end of her bed until she sleeps.
+DEP-1009	-	You don’t feel anything doing it. You do it anyway, and you couldn’t say whether that counts.
+DEP-1010	-	A bit after five she falls asleep against your shoulder with her coat still on.
+DEP-1012	text	Tell her exactly where you were.
+DEP-1013	-	You tell her all of it. She listens without moving.
+DEP-1014	-	Then she gets up, takes the drum off its nail and hits it once, as hard as she can, a foot from your head.
+DEP-1015	-	You feel it in your teeth and your breastbone.
+DEP-1016	-	khan: There. Did you feel THAT?
+DEP-1017	-	player: Yes.
+DEP-1018	-	She sits down on the floor with the drum in her lap. She might be laughing. With Khan it’s hard to tell when you can’t hear it.
+DEP-1026	title	EN PRISE
+DEP-1026b	sub	The corridor
+DEP-1028	-	Your sister stops you in the corridor with one hand flat on the wall in front of you. She has stopped you that way since you were six.
+DEP-1029	-	She looks at you for a long time. She’s looking for something, and you can watch her not finding it.
+DEP-1030	-	konig: (slowly, so you can read it) You’re giving your pieces away. A bishop on Tuesday, a rook on Friday, and you don’t even look at what you get for them.
+DEP-1031	-	player: So?
+DEP-1032	-	konig: So I’m keeping count.
+DEP-1033	prompt	Her hand is still on the wall.
+DEP-1034	text	“Move your hand.”
+DEP-1035	-	She moves it. She walks off down the corridor on the outsides of her feet, so the steel won’t ring.
+DEP-1037	text	Laugh at her.
+DEP-1038	-	Her face does something it hasn’t done since the hospital.
+DEP-1039	-	Then it stops, and she takes her hand off the wall.
+DEP-1041	text	Let her look.
+DEP-1042	-	She looks until she’s finished.
+DEP-1043	-	Next morning there’s a chessboard on the floor outside your door, set up, with White’s king’s pawn already pushed two squares. You always took Black against her.
+DEP-1044	-	You step over it on your way to the track.
+DEP-1052	title	THE CLIPBOARD
+DEP-1052b	sub	Hisame’s office
+DEP-1054	-	trainer: Sit.
+DEP-1055	-	Hisame has turned her chair round so you can see her mouth.
+DEP-1057	-	She reads from her clipboard, slowly. It’s a list. She has heard about more of it than you thought.
+DEP-1059	-	trainer: You ran 2400 on a bad hamstring on Tuesday and didn’t tell me. You’ve stopped flinching at the gate.
+DEP-1061	-	trainer: Are you trying to get hurt?
+DEP-1062	-	player: I don’t care if I get hurt.
+DEP-1063	-	trainer: Yeah, cool. I hate that.
+DEP-1064	-	She tears a page out of her notebook and pushes it across the desk: a clinic in Kokubunji, and a phone number. Under it, underlined twice, I’M NOT ASKING.
+DEP-1065	prompt	The page is on the desk.
+DEP-1066	text	Fold it into your pocket.
+DEP-1067	-	trainer: Good. Now get out before I say something nice.
+DEP-1069	text	Leave it on the desk.
+DEP-1070	-	She doesn’t pick it up. When you come in the next morning it’s still there, exactly where you left it, with a mug on top so it can’t blow away.
+DEP-1078	title	THE LAUNDRY
+DEP-1078b	sub	Dormitory B · 03:00
+DEP-1080	-	Caviar catches you climbing in through the ground-floor laundry window at three in the morning with gravel in both palms.
+DEP-1081	-	caviar: (mouthing it very carefully) Oh. Oh no. Are you hurt? Should I get someone? Sorry, I’m... sorry.
+DEP-1082	-	player: No.
+DEP-1083	-	She gets the first-aid box off the laundry wall anyway. She picks the gravel out of your hands one piece at a time, crying the whole way through without making a fuss of it, and saying sorry every few pieces as if she’d done it.
+DEP-1084	-	You watch her do it. It’s like watching it happen to someone in a film.
+DEP-1085	prompt	She’s on the last piece.
+DEP-1086	text	“Stop crying.”
+DEP-1087	-	caviar: I know. I can’t, though.
+DEP-1088	-	She finishes, puts a plaster on, and smooths it down with her thumb.
+DEP-1090	text	Let her finish.
+DEP-1091	-	She puts a plaster on each palm and smooths them down with her thumb.
+DEP-1092	-	caviar: I won’t tell anyone. I should. I won’t.
+DEP-1094	text	Thank her.
+DEP-1095	-	She looks up so fast she nearly drops the tweezers.
+DEP-1096	-	caviar: You... okay. Okay. You’re welcome. Please don’t do whatever that was again.
+DEP-1097	-	You don’t promise. She waits a second in case you’re going to.
+DEP-1114	shinjuku	Kabukichō. Man in a white suit grabbed my arm. He didn’t keep it long.
+DEP-1115	binge	Drank. Lost the end of the night somewhere. Didn’t go looking for it.
+DEP-1116	ledge	Roof. Walked the edge. Nice view.
+DEP-1117	dare	Floodlight tower. Man O’ War’s lot screamed. Couldn’t hear it. Could see it.
+DEP-1118	bike	Took a bike. Pink. Left it somewhere.
+DEP-1119	train	Train along the river. Felt it in my teeth.
+DEP-1120	cards	Cards in Kabukichō. Money changed hands. Can’t remember which way.
+DEP-1121	turf	Racecourse in the dark, shoes off. Wet feet.
+DEP-1122	belltower	Bell tower. Felt the bell in my spine. Z. held the ladder.
+DEP-1128	text	It came with me. I honestly thought it might stay in Ibaraki with the cabinet and the five o’clock song, I thought a new country and a trainer with a stopwatch might be enough, and it got on the train with me and sat there the whole way. It’s on the end of the bed now. I’m too tired to even be angry with it.
+DEP-1131	-	Woke up and it wasn’t there. Or it was, but further off, down the corridor maybe. Khan was humming. I lay there and thought, oh. This is what other people wake up to. Every day? Every single day? Nobody told me..!
+DEP-1132	-	Woke up and it wasn’t there. Or it was, but further off, in another room. Read Khan’s mail six times. This is what other people wake up to, apparently. Every single day. Nobody told me..!
+DEP-1135	tracen	The band was practising in the quad and the tuba was flat, I mean really flat, and I stood there in the middle of it and laughed like an idiot. I HATED that tuba..! I still do, a bit. But I listened to the whole thing and nothing hurt, and then I went and ate breakfast, all of it.
+DEP-1136	house	Counted the bells this morning and forgot to brace for them. Two bells, every morning since I was small, and today I just heard them. Ate a whole breakfast with everyone.
+DEP-1137	flat	The trumpet man outside the station is still terrible. I listened to the whole song anyway, start to finish, with my hands in my pockets, and then I went and ate.
+DEP-1140	text	Beat Z. I keep writing it. Beat Z., beat Z. Something has gone from my chest and I think it’s the weight. Ate two dinners. Hell, I might eat a third.
+DEP-1142	text	The grey’s gone. Waited all week for something to come in after it. Nothing has. Crossed the road without looking. Didn’t mind.
+DEP-1147	tracen	Didn’t get up. I want to write a reason here and there isn’t one, I just didn’t. I lay there and listened to everybody else’s day happen in the corridor. Hisame’s going to ask. I’ll think of something by tomorrow.
+DEP-1148	house	Didn’t get up for the bells. My name went up on the absence board in chalk, and somebody rubbed it off at noon, and I know whose boots those were. I still didn’t get up.
+DEP-1149	flat	Didn’t get up. There isn’t a reason, I just didn’t. The stain on the ceiling went yellow and then grey and I watched the whole thing like it was television. Tomorrow I’ll at least go out and buy milk.
+DEP-1153	-	Ran until my legs went. It’s the only time my head shuts up, when my body is louder than it is. I know that isn’t a plan.
+DEP-1154	-	Ran it into the ground again. My shins are writing a formal complaint.
+DEP-1157	text	Gambled again. While it was going I didn’t feel a single thing, not even about the money, and I’m pretty sure that’s what I was paying for. I wish somebody sold it cheaper.
+DEP-1160	-	Drank. It wasn’t even a craving, I just wanted everything softer round the edges, and it was, for a bit.
+DEP-1161	-	It took the weight off for about an hour and then put it all back heavier, like it was charging me interest. I knew it would, too.
+DEP-1164	text	Didn’t do anything about it today. Just sat with it. It was worse than doing something, honestly, much worse, and I’m still glad I did. I don’t know what to make of that.
+DEP-1168	-	Hell, I don’t even know. I’m so tired of being this person. I’d like to be someone else for a day, anybody, ${where(ctx.state) === 'house' ? 'Frau Pichler at the kiosk, she seems all right' : 'the konbini clerk, he seems all right'}. One day off from me.
+DEP-1170	text	Everything is loud and everything is heavy and today it was both at once, all day, I couldn’t get one single minute where it was only one of them.
+DEP-1172	text	Won. I keep waiting for it to reach me. Everybody else got it straight away, they were cheering before I’d even pulled up. Mine’s still in the post somewhere.
+DEP-1174	text	Woke up at six and lay there doing the sums on whether getting up was worth it. Got up. It was close.
+DEP-1176	text	Everything weighs twice what it should today, even the spoon. I carried my tray across the cafeteria like it was full of bricks, and everybody else was walking about with air on theirs.
+DEP-1178	text	Who is this even for, honestly. Me in a year, I suppose. Hello. I hope you’re less tired than I am. I hope you finally fixed the left hand.
+DEP-1181	-	Forgot to eat until four. Wasn’t hungry at four either. Ate a rice ball because Khan stood over me with it until I did, like a guard at a border.
+DEP-1182	-	Forgot to eat until four. Wasn’t hungry at four either. Ate a rice ball standing at the window so it would count.
+DEP-1184	text	I like running. I do! I just can’t remember why at six in the morning, and by the time I remember I’ve already told Hisame my hamstring is tight.
+DEP-1186	text	Good day today..! Not writing anything else in case it hears me and changes its mind.
+DEP-1190	-	Went out. Came back.
+DEP-1192	text	Khan sat up all night. I slept fine. Wrote that down to see if it looks bad. It does. Still don’t mind.
+DEP-1194	-	Raced. Didn’t flinch at the gate. Nothing to flinch at now.
+DEP-1194b	-	{place}. Fine.
+DEP-1194c	-	Raced. Somebody went down on the turn. Wasn’t me.
+DEP-1197	-	Fine.
+DEP-1197b	-	Nothing to report.
+DEP-1197c	-	Trained. Ate. Didn’t mind any of it.
+DEP-1197d	-	Slept nine hours. No dreams.
+DEP-1197e	-	Same as yesterday.
+DEP-1197f	-	Rain, I think. The window was wet.
+DEP-1200	-	Khan keeps writing me notes. I keep reading them. They’re nice notes.
+DEP-1200b	-	Khan left a rice ball on my pillow with a face drawn on the wrapper. I ate it.
+DEP-1201	-	Read this diary back from the start. Who was that girl? She cried a lot.
+DEP-1201b	-	Somebody asked if I was all right. I said yes. It wasn’t even a lie.
+DEP-1215	-	Why bother, honestly.
+DEP-1216	-	They’re only being nice because they have to be.
+DEP-1217	-	You should have stayed in bed.
+DEP-1218	-	They’re all sick of you by now. Hell, I am.
+DEP-1219	-	Look at your left hand. Still sloppy.
+DEP-1220	-	Ten more minutes. Then you can be a person.
+DEP-1221	-	Smile. Go on, they’re looking.
+DEP-1222	-	You used to like this. I’m nearly sure you used to like this..!
+DEP-1223	-	It’ll be grey tomorrow, too.
+DEP-1224	-	Nobody would notice if you stopped turning up. Hisame would, I suppose. For the paperwork.
+DEP-1225	-	Just get through lunch. Then just get through the afternoon.
+DEP-1226	-	What do you even want? You don’t know, do you.
+DEP-1227	-	Say something normal. Anything. Come on.
+DEP-1228	-	You’re boring her. Look at her face.
+DEP-1229	-	Why does everything weigh so much?
+DEP-1230	-	You could sleep for a year and wake up worse.
+DEP-1231	-	Don’t cry in front of anyone. Not again.
+DEP-1232	-	Everybody here is so awake. How do they do it?
+DEP-1233	-	In for four, out for eight. You can’t even breathe right.
+DEP-1234	-	Of course it went wrong. What did you expect?
+DEP-1235	-	You won, and you feel like a wet sock. Great..!
+DEP-1236	-	One drink and this would be bearable. You know it would.
+DEP-1237	-	Stay in bed tomorrow. Nobody will mind.
+DEP-1238	-	She’ll leave. Everybody does in the end, and honestly, so would I.
+DEP-1239	-	She got the house and a mother. You got the stairs.
+DEP-1240	-	She says sorry for everything. You’re the one who should be.
+DEP-1241	-	She’s writing it down. She writes everything down.
+DEP-1243	-	Huh.
+DEP-1244	-	Funny. She looks scared.
+DEP-1245	-	What happens if you just don’t slow down?
+DEP-1246	-	Go on. See what happens.
+DEP-1247	-	Doesn’t matter.
+DEP-1248	-	Who cares? Seriously, who?
+DEP-1249	-	Through the gap. Somebody moves or somebody falls.
+DEP-1250	-	The parapet’s wider than it looks.
+DEP-1251	-	There’s a train at nine. Race it.
+DEP-1252	-	She’s crying again. Interesting.
+DEP-1253	-	Look at her face. You did that.
+DEP-1254	-	She wants you to move. Don’t.
+DEP-1255	-	Sorry, sorry, sorry. Boring.

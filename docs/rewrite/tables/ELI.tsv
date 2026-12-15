@@ -1,0 +1,9 @@
+# String table for js/engine/life.js (ELI)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ELI-0076	-	ms_${m.id}
+ELI-0078	-	ms_${m.id}
+ELI-0080	-	Milestone: ${m.sub}. ${m.desc}
+ELI-0092	-	ROMANCE
+ELI-0092b	-	MILESTONE

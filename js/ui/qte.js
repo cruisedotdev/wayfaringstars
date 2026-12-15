@@ -1,9 +1,11 @@
 // The noise quicktime event (engine/qte.js): a waveform that swings between loud and quiet
 // scrolls right to left past a marker. One press (Space, Enter, or a click on the stage) takes the
 // bar under the marker; running out of time counts as the peak. The clock pauses while a modal is
-// open or the tab is hidden.
+// open or the tab is hidden. Static plays the whole time, following the bar under the marker: louder,
+// brighter and crackling faster as the wave climbs, near silent in the dead quiet gaps.
 import { h, modalOpen } from './dom.js';
 import { TIER_LABEL, tierOf, levelAt } from '../engine/qte.js';
+import { sfx } from './sfx.js';
 
 const PITCH = 4;      // px per bar
 const BAR_W = 3;
@@ -28,6 +30,7 @@ export function qteWidget(spec, stage) {
   let last = 0;
   let raf = 0;
   let over = false;
+  let hiss = null;
   const widget = { el, promise, label: '', tone: '' };
 
   const g = canvas.getContext('2d');
@@ -76,6 +79,8 @@ export function qteWidget(spec, stage) {
     document.removeEventListener('visibilitychange', onVis);
     const lv = out.timeout ? null : levelAt(wave, out.t);
     const tier = tierOf(lv, spec.cut);
+    hiss?.stop();
+    sfx.play({ perfect: 'qtePerfect', quiet: 'qteQuiet', loud: 'qteLoud', peak: 'qtePeak' }[tier]);
     widget.label = out.timeout ? TIER_LABEL.late : TIER_LABEL[tier];
     widget.tone = tier === 'perfect' ? 'up' : tier === 'quiet' ? 'info' : 'down';
     draw(out.timeout ? ms : out.t, tier);
@@ -111,6 +116,7 @@ export function qteWidget(spec, stage) {
     last = now;
     if (t >= ms) { finish({ timeout: true }); return; }
     draw(t);
+    hiss?.level(modalOpen() ? 0 : levelAt(wave, t));
     const left = ms - t;
     fill.style.width = `${(left / ms) * 100}%`;
     secs.textContent = `${(left / 1000).toFixed(1)}s`;
@@ -123,6 +129,8 @@ export function qteWidget(spec, stage) {
     document.addEventListener('keydown', onKey, true);
     stage.addEventListener('pointerdown', onPoint, true);
     document.addEventListener('visibilitychange', onVis);
+    hiss = sfx.staticStart();
+    hiss.level(levelAt(wave, 0));
     raf = requestAnimationFrame(frame);
   };
   return widget;

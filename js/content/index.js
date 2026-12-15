@@ -20,7 +20,7 @@ import eurekaLuft from './paths/eureka_luft/index.js';
 export const PATHS = [
   eurekaLuft,
   { id: 'zugzwang_konig', name: 'Zugzwang König', title: 'The New Age King of Europe', sealed: true, house: 'konigsstatten' },
-  { id: 'man_o_war', name: 'Man O’ War', title: 'Atom Bomb #3', sealed: true, house: 'riddle' },
+  { id: 'man_o_war', name: 'Man O’ War', title: 'Hydrogen Bomb', sealed: true, house: 'riddle' },
   { id: 'agnes_flight', name: 'Agnes Flight', title: 'Supersonic', sealed: true, house: 'agnes' },
   { id: 'black_caviar', name: 'Black Caviar', title: 'Iridescent Pearl', sealed: true, house: 'hunter_victorium' },
 ];

@@ -1,0 +1,51 @@
+# String table for js/engine/evening.js (EEV)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EEV-0051	-	Moved away
+EEV-0051b	-	Unavailable
+EEV-0063	label	See someone
+EEV-0063b	desc	Drop by, bring a gift, or say the thing you’ve been not saying.
+EEV-0063c	reason	No one to see
+EEV-0066	label	A date
+EEV-0066b	desc	Take ${partner.name} somewhere.
+EEV-0072	label	Drink
+EEV-0073	-	It would stop the shaking.
+EEV-0073b	-	Takes the edge off. Leaves one in the morning.
+EEV-0075	label	A can from the machine behind Dormitory B
+EEV-0076	label	Alone in your room
+EEV-0077	label	The bar with no name
+EEV-0082	-	Call home
+EEV-0082b	-	Hear a voice from home.
+EEV-0083	-	You can’t hear a phone any more. You write instead.
+EEV-0085	label	Go looking for trouble
+EEV-0085b	desc	Walk out and see what happens. You don’t much care what.
+EEV-0086	label	Sleep early
+EEV-0086b	desc	Lights out. A better morning, usually.
+EEV-0088	label	Introduce two people
+EEV-0088b	desc	Get two of them talking. It might even work.
+EEV-0088c	reason	Charisma E (200)
+EEV-0121	-	You spend the evening with ${game.name(id)}.
+EEV-0133	-	You let ${declined.map((iv) => game.name(iv.from)).join(' and ')} down tonight.${lines.length ? ' ' + lines.map((l) => l.text).join(' · ') : ''}
+EEV-0164	-	${game.content.cast[id]?.short || game.name(id).toUpperCase()} · TONIGHT
+EEV-0189	-	EVENING · ${game.content.cast[id]?.short || game.name(id).toUpperCase()}
+EEV-0214	-	A GIFT · ${it.name.toUpperCase()}
+EEV-0255	-	A DATE · ${place.name.toUpperCase()}
+EEV-0255b	-	You take ${game.name(id)} to ${place.name}.
+EEV-0257	-	A date with ${game.name(id)}: ${place.name}. (${stageName(b.rstage)})
+EEV-0261	title	THE MACHINE BEHIND DORM B
+EEV-0262	title	ROOM 214, LIGHTS OFF
+EEV-0263	title	A BAR WITH NO NAME
+EEV-0275	label	A can from the machine on the corner
+EEV-0275b	title	THE MACHINE ON THE CORNER
+EEV-0276	title	LIGHTS OFF
+EEV-0314	-	CALLING HOME
+EEV-0322	-	OUT
+EEV-0332	-	LIGHTS OUT
+EEV-0344	title	INTRODUCTIONS
+EEV-0345	label	Charisma
+EEV-0352	title	INTRODUCTIONS
+EEV-0353	text	You sit ${game.name(a)} and ${game.name(b)} down at the same table.
+EEV-0354	label	Charisma
+EEV-0355	-	By the end of the evening they’re talking to each other more than to you.
+EEV-0355b	-	It goes badly. You spend the evening refereeing.

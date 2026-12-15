@@ -145,7 +145,7 @@ export function eligibility(game, race, opts = {}) {
     return wins === 0 ? { ok: true } : { ok: false, reason: 'Already won' };
   }
   if (!s.career.debuted) return { ok: false, reason: 'Debut first' };
-  if (wins === 0) return { ok: false, reason: 'Break your maiden first' };
+  if (wins === 0) return { ok: false, reason: 'Win a race first' };
   if (race.kind === 'allowance') return wins <= 2 || s.m.renown < 2500 ? { ok: true } : { ok: false, reason: 'You’ve outgrown this class' };
   if (!agesOk(race.ages, cy)) return { ok: false, reason: `${agesText(race.ages)} runners only` };
   const entered = !opts.forEntry && needsEntry(race) && entryFor(game, race);

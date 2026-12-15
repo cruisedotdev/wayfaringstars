@@ -1,0 +1,3788 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Wayfaring Stars: Writing Study</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="/home/sewpy/IdeaProjects/wayfaringstars/docs/rewrite/tools/study.css" />
+</head>
+<body>
+<h1 id="how-to-write-like-the-author-a-study-for-wayfaring-stars">How to
+write like the author: a study for Wayfaring Stars</h1>
+<p><strong>Who this is for.</strong> You, the author, so you can see
+what was noticed and change anything that's wrong. And every AI pass
+after this one: read the whole file before writing a single line of game
+text. It replaces "run it through the humanizer and hope."</p>
+<p><strong>Where it came from.</strong> The plan in
+<code>plan.txt</code> (Dec 13, 2026), five pieces of your own writing,
+the design outline, your hand edits inside the game, and your own chat
+messages. It was checked by writing test excerpts and grading them until
+they matched (section 14).</p>
+<p><strong>The priority ladder, in your words:</strong></p>
+<blockquote>
+<p>My Dialogue &gt; My Style of Writing &gt; Humanizer Results &gt;
+Current</p>
+</blockquote>
+<p>When two rules fight, the one higher on that ladder wins. When this
+file and the humanizer disagree, this file wins. When this file and
+something you write later disagree, you win.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li>The corpus</li>
+<li>The numbers: you vs. the current game</li>
+<li>Your five registers, and where each one goes in the game</li>
+<li>Narration: how your sentences are built</li>
+<li>Explaining things and grounding scenes (complaint #1)</li>
+<li>Dialogue (complaint #2, the big one). Start with 6.0, the blind
+test</li>
+<li>How real people talk: research</li>
+<li>Character voice sheets</li>
+<li>First person: diary, the inner voice, lockText</li>
+<li>Small surfaces: buttons, choices, mail, news, recaps,
+commentary</li>
+<li>Punctuation and mechanics fingerprint</li>
+<li>What not to do: the AI tells, with before/after from the game</li>
+<li>Two registers in <em>Of Expatriation</em>: which one is the
+model</li>
+<li>Calibration log: test excerpts and grades</li>
+<li>Knobs you can turn</li>
+<li>The one-page checklist</li>
+<li>Round two: your DOCX edits and three new complaints (read this
+first)</li>
+</ol>
+<p>Appendix A. The full research brief on real conversation</p>
+<hr />
+<h2 id="1-the-corpus">1. The corpus</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Words</th>
+<th>What it is</th>
+<th>What it shows best</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>Of Expatriation &amp; The Empirical</em></td>
+<td>~11,000</td>
+<td>Third-person past. Lüft, Host, Khan, König; the Satsuki, noise
+therapy, the Tokyo Yūshun, the envoys, the airport, Baden. Opens with a
+mythic narrator.</td>
+<td>Scene structure, race writing, comfort scenes, callbacks, Khan's
+original voice, Lüft's voice, how you end things.</td>
+</tr>
+<tr class="even">
+<td><em>Fanfiction</em> (Biwa × Fenomeno, Glasse × Cocon)</td>
+<td>~3,300</td>
+<td>Third-person past, two romance scenes.</td>
+<td>Long participial sentences, exposition dumps, narrator asides, a
+petty argument that turns tender, romance and fluff.</td>
+</tr>
+<tr class="odd">
+<td><em>Agnes Flora entry</em></td>
+<td>~1,250</td>
+<td>First-person confessional lore entry.</td>
+<td>Inner monologue, diary voice, "..!", circling thoughts, small
+sincere endings.</td>
+</tr>
+<tr class="even">
+<td><em>Zugzwang König profile</em> (jaeger japon)</td>
+<td>~1,150</td>
+<td>Mock Tracen database page.</td>
+<td>König's looks, hobbies, quirks, and her one in-character quote. Lore
+register.</td>
+</tr>
+<tr class="odd">
+<td><em>Königsstätten Bayern wiki</em></td>
+<td>~1,100</td>
+<td>Mock encyclopedia article.</td>
+<td>House history, formal pastiche register, the knighthood system,
+names.</td>
+</tr>
+<tr class="even">
+<td><em>uma musume, wayfaring stars!</em> (outline)</td>
+<td>~2,000</td>
+<td>Your design notes.</td>
+<td>Your casual planning voice, Man O' War's planned monologue, the
+cast's arcs.</td>
+</tr>
+<tr class="odd">
+<td>Your edits in the game</td>
+<td>a few dozen lines</td>
+<td>Lines you rewrote by hand (Khan's arrival, the Director, "dude"
+asides, Hisame's "Cool.").</td>
+<td>Your voice <em>inside</em> the game's second-person format.</td>
+</tr>
+<tr class="even">
+<td>Your chat messages + <code>plan.txt</code></td>
+<td>~3,500</td>
+<td>How you talk.</td>
+<td>Real speech: "Sick.", "Nuh uh.", "a shit ton of placeholders", "all
+that jazz", "Cheers."</td>
+</tr>
+</tbody>
+</table>
+<p>Everything below is taken from these. Quotes are yours unless marked
+otherwise.</p>
+<hr />
+<h2 id="2-the-numbers-you-vs-the-current-game">2. The numbers: you vs.
+the current game</h2>
+<p>Counted by script over the text above and over all ~126,000 words of
+player-facing strings in the game.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Your narration (<em>Expatriation</em> / <em>Fanfiction</em>)</th>
+<th>Current game narration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Average sentence length</td>
+<td><strong>20.6 / 27.1 words</strong></td>
+<td><strong>9.6 words</strong></td>
+</tr>
+<tr class="even">
+<td>Median sentence length</td>
+<td>16 / 26</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>Sentences of 35+ words</td>
+<td><strong>20% / 24%</strong></td>
+<td><strong>1%</strong></td>
+</tr>
+<tr class="even">
+<td>Sentences of 5 words or fewer</td>
+<td>17% / 1%</td>
+<td>34%</td>
+</tr>
+<tr class="odd">
+<td>Commas per 100 words</td>
+<td>8.5 / 7.2</td>
+<td>3.9</td>
+</tr>
+<tr class="even">
+<td>"-ly" adverbs per 1,000 words</td>
+<td>8.5 / 20.5</td>
+<td>3.6</td>
+</tr>
+<tr class="odd">
+<td>"upon" + "towards" per 10,000 words</td>
+<td>~25</td>
+<td>~0.4</td>
+</tr>
+<tr class="even">
+<td>Em dashes</td>
+<td><strong>0</strong></td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Ellipsis character (…)</td>
+<td>constant</td>
+<td>rare (uses "..." instead)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Your dialogue (<em>Expatriation</em>)</th>
+<th>Current game dialogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Median words per line</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>Lines of 1–3 words</td>
+<td><strong>33%</strong></td>
+<td>27%</td>
+</tr>
+<tr class="odd">
+<td>Lines of 31+ words</td>
+<td><strong>7%</strong></td>
+<td><strong>0%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What the numbers say.</strong></p>
+<ol type="1">
+<li><strong>The game's narration is clipped. Yours is generous.</strong>
+You build long sentences out of commas and stacked actions, then break
+them with a short punch when it matters. The game cut everything into
+7-word sentences: "Footsteps." "White." "He says most things that way."
+That clipped, wry minimalism is a house style AI falls into, and it's
+the opposite of how you write.</li>
+<li><strong>Your dialogue is bimodal; the game's is flat.</strong> A
+third of your lines are one to three words ("Perhaps?" "Sit." "Yeah.
+So?"), and then every so often somebody talks for 40 words without
+stopping. The game's lines sit in a tidy middle band. It never has the
+long, breathless, run-on speech that you give people when they finally
+say what's in them.</li>
+<li><strong>You use adverbs and "upon/towards".</strong> The game
+scrubbed both. Put them back, in moderation.</li>
+<li><strong>You don't use em dashes. Ever.</strong> Keep it that
+way.</li>
+</ol>
+<p><strong>But you also asked for brevity.</strong> "Briefness is also
+key. Conciseness." So the target isn't 27-word sentences in every beat.
+The target is: <strong>fewer clicks, fuller lines.</strong> Where the
+game spends five clipped beats on one moment, use one or two beats that
+read like you, with commas, a real verb chain and a concrete detail, and
+keep the one-word punches for the moments that earn them ("No." / "No!"
+/ "No, no, no.").</p>
+<p><strong>Don't overcorrect into all-long.</strong> Calibration round 2
+(section 14) turned every narration line into a 40-word chain, and the
+judges caught it at once: uniformly long is the same tell as uniformly
+short. Your own game edits mix them: "She is the tallest girl in the
+room. It gets quiet real fast. Her soles cross the boards in three
+steps." A good scene has roughly <strong>one long chain for every two or
+three plain lines</strong>, and the occasional blunt three-word line
+("You already hate it.").</p>
+<hr />
+<h2 id="3-your-five-registers-and-where-each-one-goes-in-the-game">3.
+Your five registers, and where each one goes in the game</h2>
+<p>You write in five distinct voices. Knowing which one a surface needs
+is half the job.</p>
+<p><strong>A. Casual talk.</strong> Your chat messages,
+<code>plan.txt</code>, the outline. Lowercase starts, "lol", "dude",
+"ik", swearing as seasoning ("juicy fucking backstory", "a shit ton of
+placeholders", "for goddesses' sake"), self-deprecation ("all this dumb
+jazz"), quick verdicts ("Sick.", "Nuh uh.", "Cool."), and a friendly
+sign-off ("Cheers.", "Best of luck.", "Thank you! :)"). → <strong>Use
+for:</strong> teenagers' dialogue, keitai mail, Man O' War, Lüft when
+she's not guarded, the narrator's occasional aside.</p>
+<p><strong>B. First-person confessional.</strong> The Flora entry.
+Earnest, circling, admits contradictions, ends on a small want. →
+<strong>Use for:</strong> the diary, the inner voice, lockText,
+letters.</p>
+<p><strong>C. Third-person narrative.</strong> <em>Expatriation</em> and
+<em>Fanfiction</em>. Long participial sentences, explicit backstory,
+physical comedy, hyperbolic similes, exclamations in the narration, and
+scenes that end on a joke. → <strong>Use for:</strong> all scene
+narration, converted to the game's second-person present (see 4.10).</p>
+<p><strong>D. Lore pastiche.</strong> The wiki and the König profile.
+Formal, over-dressed on purpose: "hath they shove in the effort", "a
+near-mythic reputation", "patterizingly unnerving silence". Long lists,
+dates and titles. → <strong>Use for:</strong> house descriptions, trait
+descriptions, the CONDITION and BONDS screens' bios, news items, title
+cards.</p>
+<p><strong>E. The mythic narrator.</strong> The opening of
+<em>Expatriation</em>: inverted, archaic, grand ("A blessing, is the
+skin of the young lady, and the ears that sprout from the top of her
+head...") that suddenly turns chatty and talks to the reader ("Crowners?
+/ Of course you'd ask." "I paid little attention to my Mythology unit in
+history, friend."). → <strong>Use for:</strong> the start screen,
+chapter title cards, the finale, the few places the game talks about
+Umamusume as a world. Use it rarely so it stays special.</p>
+<hr />
+<h2 id="4-narration-how-your-sentences-are-built">4. Narration: how your
+sentences are built</h2>
+<h3
+id="41-the-long-sentence-action-then-a-pile-of-what-came-with-it">4.1
+The long sentence: action, then a pile of what came with it</h3>
+<p>Your signature sentence starts with a participle or a "with", piles
+up what's happening around the action, and puts the main verb late:</p>
+<blockquote>
+<p>"Shaking her head no while carefully refolding the scarf she had wore
+to return it back into an elegant state, previously matted and scrunched
+by the butt of the gun she used pressing into her shoulder, Hayahide
+lifted her lips to respond lowly,"</p>
+</blockquote>
+<blockquote>
+<p>"She wasted no time, latching off of Hayahide's arm with a small
+'hmph.' sound, slipping a few coins from her pocket and into the old
+man's awaiting palm before Biwa could utter another word, the metallic
+clink of them settling firm into his hand sealing the challenge."</p>
+</blockquote>
+<blockquote>
+<p>"Host slipped off the top of the uniform tracksuit the academy gave
+her, throwing it upon her bed as she wore a simple logo tee underneath,
+the gray color of such pairing well with the red and white pattern she
+had on her tracksuit joggers."</p>
+</blockquote>
+<p>The pattern: <strong>main action + ", -ing ..." + ", -ing ..." + ",
+the [thing] [doing something]."</strong> A chain of physical actions
+joined by commas, each one adding a concrete object (coins, palm,
+clink).</p>
+<p><strong>In the game</strong>, one of these per scene is plenty, and
+it should carry a real action, not mood. Example, second person:</p>
+<blockquote>
+<p>You slide the laptop off your legs and onto the blanket, the fans
+still whirring, turning the screen away from the slit of sun coming in
+through the blinds till the stream stops buffering.</p>
+</blockquote>
+<h3 id="42-the-punch-after-the-pile">4.2 The punch after the pile</h3>
+<p>After a long one, you hit with something short. Often a fragment,
+often blunt:</p>
+<blockquote>
+<p>"...as Lüft would close the laptop and slide it off her legs to the
+right of the bed. ... before said roommate burst into a fit of
+despair."</p>
+</blockquote>
+<blockquote>
+<p>"It had been 3 years."</p>
+</blockquote>
+<blockquote>
+<p>"Tomorrow, she'd see König. / … / Damn, she'd see König."</p>
+</blockquote>
+<blockquote>
+<p>"Hunger…"</p>
+</blockquote>
+<p>Short sentences are for <strong>turns</strong>: a realization, a
+shock, a joke landing. Not for every beat.</p>
+<h3 id="43-with-absolutes">4.3 "With" absolutes</h3>
+<p>You use "with + noun + -ing/-ed" constantly to hang a detail off a
+sentence:</p>
+<blockquote>
+<p>"reeling behind the door <strong>with her eyes still piercing through
+the gap</strong>" "and held out a steady hand, <strong>with the sun
+fully risen behind her like a halo</strong>" "Host loudly refused,
+<strong>with extra disdain erupting from a rather irritated
+Lüft</strong>." "<strong>with the royal crest stitched in silver at the
+chest</strong>"</p>
+</blockquote>
+<p>Use it to attach a physical detail without starting a new beat.</p>
+<h3 id="44-the-comma-lead-in-to-dialogue">4.4 The comma lead-in to
+dialogue</h3>
+<p>A very personal habit: a narration line that ends in a comma and
+hands off to the next line of speech.</p>
+<blockquote>
+<p>"Hayahide lifted her lips to respond lowly," "She murmured back,
+shamefully," "Lüft would mutter in response," "and demanded," "and in
+German, in the old dialect of their childhood, she said,"</p>
+</blockquote>
+<p>In the game this maps neatly onto a narration beat followed by a
+speech beat:</p>
+<pre><code>&#39;Khan leans in close enough that her hat brim bumps your forehead, and whispers, at what she thinks is a whisper,&#39;,
+&#39;khan: You look awful.&#39;,</code></pre>
+<p>Use it for a line that needs a setup (a whisper, a change of tone, a
+language switch). Don't use it every time.</p>
+<h3 id="45-would-for-single-actions">4.5 "Would" for single actions</h3>
+<p>You often narrate a one-off action with "would":</p>
+<blockquote>
+<p>"Lüft would mutter in response," "Host would continue, now in a
+whisper." "Host would visibly panic for a few seconds" "as Lüft would
+close the laptop"</p>
+</blockquote>
+<p>It gives the narration a storyteller's drift. In second-person
+present it mostly turns into plain present tense, but it's fine now and
+then in a flashback or a montage: "Your father would sit halfway between
+his wife and the seat your mother would have taken."</p>
+<h3 id="46-epithets">4.6 Epithets</h3>
+<p>You rename characters by a trait instead of repeating the name:</p>
+<blockquote>
+<p>"the purple haired girl", "the blonde girl", "the white haired girl",
+"the brown haired girl", "the vampiric girl", "the obnoxious girl", "the
+expatriated girl", "the discipline officer", "the graceful and
+ever-calculating analyst", "the lingering home invader at the moment",
+"the so called 'trainer-eyed' girl"</p>
+</blockquote>
+<p>And you alternate first and family names (Biwa / Hayahide). In the
+game: "the tall girl in white" for König at a distance, "the zealot" or
+"your roommate" for Khan, "the Australian" for Caviar, "the American"
+for Man O' War. Once or twice a scene. It's how your narrator keeps a
+character in view without repeating her name four times.</p>
+<h3 id="47-similes-big-homely-a-bit-much">4.7 Similes: big, homely, a
+bit much</h3>
+<p>Your similes go for scale or for animals, and they're allowed to be
+funny:</p>
+<blockquote>
+<p>"her eyes wider than the Sahara" "It was like a reactor's blaring
+alarm, warning of doomsday if it wasn't tended to quickly." "Like a
+bonfire, her competitive streaks reared their head rather quickly."
+"shaking like a wet dog" · "She went after them like a dog off a chain."
+· "her tail wagging like a dog's" "They ate the ground, mauled it, and
+chewed through the dirt like a bulldozer." "Like a child seeing candy,
+she giggled softly, almost like a madman" "Host hit her like a
+cannonball." "a stream of tears flew off her face like a mountain's
+riverscape winding each curve of her skin" "a pair of comets fused at
+the tail"</p>
+</blockquote>
+<p><strong>Rule:</strong> one or two per scene, sized up (Sahara,
+reactor, bulldozer, cannonball), or animal (dog, puppet, stray animal).
+Banned because they're cute and small: a radiator that knocks "like
+somebody wants to be let in", sitting down "like she's apologizing to
+the chair", a bag held "like a trophy", steam "curling". Also banned:
+comic precision ("by about a millimeter") and counted inventories ("Two
+beds, two desks, one window..."). Never the quiet, delicate, "poetic" AI
+simile ("like a held breath", "like a secret"). If it's tiny and pretty,
+it isn't yours. If it's big and a little ridiculous, it is.</p>
+<h3 id="48-diction-reach-for-the-fancy-word-then-drop-a-slang-one">4.8
+Diction: reach for the fancy word, then drop a slang one</h3>
+<p>You mix vocabulary from two shelves in the same paragraph:</p>
+<ul>
+<li><strong>High shelf:</strong> parlaying, coronal axis, surmount,
+hemogenic intake, fumigating heat, configure, procure, consolidation,
+patterizingly, catharsis, acclimated, hypothesis, deducer, ascertain,
+decorum.</li>
+<li><strong>Low shelf:</strong> dirtbag, unruly self, stupid
+self-announcement, damn ready to sleep, real fast, fuck shit up,
+Wowzers, dude, bigheaded, "Baden-Baden-Bullshit".</li>
+<li><strong>Old-fashioned glue:</strong> upon, towards, whilst, amongst,
+hath, alas, nonetheless, "as of April", "said roommate".</li>
+</ul>
+<p>So a sentence can go: "Host would eye her roommate's expression for
+anything to comment on, before said roommate burst into a fit of
+despair." Or: "She was a people person in the sense of humor, but not
+comfort."</p>
+<p><strong>Rule:</strong> narration gets one high-shelf word and one
+low-shelf word in the same stretch now and then. "Upon" and "towards"
+are allowed and welcome. Don't use the AI stock words in section 12
+(tapestry, testament, delve, etc.); your fancy words are technical or
+Latinate, not inspirational.</p>
+<h3 id="49-the-narrator-talks">4.9 The narrator talks</h3>
+<p>Your narrator isn't invisible. It comments, jokes, asks the reader
+questions and answers them:</p>
+<blockquote>
+<p>"Where on Earth would one capture a skilled experience with weaponry
+in Japan..? And, as a Senior High student, nonetheless." "It was a tale
+older than time!" "Oh, and the taste. / Sure, to us, blood may taste
+like hot iron filings in liquid form, but to Glasse?" "Alas, Glasse was
+right" "Once a racer, always a racer" "Crowners? / Of course you'd ask."
+"She couldn't have said it, yeah." "damn ready to sleep already" "and to
+be honest, dude, some of it did." (your edit, in the game) "It gets
+quiet real fast." (your edit, in the game)</p>
+</blockquote>
+<p><strong>Rule:</strong> the narrator may say "dude", "yeah", "damn",
+"honestly", "real fast", may exclaim, and may ask a question.
+<strong>About one aside per scene, at most.</strong> Two in a row turns
+the narrator into a stand-up comic ("which you already know is going to
+be a problem", "You don't know that yet.", "somehow also has the
+only..." all in one scene was too many). Not every scene, but the game
+should feel like <em>somebody</em> is telling it. The current game
+narrator is a neutral camera; yours has a personality: a bit nosy,
+amused, on Lüft's side.</p>
+<h3 id="410-converting-to-second-person-present">4.10 Converting to
+second-person present</h3>
+<p>The game speaks to the player as "you" in present tense. Keep that.
+Convert your third-person past like this:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Yours</th>
+<th>In the game</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"She cursed under her breath, turning the screen away further from
+the small slits of sun..."</td>
+<td>"You curse under your breath, turning the screen away from the
+little slits of sun coming through the blinds..."</td>
+</tr>
+<tr class="even">
+<td>"Lüft did not so much return to the dorm as force herself
+there."</td>
+<td>"You don't so much walk back to the dorm as drag yourself
+there."</td>
+</tr>
+<tr class="odd">
+<td>"Lüft would mutter in response,"</td>
+<td>"You mutter,"</td>
+</tr>
+<tr class="even">
+<td>"the white haired girl groaning in expectation of what was to
+come"</td>
+<td>"and you groan, because you know exactly what's coming"</td>
+</tr>
+</tbody>
+</table>
+<p>Things your third person does that the second person must keep:
+epithets for <em>other</em> people, the narrator's asides, and the
+physical comedy that happens <em>to you</em> ("hugged hard enough that
+Lüft croaked" → "she hugs you hard enough that you croak").</p>
+<h3 id="411-sound-lines">4.11 Sound lines</h3>
+<p>You let a noise or a feeling stand alone as its own paragraph:</p>
+<blockquote>
+<p>"…!" · "Hunger…" · "Hrkk…" · "…Where does Khan train?"</p>
+</blockquote>
+<p>In the game this is a beat by itself: <code>'Hrkk…'</code> or
+<code>'…!'</code>. They're good for surprise and for comedy. The
+<code>!!</code> noise quicktime captions are a different thing (section
+10).</p>
+<h3 id="412-repetition-and-callbacks">4.12 Repetition and callbacks</h3>
+<p>You repeat on purpose:</p>
+<blockquote>
+<p>"It had been 3 years since this incident... / It had been 3 years."
+"Tomorrow, there would be a gate... / Tomorrow, she'd see if she'd
+win... / Tomorrow, she'd see König." "Sister. / Sister, sister, sister."
+"No. / No! / No, no, no."</p>
+</blockquote>
+<p>And you plant a line early and pay it off late, sometimes more than
+once:</p>
+<blockquote>
+<p>"A fear is only a muscle you haven't trained yet." (Khan, then Lüft
+at the gate, then Lüft to König at Baden.) "You haven't even skinned
+your knee." → "Well. She'd bitten through her lip instead." "Five in the
+morning." (Host, Lüft, Host, Lüft.) "Du läufst wieder." (twice, the
+second time with König's voice breaking.)</p>
+</blockquote>
+<p>You also <strong>bookend</strong>: <em>Expatriation</em> opens and
+closes on the same laptop, the same buffering stream, the same "Lüft?" /
+"Yeah?" / "Are you still on your bed?", with everything around it
+changed.</p>
+<p><strong>Rule for the game:</strong> every major arc (Khan, König, the
+stairs, Linder, the drink) needs at least one line that comes back. When
+a scene repeats a line from months earlier, the player should feel
+it.</p>
+<h3 id="413-time-skips-and-montage">4.13 Time skips and montage</h3>
+<p>You compress time with a summary paragraph that counts:</p>
+<blockquote>
+<p>"The weeks that followed unspooled monotonously. On the third
+morning, Khan turned the speaker up two notches instead of one... On the
+sixth, she removed the left muff... On the ninth, they swapped the
+bicycle speaker for the academy's own loudspeakers..."</p>
+</blockquote>
+<blockquote>
+<p>"The earmuffs went lower on her list of needs. First a single ear,
+then a tied-back strip of cloth, then nothing but the pair resting
+around her neck..."</p>
+</blockquote>
+<p>And bad days get their own list: "There were bad days. There was one
+in the third week when a thunderclap split the sky... There was the
+afternoon a first-year stumbled..."</p>
+<p><strong>In the game:</strong> monthly recaps, the diary, and "time
+passes" beats can use this counting rhythm. It's a very you way to say
+that progress is slow and specific.</p>
+<h3 id="414-how-you-build-a-scene">4.14 How you build a scene</h3>
+<p>Across <em>Expatriation</em> and <em>Fanfiction</em> your scenes
+follow the same shape:</p>
+<ol type="1">
+<li><strong>Open in the middle</strong>, with a line of dialogue or a
+sound. ("How unfortunate! I'm so sorry, miss." · "…!" · "Welcome back to
+Japan's URA live!")</li>
+<li><strong>Stop and explain.</strong> One paragraph: when, where, who,
+and the backstory you need. ("It was late into August, nearly dipping
+into September, with the Koenji Dance Festival..." · "Eureka Lüft is not
+from Japan, and she is no ordinary Umamusume either.")</li>
+<li><strong>Back to the moment.</strong> The exchange plays out, messy
+and physical.</li>
+<li><strong>Something breaks.</strong> Tears, a yell, a thrown pillow, a
+fall in the grass.</li>
+<li><strong>The quiet after.</strong> Usually on a bed, often touching:
+a hand in hair, fingers laced, a forehead on a shoulder.</li>
+<li><strong>End small and funny or blunt.</strong> ("How lewd! We must
+cut this out of the show." / "Oh, fuck you, Host." · "How the hell did
+they let you in here?" · "Hah." / "Hm?" / "Danke schön.")</li>
+</ol>
+<p><strong>In the game</strong>, a short evening scene uses steps 1, 3
+and 6. A story scene uses all six. The current game skips step 2 almost
+everywhere, which is why things feel unexplained, and ends on a wry
+narrator line instead of on a character, which is why it feels written
+by AI.</p>
+<hr />
+<h2 id="5-explaining-things-and-grounding-scenes">5. Explaining things
+and grounding scenes</h2>
+<blockquote>
+<p>"The story feels rather unexplained on certain parts, and is left to
+inference. Details like what Khan makes you eat (what was it, buul?)
+aren't explained, and stuff like that no matter how miniscule will come
+off as lazy since we didnt tell you what you're talking about or
+doing."</p>
+</blockquote>
+<h3 id="51-you-explain-plainly-every-time">5.1 You explain. Plainly.
+Every time.</h3>
+<p>Look at how you introduce anything the reader might not know:</p>
+<blockquote>
+<p>"contracting chronically severe hyperacusis; a neurological disease
+that makes sound transmitted into the brain process at extremely high
+sensitivity. While it sounds like a superpower at first, any noise above
+talking volume, like a door slamming, registers as a painful sound to
+process. This includes, say, the roaring crowd of a racecourse, the
+blare of the horns..."</p>
+</blockquote>
+<blockquote>
+<p>"In Umamusume racing, there are four standardly recognized racing
+styles. Pacing, which is to stay in the middle-front of the majority of
+racers, exerting around 80% of your energy the entire race, spending
+your last 20% in the final spurt..."</p>
+</blockquote>
+<blockquote>
+<p>"Like other racecourses around the world, the Funabashi Nakayama
+Racecourse was an oval, long track covering a 700 meter straight along
+the long ends of the oval, and 300 meters per curve..."</p>
+</blockquote>
+<blockquote>
+<p>"Glasse, having been known as a rather big glutton for noodles and
+any quick stop-shop restaurant foods alike..."</p>
+</blockquote>
+<blockquote>
+<p>"Crowners? / Of course you'd ask. / Completing graded races in
+consecutive order, or in repetition, or simply attaining publicity &amp;
+fame, may award you a crowned epithet..."</p>
+</blockquote>
+<p>Your method: <strong>name it, say what it is, say what it does to
+someone, give an example with "like" or "say,".</strong> You're never
+embarrassed to stop and teach. That's the opposite of the current game,
+which drops "buuz", "danshukai", "keitai", "the Wall", "the oath", "the
+Akademi" and expects the player to know.</p>
+<h3 id="52-the-rule-made-brief">5.2 The rule, made brief</h3>
+<p>You also want brevity, so here's the compressed version of your
+method:</p>
+<ul>
+<li><strong>First mention of anything foreign, technical, or invented
+gets a plain gloss in the same beat</strong>, as an appositive or a
+short following clause. Keep it to a dozen words.
+<ul>
+<li>Bad (current): "Khan has a bag of buuz from Shin-Ōkubo, still warm,
+and a great many opinions about how you eat them."</li>
+<li>Good: "Khan has a paper bag of buuz from Shin-Ōkubo, Mongolian
+dumplings stuffed with mutton and onion, still hot enough to fog up the
+bag."</li>
+</ul></li>
+<li><strong>Later mentions use the plain name.</strong> Don't re-explain
+buuz every time.</li>
+<li><strong>Glosses sound like the narrator, not a dictionary,</strong>
+and they sit where they don't interrupt anything: never between a line
+and its reply, and never explaining the next three lines before they
+happen. "Buuz, if you didn't know, are…", "Breaking your maiden is
+winning your first race, basically." Better still, fold the gloss into a
+line that's already there ("a curry bun from the konbini, the
+convenience store across the street").</li>
+<li><strong>Glosses go in narration, not in a character's
+mouth.</strong> Nobody who lives in Japan says "the konbini, the
+convenience store across the street". Put the gloss in a narration
+clause or a short quiet <code>~</code> line right after the word comes
+up:
+<code>~ The konbini is the convenience store across the street, open all night, where half the dorm buys dinner.</code>
+Characters only explain things to each other when one of them really
+wouldn't know (Lüft asking what a buuz is).</li>
+<li><strong>If a character says it, another character can ask.</strong>
+"player: What's a buuz?" / "khan: Heathen." is both an explanation hook
+and a joke. Then the narration or Khan answers it.</li>
+<li><strong>Say what's happening.</strong> If Lüft is drinking, the line
+says what she drinks, where, and how much. If she trains, say what
+drill. If someone gives her something, say what it is. "She hands you
+something" is lazy; "She hands you a can of Pocari Sweat, the blue one,
+already opened" is you.</li>
+<li><strong>Mechanics are explained in the world's words.</strong> "The
+Wall" gets one line the first time it comes up: "The Wall is the
+squires' punishment: you run the length of the estate's back wall, there
+and back, until a knight says stop."</li>
+</ul>
+<h3
+id="53-the-glossary-things-the-game-currently-leaves-unexplained">5.3
+The glossary: things the game currently leaves unexplained</h3>
+<p>Every pass must gloss these at first mention (and each scene that can
+be someone's first contact with it). Suggested glosses, in plain
+words:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Gloss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>buuz</td>
+<td>Mongolian steamed dumplings, mutton and onion inside, with hot broth
+that squirts if you bite wrong</td>
+</tr>
+<tr class="even">
+<td>milk tea (Khan's)</td>
+<td>suutei tsai, Mongolian milk tea, salted, not sweet</td>
+</tr>
+<tr class="odd">
+<td>the three goddesses</td>
+<td>the deities who, by Umamusume belief, gave runners their legs; Khan
+prays to them out loud</td>
+</tr>
+<tr class="even">
+<td>Eejee</td>
+<td>a spirit Khan says speaks to her when the faith takes over; nobody
+else can see or hear it (it/they)</td>
+</tr>
+<tr class="odd">
+<td>keitai</td>
+<td>a flip phone; everyone in Japan has one; mail = text messages</td>
+</tr>
+<tr class="even">
+<td>konbini</td>
+<td>a convenience store, open all night</td>
+</tr>
+<tr class="odd">
+<td>danshukai</td>
+<td>a Japanese sobriety group, like AA: folding chairs, tea, people
+saying their names</td>
+</tr>
+<tr class="even">
+<td>the oath</td>
+<td>the vow both sisters swore as squires to Spießkönig, binding them to
+the house's code</td>
+</tr>
+<tr class="odd">
+<td>squire / knight</td>
+<td>Königsstätten ranks: a squire trains under a senior racer; a knight
+has a G1 win and the house's approval</td>
+</tr>
+<tr class="even">
+<td>the Wall</td>
+<td>squires' punishment run along the estate's back wall until a knight
+says stop</td>
+</tr>
+<tr class="odd">
+<td>the Akademi</td>
+<td>the house's training school in Bavaria (Königsstätten Bayern
+Institute for Raceumas)</td>
+</tr>
+<tr class="even">
+<td>honor</td>
+<td>the house's measure of your standing; the game's honor meter</td>
+</tr>
+<tr class="odd">
+<td>the Star Exchange / WS Program</td>
+<td>Tracen's program to bring foreign stars in for three years; you have
+to win to stay</td>
+</tr>
+<tr class="even">
+<td>hailing</td>
+<td>at graduation, declaring which house you'll race for</td>
+</tr>
+<tr class="odd">
+<td>hyperacusis</td>
+<td>a hearing disorder where normal sounds register as painful; Lüft's,
+since the stairs</td>
+</tr>
+<tr class="even">
+<td>G1 / G2 / G3, maiden</td>
+<td>race grades; a "maiden" is a runner with no wins yet, so "breaking
+your maiden" is your first win</td>
+</tr>
+<tr class="odd">
+<td>Raceumas</td>
+<td>the house's word for Umamusume racers</td>
+</tr>
+<tr class="even">
+<td>the gate / the horn</td>
+<td>the starting gate and the blare above it; the worst sound in Lüft's
+life</td>
+</tr>
+<tr class="odd">
+<td>furlong</td>
+<td>200 meters (prefer meters, like you do; say "the last 200 meters"
+over "the last furlong")</td>
+</tr>
+<tr class="even">
+<td>-san / -sama / -chan</td>
+<td>Japanese honorifics; no gloss needed, but use them the way you do
+(Hisame-sama from Khan, Hayahide-san)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-grounding-things-numbers-bodies">5.4 Grounding: things,
+numbers, bodies</h3>
+<p>You put <strong>objects</strong> and <strong>numbers</strong> in
+every scene:</p>
+<blockquote>
+<p>laptop fans whirring against the blanket · the stream buffering ·
+"angling the screen to about 45 degrees" · the two-pronged metal fork
+bolted into the stand · nine pellets · "having begun her rest at around
+9:00 PM" · earmuffs "the kind sold in the hardware aisle for people who
+worked near jackhammers, the foam peeling slightly at the seam" ·
+stickers matching her journals and laptop · a stopwatch on a cord of
+wooden beads with three crosses · a battered speaker "the kind you'd
+clip to a bicycle" · "a precise ten degrees" · "all five foot ten of
+her" · a shoebox of cream-colored envelopes · a trophy "dented slightly
+where Host had dropped it"</p>
+</blockquote>
+<p>And <strong>bodies doing things</strong>: ears pinned flat, ears
+twitching and rising "an inch from the bottom of their despair", a tail
+swinging once, knees darkening in the dew, a lip bitten through, fingers
+laced and a thumb tracing circles on a wrist, a forehead on a
+shoulder.</p>
+<p><strong>Rule:</strong> every scene names at least one specific object
+and, where it fits, a number. Umamusume bodies (ears, tail) do the
+emoting more than adjectives do. Ears are your best tool: Lüft's ears
+fold, pin, twitch, rise.</p>
+<h3 id="55-backstory-put-it-on-the-table">5.5 Backstory: put it on the
+table</h3>
+<p>You deliver backstory in a block, upfront and explicit: the Biwa ×
+Fenomeno paragraph tells us when they started dating, how (over text,
+embarrassingly), what their ritual is, who teases them about it. The
+Lüft paragraph tells us her family, the house rules, the accident, the
+diagnosis, the exile, the ban on König, and "It had been 3 years."</p>
+<p><strong>In the game:</strong> when a scene depends on something the
+player might not remember, spend one beat restating it plainly. "It's
+been eight months since König last said a word to you, at the ceremony,
+in that corridor." Don't make the player infer it from a vague "Since
+then."</p>
+<hr />
+<h2 id="6-dialogue">6. Dialogue</h2>
+<blockquote>
+<p>"Dialogue, my biggest complaint. The flow of conversations is
+horrible, and badly reflects how real ones go... Not all conversations
+are deep. Alot of them are dumb, and have no meaning, and that's the
+best fucking part about being human. These characters are also
+teenagers. The only truly mature focal character is Konig, who has been
+drilled to act like an adult."</p>
+</blockquote>
+<h3 id="60-read-this-first-what-a-blind-judge-caught">6.0 Read this
+first: what a blind judge caught</h3>
+<p>After four graded rounds, three fresh judges, one per round, each got
+your writing with four of your dialogue passages cut out, then nine
+dialogue-only snippets: your four, plus five imitations written from
+this study. They had to say which were yours.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Blind round</th>
+<th>Your passages, judged "author"</th>
+<th>Imitations, judged "author"</th>
+<th>What gave the imitations away</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>65–88% (avg 80)</td>
+<td>6–12% (avg 9)</td>
+<td>short turns, subtext, deadpan echo jokes, no real slips</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>70–90% (avg 81)</td>
+<td>6–12% (avg 8)</td>
+<td>overcorrected: 50–70 word speeches as one run-on sentence; names
+dropped mid-line; callbacks</td>
+</tr>
+<tr class="odd">
+<td>3 (fairest: the judge never saw the story the passages came
+from)</td>
+<td>62–91% (avg 78)</td>
+<td>12–20% (avg 15)</td>
+<td>stock idioms instead of your homemade phrasings; scenes ending on
+food; too few "..!", stammers and swears</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Honest result: a careful judge can still tell the imitations
+from you.</strong> The gap narrowed each round, and the reasons are now
+specific enough to write down (below). The graded rounds (14.1) cleared
+the voice for the rewrite; these blind rounds show what's left between
+"sounds like you" and "is you". Their reasons are the most useful thing
+in this whole file, because they're exactly what the rest of the study,
+and the research in section 7, pushed too far:</p>
+<ol type="1">
+<li><strong>Your characters make speeches, out of short
+sentences.</strong> Every one of your passages has at least one speech
+of 30+ words, up to 75. Clauses pile up and repeat ("this year's" four
+times in four lines; "If she sees me fuck shit up again, I'll never be
+able to see her face again"). The imitations never went past about 26
+words, and half their lines were four words or fewer. <strong>Short
+turns are seasoning, not the engine.</strong> In any scene with real
+feeling, someone talks for a while. <strong>But the speech is long, not
+the sentences.</strong> A second blind round overcorrected, writing
+50–70 word speeches as one breathless run-on sentence, and the judge
+caught it at once. Your spoken sentences average about 6 words, and the
+longest in your corpus is about 38. Your long speeches are a string of
+short ones: "Not a stroll! A gift! And to waste a gift is to insult the
+one who gave it. Don't you think?" / "What would you like me to say,
+benefactor? That you're brave? You know that already, you just don't
+believe it." Run-ons belong to panicky or excited moments, one per scene
+at most.</li>
+<li><strong>Your characters say what they feel, out loud, at length,
+often with an exclamation mark.</strong> "I will care no less or no more
+about you than I already do!" "You know how much I need my energy
+tomorrow." The imitations used subtext and minimalism ("Okay. Give it
+here." / "It's lemon." / "I hate lemon."), which is the polished,
+literary register. Don't leave it to inference: that's complaint #1
+again, inside dialogue.</li>
+<li><strong>Your theatrical characters reach for big words and
+phrasings, and sometimes miss.</strong> "Forgive my vain." "Your ails
+will dissipate!" "I, the generous woman I am myself." "Ill lies spoken
+from a liar!" "What an epithet it is." "You are a defined racer." That's
+how Khan, the Director, Itsuki and Yuki, and anyone grand talks: not
+polished, but trying to be. The imitations had no wobble at all, only
+quirks placed for rhythm. See 6.0.1 for how far to take this.</li>
+<li><strong>Your humor is broad and earnest and comes from
+character.</strong> "Hang me upside-down on the school roof." "What a
+predictable little creature!" It is almost never a setup and punchline,
+or a deadpan echo chain ("In the bathtub." / "The button part." / "It's
+resting."), or a joke built around a prop (melon bread, a rice cooker,
+nail polish). Those are the imitator's engine.</li>
+<li><strong>Your scenes end on an earnest or practical line, or an
+exclamation.</strong> "Get up. Again." "I'd rather one of us be in good
+shape at the minimum." "We're about to start." Not a warm closer, a cute
+button, or a sideways fade-out.</li>
+<li><strong>Your stammers are letter-stammers.</strong> "I-I", "N-No",
+"W-What", "c-can't", "O-Ofcourse". En-dash restarts ("the– the button
+part") are fine, but they're the minority.</li>
+<li><strong>Imitator habits the second blind round caught:</strong>
+<ul>
+<li>Repetition with the listener's name dropped in mid-line ("seven,
+Lüft, from a standing start"; "a grain of rice, a grain of rice, Lüft";
+"every single day, Glasse"). You never do this.</li>
+<li>Counted gags ("you've sighed eleven times"), lists of three, and
+"Okay." / "Okay?" / "Okay." beats.</li>
+<li>Endings that call back to something earlier in the scene (the
+pickles, the vending machines, the pudding).</li>
+<li>Roughness only on the surface: tics and mild idiom slips, never a
+sentence that actually goes wrong.</li>
+</ul></li>
+<li><strong>Homemade phrasings, not stock idioms (the last tell
+standing).</strong> You almost never reach for a ready-made idiom. You
+build your own, concrete and a little overbuilt: "We oughta' fix up your
+hypocrisy with duct tape and glue!" "I'd be sent into a whirl by you."
+"Idle upon your mattress." "Eyes wider than the Sahara." "She'd often
+say the world would 'explode if my voice was even a decibel higher from
+a bigger body.'" "A people person in the sense of humor, but not
+comfort." "Hang me upside-down on the school roof." The imitations kept
+writing "by the scruff of the neck", "like a freight train", "a long
+second". <strong>Rule: when a stock phrase comes to mind, make one up
+instead.</strong> It should be concrete, a bit too big, and slightly
+odd.</li>
+<li><strong>Don't end scenes on food.</strong> The imitations ended on
+ramen, melon bread, toast, noodles and pudding again and again. It's a
+cozy-closer habit, not yours. (A scene <em>about</em> a food gift can
+end on the gift, as long as somebody's line says what it means.)</li>
+<li><strong>Density of your marks.</strong> Per 1,000 words of dialogue,
+your passages have about 50 exclamation marks, 10 "…", 2 "..!" or "..?",
+1–2 letter-stammers and 3 swears. The round-3 imitations had 42 "!", 3
+"…", 1 "..!", no stammers and no swears. Use the marks at your rate, not
+less.</li>
+<li><strong>Khan keeps her "little" put-downs and her creative
+adjectives even when she's earnest:</strong> "What a predictable little
+creature!", "Oh, what a ferocious little temper", "your little book
+club", "your little muffs".</li>
+<li><strong>Khan is adjective-rich and exclamatory even when it's
+serious.</strong> She doesn't go terse and quiet in a hard scene. She
+gets louder, sillier and more sincere at the same time.</li>
+</ol>
+<p><strong>So where the research (section 7) and your dialogue disagree,
+your dialogue wins.</strong> The research is right about <em>flow</em>:
+who talks when, questions dropped, mishearings, interruptions, the
+carwash move, how dumb most talk is, era slang. Your dialogue sets the
+<em>content</em> of the turns: long when it matters, feelings said out
+loud, grand words that wobble, broad jokes.</p>
+<h4 id="601-how-much-wobble-to-let-in">6.0.1 How much wobble to let
+in</h4>
+<p>Real errors in your text come in two kinds:</p>
+<ul>
+<li><strong>Typos and spelling</strong> ("Ofcourse", "Funabushi", "Sit
+where.?"). Never put these in the game on purpose.</li>
+<li><strong>Speech wobble.</strong> A slightly wrong grand word
+("one-all fix", "ails"), a garbled self-important clause ("I, the
+generous woman I am myself"), a run-on that loses its grammar, a tense
+slip mid-ramble, a word repeated without noticing. This is your voice,
+and real people talk this way too (study 7.3: perfect grammar is an AI
+tell). Default: theatrical characters (Khan, the Director, Itsuki &amp;
+Yuki, Man O' War when she's bragging) get about one misfired grand word
+or garbled clause per long speech. Teen run-ons can lose their grammar.
+König never wobbles, because she was drilled not to. Narration stays
+clean apart from your odd elevated word choices ("with extra disdain
+erupting from a rather irritated Lüft"). This is knob 13 in section
+15.</li>
+</ul>
+<h3 id="61-what-your-dialogue-does">6.1 What your dialogue does</h3>
+<p>Read the Host / Lüft scenes and the Glasse / Cocon fight back to back
+and the same moves keep coming up.</p>
+<p><strong>Echoes.</strong> People repeat the last word back as a
+question:</p>
+<blockquote>
+<p>"You? Concerned?" / "Perhaps!" / "Perhaps?" / "I need not to
+elaborate, benefactor." "Sit." / "Sit..? Sit where.?" / "My lap." /
+"W-What?" "Five in the morning." / "Five in the morning."</p>
+</blockquote>
+<p><strong>One-word and two-word turns.</strong> "Yeah?" "Host."
+"Don't." "Mm." "Say something." "Ah. I see." "Mhm…" "Hah." "Hm?"</p>
+<p><strong>Dodges.</strong> People don't answer the question they were
+asked:</p>
+<blockquote>
+<p>"You never watch these, Lüft." / "So? I can't start out of the blue?"
+"Nervous?" / "Yeah. So…? I'm terrified." "I think it's five in the
+morning." (answering Khan's whole sermon)</p>
+</blockquote>
+<p><strong>Stammers and cut-offs.</strong> "O-Ofcourse not,
+Hayahide-san! I just thought that-" · "W-What?" · "I-I've got my needs
+too" · "N-No! I.. I had enough" · "I c-can't" · "You're gonna–" ·
+"Truly, Yuki. I h–"</p>
+<p><strong>Self-correction mid-line.</strong> "Just… really needed it.
+Need… not– not want! I promise." · "Or– is it today? What time is
+it?"</p>
+<p><strong>The "..!" and "..?" endings.</strong> "You're gonna wake
+everyone up..!" · "I wouldn't blame you for being intrigued, either..!"
+· "'Really', what..?" · "Sit..?" These are softer than "!" or "?": a
+nervous push, a mumbled question.</p>
+<p><strong>Petty escalation.</strong> The Glasse / Cocon fight is about
+blood, but in the middle it veers into "Are you calling me untidy?" /
+"Not at all, Coco'!" That's the most real thing in it: people argue
+about the wrong thing.</p>
+<p><strong>Interruptions.</strong> "Host." / "Let me finish!" · "Thought
+that you'd outperform me? I've been visiting this festival for
+years!"</p>
+<p><strong>Teasing that's affection.</strong> "I'd like to see you try,
+dear." · "You Germans are so posh." · "How lewd! We must cut this out of
+the show." / "Oh, fuck you, Host." · "I hate you." / "You do not! Ill
+lies spoken from a liar!"</p>
+<p><strong>The long burst.</strong> When something finally matters, you
+give a character a run-on, breathless, exclamation-studded paragraph,
+with no tidy structure:</p>
+<blockquote>
+<p>"If you quit tomorrow, I, the generous woman I am myself, will walk
+to the training lot with you at five in the morning, tell Khan you're
+done, and I will fight her to the death over it if she argues. And then
+we'll come home, and I'll shut up, and we'll watch the Yūshun on your
+little laptop together, and I will care no less or no more about you
+than I already do!" "I finally understand it! You're not fighting me.
+Nobody is. You're fighting for you. You have your own goal! Your honor,
+was it? I want you to gain that. You're a monster on the damned track,
+nobody can compare. But I won't let you gain it easily..." (Man O' War,
+planned) "I'm quitting. I'm telling Khan tomorrow. I can't, Host. I was
+on the ground screaming like some… like some animal. What happens when
+it's sixteen girls and a real gate and fifty thousand people? I'll
+shatter..."</p>
+</blockquote>
+<p>Notice the self-interruption ("like some… like some animal"), the
+"and... and... and" chaining, and how the speech doesn't land on a
+quotable line. It just runs out.</p>
+<p><strong>Swearing at the peaks.</strong> "Three hundred meters of that
+fucking crowd and I'd be on the dirt with my hands over my head. The
+fucking blare of the gates alone will shatter me." · "Eurgh, Glasse,
+where the fuck are you?!" · "Oh, fuck you, Host." · "By the damned
+goddesses, Glasse" · "How the hell did they let you in here?" Swearing
+comes when someone is scared, furious, or so fond of someone that only
+an insult will do.</p>
+<p><strong>Comfort is clumsy.</strong> Host is "a people person in the
+sense of humor, but not comfort." Her first move is a joke ("Stupid is a
+word I reserve for folks who skip breakfast, benefactor..!"), then a
+tissue "as if presenting a medal". Real comfort in your writing is
+physical (a hug, a hand in hair, fingers laced) and practical (I'll walk
+you there, I'll fight her, we'll watch the race). It's never
+therapy-speak.</p>
+<p><strong>Speech tags and actions mid-dialogue.</strong> You often
+split a line with an action: "'Now, I'm a deducer, as I said. And I
+deduce this.' She crossed her legs on the mattress, back straight, a
+miniature detective with a miniature top hat." In the game that's a
+narration beat between two speech beats.</p>
+<p><strong>Banter that goes nowhere.</strong> The commentators:</p>
+<blockquote>
+<p>"What an epithet it is." / "Truly, Yuki. I h–" "Itsuki-san, I hear
+she talks to herself." / "Yuki. Don't." "Umamusume, Itsuki-san. Aren't
+they beautiful?"</p>
+</blockquote>
+<p>None of this moves the plot. It's people being people at work. The
+game needs much more of it.</p>
+<h3 id="62-teenagers">6.2 Teenagers</h3>
+<p>Everyone except König, Linder, Spießkönig, the Director, Hisame, the
+grandparents and the envoys is a teenager. Teenagers in your
+writing:</p>
+<ul>
+<li>Say "dude", "yeah", "so?", "whatever", "oh my god", "seriously",
+"wait", "okay but", "I mean", "like" (a little).</li>
+<li>Say dumb things on purpose and laugh at them.</li>
+<li>Complain about the hour ("That's inhumane, dude."), food, the dorm,
+the teachers, being tired.</li>
+<li>Don't explain their feelings. They say "I'm fine" and then cry, or
+say "I hate you" and mean the opposite.</li>
+<li>Change the subject when it gets heavy, often to food.</li>
+<li>Make fun of each other constantly, and that's how they say they
+care.</li>
+<li>Get embarrassed, not eloquent: stammer, go red, hide under a blanket
+("kneeling in a fetal position on the floor, her back towards the
+bedframe with the blanket partially over her hair").</li>
+<li>Talk over each other and don't listen.</li>
+</ul>
+<p>Era check: the game is 2002–2004. "Dude", "sick", "whatever", "as
+if", "totally", "my bad", "no way", "pwned" (internet), "lol" in mail.
+Not "lowkey", "no cap", "slay", "rizz", "it's giving", "vibe check",
+"mid", "bestie", "unalive". See section 7 for the full list.</p>
+<h3 id="63-könig-is-the-exception-and-she-isnt-really-one">6.3 König is
+the exception, and she isn't really one</h3>
+<p>König has been drilled to act like an adult, so she speaks in short,
+complete, controlled sentences. But your one in-character König quote
+shows the teenager under the drill:</p>
+<blockquote>
+<p>"Is this required? What if I don't say anything? A quote seems
+stupid. I'm not sharing any information about how I race. That'd be
+stupid."</p>
+</blockquote>
+<p>That's suspicious, a little petulant, repetitive ("stupid" twice),
+all short questions and refusals. And her letters: two words ("Schreib
+mir."), then four pages with "a detailed complaint about the food in the
+Bayern dining hall and a drawing, in the margin, of a very small, very
+grim old woman." So König's rule: <strong>adult on the surface,
+seventeen underneath, and the seventeen leaks out in petty complaints,
+refusals and doodles.</strong> Never wise. Never aphoristic. She's bad
+at feelings, not good at saying them obliquely.</p>
+<h3 id="64-dumb-conversations">6.4 Dumb conversations</h3>
+<p>You asked for this directly. Every major character should have
+conversations about nothing:</p>
+<ul>
+<li>Whether the konbini egg sandwich is better than the cafeteria
+one.</li>
+<li>Who used the last of the hot water.</li>
+<li>Khan arguing that a pigeon is a messenger of the Second Goddess, and
+Lüft saying it's a pigeon.</li>
+<li>Man O' War ranking every girl's hair in the cafeteria.</li>
+<li>Flight explaining a carburetor nobody asked about, then getting mad
+nobody's listening.</li>
+<li>Caviar asking whether it's rude to bring her own Vegemite to the
+cafeteria.</li>
+<li>König and Caviar disagreeing about whether the fan should be on in
+winter (König can't sleep without one, from your profile).</li>
+</ul>
+<p>Rules for a dumb conversation:</p>
+<ol type="1">
+<li>It starts mid-thought, as if we walked in on it.</li>
+<li>Nobody wins.</li>
+<li>It ends because something interrupts it or someone leaves, not
+because it reached a point.</li>
+<li>It's allowed to have no effect on any stat.</li>
+<li>Somebody says "what?" at least once because they weren't
+listening.</li>
+</ol>
+<h3 id="65-shape-of-an-exchange-in-the-game">6.5 Shape of an exchange in
+the game</h3>
+<p>The current game's exchanges look like this (from the aquarium
+date):</p>
+<pre><code>&#39;khan: Rude. Like you, the first week.&#39;,
+&#39;player: I&#39;m still rude.&#39;,
+&#39;khan: To other people.&#39;,</code></pre>
+<p>Three balanced lines, each a little zinger, ending on the cleverest
+one. That's a sitcom tag. Real people would go:</p>
+<pre><code>&#39;khan: Rude!&#39;,
+&#39;khan: That shark is rude. It looked right at me.&#39;,
+&#39;player: It&#39;s a shark, dude. It doesn&#39;t know you.&#39;,
+&#39;khan: Everyone knows me.&#39;,
+&#39;player: ...Okay.&#39;,
+&#39;Khan presses her whole face to the glass to stare it down. It swims off. She counts it as a win.&#39;,</code></pre>
+<p>Messier, more lines, one of them pointless ("...Okay."), and the
+ending is an action, not a quip.</p>
+<p><strong>Rules for the shape:</strong></p>
+<ul>
+<li>Not every line answers the last one.</li>
+<li>Somebody gets the last word <em>wrong</em>, or nobody gets it.</li>
+<li>Mix line lengths: 1–3 words, 4–10 words, and once a scene, maybe, a
+run-on of 25+.</li>
+<li>No more than one line per exchange that sounds like it was written
+to be quoted.</li>
+<li>End on an action, an interruption, or a dumb line. Not on a zinger,
+not on a moral.</li>
+<li><strong>The "button" test:</strong> read the last line of the scene
+alone. If it would work as a punchline or a caption on a poster, cut it
+and end on the line before. Most scenes are better ending one click
+early. At most one scene in a sitting gets to end on a joke.</li>
+<li><strong>No setup-and-payoff inside three lines.</strong> If line 1
+plants a word and line 3 flips it ("A baby would burn its mouth too." /
+"Mongolian babies don't."), that's a sketch, not a conversation. Let the
+other person not answer, or answer something else.</li>
+<li><strong>No symbolic-object endings.</strong> A bottle cap left on
+her side of the board, a seal on the desk "for the rest of the year",
+moonflowers that need someone to sit up with them: objects planted early
+so they can mean something at the end are the polished register's
+favorite trick. End on a plain action, or have a character say the thing
+outright ("She puts her boots on, says “Thursday,” and leaves").</li>
+<li><strong>No wry tail-clauses.</strong> The most common tell left
+after three rounds: a narration sentence that does its job and then adds
+a little comment at the end ("…roughly in the direction of your window",
+"…which is somehow worse", "…like you've won something"). Cut the
+tail.</li>
+<li><strong>No loops.</strong> Dialogue that circles back to its own
+first line to land a point ("You don't trip on stairs you counted") is a
+written move. Let her ramble on to something else instead ("You told me
+at dinner and Mother told you not to count at the table").</li>
+<li><strong>No mirrors.</strong> "You're my problem and I'm yours."
+"Rude. Like you, the first week." Balanced, quotable lines are the
+strongest AI tell there is.</li>
+</ul>
+<hr />
+<h2 id="7-how-real-people-talk-research">7. How real people talk:
+research</h2>
+<p><strong>Precedence:</strong> this section describes real
+conversation. Your own dialogue (section 6) outranks it. Take
+<em>flow</em> from here and the <em>content of the turns</em> from you
+(6.0).</p>
+<p><em>From a research pass over real, recorded conversation (the Santa
+Barbara Corpus of Spoken American English, real teen and roommate
+conversations), 2003 instant-message logs, 2002 Tokyo keitai-mail
+diaries, mid-2000s text messages, London teen speech, a 2025 study
+comparing AI-written conversation with real phone calls, and
+screenwriters known for natural dialogue. The full brief, with every
+source and URL, is Appendix A. Every quote below is from a real
+transcript unless it's marked as a film.</em></p>
+<h3 id="71-the-numbers">7.1 The numbers</h3>
+<ul>
+<li><strong>Real turns are tiny.</strong> Median 4–6 words. A third to
+half of all turns are three words or fewer. In a kitchen conversation
+between four college roommates, 13% of turns are nothing but "Mhm",
+"Mm", "Yeah", "Oh".</li>
+<li><strong>AI turns are long.</strong> In the 2025 study, AI-simulated
+conversations had turns 11% to 590% longer than real ones. One model
+started 77% of its turns with "oh". Real people said "okay" in 83% of
+goodbyes; the AIs almost never did. The AIs agreed with each other more
+and more as the talk went on; real people agree <em>less</em> over
+time.</li>
+<li><strong>Laughter mostly isn't about jokes.</strong> Only 10–20% of
+laughs follow anything joke-like. People laugh at "Where have you been?"
+and through their own sentences.</li>
+<li><strong>People mishear constantly.</strong> Someone says "huh?" or
+"what?" or "about what?" roughly once every 1.4 minutes, in every
+language studied.</li>
+<li><strong>2002 Tokyo keitai mail:</strong> one teenage couple sent
+34–56 messages a day; the messages were things like "I'm walking up the
+hill now", "I'm tired", "I guess I'll take a bath now". Students
+expected a reply within about 30 minutes.</li>
+</ul>
+<p>This matches your own dialogue (33% of your lines are 1–3 words) and
+is the opposite of the current game.</p>
+<h3 id="72-what-real-talk-does-with-real-examples">7.2 What real talk
+does, with real examples</h3>
+<p><strong>Questions hit a wall, and nobody minds.</strong></p>
+<blockquote>
+<p>KENDRA: What'd you do Sabrina? / SABRINA: Nothing. … I left the phone
+in my bedroom last night, and so I'm grounded from the phone. FRANK:
+You've visited with Ron, and you'll also see him on the weekend. /
+MELISSA: So what.</p>
+</blockquote>
+<p><strong>People answer a different question.</strong></p>
+<blockquote>
+<p>SCOTT: How was work? / KAREN: I'm so tired. / SCOTT: Tired. / KAREN:
+It was– It was okay, I left my bag there. DANA: What'd you have for
+dinner? / KELLY: Oh yeah it's a good flour. (She's still on the sugar
+bowl from two turns ago.)</p>
+</blockquote>
+<p><strong>The carwash move.</strong> In the middle of a mother's
+lecture about lying ("once you lie, once you lie, you lose complete
+trust"), her daughter says "Are they having a carwash?" and <em>the
+mother answers it</em>, then goes back to the lecture. Later: "Mm. Hot
+out." Meanwhile the other sister says "Mom I'm starting the dishwasher"
+three times and nobody ever acknowledges it. <strong>Use this in every
+serious scene: one irrelevant line from the room, answered, and then
+back to it.</strong></p>
+<p><strong>Talk about nothing is most of talk.</strong> Ten minutes of
+four roommates: sister's bread → cute cutting board → is your sister
+homesick → "I miss my house" → bugs → who used to live on our floor →
+"I'm so exhausted" → "I gotta pee so bad" → the rude uncle at dinner →
+"Your grandma called" → class times → construction noise → "We need a
+saw." / "We need a saw."</p>
+<p><strong>Echoes.</strong> "I miss my house." / "Yeah. I miss my
+house." · "We need a saw." / "We need a saw." · "That was a joke. That
+was a joke."</p>
+<p><strong>Self-repair, restarts.</strong> "Oh was there free ice cre–
+Did you see anybody?" · "That's what was making your car not stop. Not
+start." · "You have it. I mean I have it." One restart in an emotional
+line is enough, placed where she changes her mind about how much to
+admit.</p>
+<p><strong>Trailing off.</strong> "I don't know, he was just, kind of a
+jerk." / "Your grandma called." · "Kind of miss her and everything." The
+feeling goes into "and everything".</p>
+<p><strong>Mishearing.</strong> "Do you remember the program about
+hunter virus" / "About what virus?" · "You know that oil light in your
+car" / "I had an oil leak?" / "The oil light." / "Oh."</p>
+<p><strong>Teasing is how friends show love.</strong> Teases target
+someone who's overdoing it (complaining, boasting), and the target
+usually answers po-faced, as if it were serious: "That's actually very
+good lettering sir." / "I know." A group jumps on a tiny slip and
+repeats it until it's dead ("Jennifer, you're agreeing with yourself." /
+"I totally agree with me.").</p>
+<p><strong>Arguments go in circles and get petty.</strong> Evidence
+nobody checks ("if I spent the night I would've took a shower"), old
+grievances ("Yeah, another lie. Remember?" / "That was a long time
+ago."), and side remarks that keep going ("I'm hungry." "Back hurts.").
+Concessions come slowly and grudgingly; the attacks don't hedge at
+all.</p>
+<p><strong>Comfort is short and practical.</strong> "Yeah. That's hard
+man." Then a question about the work schedule. An 11-year-old's whole
+comfort speech to his sick mom: "Poor Mom." An IM in 2003: "awww…;-( /
+i'm sorry / if it makes you feel any better, i'm being held captive by
+two of Julie's papers." Advice gets rejected. People step out of a sad
+topic sideways, often into something cheerful that doesn't fit.</p>
+<p><strong>Flirting is insults and laughing.</strong></p>
+<blockquote>
+<p>JEFF: I'll wash her feet with my mouth. / JILL: Aw honey, how are
+you. / JEFF: after a ten mile run. / JILL: Ew. / JEFF: I would. / JILL:
+Ew. / JEFF: I would. / JILL: Ew. JENNIFER: Smart ass. (kiss) Smart ass.
+… I'm gonna whip your butt.</p>
+</blockquote>
+<p>A teenage couple's whole recording is algebra and the dog; the
+affection is all in the laughing. Nobody makes declarations. (Khan ×
+Lüft should sound like this far more often than like a love letter.)</p>
+<p><strong>Adults with teens.</strong> Requests dressed as favors ("You
+know what you could do, that would be just really helpful?" / "Say
+it."). Repeating a fact as an argument ("Melissa, it's nine o'clock." /
+"It's nine o'clock in the evening."). Kids' mock surrender ("Okay, I
+retract all my arguing. I totally agree. Now can I stay up here?" /
+"No."). Hisame and the Director should talk to Lüft like this
+sometimes.</p>
+<p><strong>Teens deflect with the literal truth.</strong> (Film,
+<em>Eighth Grade</em>.) "What was in there?" / "Nothing, really. Um…
+Just sort of my hopes and dreams." / "Right. And you're burning them?" /
+"Yeah." The real feeling gets said as a throwaway, plainly, and then
+dropped. Use it now and then for Lüft. Most of your characters confess
+outright (6.0).</p>
+<p><strong>Stories are told badly.</strong> They start in the middle,
+back up, get co-told, repeat the punchline, end on "anyway" or "So it
+was pretty wild." / "Uhuh." / "I have to pee."</p>
+<h3 id="73-what-ai-dialogue-does-that-real-people-dont">7.3 What AI
+dialogue does that real people don't</h3>
+<table>
+<thead>
+<tr class="header">
+<th>AI does</th>
+<th>Real people do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Every line answers the last.</td>
+<td>Threads cross; questions get dropped or answered two turns
+late.</td>
+</tr>
+<tr class="even">
+<td>Long, complete turns.</td>
+<td>4–6 words median; a third to half under four words. (Your characters
+still make speeches when it matters: 6.0.)</td>
+</tr>
+<tr class="odd">
+<td>Names feelings precisely, in therapy words.</td>
+<td>Feelings leak out as complaints about something nearby ("This is
+stupid.", "Kind of miss her and everything"). (Your characters do say
+feelings out loud, plainly and at length: 6.0. They just never use
+therapy words.)</td>
+</tr>
+<tr class="even">
+<td>Quips, aphorisms, zingers.</td>
+<td>Dumb, situational jokes; the laugh comes from the relationship.</td>
+</tr>
+<tr class="odd">
+<td>Balanced sentences, triplets, "it's not X, it's Y".</td>
+<td>Run-ons glued with "and then", fragments, restarts.</td>
+</tr>
+<tr class="even">
+<td>Every exchange has a point.</td>
+<td>Twenty minutes about bread, cups and a saw.</td>
+</tr>
+<tr class="odd">
+<td>Nobody mishears.</td>
+<td>"What?" every minute and a half.</td>
+</tr>
+<tr class="even">
+<td>Perfect grammar.</td>
+<td>"I would've took a shower." "Me and Kendra got in another
+fight."</td>
+</tr>
+<tr class="odd">
+<td>Fillers sprinkled evenly, or none.</td>
+<td>Fillers cluster at hard moments and belong to particular
+people.</td>
+</tr>
+<tr class="even">
+<td>The scene sums itself up at the end.</td>
+<td>Scenes end on logistics or the body: "Okay." "Be right back." "I
+have to pee."</td>
+</tr>
+<tr class="odd">
+<td>Therapy-speak.</td>
+<td>"That's hard man." Then a practical question.</td>
+</tr>
+<tr class="even">
+<td>Characters mirror each other more and more.</td>
+<td>Real people align less over time; they half-agree, ignore,
+disagree.</td>
+</tr>
+<tr class="odd">
+<td>Teens always have the perfect comeback.</td>
+<td>"So what." "That was a long time ago." "I didn't."</td>
+</tr>
+<tr class="even">
+<td>Characters explain shared history to each other.</td>
+<td>"The one with the weird laugh." Friends point at what they both
+know.</td>
+</tr>
+<tr class="odd">
+<td>Openings with "hi, how are you".</td>
+<td>Friends start in the middle of something.</td>
+</tr>
+<tr class="even">
+<td>Flirting by declaration and eloquent compliment.</td>
+<td>"Ew." "Smart ass." Laughing at each other.</td>
+</tr>
+<tr class="odd">
+<td>Laughter only after jokes.</td>
+<td>Laughter after nothing, and through your own sentence.</td>
+</tr>
+<tr class="even">
+<td>Tidy, equal turns.</td>
+<td>One person holds the floor; another drifts off to load the
+dishwasher.</td>
+</tr>
+<tr class="odd">
+<td>Emotional topics wrap up.</td>
+<td>Trouble-talk dribbles off sideways into logistics.</td>
+</tr>
+<tr class="even">
+<td>No repetition.</td>
+<td>"Ew." "I would." "Ew."</td>
+</tr>
+<tr class="odd">
+<td>Everyone has the same rhythm.</td>
+<td>One girl says "like" every third word; another answers "…
+Late."</td>
+</tr>
+</tbody>
+</table>
+<h3 id="74-era-check-20022004">7.4 Era check: 2002–2004</h3>
+<p><strong>Fine for the period:</strong> like, totally, so + adjective,
+"so not hungry", awesome, sweet, psyched, sucks, cute, weirdo, jerk,
+"bugs me", "kills me", cracking up, hang out, "or whatever", "and
+stuff", "and everything", dude, sketchy, bling, "google it" (2002), lol
+/ brb / ttyl / omg in mail, :) ;-) emoticons, kaomoji
+<code>(&gt;_&lt;)</code> <code>( ; _ ; )</code> <code>(^o^)</code>
+<code>(^_^)v</code> in keitai mail, noob, pwned (gamers). "That's hot"
+only from late 2003. "Fetch" only from April 2004, and only as a
+joke.</p>
+<p><strong>Anachronistic, never use:</strong> rizz, no cap,
+lowkey/highkey, slay, it's giving, sus, bae, on fleek, YOLO, selfie,
+FOMO, ghosting, stan (verb), salty, extra, basic, lit, shook, spill the
+tea, throw shade, woke, adulting, "I can't even", "I'm dead", deadass,
+bruh, vibe check, simp, yeet, the ick, situationship, main character,
+rent free, understood the assignment, touch grass, delulu, mid, bussin,
+goated, ate, periodt, unalive, slide into DMs, group chat, podcast,
+YouTube, smartphone, app, Facebook, MySpace, "KY" (kūki yomenai, 2007).
+Avoid as risky: "lol" said out loud, "Awkward." as a one-word line,
+"epic fail", "facepalm", "FTW", "orz".</p>
+<p><strong>Keitai etiquette (Japan, 2002):</strong> mail for small
+things all day ("in the bath now"), reply within about half an hour,
+apologize for slow replies, calls for the long late-night talks.
+Sentences split across several sends. Goodbyes that take seven
+messages.</p>
+<h3 id="75-putting-it-on-the-page-one-click-at-a-time">7.5 Putting it on
+the page, one click at a time</h3>
+<ol type="1">
+<li><strong>One click is one breath.</strong> Break a long speech over
+two or three clicks from the same speaker rather than one block. A click
+is a pause; use it like one.</li>
+<li><strong>A messiness budget per scene:</strong> one or two messy
+features (a dropped question, a mishearing, a side remark from the
+room). Keep the rest readable.</li>
+<li><strong>Fillers are seasoning:</strong> at most one per line, and
+give them to the right person (Man O' War's "like", Caviar's "sorry",
+nobody's "um" every line).</li>
+<li><strong>The carwash move</strong> in every serious scene (7.2).</li>
+<li><strong>In dumb conversations, the point goes in the tangent, or
+nowhere.</strong> Nobody in <em>Hills Like White Elephants</em> ever
+names the operation. (In scenes with feeling, your characters say it
+outright: 6.0.)</li>
+<li><strong>Silence is a click.</strong> "…" alone, or a small action
+("She pours the tea.").</li>
+<li><strong>Interruptions:</strong> end the line with <code>–</code> and
+start the next speaker mid-thought.</li>
+<li><strong>Mishearings are cheap and loved:</strong> "What?" / the
+repeat / a different answer. Three clicks, no plot cost. (Doubly good
+for a girl with hyperacusis who wears earplugs.)</li>
+<li><strong>End on logistics or the body:</strong> "Okay." "Be right
+back." "I have to pee." Never on a summary.</li>
+<li><strong>The speaker label is the tag.</strong> No emotional adverbs
+in stage directions unless your own style calls for one (it does
+sometimes: "she murmured back, shamefully").</li>
+<li><strong>Read it aloud:</strong> would a fifteen-year-old say this to
+a friend, or only to a teacher?</li>
+<li><strong>Keep the spine readable.</strong> However much it wanders,
+the player always knows who's talking and what the scene's one real
+thing is, even if nobody says it.</li>
+<li><strong>Literal deflection</strong>, once in a while. Your
+characters usually confess, loudly (6.0), so a flat literal dodge stands
+out when it comes.</li>
+</ol>
+<p><strong>Where your writing and the research meet:</strong> your
+Glasse / Cocon fight is the petty, circular argument ("Are you calling
+me untidy?"); your Host comfort is the joke-first, practical comfort;
+your "Perhaps!" / "Perhaps?" is the echo; your "Yuki. Don't." is the
+dumb banter at work. The research doesn't change your voice. It confirms
+the parts of it the current game threw away.</p>
+<hr />
+<h2 id="8-character-voice-sheets">8. Character voice sheets</h2>
+<p>For each: what you've written or told me, how they sound, sample
+lines in your voice, and what to avoid.</p>
+<h3 id="eureka-lüft-the-player">Eureka Lüft (the player)</h3>
+<p><strong>From you:</strong> exiled Duchess, hyperacusis since the
+stairs (about fourteen, going by <em>Expatriation</em>'s "three years";
+the game never states her age, so don't either), cut from the family
+register, loves her sister, depressed, drinks, low self-worth,
+enemies-to-lovers with Khan. In <em>Expatriation</em>: blunt, short,
+sarcastic, says "dude", swears when scared, breaks down hard, and when
+it counts carries "the cold, regal gaze of a woman descended from a
+century of monarchs."</p>
+<p><strong>How she sounds:</strong></p>
+<ul>
+<li>Short and flat by default. "Yeah?" "So?" "Cool." "I think it's five
+in the morning." "That's inhumane, dude." "I hate you."</li>
+<li>Sarcasm as armor. She answers a sermon with a fact.</li>
+<li>Swears casually when annoyed ("dude, what the hell") and hard when
+scared ("that fucking crowd").</li>
+<li>When she breaks, she runs on: "I can't, Host. I was on the ground
+screaming like some… like some animal."</li>
+<li>In German with König, in "the old dialect of their childhood". Keep
+German short and gloss it right after: "Du läufst wieder." / You're
+running again.</li>
+<li>Rarely, regal: a short, cold, formal line when someone from the
+house is in front of her. "No, thank you. Please tell… my mother… I'm
+grateful for her… generosity."</li>
+</ul>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>player: Dude. It's five in the morning.</code></li>
+<li><code>player: I'm not crying. Shut up.</code></li>
+<li><code>player: Yeah, no. I'm good.</code></li>
+<li><code>player: Can you not.</code></li>
+<li><code>player: Wait, what?</code></li>
+<li><code>player: I don't want to talk about it. I'm going to bed. I'm going to bed and you're going to let me.</code></li>
+</ul>
+<p><strong>Avoid:</strong> wry one-liners that sound like a novelist
+("For the lorry?"). She's funny, but her jokes are blunt, not clever.
+<strong>And don't let her disappear:</strong> she's the player, so in
+most scenes she gets at least one line back, even if it's "Okay..?" or
+"Mostly." A scene where everyone talks at her and she says nothing makes
+the punchlines one-way.</p>
+<h3 id="agnes-khan">Agnes Khan</h3>
+<p><strong>From you:</strong> roommate, Agnes blood (intellectuals),
+raised in Mongolia, loud zealot of the three goddesses, purposely
+annoying, pushes her beliefs, doesn't care about winning, makes runners
+hate her so they win; a tad nicer than first drafted: she never wants
+Lüft hurt. "Descriptive and creative in her choice of adjective." Eejee
+is spiritual, and she only mentions it at the height of her frenzy. In
+<em>Expatriation</em> she's the dawn trainer with a stopwatch on a cord
+of wooden beads with three crosses, and her lines are the source of her
+voice.</p>
+<p><strong>Her actual lines (yours):</strong></p>
+<ul>
+<li>"Eureka Lüft! I've waited three years to see you run, did you know
+that?"</li>
+<li>"Not a stroll! A gift! And to waste a gift is to insult the one who
+gave it. Don't you think?"</li>
+<li>"A fear is only a muscle you haven't trained yet."</li>
+<li>"And when you want to stop, you'll tell me, and I'll tell you
+no."</li>
+<li>"It's too late, Lüft! I'll drag you back here if I have to
+tomorrow!"</li>
+<li>"How cruel, my dear."</li>
+<li>"You can't, yet! Oh goddesses, forgive my vain, but you've blessed
+me with a racer with potential brimming out of her pores!"</li>
+<li>"Running till you bleed is as natural as breathing, Lüft. You
+haven't even skinned your knee. Get up. Again."</li>
+<li>"Good, good, don't think, let the legs speak, they know more than
+you do, my dear."</li>
+<li>In the game (your edits): "There you are. Eejee said you'd be late.
+What a predictable little creature!" · "Nothing, cutie!" · "So polite!
+So courteous. You deserve the raw potential I see brimming in your
+veins." · "You smell like you've been sleeping in some shit, though.
+Wash up, please!"</li>
+</ul>
+<p><strong>How she sounds:</strong></p>
+<ul>
+<li>Exclamation-heavy, theatrical, warm underneath. Calls Lüft "my
+dear", "cutie", "duchess", plus a fresh adjective-noun pair when she's
+on a roll ("my gloomy little duchess", "you predictable little
+creature").</li>
+<li>Vary the adjectives: sometimes one, sometimes two, rarely three.
+Never the same pair twice.</li>
+<li>Faith as an everyday reflex ("goddesses", "heathen", "blessed",
+"forgive me"), Eejee only when she's lit up.</li>
+<li>She lectures in aphorisms but they're <em>hers</em>, not the
+narrator's, and she's allowed to be wrong.</li>
+<li>She's funny because she means it.</li>
+<li>When she's actually worried, her <em>voice</em> drops (a soft
+"Hm…?", a whisper for your ears), but her <em>words</em> don't shrink.
+She still talks in long, adjective-rich, sincere bursts, just quietly
+("Hm…? Ah…! Eejee says you made it two hundred meters past the part
+where she expected you to quit. Do you hear that? Past it."). Quiet,
+yes. Terse, never (6.0).</li>
+</ul>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>khan: Up! Up, up, up! The goddesses don't wait for lazy little Germans!</code></li>
+<li><code>khan: Heathen.</code></li>
+<li><code>khan: You look like a wet sock, my dear. A sad, wrung-out sock.</code></li>
+<li><code>khan: ...Are you okay? Actually okay?</code></li>
+</ul>
+<p><strong>Avoid:</strong> a triad of adjectives in every line; making
+her wise; Eejee in casual scenes; Khan knowing things she hasn't seen
+(she only knows Lüft drinks once she sees, smells or catches it).</p>
+<h3 id="zugzwang-könig">Zugzwang König</h3>
+<p><strong>From you:</strong> very tall (186.2 cm), white hair to the
+upper back with long bangs over her eyes, dark gray sclera and creamy
+white irises, a mole low on her right cheek, spiky fanged teeth. Front
+runner. Chess, coffee roasting, wrestling, orchestras with brass and
+percussion. Hates light shoes; can't sleep without a fan or background
+noise; an extensive wake-up and sleep routine she hates interrupted;
+oddly insensitive ears from wearing caps; swishes her tail out of rhythm
+to distract runners. Believes perfection is reachable by anyone who puts
+in the effort; calculates everything; proud of small accomplishments;
+affection rare. Younger, she's more verbal and commanding. Bad at
+feelings. With Caviar, dense: does romantic things without noticing.</p>
+<p><strong>How she sounds:</strong></p>
+<ul>
+<li>Short declaratives. Orders. Questions that are really refusals.</li>
+<li>Petty when caught off guard ("That'd be stupid.").</li>
+<li>Chess vocabulary for life, unironically: tempo, zugzwang, sacrifice,
+"a bad trade".</li>
+<li>Talks about the house as rules, never as feelings.</li>
+<li>German for anything that matters to Lüft. Two-word letters.</li>
+<li>When feeling leaks, it's a crack, not a speech: "the corner of
+König's mouth gave, only a little".</li>
+</ul>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>konig: No.</code></li>
+<li><code>konig: Is this required?</code></li>
+<li><code>konig: Your left heel is lazy. It was lazy at twelve.</code></li>
+<li><code>konig: Caviar left the fan off. I didn't sleep. It's fine. It isn't fine.</code></li>
+<li><code>konig: I'm not here. You didn't see me.</code></li>
+</ul>
+<p><strong>Avoid:</strong> tea, poetic restraint, wise lines, saying "I
+love you" outright, anything warm said directly.</p>
+<h3 id="black-caviar">Black Caviar</h3>
+<p><strong>From you:</strong> König's roommate, Australian, Hunter
+Victorium, unbeaten, timid, very friendly, values her parents highly,
+scared of being popular, wants to leave racing (retires after the
+Program unless she and König end up together); helps König see herself
+as more than a body built to race.</p>
+<p><strong>How she sounds:</strong> apologetic, warm, rambling when
+nervous, Australian without parody ("heaps", "reckon", "arvo", "no
+worries", "mum", "mate" only when she forgets herself). Calls home every
+night. Over-thanks people. Gets flustered by König and has no idea
+why.</p>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>caviar: Sorry! Sorry. Was that your chair? It was your chair.</code></li>
+<li><code>caviar: Mum says hi. I told her about you. Is that weird? That's weird. Sorry.</code></li>
+<li><code>caviar: She folded my jumper. Why would she fold my jumper?</code></li>
+</ul>
+<p><strong>Avoid:</strong> making her a doormat; she's kind, not
+spineless. She can say no, quietly.</p>
+<h3 id="man-o-war">Man O' War</h3>
+<p><strong>From you:</strong> "Atom Bomb #3". Three G1s in the US,
+cocky, explosive, the popular girl (like Obey Your Master), always
+chasing new things and dropping you if you're boring. Arc: learns to
+value other racers. Your planned monologue is her voice at full
+volume.</p>
+<p><strong>How she sounds:</strong> loud, fast, American, dramatic,
+swears for fun ("Sorry, who the fuck are you?" is yours). Calls people
+by place names ("Bavaria"). Stacks short exclamations. Ranks things.
+Says "oh my god" and "literally". Gets bored mid-sentence.</p>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>manowar: Oh, it is ON, Bavaria.</code></li>
+<li><code>manowar: Okay, okay, okay, wait. Wait. Listen. No, listen.</code></li>
+<li><code>manowar: That's so boring. Why are you so boring today? You were fun on Tuesday.</code></li>
+</ul>
+<p><strong>Avoid:</strong> villainy. She's a show-off, not mean.</p>
+<h3 id="agnes-flight">Agnes Flight</h3>
+<p><strong>From you:</strong> egotistical recluse, Agnes blood, aircraft
+and inventing, dorm half workshop, abrasive in a tsundere way, scared of
+pushing people away; outshone by sisters Tachyon and Flora. In the
+outline she storms out on Tachyon's advice, taking it as teasing.</p>
+<p><strong>How she sounds:</strong> snappy, technical, defensive, then
+sorry about it. Jargon she doesn't explain until someone asks, then
+over-explains. "It's not for you." / "...You can hold it. Don't drop
+it." Keitai mail: sends three messages, then "nvm".</p>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>flight: Don't touch that. Or that. That one you can touch. No, not like that.</code></li>
+<li><code>flight: I wasn't waiting for you. I was waiting near you.</code></li>
+</ul>
+<p><strong>Avoid:</strong> making her cute-tsundere anime parody
+("b-baka"). She's prickly because she's scared.</p>
+<h3 id="agnes-flora">Agnes Flora</h3>
+<p><strong>From you:</strong> the nicest of the cast,
+older-sister/motherly, gardener not cook, floristry and perfumery. The
+Flora entry is her inner voice: gleeful outside, stressed inside, "..!",
+"Hell,", "honestly", bees through the window, her mother's ragged boots,
+"the eldest and the fastest", "Just the trophy of their admiration. My
+own, too." Class rep.</p>
+<p><strong>How she sounds:</strong> warm, a bit breathless, "sweetheart"
+or "hon", "..!", over-shares about plants, worries about her sisters out
+loud, and the odd unexpected "Hell," that shows the stress.</p>
+<p><strong>Sample lines:</strong></p>
+<ul>
+<li><code>flora: Oh! You're up..! Sit, sit. Mind the trowel.</code></li>
+<li><code>flora: Hell, I don't know. I'm just the one with the watering can.</code></li>
+</ul>
+<p><strong>Avoid:</strong> cooking, saintliness. She's tired, and she
+lets that show to Lüft.</p>
+<h3 id="spießkönig">Spießkönig</h3>
+<p>Strict but kind, warm in a way that pushes. Head of Estate; died of a
+heart attack (wiki); mother of both girls' squireship. Speaks in
+instructions and praise in the same breath: "Better. You are both better
+than you were on Monday. That isn't good enough yet, and I'm proud of
+you. Again." Keep that kind of line; it's already close to you.</p>
+<h3 id="moka-linder">Moka Linder</h3>
+<p>In <em>Expatriation</em>: "a dark-haired man who looked around
+twenty-five, clutched a leather folio to his chest like a shield",
+"looked like he was trying to hold back the joy of meeting some sort of
+celebrity", "Congratulations," a little too quickly. In the game:
+König's trainer, of the Linder training house, shows almost nothing,
+logically caring, owes Lüft. <strong>Note:</strong> your
+<em>Expatriation</em> Linder is a bit starstruck and nervous; the game's
+is stone-faced. Blend: stone-faced on duty, and the nervous kid shows
+when he's alone with Lüft. (Knob in section 15.)</p>
+<h3 id="the-director-placeholder-yours-to-keep-or-rename">The Director
+(placeholder, yours to keep or rename)</h3>
+<p>Your edits: "Aha!", "dearie", "Ms. Germany", "Well, Ms. Germany,
+you'd better win!" Small woman in a long coat, cheery, a konbini bag in
+hand at 2 a.m. Keep exactly that. She talks fast, praises loudly, and is
+sharper than she lets on.</p>
+<h3 id="hisame-trainer-placeholder">Hisame (trainer, placeholder)</h3>
+<p>Your edit: "Yeah, cool. Meet with me weekly." Dry, tired, practical,
+stopwatch on a string. Short lines, no speeches, says "kid" maybe. Funny
+by being unimpressed.</p>
+<h3 id="the-commentators-itsuki-san-and-yuki">The commentators:
+Itsuki-san and Yuki</h3>
+<p>Yours, from <em>Expatriation</em>: the URA broadcast pair. "Welcome
+back to Japan's URA live!" "Absolutely, Yuki!" "Truly!" "What a 'G1'."
+"That's Europe for you, Itsuki-san." "Yuki. Don't." Recommended: bring
+them into the game as the voice of race commentary and TV scenes (see
+Phase 2 notes). They banter, they get things wrong, they're excited.</p>
+<h3 id="venus-paques">Venus Paques</h3>
+<p>From you: not egotistical; super happy, ecstatic to be where she is,
+one of the most humble racers alive, has asked König to be her master
+several times; her joy is why König dislikes her. Sounds: delighted,
+generous, French, compliments everyone including the girl who just beat
+her. "Again! Again, please!"</p>
+<h3 id="lüfts-grandparents-ibaraki">Lüft's grandparents (Ibaraki)</h3>
+<p>Maternal side, Japanese. Grandfather answers the phone with "Yes" and
+hands it to grandmother (an existing game detail that already sounds
+like you; keep it). Short, practical, loving in food and chores, not
+words.</p>
+<hr />
+<h2 id="9-first-person-diary-the-inner-voice-locktext">9. First person:
+diary, the inner voice, lockText</h2>
+<p>Model: the Flora entry.</p>
+<ul>
+<li><strong>Circle the thought.</strong> "What do I make of that? Where
+do I start? I've tried thinking so hard about it, but it all circles
+back to..."</li>
+<li><strong>Admit the contradiction in the same breath.</strong> "I like
+it! I like being there for them! It's so stressful sometimes,
+though."</li>
+<li><strong>Lists of "I have to".</strong> "But I have to run! I have to
+seek out fame, I have to aspire for knowledge, I have to look like a
+model student for them!"</li>
+<li><strong>One concrete memory carries the feeling.</strong> The boots,
+the bracket, "holding onto that greasy metal".</li>
+<li><strong>Numbers.</strong> "how miniscule 1 win felt next to
+Tachyon's 4, or Flight's 3."</li>
+<li><strong>"..!" and "Hell," and "honestly".</strong></li>
+<li><strong>End on a small want.</strong> "Just the trophy of their
+admiration. My own, too."</li>
+</ul>
+<p><strong>Lüft's diary</strong> is Flora's voice gone darker and more
+tired. Shorter entries (the game shows one per turn), but the same
+honesty: "Ran the 1600 in 1:36.4. Hisame said nothing, which is good.
+Khan said a lot, which is normal. I had two cans after. Just two. I'm
+writing it down so it's true."</p>
+<p><strong>The inner voice</strong> (<code>voice:</code> /
+<code>???</code>) is Lüft talking to herself, and it's mean. Second
+person <em>to herself</em>: "You'll lose. You always do. Go to bed." It
+cuts in after someone's line. Short. It shouldn't sound like a poet; it
+should sound like a tired seventeen-year-old's worst thought.</p>
+<p><strong>lockText</strong> (shown when a choice is locked by
+worth/stress/depression) is her talking herself out of it in the moment:
+"Say thank you. Come on. ...No." (Already close.) Rule: first person or
+self-addressed "you", under 12 words, ends with the refusal.</p>
+<hr />
+<h2 id="10-small-surfaces">10. Small surfaces</h2>
+<h3 id="buttons-and-menu-labels">Buttons and menu labels</h3>
+<p>Plain, short, a little personality where it doesn't cost clarity.
+Verbs first. Your voice would make a button say "Go to bed" not "Rest",
+"See someone" not "Socialize", "Hit the track" maybe, but keep it
+obvious. The quieter the UI, the louder the scenes feel. Never be cute
+on a button the player presses 300 times.</p>
+<h3 id="choice-text">Choice text</h3>
+<p>Choices are Lüft's words or actions. Write them as she'd think them,
+not as a menu: "Tell her to shut up." not "Respond with hostility."
+Quoted choices are what she says aloud; keep them in her voice ("“Dude.
+Shut up.”").</p>
+<h3 id="keitai-mail">Keitai mail</h3>
+<p>How people text in 2002–2004 on a flip phone: short, lowercase
+sometimes, typos, emoticons like <code>^^</code>, <code>:)</code>,
+<code>;_;</code>, <code>(^_^)v</code>, no emoji pictures except Khan's
+absurd overuse (that's an existing joke; keep it). Flight sends three,
+then "nvm". König sends one word. Man O' War SHOUTS. Caviar apologizes
+for texting.</p>
+<h3 id="news-items-and-title-cards">News items and title cards</h3>
+<p>Lore register (D). A little formal, a little over-dressed, dates and
+race names correct. The news is where canon runners cameo.</p>
+<h3 id="monthly-recaps">Monthly recaps</h3>
+<p>The counting montage (4.13). "Three wins, two of them ugly. Khan woke
+you at five on eleven mornings out of fourteen."</p>
+<h3 id="race-commentary">Race commentary</h3>
+<p>Itsuki-san and Yuki. Short, excited, banter, stats wrong sometimes,
+"Absolutely!", "Truly!". Interleave their lines with Lüft's head the way
+<em>Expatriation</em> does.</p>
+<h3 id="-noise-captions"><code>!!</code> noise captions</h3>
+<p>Per your rule: one calm line naming the sound and where it lands.
+"Khan's yell hits your ears." No caps, no swearing, no "!" or "?". This
+is the one place to stay plain.</p>
+<hr />
+<h2 id="11-punctuation-and-mechanics-fingerprint">11. Punctuation and
+mechanics fingerprint</h2>
+<ul>
+<li><strong>No em dashes.</strong> None. Use commas, periods, or
+"…".</li>
+<li><strong>En dash only for a cut-off word:</strong> "You're gonna–",
+"Truly, Yuki. I h–". In game strings, <code>–</code> at the end of a
+line means she got cut off.</li>
+<li><strong>Ellipsis is the single character "…"</strong>, used for
+trailing off, hesitation, and as a beat by itself ("…"). Not three
+periods.</li>
+<li><strong>"..!" and "..?"</strong> are yours: a soft push or a mumbled
+question. Use them in dialogue and diary, a few per scene at most. Never
+in narration (except a narrator aside question, like "Where on Earth
+would one capture a skilled experience with weaponry in Japan..?").</li>
+<li><strong>Exclamation marks are fine</strong>, in dialogue and in
+narration asides. Khan, Flora and Man O' War use plenty. König almost
+never.</li>
+<li><strong>Stammers</strong> with a hyphen: "W-What?", "I-I've". Use
+for embarrassment, not for every nervous line.</li>
+<li><strong>Semicolons:</strong> almost never. You used one, to define
+hyperacusis.</li>
+<li><strong>ALL CAPS:</strong> sparingly, for real yelling (Man O' War,
+Khan at full volume). Not for whole sentences every time.</li>
+<li><strong>American spelling.</strong> You write "color", "favorite",
+"meter", "gray". The game currently uses British ("favourite", "metres",
+"colour", "grey", "moulded", "centre"). Switch to American.</li>
+<li><strong>Numbers:</strong> you mix numerals and words freely ("3
+years", "two weeks", "300 meters"). In dialogue, write numbers how
+people say them; in narration, numerals for measurements and race
+distances (2,400 meters), words for small counts.</li>
+<li><strong>Quotes inside narration:</strong> you use single quotes for
+a term or a sound: 'scheduled intimacy', 'hmph.', 'trainer-eyed',
+'family-blood'. Keep that for terms; it's a nice tic.</li>
+<li><strong>Don't copy typos.</strong> "Ofcourse", "alot", "seperate",
+"she had wore", "concur" for "conquer" are slips, not style. Write them
+correctly.</li>
+</ul>
+<h3 id="111-world-rules-that-keep-breaking">11.1 World rules that keep
+breaking</h3>
+<p>Found during calibration (section 14). Every pass gets these wrong at
+least once:</p>
+<ul>
+<li><strong>There are no horses in this world; there are
+Umamusume.</strong> "Horses? / I paid little attention to my Mythology
+unit in history, friend." Your ruling (Dec 14): "Umamusume as a word and
+a concept as a whole needs to replace EVERY mention of the word horse."
+So never write "horse", "horse-eared", "horse-girl" or "like a horse".
+Wherever the real world would have a horse, this world has an Umamusume:
+the goddess statues, the chess knight, the felt hanging in a Mongolian
+restaurant, the zodiac year 2002, a chocolate figure. Runners have ears
+and tails; that's just people.</li>
+<li><strong>Swear by the goddesses.</strong> "Goddesses," "Oh
+goddesses," "by the damned goddesses," "for goddesses' sake" (you said
+that one yourself). Not "Oh my god" or "Jesus".</li>
+<li><strong>"Umamusume" is the world's word (your ruling, Dec
+14).</strong> Use it where the text means the kind of people (the About
+page, statues, myths, anything that would have been a horse). "Runner"
+is still the word for someone in a race, and the game still avoids
+"URA". Use "runner(s)" in narration, "Raceumas" for the house's formal
+word (from your wiki), "Umas" sparingly in speech (your profile uses
+it). The race broadcast is <strong>Japan Racing Live</strong>, with
+Itsuki-san and Yuki.</li>
+<li><strong>Vary the reaction.</strong> "Your ears go flat" twice in two
+scenes is a template. Ears pin back, you flinch, your teeth ache, you
+put a hand over one ear, you lose the thread of what she's saying, the
+noise sits in your head for a minute after.</li>
+<li><strong>Vary Khan's pet names.</strong> "My dear" three times in a
+sitting is a template too. Rotate: my dear, cutie, duchess, heathen, you
+suspicious little German, my gloomy one, nothing at all.</li>
+<li><strong>Hyperacusis shows every time something is loud.</strong> A
+slammed tray, a drum, a door, a crowd, a horn: Lüft's ears go flat, she
+winces, her teeth hurt, something. If a scene has a loud thing and no
+reaction, it's broken. (The calm <code>!!</code> caption is the big
+version; ears and flinches are the small version.)</li>
+<li><strong>Khan is never cruel on purpose.</strong> She's loud and
+annoying on purpose, but she doesn't hurt Lüft's ears to make a point.
+If she makes a noise and sees Lüft flinch, she stops.</li>
+<li><strong>Distances as numerals:</strong> 2,000 meters, 1600, 3200m in
+splits.</li>
+<li><strong>Random variants stand alone.</strong> A scene with
+<code>{ random: [...] }</code> variants can show any one of them first,
+so each variant explains its own nouns (buuz, the cook,
+Shin-Ōkubo).</li>
+<li><strong>Stage directions once.</strong> If König whispers the whole
+scene, say so once in narration ("She whispers the whole time, quieter
+than you've ever heard her talk") instead of tagging ten lines
+"(whispering)".</li>
+<li><strong>Hyperacusis sounds like a superpower at first, but it's
+pain.</strong> Hearing a heartbeat or a whisper through a wall is fine
+only if it bothers her. It's never a handy trick for overhearing
+things.</li>
+<li><strong>Eejee only at the height of Khan's craze.</strong> Not a
+casual plot device, and never a way for anyone to learn something they
+couldn't know.</li>
+<li><strong>Nobody knows about the drinking until they see it, smell it
+or catch her.</strong> No goddess hints, no lucky timing that only makes
+sense if somebody knew.</li>
+<li><strong>Commentators say "position," not "gate."</strong> "Position
+3, Zugzwang König."</li>
+<li><strong>Named terms in single quotes:</strong> 'temple gold',
+'trainer-eyed', the 'G2'.</li>
+<li><strong>Check the continuity sheet</strong>
+(<code>docs/rewrite/CONTINUITY.md</code>) before stating any fact:
+dorms, rooms, ages, who knows what, and when.</li>
+<li><strong>Imitate the moves, don't paste the lines.</strong> "What do
+I make of that? Where do I start?" belongs to Flora. Lüft can circle her
+thoughts, in her own words.</li>
+</ul>
+<hr />
+<h2
+id="12-what-not-to-do-the-ai-tells-with-beforeafter-from-the-game">12.
+What not to do: the AI tells, with before/after from the game</h2>
+<p>These are the things that make the current text read as written by
+AI, even after the humanizer. Each comes with a real line from the game
+and how it should go instead.</p>
+<p><strong>1. The wry narrator closer.</strong> A short, dry, clever
+line that ends a scene by commenting on it.</p>
+<ul>
+<li>Current: "Your father says it like an apology. He says most things
+that way."</li>
+<li>Current: "Everything is loud, so you wear them all the time."</li>
+<li>Current: "She shushes him back with enormous dignity."</li>
+<li>Instead: end on a character doing or saying something. Or cut the
+line.</li>
+</ul>
+<p><strong>2. Understated deadpan as the default mode.</strong> "A great
+many opinions", "with enormous dignity", "which didn't deserve it", "a
+record". Constant gentle irony is a single register; you have five.</p>
+<p><strong>3. The sitcom tag exchange.</strong> Three balanced lines
+ending on the cleverest one ("Rude. Like you, the first week." / "I'm
+still rude." / "To other people.").</p>
+<p><strong>4. Everyone is articulate.</strong> Teenagers never stammer,
+trail off, mishear, or say "what?" in the current game.</p>
+<p><strong>5. Unexplained specifics.</strong> "buuz", "danshukai", "the
+Wall", "SCRIPTURE box": vivid nouns dropped without a gloss. It's
+mood-setting that reads as worldbuilding but leaves the player
+outside.</p>
+<p><strong>6. Clipped beats for drama everywhere.</strong> "Footsteps."
+"Then a hand between your shoulder blades." "--" "--" "White." Once, in
+the prologue's worst moment, it works. Used in every scene, it's a
+tic.</p>
+<p><strong>7. Precise feelings stated by the narrator.</strong>
+"Whatever she's looking for, she doesn't say if she finds it." Elegant,
+and nobody talks like that. Show König's ears, hands, boots.</p>
+<p><strong>8. Aphorisms from the narrator.</strong> "It won't fix
+anything, but it gives your head something to do besides listen."
+Characters can be wise-ish (Khan, wrongly). The narrator shouldn't hand
+out lessons.</p>
+<p><strong>9. Balanced pairs and triads.</strong> "The Gaze, the Pace
+and the Boots." (That one's lore, it's fine.) But "It isn't pretty, and
+nobody gets past." / "Good. That makes this faster." Lines that land on
+a neat two-beat rhythm, scene after scene.</p>
+<p><strong>10. The humanizer's own fingerprints.</strong> After a
+humanizer pass, lines tend to get shorter and plainer and lose their
+adverbs and their fancy words. That's how your "upon", "towards", "-ly"
+adverbs, big similes and exclamations got sanded off. Don't sand those
+off. The humanizer is third on the ladder.</p>
+<p><strong>11. Stock AI vocabulary.</strong> Never: delve, tapestry,
+testament, intricate, vibrant (as filler), palpable, a beat (as a noun
+in narration), in the grand scheme, it's worth noting, navigate
+(feelings), journey (emotional), resonate, profound, unspoken, the
+weight of, something shifts, a flicker of, the ghost of a smile, eyes
+that hold, breath she didn't know she was holding.</p>
+<p><strong>12. "Not X, but Y" and "It's not X. It's Y."</strong> Avoid
+as a reflex. You used "no heartswooning fanfare with bouquets and
+trumpets, but a stumbling loud declaration", once, for a joke. Fine once
+in a long while.</p>
+<p><strong>13. Therapy-speak.</strong> "You're allowed to feel that."
+"That's valid." "I hear you." "Healing isn't linear." Nobody in 2003
+Tracen says these.</p>
+<hr />
+<h2 id="13-two-registers-in-of-expatriation-which-one-is-the-model">13.
+Two registers in <em>Of Expatriation</em>: which one is the model</h2>
+<p><em>Expatriation</em> has two textures. Most of it, and all of the
+other pieces, read like the voice described above: long comma chains,
+exclamations, "dude", "damn", slightly odd word choices, typos, narrator
+asides, physical comedy.</p>
+<p>A handful of passages, mostly in the second half, are smoother and
+more conventionally "literary":</p>
+<blockquote>
+<p>"Lüft's sobs thinned into hiccups, the hiccups into the wet, ragged
+breathing of someone who'd run out of things to spill" "The words came
+out smaller than she meant, scraped thin." "It was a beautiful word, and
+yet, it was a leash." "All she had to do was stop being the girl who'd
+run here." "Not as an heir, not as a stain, not as a ghost with a family
+name, yet simply as herself"</p>
+</blockquote>
+<p>These are good sentences, and they're also exactly the moves that
+show up in AI prose (chained metaphor, the "X, and yet, Y" turn, the
+three-part negation, the precise tiny image). So this study weights them
+low: they're allowed for the very biggest moments, and never as the
+default. The lines with your fingerprints all over them ("damn ready to
+sleep already", "Khan seemed to have spent every bit of her
+'family-blood' on the tack today", "with extra disdain erupting from a
+rather irritated Lüft", "Oh, fuck you, Host.") are the model.</p>
+<p>If I've read that wrong and the smooth register is what you want more
+of, it's knob #6 in section 15.</p>
+<hr />
+<h2 id="14-calibration-log">14. Calibration log</h2>
+<p>Four rounds of test excerpts, graded by two blind judges who never
+saw each other's notes, then one blind identification test. All the
+files are in the scratchpad (the paths at the end). The point was to
+<em>know</em> the voice works instead of hoping it does.</p>
+<p><strong>The two judges.</strong></p>
+<ul>
+<li><strong>The style judge</strong> had your whole corpus. It scored
+each excerpt 1–10 on eight things: sentence architecture, diction,
+dialogue flow, explicitness, humor and warmth, character voice,
+punctuation, and absence of AI tells. Its question was "would the author
+believe they wrote this?"</li>
+<li><strong>The AI detector</strong> had no corpus. It only judged "how
+likely is this to be flagged as AI-written". It was stricter than you
+are: in round 1 it flagged three of your own in-game lines, and it rated
+your hand-edited lines at about 30% all the way through. <strong>So
+about 30% is that judge's floor for your real writing.</strong> Anything
+near it is noise.</li>
+</ul>
+<h3 id="141-scores">14.1 Scores</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Round</th>
+<th>What changed</th>
+<th>Style (avg)</th>
+<th>Fresh scenes only</th>
+<th>AI-flag (avg)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>First attempt from the study</td>
+<td>6.2</td>
+<td>n/a</td>
+<td>~53%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Fixed round 1's flags</td>
+<td>6.9</td>
+<td>n/a</td>
+<td>~34%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Mixed rhythm, glosses moved to narration, cut lines restored, 2 new
+scenes</td>
+<td>7.1</td>
+<td>7.0</td>
+<td>~29%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Only flagged lines revised, 2 new scenes, small UI surfaces</td>
+<td>7.3 (revised)</td>
+<td><strong>7.75</strong></td>
+<td>~29% (your own lines: ~30%)</td>
+</tr>
+</tbody>
+</table>
+<p>Small UI surfaces in round 4: of 9 rewrites, the style judge called 5
+better than the current game, 3 the same and 1 worse. The detector put
+the current game's originals at ~30% and the rewrites at ~22%.</p>
+<p>The style judge's round-4 verdict: "the voice is now consistent
+enough to hand the full rewrite to other writers working from the
+study," on three conditions: a continuity sheet (now
+<code>docs/rewrite/CONTINUITY.md</code>), a ban list of repeat formulas
+(14.4), and a judge pass on every batch (built into the rewrite).</p>
+<p><strong>Blind identification tests</strong> (section 6.0 has the
+details). Three rounds, a fresh judge each time, nine dialogue-only
+snippets, four of them yours. All three judges sorted all nine
+correctly. Your passages averaged 78–81% "author"; the imitations went
+from 9% to 8% to 15% as the lessons went in. A careful reader can still
+tell. What's left is your homemade phrasing and natural slips, which the
+rewrite can approximate but not fake (knob 13).</p>
+<h3
+id="142-what-each-round-taught-all-of-it-is-already-folded-into-the-sections-above">14.2
+What each round taught (all of it is already folded into the sections
+above)</h3>
+<ul>
+<li><strong>Round 1.</strong> Button endings and zingers. Cute small
+similes. A wry narrator. Setup-and-payoff volleys. Mirrored lines.
+Counted inventories. Unexplained terms (buuz, the oath, G1, Blink
+three). Random variants that don't stand alone. "Horse-eared." "Oh my
+god." ALL CAPS. "(whispering)" on every line. "Umamusume" and "URA". No
+ear reaction to loud things.</li>
+<li><strong>Round 2: overcorrection.</strong> Every narration line
+became a 40-word chain, which is its own tell. Glosses moved into
+characters' mouths ("as you know…"). Good lines got cut. Soft one-word
+buttons. "My dear" three times. "Ears go flat" twice. Invented oath
+lore.</li>
+<li><strong>Round 3: flattening.</strong> Each revision stripped the
+flourishes that make it yours: the tray "as loud as a tray can possibly
+be slammed", "the Korean part of town that somehow also has the only
+Mongolian restaurant she trusts", "I had to defend your honor". Glosses
+read like dictionary entries, and one sat between a line and its reply.
+New scenes ended on symbolic objects (a bottle cap left on her side of
+the board). Lüft barely talked. Wry tail-clauses tacked onto
+narration.</li>
+<li><strong>Round 4: continuity.</strong> The new scenes were the best
+yet, but the revisions slipped facts: Room 214 put in the wrong dorm,
+König knowing about Lüft's ears "since you were six" when the
+hyperacusis started on the stairs, and Eejee sending Khan home at
+exactly the moment Lüft is drinking (a goddess tip-off, which you ruled
+out). Hence the continuity sheet.</li>
+</ul>
+<h3 id="143-the-one-place-the-two-judges-disagree-and-the-ruling">14.3
+The one place the two judges disagree, and the ruling</h3>
+<ul>
+<li>The <strong>style judge</strong> says your narrator spells out what
+things mean and what people feel, so a quiet gesture should never carry
+a moment alone.</li>
+<li>The <strong>detector</strong> says a narrator who explains a beat
+right after showing it is the last systematic AI tell. Its example: "She
+shuts the door very quietly. Khan doesn't do anything quietly, ever, so
+that's worse than if she'd yelled."</li>
+</ul>
+<p><strong>Ruling, from the ladder (your style &gt; humanizer): explain,
+but plainly, not cleverly.</strong> Say the feeling or the fact in
+ordinary words, the way you do ("Lüft was beginning to understand the
+word was… an understatement"; "It was evident Host had little knowledge
+on the idea of 'personal space'"). Don't write the neat, ironic
+interpretation: no reversals ("worse than if she'd yelled"), no "which
+is X" tag, no aphorism.</p>
+<ul>
+<li>Bad: "She shuts the door very quietly. Khan doesn't do anything
+quietly, ever, so that's worse than if she'd yelled."</li>
+<li>Good: "She shuts the door behind her very quietly, and that scares
+you more than anything, because Khan has never once in her life shut a
+door quietly."</li>
+</ul>
+<p>The second one still explains, but it says what <em>you</em> feel, in
+a run-on, the way you'd say it.</p>
+<h3 id="144-repeat-formulas-that-crept-in-ban-list">14.4 Repeat formulas
+that crept in (ban list)</h3>
+<p>Writers copy whatever worked last time. These each showed up in three
+or more test scenes and are now banned as templates (one use per file at
+most):</p>
+<ul>
+<li>"The whole room smells like…"</li>
+<li>"for a long second", "a long minute"</li>
+<li>"X. It doesn't help." (a deadpan two-beat ending)</li>
+<li>A one-word repeat as a button ("Thursdays.") or an echo-question
+ending ("Mostly?" / "Mostly..!") closing a scene</li>
+<li>"if you didn't know" (it's yours, so keep it, but once per
+file)</li>
+<li>"Your ears go flat" (rotate reactions, 11.1)</li>
+<li>"my dear" more than once a scene</li>
+<li>Ending a scene on food or a meal plan (ramen, melon bread, toast,
+noodles)</li>
+<li>Stock idioms in general ("by the scruff of the neck", "like a
+freight train", "a sinking feeling"). Make up a homemade one (6.0, item
+8)</li>
+</ul>
+<h3 id="145-two-model-scenes-round-4-with-the-judges-fixes-applied">14.5
+Two model scenes (round 4, with the judges' fixes applied)</h3>
+<p>These are the best fresh writing from calibration, revised after the
+blind tests (endings, Khan's voice). Imitate the <em>moves</em>, not the
+lines.</p>
+<p><strong>Nothing happens</strong> (Room 214, Program year 2, an
+ordinary evening; Khan and Lüft are obviously into each other and
+neither has said so). Scored 8, the best of the four rounds.</p>
+<blockquote>
+<p>It's a Tuesday, so nothing is happening. Khan's on her bed painting
+her toenails a color she calls 'temple gold', and you're on yours with
+an ice pack on each shin and your earplugs in, because the girl next
+door has been practicing the trumpet since dinner. It reeks of nail
+polish in here, and the window's already open as far as it goes.
+<strong>khan:</strong> Lüft. <strong>khan:</strong> Lüft..! You take one
+earplug out. <strong>player:</strong> What? <strong>khan:</strong> Do
+you think Eejee has feet? <strong>player:</strong> …What?
+<strong>khan:</strong> Feet! Toes! If she has feet, should I paint them
+too? I'm asking seriously. Don't laugh. <strong>player:</strong> I'm not
+laughing. <strong>khan:</strong> Don't you dare laugh, cutie! I can see
+your mouth doing it..! <strong>player:</strong> She's a spirit, dude.
+She doesn't have feet. <strong>khan:</strong> You don't know that.
+You've never seen her. <strong>player:</strong> Neither have you.
+<strong>khan:</strong> I've felt her, which is better! Give me your
+foot. <strong>player:</strong> No. <strong>khan:</strong> Give me your
+foot, I have so much gold left, it's going to dry up in the bottle, it's
+a waste, think of the waste– <strong>player:</strong> Ew. No. Get away
+from me. She's already off her bed and crawling across the floor at you
+with the little brush held up in front of her like the Olympic torch.
+<strong>player:</strong> Khan. Khan, I'll kick you.
+<strong>khan:</strong> Then kick me! I'll die happy, with gold on my
+brush! You don't kick her. Her hand's warm around your ankle, and you're
+glad she's looking at your toes and not your face, because your face is
+doing something stupid. She gets three toes done before you get your leg
+back, and now they're gold, and she looks so proud of herself it's
+honestly disgusting. The trumpet starts up again through the wall.
+<strong>khan:</strong> Oh, goddesses, not this one again.
+<strong>player:</strong> It's the same song. <strong>khan:</strong> It's
+the same four notes! Put your plug back in, cutie, I'll go knock. She
+goes and knocks. The trumpet stops for maybe ten seconds, then starts
+right back up, louder. <strong>khan:</strong> She told me to mind my own
+business! Me! In my own hallway! I'm going to pray for that trumpet to
+break, Lüft. I'm going to pray so hard tonight.</p>
+</blockquote>
+<p><strong>Lemon</strong> (Program year 1, autumn; Lüft is depressed and
+has been drinking alone; nobody knows yet). Scored 7.5 in round 4. "Soda
+doesn't smell like my uncle" was the strongest line of the round. The
+blind judge (14.1) then caught the round-4 Khan going terse and minimal
+("It's lemon." / "I hate lemon."), which she never does, so this version
+gives her the speech she'd actually make.</p>
+<blockquote>
+<p>Khan's up on the Dormitory B roof praying from eight until ten, every
+night, no exceptions, so for two hours Room 214 is yours. You've got two
+cans of lemon chūhai from the vending machine behind the liquor store,
+the one that never asks how old you are. ~ Chūhai, if you didn't know,
+is shōchū, which is basically Japanese vodka, mixed with lemon soda in a
+can. It's sweet, so you can't really taste the alcohol, so you can drink
+it fast. You're halfway through the second one when the door opens at
+quarter past nine. <strong>khan:</strong> It started raining! The
+goddesses don't mind if I pray indoors when it rains, it's in the rules,
+so– She stops in the doorway, and sniffs. You've already got the can
+behind your back, which is stupid, because the whole room smells like
+lemons and something under the lemons. <strong>khan:</strong> What is
+that? <strong>player:</strong> Nothing. <strong>khan:</strong> Lüft.
+<strong>player:</strong> It's soda. <strong>khan:</strong> Soda doesn't
+smell like my uncle, you sorry little liar! <strong>player:</strong>
+Fuck. Can you just– not right now. Please. She shuts the door behind her
+very quietly, and that scares you more than anything, because Khan has
+never once in her life shut a door quietly. <strong>khan:</strong> How
+many? <strong>player:</strong> This is the second one.
+<strong>khan:</strong> Today? <strong>player:</strong> …
+<strong>khan:</strong> Give it here. Give it. You give it to her. She
+reads the back of the can, the whole thing, ingredients and all, and
+then she starts talking, and she doesn't stop for a while.
+<strong>khan:</strong> I'm not angry. No, I am angry, I'm very angry,
+but not at you! At the can. At whoever put a machine on that street that
+sells lemon poison to children. At myself, a little, because I sleep
+three feet away from you and I didn't notice anything. I was too busy
+singing at the ceiling. Goddesses forgive me, I was too busy singing.
+<strong>player:</strong> It's not your fault, Khan.
+<strong>khan:</strong> I know it isn't! It's yours, you stupid gloomy
+little German. So we're going to fix it. She pours the rest down the
+sink in the corner and keeps the tap running way after it's empty, just
+staring at the drain, and you can't tell if she's praying or just really
+mad. <strong>player:</strong> Are you gonna tell Hisame?
+<strong>khan:</strong> I don't know yet. Have you eaten?
+<strong>player:</strong> No. <strong>khan:</strong> Then put your shoes
+on! The ramen place by the station is open till eleven, and you're
+getting the big one, and I'm watching you eat all of it.</p>
+</blockquote>
+<h3 id="146-lore-the-test-excerpts-had-to-assume-check-these">14.6 Lore
+the test excerpts had to assume (check these)</h3>
+<ul>
+<li><strong>The oath's wording.</strong> The excerpts used "serve her,
+run for her, until she releases you", sworn as children in the training
+yard. Your prologue has Spießkönig say only that the codex can release
+them from the house but not from her oath.</li>
+<li><strong>"Blink three."</strong> The excerpts took it to mean three
+seconds until the gates open, answered "Aye" when ready.</li>
+<li><strong>Field size.</strong> Your story has sixteen at the Satsuki
+and the Yūshun. The real races run eighteen. The excerpts now follow
+you.</li>
+<li><strong>König's eyes.</strong> Your profile says creamy white irises
+on dark gray sclera; <em>Of Expatriation</em> has "Cold. Blue." The
+rewrite uses the profile.</li>
+<li><strong>Khan's drum</strong> has never been explained. The excerpts
+made it a hand drum for prayer that hangs over her bed.</li>
+</ul>
+<p><strong>Files:</strong> every round, grade, blind snippet set,
+judgment and answer key is in
+<code>docs/rewrite/calibration/</code>.</p>
+<h3 id="147-what-the-rewrite-reviewers-kept-fixing">14.7 What the
+rewrite reviewers kept fixing</h3>
+<p>About 25 writers rewrote the game from this study, and a second set
+of reviewers went over every script. These are the fixes the reviewers
+made most often, so check for them before anybody else has to.</p>
+<ul>
+<li><strong>Explaining a term twice.</strong> A writer glosses the
+Institute, keitai or the codex in a side scene when the prologue or
+story already did. On the main path a term gets one gloss; everywhere
+else it gets half a clause at most.</li>
+<li><strong>Talking about a scene the player may not have seen.</strong>
+"Like the window table", "the bangs were crooked again". Events fire in
+different orders for different players, so a line can only refer back to
+something that is certain to have happened.</li>
+<li><strong>Claiming a first time.</strong> "The first time a first-year
+calls you senpai", "first time said out loud". Two files can both claim
+the same first. Avoid it, or make sure only one scene can come
+first.</li>
+<li><strong>Leaking what a character knows.</strong> "I signed that
+hungover" said to Hisame hands her the secret. Nobody learns about the
+drinking from a slip in dialogue; they see it, smell it or catch
+it.</li>
+<li><strong>A pet word becomes a tic.</strong> "Hon" thirteen times for
+Flora, "Oh my goddesses" eight times for Man O' War, "sorry" piled onto
+Caviar. Once or twice per file is a voice; more is a tic.</li>
+<li><strong>The old tells come back under pressure:</strong> "Okay."
+beats, lists of three, counted gags ("Twice."), sitcom callbacks, wry
+tails, endings that rest on a food or an object without a line saying
+what it means.</li>
+<li><strong>Horse-racing words</strong> hide in kept lines: stall,
+gallop, furlong, weighing room, tack, stable for a team. Runners have
+gates, training strips, the last 200 meters, the tunnel and houses.
+Paddock is fine.</li>
+<li><strong>Invented details clash across files.</strong> Two writers
+each named a chicken; one made Biscuit a chicken when the source has
+Biscuit as the dog. When you invent something, search the other scripts
+first, and list it in your notes.</li>
+<li><strong>Khan going quiet the wrong way.</strong> Worried Khan drops
+her voice but keeps her words. Several writers wrote her a one-word
+reply. Quiet, yes; terse, never.</li>
+</ul>
+<p>The full list of what the rewrite invented is in
+<code>docs/rewrite/INVENTED.md</code>.</p>
+<hr />
+<h2 id="15-knobs-you-can-turn">15. Knobs you can turn</h2>
+<p>Defaults chosen for the rewrite. Change any and tell the next
+pass.</p>
+<ol type="1">
+<li><strong>Person and tense of narration.</strong> Default: second
+person, present ("You win."), as the game has it now. Alternative: third
+person past like <em>Expatriation</em> ("Lüft won."). Second person
+suits a game where the player chooses; your own fiction is third
+person.</li>
+<li><strong>Sentence length target.</strong> Default: narration averages
+~14–16 words, with one long comma-chain sentence (30+) in most scenes.
+Raise it to move closer to your fiction (20+), or lower it for
+speed.</li>
+<li><strong>Narrator personality.</strong> Default: an aside ("dude",
+"honestly", a question to the reader) about once every two or three
+scenes. More = more like your fanfic narrator; less = more neutral.</li>
+<li><strong>Swearing density.</strong> Default: teenagers swear
+casually, in moderation; big swears at emotional peaks. Lüft and Man O'
+War the most, König and Caviar almost never, Khan in oaths ("by the
+damned goddesses").</li>
+<li><strong>Explanation depth.</strong> Default: a 6–12 word gloss at
+first mention. More = closer to your mini-lectures; less = the player
+figures it out.</li>
+<li><strong>The smooth register from <em>Expatriation</em>'s second
+half.</strong> Default: only at the biggest moments (the Yūshun-level
+scenes, the finale).</li>
+<li><strong>Dumb-conversation ratio.</strong> Default: about one in
+three social/evening scenes is about nothing and changes nothing but a
+small bond tick.</li>
+<li><strong>Itsuki &amp; Yuki</strong> as the game's race commentators.
+Default: yes.</li>
+<li><strong>Host</strong> (Lüft's roommate in <em>Expatriation</em>)
+doesn't exist in the game: Khan took her place and borrowed her bratty
+side. Default: leave Host out. She could cameo as a radio-club girl in
+the dorm if you want her.</li>
+<li><strong>Linder</strong>: stone-faced at work, starstruck and nervous
+in private (blend of <em>Expatriation</em> and the game). Default:
+blend.</li>
+<li><strong>Spelling.</strong> Default: American, per your writing.</li>
+<li><strong>The Director and Hisame's names.</strong> They're
+placeholders you said I control. Default: the rewrite proposes names in
+the script; keep or change.</li>
+<li><strong>Speech wobble.</strong> Default: theatrical characters
+misfire about one grand word or clause per long speech, and teen run-ons
+can lose their grammar (6.0.1). Turn it down if you want the game
+cleaner than your fiction, or up to match your first chapters.</li>
+<li><strong>Speech length.</strong> Default: in any scene with real
+feeling, at least one 30–70 word speech. Your passages have one in
+nearly every scene.</li>
+</ol>
+<hr />
+<h2 id="16-the-one-page-checklist">16. The one-page checklist</h2>
+<p>Before any line goes in the game:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Would a teenager say this out loud?
+(Skip for König, adults.)</label></li>
+<li><label><input type="checkbox" />Is anything named that the player
+hasn't been told about, and does it matter to the story? Explain the
+stakes, briefly. Don't footnote words that don't matter
+(17.4).</label></li>
+<li><label><input type="checkbox" />Does the scene say what's physically
+happening, with at least one specific object or number?</label></li>
+<li><label><input type="checkbox" />Do the line lengths vary: some 1–3
+words, some longer, maybe one run-on?</label></li>
+<li><label><input type="checkbox" />Is there at least one moment that's
+dumb, petty, or off-topic?</label></li>
+<li><label><input type="checkbox" />Does any line answer a question
+nobody asked? Does every line answer the last one? (It
+shouldn't.)</label></li>
+<li><label><input type="checkbox" />Does it end on an action, a dumb
+line, or an interruption, not a zinger or a moral?</label></li>
+<li><label><input type="checkbox" />No em dashes. "…" not "...".
+American spelling.</label></li>
+<li><label><input type="checkbox" />No narrator closer that comments on
+the scene.</label></li>
+<li><label><input type="checkbox" />No stock AI words (section 12, item
+11).</label></li>
+<li><label><input type="checkbox" />Khan: adjectives vary (one, two,
+rarely three), Eejee only at peaks, never knows what she hasn't
+seen.</label></li>
+<li><label><input type="checkbox" />König: short, controlled, petty
+underneath, chess not tea, no wise lines.</label></li>
+<li><label><input type="checkbox" />Ears and tails emote.</label></li>
+<li><label><input type="checkbox" />Is it shorter than it was? If not,
+is every extra word explaining something or making someone sound
+real?</label></li>
+<li><label><input type="checkbox" />Does a quiet gesture or an object
+carry the meaning alone? Say what it means or what she feels, plainly
+(14.3).</label></li>
+<li><label><input type="checkbox" />Any narration sentence with a wry
+little tail ("…which is somehow worse")? Cut the tail.</label></li>
+<li><label><input type="checkbox" />Does Lüft get at least one line
+back?</label></li>
+<li><label><input type="checkbox" />Anything loud? Then there's an ear
+reaction, and it's a different one from last time.</label></li>
+<li><label><input type="checkbox" />In serious scenes: one line from the
+room (the carwash move, 7.2) and a mishearing or "What?" if it
+fits.</label></li>
+<li><label><input type="checkbox" />Any formula from the ban list
+(14.4)?</label></li>
+<li><label><input type="checkbox" />Every fact checked against
+<code>docs/rewrite/CONTINUITY.md</code>?</label></li>
+<li><label><input type="checkbox" />Did you keep the flourishes
+(hyperbole, a chatty aside, an odd grand word)? Plain everywhere is
+flattened, not fixed.</label></li>
+<li><label><input type="checkbox" />In a scene with feeling, does
+somebody make a real speech (30+ words) and say the feeling out loud?
+(6.0)</label></li>
+<li><label><input type="checkbox" />Is the joke a character being over
+the top, or a deadpan echo or prop gag? (It should be the
+first.)</label></li>
+<li><label><input type="checkbox" />Stammers: mostly letter-stammers
+("I-I", "W-What")?</label></li>
+<li><label><input type="checkbox" />Any simile or metaphor? Cut it
+unless it's pain, noise or fear, plain, and the only one in the scene
+(17.1).</label></li>
+<li><label><input type="checkbox" />Does the event open with one plain
+sentence of who wants what? Is the premise something that happens in a
+dorm (17.2)?</label></li>
+<li><label><input type="checkbox" />Read the exchange out loud: does
+each line follow from the one before (17.3)?</label></li>
+<li><label><input type="checkbox" />Menus and descriptions: what it
+does, nothing else (17.5).</label></li>
+</ul>
+<hr />
+<h2
+id="17-round-two-your-docx-edits-and-three-new-complaints-read-this-first">17.
+Round two: your DOCX edits and three new complaints (read this
+first)</h2>
+<p>On December 14 you read the rewrite script and started editing the
+Word file. By 18:14 you'd changed 331 places: most of the prologue, the
+story events and the endings, plus Khan's mail, Man O' War's mail, the
+menus and the race tactics. Then you sent three complaints:</p>
+<ol type="1">
+<li>Way too many similes and metaphors.</li>
+<li>A lot of random events are "out there". Wacky, quirky. "Just be
+simple and concise, like, 'Flora wants to hangout.' It's that
+simple!"</li>
+<li>Some dialogue still flows horribly.</li>
+</ol>
+<p>Your edits are the best evidence there is, because they show what you
+do when you fix a line yourself. Everything below comes from them. Where
+this section disagrees with an older one, this section wins.</p>
+<h3 id="171-similes-and-metaphors">17.1 Similes and metaphors</h3>
+<p>The count isn't the problem. Your fiction has about 4.4 similes per
+1,000 words, and the rewrite has 2.5. The problem is what kind they are
+and where they go.</p>
+<p>Yours are physical, and they come at the peak of a moment, about a
+body or a noise:</p>
+<ul>
+<li>"The horn blared, and it split her head open like an axe."</li>
+<li>"Her legs lit up like a struck match."</li>
+<li>"…shaking like a wet dog."</li>
+<li>(your edit) "the blare ringing you like a baby shakes a rattle"</li>
+</ul>
+<p>The rewrite's are decorations and jokes, and they turn up in quiet
+moments, menus and mail:</p>
+<ul>
+<li>"like a library book", "like a sock on a washing line", "like a wall
+of fish tanks", "like a lighthouse in a vine"</li>
+<li>"a wall that won't stop talking", "the bar starts looking at you
+like you owe it money", "a tortoise with a grudge"</li>
+<li>objects with feelings: "the floor… doesn't want anything from you",
+"the only thing in the world that sounds like it knows what it's doing",
+"Snow eats sound", depression "sitting on the end of this bed like it
+paid for half the room"</li>
+</ul>
+<p>You cut every one of these you reached. "You look like a Monday. Like
+a Monday in February." became "You look like a rag." "The ceiling has a
+crack in it shaped like a river" lost the river.</p>
+<p><strong>Rules</strong></p>
+<ol type="1">
+<li>Default to none. Say the thing plainly.</li>
+<li>At most one in a scene, and only for pain, noise, fear, or a body
+pushed past its limit. Use a plain, common picture (an axe, a wet dog, a
+struck match), not a clever one.</li>
+<li>Never in menus, descriptions, invitations, mail, goals, chatter or
+race tactics.</li>
+<li>Objects don't want, know, owe or wait. The ceiling, the floor, the
+bar, the fog, the drink and the depression are just things.</li>
+<li>No metaphor at the end of a line to make it land. End on the plain
+fact, or on a feeling said plainly (17.5).</li>
+<li>Someone may use one when they talk, if it's how they talk and it's
+dumb or blunt: Man O' War's "Like a… dumb song you listen to too much!"
+Not a polished one.</li>
+</ol>
+<p><code>python3 docs/rewrite/tools/similes.py FILE.md</code> lists the
+ones a script still has. It can't see bare metaphors, so read for those
+too.</p>
+<h3 id="172-random-events-simple-and-concise">17.2 Random events: simple
+and concise</h3>
+<p>"Out there" means the setup is a staged comic bit: torn betting slips
+taped up on Khan's shelf with incense burning at each end, Khan blessing
+a swan, Flora naming the aphids as she squashes them, König standing in
+the tomato vines "like a lighthouse", a stranger crying into a towel
+with your name on it, a cow with a name, a rug on fire.</p>
+<p>Your own fixes show the other way:</p>
+<ul>
+<li>"A note in Khan's enormous capitals… COME UP. BRING NOTHING. I HAVE
+MANDARINS." became "Please converse with me. Great."</li>
+<li>Man O' War's note: "NEW THING. tell no one. 8pm" became "Hi. Hangout
+with me. Thanks. MOW"</li>
+<li>"Khan wants you at evening prayer. 'You don't have to believe! Just
+kneel next to me and look sullen…'" became "Khan wants you at evening
+prayer."</li>
+<li>Goals: "Keep Flight from burning down Dormitory B." became "Burn
+something." "Get through one interview without hiding behind anyone."
+became "Get through an interview calmly."</li>
+</ul>
+<p><strong>Rules</strong></p>
+<ol type="1">
+<li>An event opens with one plain sentence: who wants what, or what
+happened. "Flora wants to hang out." "Khan's back late from training."
+"Your name's in the racing paper." "Caviar's mum sent photos."</li>
+<li>The premise is something that happens to teenage athletes living in
+a dorm: eating, training, studying, hanging out, talking, a fight, mail,
+TV, going out, a race result, a bad night, being sick, money, home.</li>
+<li>The color goes in what people say and how they act in the scene, not
+in an elaborate setup. One odd detail is plenty, and only if that person
+would really do it.</li>
+<li>Cut the bit: a setup that only exists for its punchline.</li>
+<li>Invitations and mail are what a person would actually send.
+Short.</li>
+</ol>
+<h3 id="173-dialogue-that-flows">17.3 Dialogue that flows</h3>
+<p>What you did in your edits:</p>
+<ul>
+<li><strong>Answer the line before, or ask about it.</strong> Lüft asks
+how the spirits feel. Khan: "What, to be with Eejee?" Then, "Like having
+a stream of wind on you at all time, if the wind loved you." Flight:
+"You keep coming back. Why are you here?"</li>
+<li><strong>Short turns, traded.</strong> Long explaining speeches got
+cut down to "Pretty much!" and "It isn't, Koni'." When a speech is
+needed, split it with a reaction in between.</li>
+<li><strong>People stall and restart.</strong> "That's.. good. It's
+good." "It was… err. On your grandmother's fax." "F..Fuck the codex!"
+"Ah.. Goddesses, It works." "I… Then I'll stop talking." Use it when
+someone is moved, caught out or nervous, not in every line.</li>
+<li><strong>Lüft reacts like a teenager.</strong> "Oh, fuck." "Huh?"
+"Cool..." "Jeez, dude." "That's really weird." "Ah. That's… really
+weird." Then the other person reacts to her reaction: "Shut up! You
+simply don't appreciate good craft."</li>
+<li><strong>No button lines.</strong> You cut the clever closers:
+"Nobody asked her to come." "Don't tell anyone it helped." "Your legs
+can send the bill later." End on something plain.</li>
+<li><strong>Swearing is ordinary.</strong> "What the fuck?!" "Shit, is
+anyone listening?" "I saw, dipshit." "Then go win the ones she didn't,
+jackass." "Sucks."</li>
+<li><strong>Nicknames.</strong> Lüft calls König "Koni'" when it's warm,
+and Caviar "Cavi'". Man O' War calls Caviar "cavi" and calls people
+"dude", "girl", "bro".</li>
+</ul>
+<p>A quick test: read the exchange out loud as two people. If any line
+doesn't follow from the one before, or someone says something nobody
+would say back, fix the join, not the words.</p>
+<h3 id="174-narration-say-the-feeling">17.4 Narration: say the
+feeling</h3>
+<ul>
+<li><strong>You add one plain sentence of feeling after a
+picture.</strong> "It's horrifying, really. The absolute loyalty they
+have for the crown." "You kind of feel bad. Sweet girl." "It's sweet, in
+a way." "You note how short these conversations are getting." Words like
+<em>really</em>, <em>kind of</em>, <em>rather</em> and <em>pretty
+much</em> are your voice here.</li>
+<li><strong>You cut wry tails.</strong> "Nobody at window fourteen has
+ever asked anybody anything." went. "At seven you take two seconds off
+your 1600 out of pure spite." became "Great."</li>
+<li><strong>Explain stakes, not words.</strong> You added why "Duchess"
+splits the house ("it's been hard to tell who's an ally or not") and why
+the Director takes Lüft in. You deleted the glosses on "Blink three" and
+on the Belmont. Explain how people feel and what a situation means.
+Don't footnote a term just because it's foreign.</li>
+</ul>
+<h3 id="175-menus-and-descriptions-mechanical-and-short">17.5 Menus and
+descriptions: mechanical and short</h3>
+<p>You cut every flavor tail out of the interface:</p>
+<ul>
+<li>"Listening to noise on purpose at the audiology clinic, louder every
+week…" became "Raise Adaptation &amp; Stress."</li>
+<li>"Top speed. Matters most at the break and in the final spurt."
+became "Top speed."</li>
+<li>"Sleep it off. Restores energy, lowers stress." became "Restores
+energy, lowers stress."</li>
+<li>Race tactics now say the trade: "Quicker start. Chance to fail."
+"Lose some length, but spend less stamina." "With high power, force
+yourself out of the crowd."</li>
+<li>Training lines lost their endings: "Squats and deadlifts in the
+weight room." "Hill repeats up the bank behind the track."</li>
+</ul>
+<p>A description says what it does. A training or result line says what
+happened, in one short sentence.</p>
+<p><strong>Round three (Dec 14, your words): "Explanation of features
+doesn't need to sound cool. It needs to say what it does, or what this
+button does, concise and fast."</strong> That covers every DESC, HINT,
+LOCK, REASON, tooltip, help line and button label:</p>
+<ul>
+<li>Lead with the effect, in the game's own terms: the stat, meter or
+person it moves, and which way. "Raise Adaptation &amp; Stress."
+"Restores energy, lowers stress." "Based on Race Results, raise
+Honor."</li>
+<li>Say the cost or the catch in a few words when there is one: "Quicker
+start. Chance to fail." "High stamina cost."</li>
+<li>A requirement is a list, not a sentence: "Honor 50+ or Direct Invite
+or Challenge".</li>
+<li>No scene-setting, no jokes, no second sentence that only adds mood.
+Names can stay as they are; the line under the name does the work.</li>
+<li>Check the code before writing an effect. A description that promises
+something the button doesn't do is worse than a dull one.</li>
+</ul>
+<h3 id="176-voices-updated">17.6 Voices, updated</h3>
+<ul>
+<li><strong>Khan's mail:</strong> proper capitals, no emoji, kaomoji or
+stars, formal and intense: "I will devour you." "You will receive one
+blessing tonight! Ok? Ok." "Stupid!" "Rude rude! Horrible!" "Do you like
+lavender? I will bathe you in lavender soap and bless your skin with
+this beautiful, goddess-given scent!"</li>
+<li><strong>Khan's faith is fiercer and stranger</strong> than the
+rewrite had it. Eejee talks to her in everyday life ("Eejee says we're
+gay! Did you know that?"), she turns mid-scene to answer a spirit, and
+when someone hurts Lüft she says she'll "break their bones and bloodlet
+them for sacrifice". She's a zealot who is also loving, not a cute
+church girl.</li>
+<li><strong>Round three (your words): "Khan should be a bit more…
+'vile'. She's a zealot, not just a devout follower, and <em>would</em>
+do some gruesome things like say she'd bleed for someone. Insane,
+yeah."</strong> So her devotion is physical and frightening, and she
+says it like it's normal: she'd bleed for you, open her palm on the
+shelf, fast until she faints, burn her own hair as an offering, carry a
+stone in her shoe to keep a vow, wish plagues and broken bones on
+whoever hurts you, and describe heathen afterlives in detail at
+breakfast. It lives in what she says and does inside ordinary scenes;
+it's never a new wacky set piece (17.2 still holds). The love is real,
+and so is the blood. She doesn't wink, and the narration doesn't make it
+cute. Use it at her big moments and drop it casually into small ones,
+the way other people mention the weather. Keep her energy, her caps, her
+pet names, and her mail's formal capitals.</li>
+<li><strong>Man O' War's mail:</strong> lowercase texting slang: "hey
+bro", "lowk", "ur choices ig", "FLASHY ASF", "freaaaky", "Buttheart".
+<em>Flashy</em> is her word.</li>
+<li><strong>König:</strong> fewer words, and she stammers when it
+matters ("I… Then I'll stop talking."). She can say "I, for one, still
+love you."</li>
+<li><strong>Linder:</strong> warmer. In the endings he tells Lüft he's
+proud of her.</li>
+<li><strong>The Director:</strong> louder and sillier ("Tazuna will have
+my head! Haha!", "You've defiled my beautiful flowers, after
+all.").</li>
+<li><strong>Endings:</strong> every ending's subtitle is now Lüft
+looking back, first person, starting "And I…": "And I wish I could have
+done more." "And for a while, I was a star like you, my sister."</li>
+<li><strong>Romance choices</strong> are one word: "Pursue" /
+"Waver".</li>
+</ul>
+<h3 id="177-lore-you-changed-now-in-continuity">17.7 Lore you changed
+(now in CONTINUITY)</h3>
+<p>Tracen's tracksuits are red, not blue. Lüft's silks are white with a
+teal line. Hisame calls Khan "Khan", not "Agnes". Venus speaks German
+with a thick French accent. The Tracen girls say Linder likes Light
+Hello, the event coordinator. The Director's assistant is Tazuna. Man O'
+War is learning Korean. Khan has a rosary. The house's three teachings
+are <strong>the Gaze, the Pace and the Form</strong> (your ruling: the
+Form overrules the Stride). The date spot is "The Yamanote line, all the
+way round" again (you changed it back). Caviar is Australian, from
+Victoria, with <strong>Filipino heritage on her mother's side and
+Ethiopian on her father's</strong>. The About page now says the game is
+set in an alternate universe of Umamusume, and that some of its
+characters appear. <strong>Round three: "Umamusume" replaces every
+mention of the word horse</strong> (see 11.1).</p>
+<h3 id="178-your-notes-inside-the-script">17.8 Your notes inside the
+script</h3>
+<p>You write notes to the next pass in brackets, like "(creator note:
+have this encounter add stress.)". The importer keeps them as notes, and
+the pass that applies the script follows them.</p>
+<hr />
+<h2
+id="appendix-a-how-real-people-talk-the-full-research-brief">Appendix A.
+How real people talk: the full research brief</h2>
+<p>For: teen girls at a racing boarding academy plus a few adults, set
+2002–2004. Every quote below is copied from a real transcript, chat log,
+study, or (where marked) a film transcription. I didn't invent any
+quotes. Where I couldn't reach a primary transcript, the pattern is
+described from the paper and marked "(described)".</p>
+<hr />
+<h3 id="0-source-key-and-transcript-conventions">0. Source key and
+transcript conventions</h3>
+<p><strong>[SBC] Santa Barbara Corpus of Spoken American
+English</strong> (Du Bois et al., real recordings from roughly
+1988–1996; free transcripts, CC BY-ND 3.0). <a
+href="https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english">https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english</a>
+Conversations used:</p>
+<ul>
+<li>SBC009 <em>Zero Equals Zero</em>: teenage couple, Alabama. She's
+helping him study for a math test.</li>
+<li>SBC013 <em>Appease the Monster</em>: family birthday, lots of
+overlap.</li>
+<li>SBC019 <em>Doesn't Work in this Household</em>: family. The
+junior-high kids are doing homework.</li>
+<li>SBC024 <em>Risk</em>: couple in their early 20s playing a computer
+game.</li>
+<li>SBC028 <em>Hey Cutie Pie</em>: long-distance couple in their early
+20s, on the phone.</li>
+<li>SBC033 <em>Guilt</em>: big family. A 23-year-old argues with her
+mother.</li>
+<li>SBC034 <em>What Time is it Now?</em>: couple in their early 20s,
+late night.</li>
+<li>SBC042 <em>Stay Out of It</em>: three teenage sisters, their mother
+and stepfather. A grounding dispute plays out during Saturday
+chores.</li>
+<li>SBC047 <em>On the Lot</em>: cousins. One of them just broke up with
+his girlfriend.</li>
+<li>SBC050 <em>Just Wanna Hang</em>: four female roommates aged 20–21,
+University of Vermont, in the kitchen.</li>
+<li>SBC058 <em>Swingin' Kid</em>: a single mom and her 11-year-old
+son.</li>
+<li>SBC007 <em>A Tree's Life</em>: two sisters talking late at
+night.</li>
+</ul>
+<p>How I simplified the transcripts: I removed timestamps, breath marks,
+vowel lengthening and voice-quality codes. I kept <code>..</code> (short
+pause), <code>...</code> (longer pause), <code>--</code> (cut off
+mid-phrase), <code>wor-</code> (word cut off), <code>[ ]</code>
+(overlap, only where shown), <code>XX</code> (unintelligible), and
+<code>(laughs)</code> for laughter. <code>[...]</code> means I cut
+lines. Names are the corpus pseudonyms.</p>
+<p><strong>Other primary sources</strong> (full URLs in §6):</p>
+<ul>
+<li>Naomi Baron's AIM corpus: American University students, April
+2003.</li>
+<li>Ito &amp; Okabe: keitai-mail diaries, Tokyo, July–December
+2002.</li>
+<li>UCI SMS collection: ham texts from the NUS SMS Corpus plus Caroline
+Tagg's UK texts, mid-2000s.</li>
+<li>COLT (London teens aged 13–17, recorded 1993), via Palacios Martínez
+2011.</li>
+<li>Kiesling 2004 on "dude".</li>
+<li>A Loughborough conversation-analysis tutorial with a real teasing
+extract.</li>
+<li>Mayor, Bietti &amp; Bangerter 2025 on LLM-simulated
+conversation.</li>
+<li>Wikiquote transcriptions of <em>Lady Bird</em> (set in Sacramento,
+2002) and <em>Eighth Grade</em>.</li>
+</ul>
+<p><strong>Couldn't reach:</strong></p>
+<ul>
+<li>CallHome/CallFriend transcripts (TalkBank now requires a
+login).</li>
+<li>BNC2014 spoken (requires registration).</li>
+<li>Tagliamonte &amp; Denis 2008 full text (paywalled; its figures below
+are secondhand).</li>
+<li>Full screenplays of <em>Eighth Grade</em> and <em>Lady
+Bird</em>.</li>
+</ul>
+<hr />
+<h3 id="1-numbers-to-keep-in-mind">1. Numbers to keep in mind</h3>
+<ul>
+<li><strong>Turns are short.</strong> I counted five SBC conversations,
+splitting at every speaker change:
+<ul>
+<li>The median turn is 4–6 words.</li>
+<li>34–47% of turns are three words or fewer.</li>
+<li>In SBC050 (roommates), 47% of turns are three words or fewer, and
+13% are nothing but "Mhm / Mm / Yeah / Oh" backchannels. In SBC034
+(late-night couple), 18% are.</li>
+</ul></li>
+<li><strong>IM in 2003 was short too.</strong> Average transmission: 5.4
+words. 21.8% of transmissions were a single word. Closings averaged
+seven transmissions and about 32 seconds (Baron).</li>
+<li><strong>Abbreviations were rarer than the stereotype.</strong> In
+11,718 words of 2003 college IM, Baron found only 31 CMC abbreviations,
+90 CMC acronyms and 49 emoticons. Wikipedia, citing Baron, says 76 of
+the acronyms were LOL. Reports of Tagliamonte &amp; Denis's mid-2000s
+Toronto teen IM study (72 people aged 15–20, over a million words of IM)
+put stereotypical forms (lol, omg, ttyl) at roughly 2–3% of the
+vocabulary.</li>
+<li><strong>Laughter mostly isn't about jokes.</strong> Provine observed
+1,200 people laughing spontaneously. "Only 10% to 20% of the laughter
+episodes we witnessed followed anything joke-like," and "the speakers we
+observed laughed almost 50% more than their audiences."</li>
+<li><strong>Mishearings are constant.</strong> Across 12 languages,
+someone asks "huh?/what?/who?" about once every 1.4 minutes (Dingemanse
+et al. 2015).</li>
+<li><strong>LLM conversations versus human ones</strong> (Mayor et al.
+2025, on Switchboard phone calls):
+<ul>
+<li>LLM turns were 11%–590% longer.</li>
+<li>In one model, 77% of all turns started with "oh".</li>
+<li>"Okay" appeared in 83% of human closings and almost never in LLM
+closings.</li>
+<li>LLMs said "how are you" almost 100% of the time; humans did in under
+30% of calls.</li>
+<li>LLMs over-aligned with each other (copied each other's words and
+structures), and it got worse as the conversation went on. In humans,
+alignment tends to decrease.</li>
+</ul></li>
+<li><strong>Keitai, Tokyo, 2002.</strong> One teenage couple sent each
+other 34 and 56 messages a day on evenings at home. Students expected a
+reply within about thirty minutes (Ito &amp; Okabe).</li>
+</ul>
+<hr />
+<h3 id="2-patterns-with-real-examples">2. Patterns, with real
+examples</h3>
+<h4 id="21-non-answers-and-dodged-questions">2.1 Non-answers and dodged
+questions</h4>
+<p>Real people answer with "Nothing", "I don't know", a shrug word or a
+counter-question, and the asker often lets it go.</p>
+<pre><code>KENDRA:  ... What&#39;d you do Sabrina?
+SABRINA: ... Nothing. ... I left the phone in my bedroom last night, and so
+         I&#39;m grounded from the phone. ... It was an accident.</code></pre>
+<p>SBC042 [SBC]. "Nothing" comes first. She gives the real answer
+anyway.</p>
+<pre><code>KATHY:  .. Yeah, ... okay. ... Where&#39;s the test.
+NATHAN: ... There ain&#39;t no telling. ... (SIGH)
+KATHY:  You have it. ... I mean I have it. ... (laughs)</code></pre>
+<p>SBC009 [SBC], teenage couple.</p>
+<pre><code>FRANK:   You&#39;ve visited with Ron, and you&#39;ll also see him .. on the weekend.
+MELISSA: .. So what.
+JAN:     ... well,
+MELISSA: (SNORT) (laughs) That was rude (laughs).</code></pre>
+<p>SBC019 [SBC]. The junior-high kid dodges, then comments on her own
+rudeness.</p>
+<p><strong>Use it:</strong> let a question hit a wall and the talk move
+on. A "?" doesn't need an answer line.</p>
+<h4 id="22-answering-a-different-question-parallel-threads">2.2
+Answering a different question (parallel threads)</h4>
+<p>Two or three threads run at once, and people answer the one they care
+about.</p>
+<pre><code>SCOTT: ... Yep. ... How was work?
+KAREN: I&#39;m so tired.
+SCOTT: ... Tired.
+KAREN: It was -- It was okay, I left my bag there.</code></pre>
+<p>SBC034 [SBC].</p>
+<pre><code>DANA:  .. Whoops. ... What&#39;d you have for dinner?
+KELLY: Oh yeah it&#39;s a good flour.
+DANA:  .. Oh you made ... pasta.</code></pre>
+<p>SBC050 [SBC]. Kelly is still on the sugar-bowl topic from two turns
+earlier. Dana answers her own question by looking around.</p>
+<pre><code>DANA:  Where&#39;s your class.
+NANCY: ... Don&#39;t know. ... Dewey.
+DANA:  Probably what time?
+NANCY: ... I said I don&#39;t know. ... I have a ten fift-.
+DANA:  Oh. I thought you said ten fifteen. And I was like what?</code></pre>
+<p>SBC050 [SBC].</p>
+<h4 id="23-topic-drift-and-abrupt-topic-changes">2.3 Topic drift and
+abrupt topic changes</h4>
+<p>Topics change in the middle of arguments and stories, usually because
+something in the room caught someone's attention. Nobody flags the
+change.</p>
+<pre><code>KITTY:   You know Kendra, ... y- -- I don&#39;t know how many times I gotta tell you,
+         once you lie, ... once you lie,
+KENDRA:  XXX .. Are they having a carwash?
+KITTY:   you lose th- .. complete trust.
+SABRINA: ... No.
+KENDRA:  ... Yeah they are.
+KITTY:   .. Yeah that&#39;s what it is a,
+KENDRA:  We should have a carwash there.
+KITTY:   .. carwash and a bakesale. ... They&#39;re not getting any people though.</code></pre>
+<p>SBC042 [SBC]. The mother is mid-lecture and still answers the carwash
+question. Next: "KENDRA: ... Mm. ... Hot out."</p>
+<pre><code>KELLY: that was in their room too? The triple? Oh no. I hate ... bugs.
+DANA:  That&#39;s just a ... fly.
+KELLY: Um, ... the other girl that was in the,</code></pre>
+<p>SBC050 [SBC].</p>
+<p>Here is the topic path of roughly the first ten minutes of SBC050 (a
+16-minute recording), with no point: sister's bread → cute cutting board
+→ is your sister homesick → "I miss my house" → bugs → who used to live
+on our floor → "I'm so exhausted," staying in tonight → roommates walk
+in → "I gotta pee so bad" → the rude uncle at dinner → "Your grandma
+called" → plans for tonight → "We don't have cable" → class times →
+construction noise → how to cut a board for the fridge → "We need a
+saw."</p>
+<h4 id="24-phatic-talk-about-nothing-food-tiredness-the-bathroom">2.4
+Phatic talk about nothing (food, tiredness, the bathroom)</h4>
+<p>This is most of what friends say to each other.</p>
+<pre><code>DANA:  ... Gotta have some of my sister&#39;s bread. It is so .. good.
+KELLY: .. What -- Is it like regular bread, or is it,
+DANA:  No. .. Molasses.
+KELLY: ... Oh.
+DANA:  ... Oh, .. I love this bread. ... ... It&#39;s so good. ... Oh.</code></pre>
+<pre><code>NANCY: I gotta pee so bad.
+DANA:  ... How was dinner.
+KELLY: Uh-oh.
+NANCY: ... What?
+DANA:  How was dinner.
+NANCY: ... Late.</code></pre>
+<p>Both from SBC050 [SBC].</p>
+<p><strong>Keitai, Tokyo 2002 (translated).</strong> Messages that
+informants themselves called "insignificant": "I'm walking up the hill
+now," "I'm tired," "I guess I'll take a bath now," "just bought a pair
+of shoes!", "the episode today sucked today didn't it?" (Ito &amp;
+Okabe, <a
+href="https://www.dourish.com/classes/readings/ItoOkabe-TechnosocialSituations.pdf">https://www.dourish.com/classes/readings/ItoOkabe-TechnosocialSituations.pdf</a>).
+They call this <em>ambient virtual co-presence</em>: the message means
+"I'm here", not "here's some information".</p>
+<p><strong>SMS, mid-2000s.</strong> "I'm hungry buy smth home...",
+"Tired. I haven't slept well the past few nights.", "Lol grr my mom is
+taking forever with my prescription. Pharmacy is like 2 minutes away.
+Ugh." (UCI SMS collection, <a
+href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a>)</p>
+<h4 id="25-repetition-and-echoing">2.5 Repetition and echoing</h4>
+<p>People repeat themselves and each other. Echoing someone's words is a
+way of agreeing.</p>
+<pre><code>DANA:  ... Oh I don&#39;t, ... I miss my house.
+KELLY: ... Yeah. I miss ... my house.
+DANA:  I miss the feeling of being home,</code></pre>
+<pre><code>KELLY: We need a saw.
+DANA:  We need a saw.</code></pre>
+<p>Both from SBC050 [SBC].</p>
+<pre><code>SABRINA: ... Mom I&#39;m starting the dishwasher.
+KENDRA:  Let me tell you right now, I did not spend the night. ... This is stupid.
+SABRINA: Kendra, I&#39;m starting the dishwasher.</code></pre>
+<p>SBC042 [SBC]. Sabrina says it three times, and nobody acknowledges
+it. Elsewhere in the same argument Kendra says, "That was a joke. That
+was a joke." Hemingway uses the same device: "Would you please please
+please please please please please stop talking?" (<em>Hills Like White
+Elephants</em>, <a
+href="https://standardebooks.org/ebooks/ernest-hemingway/short-fiction/text/hills-like-white-elephants">https://standardebooks.org/ebooks/ernest-hemingway/short-fiction/text/hills-like-white-elephants</a>)</p>
+<h4 id="26-self-repair-and-false-starts">2.6 Self-repair and false
+starts</h4>
+<p>Speakers restart and swap words mid-sentence, and the listener
+doesn't comment. Schegloff, Jefferson &amp; Sacks (1977) showed that
+speakers overwhelmingly fix their own trouble, usually within the same
+turn. Being corrected by someone else is rarer, and it gets softened.
+(Described: <a
+href="https://muse.jhu.edu/article/453740/summary">https://muse.jhu.edu/article/453740/summary</a>)</p>
+<pre><code>DANA:  ... Oh was there free ice cre- -- Did you see anybody?</code></pre>
+<p>SBC050 [SBC].</p>
+<pre><code>KATHY: But, you have i- -- .. you have i square root of three, .. over square root
+       of three. ... I mean z- -- (laughs) i square root of two over three- --
+       square root of (laughs) three (laughs). I (laughs) can&#39;t even say it right.</code></pre>
+<p>SBC009 [SBC].</p>
+<pre><code>CURT:  ... That&#39;s what was making your car not stop. .. Not start.</code></pre>
+<p>SBC042 [SBC].</p>
+<p><strong>Use it:</strong> one restart in an emotional line is enough.
+Put the restart where the character changes her mind about how much to
+admit.</p>
+<h4 id="27-trailing-off">2.7 Trailing off</h4>
+<p>People stop mid-sentence because they assume you already know, they
+give up, or someone cuts in. The part they leave unsaid is often the
+important part.</p>
+<pre><code>DANA:  ... They were gonna come here.
+KELLY: ... Ah.
+DANA:  ... But, ...
+KELLY: ... I think I&#39;m totally just gonna sleep.</code></pre>
+<pre><code>ARIANNA: I don&#39;t know, he was just,
+KELLY:   Unhunh.
+ARIANNA: kind of a jerk.
+KELLY:   Your grandma called.</code></pre>
+<p>Both from SBC050 [SBC].</p>
+<pre><code>RICHARD: ... So, I don&#39;t know. i- it is a problem, because I, I I did have a nice
+         old lady and um, ... ... Kind of miss her and everything.</code></pre>
+<p>SBC047 [SBC]. The feeling ends in "and everything".</p>
+<h4 id="28-fillers-and-discourse-markers">2.8 Fillers and discourse
+markers</h4>
+<ul>
+<li><strong>"like"</strong> marks approximation or focus: "They left at
+like, ... quarter of eight." (SBC050); "I'm gonna wait till like, early
+in the morning" (SBC001). In my counts, "like" (every sense, verb
+included) ran about 38 per 1,000 words for the 20–21-year-old women in
+SBC050, against 6–10 in the teen and family conversations. Heavy "like"
+belongs to particular people. Not everyone uses it.</li>
+<li><strong>"I mean"</strong> corrects yourself: "You have it. ... I
+mean I have it." (SBC009)</li>
+<li><strong>"you know" and "whatever"</strong> recruit the listener or
+shrug: "If we wanna just hang out and drink. ... Whatever." / "Plus it's
+such a pain to drive home. .. Four hours or whatever?" (SBC050)</li>
+<li><strong>"so"</strong> works as an intensifier and as a trail-off
+ending: "It is so .. good." / "And uh, Woody hasn't called yet so."
+(SBC050). Tagliamonte &amp; Roberts (2005) tracked intensifiers in
+<em>Friends</em> (1994–2004): really, very and so were the most
+frequent, and a secondhand summary (Wachter 2012) reports that "so" rose
+across the seasons, led by the female characters (<a
+href="https://dup.silverchair.com/american-speech/article/80/3/280/5437/SO-WEIRD-SO-COOL-SO-INNOVATIVE-THE-USE-OF">https://dup.silverchair.com/american-speech/article/80/3/280/5437/SO-WEIRD-SO-COOL-SO-INNOVATIVE-THE-USE-OF</a>).
+An attested "so not" from the 1990s: "I'm so not hungry right now, it's
+hard for me to think about food." (SBC024)</li>
+<li><strong>"um/uh"</strong> ran about 4–7 per 1,000 words in every SBC
+conversation I counted. People pause before hard words and in lists, not
+evenly.</li>
+<li><strong>"dude"</strong> (Kiesling 2004): 59.5% of tokens came at the
+start of the utterance and 27% at the end. Most uses were man-to-man.
+The second most common pairing was woman-to-woman: women used it "when
+they were commiserating about something bad or being in an unfortunate
+position", in confrontations, and when telling someone to do something.
+One cool, nonchalant use from his data: "Everybody plays that damn game,
+dude." (<a
+href="https://linguist150.stanford.edu/readings/Kiesling2004.pdf">https://linguist150.stanford.edu/readings/Kiesling2004.pdf</a>)</li>
+<li><strong>"oh"</strong> signals "news to me". Humans use it to open
+<em>short</em> listener turns ("oh for sure"). LLMs put it at the start
+of long speeches (Mayor et al.).</li>
+</ul>
+<h4 id="29-mishearing-and-what">2.9 Mishearing and "what?"</h4>
+<pre><code>CURT:  ... Do you remember the uh, ... X program on TV, .. about hunter virus,
+KITTY: ... About what virus?
+CURT:  .. Hunter virus,
+KITTY: ... Hutter. ... What&#39;s that about. I don&#39;t re- I don&#39;t remember.</code></pre>
+<pre><code>CURT:    ... You know that oil light in your car,
+SABRINA: ... I had an oil leak?
+CURT:    ... The oil light.
+SABRINA: .. Oh.</code></pre>
+<p>Both from SBC042 [SBC]. When they can, people ask a specific repair
+question ("About what virus?") rather than a bare "Huh?" (Dingemanse et
+al. 2015, <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759">https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759</a>).</p>
+<h4 id="210-laughter-and-lol">2.10 Laughter and "lol"</h4>
+<p>Laughter mostly follows banal remarks, agreement and embarrassment,
+and people laugh during their own sentences.</p>
+<pre><code>KELLY: ... That is the cutest cutting board. Isn&#39;t it?
+DANA:  I (laughs) know.
+KELLY: (laughs) I love it (laughs).
+DANA:  (laughs) .. Little piggies. ... You wanna piece of toast?</code></pre>
+<p>SBC050 [SBC].</p>
+<pre><code>NATHAN: Cause I sure didn&#39;t catch it the (laughs) first (laughs) time (laughs).</code></pre>
+<p>SBC009 [SBC].</p>
+<p>Provine's examples of banal remarks that came before laughs: "Where
+have you been?" and "It was nice meeting you, too" (<a
+href="https://www.psychologytoday.com/us/articles/200011/the-science-of-laughter">https://www.psychologytoday.com/us/articles/200011/the-science-of-laughter</a>).</p>
+<p>In text: "Lol boo I was hoping for a laugh", "Lol alright i was
+thinkin that too haha" (SMS). In 2002 keitai, kaomoji did the job: "Ugh.
+I just finished (&gt;<em>&lt;). I'm wasted! It was so busy." / "Whew.
+Good job. (&gt;</em>&lt;)" (Ito &amp; Okabe).</p>
+<h4 id="211-teasing-and-ritual-insults-between-friends">2.11 Teasing and
+ritual insults between friends</h4>
+<p>Drew (1987, "Po-faced receipts of teases") found that teases target
+someone who is "overdoing" something: complaining, boasting,
+exaggerating. The target usually answers po-faced, correcting or denying
+the tease even when she knows it's a joke. A minority play along or
+ignore it. (Described: <a
+href="https://emcawiki.net/Drew1987">https://emcawiki.net/Drew1987</a>)</p>
+<pre><code>Lyn: =you look like (.) ↑Fa:gin
+Zoe: eh HUHh HAhh h[ahh
+[...]
+Zoe: =w&#39; maybe I am.
+Lyn: y&#39; just need th&#39; little gloves, with / th&#39; ↑fingers out.
+[...]
+Zoe: (°v&#39; funny°)</code></pre>
+<p>Real recording, used in the Loughborough CA tutorial: <a
+href="https://learn.lboro.ac.uk/ludata/cx/ca-tutorials/analysis2.htm">https://learn.lboro.ac.uk/ludata/cx/ca-tutorials/analysis2.htm</a>.
+Zoe laughs, then plays along, then Lyn pushes it one step too far and
+gets a sour "very funny".</p>
+<pre><code>MELISSA: It&#39;s erasable, and I am not marking on it.
+BRETT:   ... I don&#39;t care if it&#39;s erasable. Don&#39;t touch it.
+MELISSA: ... I didn&#39;t.
+BRETT:   ... I know. .. don&#39;t.
+MELISSA: That&#39;s actually very good lettering sir.
+BRETT:   ... I know.</code></pre>
+<p>SBC019 [SBC], siblings.</p>
+<pre><code>JENN:   I totally agree.
+[...]
+LEANNE: Jennifer, you&#39;re agreeing with yourself (laughs).
+JENN:   Yes.
+BILL:   (laughs) I (laughs) agree. .. She totally agreed with herself.
+[...]
+DON:    I totally agree with me.</code></pre>
+<p>SBC033 [SBC]. The group jumps on a tiny slip and repeats it until
+it's dead.</p>
+<p>London teens (COLT, 1993): "Shut up you fool" (Palacios Martínez
+2011, <a
+href="https://dialnet.unirioja.es/descarga/articulo/3691384.pdf">https://dialnet.unirioja.es/descarga/articulo/3691384.pdf</a>).
+Mild insults work as everyday address.</p>
+<h4 id="212-one-word-turns-and-backchannels">2.12 One-word turns and
+backchannels</h4>
+<p>"Mhm." "Mm." "Oh." "Unhunh." "Late." "Na." In SBC050, 13% of all
+turns are a bare backchannel. Humans use "uh-huh" on its own; LLMs tend
+to follow it with a full turn (Mayor et al.).</p>
+<pre><code>DANA:  ... Oh was there free ice cre- -- Did you see anybody?
+KELLY: ... Na. ... I saw that girl, .. Amanda?</code></pre>
+<p>SBC050 [SBC]. "Na," then she answers anyway.</p>
+<h4 id="213-overlaps-and-interruptions">2.13 Overlaps and
+interruptions</h4>
+<p>Sacks, Schegloff &amp; Jefferson (1974): one person talks at a time
+overwhelmingly, but overlaps are "common, but brief" (described). The
+gap between turns is typically around 200 ms across languages (Stivers
+et al. 2009, described).</p>
+<pre><code>MARCI:  [That wa-] -- That made me mad.
+KENDRA: ... Mad.
+WENDY:  [I wa]s so mad.
+MARCI:  [XXX] -- I was [mad,
+WENDY:  [doo-doo-doo-doo, .. doo-doo-doo].
+MARCI:  in the head].
+[...]
+KENDRA: [How mad] were [you].
+MARCI:  ... Oh, fairly.</code></pre>
+<p>SBC013 [SBC]. The topic is that the store stopped carrying a white
+grape soda. The whole family piles on with mockery and singing.</p>
+<p>Gerwig's direction, as Florence Pugh relayed it: "You should never
+finish your line before someone else has started theirs." (<a
+href="https://faroutmagazine.co.uk/florence-pugh-genius-greta-gerwig-dialogue/">https://faroutmagazine.co.uk/florence-pugh-genius-greta-gerwig-dialogue/</a>)</p>
+<h4 id="214-people-not-listening">2.14 People not listening</h4>
+<p>The dishwasher lines in 2.5 (said three times, never acknowledged)
+and the flour answer in 2.2 are the clearest cases. Another:</p>
+<pre><code>STEVEN: ... Mom look.
+SHERI:  Unhunh what.
+STEVEN: Look at my shoes.</code></pre>
+<p>SBC058 [SBC]. Kids often have to ask twice before anyone attends.</p>
+<h4 id="215-stories-told-badly">2.15 Stories told badly</h4>
+<p>Real stories start in the middle, back up to explain, get co-told by
+whoever else was there, repeat the punchline, and end with "anyway" or
+with nothing at all.</p>
+<pre><code>ARIANNA: This uh -- The girl was like, oh, ... we- -- Like he has a lot of money
+         but he&#39;s, ... like, ... like, ... I don&#39;t know, like Blane, he&#39;s like kinda
+         rude. Isn&#39;t he? .. Like he was like,
+NANCY:   ... He&#39;s just a weirdo.
+DANA:    Did he make fun of you?
+ARIANNA: I don&#39;t know. He really bugs me. [...] Cause she brought him clams? Like he
+         had clams? [...] he&#39;s like no. That&#39;s for steak. Keep trying.
+[...]
+NANCY:   Not like, oh I want this. He&#39;s like keep trying.</code></pre>
+<p>SBC050 [SBC].</p>
+<pre><code>KAREN: .. (laughs) ... So it was pretty wild.
+SCOTT: ... Uhuh.
+KAREN: ... I have to pee.</code></pre>
+<p>SBC034 [SBC]. This ends a long co-housing anecdote with no real
+point, and the listener gives it a flat "Uhuh".</p>
+<pre><code>DANA:    Yeah. and I was like,
+[...]
+DANA:    But anyway.
+NANCY:   .. The best strawberry daiquiri.</code></pre>
+<p>SBC050 [SBC].</p>
+<h4 id="216-how-arguments-really-go">2.16 How arguments really go</h4>
+<p>They go in circles, cite evidence nobody checks, bring up old
+grievances, and the side remarks keep running.</p>
+<pre><code>KENDRA: Talk to Melanie&#39;s mom. Her mom would know. ... I&#39;ll have Melanie call you.
+KITTY:  ... Oh,
+KENDRA: Her mom call you,
+KITTY:  right, right,
+KENDRA: her mom wouldn&#39;t lie,
+KITTY:  right, Melanie will call me to confirm your lie,
+KENDRA: .. Melanie lies but,
+KITTY:  you&#39;ll get a hold of her first. I know how that works.
+KENDRA: No Melanie&#39;s mom.
+KITTY:  ... I thought Melanie didn&#39;t have a phone.
+[...]
+KITTY:  ... Yeah, another lie. Remember?
+KENDRA: That was a long time ago.</code></pre>
+<p>SBC042 [SBC]. Kendra's petty evidence: "I think if I spent the night
+I would've took a shower." / "See if I spent the night Mom, you'd think
+I'd still be in my uniform?" Meanwhile Sabrina says ".. I'm hungry."
+and, later, "Back hurts."</p>
+<p>Kotthoff (1993): once a dispute is under way, the usual softeners
+("well", hesitation) drop out and people are expected to defend their
+positions. It's the <em>concessions</em> that come with reluctance and
+hedging. (Described: <a
+href="https://www.cambridge.org/core/journals/language-in-society/article/disagreement-and-concession-in-disputes-on-the-context-sensitivity-of-preference-structures/083137A4286CF71D8579852C9BB08BFF">https://www.cambridge.org/core/journals/language-in-society/article/disagreement-and-concession-in-disputes-on-the-context-sensitivity-of-preference-structures/083137A4286CF71D8579852C9BB08BFF</a>)</p>
+<p><em>Lady Bird</em> (scripted, set in 2002; Wikiquote transcription,
+<a
+href="https://en.wikiquote.org/wiki/Lady_Bird_(film)">https://en.wikiquote.org/wiki/Lady_Bird_(film)</a>).
+The fight is about feet, really about something else, and it stops dead
+when a dress appears:</p>
+<pre><code>Marion:    If you&#39;re tired, we can sit down.
+Lady Bird: I&#39;m not tired.
+Marion:    Oh, okay. I just couldn&#39;t tell because you were dragging your feet.
+[...]
+Lady Bird: You are SO INFURIATING!
+Marion:    Please stop yelling.
+Lady Bird: I&#39;m not yelling.
+Lady Bird: [Marion picks out a pink dress] Oh, it&#39;s perfect!</code></pre>
+<p>A best-friend fight from the same film: "There is no role of the
+Tempest!" / "It is the titular role!" It escalates into insulting each
+other's mothers.</p>
+<h4 id="217-how-comfort-is-really-given">2.17 How comfort is really
+given</h4>
+<p>It's short and practical: take their side, say one line, then change
+the subject or ask about logistics.</p>
+<pre><code>RICHARD: Wait till she calls you and everything. But , you know, that&#39;s not right.
+FRED:    ... Yeah. That&#39;s hard man.
+[...]
+RICHARD: It&#39;s lonely coming home after putting in t- twelve hours on the lot. [...]
+FRED:    ... Yeah. ... Y- are y- -- Are you working twelve hours? .. You&#39;re gonna be,</code></pre>
+<p>SBC047 [SBC]. Fred's comfort is "Yeah," then a question about the
+work schedule.</p>
+<pre><code>Jill: awww…;-(
+Jill: i&#39;m sorry
+Jill: if it makes you feel any better, i&#39;m being held captive by two of Julie&#39;s papers</code></pre>
+<p>AIM, 2003 (Baron, <a
+href="https://scholarworks.iu.edu/journals/index.php/li/article/view/37586">https://scholarworks.iu.edu/journals/index.php/li/article/view/37586</a>).
+Sympathy, then her own small misery as a gift.</p>
+<pre><code>SHERI:  I&#39;ve got a really bad dental problem. Or something with my mouth.
+STEVEN: ... Poor Mom.</code></pre>
+<p>SBC058 [SBC]. An 11-year-old's whole comfort speech.</p>
+<p>SMS: "I love u 2 babe! R u sure everything is alrite. Is he being an
+idiot? Txt bak girlie". In SBC007 a sister vents about a housemate and
+gets "Yeah." "Mhm." "It is really hard living with another couple."
+"That's right. ... That's right."</p>
+<p>Jefferson's troubles-talk research (1984, 1988; described): people
+move <em>stepwise</em> out of talking about a trouble, often straight
+into cheerful, "inappropriately next-positioned" topics. Jefferson &amp;
+Lee (1981) found that a recipient who jumps to advice tends to get it
+rejected. <a
+href="https://emcawiki.net/Jefferson1984a">https://emcawiki.net/Jefferson1984a</a></p>
+<h4 id="218-how-affection-and-flirting-really-sound">2.18 How affection
+and flirting really sound</h4>
+<p>It comes out as teasing, mock insults, gross-out jokes, competition
+and laughing at each other. Nobody makes declarations.</p>
+<pre><code>NATHAN: .. She&#39;s like, leave me alone. ... (laughs) Do I deserve this (laughs).
+[...]
+KATHY:  (laughs) What. I wanna rewind it and hear that back again.</code></pre>
+<p>SBC009 [SBC]. This teenage couple's whole recording is algebra and
+the dog. The affection is entirely in the laughing.</p>
+<pre><code>DAN:      .. There you go thinking again.
+JENNIFER: .. Smart ass. .. (KISS) .. Smart ass.
+[...]
+JENNIFER: ... Ah, you suck. Watch this. ... Looser.
+[...]
+JENNIFER: ... I&#39;m gonna whip your butt.
+DAN:      You think so. hunh?
+JENNIFER: ... Yeah.
+DAN:      Un-unh. ... (laughs) ... ... That&#39;s all I get?</code></pre>
+<p>SBC024 [SBC].</p>
+<pre><code>JEFF: I&#39;ll wash her feet with my mouth.
+JILL: (laughs) Aw honey (laughs), how are you.
+JEFF: (laughs) after a ten mile run.
+JILL: Ew. .. (laughs)
+JEFF: I would.
+JILL: .. Ew.
+JEFF: I would.
+JILL: Ew.</code></pre>
+<p>SBC028 [SBC].</p>
+<p>A teen deflecting a flirt (<em>Lady Bird</em>, Wikiquote): "It's
+weird you shake hands." / "Yeah." / [...] / "I wasn't flirting." / "I
+wish you had been."</p>
+<p>A keitai couple in 2002 (translated): "Gee I wish I could go see
+fireworks ( ; _ ; )" / "So let's go together! I asked you!" / "sniff
+sniff sniff ( ; _ ; ) Can't if I have a meeting! I have to stay late!"
+[...] "I get to see you tomorrow so I guess I just have to hang in
+there! (^o^)" / "Right right. I still have a lot of work tonight. I
+can't sleep!" (Ito &amp; Okabe.) A teenage couple's messages ranged from
+"in-depth chat about relational issues" to "lightweight notification of
+their current activities and thoughts".</p>
+<h4 id="219-how-adults-talk-to-teens-and-how-teens-talk-back">2.19 How
+adults talk to teens (and how teens talk back)</h4>
+<ul>
+<li><strong>Requests dressed up as favors, met with stalling:</strong>
+<pre><code>SHERI:  .. Steven. You know what you could do, that would be just .. really helpful?
+STEVEN: ... Say it.
+[...]
+STEVEN: Tomorrow please, my feet are hurting.</code></pre>
+SBC058 [SBC].</li>
+<li><strong>Repeating a fact as if it were an argument:</strong>
+<pre><code>FRANK:   ... Melissa, it&#39;s nine o&#39;clock.
+MELISSA: I&#39;m not gonna do any better downstairs.
+FRANK:   It&#39;s nine o&#39;clock .. in the evening.</code></pre></li>
+<li><strong>Retracting a concession, and the kid's mock
+surrender:</strong>
+<pre><code>JAN:     You argued with me long enough, I changed my mind.
+MELISSA: .. Okay, .. I retract .. all my arguing. I totally agree. I should go
+         downstairs. Now can I stay up here?
+JAN:     .. No.</code></pre>
+Both from SBC019 [SBC].</li>
+<li><strong>Stock lines, and talking about the teen in front of
+her:</strong> "once you lie, [...] you lose th- .. complete trust." / "I
+know what you're doing. ... Seen this before." / to her husband: "Me and
+Kendra got in another fight." The adults also switch to their own
+logistics (mouse droppings in the insulation) in the middle of the
+fight. (SBC042)</li>
+<li><strong>A parent trying, and the teen deflecting with the literal
+truth</strong> (<em>Eighth Grade</em>, Wikiquote, <a
+href="https://en.wikiquote.org/wiki/Eighth_Grade_(film)">https://en.wikiquote.org/wiki/Eighth_Grade_(film)</a>):
+<pre><code>Mark:  What was in there?
+Kayla: Nothing, really. Um… Just sort of my hopes and dreams.
+Mark:  Right. And you&#39;re burning them?
+Kayla: Yeah.</code></pre></li>
+<li>Bo Burnham wanted to avoid "older people looking back on an
+experience with authority", and said that on set "the kids were always
+the final authority" on how kids talk (<a
+href="https://www.wgaeast.org/onwriting/bo-burnham-eighth-grade/">https://www.wgaeast.org/onwriting/bo-burnham-eighth-grade/</a>).</li>
+</ul>
+<h4 id="220-quotatives-and-vague-language">2.20 Quotatives and vague
+language</h4>
+<ul>
+<li><strong>"be like" / "go":</strong> "and she goes well we have this
+kind and this kind [...] he's like no. That's for steak. Keep trying."
+(SBC050); "I ‘as like Hotdog GO GO. / he was like there's a bus."
+(Kiesling). Tagliamonte &amp; D'Arcy (2004) studied Toronto youth
+recorded in fall 2002: "be like" was the leading quotative (described).
+London: "I goes don't you dare, you little cat!" (COLT 1993); "I was
+like "oh my god, I passed"" (SCOSE, cited in Palacios Martínez
+2011).</li>
+<li><strong>General extenders:</strong> "And we have that house, at the
+Cape and stuff," / "It was like next town over or something like that?"
+(SBC050). In COLT, "and that" was the most common extender, then "and
+everything", then "and stuff" ("You can shut all the doors and
+everything"). Placeholder names: "Go up to Miss thingy." (Palacios
+Martínez 2011)</li>
+<li><strong>Reference without explanation:</strong> "I saw that girl, ..
+Amanda? That lived on our floor, ... the one with the weird laugh," /
+"that girl Laura. .. Lara, .. from New Jersey," (SBC050). Friends point
+at shared knowledge. They don't explain it.</li>
+</ul>
+<h4 id="221-how-texting-and-im-were-shaped-in-20022004">2.21 How texting
+and IM were shaped in 2002–2004</h4>
+<ul>
+<li><strong>Chunking:</strong> one sentence spread across several sends:
+"that must be nice / to be in love / in the spring" (Baron, AIM
+2003).</li>
+<li><strong>Long, fussy goodbyes</strong> (AIM 2003; Sally's "?" is
+probably a smiley the conversion mangled):
+<pre><code>Gale:  hey I gotta run
+Sally: Okay.
+Sally: I&#39;ll ttyl?
+Gale:  gotta do errands.
+Gale:  yep!!
+Sally: Okay.
+Sally: ?
+Gale:  talk to you soon
+Sally: Alrighty</code></pre></li>
+<li><strong>Reply pressure:</strong> "I am constantly checking my mail
+with the hopeful expectation that somebody has sent me a message. I
+always reply right away." (a Tokyo teen, Ito &amp; Okabe). The apology
+for a late reply is its own genre: "Aiyah sorry lor... I watch tv watch
+until i forgot 2 check my phone." (Singapore SMS)</li>
+<li><strong>Coordinating a meetup</strong> in small steps, Tokyo 2002:
+"Around what time are you going to Shibuya today?" / "About 3." / "Ok,
+I'll get in touch when I'm there." / "I'll be at Shibuya in about 10
+minutes." / "I'll wait at the back entrance of Quattro."</li>
+</ul>
+<hr />
+<h3 id="3-what-ai-dialogue-does-that-real-people-dont">3. What AI
+dialogue does that real people don't</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>AI tell</th>
+<th>What real speech does instead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Every line answers the line before it.</td>
+<td>Threads cross. Questions get dropped, dodged with "Nothing.", or
+answered two turns late ("Oh yeah it's a good flour.").</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Turns are long and complete.</td>
+<td>Median 4–6 words, and a third to half of turns are under four words.
+LLM turns ran 11–590% longer than human ones (Mayor et al.).</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Characters name their feelings precisely ("I feel hurt that you
+didn't trust me").</td>
+<td>Feelings leak out through complaints about something nearby: "This
+is stupid." "I'm grounded for nothing." "My hair looks like a mess."
+"Kind of miss her and everything."</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Quips, aphorisms, zingers.</td>
+<td>Real jokes are dumb and situational ("Now the ghosts'll get it." /
+"Little piggies."), and the laugh comes from the relationship, not the
+wording.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Balanced two-clause sentences, triplets, "it's not X, it's Y".</td>
+<td>Run-ons glued with "and then", plus fragments and restarts.
+Wikipedia's "Signs of AI writing" lists negative parallelisms and the
+rule of three as tells.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Every exchange has a point.</td>
+<td>Twenty minutes of bread, cups and saws (SBC050). The point of phatic
+talk is staying in touch.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Nobody mishears or says "what?"</td>
+<td>Repair happens about once every 1.4 minutes ("About what virus?" "I
+had an oil leak?").</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Perfect grammar.</td>
+<td>"I would've took a shower." "There ain't no telling." "Me and Kendra
+got in another fight."</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>No fillers, or fillers sprinkled evenly.</td>
+<td>Fillers cluster at hard moments and vary by person. LLMs misplace
+them: 77% of one model's turns opened with "oh", "uh-huh" led into whole
+speeches, and "okay" barely appeared.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Characters sum up what the scene meant.</td>
+<td>Scenes end on logistics or bodily needs: "Be right back." "I have to
+pee." "Okay." Humans used "okay" in 83% of phone-call closings, LLMs
+almost never.</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Therapist-speak ("I hear you", "that's valid", "boundaries").</td>
+<td>"That's hard man." Then a practical question, or taking their side,
+or a small complaint of your own.</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Everyone agrees with and mirrors each other more and more.</td>
+<td>Humans align <em>less</em> over time. They disagree, ignore and
+half-agree ("I don't agree with you." / "I totally agree."). Mayor et
+al. found an "exaggerated preference for agreement" in LLM talk.</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Teens are articulate and always have the perfect comeback.</td>
+<td>Real teen comebacks: "So what." "That was a long time ago." "I
+didn't." "Two bad decisions!"</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Characters explain shared history to each other.</td>
+<td>"the one with the weird laugh". Mamet: "Any time two characters are
+talking about a third, the scene is a crock of shit."</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Openings with "hi, how are you".</td>
+<td>Friends start in the middle of something: SBC050 opens with "I
+thought they were gonna be back .. by now," and SBC028 with "How's my
+favorite girl in the world."</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Flirting through declarations and eloquent compliments.</td>
+<td>"Ew." "Smart ass." "I'm gonna whip your butt." Laughing at each
+other's mistakes.</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>Laughter only after jokes.</td>
+<td>Laughter after banal lines, and through your own sentence. Speakers
+laugh more than their audiences.</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>Tidy, equal turns.</td>
+<td>One person holds the floor with a story while the others go "Mhm".
+Overlaps. A third person drifts off to load the dishwasher.</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>Emotional topics wrap up cleanly.</td>
+<td>Trouble-talk dribbles off sideways into logistics ("Are you working
+twelve hours?").</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>No repetition.</td>
+<td>"That was a joke. That was a joke." / "We need a saw." "We need a
+saw." / "Ew." "I would." "Ew."</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>Every speaker has the same rhythm.</td>
+<td>Rhythm varies by person: Kelly's "like" density against Nancy's "...
+Late." Gerwig's scripts overlap people deliberately.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="4-20022004-teen-slang-and-texting">4. 2002–2004 teen slang and
+texting</h3>
+<h4 id="safe-for-the-period-attested-then-or-earlier">Safe for the
+period (attested then or earlier)</h4>
+<ul>
+<li><strong>Seen in real 1990s transcripts:</strong> like, totally ("I
+totally would"), so + adjective, "so not" ("I'm so not hungry"),
+awesome, sweet ("That's sweet"), psyched ("He's psyched"), sucks
+("That's the only thing that sucks"), cute, weirdo, jerk, bugs me, kills
+me ("She just kills me"), cracking up, hang / hang out ("I just wanna
+hang"), "or whatever", "and stuff" (all from SBC050, SBC024,
+SBC033).</li>
+<li><strong>Attested in a slang dictionary or by the American Dialect
+Society:</strong>
+<ul>
+<li>dude (Kiesling 2004)</li>
+<li>hella and tight (NorCal; Green's Dictionary of Slang cites hella
+from 1986/1993/2003, and <em>Lady Bird</em>'s 2002 Sacramento has
+"Jenna's hella tight")</li>
+<li>sketchy (Green's has 2004 citations)</li>
+<li>bling (Green's from 2000; MTV News in 2003 says the term was coined
+by a New Orleans rap family)</li>
+<li>crunk (Green's 1997–2000)</li>
+<li>"google" as a verb (ADS 2002 "most useful")</li>
+<li>blog (ADS 2002 "most likely to succeed")</li>
+<li>metrosexual (ADS 2003)</li>
+<li>phish (ADS 2004)</li>
+</ul></li>
+<li><strong>Period pop references that need no citation:</strong>
+"That's hot" (<em>The Simple Life</em>, from late 2003), "fetch"
+(<em>Mean Girls</em>, April 2004: a joke about slang that never catches
+on), <em>Punk'd</em> (2003).</li>
+<li><strong>Online words:</strong> lol, brb, ttyl, g2g, omg, :) and ;-)
+emoticons, "IM me", away message, buddy list, screen name, a/s/l (teen
+chat rooms, Tynes et al. 2004), noob, owned/pwned (gamers). AIM was the
+main platform for US teens and young adults in the early 2000s (Baron).
+Texting caught on in the US later than in the UK, Europe and Japan.</li>
+</ul>
+<h4 id="anachronistic-popularized-after-2005">Anachronistic (popularized
+after 2005)</h4>
+<p>rizz (Oxford Word of the Year 2023), no cap (2010s), lowkey/highkey
+as an everyday teen intensifier, slay (as all-purpose praise), it's
+giving, sus (mainstreamed around 2020), bae (Green's earliest 2014), on
+fleek (2014), YOLO (2011), selfie (Oxford WOTY 2013), FOMO, ghosting,
+stan as a verb (Green's citations for the fan sense start in 2017,
+though Eminem's song "Stan" was 2000), salty, extra, basic, lit, shook,
+"spill the tea" / "throw shade" (2010s mainstream), woke, adulting, "I
+can't even", "I'm dead", deadass, bruh, vibe check, simp, yeet, the ick,
+situationship, main character, rent free, understood the assignment,
+touch grass, delulu, mid, bussin, goated, ate, periodt, unalive, Netflix
+and chill, slide into DMs, ratio, group chat, podcast (ADS 2005),
+YouTube (2005), smartphone/app (iPhone 2007).</p>
+<p>Facebook launched in February 2004 for Harvard students only. MySpace
+launched in 2003 and peaked later. Both are wrong for a 2002–04 teen in
+Japan.</p>
+<p><strong>Likely late but unverified:</strong> saying "lol" or
+"oh-em-gee" out loud; "Awkward." as a one-word interjection; "epic
+fail"; "facepalm"; "FTW". Avoid them to be safe.</p>
+<h4 id="japan--keitai-if-the-academy-is-japanese">Japan / keitai (if the
+academy is Japanese)</h4>
+<ul>
+<li>Keitai mail was the teen medium. A 2002 survey reported that 89.2%
+of 12–19-year-olds used keitai email (as cited by Wikipedia, <a
+href="https://en.wikipedia.org/wiki/Japanese_mobile_phone_culture">https://en.wikipedia.org/wiki/Japanese_mobile_phone_culture</a>).</li>
+<li>i-mode emoji have existed since 1999 (Shigetaka Kurita's set of
+176).</li>
+<li>Kaomoji were everywhere. The 2002 logs show (&gt;_&lt;), ( ; _ ; )
+and (^o^).</li>
+<li>Gyaru-moji, an obscured script used mostly by young women, was at
+its peak in the early 2000s.</li>
+<li>Deco-mail (decorated mail) is mid-2000s; I couldn't verify the exact
+launch year.</li>
+<li><strong>Etiquette:</strong> reply within about 30 minutes; send
+ambient "I'm in the bath now" messages; apologize for slow replies; use
+calls for the long late-night talk and mail for everything else (Ito
+&amp; Okabe).</li>
+<li><strong>Anachronistic:</strong> "KY" (kūki yomenai) was a 2007
+buzzword nominee and was popularized by a 2008 book (Japan Times, <a
+href="https://www.japantimes.co.jp/life/2008/04/22/language/ky-style-japanese-express-yourself-alphabetically/">https://www.japantimes.co.jp/life/2008/04/22/language/ky-style-japanese-express-yourself-alphabetically/</a>).</li>
+<li><strong>Unclear:</strong> "orz" spread on the Korean web in 2003 and
+reached Urban Dictionary in 2004 (<a
+href="https://knowyourmeme.com/memes/orz">https://knowyourmeme.com/memes/orz</a>).
+It's plausible on a 2004 forum but risky in 2002.</li>
+</ul>
+<hr />
+<h3 id="5-putting-it-on-the-page-when-every-line-is-one-click">5.
+Putting it on the page when every line is one click</h3>
+<ol type="1">
+<li><strong>One click = one intonation unit.</strong> Real speech comes
+in short bursts (median 4–6 words). AIM users split sentences across
+sends, and readers already understand that rhythm. Break a long thought
+over 2–3 clicks from the same speaker instead of writing one long line.
+A click is a pause, so use it like one.</li>
+<li><strong>Give each scene a messiness budget.</strong> Choose one or
+two messy features per scene, such as a dropped question, a mishearing,
+or a side remark from the room, and keep the rest readable. Leonard's
+test still holds: "If it sounds like writing, I rewrite it." So does his
+tenth rule: "Try to leave out the part that readers tend to skip."</li>
+<li><strong>Fillers are seasoning, not texture.</strong> At most one
+filler per line, and give fillers to the right person. Kelly piles up
+"like"; Nancy speaks in one-word lines. Leonard on dialect: "Use
+regional dialect, patois, sparingly. ... Once you start spelling words
+in dialogue phonetically and loading the page with apostrophes, you
+won't be able to stop." The same goes for "like" and "um". <em>Eighth
+Grade</em>'s ums were reportedly written into the script (a Hollywood
+Reporter piece I could only see in search results, since it's
+paywalled), so they're placed, not sprayed.</li>
+<li><strong>Use the carwash move.</strong> During any serious exchange,
+give one character a single irrelevant line from the environment ("Are
+they having a carwash?", "I'm hungry.", "Mom I'm starting the
+dishwasher."). Let the serious speaker answer it, then carry on. It does
+more than any stage direction to make the scene feel real.</li>
+<li><strong>The real point goes in the tangent, or nowhere.</strong> The
+<em>Before</em> films put the scene's point inside digressions, and No
+Film School's breakdown of them stresses silence as well (<a
+href="https://nofilmschool.com/How-to-write-a-conversation">https://nofilmschool.com/How-to-write-a-conversation</a>).
+Hemingway never names the operation in <em>Hills Like White
+Elephants</em>. Mamet: "If you pretend the characters can't speak, and
+write a silent movie, you will be writing great drama."</li>
+<li><strong>Make silence its own click.</strong> A line that is just
+"..." or a short action beat (she pours juice) works as a turn. SBC050
+is full of <code>... ((POURS_JUICE)) ...</code>.</li>
+<li><strong>Interruptions:</strong> end the line with <code>--</code>
+and start the next speaker mid-thought. When two lines would overlap,
+show the second speaker talking over the first. Gerwig's rule ("never
+finish your line before someone else has started theirs") works on a
+click-through page as a cut-off line followed by the interrupter.</li>
+<li><strong>Make mishearings cheap.</strong> Three clicks: "What?" /
+repeat / different answer. Readers love it, and it costs no plot.</li>
+<li><strong>End scenes on logistics or the body.</strong> "Okay." "Be
+right back." "I have to pee." "Txt bak girlie." Never on a summary of
+what the scene meant.</li>
+<li><strong>Tags:</strong> Leonard: "Never use a verb other than 'said'
+to carry dialogue. ... The line of dialogue belongs to the character;
+the verb is the writer sticking his nose in." In a click-through format,
+the speaker label is the tag, so keep emotional adverbs out of the stage
+directions too.</li>
+<li><strong>Have the kids check it.</strong> Burnham: "the kids were
+always the final authority." Without real teens to ask, read each line
+aloud and ask whether a 15-year-old would say it to a friend, or only to
+a teacher.</li>
+<li><strong>Keep the spine readable.</strong> However meandering the
+talk, the reader should always know who's speaking and what the scene's
+one real thing is (the fight, the crush, the fear), even when nobody
+says it. Gerwig says "something like 95% of the script is exactly what's
+in the cut, and in the same order", and "I don't do any improvisation,
+and I don't change anything once I'm on set" (<a
+href="https://scriptmag.com/features/interview-greta-gerwig-writer-director-lady-bird">https://scriptmag.com/features/interview-greta-gerwig-writer-director-lady-bird</a>).
+Naturalism this controlled is engineered, not left to chance.</li>
+<li><strong>Teens deflect with literal answers.</strong> "Nothing,
+really. Um… Just sort of my hopes and dreams." The real feeling is
+stated as a throwaway, in plain words, and then dropped. That works
+better than a confession.</li>
+</ol>
+<hr />
+<h3 id="6-sources">6. Sources</h3>
+<p><strong>Primary conversation and chat data</strong></p>
+<ul>
+<li>Santa Barbara Corpus of Spoken American English, Du Bois et al.
+Transcripts SBC001–060: <a
+href="https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english">https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english</a>
+(archive: <a
+href="https://www.linguistics.ucsb.edu/sites/default/files/sitefiles/research/SBC/SBCorpus.zip">https://www.linguistics.ucsb.edu/sites/default/files/sitefiles/research/SBC/SBCorpus.zip</a>)</li>
+<li>Baron, N. (2010). Discourse structures in instant messaging: the
+case of utterance breaks. <em>Language@Internet</em> 7. AIM corpus
+collected April 2003: <a
+href="https://scholarworks.iu.edu/journals/index.php/li/article/view/37586">https://scholarworks.iu.edu/journals/index.php/li/article/view/37586</a></li>
+<li>Ito, M. &amp; Okabe, D. (2005). Technosocial situations: emergent
+structurings of mobile email use. Tokyo diaries, 2002: <a
+href="https://www.dourish.com/classes/readings/ItoOkabe-TechnosocialSituations.pdf">https://www.dourish.com/classes/readings/ItoOkabe-TechnosocialSituations.pdf</a></li>
+<li>UCI SMS Spam Collection; its ham subset comes from the NUS SMS
+Corpus and Tagg 2009: <a
+href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection">https://archive.ics.uci.edu/dataset/228/sms+spam+collection</a>
+(Tagg's thesis: <a
+href="http://etheses.bham.ac.uk/253/1/Tagg09PhD.pdf">http://etheses.bham.ac.uk/253/1/Tagg09PhD.pdf</a>)</li>
+<li>Palacios Martínez, I. (2011). The language of British teenagers
+(COLT 1993 and SCOSE examples). <em>Atlantis</em> 33.1: <a
+href="https://dialnet.unirioja.es/descarga/articulo/3691384.pdf">https://dialnet.unirioja.es/descarga/articulo/3691384.pdf</a></li>
+<li>Torgersen &amp; Gabrielatos (2009). Invariant tags in London English
+(COLT vs. Linguistic Innovators Corpus): <a
+href="https://eprints.lancs.ac.uk/id/eprint/26837/1/CL2009-InvariantTags.pdf">https://eprints.lancs.ac.uk/id/eprint/26837/1/CL2009-InvariantTags.pdf</a></li>
+<li>Loughborough CA tutorial (teasing extract, Drew 1987 data): <a
+href="https://learn.lboro.ac.uk/ludata/cx/ca-tutorials/analysis2.htm">https://learn.lboro.ac.uk/ludata/cx/ca-tutorials/analysis2.htm</a></li>
+<li>Tynes, Reynolds &amp; Greenfield (2004). Teen chat rooms (a/s/l): <a
+href="https://greenfieldlab.psych.ucla.edu/wp-content/uploads/sites/168/2019/06/28-trg2004-1.pdf">https://greenfieldlab.psych.ucla.edu/wp-content/uploads/sites/168/2019/06/28-trg2004-1.pdf</a></li>
+</ul>
+<p><strong>Linguistics and conversation analysis</strong></p>
+<ul>
+<li>Kiesling, S. (2004). Dude. <em>American Speech</em> 79(3): <a
+href="https://linguist150.stanford.edu/readings/Kiesling2004.pdf">https://linguist150.stanford.edu/readings/Kiesling2004.pdf</a></li>
+<li>Mayor, Bietti &amp; Bangerter (2025). Can large language models
+simulate spoken human conversations? <em>Cognitive Science</em>: <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12401190/">https://pmc.ncbi.nlm.nih.gov/articles/PMC12401190/</a></li>
+<li>Dingemanse et al. (2015). Universal principles in the repair of
+communication problems. <em>PLOS ONE</em>: <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759">https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759</a></li>
+<li>Schegloff, Jefferson &amp; Sacks (1977). The preference for
+self-correction. <em>Language</em> 53: <a
+href="https://muse.jhu.edu/article/453740/summary">https://muse.jhu.edu/article/453740/summary</a></li>
+<li>Sacks, Schegloff &amp; Jefferson (1974). A simplest systematics for
+the organization of turn-taking. <em>Language</em> 50 (described; no
+fetchable copy). Stivers et al. (2009) PNAS on turn timing
+(described).</li>
+<li>Drew (1987). Po-faced receipts of teases: <a
+href="https://emcawiki.net/Drew1987">https://emcawiki.net/Drew1987</a></li>
+<li>Jefferson (1984). Stepwise transition from talk about a trouble: <a
+href="https://emcawiki.net/Jefferson1984a">https://emcawiki.net/Jefferson1984a</a></li>
+<li>Kotthoff (1993). Disagreement and concession in disputes: <a
+href="https://www.cambridge.org/core/journals/language-in-society/article/disagreement-and-concession-in-disputes-on-the-context-sensitivity-of-preference-structures/083137A4286CF71D8579852C9BB08BFF">https://www.cambridge.org/core/journals/language-in-society/article/disagreement-and-concession-in-disputes-on-the-context-sensitivity-of-preference-structures/083137A4286CF71D8579852C9BB08BFF</a></li>
+<li>Tagliamonte &amp; D'Arcy (2004). He's like, she's like (Toronto
+youth, 2002 data): <a
+href="https://repository.upenn.edu/pwpl/vol10/iss2/20">https://repository.upenn.edu/pwpl/vol10/iss2/20</a></li>
+<li>Tagliamonte &amp; Roberts (2005). Intensifiers in <em>Friends</em>:
+<a
+href="https://dup.silverchair.com/american-speech/article/80/3/280/5437/SO-WEIRD-SO-COOL-SO-INNOVATIVE-THE-USE-OF">https://dup.silverchair.com/american-speech/article/80/3/280/5437/SO-WEIRD-SO-COOL-SO-INNOVATIVE-THE-USE-OF</a></li>
+<li>Tagliamonte &amp; Denis (2008). Linguistic ruin? LOL! (secondhand
+figures): <a
+href="https://ouci.dntb.gov.ua/works/4vp02ey9/">https://ouci.dntb.gov.ua/works/4vp02ey9/</a></li>
+<li>Provine on laughter: <a
+href="https://www.psychologytoday.com/us/articles/200011/the-science-of-laughter">https://www.psychologytoday.com/us/articles/200011/the-science-of-laughter</a></li>
+<li>Wikipedia, LOL (Baron's 2003 counts): <a
+href="https://en.wikipedia.org/wiki/LOL;">https://en.wikipedia.org/wiki/LOL;</a>
+Signs of AI writing: <a
+href="https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing">https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing</a></li>
+</ul>
+<p><strong>Craft</strong></p>
+<ul>
+<li>Elmore Leonard, 10 Rules (NYT 2001), as reproduced at <a
+href="https://fs.blog/elmore-leonard-10-rules-of-writing/">https://fs.blog/elmore-leonard-10-rules-of-writing/</a>
+and <a
+href="https://www.themarginalian.org/2013/08/21/elmore-leonard-10-rules-of-writing/">https://www.themarginalian.org/2013/08/21/elmore-leonard-10-rules-of-writing/</a></li>
+<li>David Mamet, memo to the writers of <em>The Unit</em>: <a
+href="https://gist.github.com/jm3/7882146">https://gist.github.com/jm3/7882146</a></li>
+<li>Bo Burnham, WGA East interview: <a
+href="https://www.wgaeast.org/onwriting/bo-burnham-eighth-grade/">https://www.wgaeast.org/onwriting/bo-burnham-eighth-grade/</a>
+; Hollywood Reporter on scripted ums: <a
+href="https://www.hollywoodreporter.com/features/making-eighth-grade-how-bo-burnham-brought-his-anxiety-screen-1162239">https://www.hollywoodreporter.com/features/making-eighth-grade-how-bo-burnham-brought-his-anxiety-screen-1162239</a>
+; NPR review: <a
+href="https://www.npr.org/2018/07/13/628385837/eighth-grade-captures-awkwardness-and-impermanence-of-american-adolescence">https://www.npr.org/2018/07/13/628385837/eighth-grade-captures-awkwardness-and-impermanence-of-american-adolescence</a></li>
+<li>Greta Gerwig, Script magazine: <a
+href="https://scriptmag.com/features/interview-greta-gerwig-writer-director-lady-bird">https://scriptmag.com/features/interview-greta-gerwig-writer-director-lady-bird</a>
+; Florence Pugh on Gerwig's overlap: <a
+href="https://faroutmagazine.co.uk/florence-pugh-genius-greta-gerwig-dialogue/">https://faroutmagazine.co.uk/florence-pugh-genius-greta-gerwig-dialogue/</a></li>
+<li><em>Before</em> trilogy conversation tips: <a
+href="https://nofilmschool.com/How-to-write-a-conversation">https://nofilmschool.com/How-to-write-a-conversation</a></li>
+<li>Hemingway, <em>Hills Like White Elephants</em> (1927): <a
+href="https://standardebooks.org/ebooks/ernest-hemingway/short-fiction/text/hills-like-white-elephants">https://standardebooks.org/ebooks/ernest-hemingway/short-fiction/text/hills-like-white-elephants</a></li>
+<li>Sally Rooney on dropping quotation marks (Stet interview): <a
+href="https://stetmag.com/?p=3434">https://stetmag.com/?p=3434</a></li>
+<li>Wikiquote: <em>Lady Bird</em> <a
+href="https://en.wikiquote.org/wiki/Lady_Bird_(film)">https://en.wikiquote.org/wiki/Lady_Bird_(film)</a>
+; <em>Eighth Grade</em> <a
+href="https://en.wikiquote.org/wiki/Eighth_Grade_(film)">https://en.wikiquote.org/wiki/Eighth_Grade_(film)</a></li>
+</ul>
+<p><strong>Slang dating</strong></p>
+<ul>
+<li>American Dialect Society, Words of the Year: <a
+href="https://americandialect.org/woty/all-of-the-words-of-the-year-1990-to-present/">https://americandialect.org/woty/all-of-the-words-of-the-year-1990-to-present/</a></li>
+<li>Green's Dictionary of Slang (dated citations for lowkey, bae, fleek,
+hella, sketchy, bling, crunk, stan): <a
+href="https://greensdictofslang.com/">https://greensdictofslang.com/</a></li>
+<li>Oxford Word of the Year 2023 (rizz): <a
+href="https://languages.oup.com/word-of-the-year-2023/">https://languages.oup.com/word-of-the-year-2023/</a></li>
+<li>Know Your Meme, orz: <a
+href="https://knowyourmeme.com/memes/orz">https://knowyourmeme.com/memes/orz</a>
+; Japan Times on KY: <a
+href="https://www.japantimes.co.jp/life/2008/04/22/language/ky-style-japanese-express-yourself-alphabetically/">https://www.japantimes.co.jp/life/2008/04/22/language/ky-style-japanese-express-yourself-alphabetically/</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# String table for js/ui/summary.js (USM)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+USM-0009	tracen	Tracen Academy
+USM-0009b	free	No one (free racer)
+USM-0009c	solo	Solo-taught
+USM-0009d	-	Solo-taught
+USM-0011	-	RECORD
+USM-0013	-	Career
+USM-0013b	-	${sm.years} year${sm.years === 1 ? '' : 's'} · ${sm.starts} starts · ${sm.wins} wins
+USM-0014	-	Graded
+USM-0015	-	Ran for
+USM-0016	-	Peak
+USM-0017	-	Purse
+USM-0018	-	Renown
+USM-0019	-	G1 victories: 
+USM-0021	-	FINAL STATS
+USM-0023	-	BONDS
+USM-0023b	gap	6px 16px

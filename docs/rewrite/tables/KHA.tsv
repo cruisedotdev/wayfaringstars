@@ -1,0 +1,577 @@
+# String table for js/content/paths/eureka_luft/depth/khan.js (KHA)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+KHA-0062	title	THE LINE
+KHA-0062b	sub	Room 214 · evening
+KHA-0064	-	There’s a strip of white tape down the middle of Room 214. You put it there after the third time she prayed over your bed with you still in it.
+KHA-0065	-	Khan treats it as a border.
+KHA-0066	-	khan: (one sock over the line) A diplomatic visit! I come in peace, with a mandarin and seven complaints.
+KHA-0068	text	Take the mandarin. Hear the complaints.
+KHA-0069	-	Complaint four is that you sigh in German. Complaint six is that you’re too thin.
+KHA-0069b	-	You eat the mandarin at her, one segment at a time. She counts it as a win.
+KHA-0070	text	Move the tape six inches onto her side.
+KHA-0071	-	She doesn’t notice until the morning.
+KHA-0071b	-	khan: ANNEXATION!
+KHA-0072	text	Ignore her until she goes back.
+KHA-0073	-	She lasts eleven minutes on your side. Then she sits down on the line itself, one leg in each country, and hums at you until lights out.
+KHA-0080	title	LABELLED
+KHA-0080b	sub	Room 214
+KHA-0082	-	Khan has bought a label maker, the old kind where you turn a wheel and squeeze, and every letter goes in with a crack.
+KHA-0083	-	!! The label maker cracks through a whole word beside your bed.
+KHA-0084	-	Your toothbrush says THE DUCHESS’S TOOTHBRUSH. Your lamp says LAMP OF THE MOST SULLEN WOMAN IN JAPAN.
+KHA-0085	-	khan: Now the goddesses will know whose everything is. It saves them time.
+KHA-0086	-	Your hand goes to your ear before you can stop it. She sees. The label maker goes in a drawer, and she does your pillow in marker pen instead.
+KHA-0088	text	Label her.
+KHA-0089	-	You write LOUD on a strip of tape and stick it to her forehead. She wears it to dinner, proud as hell.
+KHA-0090	text	Peel them all off.
+KHA-0091	-	It takes an hour. You miss one, under the desk: THE DUCHESS’S BEST FRIEND (ME).
+KHA-0091b	-	You find it a month later and leave it where it is.
+KHA-0100	title	THREE NIGHTS
+KHA-0100b	sub	Room 214
+KHA-0102	-	Khan has gone up Mount Takao for three nights to keep a vigil for the goddesses. She explained it to the whole corridor, twice. Nobody asked.
+KHA-0104	-	You couldn’t have heard her anyway. What you notice the first night is the shelf: no incense, no smoke, nobody kneeling in front of it.
+KHA-0106	-	The first night, Room 214 is silent. You sleep nine hours and wake up feeling like somebody else.
+KHA-0108	-	The second night you wake at five on the dot and lie there, waiting for the drum.
+KHA-0109	-	It’s on its nail.
+KHA-0111	-	The third night you give up and go out to the greenhouse.
+KHA-0112	-	flora: That’s four times you’ve looked at the door.
+KHA-0113	-	player: I’m not looking at the door.
+KHA-0114	-	flora: She’s back on Thursday, sweetheart.
+KHA-0116	text	“I don’t care when she’s back.”
+KHA-0117	-	flora: No, of course not.
+KHA-0117b	-	She hands you a watering can. You stay until it gets light.
+KHA-0118	text	“It’s too quiet.”
+KHA-0119	-	flora: There it is.
+KHA-0119b	-	She goes back to her seedlings. She’s smiling, and she’s careful to keep it pointed at them.
+KHA-0122	-	The third night you sit on the end of her bed, which you have never done, and look at the three goddesses on the shelf.
+KHA-0123	-	They look back. They don’t say anything either.
+KHA-0133	title	DOWN FROM THE MOUNTAIN
+KHA-0133b	sub	Room 214 · 06:10
+KHA-0135	-	khan: I HAVE COME DOWN FROM THE MOUNTAIN!
+KHA-0136	-	She kicks the door open with an armful of pine branches and a paper bag of Takao manjū. It’s ten past six in the morning.
+KHA-0138	-	!! The door bangs off the wall, with Khan’s yell right behind it.
+KHA-0139	-	It hurts the way it always does. Some idiot part of you sits up in bed glad.
+KHA-0141	-	You don’t hear a word. You feel the door hit the wall through the floor, and some idiot part of you sits up in bed glad.
+KHA-0143	-	She stops in the middle of the room and sniffs, once.
+KHA-0145	-	khan: You drank.
+KHA-0146	-	player: So?
+KHA-0147	-	khan: So nothing. So I’m back.
+KHA-0150	-	khan: You didn’t drink.
+KHA-0151	-	player: You can’t smell that.
+KHA-0152	-	khan: I can smell everything about you, you dreadful creature. It’s a curse.
+KHA-0154	-	khan: You missed me.
+KHA-0155	-	player: I slept for three nights straight.
+KHA-0156	-	khan: Liar. You have the face of somebody who lay awake listening for a drum.
+KHA-0158	-	She puts a manjū on your pillow without asking and watches you eat all of it.
+KHA-0159	-	khan: What?
+KHA-0160	-	player: Nothing.
+KHA-0161	-	khan: You were looking at me like I was a train you’d missed.
+KHA-0162	-	player: Get out of my light.
+KHA-0169	title	FIRST WORD
+KHA-0169b	sub	Room 214 · late
+KHA-0171	-	Khan has lost her voice. The nurse said three days of no talking, and Khan took it like a death sentence.
+KHA-0172	-	She’s been writing everything on a notepad in enormous capitals. Tonight she isn’t even doing that. She’s sitting on her bed with a scarf round her throat, looking at the wall.
+KHA-0173	-	You’ve read the same page of the racing form four times.
+KHA-0174	-	You’re waiting for her to start on your posture, you realise. She can’t.
+KHA-0175	prompt	The room is very quiet.
+KHA-0176	text	“Does it hurt?”
+KHA-0178	-	She stares at you. Then she grabs the notepad.
+KHA-0179	-	~ “YOU STARTED A CONVERSATION.”
+KHA-0180	-	player: I asked a question.
+KHA-0181	-	~ “WITH ME. ON PURPOSE. OUT LOUD.”
+KHA-0182	-	She underlines OUT LOUD three times, hard enough to go through the paper.
+KHA-0184	text	Read her the racing form.
+KHA-0186	-	You read her Sunday’s entries, every one, with the weights. It’s the most you’ve said to her in one go since you got here.
+KHA-0187	-	She listens with her eyes shut. When you stop, she holds up the notepad.
+KHA-0188	-	~ “AGAIN. SLOWER. DO THE VOICES.”
+KHA-0190	text	Throw the racing form at her.
+KHA-0192	-	It hits her shoulder. She looks round, delighted, and writes for a long time.
+KHA-0193	-	~ “YOU MISS ME TALKING.”
+KHA-0194	-	player: I miss you shutting up on purpose.
+KHA-0195	-	She crosses something out and holds the pad up again.
+KHA-0196	-	~ “SAME THING.”
+KHA-0199	-	Her voice comes back on Thursday. The first thing she uses it for is laughing at something you said on Tuesday.
+KHA-0208	title	THE DRUM
+KHA-0208b	sub	05:00
+KHA-0210	-	She left the drum. It still hangs on its nail over her stripped mattress, and you still wake at five every morning for it.
+KHA-0211	-	She left the drum in Room 214 when she moved out, and you took it with you when you left. It hangs on a nail over your bed now, and you still wake at five every morning for it.
+KHA-0212	-	This morning you get up and take it down.
+KHA-0213	-	It’s lighter than you expected. There’s a dark patch in the middle of the skin, worn there by years of the same hand.
+KHA-0215	text	Hit it once.
+KHA-0216	-	You feel it in your palm and your breastbone. That’s all you get now.
+KHA-0216b	-	!! The prayer drum booms under your palm.
+KHA-0216c	-	It goes through your skull the way it always did.
+KHA-0217	-	You hang it back up and sit on the edge of the bed until it gets light.
+KHA-0219	text	Put it back.
+KHA-0219b	-	You hang it back on the nail without a sound and go for a run in the dark.
+KHA-0229	title	CALIBRATION
+KHA-0229b	sub	Room 214
+KHA-0231	-	Khan reads you the evening scripture, the way she does every evening whether you want it or not. Tonight it’s at about a third of her usual volume, and she checks your face after every verse.
+KHA-0232	-	player: What are you doing?
+KHA-0233	-	khan: Calibrating. Is this acceptable to Her Grace’s magnificent, ridiculous ears? I can go lower. I practised on the goddesses all afternoon.
+KHA-0235	text	“That’s fine. That’s good.”
+KHA-0236	-	khan: Good.
+KHA-0236b	-	She reads the rest at exactly that volume. You’re asleep before the second goddess has finished with the first.
+KHA-0237	text	“Louder. I can’t hear the heresy.”
+KHA-0238	-	She grins and gives you the next verse right in your face.
+KHA-0238b	-	khan: AND THE SECOND GODDESS SAID: NO!
+KHA-0238c	-	!! Khan bellows the verse into your face.
+KHA-0238d	-	Then she drops back to a murmur, very pleased with herself.
+KHA-0245	title	THREAD
+KHA-0245b	sub	Room 214
+KHA-0247	-	Khan is sewing a new tassel onto the strap of her drum, squinting at the needle under the desk lamp.
+KHA-0248	-	khan: Come here. You have the eyes of a hawk and the personality of a slightly smaller hawk. Thread this.
+KHA-0250	-	You take the needle. Your hands won’t hold still, and the thread goes everywhere except the eye.
+KHA-0251	-	She watches your hands for a second. Then she takes the needle back, threads it first go, and starts telling you about yaks.
+KHA-0252	-	She talks about yaks for forty minutes. You don’t think she knows anything about yaks.
+KHA-0255	-	It goes through first time.
+KHA-0256	-	khan: Show-off.
+KHA-0258	text	Stay and hold the drum steady for her.
+KHA-0259	-	It takes her an hour to sew on one tassel. You’ve seen her do a button in thirty seconds.
+KHA-0260	text	Go back to your side of the room.
+KHA-0261	-	khan: Coward.
+KHA-0261b	-	player: Thief of my evening.
+KHA-0261c	-	khan: Ooh. Good one. Write that down for me.
+KHA-0269	title	SAYING IT
+KHA-0273	-	Dormitory D is on the far side of the track. You carry her drum over in both arms, like something that might spill.
+KHA-0274	-	You carry her drum down the east corridor to the guest room in both arms, like something that might spill.
+KHA-0275	-	You take two trains to where she lives now, with her drum in both arms like something that might spill.
+KHA-0276	-	She opens the door in her pyjamas. The goddesses are on a shelf behind her, with no incense lit.
+KHA-0277	-	khan: You told me to go.
+KHA-0278	-	player: You left this.
+KHA-0279	-	khan: I left it so you’d have something to throw out of a window.
+KHA-0280	-	player: I didn’t.
+KHA-0281	-	player: I don’t hate you. I tried. You were very good at it.
+KHA-0282	-	She takes the drum. Then she takes your sleeve and pulls you in through the door by it.
+KHA-0283	-	khan: The transfer office is going to hate us.
+KHA-0284	-	She moves back into Room 214 that weekend. The transfer office does hate you both.
+KHA-0285	-	khan: The bursar, I mean. The bursar is going to hate us.
+KHA-0285b	-	She moves into your room that weekend. He does.
+KHA-0286	-	khan: Your landlord, I mean. Your landlord is going to hate us.
+KHA-0286b	-	She moves in that weekend. He does.
+KHA-0290	-	You call Tokyo from the payphone at the bottom of the east stairs, at an hour when every squire in the Institute is asleep.
+KHA-0291	-	khan: (on the first ring) What’s wrong? Who died? Is it your sister?
+KHA-0292	-	player: Nobody died.
+KHA-0293	-	player: I don’t hate you. I tried, the whole time. It didn’t take.
+KHA-0294	-	The line hisses all the way from Tokyo.
+KHA-0295	-	khan: You called Japan from Bavaria in the middle of the night to tell me that?
+KHA-0296	-	player: Yes.
+KHA-0297	-	khan: (very quietly) That’s never happened before.
+KHA-0298	-	khan: For the record, you’re the best thing that ever happened to me. And I have met the goddesses.
+KHA-0300	text	Believe her.
+KHA-0300b	lockText	People say things long distance. It’s the line hiss.
+KHA-0301	-	player: Okay.
+KHA-0301b	-	khan: Okay? I give you the goddesses and you give me “okay”?
+KHA-0301c	-	player: Okay.
+KHA-0302	text	“You haven’t met many people.”
+KHA-0303	-	khan: I’ve met thousands. I’m wonderful at parties. Put more money in the phone.
+KHA-0305	-	The card runs out in the middle of whatever she says next. You stand at the bottom of the east stairs for a long time afterwards, and for once you don’t count them.
+KHA-0308	-	Lights out was an hour ago. Neither of you is asleep.
+KHA-0309	-	You can’t hear her in the dark, so you switch the desk lamp on. She blinks at you and sits up.
+KHA-0311	-	You’re on the floor of her room with your backs against the bed, not watching her television.
+KHA-0313	-	player: Khan.
+KHA-0314	-	khan: Mm.
+KHA-0315	-	player: I don’t hate you.
+KHA-0316	-	khan: Yes you do.
+KHA-0317	-	player: I don’t. I tried.
+KHA-0318	-	khan: I told you on the roof to hate me properly first.
+KHA-0318b	-	player: I did. It didn’t take.
+KHA-0319	-	She sits up so fast the bed frame hits the wall.
+KHA-0319b	-	She turns round so fast she knocks her tea over, and leaves it.
+KHA-0320	-	khan: Take it back. You have races. You have a sister to beat. I have been the most unbearable woman in Tokyo for you, I have been magnificent, and now you tell me it didn’t work?
+KHA-0321	-	player: It worked. I’m faster. I just don’t hate you.
+KHA-0322	-	She doesn’t say anything for a long time. For her, about six seconds.
+KHA-0323	-	khan: (very quietly) That’s never happened before.
+KHA-0324	prompt	She’s waiting for you to take it back.
+KHA-0325	text	Go to her.
+KHA-0326	-	You cross the tape. It’s two steps.
+KHA-0327	-	She meets you halfway. She has both hands on your face before you’ve decided what to do with yours.
+KHA-0328	-	It isn’t a good first kiss. Her nose is cold, and she laughs halfway through it.
+KHA-0330	text	“Say something, then.”
+KHA-0331	-	khan: I don’t have anything. I had adjectives. I had so many adjectives.
+KHA-0332	-	player: Use one.
+KHA-0333	-	khan: ...Mine.
+KHA-0334	-	player: That’s a pronoun.
+KHA-0335	-	khan: Don’t you DARE correct me right now.
+KHA-0336	-	She kisses you, mostly to shut you up.
+KHA-0339	-	khan: For the record, you’re the best thing that has ever happened in this room. And this room has had the goddesses in it.
+KHA-0341	text	Believe her.
+KHA-0341b	lockText	People say that. They don’t mean it.
+KHA-0342	-	player: Okay.
+KHA-0342b	-	khan: Okay? I give you the goddesses and you give me “okay”?
+KHA-0342c	-	player: Okay.
+KHA-0342d	-	She takes it.
+KHA-0343	text	“You haven’t met many people.”
+KHA-0344	-	khan: I’ve met thousands. I’m wonderful at parties.
+KHA-0344b	-	She doesn’t let go of your hand.
+KHA-0347	-	At five the next morning the drum doesn’t go. Half asleep, you hear her hum the dawn prayer under her breath, so low it hardly counts as sound.
+KHA-0348	-	At five the next morning she kneels at the shelf with the drum in her lap and doesn’t hit it. She mouths the dawn prayer instead, slowly, facing your bed.
+KHA-0350	-	In the morning she mails you a single heart. No capitals, no emoji. A minute later she sends forty more.
+KHA-0358	title	NOT YET
+KHA-0362	-	You start to say it. She puts one hand up.
+KHA-0363	-	khan: Don’t.
+KHA-0364	-	khan: Ask me when you’ve been dry long enough that I believe it. Not before.
+KHA-0368	-	You walk over to Dormitory D and knock. She talks to you through the door without opening it.
+KHA-0369	-	You go round to her door and knock. She talks to you through it without opening it.
+KHA-0370	-	khan: You told me to go, so I went. I did it properly.
+KHA-0371	-	khan: Come back when you mean this more than you meant that.
+KHA-0376	-	You start to say it. You get as far as “Khan, I...”
+KHA-0377	-	khan: You WHAT? You worship the goddesses at last? You want my drum? You’ve finally noticed my perfect posture?
+KHA-0378	-	player: Forget it.
+KHA-0379	-	khan: Never! I’m writing it down. “Khan, I.” I’ll treasure it forever.
+KHA-0380	-	She writes it on the back of her hand in marker and shows it to people all week.
+KHA-0384	-	You tell her. It comes out about four words long, and badly.
+KHA-0385	-	She stares at you, then laughs right in your face.
+KHA-0386	-	khan: HA!
+KHA-0387	-	khan: Oh, that’s low. You’re trying to rattle me before the weekend? I’m impressed. I’m genuinely impressed, you vicious little thing.
+KHA-0388	-	player: I wasn’t...
+KHA-0389	-	khan: You were. Do it on the track.
+KHA-0390	-	You run so angry the next morning that you can’t feel your feet.
+KHA-0395	-	On the line from Tokyo she goes quiet, which means she’s about to be kind. You hate it already.
+KHA-0396	-	She folds her hands in her lap, which is how she sits when she’s about to be kind. You hate it already.
+KHA-0397	-	khan: You asked me on the roof, too. I remember everything you say. It’s a terrible habit.
+KHA-0400	-	khan: You don’t fight me enough yet. You let me have the window and the last mandarin.
+KHA-0401	-	khan: Fight me for the window first. Win it. Then ask me again.
+KHA-0403	-	khan: You don’t know me yet, cutie. You know the drum and the shouting.
+KHA-0404	-	khan: You have races left, and you need me to be the worst thing in this building. If you go soft on me now, I can’t...
+KHA-0405	-	She stops. You’ve never heard her not finish a sentence.
+KHA-0406	-	khan: Not yet. Ask me again. I mean that part.
+KHA-0409	-	khan: You’ve known me less than a year, you impatient creature. My grandmother made my grandfather wait six before she let him near her stove.
+KHA-0410	-	khan: Ask me in our final year. Ask me properly then, and I’ll answer you properly.
+KHA-0412	-	khan: Not this year, cutie. Look how fast you’ve got, hating me. I want one more season of it.
+KHA-0413	-	khan: Wait until January. My grandmother made my grandfather wait six years, so you’re getting off lightly.
+KHA-0414	-	khan: Then ask me properly.
+KHA-0416	-	She goes back to her scripture. She reads the same verse three times.
+KHA-0428	title	ONE HUNDRED AND EIGHT
+KHA-0428b	sub	Room 214
+KHA-0430	-	You come back from the track and every surface in Room 214 is covered in paper.
+KHA-0431	-	Strips of it are taped to the window, the wardrobe, the insides of your boots. Each one has your name on it in red pen, with an insult underneath.
+KHA-0432	-	khan: One hundred and eight names for the most ungrateful runner in Tokyo! I’ll read you every one, every night, until you win something big enough to shut me up.
+KHA-0433	-	She clears her throat.
+KHA-0434	-	khan: The First Name. Eureka the Damp, Who Apologises With Her Feet.
+KHA-0435	-	khan: The Second Name. Eureka the Grey, Who Eats Rice One Grain at a Time Like a Sick Pigeon.
+KHA-0436	-	You laugh.
+KHA-0437	-	It surprises you as much as her. You don’t think you’ve laughed since Bavaria.
+KHA-0438	-	khan: What was that?
+KHA-0439	-	player: You spelled my name wrong on the wardrobe.
+KHA-0440	-	She checks. She did.
+KHA-0441	-	khan: You’re supposed to be FURIOUS. The girl before you threw a chair at me for the Second Name.
+KHA-0442	prompt	She’s standing in a hundred and eight insults, and she looks lost.
+KHA-0443	text	Help her take them down.
+KHA-0444	-	It takes an hour. She doesn’t read a single one aloud.
+KHA-0444b	-	At the end she holds the whole stack against her chest as if she isn’t sure whose it is.
+KHA-0445	text	Keep the Fifty-Third. It’s a good one.
+KHA-0446	-	The Fifty-Third Name is Eureka the Unbearable, Who Is Right About the Stars. You fold it into your racing wallet.
+KHA-0446b	-	She sees you do it. She’s quiet for the rest of the evening.
+KHA-0455	title	THE NOTEBOOK
+KHA-0455b	sub	Room 214 · behind the goddesses
+KHA-0457	-	The radiator knocks hard enough to shake the shelf, and something drops from behind the goddesses: a cheap school notebook with a rubber band round it.
+KHA-0458	-	You mean to put it back. It’s already open when you pick it up.
+KHA-0459	-	Five pages are used. Each one has a name at the top in her enormous capitals.
+KHA-0460	-	~ Page one. A name you know from the racing papers, and under it, in red: YŪSHUN HIMBA. Then: Stopped speaking to me the next morning.
+KHA-0461	-	~ Page two. A sprinter. TAKAMATSUNOMIYA KINEN. Stopped speaking to me at the party.
+KHA-0462	-	~ Page three. No race. Retired. She hated me the most and it wasn’t enough.
+KHA-0463	-	~ Page four. TENNŌ SHŌ (AUTUMN). Wrote to tell me I was the worst year of her life. Good.
+KHA-0464	-	~ Page five is yours. EUREKA LÜFT. Under it: She will hate me by... and a date, crossed out. Another date, crossed out. Six of them.
+KHA-0465	-	~ At the bottom, in newer ink: She won’t.
+KHA-0467	-	The door opens behind you.
+KHA-0468	-	khan: Ah.
+KHA-0469	prompt	She’s seen what you’re holding.
+KHA-0470	text	Put it back and say nothing.
+KHA-0471	-	She waits until you’ve sat down. Then she puts the rubber band back on and slides it behind the goddesses where it was.
+KHA-0471b	-	khan: Thank you.
+KHA-0471c	-	She doesn’t drum the next morning.
+KHA-0472	text	“Who were they?”
+KHA-0473	-	khan: Girls who are faster now.
+KHA-0473b	-	player: And they all...
+KHA-0473c	-	khan: Every one. That’s how you know it worked.
+KHA-0473d	-	She takes the notebook out of your hands, very gently.
+KHA-0473e	-	khan: It isn’t working on you. I don’t know why.
+KHA-0474	text	Write something under the last line.
+KHA-0475	-	You borrow her red pen. Under She won’t, you write: Correct.
+KHA-0475b	-	She reads it over your shoulder. Then she reads it again.
+KHA-0475c	-	khan: That’s my pen.
+KHA-0484	title	WHAT AM I FOR
+KHA-0484b	sub	03:00
+KHA-0487	-	At three in the morning the floor is shaking. You wake to find her kneeling at the shelf, rocking, hitting the boards with the flat of her hand.
+KHA-0489	-	At three in the morning you wake because Khan is talking, fast and low, in two languages. Neither of them is for you.
+KHA-0490	-	She’s kneeling at the shelf with her forehead almost on the boards, rocking.
+KHA-0492	-	The incense has burned down to the stubs. She’s been there for hours.
+KHA-0493	-	khan: (not to you) No. That isn’t fair. Make them say it properly.
+KHA-0494	-	khan: Eejee. Eejee, please. If she doesn’t hate me, what am I for?
+KHA-0495	-	You’ve seen her like this once before. You know not to touch her.
+KHA-0495b	-	You’ve never seen her like this.
+KHA-0496	-	player: Khan.
+KHA-0497	-	She turns her head. Her eyes are open, and she isn’t all the way behind them.
+KHA-0498	-	khan: They say I never made anybody fast. They say the girls were fast already, and all I ever did was make myself easy to leave.
+KHA-0499	-	khan: They say it like it’s good news.
+KHA-0500	prompt	She’s still kneeling.
+KHA-0501	text	Kneel down next to her.
+KHA-0502	-	The boards are freezing. Your knees hate it immediately.
+KHA-0502b	-	She leans on you all at once, heavier than you expected.
+KHA-0503	text	“Tell Eejee to go to hell.”
+KHA-0504	-	She blinks. Some of her comes back into her face.
+KHA-0504b	-	khan: (a wet laugh) Oh, they love it when you say that.
+KHA-0505	text	“Then stop being easy to leave.”
+KHA-0506	-	khan: How?
+KHA-0506b	-	player: Don’t go anywhere.
+KHA-0506c	-	It sounds stupid out loud. She looks at you like it’s scripture.
+KHA-0508	-	khan: You were never the job, Eureka. You’re the first one I wanted to keep.
+KHA-0510	text	Let it be true.
+KHA-0510b	lockText	Kept. You. Don’t be stupid.
+KHA-0511	-	You don’t argue with her. Your jaw aches from not arguing.
+KHA-0511b	-	khan: Good. Eejee says good.
+KHA-0511c	-	player: Eejee left ten minutes ago.
+KHA-0511d	-	khan: Then I say good.
+KHA-0512	text	Tell her she could do better.
+KHA-0513	-	khan: I could do LOUDER. I couldn’t do better. Don’t argue with me at three in the morning, I have the goddesses on my side.
+KHA-0515	-	You get her back into bed at four. She falls asleep holding your sleeve.
+KHA-0523	title	SCRIPTURE AT 400 METRES (AGAIN)
+KHA-0523b	sub	The training track
+KHA-0525	-	Khan falls in beside you on the back straight with a magazine rolled into a megaphone.
+KHA-0526	-	You know this one. You brace for the crows.
+KHA-0527	-	You’ve heard about this from the girls she ran it on. You brace for something about crows.
+KHA-0528	-	khan: AND THE THIRD GODDESS LOOKED DOWN ON EUREKA LÜFT OF ROOM 214, AND SHE SAID: LOOK AT HER GO!
+KHA-0529	-	khan: AND THE THIRD GODDESS LOOKED DOWN ON EUREKA LÜFT OF KÖNIGSSTÄTTEN, AND SHE SAID: LOOK AT HER GO!
+KHA-0530	-	khan: AND THE THIRD GODDESS LOOKED DOWN ON EUREKA LÜFT OF FUCHU, AND SHE SAID: LOOK AT HER GO!
+KHA-0531	-	khan: AND THE SECOND GODDESS SAID: SHE ATE A WHOLE BREAKFAST TODAY. I SAW IT!
+KHA-0532	-	khan: AND THE FIRST GODDESS SAID: SHE IS RIGHT ABOUT THE STARS. SHE IS ALWAYS RIGHT ABOUT THE STARS!
+KHA-0533	-	You put three lengths into her anyway.
+KHA-0534	-	You check the split at the post. It’s the same as the day she screamed about crows, to the tenth.
+KHA-0535	-	You check the split at the post. It’s the same as last spring, when she screamed at you every morning, to the tenth.
+KHA-0536	-	khan: (gasping, at the rail) Well?
+KHA-0537	-	player: Same time.
+KHA-0538	-	She sits down on the grass, hard.
+KHA-0539	-	khan: Then it was never the hate.
+KHA-0540	-	khan: Four girls, and it was never the hate. That is extremely inconvenient for the theology.
+KHA-0542	text	“So what are you going to do now?”
+KHA-0543	-	khan: Shout the other way round, I suppose. I’m very good at shouting.
+KHA-0544	-	khan: I’ll be insufferable about how wonderful you are, in public, at length. You’ll hate that much more.
+KHA-0545	-	player: I will.
+KHA-0546	-	khan: Excellent. Something still works.
+KHA-0548	text	Sit down next to her.
+KHA-0549	-	You sit in the wet grass. She puts her head on your shoulder and carries on at a mutter about what the goddesses think of your knees.
+KHA-0562	title	FOUR LETTERS
+KHA-0562b	sub	Her desk
+KHA-0564	-	For a week Khan has been writing letters at her desk with her arm curled round the paper, like a kid in an exam.
+KHA-0565	-	Four envelopes. Four addresses, copied out of the notebook from behind the goddesses.
+KHA-0565b	-	Four envelopes, four addresses. She won’t let you see the names.
+KHA-0566	-	khan: I’m apologising. Don’t look at me. It’s disgusting.
+KHA-0568	-	Three of them don’t write back.
+KHA-0569	-	The fourth reply comes in a plain white envelope. She reads it on her bed. Then she reads it to you, at a normal speaking volume, all the way through.
+KHA-0570	-	~ “You were the worst year of my life. I won the Tennō Shō because I wanted to get as far away from you as a person can get on grass.”
+KHA-0571	-	~ “I don’t know if I forgive you. I’m writing back, so maybe.”
+KHA-0572	-	~ “Whoever she is, don’t do it to her.”
+KHA-0573	-	Khan folds the letter in half, and in half again, and doesn’t make a sound.
+KHA-0574	-	You’ve heard her cry at films, and once over a dead pigeon, loud enough to bring the dorm mother. This time there’s nothing.
+KHA-0575	prompt	She’s sitting very still.
+KHA-0576	text	Sit with her until she can talk.
+KHA-0577	-	It takes most of an hour. You hold her hand and keep your mouth shut, which is the one thing in this room you’ve always been better at than her.
+KHA-0578	text	“She wrote back. That’s one.”
+KHA-0579	-	khan: One out of four is a terrible score for a prophet.
+KHA-0579b	-	player: It’s a good score for a person.
+KHA-0581	-	khan: I won’t do it to you. I couldn’t now if I tried. I did try.
+KHA-0582	-	khan: So I stay. That’s the new method. I stay and I’m loud about it, and you win anyway.
+KHA-0590	title	KNOTS
+KHA-0590b	sub	The drum
+KHA-0592	-	There’s a red cord tied to the strap of Khan’s drum. You noticed it weeks ago and didn’t ask.
+KHA-0593	-	Tonight it hangs down past the shelf. While she’s in the shower you count the knots.
+KHA-0594	-	You lose count somewhere in the eighties and start again.
+KHA-0595	-	khan: (from the door, towel on her head) One for every night. Since the last time.
+KHA-0596	-	player: You never said.
+KHA-0597	-	khan: If I said, it would be about me. They’re yours. I only tie them.
+KHA-0599	text	“What happens if I drink?”
+KHA-0601	-	khan: You know what happens. I haven’t changed my mind.
+KHA-0602	-	khan: I’m hoping I never find out whether I meant it.
+KHA-0604	-	khan: I start a new cord.
+KHA-0605	-	player: That’s it?
+KHA-0606	-	khan: I’ll be furious, at a volume they’ll hear in Ulaanbaatar. Then I start a new cord.
+KHA-0609	text	Tie tonight’s knot yourself.
+KHA-0610	-	Your fingers are clumsy with it. She doesn’t help. She watches you pull it tight.
+KHA-0611	-	khan: That one’s crooked, my prickly duchess. It’s my favourite.
+KHA-0624	title	SHE KNOWS
+KHA-0628	-	She told you: once more and she’d go. You heard her.
+KHA-0629	-	When you get back she’s sitting on her bed with her coat still on.
+KHA-0631	-	khan: I asked to move out this afternoon. Every room in every dormitory is full.
+KHA-0632	-	khan: So I’m staying in this room. I’m not staying with you.
+KHA-0634	-	Her bag is packed by the door. The goddesses are in it, wrapped in newspaper.
+KHA-0635	-	khan: I’m not staying here tonight. Or after.
+KHA-0637	-	khan: I said it at a normal volume so you’d know I meant it.
+KHA-0639	text	“Please.”
+KHA-0639b	-	khan: No.
+KHA-0639c	-	khan: Ask me when you’ve been dry long enough that I believe it. Not before.
+KHA-0640	text	Say nothing.
+KHA-0640b	-	You don’t trust what would come out, so nothing does.
+KHA-0644	-	At five the next morning, for the first time in months, she drums.
+KHA-0644b	-	!! She hits the drum two metres from your pillow.
+KHA-0645	-	At five the next morning she kneels at the shelf with her back to you and prays with her hands, and she doesn’t turn round.
+KHA-0647	-	The next morning there’s no mail from her. There’s been one every morning since you got together, even the mornings she was two metres away.
+KHA-0652	-	She doesn’t shout this time, and she doesn’t go quiet either. She just looks tired.
+KHA-0653	-	khan: I’m going to bed.
+KHA-0654	-	player: Khan...
+KHA-0655	-	khan: I love you. I’m going to bed.
+KHA-0656	-	She switches the light off with you still standing in the doorway.
+KHA-0657	label	The light going off
+KHA-0660	-	This time she shouts.
+KHA-0661	-	khan: HOW MANY TIMES, EUREKA?
+KHA-0662	-	!! Khan shouts it straight at you.
+KHA-0662b	-	It hits you like the gate. She sees it land, and her hand goes over her own mouth.
+KHA-0663	-	You don’t hear it. You see all of it in her face, and then her hand goes over her own mouth.
+KHA-0664	-	khan: (quieter, shaking) How many times?
+KHA-0665	-	player: I don’t know.
+KHA-0666	-	khan: I do. Twice. I counted both.
+KHA-0667	-	khan: The goddesses gave me a voice that carries across a steppe, and I can’t make it carry four feet to you.
+KHA-0669	text	“I’m sorry.”
+KHA-0670	-	khan: I know you are. That’s the worst part. You’re always sorry.
+KHA-0671	text	“Then stop trying.”
+KHA-0672	-	She looks at you as if you’d hit her.
+KHA-0672b	-	khan: No.
+KHA-0672c	-	She sleeps with her back to you. In the morning, she drums.
+KHA-0677	-	You don’t tell her. You don’t have to.
+KHA-0678	-	She’s sitting on the end of your bed with the light off, the way you sit when the room is too loud.
+KHA-0679	-	khan: I could smell it from the stairs.
+KHA-0680	-	You’ve been braced for shouting since the second can. She doesn’t shout.
+KHA-0681	-	khan: How long were you dry? I counted. I want to know if you counted.
+KHA-0682	-	khan: How long has this been going on? How long, and how did I not see it?
+KHA-0683	prompt	She’s waiting.
+KHA-0684	text	“It was one drink.”
+KHA-0685	-	khan: Don’t. Lie to the house, lie to Hisame. Not to me.
+KHA-0686	text	“I counted.”
+KHA-0687	-	player: Every day.
+KHA-0687b	-	khan: So did I.
+KHA-0688	-	player: I’d stopped. I was counting the days. Every one.
+KHA-0688b	-	khan: Then tomorrow we start again from one. Both of us.
+KHA-0689	-	She holds out her hand. You take it, and she holds on with both of hers.
+KHA-0690	text	Say nothing.
+KHA-0690b	-	You stand in the dark with your coat on.
+KHA-0690c	-	khan: Okay.
+KHA-0690d	-	She gets up and fills the kettle so her hands have something to do. You both watch it boil.
+KHA-0692	-	khan: I’m not leaving. I want that on the record. I’m angry, and I’m not leaving.
+KHA-0694	text	Take her word for it.
+KHA-0694b	lockText	There’s a catch. There’s always a catch.
+KHA-0695	-	You sit down next to her. She puts her head on your shoulder and stays angry there for an hour.
+KHA-0696	text	“You should.”
+KHA-0697	-	khan: Shut up. I decide what I should. Some of us have goddesses.
+KHA-0699	label	Her face in the dark
+KHA-0708	title	NORMAL VOLUME
+KHA-0710	-	Khan takes the drum down off its nail, sets it on your desk very carefully, and sits on the edge of your bed.
+KHA-0711	-	khan: I sat in that hospital chair for two days. The nurse told me off three times. I counted the drips going into your arm.
+KHA-0712	-	She says it at a normal speaking volume. You’ve heard her do that once before, with a box in her arms.
+KHA-0713	-	She says it at a normal speaking volume. You’ve never heard her do that. It’s worse than shouting.
+KHA-0714	-	khan: Once more and I go. Not out of the room. Out of this.
+KHA-0715	-	khan: You keep finding the edge in the dark. I’m telling you where it is.
+KHA-0717	text	“Okay.”
+KHA-0717b	-	khan: Okay.
+KHA-0717c	-	She stays sitting there until you fall asleep.
+KHA-0718	text	“That’s not fair.”
+KHA-0718b	-	khan: No. Neither was the chair.
+KHA-0719	text	Tell her you’ll make it.
+KHA-0719b	lockText	You’ve promised before. Remember how that went?
+KHA-0720	-	player: I’ll make it.
+KHA-0720b	-	khan: Good. I’ll hold you to it. Loudly.
+KHA-0730	title	HUMMING
+KHA-0730b	sub	05:00
+KHA-0733	-	Five o’clock. You’re awake before the drum, the way you have been every morning since she left you, waiting for it.
+KHA-0734	-	It doesn’t come.
+KHA-0735	-	She’s kneeling at the shelf with the drum in her lap and her palm flat on the skin so it won’t sound. You can see her throat move. She’s humming.
+KHA-0736	-	She’s kneeling at the shelf with the drum in her lap and her palm flat on the skin, humming the dawn prayer under her breath.
+KHA-0737	-	She knows you’re awake. She doesn’t turn round.
+KHA-0740	-	At five in the morning somebody knocks on your door, very softly, which means it can’t be her.
+KHA-0741	-	It’s her, from the guest room at the end of the east corridor, in her coat over her pyjamas. The drum is under her arm, and her palm is flat on the skin. She’s humming the dawn prayer under her breath.
+KHA-0743	-	At five in the morning somebody knocks on your door, very softly, which means it can’t be her.
+KHA-0744	-	It’s her, off the night bus from Munich with her bag still in her hand. The drum is under her arm, and her palm is flat on the skin. She’s humming the dawn prayer under her breath.
+KHA-0745	-	The squire on the gate let her in. Nobody ever finds out whose decision that was.
+KHA-0747	-	At five in the morning somebody knocks on your door, very softly, which means it can’t be her.
+KHA-0748	-	It’s her. She’s on the step with the drum under her arm and her palm flat on the skin, humming the dawn prayer under her breath.
+KHA-0750	-	khan: Four months. I counted. I didn’t want to, and I couldn’t stop.
+KHA-0752	text	Kneel down next to her.
+KHA-0753	-	You kneel on the cold boards. She keeps humming. Somewhere around the second goddess she takes your hand and puts it flat on the drum, next to hers.
+KHA-0755	text	Let her in.
+KHA-0756	-	She kneels by your window and keeps humming. Somewhere around the second goddess she takes your hand and puts it flat on the drum, next to hers.
+KHA-0758	text	“Is this you coming back?”
+KHA-0759	-	khan: This is me humming. Ask me again at six.
+KHA-0760	-	At six you ask. She says yes at a volume that wakes the whole corridor.
+KHA-0760b	-	At six you ask. She says yes at a volume that wakes the whole street.
+KHA-0763	-	khan: Same terms as before. I haven’t gone soft.
+KHA-0774	title	LONG DISTANCE
+KHA-0774b	sub	The Institute
+KHA-0777	-	You can’t use a telephone any more. The Institute office has a fax machine, and the secretary lets you use it after six if you pay for the paper.
+KHA-0778	-	You fax Tokyo one line, because one line is all you can manage. Khan faxes back four pages inside the hour, in her enormous capitals.
+KHA-0780	-	~ “ROOM 214 IS UNBEARABLE. MY ROOMMATE FOLDS HER SOCKS. DOES YOUR SISTER MISS ME? SHE DOESN’T MISS ME.”
+KHA-0781	-	~ “IS IT COLD? ARE THEY FEEDING YOU? DID YOUR SISTER SMILE? SHE DIDN’T SMILE.”
+KHA-0782	-	~ “I WROTE TO YOUR AKADEMI TO HAIL IT. THEY SENT ME A FORM IN GERMAN, AND I FILLED IT IN WITH A DICTIONARY AND A GREAT DEAL OF FAITH.”
+KHA-0783	-	Page four is in smaller writing, almost a normal size.
+KHA-0784	-	~ “I’m frightened of it, a bit. A house that sent you away for being hurt. They’ll look at me like a goat in a church. And I’m loud. If I’d be one more thing there that hurts you, tell me now.”
+KHA-0785	prompt	The secretary wants her office back.
+KHA-0786	text	“Come.”
+KHA-0787	-	You fax back one word.
+KHA-0787b	-	~ “JUST COME? NOTHING ABOUT THE GODDESSES?”
+KHA-0787c	-	You fax it again.
+KHA-0787d	-	~ “I’VE PACKED. PARTLY.”
+KHA-0788	text	“I need you here.”
+KHA-0788b	lockText	Need her. In writing. On the house fax. No.
+KHA-0789	-	You write it in the middle of a clean sheet, so there’s nothing else on it.
+KHA-0789b	-	Nothing comes back for twenty minutes. Then one page.
+KHA-0789c	-	~ “Well. That settles it with the goddesses, then.”
+KHA-0790	text	“Stay in Tokyo. You’d hate it here.”
+KHA-0791	-	~ “DON’T YOU DARE DECIDE WHAT I’D HATE, YOU NOBLE LITTLE MARTYR. YOU DON’T GET TO SEND ME AWAY FOR MY OWN GOOD. YOUR WHOLE FAMILY DOES THAT.”
+KHA-0791b	-	~ “I’M COMING. HATE THAT INSTEAD.”
+KHA-0794	-	There’s one payphone in the Institute. It’s at the bottom of the east stairs, next to the boot room. Of course it is.
+KHA-0795	-	You feed it a phone card and dial Tokyo.
+KHA-0796	-	khan: (before the first ring has finished) EUREKA!
+KHA-0797	-	Two squires coming out of the boot room stop and stare at the receiver.
+KHA-0800	-	khan: Room 214 is unbearable. My roommate folds her socks. Does your sister miss me? She doesn’t miss me.
+KHA-0801	-	player: She asked the bursar if the guest room was free next winter.
+KHA-0803	-	khan: How is it? Is it cold? Are they feeding you? Did your sister smile? She didn’t smile.
+KHA-0804	-	player: She nodded.
+KHA-0806	-	khan: Oh, high praise.
+KHA-0808	-	Then she goes quiet, and the card ticks down through it.
+KHA-0809	-	khan: I wrote to your Akademi. To hail it. They sent me a form in German, and I filled it in with a dictionary and a great deal of faith.
+KHA-0810	-	khan: I’m frightened of it, a bit. All those boots. A house that sent you away for being hurt. They’ll look at me like a goat in a church.
+KHA-0811	-	khan: And I’m loud, Eureka. If I’d be one more thing there that hurts you, tell me now.
+KHA-0812	prompt	The card has nine minutes left on it.
+KHA-0813	text	“Come.”
+KHA-0814	-	khan: Just “come”? Nothing about the goddesses?
+KHA-0814b	-	player: Come.
+KHA-0814c	-	khan: ...I’ve packed. Partly.
+KHA-0815	text	“I need you here.”
+KHA-0815b	lockText	Need her. Out loud. On a payphone. No.
+KHA-0816	-	The line goes so quiet you check the card.
+KHA-0816b	-	khan: Say it again.
+KHA-0816c	-	player: I need you here.
+KHA-0816d	-	khan: (very quietly) Well. That settles it with the goddesses, then.
+KHA-0817	text	“Stay in Tokyo. You’d hate it here.”
+KHA-0818	-	khan: Don’t you dare.
+KHA-0818b	-	khan: Don’t you dare decide what I’d hate, you noble little martyr. You don’t get to send me away for my own good. Your whole family does that.
+KHA-0818c	-	khan: I’m coming. Hate that instead.
+KHA-0818d	-	The card runs out before you can answer.
+KHA-0834	title	A GOAT IN A CHURCH
+KHA-0834b	sub	The Institute · the training yard
+KHA-0837	-	Khan hailed the Akademi the same afternoon you did, at the same desk. The clerk asked her twice to lower her voice, then gave up and stamped it.
+KHA-0838	-	She was on your flight, three rows back, with three goddesses in a cardboard box on her knees for eleven hours.
+KHA-0840	-	She arrives in a snowstorm, in a quilted del and felt boots, carrying three goddesses wrapped in newspaper in a cardboard box.
+KHA-0841	-	She arrives on the afternoon bus from Munich in a quilted del, in this weather, because it’s the best thing she owns. The goddesses are wrapped in newspaper in a cardboard box.
+KHA-0842	-	You told her to stay in Tokyo. She has never once done what she was told.
+KHA-0844	-	She doesn’t use her return ticket. She takes it to the Akademi office and asks the clerk to file it.
+KHA-0847	-	Your sister hears about it at breakfast and doesn’t look up from her plate.
+KHA-0849	-	The squires on the gate don’t know whether to salute her.
+KHA-0850	-	Your sister comes down the steps and looks at Khan for a long time, from a great height.
+KHA-0852	-	konig: Loud.
+KHA-0853	-	khan: THANK YOU!
+KHA-0854	-	Something happens at the corner of König’s mouth. The two of you will argue for years about whether it was a smile.
+KHA-0856	-	A rider who hails the Akademi swears to the house in the training yard at dawn, in front of whoever is awake. At half past four, that’s everyone.
+KHA-0857	-	Khan learned the oath off a cassette. She says it in German, phonetically, at a volume that carries to the chapel.
+KHA-0859	-	A Knight of the house may take one squire. You’re a Knight. She kneels on the stone in front of you, not in front of your sister.
+KHA-0860	-	Spießkönig took your oath in this yard. You find you still know the words for the other side of it.
+KHA-0861	-	player: I hold your oath. I answer for you. I’ll send you home whole.
+KHA-0863	-	She swears to the Head of Estate. Somebody has to stand at her shoulder and answer for her. Nobody else moves, so you do.
+KHA-0865	-	Then she finishes the oath and keeps going: one line each for the First, the Second and the Third Goddess.
+KHA-0866	-	An elder with a cane says, quite clearly, that the girl is a heathen.
+KHA-0867	-	khan: (beaming) Thank you, grandmother!
+KHA-0868	-	Nobody laughs. Your sister writes Khan’s name in the register herself, under yours.
+KHA-0869	-	The house counts a sword that follows you across the world as honor to your name. The elders don’t have to like the sword.
+KHA-0871	-	That night she lines the goddesses up on the windowsill of your narrow room over the yard and lights the incense. The bursar put her in with you, because nobody else would have her.
+KHA-0872	-	At lights out two hundred steel-soled boots go past in the corridor.
+KHA-0873	-	She hums over them until you can’t hear the boots.
+KHA-0874	-	By breakfast there’s a letter from the elders under your door. It’s two pages long and mostly about the incense.

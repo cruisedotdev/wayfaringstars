@@ -1,0 +1,477 @@
+# String table for js/content/paths/eureka_luft/depth/konig.js (KON)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+KON-0045	title	WHITE TO PLAY
+KON-0045b	sub	König’s room
+KON-0047	-	You hold out the book. König reads the spine, then the price somebody pencilled inside the cover.
+KON-0049	-	She stops reading.
+KON-0050	-	konig: You’ve been drinking.
+KON-0055	-	She skips the two hundred numbered studies. On the last page someone has copied out one more by hand, and there’s no solution under it.
+KON-0056	-	konig: This one.
+KON-0059	-	It takes you forty minutes and most of a pencil. When you put your finger on the rook, she nods once.
+KON-0060	-	konig: I took an hour.
+KON-0064	-	At midnight neither of you has it. She leaves the position standing on the desk, and it’s still there the next time you come.
+KON-0069	-	She clears the desk with the side of her hand and sets up three pieces without opening the book.
+KON-0070	-	Your king on d5. A white pawn on e4. Her king on e7.
+KON-0071	-	konig: White to play. Win.
+KON-0073	-	~ You know this one. Mother had it on the study floor the winter you were six, and you both had to say the rule back to her before supper.
+KON-0076	prompt	Your move.
+KON-0077	text	Push the pawn to e5. It’s the pawn that has to get there.
+KON-0079	-	Her king steps to d7, straight across from yours, with one empty square between them.
+KON-0080	-	Now you’re the one who has to move, and every move you have lets her king stay in front of the pawn.
+KON-0081	-	konig: Draw.
+KON-0082	-	player: A draw isn’t a loss.
+KON-0083	-	konig: It is in this book.
+KON-0086	text	King to e5. In front of the pawn, face to face with hers, one square between.
+KON-0088	-	König looks at the board for a long time without touching anything.
+KON-0089	-	Every move she has makes it worse, and she has to make one. Her king goes to d7. Yours walks past it to f6.
+KON-0090	-	Five moves later the pawn is a queen.
+KON-0091	-	konig: Mother’s.
+KON-0092	-	She picks up the white king and turns it in her fingers, the way Mother did when she was thinking, then puts it back on its square.
+KON-0095	text	Go round her. King to c6, and come at e8 from the side.
+KON-0097	-	Her king comes down to e6 and sits in front of your pawn. Yours is on the wrong side of the board.
+KON-0098	-	konig: You went wide.
+KON-0099	-	Mother used to say that at the rail, in exactly that voice.
+KON-0102	text	Step back to d4. Let her come to you.
+KON-0104	-	She takes d6 at once. Kings face to face, one square between, and it’s your move.
+KON-0105	-	konig: You waited in the wrong place.
+KON-0108	text	Ask her for a hint.
+KON-0110	-	konig: You know this one.
+KON-0110b	-	konig: Mother said it every Sunday. Think.
+KON-0110c	-	She just looks at you.
+KON-0121	title	KING AND PAWN
+KON-0121b	sub	König’s room
+KON-0124	-	Mother’s board is on König’s desk with three pieces on it: two kings and a white pawn.
+KON-0125	-	There’s a magnetic travel set on König’s desk, the kind station kiosks sell. Three pieces on it: two kings and a white pawn.
+KON-0126	-	konig: Sit.
+KON-0127	-	You know the position before you sit down. You learned it on the floor of Mother’s study at six, with your sister kneeling beside you and already winning.
+KON-0128	-	konig: Say it.
+KON-0129	prompt	Mother’s rule. You haven’t said it out loud in years.
+KON-0130	text	“King in front of the pawn. Face her king with one square between. Then it’s her move.”
+KON-0131	-	konig: And?
+KON-0131b	-	player: And everything she’s got is bad.
+KON-0131c	-	konig: Yes.
+KON-0132	text	“I don’t remember.”
+KON-0134	-	konig: You do.
+KON-0135	-	She says it for you anyway, word for word, in Mother’s order. King in front of the pawn. Face her king with one square between. Then it’s her move.
+KON-0137	text	Tell her the clock came out of the study because of you.
+KON-0139	-	konig: I know. I watched them carry it down.
+KON-0140	-	konig: We still played in there. It was quieter.
+KON-0141	-	~ King in front of the pawn. Face her king with one square between. Then it’s her move. You can hear Mother saying it over the board, with nothing ticking behind her.
+KON-0151	title	THE STUDY BOARD
+KON-0151b	sub	König’s room
+KON-0153	-	On König’s desk there’s a walnut board you’d know anywhere. The frame is dented by h1, where Mother used to tap her ring when one of you played something stupid.
+KON-0154	-	It came back from the funeral in König’s hand luggage. She didn’t trust the hold with it.
+KON-0155	-	The white king’s crown is chipped. You did that at seven, throwing it at her.
+KON-0156	-	konig: You threw it.
+KON-0157	-	player: You were cheating.
+KON-0158	-	konig: I was winning.
+KON-0159	prompt	She sets up both sides without looking at the pieces.
+KON-0160	text	Play her properly, on Mother’s board.
+KON-0162	-	It goes on past midnight. Somewhere in the middlegame she taps the dent without noticing, and you have to look at the ceiling for a second.
+KON-0163	-	You draw. She writes the game down, all fifty-one moves, and puts it in the drawer with the house letters.
+KON-0167	-	Somewhere in the middlegame she taps the dent without noticing. You lose a bishop watching her hand, and the game in twenty-six moves.
+KON-0170	text	Pick up the chipped king.
+KON-0171	-	It’s lighter than you remember.
+KON-0171b	-	konig: Keep it.
+KON-0171c	-	player: You can’t play without it.
+KON-0171d	-	konig: Then come and play.
+KON-0172	text	“Why bring it all the way here?”
+KON-0173	-	konig: The elders wanted it for the trophy room.
+KON-0173b	-	konig: It’s a board. You play on it.
+KON-0181	title	RUBBER
+KON-0181b	sub	The dorm stairs
+KON-0183	-	On the stairs up from the lobby you nearly walk into König on the landing. You never heard her coming.
+KON-0184	-	Her everyday boots have a strip of black rubber glued over each heel plate.
+KON-0185	-	player: Since when?
+KON-0186	-	konig: Tuesday.
+KON-0187	-	konig: The corridors here are stone.
+KON-0188	prompt	She doesn’t say anything else about it.
+KON-0189	text	Thank her.
+KON-0189b	lockText	She didn’t do it for you. Don’t make it weird.
+KON-0190	-	player: Thank you.
+KON-0190b	-	konig: For glue.
+KON-0190c	-	She goes back up the stairs, and you don’t hear that either.
+KON-0191	text	Say nothing. Walk up with her.
+KON-0192	-	Two pairs of boots on the stone stairs, and only yours ring.
+KON-0193	text	“They’re still steel on the track.”
+KON-0194	-	konig: Yes. The track is the track.
+KON-0201	title	ZUGZWANG
+KON-0201b	sub	König’s room
+KON-0203	-	The board is set up on König’s desk before you’ve shut the door.
+KON-0204	-	konig: Sit. White.
+KON-0205	-	~ She plays the way she runs. Out in front from the first move, daring you to come and get it.
+KON-0208	-	Forty minutes in, you leave her a position where anything she moves costs her.
+KON-0209	-	She looks at it for eleven minutes. You count.
+KON-0210	-	konig: Again.
+KON-0214	-	konig: Mate in four.
+KON-0215	-	player: I saw it two moves ago.
+KON-0216	-	konig: I know. You played on anyway.
+KON-0225	title	ANNOTATED
+KON-0225b	sub	König’s room
+KON-0227	-	König has the {race} written out on squared paper like a game score. One furlong to a move: where you were, and where the field was.
+KON-0232	-	Move ${word(n)}, where you went, has an exclamation mark next to it, in pencil, so she can rub it out.
+KON-0233	-	Move ${word(n)}, where you went, has two question marks next to it. In ink.
+KON-0235	-	konig: Explain.
+KON-0236	prompt	You finished {place}.
+KON-0237	text	Defend it. The gap was there.
+KON-0237b	lockText	Defend it with what?
+KON-0239	-	You show her with pawns on the desk and a ruler for the rail. Halfway through, she takes the pencil and changes the mark.
+KON-0240	-	You get as far as the far turn. She moves one pawn, and the gap closes.
+KON-0240b	-	konig: It was there for one move.
+KON-0241	text	Ask what she’d have played.
+KON-0242	-	konig: Nothing.
+KON-0242b	-	konig: One more furlong. Make them move first.
+KON-0243	text	Take the pencil and annotate one of hers.
+KON-0244	-	You find her last race in the folder and give her second furlong a question mark. She went a tenth too fast.
+KON-0244b	-	She doesn’t rub it out.
+KON-0252	title	BY POST
+KON-0252b	sub	König’s room
+KON-0254	-	A postcard is propped against König’s lamp: the Institute’s east front under snow. On the back there’s one move, in small upright handwriting.
+KON-0258	-	~ “${n}. ...Nd7. Z. K.”
+KON-0260	-	Zwischenzug König. The headmistress of the Institute, and Mother’s mother.
+KON-0261	-	konig: We started the week I left for Japan. A card each way, every two weeks.
+KON-0262	-	konig: She’s better than me.
+KON-0263	prompt	She turns the board so you can see the position.
+KON-0264	text	Find her a move.
+KON-0266	-	It takes twenty minutes. Knight to f5, which gives up a pawn to put the knight where it’s been trying to go all game.
+KON-0267	-	König doesn’t say anything. She copies it onto a card, and under it, smaller, an E.
+KON-0271	-	You find a move. She finds the answer to it in about four seconds.
+KON-0272	-	konig: She’d see that.
+KON-0275	text	“Does she know you show me?”
+KON-0276	-	konig: She asked after you on move twelve.
+KON-0276b	-	konig: I didn’t answer. There’s only room on a postcard for the move.
+KON-0277	text	Leave her to it.
+KON-0278	-	You lie on Caviar’s bed and listen to her think. It’s the quietest thing in the building.
+KON-0285	title	CORRESPONDENCE
+KON-0285b	sub	The Head of Estate’s desk
+KON-0287	-	The house writes to its Head of Estate every day. The letters sit on König’s desk in three piles, and nobody has opened the tallest one.
+KON-0288	-	konig: You were better at letters.
+KON-0289	-	player: I was better at lying in letters.
+KON-0290	-	konig: Same thing.
+KON-0291	prompt	She pushes the tallest pile toward you.
+KON-0292	text	Help her answer them.
+KON-0294	-	You draft and she signs. By midnight the tallest pile is the shortest.
+KON-0295	-	Near the bottom there’s a letter from an elder asking what the Head of Estate intends to do “about the Duchess.” König reads it twice and slides it under the blotter, unanswered.
+KON-0299	-	Japan has made your German soft. She corrects your third draft in red ink and your fourth in silence.
+KON-0302	text	“They’re your letters, Zugzwang. It’s your house.”
+KON-0303	-	konig: Yes.
+KON-0303b	-	She opens the next one. You leave her to it.
+KON-0310	title	TEN O’CLOCK
+KON-0310b	sub	König’s room
+KON-0312	-	Caviar is down at the lobby payphone. She calls Victoria at nine every night and comes back at ten.
+KON-0313	-	König is sitting on her bed with every light on, waiting for ten.
+KON-0314	-	konig: What do you say. When someone is homesick.
+KON-0315	prompt	What do you tell her?
+KON-0316	text	“Nothing. You leave the light on.”
+KON-0318	-	konig: I do that.
+KON-0320	-	player: I know.
+KON-0320b	-	Her head turns. You don’t tell her who told you.
+KON-0321	-	player: Then keep doing it.
+KON-0323	text	“Ask about home. Then let her talk.”
+KON-0324	-	konig: She talks anyway.
+KON-0324b	-	player: Then listen. Put the book down while you do it.
+KON-0325	text	“How would I know? I don’t have one.”
+KON-0326	-	König doesn’t answer that.
+KON-0326b	-	At ten Caviar comes in with red eyes, and König asks her how the chickens are. All eleven of them, by name.
+KON-0333	title	THE QUIET CORRIDOR
+KON-0333b	sub	König’s room
+KON-0335	-	König’s door is two down from yours, and the corridor outside it might as well be another building. Nobody shouts there. Nobody even runs past.
+KON-0336	-	You sit on the end of Caviar’s bed, because Caviar’s out. For twenty minutes neither of you says a thing.
+KON-0337	-	konig: When it’s loud. Come here.
+KON-0338	prompt	She goes back to her book.
+KON-0339	text	“I will.”
+KON-0339b	lockText	She’s only saying it. Don’t hold her to it.
+KON-0340	-	konig: Good.
+KON-0341	text	“I’m fine.”
+KON-0342	-	konig: No.
+KON-0343	text	Nod, and stay a while longer.
+KON-0351	title	THE CHESS ROOM
+KON-0351b	sub	The Institute · Sunday evening
+KON-0353	-	The chess room is on the second floor of the Institute: forty boards under the windows, and two hours there every Sunday for every squire in the house. It was compulsory before Mother was a squire.
+KON-0354	-	You carved an E under board nineteen when you were eight. It’s still there. So is the Z under board twenty.
+KON-0355	-	Tonight König is giving a simultaneous display. Six squires, six boards, and she walks the row making a move at each one without stopping.
+KON-0357	-	You can’t hear any of it. You watch the squires flinch every time she puts a piece down.
+KON-0358	-	Forty boards, and the loudest thing in the room is König setting down a rook.
+KON-0359	-	The headmistress’s door at the end of the room is open a hand’s width. On Sundays it always was.
+KON-0360	prompt	A squire at the end of the row looks up and sees you.
+KON-0361	text	Take the empty seventh board.
+KON-0363	-	König reaches your board and stops walking.
+KON-0364	-	She beats the six squires one after another, and every time she comes back round to you she stands there longer. By half past nine yours is the only game left.
+KON-0365	-	konig: Draw.
+KON-0366	-	She offers it out loud, in front of the whole room. The squires will be talking about it at breakfast.
+KON-0370	-	You last longer than the six squires, which isn’t saying much. She beats you last and makes you shake hands in front of the room.
+KON-0373	text	Sit down at board nineteen and play the squire who’s staring.
+KON-0375	-	She’s about twelve, and so nervous she touches a knight and then reaches for a bishop. You put her hand back on the knight. Mother used to do that to you.
+KON-0376	-	You let her draw. She’ll work that out in a few years.
+KON-0378	text	Watch from the door.
+KON-0379	-	Nobody looks round. It’s the first time in years you’ve been in a room full of the house and nobody has.
+KON-0387	title	THE OUTER TRACK
+KON-0387b	sub	21:00
+KON-0389	-	König is already walking when you get there, so you fall in beside her.
+KON-0390	-	One lap with nothing said. Then two.
+KON-0391	-	konig: I’m still looking.
+KON-0392	-	player: For what?
+KON-0393	-	konig: Whoever it was. On the stairs.
+KON-0395	-	player: They wore our boots.
+KON-0396	-	konig: I know. I’ve listened to every pair at the Institute since.
+KON-0398	-	At the door of 214 she leaves you without saying good night.
+KON-0405	title	FIVE MINUTES
+KON-0405b	sub	König’s room
+KON-0407	-	The board is set up when you get there, with the clock beside it. Five minutes each.
+KON-0408	-	It’s a digital clock. Someone has put a strip of black tape over the speaker.
+KON-0409	text	Down the corridor Khan starts a hymn. König gets up, shuts the door on it, and sits back down.
+KON-0410	prompt	She gives you white and starts your clock.
+KON-0411	text	Attack from the first move, the way she runs.
+KON-0413	-	You throw everything at her king, and she spends three of her five minutes finding the defence. Her flag falls with her mating net half built.
+KON-0414	-	konig: Again.
+KON-0418	-	She takes everything you throw, one piece at a time, and mates you with a minute and a half still on her clock.
+KON-0419	-	konig: You went too early.
+KON-0422	text	Sit back. Make safe moves and let her clock run.
+KON-0424	-	She hates it. She starts hitting the clock harder.
+KON-0425	-	!! The clock jumps on the table each time she slaps it.
+KON-0426	-	With nine seconds left she gives up a rook to make something happen. Nothing does, and her flag falls.
+KON-0427	-	konig: Hm.
+KON-0431	-	You wait, and she builds. By the time you see what she’s building, it’s finished.
+KON-0434	text	Wait until she’s stuck, then tell her she’s in zugzwang.
+KON-0436	-	konig: No.
+KON-0437	-	konig: Nobody has made that joke to my face since we were nine.
+KON-0438	-	player: I made it when we were nine.
+KON-0439	-	konig: Yes.
+KON-0440	-	konig: The elders make it now. Not to my face.
+KON-0441	-	She loses on time in a won position. She spent her last eight seconds looking at you.
+KON-0445	-	Before you go she clears the board down to two kings and a white pawn. She puts the white king in front of the pawn, nose to nose with the black one, one square between.
+KON-0446	-	konig: Mother’s rule.
+KON-0453	title	FROM THE FRONT
+KON-0453b	sub	The main track · after dark
+KON-0455	-	The floodlights are off. König is at the 2000-metre start in her race boots.
+KON-0456	-	konig: You lead. I chase.
+KON-0457	-	player: You never chase.
+KON-0458	-	konig: Tonight I do. Find out what it’s like.
+KON-0460	-	!! Her steel soles hit the track one length behind you.
+KON-0461	-	Steel soles one length behind you, every stride.
+KON-0464	-	You hold her off to the far turn. Then she goes past you like a door slamming.
+KON-0465	-	konig: Longer than most.
+KON-0469	-	She’s past you before the back straight, and she never looks round.
+KON-0470	-	konig: You listened to me. Listen to the track.
+KON-0477	title	A PRESENT
+KON-0477b	sub	Fuchu
+KON-0479	-	Caviar delivered the message and fled. König is in the corridor with her coat on.
+KON-0480	-	konig: Shop.
+KON-0481	-	It’s Caviar’s birthday on Friday. König has been to four shops and come back from all of them with nothing.
+KON-0482	-	konig: What does she like.
+KON-0483	prompt	What does Caviar like?
+KON-0484	text	“Her parents.”
+KON-0485	-	You take her to the import shop and show her the international phone cards.
+KON-0485b	-	konig: Ten is excessive.
+KON-0485c	-	She buys ten.
+KON-0486	text	“Koalas.”
+KON-0487	-	König buys the biggest koala in Fuchu and carries it home under one arm. People get out of her way even faster than usual.
+KON-0488	text	“Ask her yourself.”
+KON-0489	-	konig: No.
+KON-0489b	-	In the end she buys Caviar a magnetic pocket chess set. By Sunday König is the one using it.
+KON-0495	title	DINNER. Z.
+KON-0495b	sub	A restaurant in Fuchu
+KON-0497	-	The fax didn’t say where. She’s at the gate at seven, and she takes you to a place in Fuchu with six tables and no music.
+KON-0498	-	She orders for both of you without asking.
+KON-0499	-	konig: The funeral was short. Mother would have wanted it shorter.
+KON-0500	-	konig: They put the clock back in the study.
+KON-0501	-	player: Who did?
+KON-0502	-	konig: The elders. I had it taken out again.
+KON-0503	prompt	The food comes.
+KON-0504	text	Ask how she is.
+KON-0505	-	konig: Head of Estate.
+KON-0505b	-	player: That’s not what I asked.
+KON-0505c	-	konig: It’s what I am.
+KON-0506	text	Insist on paying your half.
+KON-0507	-	konig: Sit down.
+KON-0507b	-	You put the money on the table anyway. She leaves it there for the waiter.
+KON-0508	text	Eat.
+KON-0509	-	She watches until you’ve finished, then finishes hers.
+KON-0518	title	THE HOUSE NAME
+KON-0518b	sub	Room 214
+KON-0520	-	König fills your doorway. Khan takes one look at her and leaves to brush her teeth.
+KON-0521	-	konig: You drink.
+KON-0522	-	konig: I can smell it from here.
+KON-0523	prompt	Your sister is waiting.
+KON-0524	text	“Yes.”
+KON-0526	-	konig: How much.
+KON-0527	-	player: Enough that it’s quiet.
+KON-0528	-	König looks at you for a long time.
+KON-0529	-	konig: Mother took the clock out of the study for you.
+KON-0530	-	konig: Don’t waste it.
+KON-0531	-	She goes. She doesn’t tell the house.
+KON-0533	text	“I don’t.”
+KON-0535	-	König looks at you for exactly as long as it takes you to look away.
+KON-0536	-	konig: Fine.
+KON-0537	-	konig: Once.
+KON-0538	-	She leaves.
+KON-0540	text	“What do you care? I’m not house any more.”
+KON-0542	-	konig: You wear the boots.
+KON-0543	-	konig: The papers print the name. Mine, next to yours.
+KON-0544	-	konig: You go down drunk on a Japanese track, Königsstätten goes down with you.
+KON-0546	-	She goes. With the rubber on her heels she makes no sound at all, and you listen for her all the way to the stairs.
+KON-0547	-	Her boots ring all the way down the corridor.
+KON-0555	title	ONCE
+KON-0555b	sub	Room 214
+KON-0557	-	König puts a can from the machine behind Dorm B on your desk. It’s been crushed flat.
+KON-0558	-	konig: Behind the grandstand. After your last race.
+KON-0559	-	konig: Once, I said.
+KON-0560	prompt	She waits.
+KON-0561	text	Lie again.
+KON-0561b	lockText	Not to her. Not twice.
+KON-0562	text	Tell her.
+KON-0564	-	player: Most nights. It makes it quiet.
+KON-0565	-	konig: Thank you.
+KON-0566	-	You can’t remember her ever saying that to you.
+KON-0568	text	Walk out.
+KON-0569	-	You go past her and she lets you. Behind you the can drops into your bin, and it sounds like a gate opening.
+KON-0577	title	THE FAR TURN
+KON-0577b	sub	03:10
+KON-0581	-	König finished ${nth(r.place)} in the ${r.race}.
+KON-0581b	-	König lost.
+KON-0583	-	The house had the result by fax before she was out of her silks.
+KON-0586	-	You can’t sleep. From the window you can see someone on the far turn, alone, with the floodlights off.
+KON-0587	-	At ten past three you hear steel soles on the far turn. Nobody else in Dorm B would. It’s half a kilometre away.
+KON-0588	-	She’s running it alone in the dark. The far turn, a walk back, the far turn again.
+KON-0589	prompt	What do you do?
+KON-0590	text	Get your boots and run it with her.
+KON-0592	-	You fall in at her shoulder the fourth time round. She doesn’t send you away.
+KON-0593	-	On the sixth she slows, then stops, bent over her knees.
+KON-0594	-	konig: I heard her. In the straight.
+KON-0595	-	konig: “Zugzwang, your left heel is lazy.”
+KON-0596	-	konig: It was.
+KON-0598	text	Sit on the rail and wait for her to finish.
+KON-0600	-	It takes forty minutes. When she stops, she comes and leans on the rail beside you, breathing hard.
+KON-0601	-	konig: You’re up.
+KON-0602	-	player: You’re loud.
+KON-0603	-	konig: Yes.
+KON-0604	-	You walk back together without another word.
+KON-0606	text	Tell her she’s still the best runner you’ve ever seen.
+KON-0606b	lockText	You didn’t say it at twelve. You won’t now.
+KON-0608	-	König stops dead on the turn.
+KON-0609	-	konig: Don’t.
+KON-0610	-	player: It’s true.
+KON-0611	-	konig: I know it’s true. Don’t.
+KON-0612	-	She runs it once more, slower, then walks back to Dorm B beside you with her hand on the chain round her neck.
+KON-0620	title	THE LIGHT
+KON-0620b	sub	The stairs, the next morning
+KON-0622	-	Caviar catches you on the stairs.
+KON-0623	-	caviar: König didn’t come to bed last night. Sorry. I know it’s not my business.
+KON-0624	-	caviar: I left the light on for her. For once.
+KON-0626	-	You’d have been the last person she wanted on that track. You tell yourself that a few times.
+KON-0628	-	You slept straight through it. You sleep through everything now.
+KON-0629	-	At three in the morning you heard steel soles on the far turn, and you put the pillow over your head.
+KON-0636	-	König polishes her boots on a sheet of newspaper while you talk. When you stop, she looks up, so you keep going.
+KON-0637	-	You walk the outer track at dusk. She shortens her stride to match yours and acts as if she hasn’t.
+KON-0638	-	You touch a bishop, think better of it and reach for a knight. König moves your hand back to the bishop without looking up.
+KON-0639	-	König is playing blitz against herself with the clock running. She doesn’t stop when you come in, so you sit and watch her lose to herself on time.
+KON-0640	-	König sets a position from her book in front of you and says nothing. You don’t find it. She moves one knight, and then you can’t stop seeing it.
+KON-0641	-	König reads the racing paper in silence, then hands you the page with your result on it, folded so it’s on top.
+KON-0642	text	An hour in König’s room. Caviar does nearly all the talking, and König lets her.
+KON-0643	text	König has your result cut out of the paper and squared up on her desk. When she sees you looking, she puts a book on it.
+KON-0644	text	König says “{race}” once, flatly, as if she’s reading it off a list. Then she sets up the board and gives you white.
+KON-0645	text	König asks for your splits and writes them down the margin of a game score, as if she means to play the race through again later. She probably does.
+KON-0646	text	König’s eyes go to your boots. “Spurs suit you,” she says, and nothing else for an hour.
+KON-0647	text	König doesn’t mention your last race. She leaves the tape on your desk, cued to the far turn, and goes.
+KON-0648	text	“Again,” König says, before you’ve sat down.
+KON-0649	text	König is relacing her boots and doesn’t look up. “You went early.” Ten minutes later: “It worked.”
+KON-0650	text	König won at the weekend. Her silks are already washed and folded. The trophy is in her wardrobe, behind the coats, facing the wall.
+KON-0651	text	Another G1 for König. The house has faxed its congratulations, and she uses the fax as a coaster.
+KON-0652	text	König lost at the weekend. Caviar says she went out running before the stand had emptied and hasn’t said a word since. She doesn’t say one to you either.
+KON-0653	text	König wears the ring on its chain under her shirt. Now and then, while you talk, her hand goes to it.
+KON-0654	text	König looks at you for a long moment, then turns the board round so you have white.
+KON-0655	text	König looks at your eyes a second too long. She pours a glass of water, puts it by your hand, and sets up the board slower than usual.
+KON-0656	text	Since you told her, there’s a glass of water on your side of the board every time you play. She never mentions it.
+KON-0657	text	Since you said “your crown,” König only talks to you about pace splits.
+KON-0658	text	There’s a koala mug on König’s side of the room now. Neither of you mentions it.
+KON-0659	text	König leaves the endgame book open on your side of the desk, at a study with no solution printed. Apparently you do those now.
+KON-0660	text	Mother’s board stays set up on König’s desk now, with the chipped white king on your side.
+KON-0661	text	The headmistress’s latest postcard has her move on it, and under that: “Tell E. the knight was right.” König gives you the card and doesn’t ask for it back.
+KON-0663	text	Khan puts her head round the door, sees the board and crows, “Zugzwang, O towering one!” König waits until she’s gone. “Fourth time this week.”
+KON-0664	text	Sunday in the Institute chess room. König plays you at board twenty, over the Z she carved when she was eight, and nobody else sits within two boards of you.
+KON-0673	text	Your keitai buzzes once. König: “Board.”
+KON-0674	text	König’s square hand on the back of a race card, pushed under your door: “Five minutes. 22:00.”
+KON-0675	text	A squire knocks, white in the face. “The Head of Estate says: board.”
+KON-0676	text	A note under the door in König’s square hand: “Outer track. 21:00.”
+KON-0677	text	König stands in your doorway. Khan stops mid-hymn. “Walk,” says König.
+KON-0678	text	König, passing your door without stopping: “Track. Tonight. Race boots.”
+KON-0679	text	Caviar knocks, already apologising. “König says, um. Now? Sorry. That’s all she said.”
+KON-0681	text	A fax for you at the admin office, on house letterhead: “Dinner. Z.”
+KON-0685	text	Eat.
+KON-0686	text	Run.
+KON-0687	text	Congratulations.
+KON-0688	text	Good.
+KON-0689	text	Again.
+KON-0690	text	No.
+KON-0691	text	Sleep.
+KON-0693	text	Opposition.
+KON-0694	text	Mother.
+KON-0695	text	Ritterin.
+KON-0696	text	Caviar.
+KON-0697	text	Snow.
+KON-0698	text	Earplugs.
+KON-0699	text	Posture.
+KON-0701	text	Draw?
+KON-0703	text	e4.
+KON-0706	text	Lead every race from the gate.
+KON-0707	text	Win the Arima Kinen.
+KON-0708	text	The Krönungsrennen at home, in front of the elders. Then the Arc.
+KON-0709	text	Make Venus Paques run the last furlong looking at her back.
+KON-0710	text	Find out what Venus Paques is so happy about.
+KON-0711	text	Answer every letter from the house the day it comes.
+KON-0712	text	Get Mother’s ring to fit her finger.
+KON-0713	text	Keep Linder’s Thursdays out of the house records.
+KON-0714	text	Find out who was on the stairs.
+KON-0715	text	Leave the light on until Caviar is asleep.
+KON-0716	text	Sleep five hours a night. Linder’s orders.
+KON-0717	text	Beat Eureka where the whole house can see it.
+KON-0718	text	Win the postal game against the headmistress.
+KON-0719	text	Work through the Jimbōchō book, one study a night.
+KON-0720	text	Teach Caviar how the knight moves. Again.
+KON-0725	-	{a} left the light on until {b} was asleep.
+KON-0726	-	{a} and {b} did their homework at opposite ends of the room. {b} talked the whole time, and {a} didn’t ask her to stop.
+KON-0727	-	{a} walked {b} down to the lobby payphone and waited outside the booth.
+KON-0728	-	{a} taught {b} how the knight moves, for the third time. {b} wrote it on her hand.
+KON-0731	-	{b} challenged {a} to arm-wrestle at the middle table. {a} looked at her until she sat back down.
+KON-0732	-	{b} talked at {a} through a whole lunch. {a} said one word. Nobody agrees on which.
+KON-0733	-	{b} decided to learn chess. {a} taught her for one evening, and by the next morning {b} had moved on to darts.
+KON-0736	-	{a} looked at {b}’s new glider for a full minute and said, “Heavy.” {b} rebuilt the wing that night.
+KON-0737	-	{a} beat {b} at chess in nineteen moves. {b} said the board was badly designed.
+KON-0739	-	{b} asked to bless {a}’s boots. {a} let her, once.
+KON-0739b	-	{b} tried to bless {a}’s chess set. {a} let her do the pawns.
+KON-0740	-	{b} gave {a} a sprig of rosemary. {a} kept it in her breast pocket all week.
+KON-0741	-	{a} spent an evening with {b}. It was very quiet.
+KON-0744	-	{a} ran the far turn alone until the groundskeeper turned the floodlights off.
+KON-0745	-	{a} was on the track at 04:30, Institute hours. Nobody asked her to be.
+KON-0746	text	{a} trained with Linder. Mondays. Not Thursdays.
+KON-0749	-	{a} spent her day off polishing boots.
+KON-0750	-	{a} rested. According to Caviar, that means reading the racing paper twice.
+KON-0751	-	{a} played blitz against herself until midnight. Caviar says she lost.
+KON-0753	-	Someone saw {a} in a secondhand bookshop in Jimbōchō, reading the spine of every chess book they had.
+KON-0753b	-	{a} went into Fuchu and came back with nothing.
+KON-0759	-	König turns it over once, sets it on the desk and moves it a centimetre to the left.
+KON-0760	-	König says nothing. It goes in the desk drawer she keeps locked.
+KON-0762	-	König says “Thank you” like someone signing for a parcel.
+KON-0763	-	König puts it on the shelf with the other things people give her and lines it up with the edge.
+KON-0765	-	König looks at it for a while. “Hm.” It goes in a drawer, and it doesn’t come out again.
+KON-0766	-	König holds it up. “Again.” She keeps it anyway.
+KON-0769	-	König opens it at random, reads the position, and shuts it again with her finger still in the page.
+KON-0770	-	König reads the whole label. “Assam.” It goes on the shelf, label out.
+KON-0772	-	König eats one square and wraps the rest. By Friday it’s gone, and she won’t discuss it.
+KON-0773	-	“Swiss?” König asks. It isn’t. She eats the whole row.
+KON-0775	-	König peels one in a single unbroken spiral and gives you half.
+KON-0776	-	König sniffs the packet. “Khan’s,” she says, and puts it in a drawer.
+KON-0777	-	König turns the phone card over and doesn’t say anything. That night it’s on Caviar’s pillow.
+KON-0778	-	König reads every packet, front and back. “Flora’s,” she says, and that’s the end of it.
+KON-0779	-	König weighs the servo in her palm. “For Flight.” You don’t argue.
+KON-0780	-	König holds the bouquet away from her body like a wet umbrella. “What for.” They’re in the bin by morning.
+KON-0781	-	König looks at it, then at you. “What does it do.” You explain. She lets you finish. “No.”
+KON-0797	text	Found the move. King in front of the pawn, face hers, one square between. S. drilled that into us on the study floor when I was six and I still sat there sweating over it like it was the Derby..! Z. said “Mother’s.” That’s all she said. I’m writing it down anyway.
+KON-0799	text	Z. brought S.’s board back from the funeral in her hand luggage. The white king still has the chip in its crown from when I threw it at her. I was seven, she was cheating. She says she was winning. Hell, she probably was.
+KON-0801	text	Z. sent my knight move to the headmistress and put an E under it, small. My initial, going to Bavaria on a postcard. I don’t know why that’s the thing that got me today, but it is.
+KON-0804	text	She got the house. You got the stairs.
+KON-0805	text	She’s only here because Mother told her to look after you.
+KON-0806	text	Say something. No, not that. You’ll say it wrong.
+KON-0807	text	Every move you’ve got makes it worse. They gave the wrong sister that name.

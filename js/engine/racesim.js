@@ -51,41 +51,41 @@ const DRAIN_PER_M = TUNE.drainPerM;
 // Tactic catalogue. `v` = m/s modifier, `drain` = stamina multiplier.
 export const TACTICS = {
   gate: [
-    { id: 'focus', label: 'Focus on the break', desc: 'Watch the gate for a clean jump and fewer bad starts.', check: 'intelligence' },
-    { id: 'snap', label: 'Snap start', desc: 'Go on the click of the latch, not the clang. A clean, fast break.', v: 0.12, drain: 1.05, minStat: { speed: 500 } },
-    { id: 'explode', label: 'Break hard', desc: 'Hit the gate hard for early position. Costs stamina.', v: 0.2, drain: 1.2 },
+    { id: 'focus', label: 'Break Focus', desc: 'Less bad start chance.', check: 'intelligence' },
+    { id: 'snap', label: 'Snap Start', desc: 'Quicker start. Chance to fail.', v: 0.12, drain: 1.05, minStat: { speed: 500 } },
+    { id: 'explode', label: 'Break hard', desc: 'Spend stamina for an early lead.', v: 0.2, drain: 1.2 },
     { id: 'settle', label: 'Let them go', desc: 'Start easy and save stamina.', v: -0.2, drain: 0.85 },
   ],
   early: [
-    { id: 'lead', label: 'Take the lead', desc: 'Go to the front and set the pace. Costs stamina.', v: 0.25, drain: 1.25 },
-    { id: 'stalk', label: 'Track the leaders', desc: 'Sit just off the pace.', v: 0.08, drain: 1.05 },
-    { id: 'settle', label: 'Settle in the pack', desc: 'Find a rhythm in mid-field.', v: 0, drain: 0.95 },
-    { id: 'save', label: 'Drop back', desc: 'Give up ground now to save stamina for the stretch.', v: -0.18, drain: 0.82 },
-    { id: 'intimidate', label: 'Intimidate the field', desc: 'Pressure the runners around you (CHA + WIL vs their WIL).', v: 0, drain: 1.08, intimidate: true },
-    { id: 'read', label: 'Read the pace', desc: 'Feel out the tempo and sit wherever it costs least.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
+    { id: 'lead', label: 'Take the lead', desc: 'Go to the front. Costs stamina, more if others fight for it.', v: 0.25, drain: 1.25 },
+    { id: 'stalk', label: 'Track the leaders', desc: 'Sit just behind the leaders.', v: 0.08, drain: 1.05 },
+    { id: 'settle', label: 'Settle in the pack', desc: 'Pack in with most of the other runners.', v: 0, drain: 0.95 },
+    { id: 'save', label: 'Drop back', desc: 'Lose some length, but spend less stamina.', v: -0.18, drain: 0.82 },
+    { id: 'intimidate', label: 'Intimidate the field', desc: 'Slow and tire up to two nearby runners (CHA + WIL vs their WIL).', v: 0, drain: 1.08, intimidate: true },
+    { id: 'read', label: 'Read the pace', desc: 'Lose some length, but spend less stamina.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
   ],
   middle: [
     { id: 'hold', label: 'Hold the pace', desc: 'Stay where you are.', v: 0, drain: 1 },
-    { id: 'press', label: 'Press the pace', desc: 'Push the leaders so they burn stamina.', v: 0.2, drain: 1.3, press: true },
-    { id: 'slip', label: 'Slipstream', desc: 'Tuck in behind the runner just ahead of you.', v: 0.05, drain: 0.8, needsCover: true },
-    { id: 'conserve', label: 'Conserve', desc: 'Ease off and save stamina for the stretch.', v: -0.15, drain: 0.75 },
-    { id: 'intimidate', label: 'Intimidate the field', desc: 'Pressure the runners around you.', v: 0, drain: 1.08, intimidate: true },
-    { id: 'read', label: 'Read the pace', desc: 'Feel out the tempo and sit wherever it costs least.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
-    { id: 'secondwind', label: 'Second wind', desc: 'Settle into a rhythm that gives a little back.', v: -0.05, drain: 0.7, secondWind: true, minStat: { stamina: 500 } },
+    { id: 'press', label: 'Press the pace', desc: 'Speed up, and the runners just ahead tire faster. Costs stamina.', v: 0.2, drain: 1.3, press: true },
+    { id: 'slip', label: 'Slipstream', desc: 'Gain speed if there is a runner ahead of you.', v: 0.05, drain: 0.8, needsCover: true },
+    { id: 'conserve', label: 'Conserve', desc: 'Ease off and save stamina for the final push.', v: -0.15, drain: 0.75 },
+    { id: 'intimidate', label: 'Intimidate the field', desc: 'Slow and tire up to two nearby runners (CHA + WIL vs their WIL).', v: 0, drain: 1.08, intimidate: true },
+    { id: 'read', label: 'Read the pace', desc: 'Lose some length, but save some stamina.', v: 0, drain: 1, read: true, minStat: { intelligence: 500 } },
+    { id: 'secondwind', label: 'Second wind', desc: 'Attempt to regain some stamina.', v: -0.05, drain: 0.7, secondWind: true, minStat: { stamina: 500 } },
   ],
   corner: [
     { id: 'wide', label: 'Swing wide', desc: 'Lose ground, but nobody can box you in.', v: -0.35, drain: 1, noBlock: true },
-    { id: 'gap', label: 'Thread the gap', desc: 'Save ground on the rail, if the gap holds.', check: 'intelligence' },
-    { id: 'hold', label: 'Hold your line', desc: 'Stay put and hope a lane opens.', v: 0, drain: 1 },
-    { id: 'early', label: 'Go now', desc: 'Start the spurt before the turn ends.', v: 0.3, drain: 1.5 },
-    { id: 'force', label: 'Force a lane', desc: 'Shoulder your way out. Nobody boxes you in, and it costs.', v: -0.05, drain: 1.15, noBlock: true, minStat: { strength: 500 } },
-    { id: 'barge', label: 'Go through them', desc: 'Straight through a gap that isn’t there. Somebody’s going to get hurt and you don’t care who.', v: 0.3, drain: 1.15, noBlock: true, needTrait: 'numb', reckless: true },
+    { id: 'gap', label: 'Thread the gap', desc: 'Gamble to gain extra length.', check: 'intelligence' },
+    { id: 'hold', label: 'Hold your line', desc: 'Stay put and hope you can break out of the pack.', v: 0, drain: 1 },
+    { id: 'early', label: 'Go now', desc: 'Start the spurt before the turn ends. High stamina cost.', v: 0.3, drain: 1.5 },
+    { id: 'force', label: 'Force a lane', desc: 'With high power, force yourself out of the crowd.', v: -0.05, drain: 1.15, noBlock: true, minStat: { strength: 500 } },
+    { id: 'barge', label: 'Go through them', desc: 'Somebody’s going to get hurt and you don’t care who.', v: 0.3, drain: 1.15, noBlock: true, needTrait: 'numb', reckless: true },
   ],
   spurt: [
     { id: 'allout', label: 'All out', desc: 'Full spurt. Uses whatever stamina you have left.', v: 0.3, drain: 1.6 },
-    { id: 'measured', label: 'Measured drive', desc: 'A strong finish you can still control.', v: 0.15, drain: 1.25 },
+    { id: 'measured', label: 'Measured drive', desc: 'Half spurt. Uses less stamina than All out.', v: 0.15, drain: 1.25 },
     { id: 'grit', label: 'Dig deep', desc: 'If your stamina runs out, keep going on willpower (WIL check).', check: 'willpower', v: 0.1, drain: 1.25 },
-    { id: 'redline', label: 'Past the redline', desc: 'Everything you have and then some. Your legs can send the bill later.', v: 0.45, drain: 1.9, needTrait: 'numb', reckless: true },
+    { id: 'redline', label: 'Past the redline', desc: 'Everything you have and then some.', v: 0.45, drain: 1.9, needTrait: 'numb', reckless: true },
   ],
 };
 
@@ -240,7 +240,7 @@ export class RaceSim {
     if (segId === 'corner') this.resolveCorner(say);
     if (segId === 'spurt') for (const r of this.runners) if (r.tdef.check === 'willpower' && r.hp < r.hpMax * 0.15) {
       r.gritOk = this.rng.next() < checkChance(r.stats.willpower, 450, 90);
-      if (r.isPlayer) say(r.gritOk ? 'Your legs are empty, and you find a little more anyway.' : 'You reach for more and there isn’t any.', 'you');
+      if (r.isPlayer) say(r.gritOk ? 'You somehow find more energy.' : 'You reach for more and there isn’t any.', 'you');
     }
     this.resolveNoise(segId, say);
     return out.slice();
@@ -300,8 +300,8 @@ export class RaceSim {
       if (r.tactic === 'settle') { jump -= 2; r.hp = Math.min(r.hpMax * 1.04, r.hp + r.hpMax * 0.04); }
       if (rng.next() < bad) {
         jump -= 5;
-        if (r.isPlayer) say('The gates crash open and you’re a beat late. Bad start.', 'you');
-        else if (r.cast) say(`${r.name} misses the break!`);
+        if (r.isPlayer) say('The gates crash open and you’re half a second late. Bad start.', 'you');
+        else if (r.cast) say(`Yuki: Oh no! ${r.name} misses the break! That’s going to cost her, Itsuki-san!`);
       }
       r.pos = Math.max(0, jump);
     }
@@ -313,7 +313,7 @@ export class RaceSim {
       if (this.rng.next() < this.intimidateChance(r, target)) {
         target.intim = Math.min(3, target.intim + 1 + (r.mods.intimidate >= 0.2 ? 1 : 0));
         if (r.isPlayer) say(`You let ${target.name} feel you there. She flinches.`, 'you');
-        else if (target.isPlayer) say(`${r.name} looks at you the way the house taught her to. Your stride shortens.`, 'you');
+        else if (target.isPlayer) say(`${r.name} looks you right in the eyes, and holds it. Scary.`, 'you');
       } else if (r.isPlayer) {
         say(`${target.name} doesn’t give you an inch.`, 'dim');
       }
@@ -335,7 +335,7 @@ export class RaceSim {
     const fronts = this.runners.filter((r) => r.tactic === 'lead');
     if (fronts.length >= 2) {
       for (const r of fronts) r.segDrain *= 1.1;
-      say(`${fronts.length} runners are fighting over the lead, and the pace is getting hot.`);
+      say(`Yuki: ${fronts.length} runners fighting over the lead already! The pace is getting hot, Itsuki-san, hot!`);
     }
   }
 
@@ -349,7 +349,7 @@ export class RaceSim {
       if (r.tactic === 'gap') {
         const ok = this.rng.next() < clamp(checkChance(r.stats.intelligence * (1 + r.mods.awareness), 480, 110), 0.05, 0.95);
         if (ok) { r.segV += 0.25; if (r.isPlayer) say('A gap opens on the rail. You’re through it before it closes.', 'you'); }
-        else { r.blocked = true; r.segV -= 0.7; if (r.isPlayer) say('The gap slams shut. You’re boxed in.', 'you'); else if (r.cast) say(`${r.name} is boxed in on the rail!`); }
+        else { r.blocked = true; r.segV -= 0.7; if (r.isPlayer) say('The gap slams shut. You’re boxed in.', 'you'); else if (r.cast) say(`Itsuki-san: ${r.name} is boxed in on the rail! There’s nowhere for her to go, Yuki, nowhere at all!`); }
         continue;
       }
       if (ahead < 2) continue;
@@ -359,7 +359,7 @@ export class RaceSim {
         r.blocked = true;
         r.segV -= 0.6;
         if (r.isPlayer) say('Runners close in on every side and you have nowhere to go.', 'you');
-        else if (r.cast) say(`${r.name} has nowhere to run!`);
+        else if (r.cast) say(`Yuki: ${r.name} has nowhere to run! She’s walled in on every side!`);
       }
     }
   }
@@ -450,19 +450,19 @@ export class RaceSim {
     const pIdx = p ? order.indexOf(p) : -1;
     const gapToLead = p ? (lead.finished && p.finished ? (p.finishT - lead.finishT) * lead.v : lead.pos - p.pos) : 0;
     if (segId === 'gate') {
-      say(`${lead.name} breaks best and goes straight to the front.`);
+      say(`Itsuki-san: And they’re off! ${lead.name} breaks best and goes straight to the front!`);
     } else if (segId === 'early' || segId === 'middle') {
       const second = order[1];
       say(segId === 'early'
-        ? `The field settles with ${lead.name} in front and ${second.name} at her shoulder.`
-        : `Down the back straight, ${lead.name} ${lead !== leaderBefore ? 'has taken over in front' : 'is still in front'}, with ${second.name} tracking her.`);
-      for (const r of order.slice(0, 8)) if (r.cast && r !== lead && r !== second && !r.isPlayer) { say(`${r.name} is sitting ${ordinalWord(order.indexOf(r) + 1)}.`, 'dim'); break; }
+        ? `Yuki: The field settles, with ${lead.name} in front and ${second.name} right at her shoulder!`
+        : `Itsuki-san: Down the back straight, and ${lead.name} ${lead !== leaderBefore ? 'has taken over in front' : 'is still in front'}, with ${second.name} tracking her every step. Truly, Yuki, a race!`);
+      for (const r of order.slice(0, 8)) if (r.cast && r !== lead && r !== second && !r.isPlayer) { say(`Yuki: And don’t forget ${r.name}, sitting ${ordinalWord(order.indexOf(r) + 1)}!`, 'dim'); break; }
       const fader = this.runners.find((r) => r.faded && !r.fadeCalled && !r.isPlayer && order.indexOf(r) < 6);
-      if (fader) { fader.fadeCalled = true; say(`${fader.name} is already struggling and starting to drop back.`); }
+      if (fader) { fader.fadeCalled = true; say(`Itsuki-san: Oh dear, ${fader.name} is already struggling, she’s dropping back, and it’s so early, Yuki!`); }
     } else if (segId === 'corner') {
-      say(`Into the final corner, and ${lead.name} ${lead !== leaderBefore ? 'has taken the lead' : 'still leads'}!`);
+      say(`Yuki: Into the final corner, and ${lead.name} ${lead !== leaderBefore ? 'has taken the lead' : 'still leads'}! Here they come!`);
       const mover = order.slice(0, 5).find((r) => r.tactic === 'early' && !r.isPlayer);
-      if (mover) say(`${mover.name} has gone for home early!`);
+      if (mover) say(`Itsuki-san: ${mover.name} has gone for home already! Is that bravery or a mistake, Yuki? I truly can’t tell!`);
     }
     if (p && segId !== 'spurt') {
       const hp = p.hp / p.hpMax;
@@ -473,8 +473,8 @@ export class RaceSim {
       const res = this.result();
       const w = res.order[0];
       const s2 = res.order[1];
-      if (res.order[1].marginM < 0.3) say(`They hit the line together. PHOTO FINISH!`);
-      say(`${w.name.toUpperCase()} WINS${s2 ? ` by ${marginText(s2.marginM)} from ${s2.name}` : ''}!`);
+      if (res.order[1].marginM < 0.3) say(`Yuki: They hit the line together! PHOTO FINISH!`);
+      say(`Itsuki-san: ${w.name.toUpperCase()} WINS${s2 ? ` by ${marginText(s2.marginM)} from ${s2.name}` : ''}! Oh, my heart, Yuki!`);
       if (p) {
         const me = res.order.find((x) => x.isPlayer);
         if (me.place === 1) say('You crossed the line first. The sound arrives a second later.', 'you');
@@ -528,14 +528,14 @@ export class RaceSim {
 // What reaches a hyperacusic runner when the noise gets in: the caption over the quicktime wave,
 // or a commentary line when the hit resolves on its own.
 const NOISE_LINES = {
-  gate: ['The gates crash open right beside your head.', 'The latch on your stall goes off like a gunshot.', 'Every gate on the line bangs open at once.'],
+  gate: ['The gates crash open right beside your head.', 'The latch on your gate goes off like a gunshot.', 'Every gate on the line bangs open at once.'],
   early: ['Spikes hammer the ground on both sides of you.', 'The runner behind you lands every stride right at your heels.'],
   middle: ['The girl beside you is breathing hard, right at your ear.', 'The running rail rattles as the field brushes along it.'],
-  corner: ['The stands get louder as you come round the turn.', 'The grandstand comes into view, and the roar with it.'],
+  corner: ['The stands get louder as you come around the turn.', 'The grandstand comes into view, and the roar with it.'],
   spurt: ['The whole stand is on its feet and screaming.', 'The crowd noise comes down on you in the straight.'],
 };
 const BOOT_LINES = [
-  (n) => `${n}’s steel soles ring on the turf beside you.`,
+  (n) => `${n}’s boots ring on the turf beside you.`,
   (n) => `${n}’s boots clang right next to your ear.`,
 ];
 

@@ -1,0 +1,78 @@
+# String table for js/content/stats.js (STA)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+STA-0004	short	SPD
+STA-0004b	name	Speed
+STA-0004c	desc	Top speed. Matters most at the break and in the final spurt.
+STA-0005	short	STA
+STA-0005b	name	Stamina
+STA-0005c	desc	How long you can hold a pace before your legs give out. Essential over 2400m.
+STA-0006	short	STR
+STA-0006b	name	Strength
+STA-0006c	desc	Power out of the gate and through the corners. Also helps in a fight.
+STA-0007	short	WIL
+STA-0007b	name	Willpower
+STA-0007c	desc	Keeps you going when your stamina is gone. Helps resist cravings, intimidation and breakdowns.
+STA-0008	short	INT
+STA-0008b	name	Intelligence
+STA-0008c	desc	Clean breaks, positioning and reading a race. Opens up smarter choices in scenes.
+STA-0009	short	CHA
+STA-0009b	name	Charisma
+STA-0009c	desc	Friendships. Also helps you intimidate a field.
+STA-0014	-	SS
+STA-0014b	-	S
+STA-0014c	-	A
+STA-0014d	-	B
+STA-0014e	-	C
+STA-0014f	-	D
+STA-0014g	-	E
+STA-0014h	-	F
+STA-0014i	-	G
+STA-0017	-	G
+STA-0029	sprint	Sprint
+STA-0029b	mile	Mile
+STA-0029c	medium	Medium
+STA-0029d	long	Long
+STA-0032	name	Front-runner
+STA-0032b	short	FRT
+STA-0032c	desc	Breaks fast and tries to stay ahead of everyone. Burns stamina early.
+STA-0033	name	Stalker
+STA-0033b	short	STK
+STA-0033c	desc	Sits just behind the leaders and goes past them in the stretch.
+STA-0034	name	Closer
+STA-0034b	short	CLS
+STA-0034c	desc	Settles mid-pack and finishes hard. Can get boxed in.
+STA-0035	name	Deep Closer
+STA-0035b	short	DEP
+STA-0035c	desc	Drops to the back and saves everything for one late run.
+STA-0038	-	Awful
+STA-0038b	-	Low
+STA-0038c	-	Steady
+STA-0038d	-	Good
+STA-0038e	-	Great
+STA-0043	label	Energy
+STA-0044	label	Stress
+STA-0045	label	Mood
+STA-0046	label	Money
+STA-0047	label	Debt
+STA-0048	label	Renown
+STA-0049	label	Standing
+STA-0050	label	Alcohol
+STA-0050b	-	Sober
+STA-0050c	-	Thirsty
+STA-0050d	-	Craving
+STA-0050e	-	Dependent
+STA-0050f	-	Drowning
+STA-0051	label	Gambling
+STA-0051b	-	Clean
+STA-0051c	-	Curious
+STA-0051d	-	Hooked
+STA-0051e	-	Chasing
+STA-0051f	-	Ruined
+STA-0060	-	Disgraced
+STA-0061	-	Exiled
+STA-0062	-	Nobody
+STA-0063	-	Known
+STA-0064	-	Esteemed
+STA-0065	-	Nobility

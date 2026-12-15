@@ -52,6 +52,26 @@ async function prologueTurn(game, io) {
     s.time.phase = 'program';
     s.time.step = 'start';
     s.career.status = 'program';
+    careerStartLevels(game);
+  }
+}
+
+// path.careerStart.level: { meter: level } puts a vice meter inside that level's band when the
+// Program starts, whatever the prologue did. Levels count from 0 (stats.js: with five levels,
+// level 2 is 40–59). The prologue's value still decides where in the band she lands, so the
+// prologue choices keep some weight. Set directly, not through effects: it isn't a drink.
+function careerStartLevels(game) {
+  const want = game.path.careerStart?.level;
+  if (!want) return;
+  const s = game.state;
+  for (const [k, lv] of Object.entries(want)) {
+    const def = game.meterDef(k);
+    if (!def?.levels) continue;
+    const width = (def.max - def.min) / def.levels.length;
+    const lo = def.min + lv * width;
+    const hi = Math.min(def.max, lo + width - 1);
+    const v = s.m[k] ?? 0;
+    s.m[k] = Math.round(lo + (hi - lo) * Math.max(0, Math.min(1, (v - def.min) / (def.max - def.min))));
   }
 }
 
@@ -190,7 +210,7 @@ function stretchTick(game) {
   s.stretch = { from: s.absTurn, until: s.absTurn + n - 1, n: (s.stretch?.n || 0) + 1 };
   s.flags.stretchStart = s.absTurn;
   game.addMeter('stress', S.perTurn);
-  return `A bad stretch starts. Stress +${game.scaleGain('stress', S.perTurn)}, and nothing takes the edge off the way it should.`;
+  return `A bad stretch starts. Stress +${game.scaleGain('stress', S.perTurn)}, and nothing helps.`;
 }
 
 async function inheritance(game, io) {
@@ -239,13 +259,13 @@ export async function runRace(game, io, race, opts = {}) {
     const odds = checkChance(s.stats.willpower, 420, 70);
     const ok = game.rng.next() < odds;
     await io.sceneStart({ id: 'sys.refuse', title: 'THE GATE', sub: race.name, card: false, kind: 'system' });
-    await io.line({ text: 'The handler is holding the gate open for you. Everyone else is already in.', style: 'narr' });
+    await io.line({ text: 'A gate attendant is holding your gate open. There’s a line of girls staring at you.', style: 'narr' });
     await io.check({ label: 'Willpower', chance: odds, success: ok });
     if (!ok) {
-      await io.line({ text: 'Your legs won’t take you in. You stand there until they lead you away.', style: 'narr' });
+      await io.line({ text: 'Your legs won’t take you in. You just stand there, shaking, until two attendants walk you off the track.', style: 'narr' });
       await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...(game.meterDef('worth') ? { worth: -3 } : {}) } }, game.ctx()));
       await io.sceneEnd({});
-      game.log(`Refused to load for the ${race.name}.`);
+      game.log(`Wouldn’t go into the gate for the ${race.name}.`);
       s.ranRaceId = race.id; // already paid for it in standing; no second penalty as a scratch
       return;
     }
@@ -326,10 +346,10 @@ async function chase(game, io, lost) {
     const venue = game.rng.pick(['Kokura', 'Niigata', 'Fukushima', 'Hakodate', 'Chukyo', 'Sapporo']);
     const race = game.rng.int(6, 12);
     await io.sceneStart({ id: 'sys.chase', title: 'WIN IT BACK', sub: `Race ${race} at ${venue}`, card: false, kind: 'system' });
-    await io.line({ text: round === 0 ? `The next race is already on another screen: race ${race} at ${venue}. The favourite is ${odds} to one.` : `Race ${race} at ${venue}. The favourite is ${odds} to one. You’re down ${fmtMoney(down)} tonight.`, style: 'narr' });
+    await io.line({ text: round === 0 ? `The next race is already on another screen: race ${race} at ${venue}. The favorite is ${odds} to one.` : `Race ${race} at ${venue}. The favorite is ${odds} to one. You’re down ${fmtMoney(down)} tonight.`, style: 'narr' });
     if (s.m.money < stake) await io.line({ text: 'You don’t have it. The man at the window will take an IOU.', style: 'dim' });
     const idx = await io.choose({ prompt: null, options: [
-      { text: `Win it back: ${fmtMoney(stake)} on the favourite.`, hint: `Pays ${fmtMoney(Math.round(stake * odds))} if it wins.` },
+      { text: `Win it back: ${fmtMoney(stake)} on the favorite.`, hint: `Pays ${fmtMoney(Math.round(stake * odds))} if she wins.` },
       { text: 'Walk away.' },
     ] });
     if (idx === 1) {
@@ -343,14 +363,14 @@ async function chase(game, io, lost) {
     if (won) {
       eff.m.money = Math.round(stake * odds);
       eff.mood = 1;
-      await io.line({ text: 'It wins. You were right. You were always going to be right.', style: 'narr' });
+      await io.line({ text: 'She wins. You were right.', style: 'narr' });
       await io.effects(applyEffects(eff, game.ctx()));
       game.log(`Won it back at ${venue}: +${fmtMoney(eff.m.money)}.`);
       await io.sceneEnd({});
       return;
     }
     eff.m.stress = 4;
-    await io.line({ text: game.rng.pick(['It finishes fourth.', 'It misses the break and never gets into it.', 'Beaten a neck.', 'It fades at the furlong pole.']), style: 'narr' });
+    await io.line({ text: game.rng.pick(['She finishes fourth.', 'She misses the break and never gets into the race.', 'Beaten a neck.', 'She fades with 200 meters to go.']), style: 'narr' });
     await io.effects(applyEffects(eff, game.ctx()));
     game.log(`Chased it at ${venue} and lost ${fmtMoney(stake)}.`);
     await io.sceneEnd({});
@@ -494,13 +514,13 @@ async function hailChoice(game, io) {
   const ctx = game.ctx();
   const house = game.content.houses[s.house];
   const base = [
-    { id: 'house', text: `Hail ${house?.name || 'your old bloodline'} and run under your family’s name again.`, hint: 'House inheritance · stipend · European support' },
-    { id: 'tracen', text: 'Hail Tracen and make the academy your bloodline.', hint: 'Eclipse’s inheritance · best training · travel covered' },
+    { id: 'house', text: `Hail ${house?.name || 'your old bloodline'} and run under your family’s name again.`, hint: 'House inheritance · stipend · European travel covered' },
+    { id: 'tracen', text: 'Hail Tracen and make the academy your bloodline.', hint: 'Eclipse’s inheritance · stipend · best training · all travel covered' },
   ];
   const extra = (game.path.hailOptions || []).filter((o) => !o.if || evalCond(o.if, ctx));
   const opts = [...base.filter((b) => !(game.path.hailOptions || []).some((o) => o.replaces === b.id && (!o.if || evalCond(o.if, ctx)))), ...extra];
   await io.sceneStart({ id: 'sys.hail', title: 'THE HAILING', sub: 'Graduation · WS Program', card: true, kind: 'system' });
-  await io.line({ text: 'The three years are over. Now you choose whose name you run under.', style: 'narr' });
+  await io.line({ text: 'The three years are over. Now comes the hailing. This is important. You stand up in front of everyone and say, out loud, whose name you’ll run under from now on.', style: 'narr' });
   const idx = await io.choose({ prompt: 'Whom do you hail?', options: opts.map((o) => ({ text: o.text, hint: o.hint, locked: o.req ? !evalCond(o.req, ctx) : false })) });
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;

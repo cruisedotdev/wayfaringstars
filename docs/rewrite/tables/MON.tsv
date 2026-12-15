@@ -1,0 +1,453 @@
+# String table for js/content/paths/eureka_luft/depth/money.js (MON)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+MON-0032	-	¥${Math.round(n).toLocaleString('en-US')}
+MON-0042	title	A LETTER FROM IBARAKI
+MON-0042b	sub	Your grandmother’s hand
+MON-0044	-	The envelope says “Eureka-san” in pencil, pressed so hard the paper has dents.
+MON-0045	-	Your grandmother writes everything in hiragana, the alphabet for small children, because she doesn’t know how much you can read. You can read all of it.
+MON-0046	-	~ “The money arrived. It was not necessary. We used some for the roof over the kitchen, which has leaked since the typhoon. Please eat properly. It is cold here.”
+MON-0047	-	Nothing from your grandfather. Not even his name.
+MON-0049	text	Write back.
+MON-0049b	lockText	Whatever you write, it’ll come out sounding like begging.
+MON-0051	-	You write about the weather, because she wrote about the weather. It takes an hour and fills half a page.
+MON-0052	text	Put it in the desk drawer.
+MON-0053	-	~ You take it out again before bed.
+MON-0060	title	A PARCEL
+MON-0060b	sub	Ibaraki · winter
+MON-0062	-	A cardboard box tied with string. Inside, wrapped in newspaper, are flat amber strips of dried sweet potato, the kind every house on that coast dries on racks through the winter.
+MON-0063	-	~ “From the racks behind the house. Your grandfather turned them every morning. He said to send them, and not to tell you he said so.”
+MON-0065	-	Khan has three of them out of the box before you can close it.
+MON-0066	-	khan: A sacred potato. Your grandfather is a saint and I will pray for his knees. One more, so I can be sure.
+MON-0073	title	A PARCEL
+MON-0073b	sub	Mito
+MON-0075	-	This box is very well taped, and it smells anyway.
+MON-0076	-	Natto from Mito, still in the straw. Twelve bundles. Your grandmother has written the date on each one so you’ll eat them in order.
+MON-0078	-	Khan opens one, breathes in, and has to sit down.
+MON-0079	-	khan: You eat this? On purpose? Your people are stronger than I was told.
+MON-0080	-	By the end of the week she’s eating it every morning. With honey.
+MON-0082	-	You eat it standing at the window with plain rice, the way your grandfather ate it every morning without looking at you.
+MON-0090	title	A CLIPPING
+MON-0090b	sub	Folded in four
+MON-0092	-	Folded inside the letter is a piece of newspaper the size of a business card.
+MON-0093	-	The prefectural paper, sports page, bottom corner. Three lines about the {race}, with your name in katakana. It looks like someone else’s.
+MON-0094	-	~ “Mrs. Aoki from the fish shop brought this round. She asked if it was you. Your grandfather said yes before I could.”
+MON-0095	-	Somebody has underlined your name in red pencil. There is one red pencil in that house, and it lives behind your grandfather’s ear.
+MON-0102	title	ONE LINE
+MON-0102b	sub	Ibaraki
+MON-0104	-	Your grandmother’s letter runs to two pages this time: the rain, and the neighbour’s new car, which is too wide for the lane.
+MON-0105	-	At the bottom of the second page, in brush and ink, in a much heavier hand:
+MON-0106	-	~ “The roof is done. Come and look at it.”
+MON-0107	-	It isn’t signed. Nobody else in that house writes with a brush.
+MON-0108	-	You read it standing up. Then you sit down on the floor and read it again.
+MON-0115	title	THE CABINET
+MON-0115b	sub	A letter from Ibaraki
+MON-0117	-	~ “Your grandfather asked me to tell you something. There is no sake in this house now. He poured it on the garden the morning after you left.”
+MON-0118	-	~ “The hydrangeas have never been so blue. He says that is a joke. I don’t think it is very funny.”
+MON-0119	-	So they knew. All those nights you thought you were being quiet, they were lying awake listening to the cabinet door.
+MON-0121	-	There’s a can on your desk, half full. You pour it down the washroom sink and then stand there breathing it in.
+MON-0128	title	NEWS FROM THE COAST
+MON-0130	-	Your grandmother’s letters are never about anything. This one is about the village.
+MON-0131	-	~ “Old Sakuma at the fish market asked after you. He says you were the only young one who ever shouted back at him. I don’t know if that is a compliment.”
+MON-0132	-	~ “The Endō boy says someone is running on the beach at three in the morning again. I told him it can’t be you, because you are in Tokyo. I am writing it down anyway, in case you want to know.”
+MON-0134	-	~ “The festival was small this year. There weren’t enough young men to carry the shrine, so the old men carried it. Slowly.”
+MON-0135	-	~ “The storm took the Watanabes’ boat shed. Everyone went down in the morning and put it back up. Your grandfather held the ladder and gave orders.”
+MON-0136	-	~ “The cat from next door sleeps in your room now. I haven’t stopped her. I hope that’s all right.”
+MON-0137	-	~ “The school is closing in spring. Eleven children. They will take the bus to the town now, forty minutes each way.”
+MON-0138	-	~ “Mr. Ishida has a new chair at the barber’s that goes up and down. Your grandfather went in for a haircut he didn’t need, to try it.”
+MON-0146	title	A PHOTOGRAPH
+MON-0148	-	Something stiff in the envelope. A square photograph, the colours gone orange.
+MON-0149	-	A small girl on a sea wall with both arms locked round a black dog bigger than she is, scowling at whoever has the camera.
+MON-0150	-	~ On the back, in your grandmother’s pencil: “Eureka, four years old. She would not let go of the dog.”
+MON-0151	-	~ Under it, in brush: “Kuro.”
+MON-0152	-	You don’t remember the dog at all. You remember the wall, and being carried down off it, kicking.
+MON-0160	title	A NEW YEAR CARD
+MON-0164	-	A New Year card, the printed kind every family buys by the stack at the post office. A cartoon ${ZODIAC[yr] || 'animal'} for ${yr}, and the printed greeting: “Happy New Year. Thank you for your kindness in the past year.”
+MON-0166	-	~ Under the print, your grandmother has added a line of her own: “We made ozōni on the first. There was enough for three.”
+MON-0167	-	~ And under that, in brush: “Next year, come on the second. The trains are full on the first.”
+MON-0174	title	A LETTER FROM IBARAKI
+MON-0176	-	Your grandmother’s handwriting is less careful than usual. Some of the letters run into each other.
+MON-0178	-	~ “We saw the results in the newspaper. Your grandfather turned the television off before the end and went out to the shed. He was out there a long time.”
+MON-0180	-	~ “I had a dream about you, which I won’t write down. Your grandfather says dreams are nonsense. He has asked me twice what it was about.”
+MON-0182	-	~ “If it is too loud where you are, your room is still here. It is very quiet. Nothing happens in it at all.”
+MON-0188	title	A LETTER FROM IBARAKI
+MON-0191	-	~ “The money arrived. Thank you. It rained all week. Please wear a coat.”
+MON-0191b	-	That’s all of it. You keep it anyway.
+MON-0192	-	~ “Received, with thanks. Your grandfather has a cold and is very bad at having it.”
+MON-0193	-	A postcard this time: the lighthouse at the end of the harbour. On the back, in pencil, “Arrived. Eat.”
+MON-0202	title	REGISTERED POST
+MON-0202b	sub	Ibaraki
+MON-0204	-	A registered letter. You have to sign for it at the office.
+MON-0205	-	~ “A man telephoned the house on Tuesday asking for you. He was very polite. Your grandfather asked him how much, and he told us.”
+MON-0206	-	~ “This is from the post office account. It is your money. It always was.”
+MON-0207	-	Folded inside is a postal money order for ${yen(bailout(ctx.game.state))}.
+MON-0209	text	Cash it. Pay them off.
+MON-0210	-	You can’t look at the clerk while she counts it out.
+MON-0211	text	Send it back.
+MON-0212	-	You put it in a new envelope with one line: “I’ll fix it myself.”
+MON-0212b	-	You have no idea how.
+MON-0223	title	IBARAKI, LONG DISTANCE
+MON-0225	-	You feed a phone card into the payphone and dial a number you didn’t know you remembered.
+MON-0226	-	grandmother: Hello. Yes?
+MON-0227	-	player: It’s me. Eureka.
+MON-0228	-	The line hisses for a while. Long distance makes every voice small and far away, which is the only way you can stand most voices.
+MON-0229	-	grandmother: Have you eaten?
+MON-0231	text	“Yes.”
+MON-0231b	-	grandmother: Properly?
+MON-0231c	-	player: Properly.
+MON-0231d	-	grandmother: Hm.
+MON-0231e	-	~ She knows you’re lying. You can hear her decide to let it go.
+MON-0232	text	“Konbini rice balls, mostly.”
+MON-0233	-	grandmother: Your grandfather ate like that when he worked in Tokyo. It ruined his stomach. I’ll send something.
+MON-0235	-	grandmother: This is expensive. Write a letter instead.
+MON-0236	-	She doesn’t hang up, and neither do you, until the card runs out.
+MON-0241	title	IBARAKI, LONG DISTANCE
+MON-0243	-	grandfather: Yes.
+MON-0244	-	player: It’s Eureka.
+MON-0245	-	A pause, long enough that you think the line has dropped. Then he takes the receiver away from his mouth.
+MON-0246	-	grandfather: (at the top of his lungs) BAA-SAN! THE PHONE! IT’S HER!
+MON-0247	-	!! His shout comes down the line straight into your ear.
+MON-0248	-	In all the months you lived in that house, you never heard him raise his voice.
+MON-0249	-	He sets the receiver down on the shelf. You listen to him not walk away.
+MON-0250	-	grandmother: (out of breath) Eureka?
+MON-0257	title	IBARAKI, LONG DISTANCE
+MON-0259	-	You’ve had a few. You call anyway.
+MON-0259b	-	Last night is still sitting behind your eyes. You call anyway.
+MON-0260	-	grandmother: Eureka.
+MON-0261	-	player: Hi. Hi, Obaa-chan.
+MON-0262	-	You’ve never called her that. It comes out soft at the edges.
+MON-0263	-	grandmother: You sound the way you sounded on the kitchen floor.
+MON-0264	-	~ The cabinet door hanging open. Her slippers next to your face. Your grandfather in the doorway behind her, saying nothing at all.
+MON-0266	text	Tell her you’re fine.
+MON-0267	-	grandmother: All right.
+MON-0267b	-	She says it the way she said “You have his face.” Then she asks about the weather, and you let her.
+MON-0268	text	Tell her the truth.
+MON-0268b	lockText	Not like this. Not down a phone line, to her.
+MON-0270	-	player: I’m not fine. It’s loud here. It helps.
+MON-0270b	-	grandmother: I know it helps. That’s the trouble with it.
+MON-0270c	-	She talks about nothing, the tide and the neighbour’s cat, until the card runs out.
+MON-0271	text	Hang up.
+MON-0272	-	You put the receiver back very gently, as if she might hear it land.
+MON-0279	title	IBARAKI, LONG DISTANCE
+MON-0283	-	grandmother: Your grandfather watched it at the barber’s. They put the racing on, Sundays.
+MON-0284	-	grandmother: He won’t tell me what he said. Mr. Ishida says he stood up.
+MON-0285	-	A hand over the receiver and some muffled arguing, then a different breath on the line.
+MON-0286	-	grandfather: Fast.
+MON-0287	-	He gives the phone back before you can answer.
+MON-0290	-	grandmother: Your grandfather has started buying the racing paper. He reads it at the table and pretends it’s the crossword.
+MON-0291	-	grandmother: He has never done a crossword in his life.
+MON-0294	-	grandmother: The Endōs want your autograph for their grandson. Your grandfather told them you were much too busy.
+MON-0295	-	grandmother: Then he asked me to ask you.
+MON-0304	title	IBARAKI, LONG DISTANCE
+MON-0306	-	grandmother: There’s a typhoon coming. The shutters are up. Can you hear it?
+MON-0307	-	Under the hiss of the line you can: the sea going at the wall two streets away, the same heavy sound over and over.
+MON-0308	-	It’s the sound you ran to at three in the morning, every night, for months.
+MON-0309	-	grandmother: Wait.
+MON-0310	-	You hear a window slide open. She holds the receiver out into the storm for a whole minute while your card counts down.
+MON-0317	title	IBARAKI, LONG DISTANCE
+MON-0319	-	grandmother: (very quietly) Your grandfather is asleep. I’ll talk like this.
+MON-0320	-	grandmother: Is this better? For your ears?
+MON-0321	-	Nobody in that house has ever asked about your ears.
+MON-0323	text	“It’s better.”
+MON-0324	-	grandmother: Then I’ll always talk like this.
+MON-0325	text	You can’t answer. You nod at the payphone.
+MON-0326	-	The line hisses.
+MON-0326b	-	grandmother: I’ll take that as yes.
+MON-0333	title	IBARAKI, LONG DISTANCE
+MON-0335	-	grandmother: About the money.
+MON-0336	-	grandmother: We haven’t spent it. Only the roof. The rest is in the post office, in an account with your name on it.
+MON-0337	-	player: It’s for you. That’s why I send it.
+MON-0338	-	grandmother: Your grandfather says a girl alone in a foreign country should have money of her own. He says it like he knows.
+MON-0340	text	Argue.
+MON-0340b	-	You argue. She lets you finish, and then she tells you it’s raining.
+MON-0341	text	Say thank you.
+MON-0341b	lockText	Thank her and you’re keeping it. You can’t keep it.
+MON-0342	-	player: Thank you.
+MON-0342b	-	grandmother: Hm.
+MON-0342c	-	You can hear her smiling down the line. You didn’t know that had a sound.
+MON-0354	title	THE PURSE
+MON-0354b	sub	The weighing room
+MON-0356	-	Hisame finds you by the scales with the result slip and does the sum before you can.
+MON-0357	-	trainer: Don’t look at the number on the board. Look at this one.
+MON-0358	-	Her pen has circled a figure at the bottom. It’s a fifth of the other one.
+MON-0359	-	trainer: The Program keeps eighty percent. Room, board, the vet, the travel, me. It was in what you signed.
+MON-0360	-	player: I signed that at two in the morning.
+MON-0361	-	trainer: Against the gate. The Director told me.
+MON-0363	text	“Eighty percent is robbery.”
+MON-0364	-	trainer: Probably. Win bigger ones. A fifth of a G1 buys a lot of rice.
+MON-0365	text	“Where does it go?”
+MON-0366	-	trainer: Some of it to the girl from Lyon’s surgeon, I expect.
+MON-0367	text	Fold the slip into your pocket.
+MON-0369	-	trainer: After you graduate you keep all of it. Then you find out what rent is.
+MON-0375	title	THE FIRST OF THE MONTH
+MON-0378	-	A typed sheet from the Institute bursar on house paper. A racer of the house is housed and fed by the house, and paid a stipend on the first of every month.
+MON-0379	-	~ At the bottom, in his own hand: “Conduct unbecoming may be deducted.”
+MON-0382	-	A form from the Tracen housing office. Alumnae who stay on keep their dormitory room and pay no rent, as long as they help with the juniors. Cleaning and “breakages” still come out of the stipend.
+MON-0383	-	You sign it on the windowsill. The purse is all yours now, and so is the bill for the radiator.
+MON-0386	-	The flat is one room over a laundromat in Fuchu. Ninety thousand yen a month, two months’ deposit, and key money on top of that: a gift to the landlord for the privilege of being let in.
+MON-0387	text	The dryers downstairs run until midnight. You can hear every button on every jacket going round.
+MON-0388	-	The lease says ¥90,000 on the first of every month. It says it in bold.
+MON-0390	-	Khan pays her half in a paper bag full of coins and a note that says FOR THE LANDLORD, WHO IS A GOOD MAN.
+MON-0394	-	The room above the noodle shop is seventy thousand yen a month, paid to Mrs. Kanda, who owns the shop and the stairs and, as far as you can tell, the street.
+MON-0395	-	She doesn’t want a deposit. She wants it on the first, in an envelope, in person.
+MON-0396	-	~ “Late once, I forgive. Late twice, I rent it to my nephew.”
+MON-0403	title	ARREARS
+MON-0407	-	Mrs. Kanda is waiting at the bottom of the stairs with her arms folded.
+MON-0408	-	~ “The first. We said the first.”
+MON-0409	-	You give her what you have. She counts it twice, in front of you.
+MON-0412	-	Mrs. Kanda doesn’t say anything about the rent. She puts your bowl of noodles down in front of you with no egg in it.
+MON-0413	-	Everybody else at the counter has an egg.
+MON-0416	-	Her nephew is in the shop today, eating at the counter, looking up at your ceiling like he’s measuring it.
+MON-0421	-	The letting agent has taped a notice to your door at eye height, where the whole corridor can read it.
+MON-0422	-	~ ARREARS. PLEASE CONTACT THE OFFICE.
+MON-0425	-	The letting agent leaves three messages on your keitai, each one politer than the last.
+MON-0428	-	~ Whatever you can’t cover goes on the books tonight.
+MON-0441	title	A PRINT
+MON-0443	-	A man in a photographer’s vest is leaning on the wall outside the academy gate, smoking. He straightens up when he sees you, like he’s been waiting all day. He probably has.
+MON-0444	-	A man in a photographer’s vest is leaning on the wall outside your building, smoking. He straightens up when he sees you, like he’s been waiting all day. He probably has.
+MON-0445	-	stranger: Lüft-san. Two minutes. You’ll want to see this before anyone else does.
+MON-0446	-	Inside the envelope is a black-and-white print. You, asleep on the kerb outside a konbini in Fuchu, in your racing jacket, a can still in your hand.
+MON-0447	-	stranger: Shūkan Raiden pays fifty thousand for something like this. I thought I’d give you the chance to outbid them. A hundred and fifty, negatives included. Friday.
+MON-0449	-	He tries to light a fresh one while you look. The lighter won’t catch.
+MON-0450	-	!! The lighter clicks again and again in his cupped hands.
+MON-0452	prompt	What do you do?
+MON-0453	text	Pay him. ¥150,000.
+MON-0453b	lockText	With what money? Look at you.
+MON-0456	-	You bring it on Friday in a bank envelope. He counts it right there on the pavement, licking his thumb between notes.
+MON-0457	-	stranger: Pleasure. Stay out of trouble, Duchess.
+MON-0458	-	He hands you a strip of negatives. You burn them in the washroom sink, and the smoke alarm nearly kills you.
+MON-0460	text	“Print it.”
+MON-0461	-	player: Print it. I hope they spell my name right.
+MON-0461b	-	stranger: They never do.
+MON-0462	text	Bluff. “My family has lawyers in Tokyo.”
+MON-0464	-	You say it in the voice your sister uses on squires. You didn’t know you had it.
+MON-0465	-	He looks at you for a long moment, then at the print.
+MON-0466	-	stranger: Thirty. For the film. A man has to eat.
+MON-0470	-	stranger: Your family threw you out, sweetheart. It was in the papers.
+MON-0471	-	He takes the print back, very gently, and tucks it in his vest.
+MON-0474	text	Walk past him, straight to Hisame’s office.
+MON-0477	-	You put the envelope on her desk. She looks at the print for a long time.
+MON-0478	-	trainer: ...Right.
+MON-0479	-	She makes two phone calls with the door shut. By evening the photographer has a letter from the Program’s lawyers, and you have a form to fill in every week about how much you drink.
+MON-0480	-	trainer: Next time, come to me before you’re asleep on a kerb.
+MON-0482	text	Call Man O’ War.
+MON-0482b	lockText	She’d laugh. Then she’d tell the whole cafeteria.
+MON-0485	-	manowar: Wait. Somebody PHOTOGRAPHED you DRUNK? Bavaria! That’s the most interesting thing you’ve ever done!
+MON-0486	-	She rings the editor of Shūkan Raiden from your keitai, on speaker, and offers him an exclusive. She’s dyeing her whole head green.
+MON-0487	-	He takes it. Your kerb would have been page nine. Her hair is the cover.
+MON-0488	-	manowar: You owe me something new. I’ll know if it’s not new.
+MON-0496	title	ANOTHER PRINT
+MON-0498	-	The same vest and the same wall. He’s lit this cigarette off the last one.
+MON-0499	-	stranger: Funny thing about negatives. You can print a copy before you hand them over.
+MON-0500	-	Another envelope. The same kerb from a different angle. Your mouth is open in this one.
+MON-0501	-	stranger: Two hundred this time. Inflation.
+MON-0503	text	Pay him again. ¥200,000.
+MON-0503b	lockText	With what? You didn’t even have the first lot.
+MON-0505	-	He counts it slower this time.
+MON-0505b	-	He doesn’t give you any negatives, and he doesn’t pretend to.
+MON-0506	text	“Print it.”
+MON-0507	-	player: Print it. Spend my hundred and fifty on something nice.
+MON-0508	text	Tell him the money’s in a locker at the racecourse.
+MON-0510	-	He follows you all the way to Tokyo Racecourse, chatting about the weather.
+MON-0511	-	The officer outside the police box is directing race-day traffic in white gloves. You know her face from the trophy cabinet at Tracen. Fenomeno, two Tenno Sho, a constable now.
+MON-0512	-	You hand her both envelopes and say the word for extortion, which you looked up last night.
+MON-0513	-	~ “Hm.” She takes hold of his camera strap with one glove. “Keep it moving,” she tells the traffic, and walks him inside.
+MON-0517	-	Halfway there he works out where you’re walking him and stops dead on the pavement.
+MON-0518	-	stranger: Clever girl. Page nine, then.
+MON-0526	title	PAGE NINE
+MON-0526b	sub	Shūkan Raiden
+MON-0528	-	It runs on page nine of Shūkan Raiden, between a pachinko advert and a politician’s dog.
+MON-0529	-	~ GLASS EARS, FULL GLASS: TRACEN’S “DUCHESS” SLEEPS IT OFF
+MON-0530	-	They spelled your name wrong.
+MON-0532	-	Khan buys all eleven copies at the station kiosk and burns them on the roof one at a time, a prayer for each.
+MON-0533	-	khan: The goddesses forgive you. They do not forgive the magazine.
+MON-0537	-	~ One mail from your sister. One word: “Seen.”
+MON-0538	text	Seen.
+MON-0541	-	trainer: (at the rail, not looking up from the stopwatch) I read page nine.
+MON-0542	-	She doesn’t mention it again all week.
+MON-0555	title	A FRIEND OF THE HOUSE
+MON-0555b	sub	The off-track betting hall, sixth floor
+MON-0557	-	A man in a good grey suit sits two seats down from you and doesn’t look at the screens once.
+MON-0558	-	stranger: You’re the German one. From Tracen. I see your look on this floor every weekend: short this week, sure about next week.
+MON-0559	-	He slides a business card along the counter. A company name that could mean anything, and a number.
+MON-0560	-	stranger: A hundred thousand, cash, tonight. One-thirty back. After that it’s five percent a month, which is friendly. Ask anyone.
+MON-0562	text	Take it.
+MON-0563	-	He counts ten notes onto the counter without looking at them either.
+MON-0563b	-	stranger: Good luck Sunday.
+MON-0564	text	“And if I don’t pay?”
+MON-0565	-	stranger: (smiling) Everybody pays.
+MON-0567	text	Take it anyway.
+MON-0568	-	He counts it out. You put it away before you can think about the smile.
+MON-0569	text	Leave.
+MON-0570	-	He leaves the card on the counter when he goes.
+MON-0573	text	Walk away.
+MON-0574	-	You leave the card where it is. Halfway down the escalator you realise you’ve memorised the number.
+MON-0581	title	STATEMENT
+MON-0581b	sub	Under the door
+MON-0583	-	A window envelope under the door, your name typed, the amount in red.
+MON-0584	-	~ BALANCE OUTSTANDING: {debt}. INTEREST ACCRUES MONTHLY AT 5%. WE THANK YOU FOR YOUR CONTINUED CUSTOM.
+MON-0586	-	Khan gets to it first. She reads it, folds it into a paper crane, and sets the crane on the shrine.
+MON-0587	-	khan: There. Now it’s their problem.
+MON-0590	-	It goes in the drawer with the others. The drawer doesn’t shut properly anymore.
+MON-0598	title	YOUR UNCLE
+MON-0598b	sub	A visitor
+MON-0600	-	The guard at the main gate rings up to the dormitory. There’s a man asking for you. He says he’s your uncle.
+MON-0601	-	There’s a man waiting on the pavement outside your building. He tells the woman from downstairs he’s your uncle.
+MON-0602	-	You don’t have an uncle.
+MON-0603	-	When you come down he’s chatting about the weather. He knows when your next race is. He knows what time you finish training on Thursdays.
+MON-0604	-	stranger: Just passing. Thought I’d say hello. You look thin. Eating properly?
+MON-0606	text	Give him what’s in your wallet.
+MON-0607	-	He takes it without counting.
+MON-0607b	-	stranger: See you soon, niece.
+MON-0608	text	Walk past him.
+MON-0609	-	You walk past him. Your hands don’t start shaking until you’re round the corner.
+MON-0610	-	You walk past him. He falls into step beside you for a block, talking about the weather, and then he’s gone.
+MON-0617	title	A FAVOUR
+MON-0617b	sub	After training
+MON-0620	-	When you come off the track there’s a man on the bench outside the main gate, sitting next to your bag as if you’d arranged to meet.
+MON-0621	-	When you finish your last split on the riverbank there’s a man on the bench, sitting next to your bag as if you’d arranged to meet.
+MON-0622	-	It’s the grey suit from the betting hall.
+MON-0622b	-	A good grey suit. You’ve never seen him before.
+MON-0623	-	stranger: Your account worries my employers. I told them you’re a good girl and you’d want to help.
+MON-0624	-	stranger: Your next race, you finish fourth or worse. That’s all. Half your balance goes away the same evening.
+MON-0625	-	stranger: You lose races all the time. Everybody does. Nobody would ever know.
+MON-0627	text	Nod.
+MON-0628	-	You can’t make yourself say it out loud.
+MON-0628b	-	stranger: Good girl.
+MON-0629	text	Refuse.
+MON-0630	-	player: I don’t lose on purpose. Find another girl.
+MON-0630b	-	stranger: (brushing off his trousers) The balance doesn’t care what you do on purpose.
+MON-0631	text	Say you’ll think about it. Then tell Hisame everything.
+MON-0634	-	Hisame listens without writing anything down. Then she goes pale and phones someone at the racing authority whose name she won’t tell you.
+MON-0635	-	You never see the grey suit again. The statements still come.
+MON-0643	title	THE BALANCE
+MON-0646	-	You finished {place}. Whether you eased off a hundred metres out or just ran out of legs, you’ll never be sure.
+MON-0647	-	That evening there’s an envelope in your mailbox with nothing in it but a receipt. Your balance, halved.
+MON-0650	-	You finished {place}. Your legs decided before you did.
+MON-0651	-	The man in the grey suit is at the bus stop outside the racecourse. He looks at you for a long time, then gets on a bus going the other way.
+MON-0652	-	Three days later the statement has a new line on it: a penalty for “breach of arrangement.”
+MON-0664	title	THE TIN
+MON-0666	-	You keep the losing tickets in a butter-biscuit tin under the bed. You couldn’t say why.
+MON-0667	-	You count them tonight. You stop before you reach the bottom.
+MON-0674	title	OFFERINGS
+MON-0676	-	Your torn tickets are taped back together and laid out in a row on Khan’s shrine, under the three goddesses, with incense burning at each end.
+MON-0677	-	khan: If they have to watch you pour money into a hole, they should at least see the numbers. I’m praying for the girl in race seven. She tried so hard, and you insulted her with your money.
+MON-0679	text	Tear them up again.
+MON-0680	-	khan: Wonderful! More pieces, more prayers.
+MON-0681	text	Sit down next to her.
+MON-0682	-	She doesn’t say anything for a whole minute. You didn’t know she could.
+MON-0689	title	THE WINDOW
+MON-0691	-	The man behind the payout window counts out your money, looks up at your face, and looks back down.
+MON-0692	-	clerk: Good luck on Sunday, Lüft-san.
+MON-0693	-	You’re underage, and he sells tickets on races you run in.
+MON-0704	title	THE RESULTS PAGE
+MON-0706	-	Monday’s racing paper prints your win in the results at the back, in type so small you have to hold it to the window.
+MON-0707	-	~ 1. LÜFT, E. (GER) · TRACEN (WS)
+MON-0708	-	Khan cuts it out with nail scissors and tapes it over your bed. Crooked.
+MON-0709	-	You cut it out with nail scissors.
+MON-0715	title	THE SPORTS PAGES
+MON-0719	-	Sports Kantō gives the {race} a paragraph on page eleven, under the boat racing.
+MON-0720	-	~ “Eureka Raft (Germany) took Sunday’s feature. Raft, who reportedly has a sensitivity to noise, was seen covering her ears in the paddock.”
+MON-0721	-	Raft.
+MON-0724	-	The racing paper gives the {race} four lines and a photograph the size of a stamp. You’re a grey smudge with your mouth shut, a length clear.
+MON-0725	text	By evening the stamp is on Khan’s shrine, between the second goddess and the third.
+MON-0728	-	A paper in Chiba runs the {race} result with somebody else’s photo. The girl in the picture is smiling. She looks nice.
+MON-0736	title	THE TUESDAY COLUMN
+MON-0738	-	The racing paper’s Tuesday column is by a retired trainer who signs himself “Old Rail.” This week it’s about you.
+MON-0739	-	~ “Lüft doesn’t outrun a field so much as slow it down, the old Königsstätten way. Watch the girls around her over the last six hundred metres. They run like somebody has a hand on their collar. Her sister does it from the front, and better. For now.”
+MON-0740	-	You read “for now” about forty times.
+MON-0746	title	THE TUESDAY COLUMN
+MON-0750	-	Old Rail again, three paragraphs on the {race}. Most of it is about your left hand at the turn.
+MON-0751	-	~ “Still lazy. Still wins.”
+MON-0752	-	You start holding your left hand differently in the shower, which helps no one.
+MON-0755	-	Old Rail has drawn a diagram of your last six hundred metres in the {race}, with arrows. One arrow is labelled “here she makes them tired.”
+MON-0756	-	You cut it out. It’s more accurate than anything Hisame has drawn for you, and you will never tell her that.
+MON-0759	-	This week Old Rail writes about a dirt sprinter from Kyushu and mentions you once, in brackets, as “the German, who is getting good.”
+MON-0760	-	Brackets. You’ll take brackets.
+MON-0767	-	G2
+MON-0767b	-	G3
+MON-0768	title	GLASS EARS
+MON-0770	-	A sports daily you’ve never heard of has a name for you.
+MON-0771	-	~ GLASS EARS HOLDS ON
+MON-0772	-	Garasu no mimi. A boxer’s glass jaw, moved up a few inches. By Wednesday two other papers are using it.
+MON-0774	-	khan: Glass! They mean you’re precious, cutie. Glass costs a fortune.
+MON-0775	-	player: They mean I break.
+MON-0776	-	khan: Then make them eat it. Glass is terrible to eat.
+MON-0784	title	THE FRONT PAGE
+MON-0786	-	Monday’s racing paper gives you the front page, above the fold and below it.
+MON-0787	-	~ THE SILENT DUCHESS
+MON-0788	-	~ GLASS EARS, IRON NERVE
+MON-0788b	-	~ THE DUCHESS
+MON-0790	-	Under the headline, the {race} result in numbers the size of your thumb. The photo is from the last fifty metres. Your eyes are shut.
+MON-0791	-	The photo is from the gate, not the finish: you, the doors just open, jaw clenched so hard the halftone shows every tendon in your neck.
+MON-0792	-	The photo is of you after the line with both hands over your ears and the whole stand on its feet behind you. The caption says you were overcome with emotion. You were trying not to be sick.
+MON-0794	-	König is in it too, a length back, looking at the back of your head. Page two runs that part twice the size.
+MON-0795	-	Khan buys every copy at the station kiosk, then goes back an hour later because they’ve restocked.
+MON-0801	title	THE MUNICH PAPERS
+MON-0803	-	A Munich tabloid puts your face on page three, under letters four centimetres high.
+MON-0804	-	~ DIE VERSTOSSENE GEWINNT
+MON-0805	-	The outcast wins. They’ve been saving that word since the codex.
+MON-0806	-	The house bulletin lists your result on the same page as everyone else’s, in the same size type, as if you had never been away.
+MON-0807	-	The Königsstätten house bulletin lists every knight’s results that week. Yours isn’t there.
+MON-0813	title	SISTERS
+MON-0815	-	The sports dailies have worked out that you and König share a father. They haven’t worked out anything else, so they make it up.
+MON-0816	-	~ One says you haven’t spoken in four years. Another prints a photo of the two of you that turns out to be two other girls.
+MON-0818	-	~ A mail from your sister that evening. One word: “Wrong.”
+MON-0819	text	Wrong.
+MON-0826	title	THE RAIL
+MON-0830	-	Shūkan Raiden’s racing page runs a column of one-line verdicts. Yours:
+MON-0831	-	~ “Glass Ears: shattered, again.”
+MON-0832	-	~ “Lüft heard the gate. So did everyone watching her hear it.”
+MON-0833	-	~ “Lüft: another German import that doesn’t travel.”
+MON-0835	-	~ “The Duchess,” says the Sunday column, “is starting to look like a title somebody gave her as a joke.”
+MON-0836	-	The racing paper doesn’t mention you at all. Your name is in the results table, near the bottom, spelled right for once.
+MON-0844	title	THE LONG LENS
+MON-0846	-	Someone at the racing paper had a long lens on the gates.
+MON-0847	-	The photo runs on page two. The gates are open and every other runner is already gone. You’re a full stride behind with your head turned away from the noise, the way you’d flinch from a slap.
+MON-0848	-	Dr. Ono asks if she can pin it up in the clinic. You say no. A week later you say yes.
+MON-0849	-	You turn the page. Then you turn it back.
+MON-0856	title	THE FORM GUIDE
+MON-0859	-	The form guide has started putting a small symbol next to your name, the one it uses for runners who are slow out of the gate. Somebody at the paper thinks that’s funny.
+MON-0860	-	A tipster on the racing page: “Lüft will be a price again. Lay her at the start, back her at the furlong pole, if she’s still in it.”
+MON-0861	-	The racing paper prints the sectional times. Your first furlong is the slowest in the field by a distance. Nobody needed to print that, and they did it in bold.
+MON-0873	title	IMPRESSIONS
+MON-0873b	sub	The audiology clinic, Shinjuku
+MON-0875	-	The technician has cold hands and no small talk. “Head still. This will be cold, then very quiet, then warm. Don’t panic at the quiet part.”
+MON-0876	-	She fills each ear with soft blue putty from a syringe, and the world goes under water: your heartbeat, your jaw creaking when you swallow, and nothing else.
+MON-0878	-	A week later the plugs come back in a little tin: two pink curls of silicone with a filter in each, the exact shape of the inside of your ears.
+MON-0879	-	“They take off the top and leave the middle,” she says. “You’ll still hear everything, without the edges. And don’t sleep in them. Your tolerance has to keep building.”
+MON-0880	-	You walk out into Shinjuku at rush hour.
+MON-0881	text	~ Trains, car horns, the crossing chime, ten thousand pairs of shoes. All of it is there, and none of it cuts.
+MON-0888	title	GREY FOAM
+MON-0890	-	The panels come in a box taller than you: grey foam cut into little pyramids, smelling like a new car.
+MON-0892	-	Khan holds them against the wall while you tape, standing on her bed the way she was the day you arrived.
+MON-0893	-	khan: What are they for? Is it me? It’s me.
+MON-0894	-	player: It’s the corridor.
+MON-0895	-	She tests them with one beat of the hand drum. They don’t help at all. She’s on your side of them.
+MON-0896	-	khan: Ha! They can’t keep me out, cutie. I live here.
+MON-0899	-	That night the corridor goes away. The doors stop, and so does the girl down the hall who cries into her keitai at one in the morning.
+MON-0900	-	The radiator still knocks. You find you don’t mind the radiator.
+MON-0902	-	That night the corridor goes away, squires and steel soles and all.
+MON-0903	-	The two bells still get through at half past four. You find you don’t mind the bells.
+MON-0905	-	That night the street goes away, and so does whatever the neighbours watch at full volume until two.
+MON-0906	-	The fridge still hums. You find you don’t mind the fridge.
+MON-0914	title	THE LAST
+MON-0914b	sub	A cobbler in Asakusa
+MON-0916	-	The cobbler is eighty if he’s a day. He traces your feet on brown paper with a carpenter’s pencil and doesn’t say a word for twenty minutes.
+MON-0917	-	Then he turns your old boots over and looks at the heels.
+MON-0918	-	~ “You’ve run in steel. Your heel comes down like it’s expecting stone.”
+MON-0919	-	player: Not anymore.
+MON-0920	-	~ “No steel, then.” He writes something on the paper. “Quiet soles. For you, quiet soles.”
+MON-0921	-	Six weeks later they come in a box full of tissue paper. The first time you run in them on the outer track, you can’t hear your own feet.
+MON-0922	text	You stop halfway down the back straight to check they’re still there.
+MON-0932	-	I owe {debt}. I wrote it on the inside of my wrist in biro so I’d stop pretending. It came off in the shower, mostly.
+MON-0933	-	Another statement came and I didn’t open it, I know what it says, it says more than last time.
+MON-0936	text	Sent money to Ibaraki again. I don’t even know what it’s for, sorry or thank you or what. Grandmother will write back about the weather either way.
+MON-0938	text	“The roof is done. Come and look at it.” Nine words. I’ve counted them more times than the stairs.
+MON-0940	text	Page nine. I bought one copy at a kiosk where nobody knew me and read it on the platform. They got my age wrong too.
+MON-0942	text	I watched the replay in the electronics shop window nine times. I can’t tell if I eased off. The man in the grey suit could.
+MON-0946	text	She means his face. She always will.
+MON-0947	text	She’s being polite. They were always polite.
+MON-0948	text	Our daughter’s shame. Go on, old man. You’re thinking it.
+MON-0949	text	Everybody pays. He’s right about that much.

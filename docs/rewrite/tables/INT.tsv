@@ -1,0 +1,542 @@
+# String table for js/content/paths/eureka_luft/depth/interior.js (INT)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+INT-0052	title	THE STAND
+INT-0054	-	The stand is on its feet. You can hear every one of them. You always can.
+INT-0055	-	You wait for it to reach you.
+INT-0057	-	It doesn’t. You stand in the winner’s circle with the whole stand chanting your name and feel about what you’d feel at a bus stop.
+INT-0059	text	Raise a hand to them anyway.
+INT-0060	-	They roar louder. You put your hand down.
+INT-0061	text	Look at the board until it says your name.
+INT-0062	-	It says your name. It keeps saying it. You read it until the photographer gives up on you.
+INT-0070	title	LUCK
+INT-0072	-	You pull up past the post, and the first thing in your head isn’t yours.
+INT-0073	-	voice: Luck.
+INT-0074	-	voice: The favourite missed the break. Two of them clipped heels on the turn. You happened to be behind them.
+INT-0075	-	You go back through the race looking for a part you did yourself. You find a few. They don’t feel like evidence.
+INT-0077	text	Agree with it. It’s easier.
+INT-0078	-	It goes quiet, satisfied.
+INT-0079	text	Say your splits out loud, every one.
+INT-0080	-	Twelve-four, eleven-nine, eleven-six, eleven-eight. Those were your legs. The voice has nothing to say to arithmetic.
+INT-0081	-	You lose count at the third furlong. The voice doesn’t.
+INT-0089	title	SMILE
+INT-0091	-	reporter: Lüft-san! A smile, please! Just one!
+INT-0092	-	You do something with your face.
+INT-0093	-	!! His shutter fires a dozen times a foot from your face.
+INT-0094	-	reporter: Maybe… a bigger one?
+INT-0095	-	You try. Whatever comes out, he lowers the camera and thanks you very politely, the way people thank you at a funeral.
+INT-0096	-	The next morning the paper runs a picture of the girl who came second. She’s crying, and she looks happier than you do.
+INT-0103	title	THE RAIL
+INT-0105	-	khan: (vaulting the rail) EUREKA! You magnificent little wretch! Did you HEAR them?
+INT-0106	-	You heard them. You hear everything.
+INT-0107	-	She hugs you, shouting into your shoulder, and you stand there inside it like a coat on a hook.
+INT-0109	-	khan: (stepping back, at a normal volume) …You’re not in there, are you.
+INT-0110	-	She doesn’t wait for an answer. She keeps a hand on your arm all the way back to the weighing room.
+INT-0113	-	khan: Say something! Gloat! Insult my mother!
+INT-0114	-	player: I won.
+INT-0115	-	khan: You said that like a weather report.
+INT-0124	title	THE ROSETTE
+INT-0126	-	That night you put the winner’s rosette on your desk. After a while you turn it to face the wall.
+INT-0127	-	Then you put it in the drawer.
+INT-0129	-	In the morning it’s back on the desk, facing the room, with a mandarin beside it.
+INT-0130	-	You don’t look at it much. You don’t put it away again either.
+INT-0133	-	It stays in the drawer.
+INT-0145	title	THE SHOWER
+INT-0145b	sub	Eleven at night
+INT-0147	-	You go to the showers at eleven because they’re empty at eleven.
+INT-0148	-	!! The water hits the tiles like gravel on a tin roof.
+INT-0149	-	You turn it down. You turn it off. Then you sit down on the floor of the stall with your knees up, wet and cold, and find you can’t get up again.
+INT-0151	-	At midnight someone tries the door and goes away.
+INT-0152	-	At one your legs decide to stand, and you let them.
+INT-0160	title	TILE
+INT-0160b	sub	Three in the morning
+INT-0162	-	You come to on the bathroom floor with your cheek against the tile. You don’t remember lying down.
+INT-0163	-	The tile is cold, and it’s the only thing in the building that isn’t humming.
+INT-0164	-	You count the grout lines. When you get to forty-one you stop counting, fast.
+INT-0166	text	Get up and go back to bed.
+INT-0167	-	You get up one joint at a time, like an old woman. You don’t sleep, but the bed is warm.
+INT-0168	text	Stay down until it’s light.
+INT-0169	-	The window goes grey, then white. Somewhere in the building a toilet flushes, and you feel it along your spine. Then you get up.
+INT-0177	title	ABSENT
+INT-0177b	sub	Second period
+INT-0179	-	You get as far as the classroom door.
+INT-0180	-	Behind it are thirty voices and the clock over the blackboard, which is louder than all of them. Your hand is on the handle, and it stays there.
+INT-0182	-	You spend second period on a bench behind the gym, watching a crow take a bento box apart with tremendous care.
+INT-0183	log	Skipped class.
+INT-0190	title	INTO THE PILLOW
+INT-0192	-	The room is empty for once.
+INT-0193	-	You press your face into the pillow and scream until there’s nothing left in your chest.
+INT-0194	-	It comes out as almost nothing, feathers and cotton. You can hear the moth on the window better than you can hear yourself.
+INT-0195	-	You can’t hear it at all. You feel it in your throat instead.
+INT-0196	-	You do it again.
+INT-0197	-	Afterwards your throat is raw and your head is quieter than it’s been all week.
+INT-0205	title	FOUND
+INT-0205b	sub	Room 214
+INT-0207	-	Khan comes in from the bath singing and stops in the doorway.
+INT-0208	-	You’re on the floor between the beds with your hands over your ears. You don’t know how long you’ve been there.
+INT-0209	-	!! The radiator knocks against the wall behind your head.
+INT-0210	-	khan: Oh.
+INT-0211	-	She doesn’t shout. She closes the door so slowly the latch doesn’t click, and sits down on the floor facing you, not touching.
+INT-0213	-	khan: I’m going to hum. Very low. Tell me if it hurts.
+INT-0214	-	She hums the dawn prayer so quietly it’s mostly breath. The radiator gets further away.
+INT-0217	-	khan: I don’t know what to do with you, you impossible creature. So I’m going to sit here.
+INT-0218	-	She sits there until you take your hands off your ears. It takes nearly two hours. She doesn’t say a word the whole time.
+INT-0230	title	YOU LIE AWAKE
+INT-0230b	sub	02:40
+INT-0232	-	You lie awake.
+INT-0233	-	The radiator and the pipes in the wall, a moped on the road below, Khan breathing, your own pulse in the pillow.
+INT-0234	-	The pipes in the wall, a moped on the road below, a fridge somewhere downstairs, your own pulse in the pillow.
+INT-0235	-	You try naming them so you can put them away. They keep coming back out.
+INT-0237	text	Get up and walk the corridor.
+INT-0238	-	The corridor is green from the exit sign. You walk it end to end until the floor stops tilting.
+INT-0239	text	Lie still and wait.
+INT-0240	-	The window goes grey at five. You slept, maybe, for twenty minutes, somewhere around four.
+INT-0241	text	Think about the machine behind Dormitory B.
+INT-0242	-	You think about it until thinking about it is almost as good. It isn’t.
+INT-0243	text	Think about the bottle in your boot.
+INT-0244	-	You think about it until thinking about it is almost as good. It isn’t.
+INT-0252	title	THE CEILING
+INT-0252b	sub	Three in the morning
+INT-0254	-	There’s a water stain on the ceiling over your bed. If you squint, it’s Bavaria. You’ve been squinting since one.
+INT-0255	-	Training is at six. You work out how much sleep that leaves, then work it out again, and each time it’s less.
+INT-0256	-	voice: Half past four, at home. You’ve gone soft.
+INT-0264	title	THE LIST
+INT-0266	-	You can’t sleep, so you make a list in the dark of everything you have to do this week.
+INT-0267	-	It gets longer every time you go through it. By three it has things on it like “be someone else”.
+INT-0269	-	khan: (from the other bed, half asleep) Stop thinking so loudly.
+INT-0270	-	player: You can’t hear me thinking.
+INT-0271	-	khan: The goddesses can. They’re complaining. Go to sleep.
+INT-0272	-	You do, eventually.
+INT-0288	title	BEHIND DORMITORY B
+INT-0290	-	The machine hums the same note as the fridge in your grandmother’s kitchen.
+INT-0291	-	The first mouthful is cold enough to hurt your teeth. By the second, the hum has moved somewhere behind you.
+INT-0292	-	You sit on the step with your back against the warm side of the machine, and for twenty minutes nothing is too loud.
+INT-0293	-	You buy another can for the walk back, so it’ll keep working.
+INT-0299	title	BEHIND DORMITORY B
+INT-0301	-	Your hands are shaking so badly you drop the first coin. It rolls under the machine, and you get down on your knees on the wet concrete for it.
+INT-0302	-	The can drops. You can’t get the tab open.
+INT-0304	-	Then you can. Halfway down the can your hands go still, as if someone had switched them off.
+INT-0305	-	You look at them for a long time.
+INT-0312	title	BEHIND DORMITORY B
+INT-0314	-	Third time down the back stairs in your socks since Sunday.
+INT-0315	-	The beer button is worn paler than the others. Some of that is you.
+INT-0316	-	The noise goes back to wherever it lives. You don’t go back upstairs until the sky is going grey.
+INT-0322	title	LIGHTS OFF
+INT-0324	-	The bottle lives in one of your boots at the back of the wardrobe, wrapped in a training top.
+INT-0325	-	Khan’s up on the roof, praying at the city. Forty minutes, if the faith doesn’t take her.
+INT-0326	-	Three fingers in the toothbrush mug. The radiator stops knocking, or you stop hearing it. You can’t tell which, and you don’t care.
+INT-0327	-	Three fingers in the toothbrush mug. After the second, the edges of the room go soft, and you stop minding where they are.
+INT-0328	-	When she comes back you’re in bed with your face to the wall, breathing slowly. She stands in the doorway a long time before she turns on the light.
+INT-0334	title	LIGHTS OFF
+INT-0336	-	You don’t bother with the mug.
+INT-0337	-	You sit on the floor with your back against the bed and drink until the room is the size of your body and nothing outside it can get in.
+INT-0338	-	voice: There. Isn’t that better?
+INT-0339	-	It goes quiet after that. Everything does.
+INT-0345	title	LIGHTS OFF
+INT-0347	-	This morning you told yourself you were done. You tell yourself a lot of things in the morning.
+INT-0348	-	The bottle is where you hid it from yourself. It isn’t much of a hiding place when you’re the one looking.
+INT-0349	-	The first swallow burns, and the second stops the shaking. A little later you can’t remember why stopping mattered so much at breakfast.
+INT-0356	title	THE BAR WITH NO NAME
+INT-0358	-	Six stools and a door you have to know is a door.
+INT-0359	-	The bartender sees you come in and turns the television down without being asked. Sumo highlights, silent now: two enormous men shoving each other with nothing to hear.
+INT-0360	-	bartender: The usual.
+INT-0361	-	He doesn’t say it like a question. You don’t remember when you started having a usual.
+INT-0367	title	THE BAR WITH NO NAME
+INT-0369	-	You’re still on your stool at closing. The bartender turns the other five upside down on the bar one at a time, carefully, so the legs don’t knock.
+INT-0370	-	He puts a glass of water in front of you and doesn’t pour the last one until you’ve finished it.
+INT-0371	-	bartender: Train or taxi?
+INT-0372	-	player: I live by the track.
+INT-0373	-	bartender: Then walk. Slowly.
+INT-0374	-	Fuchu at two in the morning is as quiet as it ever gets, and tonight you can’t hear even that.
+INT-0380	title	THE BAR WITH NO NAME
+INT-0382	-	A girl at the end of the bar keeps looking over. Eventually she comes down with a napkin and a biro.
+INT-0383	-	stranger: Sorry, are you Eureka Lüft? The racer? My dad has your picture up in his shop!
+INT-0384	-	You sign the napkin. Your signature leans hard to the right.
+INT-0385	-	Tomorrow she’ll tell her father she met you. She’ll tell him where.
+INT-0396	title	SHAKING
+INT-0396b	sub	Breakfast
+INT-0398	-	At breakfast your chopsticks rattle against the bowl.
+INT-0399	-	You put them down and pick them up again. They rattle.
+INT-0400	prompt	Your hands won’t stop.
+INT-0401	text	Sit on one hand and eat with a spoon.
+INT-0402	-	Nobody says anything. Everybody at Tracen has seen worse at breakfast.
+INT-0403	text	Tell Hisame you’re ill and go back to bed.
+INT-0404	-	She looks at your hands first, then your face.
+INT-0404b	-	trainer: Water. A lot of it. Eat something, even if it comes back up.
+INT-0404c	-	She knows. She doesn’t say she knows.
+INT-0405	text	Go down to the machine. Just enough to stop the shaking.
+INT-0406	-	It stops the shaking.
+INT-0413	title	THE BAD NIGHT
+INT-0413b	sub	One in the morning
+INT-0415	-	You wake at one, soaked through, and the sheets are cold.
+INT-0416	-	!! A moth beats against the window over your bed.
+INT-0416b	-	A fridge somewhere below you, and your heart going much too fast.
+INT-0417	-	Your heart is going too fast. You can feel it in your teeth.
+INT-0418	-	One can would fix all of it. You think that very clearly, about forty times.
+INT-0420	text	Ride it out.
+INT-0421	-	Five o’clock. Six. You’re still in the bed, and you didn’t go.
+INT-0422	-	At half past three you’re on the back stairs in your socks with coins in your fist.
+INT-0423	-	At half past three you’re on your knees at the wardrobe, digging the bottle out of your boot.
+INT-0424	text	Wake Khan.
+INT-0425	-	khan: (instantly awake) What? Who? Is it the goddesses?
+INT-0425b	-	player: Talk to me. About anything. Quietly.
+INT-0425c	-	She talks about her grandmother’s goats until six, in a whisper, and makes every one of them sound like a war criminal.
+INT-0426	text	Go and get it.
+INT-0427	-	The shaking stops on the second mouthful. You sit there until the sweat dries, then crawl back into bed and sleep like the dead.
+INT-0434	title	THE WORST OF IT
+INT-0436	-	You can’t keep food down. The pen shakes too much to sign the training sheet, so Hisame signs it for you without a word.
+INT-0437	-	You can’t keep food down. The pen shakes too much to sign for a parcel, and the delivery man looks at your hands and signs it himself.
+INT-0438	-	Everything tastes of metal.
+INT-0439	-	In the afternoon there’s someone at the end of the corridor in a grey coat. You blink, and it’s a fire extinguisher.
+INT-0441	text	Go to the clinic and tell the truth.
+INT-0442	-	nurse: When was your last drink?
+INT-0442b	-	You tell her. She writes it down, then writes down a lot of other things, and gives you a bed by the window for the afternoon.
+INT-0443	text	Keep going. It has to end.
+INT-0444	-	It does end, slowly, the way a fever does. By night you can hold a cup.
+INT-0445	-	It ends the usual way, with a can, standing up.
+INT-0452	title	DANSHUKAI
+INT-0452b	sub	A community hall in Fuchu · Tuesday, 7 p.m.
+INT-0454	-	On the noticeboard at the konbini, between a lost cat and a karate class, there’s a photocopied flyer: DANSHUKAI · FUCHU BRANCH · TUESDAYS 19:00 · FAMILIES WELCOME.
+INT-0455	-	Danshu means cutting off the drink. Somebody has torn one phone-number tab off the bottom. Only one.
+INT-0456	prompt	Tuesday.
+INT-0457	text	Go.
+INT-0458	-	The community hall smells of floor wax. Twelve men and two women on folding chairs, and an urn of barley tea by the door.
+INT-0459	-	Nobody here is anonymous. A man stands up and gives his full name and his company, then talks for ten minutes about the night he drove into a rice paddy. His wife sits beside him holding his coat.
+INT-0460	-	The rule is that you only talk about yourself. Nobody gives advice.
+INT-0461	-	When it gets to you, the room goes quiet. You’re a foreign girl in a tracksuit, and the youngest person here is about your father’s age.
+INT-0462	prompt	Your turn.
+INT-0463	text	Say your name. Your real one.
+INT-0464	-	player: Eureka Lüft. I started in my grandmother’s kitchen. It makes the world quieter.
+INT-0465	-	Nobody gasps. A few of them nod, the way you nod at weather you’ve been out in too.
+INT-0466	-	Afterwards the woman with the coat brings you tea in a paper cup and says she hopes to see you next Tuesday.
+INT-0467	-	She means it. You can always hear when people mean it.
+INT-0469	text	Shake your head. Just listen.
+INT-0470	-	The chair moves on to the next man, and nobody holds it against you.
+INT-0471	-	At the end they all stand and read a pledge off a laminated card. You don’t say it. You read along.
+INT-0475	text	Don’t go.
+INT-0476	-	You don’t go. At seven on Tuesday you’re lying on your bed watching the clock.
+INT-0483	title	TUESDAY
+INT-0483b	sub	The community hall in Fuchu
+INT-0485	-	Tuesday, seven o’clock, folding chairs. The rice-paddy man has been dry for nine years and still says it as if it happened this morning.
+INT-0487	-	The woman with the coat saves you a chair now.
+INT-0488	-	A new man comes in shaking and sits by the door. You give him your tea. He holds it in both hands and doesn’t drink it.
+INT-0489	-	You say your name and how many days. It’s a small number. They clap anyway, the polite way they clap for everybody.
+INT-0498	title	THE OTHER SIDE
+INT-0498b	sub	Three months dry
+INT-0501	-	Three months again. Your hands are still again.
+INT-0502	-	It doesn’t feel like a miracle this time. You know exactly how easy it is to undo.
+INT-0503	-	You write the number on the inside cover of your diary, under the last one.
+INT-0505	-	You wake up and your hands are still.
+INT-0506	-	You hold them out over the blanket to check. They stay where you put them.
+INT-0507	-	The radiator knocks, as loud as ever. It doesn’t make you want anything.
+INT-0508	-	The building hums, as loud as ever. It doesn’t make you want anything.
+INT-0509	-	The room is as silent as it always is now. It doesn’t make you want anything.
+INT-0510	-	Khan looks round from the shelf in the middle of her prayer.
+INT-0510b	-	khan: You’re smiling. Stop it, it’s unsettling.
+INT-0511	-	You write the number on the inside cover of your diary, small, where nobody will see it.
+INT-0519	title	THE MACHINE
+INT-0522	-	On the way back from the track you walk past the machine behind Dormitory B and realise, halfway past, that you didn’t look at it.
+INT-0523	-	You go back and look at it on purpose.
+INT-0524	-	It hums. So does the fridge in the common room, and the lights in the gym.
+INT-0526	-	On the way back from the track you walk past the machine on the corner and realise, halfway past, that you didn’t look at it.
+INT-0527	-	You go back and look at it on purpose.
+INT-0528	-	It hums. So does your fridge, and the lights in the station.
+INT-0530	-	It’s a machine.
+INT-0541	title	AGAIN
+INT-0543	-	You wake up with the taste in your mouth and the can still on the desk.
+INT-0544	-	You’d been dry. You were starting to believe it.
+INT-0545	-	voice: There she is.
+INT-0547	text	Pour the rest down the sink.
+INT-0548	-	It glugs down the drain, loud as anything. You stand there and listen to all of it.
+INT-0549	text	It doesn’t matter now. Finish it.
+INT-0550	-	It doesn’t taste of anything.
+INT-0551	text	Go and find Flora.
+INT-0552	-	She’s in the greenhouse at three, as always. You tell her. She doesn’t stop repotting.
+INT-0552b	-	flora: My uncle stopped and started for years, sweetheart. Then one spring he stopped and it held. Pass me the trowel.
+INT-0560	title	AGAIN, AGAIN
+INT-0562	-	You knew how this would go. You knew on the way down the stairs.
+INT-0563	-	You’ve lost count of the times. The diary hasn’t.
+INT-0564	-	voice: You were always going to. Sit up straight while you do it.
+INT-0566	text	Start counting again from one.
+INT-0566b	lockText	One. As if you’ll ever get to two.
+INT-0568	-	One. You write it on the inside cover under the others.
+INT-0569	text	Stop pretending you were ever going to stop.
+INT-0570	-	For one evening it’s a relief.
+INT-0571	text	Go to the hall on Tuesday.
+INT-0572	-	You say your name and the number of days, which is zero. The rice-paddy man nods as if zero were a perfectly good number to have.
+INT-0584	title	AHA!
+INT-0584b	sub	The training track
+INT-0586	-	The Director is at the rail in her long coat, eating a meat bun and watching your last lap.
+INT-0587	-	director: Aha! Ms. Germany! That last furlong, dearie! Hisame-san nearly smiled!
+INT-0588	-	director: I knew at the gates, you know. Two in the morning, sick in my flowerbed, and I thought: that one’s a runner!
+INT-0589	prompt	She’s beaming at you.
+INT-0590	text	Accept the compliment.
+INT-0590b	lockText	Firm ground. Anyone could have run it.
+INT-0592	-	player: Thank you. I worked for it.
+INT-0592b	-	director: You did! Write that down somewhere.
+INT-0593	text	“The ground was firm. Anyone could have run that.”
+INT-0594	-	director: Anyone didn’t, dearie. You did.
+INT-0594b	-	She’s off to bother someone else before you can argue.
+INT-0595	text	Nod, and go back to the gate.
+INT-0596	-	She waves the meat bun at you all the way down the straight.
+INT-0603	title	THE CURVE
+INT-0603b	sub	The audiology clinic
+INT-0605	-	audiologist: Look. Your tolerance curve from your first week, and today’s.
+INT-0606	-	She lays one printout over the other. The new line sits higher all the way across.
+INT-0607	-	audiologist: I didn’t do that, and neither did the pink noise. You came in every week and sat in that booth when you didn’t want to. That’s you.
+INT-0609	text	Accept the compliment.
+INT-0609b	lockText	Say thank you. Come on. ...No.
+INT-0611	-	player: …Thank you. It was me.
+INT-0611b	-	audiologist: It was. I’m writing that in your file, in those words.
+INT-0612	text	“It’s the machine.”
+INT-0613	-	audiologist: The machine is a speaker and a dial, Eureka.
+INT-0613b	-	She lets it go. She doesn’t take the printouts back.
+INT-0614	text	Ask how far there is to go.
+INT-0615	-	audiologist: To normal? A long way. To the cafeteria at lunchtime? Closer than you think.
+INT-0622	title	SENPAI
+INT-0622b	sub	The locker room
+INT-0624	-	A first-year is waiting by your locker with a racing paper folded open at your photograph.
+INT-0625	-	“Lüft-senpai! I watch all your races. The way you come off the far turn, the whole first year is copying it. Badly. But we’re copying it.”
+INT-0626	-	She bows so fast she nearly hits her head on the locker door.
+INT-0628	text	Accept the compliment.
+INT-0628b	lockText	Copying you. God help her.
+INT-0630	-	player: Thank you. Come to the track at six and I’ll show you the left hand. Everyone gets that bit wrong.
+INT-0630b	-	She makes a noise like a kettle and runs off to tell someone.
+INT-0631	text	“Copy someone better.”
+INT-0632	-	Her face falls about a metre. She bows again, smaller, and goes.
+INT-0632b	-	You stand there with the locker open until the bell goes.
+INT-0633	text	“Your left hand will be wrong. Everyone’s is.”
+INT-0634	-	She nods as if you’ve handed her scripture and writes it on her arm in biro.
+INT-0641	title	A FEW WORDS
+INT-0641b	sub	The mixed zone
+INT-0643	-	reporter: Lüft-san! That was a beautiful run. A lot of people wrote you off when you got here. How does it feel to prove them wrong?
+INT-0645	text	Accept the compliment.
+INT-0645b	lockText	Proved them wrong? Not yet you haven’t.
+INT-0647	-	player: It feels good. I earned it.
+INT-0647b	-	He writes it down word for word. Next morning it’s the headline, and you read it four times in the konbini without buying the paper.
+INT-0648	text	“Ask me when I’ve won something that matters.”
+INT-0649	-	He likes that even more. It runs as THE DUCHESS IS NOT SATISFIED.
+INT-0650	text	Walk past him.
+INT-0651	-	!! His shutter fires six times at your back as you go.
+INT-0652	-	His shutter fires six times at your back.
+INT-0659	title	SPLITS
+INT-0659b	sub	The back straight
+INT-0661	-	Hisame clicks the stopwatch, looks at it, and clicks it again to make sure.
+INT-0662	-	trainer: That’s good.
+INT-0663	-	She has never said that before. She lets the stopwatch drop back on its string as if she hadn’t said it now.
+INT-0664	-	trainer: Don’t make it weird.
+INT-0666	text	Accept the compliment.
+INT-0666b	lockText	Say anything and she’ll take it back.
+INT-0668	-	player: It is good.
+INT-0668b	-	trainer: Yeah. It is.
+INT-0668c	-	Neither of you says anything else all session. It’s the best session of the month.
+INT-0669	text	“It’ll be bad again tomorrow.”
+INT-0670	-	trainer: Probably. Today it was good. Both go in the book.
+INT-0671	text	Ask for another rep.
+INT-0672	-	trainer: …Fine. Again.
+INT-0672b	-	It’s slower. She writes it down next to the good one without a word.
+INT-0688	text	Room 214. Two beds, one radiator, one roommate with a drum on a nail. She said my name thirty-one times today. I counted. Nobody here reads German, so I’ll talk in here.
+INT-0691	-	First win. My name at the top of the board, and I waited for it to mean something. Still waiting.
+INT-0692	-	First win. For one whole second the noise hadn’t caught up with me. I want that second again. I want it more than a drink, which is a sentence I never expected to write.
+INT-0695	-	Bought brass spurs at a tack shop in Fuchu and put them on myself. Ritterin Eureka. Nobody at home was going to say it.
+INT-0696	-	Silver spurs in the post, and three words in her hand if you count the Z. I slept with the card under my pillow like a child. Who would I tell.
+INT-0698	text	Spießkönig is dead. Fifty-two. Her heart, at her desk, in the study with no clock in it. I almost wrote Mutter. She wasn’t mine. She was the only one who acted like it.
+INT-0700	text	A girl in the cafeteria pushed her chair in with her foot, the way S. always told me not to, and I had to go and sit in the stairwell for twenty minutes.
+INT-0702	text	Read her letter again. “Your left hand is still lazy at the turn.” Fixed it today. There’s nobody to tell.
+INT-0704	text	S. wrote. Lazy left hand at the turn, fix it, proud of you, in that order. I’ve read it eleven times. Twelve.
+INT-0706	text	Sat with Z. until the birds started. She said four sentences all night and I didn’t say any. My shoulder still feels warm where it touched hers, which is stupid, it was hours ago.
+INT-0708	text	Told Z. I want her crown. She made me say it twice. My hands didn’t start shaking until I was back in my room.
+INT-0710	text	House paper. “The oath of Spießkönig ends with Spießkönig.” Signed with her whole title. She could have just written Z.
+INT-0712	text	Z. is keeping the oath. I read it standing up in the corridor and then I had to sit down on the floor.
+INT-0714	text	Khan. I’ve started this line four times. She’s asleep, quiet for once, and I’m lying here listening to her breathe as if it’s a record I paid for. Disgusting. I’m leaving it in.
+INT-0716	text	Steady, she calls it. She says it the way other people say amen.
+INT-0718	text	She said I love the noise she makes because it drowns out the other noise. She said it gently. I wanted her to laugh. “Hate me properly for a while.” I’m trying.
+INT-0720	text	Hospital. Different city, same ceiling tiles. Khan slept in the chair with her shoes on. I can’t write the rest yet.
+INT-0722	text	Nothing. The radiator is knocking, I can see the pipe jump, and I can’t hear it. Khan’s mouth is moving. I should be frightened. I slept nine hours.
+INT-0724	text	Slept through the radiator. I checked this morning, it’s still knocking. I just stopped answering the door.
+INT-0726	text	Linder’s gone. A note in my shoe locker: write your name larger. Tonight I wrote it across a whole page. It looks like a child’s homework.
+INT-0728	text	Footsteps on the east stairs tonight, and nobody there. I counted the steps on the way up to make sure. Twenty-six. I counted them three times.
+INT-0730	text	Finished ahead of Z. She found me afterwards, still in her silks, and for a second I didn’t know if she’d hit me or hold me. I’d have taken either.
+INT-0732	text	Out of the Program. A room above a noodle shop in Fuchu, and an extractor fan that runs until two. Hisame called me the most stubborn pain in the ass she ever put a stopwatch on. Put that on the headstone.
+INT-0734	text	Graduated. Seat seven. The Director called me dearie in front of the whole hall. I came in through the flowerbed. She told them that too.
+INT-0736	text	Home. Two bells at half past four. I was awake at ten past, like before. Nobody here knows how to look at me yet. Neither do I.
+INT-0738	text	Sewed the Tracen crest on over the place where the old one was. The stitches are terrible. It’ll hold.
+INT-0740	text	White silks with one black line at the collar. Whose racer are you, they keep asking. Mine. It still sounds made up.
+INT-0743	-	Drank. After all of it. I counted the dry days on the calendar, and then I made them not count.
+INT-0744	-	Started again. It took four minutes. The days took weeks.
+INT-0745	-	I almost wrote that I slipped. Nobody slips down two flights of stairs and puts coins in a machine.
+INT-0749	-	Out the other side again. I know the way now. I wish I didn’t.
+INT-0750	-	Three months dry. My hands stopped shaking on Tuesday and I didn’t notice until Thursday.
+INT-0752	text	Community hall in Fuchu. Folding chairs, barley tea, twelve men and two wives. Everybody says their real name. I said mine. Nobody said Duchess.
+INT-0754	text	Said thank you today and didn’t add anything after it. Just thank you. Then I went and stood in the toilets for a while.
+INT-0756	text	Another win. I’ve started keeping a list. Next to each one I write what I felt. That column’s empty.
+INT-0758	text	2003. Still here. Khan says the goddesses arranged it. I passed a review.
+INT-0760	text	A handwritten reply from the headmistress. “The Institute remembers its squires, even the inconvenient ones.” I’m an inconvenient one. It’s in writing now.
+INT-0762	text	Flora’s gone. The greenhouse light is off at three in the morning for the first time since I got here.
+INT-0767	-	Won the {race}. Nothing. I checked the board twice to make sure.
+INT-0768	-	Another win. The voice says luck. I looked for the place where it’s supposed to land and couldn’t find it.
+INT-0769	-	First. They all stood up. I watched them like a television in somebody else’s flat.
+INT-0773	-	Won the {race}. Wrote it in German and in Japanese so both halves of me would get the news.
+INT-0774	-	Won. The noise came after, the way it always does, but this time I stood in it on purpose.
+INT-0775	-	Won. Ate a whole dinner. Slept.
+INT-0778	text	Sapphire and gold, getting smaller. I heard her boots over the whole stand. Every step.
+INT-0781	-	{place} in the {race}. Stared at backs the whole straight.
+INT-0782	-	Lost. My legs were there. I wasn’t.
+INT-0783	-	{place}. Hisame wrote three things in her notebook and didn’t show me any of them.
+INT-0789	-	The worst of it, supposedly. Can’t keep food down. The pen shakes so much this looks like Khan’s handwriting.
+INT-0790	-	Saw someone at the end of the corridor in a grey coat. It was a fire extinguisher. I think.
+INT-0798	-	Bad. The radiator is in my teeth. Everything’s too loud and I can’t turn it down the usual way.
+INT-0799	-	Bad. Can’t hold the pen still. Can’t hold anything still.
+INT-0800	-	Didn’t sleep. Sheets soaked. I can hear the machine behind Dorm B from up here. I can’t, it’s two hundred metres away. I can.
+INT-0801	-	Didn’t sleep. Sheets soaked. I can hear the kiosk shutter going down in the village. I can’t, it’s two kilometres away. I can.
+INT-0802	-	Lost count of the days. Writing so my hands have something to hold.
+INT-0807	-	Handwriting’s bad today. Hands.
+INT-0808	-	Sweats at lunch. Told Hisame I had a cold. She looked at my hands instead of my nose.
+INT-0811	text	Spilled my tea twice at dinner. Khan asked if I was cold. I said yes.
+INT-0814	-	cant find the line
+INT-0815	-	When I drink, the house stops talking. Writing it down so tomorrow I can’t pretend I didn’t know.
+INT-0816	-	Counted the stairs on the way up. Wrong number. Counted again. Still wrong. Good.
+INT-0820	-	quiet now. good. the radiator is somebody else’s problem
+INT-0820b	-	quiet now. good. the fridge is somebody else’s problem
+INT-0821	-	Two cans. Then three. The room went soft at the edges and I could hear myself think, and I didn’t like what I was thinking, so, three.
+INT-0822	-	dont read this tomorrow
+INT-0823	-	Grandmother’s cabinet had better sake than this. I never thought I’d miss that house.
+INT-0827	-	Walked past the machine behind Dorm B. It’s just a machine. It hums. So does the fridge.
+INT-0828	-	Walked past the kiosk by the station. It’s just a kiosk. Frau Pichler waved. I waved back with both hands empty.
+INT-0829	-	Walked past the machine on the corner. It’s just a machine. It hums. So does the fridge.
+INT-0830	-	Dry long enough that I count it in weeks now. Dr. Ono would call that a trend.
+INT-0833	text	Nothing to drink today. Nothing yesterday. Not writing anything about tomorrow until it happens.
+INT-0835	text	Dry again today. Khan noticed and didn’t say anything, which for Khan is a speech.
+INT-0840	-	Can’t.
+INT-0841	-	Everything is too loud and nothing is happening.
+INT-0842	-	If I write it down it gets smaller. It hasn’t.
+INT-0843	-	Sat on the shower floor until the water ran cold. Then a while longer.
+INT-0846	text	Lilies again. I woke up and smelled my own wrist to make sure it was a dream.
+INT-0849	-	I almost had the tune. Hummed it into the pillow so Khan wouldn’t hear, and lost it by breakfast.
+INT-0850	-	I almost had the tune. Hummed it into the pillow, and lost it by breakfast.
+INT-0852	text	Steel on stone behind me. Every Königsstätten girl wears them. That’s the point.
+INT-0854	-	Forty-one again. Woke up on thirty-nine.
+INT-0854b	-	The hand again. I almost turned round this time.
+INT-0857	-	Awake at three. Awake at four. The building has a pulse and I know every beat of it.
+INT-0858	-	Lay awake listening to the pipes argue.
+INT-0859	-	Tired in a place sleep doesn’t get to.
+INT-0862	text	Leg strapped. The others go out to the track at six and I listen from bed. I know everybody’s footsteps now.
+INT-0864	text	I owe {debt}. I wrote the number on the inside of my wrist so I’d stop pretending. It washed off.
+INT-0866	text	{money} to my name. Rice and furikake. I’ve eaten worse in nicer houses.
+INT-0871	-	Nothing worth writing. That covers it.
+INT-0872	-	Somebody asked me to sit with them at lunch and I said I’d eaten. I hadn’t. I don’t know why I do that.
+INT-0873	-	The house was right to let me go. I wrote it down to see if it looks true. It does.
+INT-0876	text	The house talked all through dinner. I finished my rice anyway, out of spite.
+INT-0879	-	Sat at the middle table today. Nobody asked me to move. Nobody was going to.
+INT-0880	-	Caught myself standing up straight and nobody had told me to.
+INT-0884	-	Decent day. I’m allowed to write that. Nobody checks.
+INT-0885	-	Hisame said “good” and I said “I know.” I nearly crossed it out. It stays.
+INT-0891	-	Khan swapped our pillows because hers is “more devout.” It smells of incense. I’m not giving it back.
+INT-0892	-	She holds my hand under the cafeteria table when it gets loud. She doesn’t look at me while she does it.
+INT-0893	-	Woke at five to her humming the prayer, very low, for me. Went back to sleep inside it.
+INT-0896	text	Played Khan’s tape again. Side A. She coughs at about minute twenty-two, under the blanket, and I wait for it every time.
+INT-0899	-	Khan wasn’t in the room when I got back and I noticed. I’ll be annoyed about that later.
+INT-0900	-	She hummed the prayer this morning instead of drumming it. Probably a sore wrist.
+INT-0903	text	It’s so quiet. I keep touching things to check they’re still there.
+INT-0905	text	Khan signed good morning. I signed it back wrong and it meant something filthy. She was delighted.
+INT-0908	-	Five a.m. drum. One day I’ll drown it in the bath. Note for the police: she had it coming.
+INT-0909	-	Khan called me a “damp little thundercloud” today. That’s seven new names this week. I’m keeping a list for the trial.
+INT-0913	-	Passed Z. in the corridor. She nodded. With us that counts as a conversation.
+INT-0914	-	Z. slowed down on the stairs so her boots wouldn’t be behind me. Or I made that up.
+INT-0917	text	Greenhouse at three. Flora didn’t ask. She gave me a seedling tray and the night went past.
+INT-0919	text	Linder: three numbers and “better.” From him, that’s a parade.
+INT-0923	text	Snow overnight. Everything sounds wrapped in cotton. I want it to snow until March.
+INT-0925	text	Blossom parties all along the river. Drums, karaoke machines on extension leads. I went the long way round, through the cemetery.
+INT-0927	text	Rainy season. Rain on the window all night, the same note every time. I can live with a sound that doesn’t change.
+INT-0929	text	Cicadas. A dentist’s drill left running in every tree in Tokyo.
+INT-0932	-	Typhoon. The shutters banged all night. Khan stood at the window and cheered it on.
+INT-0933	-	Typhoon. The shutters banged all night. I lay there and let them.
+INT-0936	-	Cold enough for the radiator to start knocking again. Welcome back, you bastard.
+INT-0937	-	Cold enough for the kerosene heater. It ticks when it warms up. Welcome back, you bastard.
+INT-0939	text	Last page of the year. Every temple in Tokyo rings a hundred and eight times tonight. I’ve already started counting.
+INT-0942	-	Somebody dropped a tray in the cafeteria and I was under the table before I knew I’d moved. Nobody laughed. That was worse.
+INT-0943	-	Train horn at Fuchu-Honmachi. I felt it in my back teeth for an hour.
+INT-0944	-	Earplugs, both, and my hands over them. I still heard the brass band practising across the quad.
+INT-0950	-	Track at six. Left stride still short. Hisame says better. I’ll believe it when the stopwatch does.
+INT-0951	-	Ran the back straight until the stand was a smudge. The far turn is the quietest place in Fuchu.
+INT-0955	-	The night clerk at the konbini says irasshaimase at about four decibels. I think I’m in love with him.
+INT-0956	-	Onigiri at midnight, eaten on the wall outside the konbini. Tuna mayo. Fine.
+INT-0960	-	Japanese literature. We’re reading Sōseki. I understand one word in three and they’re all the sad ones.
+INT-0961	-	Fell asleep in history. Woke up when the chalk squeaked and the whole row turned round.
+INT-0965	-	Khan’s incense set off the smoke alarm again. I put a towel over it and we both got shouted at. Worth it.
+INT-0966	-	Tidied my half of the room. Khan says my desk looks like a coffin. It’s called tidy.
+INT-0970	-	Spoke German to the mirror to check I still can. I can. My accent sounds like the house.
+INT-0971	-	Dreamed in Japanese. I was apologising to someone.
+INT-0975	-	Grey again. Fine by me.
+INT-0976	-	Nothing happened today. I liked it.
+INT-0977	-	An ordinary day. I’d forgotten they come in that size.
+INT-0981	-	Wrote to the Akademi again in my best German. Third draft. The first two were rude.
+INT-0982	-	No reply from Bavaria. Carbon copy in the shoebox with the others. The box is getting heavy.
+INT-0992	text	Forty-one.
+INT-0993	text	Back straight.
+INT-0994	text	Count them. You always count them.
+INT-0995	text	Released. Say the word.
+INT-0996	text	The Weber girl.
+INT-0997	text	Nobody asked you to stay.
+INT-0998	text	Better. Not good enough.
+INT-0999	text	Again.
+INT-1000	text	Untidy.
+INT-1001	text	Don’t make a scene, Eureka.
+INT-1002	text	The blood’s fake. Everyone knows.
+INT-1003	text	A vacancy. That’s all you filled.
+INT-1004	text	Haltung.
+INT-1005	text	Your mother left. Sensible woman.
+INT-1006	text	Sit up. Someone might be looking.
+INT-1007	text	She asked the codex once. Only once.
+INT-1008	text	Thirty-eight. Thirty-nine.
+INT-1009	text	Don’t cry in company.
+INT-1010	text	You know where the bottom is.
+INT-1011	text	One more and I’ll be quiet.
+INT-1012	text	They can smell it on you.
+INT-1013	text	The machine’s still lit.
+INT-1014	text	There, you see? Shaking.
+INT-1015	text	A drink would fix your hands.
+INT-1016	text	Luck.
+INT-1017	text	They’ll forget your name by Sunday.
+INT-1018	text	Behind again. Of course.
+INT-1019	text	Dead women don’t write back.
+INT-1020	text	She died at her desk, working. Unlike some.
+INT-1021	text	Listen. Boots.
+INT-1022	text	Lilies. Can you smell them?
+INT-1023	text	Hum it. You know how it goes.
+INT-1024	text	Who said you could take up space?
+INT-1025	text	Fine. Have it, then.
+INT-1026	text	You’re not even listening.
+INT-1029	text	She does this for all of them.
+INT-1030	text	Four before you. None of them call her.
+INT-1031	text	Cutie. She says it to pigeons.
+INT-1032	text	Loud girls leave. Ask Flora.
+INT-1033	text	She’ll pack the box again.
+INT-1034	text	She’ll get tired of nursing you.
+INT-1035	text	She can smell it. She’s choosing not to say.
+INT-1038	text	She stood in the corridor. She let them.
+INT-1039	text	Heiress. Not sister.
+INT-1040	text	She swore on the oath. Years ago.
+INT-1041	text	Look up at her. You always will.
+INT-1042	text	Head of Estate. Kneel.
+INT-1045	text	Her parents ring every night. Yours never had the number.
+INT-1046	text	Sorry, sorry. She apologises for you.
+INT-1047	text	This week’s hair dye.
+INT-1048	text	She’s already bored.
+INT-1049	text	Interesting. For now.
+INT-1050	text	Everyone stops coming back. She told you.
+INT-1051	text	She likes the plane better.
+INT-1052	text	Sweetheart. She calls the seedlings that.
+INT-1053	text	She mothers everyone. Don’t flatter yourself.
+INT-1054	text	He said nothing in the hall.
+INT-1055	text	A debt. You’re a line in his ledger.
+INT-1056	text	She’s paid to say that.
+INT-1057	text	Three years. Then you’re someone else’s problem.
+INT-1058	text	She found you in a flowerbed.
+INT-1059	text	A seat went empty. You were nearby.
+INT-1060	text	His face. She can’t look at it.
+INT-1061	text	Their daughter’s shame. Say thank you.
+INT-1062	text	She’s measuring how broken.
+INT-1063	text	They’ll print the one where you look drunk.
+INT-1064	text	He turns it down for you. Pity.

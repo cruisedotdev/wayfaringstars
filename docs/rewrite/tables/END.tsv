@@ -1,0 +1,87 @@
+# String table for js/content/paths/eureka_luft/endings.js (END)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+END-0006	tier	BAD
+END-0006b	title	THE LOST RACER
+END-0009	-	There’s a bar in Fuchu with six stools and no name.
+END-0010	-	On Saturdays, when the races are on the television above the bottles, the bartender turns the sound all the way down for the woman at the end of the counter.
+END-0011	-	She used to be somebody. She’ll tell you so if you ask, though most people don’t.
+END-0013	-	The racing papers stopped printing her name in the results a while ago. Then they stopped printing it anywhere.
+END-0014	-	Every few weeks a letter comes for her, care of the bar, addressed in enormous capitals. They’re mostly prayers. She keeps every one and has never opened any of them.
+END-0016	card	ENDING · THE LOST RACER
+END-0016b	sub	She went looking for quiet and found it at the bottom of a glass.
+END-0020	tier	CANON
+END-0020b	title	WAYFARING STAR
+END-0026	-	The papers call her the Silent Duchess, which she hates, and the Deaf Queen, which she hates more.
+END-0027	-	She signs autographs with a star instead of her name.
+END-0029	-	She won the races the houses said a girl without the blood could never win. She won them in plain white silks with one black line at the collar, in a silence nobody else on the track could share.
+END-0030	-	Every year, after the Arc, a letter comes from Bavaria on house paper, sealed with the Head of Estate’s ring.
+END-0031	-	~ “Again. Z.”
+END-0032	-	She always writes back the same word.
+END-0034	-	She lives in a small house near the sea with Agnes Khan, who still prays to the three goddesses at five every morning, out loud and in sign language at the same time, so that nobody in the house misses a word.
+END-0035	-	Khan says the goddesses approve of the arrangement. Eureka says the goddesses can find their own damn house.
+END-0036	-	Europe still argues over which sister Venus Paques was happier to lose to. Venus won’t say.
+END-0038	-	In a stable in Europe whose name means King, a squire is told for the first time that blood isn’t the only thing that makes a racer.
+END-0039	-	The Head of Estate tells her herself, in four words, and doesn’t explain them.
+END-0040	card	ENDING · WAYFARING STAR
+END-0040b	sub	Canon. She beat the houses at their own game of blood, then walked away free.
+END-0044	tier	HIGH HONOR
+END-0044b	title	ZUGZWANG
+END-0050	-	In chess, zugzwang is the position where any move you make leaves you worse off.
+END-0051	-	Your sister was named after it, and in the end she lived it.
+END-0053	-	Königsstätten doesn’t vote. The house watched you beat her, then beat her again, and knelt to whichever of you was still standing.
+END-0054	-	konig: Take it.
+END-0055	-	She hands you the ring on its chain. She looks you in the eye the whole time, the way she was raised to.
+END-0057	-	Head of Estate Eureka is the first in seventy years without a drop of Brecher’s blood.
+END-0058	-	A card comes from Versailles: “Congratulations!! Will you teach me instead? V. P.”
+END-0059	-	Moka Linder runs the squires’ training now. He has never once said he’s proud of you. He moved his office next to yours.
+END-0060	-	The squires whisper about you on the stairs at 04:30. You hear every word and let them talk.
+END-0061	card	ENDING · ZUGZWANG
+END-0061b	sub	High honor. You took the crown from her on the track, in front of everyone.
+END-0065	tier	HIGH HONOR
+END-0065b	title	THE DUCHESS RETURNS
+END-0071	-	They hold the ceremony in the training yard, at dawn, in the frost, because that’s where it started.
+END-0072	-	konig: Kneel.
+END-0073	-	You kneel. The steel in your boots rings on the stone. You hear every bit of it, and you don’t flinch.
+END-0074	-	konig: Rise, Duchess of Königsstätten.
+END-0075	-	At the back of the yard, Moka Linder closes his notebook and nods once. From him, that’s a speech.
+END-0077	-	Two sisters sit at the head of the long table, one with the blood and one without. The house can think what it likes about the rest.
+END-0078	card	ENDING · THE DUCHESS RETURNS
+END-0078b	sub	High honor. You learned to stand in the noise, and the house took you back whole.
+END-0082	tier	MIDDLE HONOR
+END-0082b	title	ACKNOWLEDGED
+END-0087	-	The house sends a very formal letter acknowledging your results, your conduct and your service to the name.
+END-0088	-	It doesn’t mention Khan, and it doesn’t mention the title.
+END-0090	-	konig: The elders say the line must continue. They say you’ve complicated that.
+END-0091	-	player: And you?
+END-0092	-	konig: My sister came home.
+END-0093	-	She doesn’t add anything. With her, that counts as an argument.
+END-0095	-	Khan hailed the house with you, and she has lived in it ever since. At 04:30 every morning she sings hymns at the Institute’s bells, louder than they are. The elders complain in writing. You hold her hand through all of it.
+END-0096	card	ENDING · ACKNOWLEDGED
+END-0096b	sub	Middle honor. The house took you back, though not all the way.
+END-0100	tier	BAD
+END-0100b	title	WIPED FROM HISTORY
+END-0103	-	She gave up her hearing to win, and then she didn’t win. Nobody tells the story, because there isn’t much of one to tell.
+END-0105	-	The Königsstätten registry lists her once, in the year of her squireship, with a note in the margin: “Released.” Nobody ever updated it.
+END-0106	-	Some nights she walks out onto an empty track and stands where the gates used to be. She can’t hear them, and she can’t remember what they sounded like. She has never decided which is worse.
+END-0107	card	ENDING · WIPED FROM HISTORY
+END-0107b	sub	She broke herself to stop the noise, and the world forgot her.
+END-0111	tier	WORLD No.1
+END-0111b	title	FIRST
+END-0114	-	The world rankings come out on Mondays. For a while, hers was the first name on them.
+END-0115	-	She kept every Monday page from that year in a shoebox under the bed. Nobody else has ever seen them.
+END-0116	-	Khan knows about the shoebox. She blesses it every New Year and pretends she has never looked inside.
+END-0118	-	One Monday it wasn’t her name at the top. She minded less than she’d always assumed she would.
+END-0119	-	She still reads the list, though. She still counts the names above hers, out of habit. Most weeks there aren’t many.
+END-0120	card	ENDING · FIRST
+END-0120b	sub	World No.1. She went looking for quiet and found it at the top of the list.
+END-0124	tier	GRAY
+END-0124b	title	GRAY
+END-0126	-	She raced, won a few, and lost more.
+END-0127	-	There was one G1. People who were there still bring it up now and then, the way people remember a good summer.
+END-0128	-	Neither house claimed her in the end.
+END-0130	-	She coaches juniors at a small academy in the north now. She makes them do gate drills with earplugs in, “for focus.” They think it’s an odd superstition of hers.
+END-0131	-	She has never told them about the stairs.
+END-0132	card	ENDING · GRAY
+END-0132b	sub	An ordinary life, with a few good races in it.

@@ -36,7 +36,7 @@ export function sweepDebt(game) {
   const short = -s.m.money;
   s.m.money = 0;
   game.addMeter('debt', short);
-  game.log(`Short ${fmtMoney(short)}. It goes on the books.`);
+  game.log(`Short ${fmtMoney(short)}.`);
   return `You’re short ${fmtMoney(short)}. It goes on the books at ${Math.round(game.content.config.debt.interest * 100)}% a month.`;
 }
 

@@ -1,0 +1,22 @@
+# String table for js/engine/conditions.js (ECO)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ECO-0132	-	Unknown condition key "${key}"
+ECO-0208	-	Bond: ${game.name(val)} ${opText(cond)}
+ECO-0209	-	Rivalry: ${game.name(val)} ${opText(cond)}
+ECO-0210	-	Know ${game.name(val)}
+ECO-0211	-	Together with ${game.name(val)}
+ECO-0213	-	Own: ${game.content.items?.[val]?.name ?? val}
+ECO-0214	-	Carry: ${game.content.items?.[val]?.name ?? val}
+ECO-0215	-	Trait: ${game.content.traits[val]?.name ?? val}
+ECO-0216	-	Not: ${game.content.traits[val]?.name ?? val}
+ECO-0217	-	Money ${opText(val)}
+ECO-0218	-	${val} wins ${opText(cond)}
+ECO-0219	-	${val} rank ${opText(cond)}
+ECO-0220	-	Injured
+ECO-0220b	-	Not injured
+ECO-0253	reason	Moved away
+ECO-0258	-	Far away
+ECO-0261	-	JP
+ECO-0261b	reason	Abroad

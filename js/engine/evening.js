@@ -60,32 +60,32 @@ export function eveningModel(game) {
   const partner = people.find((p) => p.rstage >= 3 && !p.locked);
   const opts = [];
   const invites = (s.invites || []).map((iv, idx) => ({ idx, ...iv, name: game.name(iv.from), color: game.content.cast[iv.from]?.color, bond: game.bond(iv.from).bond }));
-  opts.push({ id: 'visit', label: 'See someone', desc: 'Drop by, bring a gift, or say the thing you’ve been not saying.', people, gifts: giftable(game), locked: !people.some((p) => !p.locked), reason: 'No one to see' });
+  opts.push({ id: 'visit', label: 'See someone', desc: 'Bring a gift, socialize, or romance.', people, gifts: giftable(game), locked: !people.some((p) => !p.locked), reason: 'No one to see' });
   if (partner) {
     const places = (game.path.dates || []).filter((d) => !d.when || evalCond(d.when, game.ctx())).map((d) => ({ ...d, afford: s.m.money >= (d.price || 0), loud: !!d.loud && sensitive(game), taste: d.taste?.[partner.id] }));
-    opts.push({ id: 'date', label: 'A date', desc: `Take ${partner.name} somewhere.`, target: partner.id, places });
+    opts.push({ id: 'date', label: 'A date', desc: `Take ${partner.name} out. Raises bond and lowers stress, if she likes the place.`, target: partner.id, places });
   }
   const temptation = s.m.alcohol >= 40 || s.vice?.dry > 0 && s.m.alcohol >= 60;
   // Drinking is only on the menu once it's a habit (alcohol level 1, Thirsty, or worse). Sober
   // Lüft doesn't think of it.
   if (s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20)) opts.push({
     id: 'drink', label: 'Drink', temptation,
-    desc: s.m.alcohol >= 60 && s.vice?.dry > 0 ? 'It would stop the shaking.' : 'Takes the edge off. Leaves one in the morning.',
+    desc: s.m.alcohol >= 60 && s.vice?.dry > 0 ? 'Ends withdrawal. Takes the edge off.' : 'Takes the edge off.',
     where: [
-      { id: 'machine', label: 'A can from the machine behind Dormitory B', cost: 600 },
+      { id: 'machine', label: 'A can of beer from the machine behind Dormitory B', cost: 600 },
       { id: 'room', label: 'Alone in your room', cost: 1500 },
       { id: 'bar', label: 'The bar with no name', cost: 5000 },
     ].map((w) => ({ ...w, label: drinkPlace(game, w.id).label || w.label })),
   });
   if (game.path.callHome) {
     const deaf = s.traits.includes('silence');
-    opts.push({ id: 'call', label: game.path.callHome.label || 'Call home', desc: game.path.callHome.desc || 'Hear a voice from home.', cost: game.path.callHome.cost ?? 1000,
-      locked: deaf, reason: deaf ? 'You can’t hear a phone any more. You write instead.' : null });
+    opts.push({ id: 'call', label: game.path.callHome.label || 'Call home', desc: game.path.callHome.desc || '', cost: game.path.callHome.cost ?? 1000,
+      locked: deaf, reason: deaf ? 'Deaf. You write letters instead.' : null });
   }
-  if (s.traits.includes('numb')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Walk out and see what happens. You don’t much care what.' });
-  opts.push({ id: 'sleep', label: 'Sleep early', desc: 'Lights out. A better morning, usually.' });
+  if (s.traits.includes('numb')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
+  opts.push({ id: 'sleep', label: 'Sleep early', desc: 'Extra energy & stress reduction.' });
   const intro = introPairs(game, people);
-  if (intro.length) opts.push({ id: 'introduce', label: 'Introduce two people', desc: 'Get two of them talking. It might even work.', pairs: intro, locked: s.stats.charisma < 200, reason: 'Charisma E (200)' });
+  if (intro.length) opts.push({ id: 'introduce', label: 'Introduce two people', desc: 'Get two of them talking.', pairs: intro, locked: s.stats.charisma < 200, reason: 'Charisma E (200)' });
   return { invites, options: opts, withdrawal: (s.m.alcohol >= 60 && (s.vice?.dry ?? 0) > 0), stress: s.m.stress, energy: s.m.energy };
 }
 
@@ -272,7 +272,7 @@ function drinkPlace(game, where) {
   const dorm = s.time.phase !== 'post' || s.career.hail === 'tracen';
   if (dorm) return {};
   return {
-    machine: { label: 'A can from the machine on the corner', title: 'THE MACHINE ON THE CORNER' },
+    machine: { label: 'A can of beer from the machine on the corner', title: 'THE MACHINE ON THE CORNER' },
     room: { title: 'LIGHTS OFF' },
   }[where] || {};
 }

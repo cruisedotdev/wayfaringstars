@@ -48,7 +48,7 @@ export function renderHub(io, model, resolve) {
   }
   const vices = Object.entries(CORE_METERS).filter(([, d]) => d.vice).map(([k, d]) => {
     const v = s.m[k] || 0;
-    return h('span', { class: `tag${v >= 50 ? ' bad' : v >= 25 ? ' hi' : ''}`, title: `${d.label}: shown as a level, not a number.` }, `${d.label}: ${viceLevel(d, v)}`);
+    return h('span', { class: `tag${v >= 50 ? ' bad' : v >= 25 ? ' hi' : ''}`, title: `${d.label} habit, shown as a level. The higher it is, the more cravings.` }, `${d.label}: ${viceLevel(d, v)}`);
   });
   const traits = s.traits.map((t) => {
     const T = game.content.traits[t];
@@ -86,7 +86,7 @@ export function renderHub(io, model, resolve) {
   const buttons = [];
   const sameTurn = (a) => ['train', 'social', 'outing', 'race', 'bet', 'entries', 'shop'].includes(a.id);
   const list = [...model.actions];
-  if (model.betAvailable || model.currentBet) list.splice(list.findIndex((a) => a.id === 'race') + 1, 0, { id: 'bet', label: model.currentBet ? 'Ticket' : 'Bet', desc: model.currentBet ? 'Your ticket on this turn’s card.' : 'Free action. Doesn’t use the turn.' });
+  if (model.betAvailable || model.currentBet) list.splice(list.findIndex((a) => a.id === 'race') + 1, 0, { id: 'bet', label: model.currentBet ? 'Ticket' : 'Bet', desc: model.currentBet ? 'Your ticket on this turn’s card.' : 'Free action. Doesn’t use up your turn.' });
   if (s.time.phase !== 'pre') {
     const entered = s.career.entries.length;
     list.push({ id: 'entries', label: 'Entries', desc: entered ? `${entered} entered · free action` : 'Enter G1s and G2s ahead of time. Free action.' });
@@ -137,9 +137,9 @@ export function renderHub(io, model, resolve) {
 }
 
 const TIER_NOTE = {
-  frayed: 'Talking people round is harder. Being kind costs more.',
-  strained: 'Rest barely touches it. You lie awake.',
-  breaking: 'Something is going to give. You might not make it into the gate.',
+  frayed: 'Charisma checks are harder. Kind replies cost stress.',
+  strained: 'Rest helps less. Training is weaker and fails more. Charisma checks are much harder.',
+  breaking: 'Willpower check to enter the gate. Rest helps less. Training is much weaker.',
 };
 
 function meterRow(label, v, max, cls = '', title = null) {
@@ -150,8 +150,8 @@ function meterRow(label, v, max, cls = '', title = null) {
 function hint(game) {
   const s = game.state;
   if (s.injury) return 'You’re hurt. Rest or see the clinic.';
-  if (s.m.energy < 35) return 'You’re running on empty. Training now could fail or get you hurt.';
-  if (s.m.stress >= 60) return 'Your stress is high. Training suffers, rest helps less, and cravings get stronger.';
+  if (s.m.energy < 35) return 'Your energy is low. Training could fail or get you hurt.';
+  if (s.m.stress >= 60) return 'Your stress is high. Training suffers, and rest helps less.';
   return 'Choose how to spend this half-month.';
 }
 
@@ -210,7 +210,7 @@ function socialPanel(game, a, choose) {
   let gift = '';
   const giftSel = a.gifts?.length
     ? h('select.gift', { onchange: (e) => { gift = e.target.value; } }, h('option', { value: '' }, 'Bring nothing'), a.gifts.map((g) => h('option', { value: g.id }, `Bring: ${g.name}${g.n > 1 ? ` (${g.n})` : ''}`)))
-    : h('span.dim', 'Charisma helps · only people you trust lower your stress');
+    : h('span.dim', 'Charisma helps the bond · stress drops only at bond 35+');
   return h('div', h('div.head', h('span.t', 'SOCIALIZE'), giftSel),
     h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
       h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(o.rstage)}`) : null),
@@ -246,7 +246,7 @@ function racePanel(game, a, choose) {
   const opts = a.options.slice().sort((x, y) => (GRADE_ORDER[x.race.grade] ?? 9) - (GRADE_ORDER[y.race.grade] ?? 9));
   if (!opts.length) return h('p.dim', 'No races for you this turn.');
   return h('div', h('div.head', h('span.t', 'RACE'), h('span.dim', `${opts.filter((o) => o.elig.ok).length} open to you`)),
-    s.m.stress >= 80 ? h('p.down', { style: { margin: '0 0 6px', fontSize: '12px' } }, 'At this much stress you might not make it into the gate.') : null,
+    s.m.stress >= 80 ? h('p.down', { style: { margin: '0 0 6px', fontSize: '12px' } }, 'At this much stress, you might not make it into the gate.') : null,
     h('div.opt-list', opts.map(({ race: r, elig }) => {
       let castIn = [];
       if (elig.ok) {
@@ -291,7 +291,7 @@ function betPanel(game, model, ui, choose, rerender) {
     runnerBtns.push(b);
     runnersBox.append(b);
   }
-  return h('div', h('div.head', h('span.t', 'BET'), h('span.dim', 'Win bets only. Doesn’t use the turn.')),
+  return h('div', h('div.head', h('span.t', 'BET'), h('span.dim', 'Win bets only. Doesn’t use up your turn.')),
     h('div.betbox', sel, runnersBox,
       h('div.row', h('span.dim', 'Stake ¥'), h('span.grow', stake),
         btn('Place bet', () => {
@@ -299,8 +299,8 @@ function betPanel(game, model, ui, choose, rerender) {
           if (amt < 1000) return;
           choose({ action: 'bet', raceId: ui.betRace, runnerId: runner, stake: amt });
         }, { cls: 'on' })),
-      s.m.money < 1000 ? h('div.down', 'You’re broke. The window will still take an IOU.') : null,
-      s.m.gambling >= 25 ? h('div.dim', { style: { fontSize: '12px' } }, 'You know how this usually ends.') : null));
+      s.m.money < 1000 ? h('div.down', 'You’re broke. What you can’t cover goes on your debt.') : null,
+      s.m.gambling >= 25 ? h('div.dim', { style: { fontSize: '12px' } }, 'Every bet raises Gambling. Cravings can hit at this level.') : null));
 }
 
 // ── column 3 ──

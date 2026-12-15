@@ -1,0 +1,11 @@
+# String table for js/engine/qte.js (EQT)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EQT-0025	perfect	DEAD QUIET
+EQT-0025b	quiet	QUIET
+EQT-0025c	loud	LOUD
+EQT-0025d	peak	PEAK
+EQT-0025e	late	TOO LATE
+EQT-0122	-	qte-${s.seed}-${s.absTurn}-${s.qteN}
+EQT-0141	text	Quicktime events from now on last ${Math.round(cfg.ms / 1000)} seconds instead of ${Math.round(cfg.firstMs / 1000)}. They only stop if you find a way to deal with your hyperacusis.

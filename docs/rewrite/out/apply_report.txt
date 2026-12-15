@@ -1,0 +1,162 @@
+apply_script : 48 files
+rewritten 4846 · kept 6456 · cut 25 · new lines 819 · already in the code 30
+code inside ${…} restored from the original in 1 lines: KCV-0906
+problems 0 · manual 60 (94 lines)
+
+== PROBLEMS
+
+== MANUAL
+EEV.md:41 [eveningModel · evening options] cut of a non-array value: decide by hand
+    [cut EEV-0082b] Hear a voice from home.
+KHL-2.md:504 [chatter.khan · idle lines (Socialize and evening visits)] cut of a text value: decide by hand
+    [cut KHL-1052] Khan whispers now. Badly, at about the volume of anyone else talking, but she whispers.
+KHL-2.md:505 [chatter.khan · idle lines (Socialize and evening visits)] cut of a text value: decide by hand
+    [cut KHL-1053] Khan still tells anyone who’ll listen that you’re a sulking little gremlin. Then she makes you tea.
+KHL-2.md:518 [chatter.khan · idle lines (Socialize and evening visits)] cut of a text value: decide by hand
+    [cut KHL-1068] Khan has stuck your race number inside her locker door. She says it’s a relic now.
+KON.md:628 [chatter.konig · idle lines (Socialize and evening visits)] cut of a text value: decide by hand
+    [cut KON-0645] König asks for your splits and writes them down the margin of a game score, as if she means to play the race through again later. She probably does.
+FLI.md:202 [luft.flight.eve.cousins · AGNES BLOOD] new condition: ⟨CHANGE: add this as an `else` beat, so Flight's "104 decibels" mail always has a drum to point at⟩
+    [NEW] Khan hits the hand drum once over the bench, right next to your head, to bless the soldering iron.
+GRP.md:45 [luft.group.intro.konig_khan · LOOKING UP] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] She says it at hymn volume, right by your shoulder, and your left ear rings for a minute after.
+GRP.md:51 [luft.group.intro.konig_khan · LOOKING UP] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] ~ That’s Khan’s whole method: make a runner so angry she runs faster. She’s been doing it to you since your first week.
+GRP.md:110 [luft.group.intro.manowar_flight · NEW THING] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] In a room this small it goes straight into your ears, and you press the heel of your hand over the left one.
+GRP.md:132 [luft.group.intro.manowar_flight · NEW THING] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] It bounces off the bare walls, and you’re out in the corridor before you’ve decided to move.
+GRP.md:217 [luft.group.intro.konig_manowar · GRUDGE] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] Loud enough that the girl beside her winces too, and you feel it in the hinge of your jaw.
+GRP.md:312 [luft.group.middletable · COURT] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] She yells it a foot from your head, and for a few seconds everything else goes muffled.
+GRP.md:390 [luft.group.cousins.fight · COUSINS] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] Your ears fold back on their own, and the spar wobbles in your hands.
+GRP.md:640 [luft.group.hungover · BREAKFAST] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] On top of the hangover it’s like somebody kicked a metal bucket down the inside of your skull.
+GRP.md:723 [luft.group.mow.flight · LAST MONTH’S THING] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] It goes round the gym’s concrete twice, and you screw your eyes shut till it’s gone.
+GRP.md:758 [luft.group.agnes · THE AGNES TABLE] new condition: ⟨if: hyperacusis (new gate, text only)⟩
+    [NEW] The “KNEW” goes straight through your back teeth.
+GRP.md:759 [luft.group.agnes · THE AGNES TABLE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Don’t make it weird.
+KCV-2.md:172 [luft.kc.eve.resign · RESIGNS] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] It goes straight through both your ears, and your teeth ache.
+KCV-2.md:224 [luft.kc.post.bells · FIVE O'CLOCK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] You get a hand over your right ear in time for the second bell. You never manage the first.
+KHL-2.md:76 [luft.khan.caught.2 · EVIDENCE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] You come back from training to three empty beer cans and half a bottle of Obstler, clear fruit schnapps from Frau Pichler’s kiosk, lined up on your de
+KHL-2.md:175 [luft.khan.inv.prayer · EVENING PRAYER] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] Before she starts, she pricks her ring finger with a sewing pin and squeezes one drop into the bowl of milk on the shelf. She does it every night. You
+KON.md:624 [chatter.konig · idle lines (Socialize and evening visits)] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] König watches wrestling tapes with the sound off, for your ears, and calls out every hold by name.
+MON.md:422 [luft.money.photo · A PRINT] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: You followed me.
+    [NEW] stranger: It’s my job, Lüft-san. You made it easy.
+MON.md:500 [luft.money.papers.photo · PAGE NINE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] She saw it, and she wants you to know she saw it, and you want to crawl under the bed and live there.
+MON.md:761 [luft.money.papers.sisters · SISTERS] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] You laugh out loud at your keitai. She read every stupid word, and she wants you to know you’re still sisters.
+MOW.md:399 [luft.mow.gossip · THE EAR GIRL DRINKS] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Drop it. I mean it.
+PST-1.md:438 [luft.post.kv.neck · A NECK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Normal people wave, dude.
+    [NEW] konig: Then normal people are stupid. Sit down. Play.
+PST-1.md:445 [luft.post.kv.neck · A NECK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] You mail back “you ok?” and lie there with the phone on your chest for an hour, waiting.
+PST-1.md:511 [luft.post.kv.hollow · IT DOESN’T COUNT] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: That’s the dumbest thing you’ve ever said.
+    [NEW] konig: Go to bed. Bells at four-thirty.
+PST-1.md:518 [luft.post.kv.hollow · IT DOESN’T COUNT] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] It takes you till breakfast to get it. Venus was really happy for her, and your sister can’t stand that. She’s supposed to feel something when she win
+PST-1.md:625 [luft.post.kv.triumph · LOOKING AT HER BACK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] When you were small, before the stairs, you two raced the length of the yard at half past four on winter mornings, and your steel soles rang on the fr
+PST-1.md:640 [luft.post.kv.triumph · LOOKING AT HER BACK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] konig: Again.
+PST-1.md:655 [luft.post.kv.triumph · LOOKING AT HER BACK] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] It takes you a second. Then you’re back in the yard at half past four in winter, small, racing her on the frost with your steel soles ringing, both of
+PST-2.md:168 [luft.post.khan.dryers · MIDNIGHT] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: You didn’t do anything.
+    [NEW] khan: I prayed! A whole psalm for every dryer, on my knees, on this floor.
+    [NEW] player: Dude. Get up off the floor.
+PST-2.md:350 [luft.post.free.flat · KEY MONEY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] ~ You paid the key money that afternoon. In Japan you hand the landlord a month’s rent as a thank-you for letting you in, and you never see it again.
+STO-1.md:571 [luft.post.crown · THE CORONATION RACE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] When König walks out, they stamp all at once. You feel it through the turf, up your shins. When you walk out, the ground goes still.
+STO-1.md:573 [luft.post.crown · THE CORONATION RACE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] When König walks out, they stamp all at once, like a shipyard dropping every anchor it owns, right into your ears. When you walk out, they stop. It’s 
+    [NEW] You really, REALLY, want that honor.
+STO-1.md:575 [luft.post.crown · THE CORONATION RACE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] itsuki: And there she is, the Head of Estate herself, Zugzwang König!
+    [NEW] yuki: And her sister, Eureka Lüft! The papers here call it a familial calamity of operatic magnitudes!
+    [NEW] itsuki: Is that good, Yuki?
+    [NEW] yuki: I don’t know! I read it with a dictionary!
+    [NEW] At the gates she’s already by hers, her mother’s ring on its chain inside her silks, looking at you.
+    [NEW] konig: Grandmother’s in the front row. Every knight in the house is here.
+    [NEW] player: I know. I saw dipshit.
+    [NEW] konig: You wanted them to see. So did I.
+    [NEW] Then, so low no elder could catch it, in the dialect you grew up with, she says,
+    [NEW] konig: Gib ois, Eureka.
+    [NEW] ~ Bavarian, for “give it everything.”
+STO-1.md:587 [luft.post.crown · THE CORONATION RACE] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] Somewhere up in the stand, way off key, somebody starts a hymn to the three goddesses in Mongolian, the whole front row of elders turns to glare, and 
+    [NEW] The steel door shuts behind you. You’ve wanted this so long that your hands are shaking, and you have to hold on to the bars.
+    [NEW] “Blink three.”
+    [NEW] “Aye.”
+    [NEW] “Set.”
+STO-2.md:152 [luft.khan.track · SCRIPTURE AT 400 METERS] new condition: ⟨CHANGE: the next beat is new; wrap it in { if: { trait: 'hyperacusis' } }⟩
+    [NEW] It goes straight through your ear. You speed up to get away from her.
+STO-2.md:190 [luft.khan.rooftop · ROOFTOP] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Khan, dude. I like you. Like, actually like you. You’re loud, and you wake me up at five, and I’d still rather be up here freezing with you.
+    [NEW] player: It’s weird, and I hate it myself, but I can’t stop thinking of you.
+    [NEW] player: Sorry.
+STO-2.md:301 [luft.manowar.whisper · INDOOR VOICE] new condition: ⟨CHANGE: the next beat is new; wrap it in { if: { trait: 'hyperacusis' } }⟩
+    [NEW] It hits your ears like a slammed locker, and you flinch so hard she sees it.
+STO-2.md:378 [luft.flight.workshop · THE WORKSHOP] new condition: ⟨CHANGE: the next beat is new; wrap it in { if: { trait: 'hyperacusis' } }⟩
+    [NEW] It goes off in your head like a firework.
+SUM.md:73 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] ~ Godolphin is the house out of Dubai that buys the best runners money can find and dresses every one of them in the same royal blue.
+SUM.md:76 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: That’s it? That’s the whole scouting report?
+    [NEW] linder: It is the one thing about her that your sister cannot stand.
+SUM.md:87 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] khan: Here.
+    [NEW] linder: Agnes Khan. I can see your boots.
+    [NEW] khan: What? It’s a very respectful impression! She’d be flattered!
+SUM.md:104 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: So how do I get up there?
+SUM.md:108 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] khan: I’ll pray for every single one. Loudly! Outside their hotel rooms!
+SUM.md:117 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] She sees your ears go back and drops to a hiss somewhere around the second name, and keeps on hissing.
+SUM.md:124 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Great. Can I go back to sleep now?
+    [NEW] khan: No!
+SUM.md:153 [luft.summit.goal · FIVE NAMES] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Tell him it’s not.
+SUM.md:311 [luft.summit.scalp.konig · UNDER YOURS] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] On Japan Racing Live, Itsuki-san and Yuki are both on their feet.
+    [NEW] itsuki: Eureka Lüft! Ahead of Zugzwang König! Yuki, are you seeing this?
+    [NEW] yuki: I’m seeing it, Itsuki-san! Ahead of her own sister, in front of the whole world! I-I think I’m going to cry on air!
+SUM.md:463 [luft.summit.mark.10 · TOP TEN] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] That’s your sister saying well done.
+SUM.md:514 [luft.summit.mark.2 · OPPOSITION] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] ~ Opposition is the chess ending where two kings stand one square apart and neither can step closer. Whoever has to move first gives ground.
+SUM.md:519 [luft.summit.mark.2 · OPPOSITION] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] She means the list, too: first and second, one square apart, and she’s just told you it’s your move.
+SUM.md:699 [luft.summit · MONDAY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] The television on its bracket over the counter is on, which it never is at seven, and it isn’t baseball. It’s Japan Racing Live.
+    [NEW] itsuki: …and at position one in this week’s world rankings, Yuki–
+    [NEW] yuki: It’s not a race, Itsuki-san. There aren’t any positions.
+    [NEW] itsuki: Position one! I’m saying it! Eureka Lüft, the girl they threw out of the Program, first in the whole world! What a story it is!
+    [NEW] yuki: She lives over a noodle shop, Itsuki-san! In Fuchū! Somebody should go and interview the noodle shop!
+    [NEW] Mrs. Kanda turns the television off.
+SUM.md:727 [luft.summit · MONDAY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] You say thank you to the empty doorway, in German, because she’s gone and that makes it easier:
+    [NEW] player: Danke.
+SUM.md:752 [luft.summit · MONDAY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] Ten minutes, for two words. You can see her on the edge of her bed with the phone in both hands, working up to the rest.
+SUM.md:767 [luft.summit · MONDAY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] player: Kind of.
+SUM.md:850 [luft.summit · MONDAY] no neighbour in the same list (first line of a branch, or after a cut)
+    [NEW] So you let yourself have it, all of it, the stairs and the clinic and the plane and the gates at two in the morning, and somehow it all fits on one li

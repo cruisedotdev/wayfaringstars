@@ -1,0 +1,62 @@
+# String table for js/content/houses.js (HOU)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+HOU-0008	name	Königsstätten Bayern
+HOU-0008b	short	Königsstätten
+HOU-0010	motto	Die Krone wird nicht geerbt. Sie wird ertragen.
+HOU-0011	desc	King’s Stables Bavaria (consol. 25 May 1948). A matrilineal house run on a knighthood system where aspirants enter as Squires bound to a senior racer, and rise to Knight only with a G1. Known for a "debuffing" style that wears down rivals’ confidence with positioning, eye contact and the noise of their run.
+HOU-0013	name	König Brecher
+HOU-0013b	note	Founder (1919–1968). Formalised the knighthood.
+HOU-0014	name	König Der Herzen
+HOU-0014b	note	The refiner (1941–1989). Codified the debuffing style.
+HOU-0015	name	Zwischenzug König
+HOU-0015b	note	Global Circuit Campaign (b. 1962). Headmistress of KBIR.
+HOU-0016	name	Spießkönig
+HOU-0016b	note	Head of Estate. Mother to one daughter by blood, and to two by oath.
+HOU-0020	name	Mejiro Estates
+HOU-0020b	short	Mejiro
+HOU-0021	desc	One of the three biggest names outside Tracen, with its own academy. PLACEHOLDER.
+HOU-0025	name	Claiborne Farm
+HOU-0025b	short	Claiborne
+HOU-0026	desc	The great American house. PLACEHOLDER.
+HOU-0029	name	Godolphin
+HOU-0029b	short	Godolphin
+HOU-0029c	desc	PLACEHOLDER.
+HOU-0030	name	Calumet
+HOU-0030b	short	Calumet
+HOU-0030c	desc	PLACEHOLDER.
+HOU-0031	name	Hunter Victorium
+HOU-0031b	short	Victorium
+HOU-0031c	desc	PLACEHOLDER.
+HOU-0032	name	Royal Stables of Versailles
+HOU-0032b	short	Versailles
+HOU-0032c	desc	PLACEHOLDER.
+HOU-0033	name	Selman Makkarech
+HOU-0033b	short	Makkarech
+HOU-0033c	desc	PLACEHOLDER.
+HOU-0034	name	Pazo Lis
+HOU-0034b	short	Pazo Lis
+HOU-0034c	desc	PLACEHOLDER.
+HOU-0035	name	Blue Uma
+HOU-0035b	short	Blue Uma
+HOU-0035c	desc	PLACEHOLDER.
+HOU-0036	name	Greenwich Showracer & Nontrack Facilities
+HOU-0036b	short	Greenwich
+HOU-0036c	desc	PLACEHOLDER.
+HOU-0037	name	Agnes Family
+HOU-0037b	short	Agnes
+HOU-0037c	desc	A Japanese bloodline of high intellectuals: researchers, inventors and the odd zealot. PLACEHOLDER.
+HOU-0038	name	Riddle’s Faraway
+HOU-0038b	short	Riddle’s
+HOU-0038c	desc	Small American house, home of Man O’ War. PLACEHOLDER.
+HOU-0039	name	Shadana Starcourse
+HOU-0039b	short	Shadana
+HOU-0039c	desc	PLACEHOLDER.
+HOU-0041	name	Tracen Academy
+HOU-0041b	short	Tracen
+HOU-0042	desc	Founded by Eclipse alongside the academy’s other founders. Currently the top racing academy in the world, albeit faltering, and host of the Star Exchange (WS) Program.
+HOU-0044	name	Eclipse
+HOU-0044b	note	"Eclipse first, the rest nowhere." The academy’s first star.
+HOU-0047	name	Houseless
+HOU-0047b	desc	No family name to speak of.

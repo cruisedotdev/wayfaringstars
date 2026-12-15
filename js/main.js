@@ -8,6 +8,7 @@ import { loadSettings, applySettings, readSlot, writeSlot, lastSlot, slotMeta } 
 import { alertBox, h, win, btn, modal } from './ui/dom.js';
 import { phaseLabel, dateLabel } from './engine/calendar.js';
 import { installDev } from './ui/dev.js';
+import { installSfx } from './ui/sfx.js';
 
 const app = {
   build: '2026.12',
@@ -76,6 +77,7 @@ async function crashReport(err, game) {
 }
 
 function boot() {
+  installSfx(app.settings);
   applySettings(app.settings);
   try {
     app.content = buildContent();

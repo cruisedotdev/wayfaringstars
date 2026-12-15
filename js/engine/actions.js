@@ -16,12 +16,12 @@ import { giveGift } from './evening.js';
 import { suspect } from './vice.js';
 
 const FACILITY = {
-  speed: { name: 'Sprint Track', noise: 1, lines: ['Gate drills until the bell stops making you flinch.', 'Flying 200-metre sprints, timed to the tenth of a second.'] },
-  stamina: { name: 'Pool & Long Loop', noise: 2, lines: ['Lengths in the pool, with the echo bouncing off the tiles.', 'Two laps of the long loop behind the dorms, then a third.'] },
-  strength: { name: 'Hill & Weights', noise: 1.5, lines: ['Hill repeats until your thighs burn.', 'Squats and deadlifts in the weight room.'] },
-  willpower: { name: 'The Wall', noise: 0.5, lines: ['Wall sits, held until you shake and then a minute longer.', 'Cold-water drills. You count backwards from a hundred.'] },
-  intelligence: { name: 'Film Room', noise: 0, lines: ['Race tape, frame by frame, looking for the moment the winner found her gap.', 'Pace charts and positioning maps until your eyes ache.'] },
-  charisma: { name: 'Media Room', noise: 2, lines: ['Mock press conferences. You practise smiling, and you practise not answering.', 'A fan event, and a long queue of people who want to shake your hand.'] },
+  speed: { name: 'Sprint Track', noise: 1, lines: ['Gate drills, to stop yourself from flinching.', 'Flying 200-meter sprints down the home straight.'] },
+  stamina: { name: 'Pool & Long Loop', noise: 2, lines: ['Lengths in the pool, fifty meters at a time.', 'Two laps of the long loop behind the dorms.'] },
+  strength: { name: 'Hill & Weights', noise: 1.5, lines: ['Hill repeats up the bank behind the track.', 'Squats and deadlifts in the weight room.'] },
+  willpower: { name: 'The Wall', noise: 0.5, lines: ['Wall sits, held until you shake.', 'Cold-water drills, where you sit in an ice bath up to your ribs.'] },
+  intelligence: { name: 'Film Room', noise: 0, lines: ['Race tape, frame by frame. The runners look strong.', 'Pace charts and positioning.'] },
+  charisma: { name: 'Media Room', noise: 2, lines: ['Mock press conferences, with a first-year playing the reporter. She kind of sucks at it.', 'A fan event where you realize you have a surprising amount of oshi-admirers.'] },
 };
 export const FACILITIES = FACILITY;
 
@@ -106,11 +106,11 @@ export function hubModel(game) {
   const actions = [];
   const injured = !!s.injury;
   actions.push({
-    id: 'train', label: 'Train', desc: 'Pick a facility and work on one stat.',
+    id: 'train', label: 'Train', desc: 'Train your main stats.',
     locked: injured, reason: injured ? `Injured (${s.injury.name})` : null,
     options: STAT_IDS.map((k) => trainPreview(game, k, partners[k])),
   });
-  actions.push({ id: 'rest', label: 'Rest', desc: 'Sleep it off. Restores energy, lowers stress.' });
+  actions.push({ id: 'rest', label: 'Rest', desc: 'Restores energy, lowers stress.' });
   const socialList = Object.entries(s.bonds)
     .filter(([id, b]) => b.met && game.content.cast[id] && id !== s.speaker && !game.content.cast[id].noSocial)
     .map(([id, b]) => {
@@ -121,21 +121,21 @@ export function hubModel(game) {
       return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color,
         locked: away || !gateOk, reason: away ? pr.reason : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null) };
     });
-  actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone. Charisma helps.', options: socialList, gifts: giftable(game), locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
+  actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone.', options: socialList, gifts: giftable(game), locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
   actions.push({
-    id: 'outing', label: 'Go Out', desc: 'Leave the grounds for a while.',
+    id: 'outing', label: 'Go Out', desc: 'Leave for a while.',
     options: [
-      { id: 'quiet', label: 'Somewhere quiet', desc: 'A shrine, the riverbank or the library.' },
-      { id: 'town', label: 'Into town', desc: 'Arcades, cafés and karaoke.' },
+      { id: 'quiet', label: 'Somewhere quiet', desc: 'A shrine, the riverbank or the library. Lowers stress the most. ¥1,000.' },
+      { id: 'town', label: 'Into town', desc: 'Arcades, cafés and karaoke. Lowers stress. ¥6,000.' },
       // The bar only turns up once she drinks (config.drinkOptionAt); sober, she walks past it.
-      { id: 'night', label: 'The night district', desc: s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20) ? 'Bars, betting halls and pachinko. Easy to find trouble here.' : 'Betting halls, pachinko and back alleys. Easy to find trouble here.' },
+      { id: 'night', label: 'The night district', desc: s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20) ? 'Bars and betting halls. Easy to find trouble here.' : 'Betting halls and bars. Easy to find trouble here.' },
     ],
   });
   actions.push({ id: 'race', label: 'Race', desc: 'Enter a race this turn.', options: races, locked: !races.some((r) => r.elig.ok), reason: races.some((r) => r.elig.ok) ? null : 'Nothing you can enter this turn' });
-  actions.push({ id: 'work', label: 'Work a Shift', desc: 'Earn some money. Costs energy.' });
+  actions.push({ id: 'work', label: 'Work a Shift', desc: 'Earn some money. Costs energy, raises stress.' });
   const camp = campModel(game);
   if (camp) actions.push(camp);
-  actions.push({ id: 'clinic', label: 'Clinic', desc: injured ? 'Treat your injury faster.' : 'Physio, and a room where nobody talks.' , cost: s.time.phase === 'program' ? 0 : 15000 });
+  actions.push({ id: 'clinic', label: 'Clinic', desc: injured ? 'Heals your injury 2 turns faster. Lowers stress.' : 'Only helpful when injured.' , cost: s.time.phase === 'program' ? 0 : 15000 });
   for (const a of game.path.actions || []) {
     const ok = !a.req || evalCond(a.req, game.ctx());
     if (a.hide && !ok) continue;
@@ -158,7 +158,7 @@ function campModel(game) {
   const month = Math.floor(s.time.turn / 2) + 1;
   if (month < 6 || month > 8 || s.flags.campYear === s.time.year) return null;
   const options = camps.map((c) => ({ ...c, afford: s.m.money >= c.cost }));
-  return { id: 'camp', label: 'Summer Camp', desc: 'Two weeks away. Raises two stat ceilings. Once a year, June to August.', options, locked: !options.some((o) => o.afford), reason: 'You can’t afford a camp' };
+  return { id: 'camp', label: 'Summer Camp', desc: 'Raises two stat ceilings.', options, locked: !options.some((o) => o.afford), reason: 'You can’t afford a camp' };
 }
 
 async function vignette(game, io, title, text, eff, kind = 'action') {
@@ -191,7 +191,7 @@ export async function performAction(game, io, sel, runRace) {
       if (rng.next() < pv.fail) {
         eff.m.energy = -Math.round(pv.energy / 2);
         eff.mood = -1;
-        text = 'Halfway through, your legs stop listening and the session falls apart.';
+        text = 'Halfway through, your legs stop listening. Fuck.';
         if (s.m.energy < 25 && rng.next() < 0.4) eff.injury = { name: rng.pick(['Pulled hamstring', 'Shin splints', 'Twisted ankle', 'Strained calf']), turns: rng.int(2, 4) };
       } else {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
@@ -227,10 +227,10 @@ export async function performAction(game, io, sel, runRace) {
       const eff = { m: { energy: Math.round(rng.int(45, 60) * (strained ? 0.75 : 1)), stress: -Math.round(12 * fade * (strained ? 0.6 : 1) * panels) } };
       if (rng.next() < 0.35 && !strained) eff.mood = 1;
       const lines = strained
-        ? ['You lie awake. The ceiling has a crack in it shaped like a river, and you follow it for hours.', 'You lie awake and listen to the building. You don’t sleep so much as stop moving.']
+        ? ['You lie awake. The ceiling has a crack in it and you follow it for hours.', 'You lie awake and listen to the building. You don’t sleep so much as stop moving.']
         : streak >= 2
-          ? ['Another day in bed. It doesn’t help the way it did.', 'You sleep, wake, sleep. The room is starting to feel like a waiting room.']
-          : ['You sleep through the afternoon. Nobody knocks.', 'You do nothing all day, and it helps more than you expected.', 'You lie on the floor with the lights off and the curtains shut.'];
+          ? ['Another day in bed. It’s stopped working like it did the first time.', 'You sleep, wake, sleep. Repetition.']
+          : ['You sleep straight through the afternoon with the blanket over your head.', 'You do nothing all day, and it helps more than you expected.', 'You lie on the floor with the lights off and the curtains shut.'];
       await vignette(game, io, 'REST', rng.pick(lines), eff);
       if (rng.next() < 0.25) await poolEvent(game, io, 'rest');
       return;
@@ -265,7 +265,7 @@ export async function performAction(game, io, sel, runRace) {
         await playEvent(game, io, ev, { dest });
         await io.notify(applyEffects(eff, game.ctx()).map((l) => l.text).join(' · '));
       } else {
-        await vignette(game, io, `OUT · ${dest.toUpperCase()}`, { quiet: 'You walk until the city thins out.', town: 'You drift through the shopping arcade.', night: 'The night district smells of fryer oil and spilled beer.' }[dest], eff);
+        await vignette(game, io, `OUT · ${dest.toUpperCase()}`, { quiet: 'You walk until the city thins out.', town: 'You drift through the shopping arcade and spend more than you meant to.', night: 'The night district smells like fryer oil and spilled beer.' }[dest], eff);
       }
       return;
     }
@@ -287,14 +287,14 @@ export async function performAction(game, io, sel, runRace) {
     }
     case 'work': {
       const pay = s.time.phase === 'program' ? rng.int(25, 40) * 1000 : rng.int(40, 70) * 1000;
-      await vignette(game, io, 'A SHIFT', rng.pick(['Stocking shelves at a konbini until midnight.', 'Washing dishes behind a ramen counter.', 'Hauling crates at the fish market before dawn.']), { m: { money: pay, energy: -15, stress: 5 } });
+      await vignette(game, io, 'A SHIFT', rng.pick(['Stocking shelves at the konbini, the all-night convenience store, until midnight.', 'Washing dishes behind a ramen counter.', 'Hauling crates of ice and mackerel at the fish market before dawn.']), { m: { money: pay, energy: -15, stress: 5 } });
       if (rng.next() < 0.2) await poolEvent(game, io, 'work');
       return;
     }
     case 'clinic': {
       const fee = s.time.phase === 'program' ? 0 : 15000;
       const eff = { m: { money: -fee, stress: -10 } };
-      let text = 'Ice, ultrasound and a doctor who never looks up from the chart.';
+      let text = 'The doctors here are rude.';
       if (s.injury) {
         s.injury.turns -= 2;
         if (s.injury.turns <= 0) { eff.heal = true; text += ' You’re cleared.'; }

@@ -1,0 +1,114 @@
+# String table for js/engine/racesim.js (ERS)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ERS-0010	name	THE BREAK
+ERS-0011	name	EARLY POSITIONING
+ERS-0012	name	MIDDLE STAGE
+ERS-0013	name	FINAL CORNER
+ERS-0014	name	THE STRETCH
+ERS-0054	label	Focus on the break
+ERS-0054b	desc	Watch the gate for a clean jump and fewer bad starts.
+ERS-0055	label	Snap start
+ERS-0055b	desc	Go on the click of the latch, not the clang. A clean, fast break.
+ERS-0056	label	Break hard
+ERS-0056b	desc	Hit the gate hard for early position. Costs stamina.
+ERS-0057	label	Let them go
+ERS-0057b	desc	Start easy and save stamina.
+ERS-0060	label	Take the lead
+ERS-0060b	desc	Go to the front and set the pace. Costs stamina.
+ERS-0061	label	Track the leaders
+ERS-0061b	desc	Sit just off the pace.
+ERS-0062	label	Settle in the pack
+ERS-0062b	desc	Find a rhythm in mid-field.
+ERS-0063	label	Drop back
+ERS-0063b	desc	Give up ground now to save stamina for the stretch.
+ERS-0064	label	Intimidate the field
+ERS-0064b	desc	Pressure the runners around you (CHA + WIL vs their WIL).
+ERS-0065	label	Read the pace
+ERS-0065b	desc	Feel out the tempo and sit wherever it costs least.
+ERS-0068	label	Hold the pace
+ERS-0068b	desc	Stay where you are.
+ERS-0069	label	Press the pace
+ERS-0069b	desc	Push the leaders so they burn stamina.
+ERS-0070	label	Slipstream
+ERS-0070b	desc	Tuck in behind the runner just ahead of you.
+ERS-0071	label	Conserve
+ERS-0071b	desc	Ease off and save stamina for the stretch.
+ERS-0072	label	Intimidate the field
+ERS-0072b	desc	Pressure the runners around you.
+ERS-0073	label	Read the pace
+ERS-0073b	desc	Feel out the tempo and sit wherever it costs least.
+ERS-0074	label	Second wind
+ERS-0074b	desc	Settle into a rhythm that gives a little back.
+ERS-0077	label	Swing wide
+ERS-0077b	desc	Lose ground, but nobody can box you in.
+ERS-0078	label	Thread the gap
+ERS-0078b	desc	Save ground on the rail, if the gap holds.
+ERS-0079	label	Hold your line
+ERS-0079b	desc	Stay put and hope a lane opens.
+ERS-0080	label	Go now
+ERS-0080b	desc	Start the spurt before the turn ends.
+ERS-0081	label	Force a lane
+ERS-0081b	desc	Shoulder your way out. Nobody boxes you in, and it costs.
+ERS-0082	label	Go through them
+ERS-0082b	desc	Straight through a gap that isn’t there. Somebody’s going to get hurt and you don’t care who.
+ERS-0085	label	All out
+ERS-0085b	desc	Full spurt. Uses whatever stamina you have left.
+ERS-0086	label	Measured drive
+ERS-0086b	desc	A strong finish you can still control.
+ERS-0087	label	Dig deep
+ERS-0087b	desc	If your stamina runs out, keep going on willpower (WIL check).
+ERS-0088	label	Past the redline
+ERS-0088b	desc	Everything you have and then some. Your legs can send the bill later.
+ERS-0160	-	Nobody close enough
+ERS-0163	-	No one just ahead
+ERS-0243	-	Your legs are empty, and you find a little more anyway.
+ERS-0243b	-	You reach for more and there isn’t any.
+ERS-0303	-	The gates crash open and you’re a beat late. Bad start.
+ERS-0304	-	${r.name} misses the break!
+ERS-0315	-	You let ${target.name} feel you there. She flinches.
+ERS-0316	-	${r.name} looks at you the way the house taught her to. Your stride shortens.
+ERS-0318	-	${target.name} doesn’t give you an inch.
+ERS-0326	-	The front is burning itself up. You sit off it and let them.
+ERS-0327	-	The pace is soft. You ease forward into the space it leaves.
+ERS-0338	-	${fronts.length} runners are fighting over the lead, and the pace is getting hot.
+ERS-0351	-	A gap opens on the rail. You’re through it before it closes.
+ERS-0352	-	The gap slams shut. You’re boxed in.
+ERS-0352b	-	${r.name} is boxed in on the rail!
+ERS-0361	-	Runners close in on every side and you have nowhere to go.
+ERS-0362	-	${r.name} has nowhere to run!
+ERS-0453	-	${lead.name} breaks best and goes straight to the front.
+ERS-0457	-	The field settles with ${lead.name} in front and ${second.name} at her shoulder.
+ERS-0458	-	Down the back straight, ${lead.name} ${lead !== leaderBefore ? 'has taken over in front' : 'is still in front'}, with ${second.name} tracking her.
+ERS-0459	-	${r.name} is sitting ${ordinalWord(order.indexOf(r) + 1)}.
+ERS-0461	-	${fader.name} is already struggling and starting to drop back.
+ERS-0463	-	Into the final corner, and ${lead.name} ${lead !== leaderBefore ? 'has taken the lead' : 'still leads'}!
+ERS-0465	-	${mover.name} has gone for home early!
+ERS-0469	-	Your legs feel fresh.
+ERS-0469b	-	Your breathing is steady.
+ERS-0469c	-	Your legs are starting to burn.
+ERS-0469d	-	There’s almost nothing left.
+ERS-0469e	-	Your stamina is gone.
+ERS-0470	-	You’re ${ordinalWord(pIdx + 1)}, ${gapToLead < 1 ? 'right there' : `${(gapToLead / 2.4).toFixed(1)} lengths off the lead`}. ${hpWord}
+ERS-0476	-	They hit the line together. PHOTO FINISH!
+ERS-0477	-	${w.name.toUpperCase()} WINS${s2 ? ` by ${marginText(s2.marginM)} from ${s2.name}` : ''}!
+ERS-0480	-	You crossed the line first. The sound arrives a second later.
+ERS-0481	-	You finish ${ordinalWord(me.place)}, ${marginText(me.behindM)} behind the winner.
+ERS-0502	-	BOXED IN
+ERS-0502b	-	RATTLED
+ERS-0502c	-	OVERWHELMED
+ERS-0502d	-	EMPTY
+ERS-0531	-	The gates crash open right beside your head.
+ERS-0531b	-	The latch on your stall goes off like a gunshot.
+ERS-0531c	-	Every gate on the line bangs open at once.
+ERS-0532	-	Spikes hammer the ground on both sides of you.
+ERS-0532b	-	The runner behind you lands every stride right at your heels.
+ERS-0533	-	The girl beside you is breathing hard, right at your ear.
+ERS-0533b	-	The running rail rattles as the field brushes along it.
+ERS-0534	-	The stands get louder as you come round the turn.
+ERS-0534b	-	The grandstand comes into view, and the roar with it.
+ERS-0535	-	The whole stand is on its feet and screaming.
+ERS-0535b	-	The crowd noise comes down on you in the straight.
+ERS-0538	-	${n}’s steel soles ring on the turf beside you.
+ERS-0539	-	${n}’s boots clang right next to your ear.

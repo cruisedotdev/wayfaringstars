@@ -148,6 +148,7 @@ Copy `paths/eureka_luft/` and edit `index.js`:
 - `inheritance.sources(game)` — `[{ id: ancestorId, strength }]` (Lüft's comes from an oath, not blood).
 - `socialGate` — who can't be socialized with yet, and why.
 - `hailOptions` — graduation choices that replace or add to the defaults (house / Tracen).
+- `careerStart.level` — `{ meter: level }`: where a vice meter sits when the Program starts, whatever the prologue did (levels count from 0, so with five levels, 2 = 40–59). The prologue's value picks the spot inside the band.
 
 Then register it in `js/content/index.js` (replace its sealed placeholder).
 

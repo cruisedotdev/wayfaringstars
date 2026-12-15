@@ -1,0 +1,61 @@
+# String table for js/engine/flow.js (EFL)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EFL-0069	-	You lost the day.
+EFL-0127	-	${wd.label}: stress +${wd.stress}${wd.cap < 100 ? `, energy capped at ${wd.cap}` : ''}.
+EFL-0130	-	${lg.labels.join(' · ')}: stress +${lg.total}.
+EFL-0131	-	Race day: the ${d.name}. Stress +${d.stress}.
+EFL-0131b	-	The ${d.name} is ${d.away === 1 ? 'next turn' : `${d.away} turns away`}. Stress +${d.stress}.
+EFL-0136	-	Tonight: ${s.invites.map((iv) => game.name(iv.from)).join(' and ')} asked for you.
+EFL-0137	-	✉ ${unreadMail(s)} unread mail.
+EFL-0185	-	A bad stretch: stress +${game.scaleGain('stress', S.perTurn)}.
+EFL-0193	-	A bad stretch starts. Stress +${game.scaleGain('stress', S.perTurn)}, and nothing takes the edge off the way it should.
+EFL-0203	title	INHERITANCE
+EFL-0206	text	The bond is ${r.strength < 0.4 ? 'faint' : r.strength < 0.8 ? 'strained' : 'strong'} (${Math.round(r.strength * 100)}%).
+EFL-0236	-	Can’t enter: ${el.reason}
+EFL-0241	title	THE GATE
+EFL-0242	text	The handler is holding the gate open for you. Everyone else is already in.
+EFL-0243	label	Willpower
+EFL-0245	text	Your legs won’t take you in. You stand there until they lead you away.
+EFL-0248	-	Refused to load for the ${race.name}.
+EFL-0252	text	You go in. You don’t know how.
+EFL-0255	-	Supplementary entry for the ${race.name}: ${fmtMoney(el.fee)}.
+EFL-0274	-	race-${s.seed}-${s.absTurn}-${race.id}
+EFL-0302	-	${race.name}: ${ordinal(summary.rec.place)} of ${summary.rec.field}.
+EFL-0326	-	Kokura
+EFL-0326b	-	Niigata
+EFL-0326c	-	Fukushima
+EFL-0326d	-	Hakodate
+EFL-0326e	-	Chukyo
+EFL-0326f	-	Sapporo
+EFL-0328	title	WIN IT BACK
+EFL-0328b	sub	Race ${race} at ${venue}
+EFL-0329	-	The next race is already on another screen: race ${race} at ${venue}. The favourite is ${odds} to one.
+EFL-0329b	-	Race ${race} at ${venue}. The favourite is ${odds} to one. You’re down ${fmtMoney(down)} tonight.
+EFL-0330	text	You don’t have it. The man at the window will take an IOU.
+EFL-0332	text	Win it back: ${fmtMoney(stake)} on the favourite.
+EFL-0332b	hint	Pays ${fmtMoney(Math.round(stake * odds))} if it wins.
+EFL-0333	text	Walk away.
+EFL-0346	text	It wins. You were right. You were always going to be right.
+EFL-0348	-	Won it back at ${venue}: +${fmtMoney(eff.m.money)}.
+EFL-0353	-	It finishes fourth.
+EFL-0353b	-	It misses the break and never gets into it.
+EFL-0353c	-	Beaten a neck.
+EFL-0353d	-	It fades at the furlong pole.
+EFL-0355	-	Chased it at ${venue} and lost ${fmtMoney(stake)}.
+EFL-0367	-	Recovered from ${s.injury.name}.
+EFL-0376	-	${n.race}: ${n.winner} wins.
+EFL-0379	-	BET: ${bet.runnerName} wins the ${bet.raceName}! +¥${bet.payout.toLocaleString()}
+EFL-0379b	-	BET: ${bet.runnerName} finished ${bet.place > 90 ? 'nowhere' : ordinal(bet.place)}. You lose ¥${bet.stake.toLocaleString()}.
+EFL-0392	-	WORLD TOP ${best}. ${lines.map((l) => l.text).join(' · ')}
+EFL-0482	-	Stewards’ inquiry: you went through them.
+EFL-0486	name	Torn hamstring
+EFL-0497	text	Hail ${house?.name || 'your old bloodline'} and run under your family’s name again.
+EFL-0497b	hint	House inheritance · stipend · European support
+EFL-0498	text	Hail Tracen and make the academy your bloodline.
+EFL-0498b	hint	Eclipse’s inheritance · best training · travel covered
+EFL-0502	title	THE HAILING
+EFL-0502b	sub	Graduation · WS Program
+EFL-0503	text	The three years are over. Now you choose whose name you run under.
+EFL-0504	prompt	Whom do you hail?

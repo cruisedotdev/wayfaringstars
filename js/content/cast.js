@@ -16,13 +16,13 @@ export const CAST = {
   // ───────────────────────── player-path characters ─────────────────────────
   luft: {
     name: 'Eureka Lüft', short: 'LÜFT', color: '#bfe3ff', house: 'konigsstatten',
-    bio: 'Once the Duchess of Königsstätten, now the exiled half-sister of Zugzwang König.',
+    bio: 'Once the Duchess of Königsstätten Bayern, until the stairs. Since then, an exile, struck from the house register and shipped off to Japan, where she is Seat 7 of the Star Exchange Program and the half-sister nobody in Bavaria is allowed to mention.',
   },
 
   // ───────────────────────── the exchange cohort ─────────────────────────
   konig: {
     name: 'Zugzwang König', short: 'KÖNIG', color: '#ffd27a', house: 'konigsstatten',
-    bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. Taller than anyone in the field. She takes the lead at the gate and dares you to come and get it. Has never once said how she feels.',
+    bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. At 186 centimeters she’s the tallest runner in any field, steel-soled boots and all. She takes the lead out of the gate and keeps it. Chess, coffee she roasts herself, a fan on all night, and not one word, ever, about how she feels.',
     racer: {
       cy2002: 2,
       // World No.1 once the Program is over, and only just: Venus Paques is a hair behind her.
@@ -42,7 +42,7 @@ export const CAST = {
   },
   khan: {
     name: 'Agnes Khan', short: 'KHAN', color: '#f5b8d0', house: 'agnes', romance: true,
-    bio: 'Your roommate. Agnes blood, raised in Mongolia, devoted to the three goddesses at the top of her voice. Never met an adjective she didn’t like. When the faith really takes her, she hears from Eejee, a spirit only she can feel. Doesn’t care if she wins, as long as you’re annoyed enough to.',
+    bio: 'Your roommate, and the loudest girl in Dormitory B. Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them, or for you, and says so. Eejee, a spirit only she can feel, talks to her every day, and she answers out loud. Has an adjective for everything and uses all of them on you. Doesn’t care if she wins. She’d rather annoy you until you do.',
     racer: {
       cy2002: 1,
       peak: { speed: 790, stamina: 760, strength: 720, willpower: 760, intelligence: 820, charisma: 640 },
@@ -59,7 +59,7 @@ export const CAST = {
   },
   caviar: {
     name: 'Black Caviar', short: 'CAVIAR', color: '#c5b8ff', house: 'hunter_victorium',
-    bio: 'König’s roommate. Unbeaten, shy, and friendly to everyone she meets. Phones her parents in Victoria every night. Being famous frightens her.',
+    bio: 'König’s roommate, from Hunter Victorium in Australia. Unbeaten, shy, friendly to everyone, and sorry for everything. Grew up on a farm in Victoria, with Filipino family on her mum’s side and Ethiopian on her dad’s. Calls her parents at nine every night without fail. Being famous frightens her worse than the dark does, and she sleeps with a lamp on.',
     racer: {
       cy2002: 2,
       peak: { speed: 910, stamina: 560, strength: 870, willpower: 700, intelligence: 720, charisma: 640 },
@@ -77,8 +77,8 @@ export const CAST = {
   },
   manowar: {
     name: 'Man O’ War', short: 'MAN O’ WAR', color: '#ff9f8a', house: 'riddle',
-    bio: 'Three American G1s and the biggest temper at Tracen. Runs the cafeteria like a court. Picks up new hobbies and new people constantly, and drops both the moment they bore her.',
-    socialGate: { req: { notFlag: 'mowDropped' }, reason: 'She dropped you. Win something worth talking about.' },
+    bio: 'Three American G1s, and the biggest mouth at Tracen. Riddle’s Faraway sent her, and she runs the middle table of the cafeteria. Picks up new hobbies and new people every week, and drops both the second they get boring.',
+    socialGate: { req: { notFlag: 'mowDropped' }, reason: 'She dropped you. Win a graded race.' },
     racer: {
       cy2002: 3,
       star: { rank: 3, floor: 1340 },
@@ -96,7 +96,7 @@ export const CAST = {
   },
   flight: {
     name: 'Agnes Flight', short: 'FLIGHT', color: '#a8f0e8', house: 'agnes',
-    bio: 'Agnes blood. Lives in a dorm room she has half turned into an aircraft workshop. Tells you she is the smartest person in the room, then worries for a week that she said it too hard.',
+    bio: 'Agnes blood, and the inventor of the family. Half her dorm room is an aircraft workshop. Tells you she’s the smartest person in the room, then spends a week scared she’s pushed you away.',
     racer: {
       cy2002: 2,
       peak: { speed: 790, stamina: 810, strength: 740, willpower: 690, intelligence: 800, charisma: 560 },
@@ -112,7 +112,7 @@ export const CAST = {
   },
   flora: {
     name: 'Agnes Flora', short: 'FLORA', color: '#f3dca4', house: 'agnes',
-    bio: 'The eldest Agnes at Tracen. Keeps the greenhouse behind Dormitory B and blends perfumes in little brown bottles. Every birthday in the dorm gets one of her bouquets. Even Khan lowers her voice for her.',
+    bio: 'The eldest Agnes at Tracen, and everybody’s big sister whether they asked for one or not. Keeps the greenhouse behind Dormitory B, up at three in the morning with the moonflowers, and blends perfumes in little brown bottles. Every birthday in the dorm gets one of her bouquets. Even Khan lowers her voice for her.',
     racer: {
       cy2002: 4,
       peak: { speed: 760, stamina: 740, strength: 700, willpower: 780, intelligence: 760, charisma: 820 },
@@ -130,7 +130,7 @@ export const CAST = {
   // ───────────────────────── world racers (no social) ─────────────────────────
   venus: {
     name: 'Venus Paques', short: 'VENUS', color: '#e6c7f2', house: 'versailles', noSocial: true,
-    bio: 'Royal Stables of Versailles. Owns most of Europe’s big races and still thanks the starter every time. She can go stride for stride with König, which almost nobody can, and has asked her more than once to take her on as a student.',
+    bio: 'Royal Stables of Versailles, and the happiest runner in Europe. Has won most of the continent’s big races and still runs over to thank the starter after every single one, beaming. She can go stride for stride with König, which almost nobody alive can, and has asked her more than once to take her on as a student. Her joy is exactly why König can’t stand her.',
     racer: {
       cy2002: 2,
       star: { rank: 2, floor: 1420 },
@@ -149,7 +149,7 @@ export const CAST = {
   },
   opera: {
     name: 'T.M. Opera O', short: 'OPERA O', color: '#f0d9a0', house: 'tracen', noSocial: true,
-    bio: 'The Late Era. Races about once a year. Her private academy has yet to debut a single runner.',
+    bio: 'The Late Era, still racing, but only about once a year now. Her private academy has yet to debut a single runner.',
     racer: {
       cy2002: 6,
       star: { rank: 4, floor: 1260 },
@@ -163,7 +163,7 @@ export const CAST = {
   // Exchange students who race in the world but aren't written as companions (no social, no path).
   khrome: {
     name: 'Kentu Khrome', short: 'KHROME', color: '#e0dc9a', house: 'claiborne', noSocial: true,
-    bio: 'Claiborne’s exchange student.',
+    bio: 'Claiborne Farm’s exchange student, sent over by the great American house. Happiest on dirt.',
     racer: {
       cy2002: 2,
       peak: { speed: 810, stamina: 780, strength: 820, willpower: 740, intelligence: 700, charisma: 760 },
@@ -175,7 +175,7 @@ export const CAST = {
   },
   providence: {
     name: 'Strike Providence', short: 'PROVIDENCE', color: '#b0d0ff', house: 'godolphin', noSocial: true,
-    bio: 'Godolphin’s exchange student.',
+    bio: 'Godolphin’s exchange student, from England, in the house’s royal blue.',
     racer: {
       cy2002: 2,
       star: { rank: 5, floor: 1180 },
@@ -190,31 +190,33 @@ export const CAST = {
   // ───────────────────────── Königsstätten & Bavaria ─────────────────────────
   spiesskonig: {
     name: 'Spießkönig', short: 'SPIEßKÖNIG', color: '#8fb3ff', house: 'konigsstatten', noSocial: true,
-    bio: 'Head of Estate of Königsstätten Bayern. Zugzwang’s mother by blood and Eureka’s by oath. Strict, and kind in a way that makes you work harder.',
+    bio: 'Head of Estate of Königsstätten Bayern. Zugzwang’s mother by blood, Eureka’s stepmother, and mother to both of them by oath. Strict but kind. She’ll tell you she’s proud of you and send you out for another lap.',
   },
   zwischenzug: {
     name: 'Zwischenzug König', short: 'ZWISCHENZUG', color: '#9aa8c7', house: 'konigsstatten', noSocial: true,
-    bio: 'Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR).',
+    bio: 'Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR), the house’s own school, which everybody just calls the Institute. Spießkönig’s mother, and still a knight on the house list.',
   },
   leon: { name: 'Leon Weber', short: 'WEBER', color: '#b9b9b9', noSocial: true, bio: 'Spießkönig’s husband. Father of two daughters, only one of them by his wife.' },
   linder: {
     name: 'Moka Linder', short: 'LINDER', color: '#d9d2c3',
-    bio: 'Of the Linder training house at the Akademi in Bavaria, and König’s trainer for the Star Exchange. He was a teenager when the two sisters learned to walk. Shows almost nothing. He said nothing when the house sent you away, and he has felt he owes you ever since. Being seen with you could cost him his post.',
+    bio: 'Of the Linder training house at the Akademi in Bavaria, and König’s trainer for the Star Exchange. He was seventeen when the two sisters learned to walk. On duty his face shows nothing. He kept his mouth shut when the house sent you away, and he’s felt he owes you ever since. Being seen with you could cost him his post.',
   },
 
   // ───────────────────────── Tracen ─────────────────────────
-  director: { name: 'The Director', short: 'DIRECTOR', color: '#c9f2c7', noSocial: true, bio: 'Director of Tracen Academy. Placeholder name.' },
-  trainer: { name: 'Trainer Hisame', short: 'HISAME', color: '#e8e8e8', bio: 'Your WS Program trainer. Dry, quiet, and never without the stopwatch on its string. Placeholder name.' },
+  director: { name: 'The Director', short: 'DIRECTOR', color: '#c9f2c7', noSocial: true, bio: 'Director of Tracen Academy. A small woman in a long coat who says “Aha!” a lot, calls you “dearie”, and is a good deal sharper than she lets on.' },
+  trainer: { name: 'Trainer Hisame', short: 'HISAME', color: '#e8e8e8', bio: 'Your WS Program trainer. Dry, tired, and never without the stopwatch on its string and the clipboard under her arm. Calls you “kid”.' },
 
   // ───────────────────────── Japan (Lüft's maternal side) ─────────────────────────
-  grandmother: { name: 'Grandmother', short: 'OBAA-SAN', color: '#c8a8a0', noSocial: true, bio: 'Lüft’s maternal grandmother.' },
-  grandfather: { name: 'Grandfather', short: 'OJII-SAN', color: '#b8a898', noSocial: true, bio: 'Lüft’s maternal grandfather.' },
+  grandmother: { name: 'Grandmother', short: 'OBAA-SAN', color: '#c8a8a0', noSocial: true, bio: 'Your mother’s mother. Lives in a wooden house two streets from the sea in Ibaraki. She shows she loves you with rice and chores, never in words.' },
+  grandfather: { name: 'Grandfather', short: 'OJII-SAN', color: '#b8a898', noSocial: true, bio: 'Your mother’s father. Answers the phone with “Yes” and hands it straight to your grandmother.' },
 
   // ───────────────────────── generic voices ─────────────────────────
   voice: { name: '???', short: '???', color: '#8a8a8a', noSocial: true },
   whisper1: { name: 'A squire', short: 'SQUIRE', color: '#9a9a9a', noSocial: true },
   whisper2: { name: 'Another squire', short: 'SQUIRE', color: '#8a8a8a', noSocial: true },
   announcer: { name: 'Announcer', short: 'PA', color: '#ffffff', noSocial: true },
+  itsuki: { name: 'Itsuki-san', short: 'ITSUKI', color: '#f0f0f0', noSocial: true },   // Japan Racing Live
+  yuki: { name: 'Yuki', short: 'YUKI', color: '#e8dcf0', noSocial: true },
   nurse: { name: 'Nurse', short: 'NURSE', color: '#d8d8d8', noSocial: true },
   reporter: { name: 'Reporter', short: 'PRESS', color: '#d0d0d0', noSocial: true },
   bartender: { name: 'Bartender', short: 'BARKEEP', color: '#c0b090', noSocial: true },
@@ -242,7 +244,7 @@ export const WORLD_SCRIPT = [
   { year: 2002, race: 'takarazuka-kinen', order: ['konig', 'manowar'], note: 'König’s Japan debut. Man O’ War second, four lengths back.' },
   { year: 2002, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques by three lengths.' },
   { year: 2003, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques again.' },
-  { year: 2005, race: 'king-george-vi-and-queen-elizabeth-stakes', order: ['venus', 'konig'], note: 'Venus Paques beats König at their first meeting in Europe. A neck.', gapM: 0.6 },
+  { year: 2005, race: 'king-george-vi-and-queen-elizabeth-stakes', order: ['venus', 'konig'], note: 'Venus Paques beats König by a neck, at their first meeting on European turf.', gapM: 0.6 },
   { year: 2005, race: 'prix-de-larc-de-triomphe', order: ['konig', 'venus'], note: 'Zugzwang König beats Venus Paques in the Arc. Half a length.', gapM: 1.2 },
 ];
 
@@ -253,38 +255,38 @@ export function speakerList() {
 // Fallback lines for "Socialize" when no social event fires. Merged onto CAST at build time.
 export const CHATTER = {
   khan: [
-    'Five a.m., hand drum, morning prayer. You throw a pillow at Khan, and she thanks the goddesses for your “deeply sincere offering.”',
-    'Khan reads you scripture through a rolled-up magazine for a whole lap.',
-    'Khan says your stride looks “apologetic, and a little damp.” You run the next lap furious, and she applauds the whole way round.',
-    'A mandarin on your desk, with a note: “For the most glorious grump in Dormitory B.” You eat it.',
+    'Khan’s morning prayer starts at five, hand drum and all, tapped soft for your ears. You throw a pillow at her anyway. She thanks the goddesses out loud for your “deeply sincere offering” and keeps going.',
+    'Khan runs a lap of the outer track with you and spends the whole way telling you, quietly, for your ears, what happens to heathens after they die. Every detail. You really want to trip her.',
+    'Khan says your stride looks “apologetic, and a little damp.” You run the next lap furious, and she claps the whole way around.',
+    'Khan left a mandarin on your desk with a note: “For the most glorious grump in Dormitory B.” You eat it standing up. It’s sweet of her, really.',
   ],
   konig: [
-    'Chess with your sister. She says four words in an hour, and two of them are about your posture.',
-    'You walk the outer track with König. People coming the other way look up at her and step off the path.',
+    'Chess with your sister for an hour. She hardly says a word, and the words she does say are all about your posture, exactly like when you were eight in the chess room at the Institute.',
+    'You walk the outer track with König. Everyone coming the other way looks up, and up, and steps off the path for her, and she doesn’t even notice.',
   ],
   caviar: [
-    'Black Caviar shows you photos of her parents’ back garden in Victoria. She knows every chicken by name.',
-    'Caviar asks if you’ve eaten and gives you half her lunch before you can answer. When someone asks for her autograph, she hides behind you.',
+    'Caviar’s mum sent photos of the back garden in Victoria. Caviar shows you all eleven chickens and tells you every one’s name, and which ones don’t get along.',
+    'Caviar asks if you’ve eaten and shoves half her lunch at you before you can answer. Then a first-year comes up for an autograph, and the unbeaten Black Caviar hides behind you until the girl goes away.',
   ],
   manowar: [
-    'Man O’ War drags you to a new crêpe stand and decides halfway through that the old one was better. “This is shit,” she tells the owner.',
-    'Man O’ War spends the afternoon learning the shamisen. By dinner she has given up and wants to try fencing.',
+    'Man O’ War drags you to a new crêpe stand in Harajuku. Halfway through hers she decides the old one was better. “This is shit,” she tells the owner, with her mouth full.',
+    'Man O’ War spends the afternoon learning the shamisen, a three-stringed Japanese lute, and every twang of it goes straight into your back teeth. By dinner she’s given up and wants to learn Korean instead.',
   ],
   flight: [
-    'Flight’s room smells of glue and machine oil. Every question you ask is “stupid as hell,” and she answers each one at length.',
-    'Flight’s new glider crosses the whole quad. She tells you it was supposed to, and asks, without looking at you, whether you’ll be around tomorrow for the next one.',
+    'Flight’s room smells of glue and machine oil, with a wing on the bed and three more under it. Every question you ask is “stupid as hell,” and she answers every one of them for ten minutes.',
+    'Flight’s new glider makes it across the whole quad, and she grabs your arm hard enough to bruise, then tells you it was supposed to do that, obviously. Then, without looking at you, she asks if you’ll be around tomorrow for the next one.',
   ],
   flora: [
-    'Flora hands you a watering can and talks about soil for an hour.',
-    'Flora tucks rosemary into your jacket pocket. “For your head.” It helps, a bit.',
+    'Flora hands you a watering can and talks about soil for an hour. She gets so worked up about peat moss that she has to sit down. You honestly don’t mind.',
+    'Flora tucks a sprig of rosemary into your jacket pocket. “For your head, sweetheart.” It smells green and sharp all afternoon, and it does help, a bit.',
     'You spend twenty minutes choosing the ribbon for one of Flora’s birthday bouquets. She doesn’t hurry you once.',
   ],
   linder: [
-    'Linder watches you run one lap and writes three numbers in a notebook. “Better,” he says, and nothing else.',
-    'Linder corrects your arm carriage with two fingers, the way they did in Bavaria. He checks the door twice while he does it.',
+    'Linder watches you run one lap with his leather folio open and writes your split down without a word. “Better,” he says, and then he leaves before anybody sees him standing with you.',
+    'Linder fixes your arm carriage with two fingers, exactly the way the knights did it in Bavaria when you were small, and checks the door twice while he does it.',
   ],
   trainer: [
-    'Hisame walks the course with you and points out every patch where the turf runs soft.',
+    'Hisame walks the whole course with you, clipboard under her arm, and points out every patch where the turf runs soft.',
     'Hisame buys you a canned coffee and says nothing for twenty minutes. It’s the easiest company you’ve had all week.',
   ],
 };

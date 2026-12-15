@@ -35,6 +35,7 @@ Underneath:
 - **Romance stages** (Lüft and Khan): Roommates → Thorn in your side → Something there → Together → Steady.
 - **Money**: the Program keeps 80% of prize money; post-stage you pay rent. A shop (earplugs, soundproofing, shoes, physio, gifts), money home to Ibaraki, hush money.
 - **The inside of her head**: a hidden self-worth that locks some choices in plain sight, a diary, and a voice that isn't anyone.
+- **Sound**, all synthesized in the browser (no audio files): a tick voice for each character, interface clicks, cues when mood, stress, money or a bond moves, race calls, and static under every noise quicktime event that rises and falls with the wave. Options → Sound / Voice ticks.
 
 ## Paths
 

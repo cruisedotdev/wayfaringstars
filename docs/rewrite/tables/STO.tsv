@@ -1,0 +1,703 @@
+# String table for js/content/paths/eureka_luft/story.js (STO)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+STO-0023	title	ROOM 214
+STO-0023b	sub	Tracen Academy · Dormitory B · Early January 2002
+STO-0025	-	Room 214 has two beds, two desks, one window, and a radiator that knocks like someone wants to come in.
+STO-0026	-	Half the room is already taken. Three small statues of horse-eared women stand on a shelf over the far bed, with incense, a bowl of milk, and a hand drum hung on a nail.
+STO-0027	-	Your roommate is standing on her bed so she can reach the shelf.
+STO-0028	-	khan: There you are. Eejee said you’d be late. What a predictable little creature!
+STO-0029	-	!! Khan’s yell hits your ears.
+STO-0030	-	khan: Agnes Khan. The virulent, pure servant of the three goddesses. The staff told me you’re sensitive to sound. Good. That makes this faster.
+STO-0031	-	player: Makes what faster?
+STO-0032	-	khan: Nothing, cutie!
+STO-0033	prompt	What do you say to her?
+STO-0034	text	“Shut up, or I’ll put you through the fucking window.”
+STO-0035	-	khan: Two minutes! Oh, what a ferocious little temper.
+STO-0036	text	“Eureka Lüft. Nice to meet you.”
+STO-0037	-	khan: So polite! So courteous. You deserve the raw potential I see brimming in your veins.
+STO-0037b	-	khan: You smell like you’ve been sleeping in some shit, though. Wash up, please!
+STO-0038	text	Put your bag down without a word and turn your back on her.
+STO-0039	-	She lets you get as far as unzipping the bag. Then she hits the drum, once, right behind your head.
+STO-0039b	-	khan: Rude. Eejee says you’re rude. So very rude! Talk to me! Unpack later. Talk to me first.
+STO-0042	-	Two quiet knocks at the door. A woman in a tracksuit, with a stopwatch on a string around her neck.
+STO-0043	-	trainer: Lüft. I’m Hisame, your trainer. For three years you’re my problem and I’m yours.
+STO-0044	-	trainer: Program rules. In year one you break your maiden and win a graded race, or finish top three in a G1. In years two and three you need two G2 or G3 wins, or one G1.
+STO-0045	-	trainer: Miss a year and you’re out. There are no appeals, and the Director can’t save you twice.
+STO-0046	-	player: Cool.
+STO-0047	-	trainer: Yeah, cool. Meet with me weekly.
+STO-0048	-	khan: (from the bed, at full volume) Don’t fret one bit, Hisame-sama! I, the heaven-sent Agnes Khan, shall see her to victory!
+STO-0049	-	trainer: ...Good luck with that.
+STO-0055	title	THE EXCHANGE HALL
+STO-0055b	sub	Star Exchange intake ceremony
+STO-0057	-	They announce the Star Exchange Program in the great hall, with a brass band.
+STO-0059	-	!! The band strikes up, tuba first.
+STO-0060	-	You stand at the very back with your fingers pressed so hard into your ears that your nails leave marks.
+STO-0062	-	The exchange students are called up one at a time. You know some of the names from the racing papers.
+STO-0063	-	~ Man O’ War, Riddle’s Faraway, USA. Three G1s. She waves at the hall like it came to see her, and to be honest, dude, some of it did. You can tell she has some popularity already.
+STO-0064	-	~ Black Caviar, Hunter Victorium, Australia. Unbeaten. When the hall cheers, she flinches harder than you do.
+STO-0065	-	~ Agnes Flight, who glares at the audience as if it owes her money and then trips on the top step.
+STO-0066	-	announcer: And from Königsstätten Bayern, the Heiress, Zugzwang König.
+STO-0067	-	She is the tallest girl in the room. It gets quiet real fast. Her soles cross the boards in three steps.
+STO-0068	-	Her eyes find the back of the hall, and you.
+STO-0070	-	Afterwards she’s waiting for you in a corridor. Of course she is.
+STO-0072	-	konig: You came.
+STO-0073	-	player: You thought I wouldn’t?
+STO-0074	-	konig: You said you’d burn the house down.
+STO-0075	-	player: So?
+STO-0077	-	konig: You came.
+STO-0078	-	She looks at your face for a long time. Whatever she’s looking for, she doesn’t say if she finds it.
+STO-0079	-	konig: Ibaraki.
+STO-0080	-	player: Ibaraki.
+STO-0082	prompt	Your sister, after a year.
+STO-0083	text	“I’m going to earn it back. All of it.”
+STO-0084	-	konig: Then earn it.
+STO-0084b	-	Her hand moves an inch toward your arm and stops.
+STO-0085	text	“I didn’t come here for you.”
+STO-0086	-	konig: No. You came to race me.
+STO-0086b	-	konig: Good.
+STO-0087	text	“Did you ever find out who pushed me?”
+STO-0088	-	She is quiet for a long time.
+STO-0088b	-	konig: Not yet.
+STO-0095	title	THE GREENHOUSE
+STO-0095b	sub	03:00
+STO-0097	-	At three in the morning you go out to the greenhouse behind Dormitory B. Nobody prays in there.
+STO-0098	-	Somebody’s already inside, in an apron over her pyjamas, watering seedlings by torchlight.
+STO-0099	-	flora: Oh! Khan’s roommate. Mind the step, sweetheart. You look like you haven’t slept since Germany.
+STO-0100	-	flora: I’m Flora. Also an Agnes. The quiet one.
+STO-0101	-	flora: These are moonflowers. They only open at night, so somebody has to sit up with them.
+STO-0102	-	She crushes a sprig of lavender and holds it under your nose.
+STO-0103	-	flora: For your pillow. It won’t fix anything, but it gives your head something to do besides listen.
+STO-0104	-	flora: Khan means well. Mostly. When she’s too much, come out here. I’m usually up.
+STO-0110	title	VOLUME
+STO-0110b	sub	The cafeteria
+STO-0112	-	manowar: AND THEN IN THE BELMONT I TOLD HER, I SAID...
+STO-0113	-	Man O’ War has taken over the middle table of the cafeteria. Six girls sit around her laughing on cue. She has dyed one strand of her hair green this week, and three of them have done the same.
+STO-0114	-	!! Man O’ War hits the punchline, and her whole table screams.
+STO-0116	text	Ask her, politely, to keep it down.
+STO-0117	-	manowar: Oh my god, the ear thing. You’re the ear girl! That is SO interesting.
+STO-0117b	-	She moves her whole court to your table and finishes the Belmont story in a stage whisper. It’s somehow worse, but you can tell she means well.
+STO-0118	-	manowar: Sorry, who the fuck are you? Is she with someone?
+STO-0118b	-	Six girls laugh at exactly the same moment.
+STO-0119	text	Put up with it and eat your rice.
+STO-0120	text	Tell her the Belmont is “a dirt race for people who couldn’t get into a turf one.”
+STO-0121	-	The cafeteria goes silent. Man O’ War sets her spoon down on the tray.
+STO-0121b	-	manowar: Oh, it is ON, Bavaria.
+STO-0121c	-	For the first time all week, she looks like she’s having fun.
+STO-0127	title	FOUR LENGTHS
+STO-0127b	sub	Dorm common room · the Takarazuka Kinen replay
+STO-0129	-	Half the dorm is crowded around the common-room television. You watch from the hallway, through the door, where it’s quieter.
+STO-0130	-	It’s the Takarazuka Kinen, your sister’s Japanese debut, and Man O’ War is in the field with three American G1s behind her.
+STO-0131	-	König breaks first and takes them round at a crawl. The field fidgets behind her for most of a mile.
+STO-0132	-	At the far turn she lets it out a notch at a time, and the girls chasing her come apart one by one. The commentators can’t work out why.
+STO-0133	-	~ The Gaze, the Pace and the Boots. You learned all three in the same frozen yard.
+STO-0134	-	König, by four lengths. Man O’ War second, with her mouth open.
+STO-0135	-	khan: (behind you, much too loud) IS THAT WHAT YOU WERE LIKE?
+STO-0136	-	player: That’s what we were both like.
+STO-0137	-	khan: Not for one shimmering second, my gloomy little duchess. Prove it.
+STO-0143	title	THE MACHINE BEHIND DORM B
+STO-0143b	sub	01:30
+STO-0145	-	There’s a vending machine behind Dormitory B that sells beer. Nobody knows why, and nobody has ever asked.
+STO-0146	-	It hums at 50 hertz and glows like a shrine.
+STO-0148	text	Feed it coins.
+STO-0148b	-	The can is cold and the world gets a little smaller. You hate how good that feels.
+STO-0149	text	Unplug it.
+STO-0150	-	You pull the plug out of the wall and the hum stops. It’s the best silence you’ve heard all week.
+STO-0151	-	You reach for the plug, and your hand goes to the coin slot instead.
+STO-0152	text	Go back upstairs. Khan is asleep, and for once she’s quiet.
+STO-0153	-	She talks in her sleep. Even asleep, she’s praying for you.
+STO-0159	title	SNOW ON THE RAIL
+STO-0159b	sub	Late December 2002
+STO-0161	-	It snows on the last day of the year. Snow is the quietest weather there is, and you stand on the outer track in it until your ears stop ringing.
+STO-0163	-	Then Khan climbs the fence behind you and starts singing a New Year hymn to the three goddesses at the top of her lungs.
+STO-0164	-	You shove her into a snowdrift. She lies there laughing and keeps singing, quieter now, until the song is over.
+STO-0173	title	THE GATE
+STO-0173b	sub	Make Debut
+STO-0175	-	The starting gate is a steel box with a spring-loaded door. When it opens it sounds like the end of the world.
+STO-0176	-	You’ve known that since the hospital.
+STO-0178	-	Then, over the whole stand, you hear one voice.
+STO-0180	-	khan: EUREKA! RUN, YOU GORGEOUS HUNGOVER DISASTER! THE GODDESSES ARE WATCHING!
+STO-0181	-	khan: EUREKA! RUN, YOU GORGEOUS MISERABLE DISASTER! THE GODDESSES ARE WATCHING!
+STO-0182	-	You’re so annoyed you barely hear the gate.
+STO-0185	-	trainer: Breathe through it. You can’t make it quieter. You can make it shorter.
+STO-0192	title	FIRST LIGHT
+STO-0194	-	You cross the line first, and for one whole second the noise hasn’t caught up with you yet.
+STO-0195	-	Then the stand arrives all at once, and you stand in it.
+STO-0196	-	khan: (from the rail) What a crooked, beautiful win! The goddesses saw every step!
+STO-0202	title	THE SAME CARD
+STO-0202b	sub	The paddock
+STO-0204	-	Your name and hers are on the same race card. In the paddock, the crowd can’t decide which of you to watch.
+STO-0205	-	Her boots ring on the walkway. You count the steps without meaning to.
+STO-0207	-	She stops close enough that you have to tip your head back.
+STO-0208	-	konig: No mercy.
+STO-0209	-	player: You never once showed me any.
+STO-0210	-	konig: Then nothing’s changed.
+STO-0212	-	konig: (very quietly) Far turn. The crowd doesn’t reach it.
+STO-0213	-	player: Are you helping me?
+STO-0214	-	konig: Telling you where you’ll see my back.
+STO-0221	title	CHECK
+STO-0223	-	You finished ahead of her.
+STO-0224	-	She finds you afterwards, still in her silks. For a moment you can’t tell whether she means to embrace you or hit you. The house taught her both.
+STO-0225	-	konig: Enjoy it.
+STO-0225b	-	She leaves. Her boots are louder than usual, on purpose.
+STO-0226	-	konig: Mother would have...
+STO-0226b	-	She stops. Her face doesn’t move at all.
+STO-0226c	-	konig: Well run, Duchess.
+STO-0227	-	G1
+STO-0232	title	MATE
+STO-0234	-	You watched her back for the whole stretch, sapphire and gold getting smaller.
+STO-0235	-	You hear her boots on the walkway back, every single step.
+STO-0236	-	konig: Again?
+STO-0236b	-	player: Again.
+STO-0241	title	SPURS
+STO-0241b	sub	A G1 victory
+STO-0243	-	In Königsstätten, a squire who wins a G1 is a Knight. There’s no other ceremony.
+STO-0244	-	You have one now.
+STO-0246	-	A package comes from Bavaria. Inside are a pair of silver spurs and one line in your sister’s hand:
+STO-0247	-	~ “Ritterin Eureka. Z.”
+STO-0250	-	Nobody from Bavaria writes, and nobody from Bavaria is going to.
+STO-0251	-	So you buy a pair of cheap brass spurs from a tack shop in Fuchu and fasten them to your own boots.
+STO-0252	-	player: Ritterin Eureka. By her own hand.
+STO-0259	title	THE QUEEN OF LONGCHAMP
+STO-0259b	sub	The racing paper · October 2002
+STO-0261	-	Front page of the racing paper: Venus Paques, Royal Stables of Versailles, wins the Arc by three lengths.
+STO-0262	-	~ “Nobody in Europe can live with her. The one runner who ever made her work for it is in Japan this year.”
+STO-0263	-	The same page is pinned to your sister’s door, with a small, neat cross drawn over Venus’s face.
+STO-0264	-	konig: (passing, not stopping) Her.
+STO-0270	title	VERSAILLES
+STO-0270b	sub	The paddock
+STO-0272	-	Venus Paques waits in the paddock like a cat in a sunny window. She sees you and lights up.
+STO-0273	-	venus: Oh! The sister they sent away!
+STO-0274	-	venus: Sorry. That came out wrong. I’m so happy to meet you.
+STO-0275	-	venus: She talks about you, you know. To an empty stable, when she thinks nobody’s listening.
+STO-0276	-	venus: I was outside, working up the nerve to ask her something. I didn’t mean to hear.
+STO-0278	text	“Then you know what I can do.”
+STO-0279	-	venus: I know what she thinks you can do. I can’t wait to see it!
+STO-0280	text	Walk past her without a word.
+STO-0281	-	She smiles at your back as if you’d paid her a compliment.
+STO-0287	title	LONGCHAMP CAN WAIT
+STO-0289	-	You beat Venus Paques.
+STO-0290	-	The French papers spell your name three different ways the next morning.
+STO-0291	-	A telegram from your sister comes before you’re out of the shower.
+STO-0291b	-	~ “Good.”
+STO-0297	title	THE LATE ERA
+STO-0297b	sub	The paddock
+STO-0299	-	T.M. Opera O is in the field. She races about once a year now, and the old trainers on the rail take their hats off as she goes past.
+STO-0300	-	reporter: Your academy! When does your first runner debut?
+STO-0301	-	She doesn’t slow down.
+STO-0302	-	~ “When they’re ready.”
+STO-0308	title	NEW AGAIN
+STO-0310	-	Your phone buzzes before you’re out of your silks.
+STO-0311	-	~ “ok that was actually insane. lunch tomorrow?? my table. wear something not grey. MOW”
+STO-0312	-	Apparently you’re interesting again.
+STO-0320	title	RETURN ADDRESS
+STO-0320b	sub	Early February 2003
+STO-0322	-	A letter with the house seal, in your stepmother’s hand. Not your sister’s.
+STO-0323	-	~ “I watch all your results. Your left hand is still lazy at the turn. Fix it. I am proud of you. S.”
+STO-0324	-	That’s the whole letter. You read it eleven times.
+STO-0325	label	Her letter
+STO-0330	title	FOOTSTEPS
+STO-0330b	sub	The east stairwell of the main building
+STO-0332	-	Late at night, in a stairwell, you hear footsteps on the steps behind you.
+STO-0333	-	Steel soles, ringing. One of ours.
+STO-0334	-	Under the smell of floor polish, there are lilies.
+STO-0335	-	Somebody is humming.
+STO-0336	-	You spin round so fast you nearly fall. There’s nobody there.
+STO-0337	-	~ PLACEHOLDER: the stairs mystery continues here. Who was it?
+STO-0343	title	THE MAN FROM THE AKADEMI
+STO-0343b	sub	The back straight · after dark
+STO-0345	-	Someone is standing at the rail of the back straight in a grey coat, timing your last lap with an old brass stopwatch.
+STO-0346	-	You know him before he turns round. Everyone at the Institute knew Moka Linder.
+STO-0347	-	He was seventeen when you and your sister learned to walk. He used to stand in the yard holding out a finger for each of you. Now he trains König for the Star Exchange, and he isn’t supposed to be anywhere near you.
+STO-0348	-	linder: Duchess.
+STO-0349	-	player: Nobody calls me that anymore.
+STO-0350	-	linder: I do. Your stride is short on the left, the way it was at twelve. And your last 400 was faster than anything König ran this week.
+STO-0351	-	linder: Your honor has been noticed in Bavaria. Not enough for them to say so. Enough that I could come.
+STO-0352	prompt	Linder is waiting.
+STO-0353	text	“You stood in that hall and said nothing when they sent me away.”
+STO-0354	-	linder: Yes.
+STO-0354b	-	He doesn’t apologise or explain. He just agrees with you, and somehow that’s worse.
+STO-0354c	-	linder: That is why I am here. I owe you a debt. I intend to pay it.
+STO-0355	text	“Does König know you’re here?”
+STO-0356	-	linder: No. If she knew, she would have to report it, and she wouldn’t want to.
+STO-0356b	-	linder: She still asks about you, in her way. She asks whether the Japanese turf is soft.
+STO-0357	text	“Then teach me something.”
+STO-0358	-	linder: Good. Again from the gate. I will tell you when it is wrong, and I will tell you when it is right. The second will be rarer.
+STO-0360	-	linder: If anyone from the house sees us together, I lose my post. Keep that in mind when you decide how often you want me.
+STO-0366	title	THE LETTER FROM BAVARIA
+STO-0366b	sub	Late July 2003
+STO-0368	-	The Director comes to your room herself. She knocks so softly you nearly miss it.
+STO-0369	-	director: Eureka. Sit down.
+STO-0371	-	Spießkönig is dead. She had a heart attack at her desk, in the study she’d had the clock taken out of.
+STO-0372	-	She was fifty-two.
+STO-0374	-	Down the hall, through two walls, you listen to your sister not making a sound. It’s the loudest thing you’ve ever heard.
+STO-0375	-	Because she’s abroad on the exchange, the house names her Head of Estate by telegram. There’s no ceremony and no procession. At 03:12 a fax machine in the Tracen admin office prints the words.
+STO-0377	prompt	What do you do?
+STO-0378	text	Go to her room and knock.
+STO-0380	-	She opens the door in her uniform. She has been sitting on the edge of the bed in it for four hours.
+STO-0381	-	konig: I was going to win here. Go home. Kneel.
+STO-0382	-	konig: I ran out of time.
+STO-0383	-	Her face does nothing while she says it. It never could.
+STO-0384	-	You sit next to her on the bed with your shoulder against hers, and you stay until the birds start.
+STO-0387	text	Stay away. She doesn’t want you. She never did.
+STO-0388	-	You lie on your bed with your hands over your ears and listen to the silence through two walls until morning.
+STO-0389	text	Find something to drink.
+STO-0390	-	First the machine behind Dorm B, then a konbini, then a bar in Fuchu whose name you never learn.
+STO-0392	label	Spießkönig
+STO-0395	-	Three days later there’s a note under your door in your sister’s hand.
+STO-0395b	-	~ “Her oath is mine now. I keep it. Z.”
+STO-0398	-	Three days later a letter arrives on house paper. It’s a formal document, not a note.
+STO-0398b	-	~ “The oath of Spießkönig ends with Spießkönig. Zugzwang König, Head of Estate.”
+STO-0405	title	ZUGZWANG
+STO-0405b	sub	August 2003
+STO-0407	-	Your sister comes back from the funeral wearing her mother’s ring on a chain round her neck, because it doesn’t fit her finger yet.
+STO-0408	-	Corridors empty even faster for her now. Tracen calls her “the Head of Estate,” half as a joke, and she lets it.
+STO-0409	-	konig: Walk.
+STO-0410	-	You walk the outer track at dusk, her boots and yours.
+STO-0411	-	konig: The house asks what I’ll do with you.
+STO-0412	-	player: And?
+STO-0413	-	konig: Tell me what you want.
+STO-0414	prompt	What do you want?
+STO-0415	text	“To come home properly. As the Duchess.”
+STO-0416	-	konig: Then win. They can argue with me. They can’t argue with a G1.
+STO-0417	text	“Your crown.”
+STO-0418	-	She stops walking.
+STO-0418b	-	konig: Again.
+STO-0418c	-	player: Your crown, Zugzwang. I want it.
+STO-0418d	-	konig: Then take it on the track, where they can all see. That’s the only place the house will believe it.
+STO-0419	text	“Nothing from you. Nothing from any of you.”
+STO-0420	-	konig: That’s the most Königsstätten thing you’ve ever said.
+STO-0420b	-	For the first time in two years, you hear her laugh. It lasts about a second.
+STO-0421	-	Your voice cracks halfway through “any.” She pretends not to notice, which is worse.
+STO-0427	title	THE QUIETEST NIGHT
+STO-0427b	sub	Late December 2003
+STO-0430	-	On New Year’s Eve the temple bell rings 108 times to drive out the year’s sins. You watch it swing.
+STO-0431	-	You count all 108 swings and don’t hear one of them.
+STO-0433	-	On New Year’s Eve the temple bell rings 108 times to drive out the year’s sins.
+STO-0434	-	You feel every one of them in your bones, and you stay for all 108.
+STO-0443	title	WHAT COMES AFTER
+STO-0443b	sub	Late September 2004
+STO-0445	-	A letter on house paper, sealed with the new Head of Estate’s ring.
+STO-0447	-	~ “Königsstätten Krönungsrennen. Galopprennbahn Königsstätten. Any year you like. I will be there. Z.”
+STO-0448	-	It’s a challenge, and she’s left you no polite way to decline it.
+STO-0451	-	~ “There is an empty chair at the table. It has your name on it. It always has. Z.”
+STO-0454	-	~ “Finish the Program. Then we talk. Z.”
+STO-0460	title	THREE YEARS
+STO-0460b	sub	Graduation · WS Program
+STO-0462	-	In the great hall, the Director reads out seat seven’s name.
+STO-0463	-	You don’t hear it. You see Khan jump to her feet and start shouting, and that’s how you know.
+STO-0463b	-	There’s applause. You let it hit you and stand there in it.
+STO-0464	-	director: Eureka Lüft! You came in through the flowerbed, dearie, and you’re leaving by the front door.
+STO-0470	title	NO APPEALS
+STO-0470b	sub	The Program is finished with you
+STO-0472	-	trainer: That’s the year. You know the rule.
+STO-0473	-	player: I know the rule.
+STO-0474	-	trainer: For what it’s worth, you’re the most stubborn pain in the ass I’ve ever put a stopwatch on.
+STO-0475	-	Your seat goes to a girl from Seville. You pack your boots, and you don’t go back to Ibaraki.
+STO-0476	-	You rent a room above a noodle shop in Fuchu and train on the riverbank. There’s no trainer, no facilities and no stipend now. You’re a solo racer, so you pay for everything and race for the money.
+STO-0484	title	HOMECOMING
+STO-0484b	sub	Bavaria
+STO-0486	-	The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone.
+STO-0487	-	You feel them through the floor instead. You find you almost prefer it.
+STO-0487b	-	You were awake at ten past four. You still like hearing the bells before they ring.
+STO-0488	-	Your sister is waiting at the top of the stairs. She nods once.
+STO-0489	-	konig: Home.
+STO-0495	title	TRACEN BLUE
+STO-0495b	sub	Alumna
+STO-0497	-	You sew a Tracen crest onto your jacket over the spot where the Königsstätten one used to be.
+STO-0498	-	director: Aha! Welcome to the family, Ms. Germany. It’s louder than yours. We’re working on it!
+STO-0504	title	NO ONE’S
+STO-0504b	sub	Your own name
+STO-0506	-	There’s no crest, and the only silks are the ones you pay for: plain white, with one black line at the collar.
+STO-0507	-	Reporters ask whose racer you are, and you tell them.
+STO-0508	-	player: Mine.
+STO-0514	title	THE RIVERBANK
+STO-0514b	sub	Solo
+STO-0516	-	You train on the Tama riverbank at dawn, between the joggers and a man who practises the trumpet very badly.
+STO-0517	-	The trumpet is a fucking crime. You run until you can’t hear it.
+STO-0518	-	There’s no stopwatch on a string anymore, so you count your own splits.
+STO-0524	title	THE CORONATION RACE
+STO-0524b	sub	The challenge stands
+STO-0526	-	September, and the Königsstätten Krönungsrennen. Your sister’s challenge is still waiting for an answer.
+STO-0527	-	It’s on the calendar now: late September, Galopprennbahn Königsstätten, 2400 metres.
+STO-0528	-	~ PLACEHOLDER: the centrepiece of the usurper route. Beat her here.
+STO-0536	title	OVERLOAD
+STO-0536b	sub	Room 214 · the middle of the night
+STO-0538	-	It all comes at once.
+STO-0539	-	Khan on the roof, so gentle about it, not believing a word you said.
+STO-0540	-	The alley, the ground coming up at you, and the sound your own ribs made.
+STO-0541	-	Another race and another back to stare at, with the stand screaming for somebody else.
+STO-0542	-	Under all of it is the noise: the radiator, the clock, the trains, your own breath in your throat. A year of it, then two, and no end.
+STO-0543	-	!! A train goes past, and the window rattles in its frame.
+STO-0545	-	Khan’s tape player is on the desk, the one she plays temple chants on at five in the morning, with her headphones plugged in. The volume dial goes to thirty.
+STO-0546	-	You could make it stop.
+STO-0548	prompt	Your hand is on the dial.
+STO-0549	text	Turn it all the way up. Make it stop for good.
+STO-0552	-	~ Louder. Come on. Louder than all of it.
+STO-0555	-	Then nothing.
+STO-0556	-	Khan is shaking you. Her mouth is moving, probably shouting, and you watch it move.
+STO-0557	-	You have never seen anything so peaceful.
+STO-0558	text	There won’t be any more quicktime events.
+STO-0560	text	Take your hand off the dial.
+STO-0562	-	You take your hand off the dial. It’s the hardest thing you’ve ever done, and nobody will ever know you did it.
+STO-0562b	-	~ (You won’t manage it a second time.)
+STO-0568	title	FILTERS
+STO-0568b	sub	The audiology clinic
+STO-0570	-	audiologist: Your tolerance curve has moved. Look, here and here. You’re forty percent of the way back to normal.
+STO-0571	-	player: Forty percent of the way to normal is sixty percent of the way to hell.
+STO-0572	-	audiologist: Yes. That’s how distance works.
+STO-0578	title	THE VOLUME KNOB
+STO-0578b	sub	Adapted
+STO-0580	-	One morning you realise you slept through the radiator.
+STO-0581	-	It didn’t stop knocking. You stopped listening.
+STO-0582	-	All the noise is still there. Somewhere in the last year you built a room in your head with a door that shuts.
+STO-0583	-	Khan notices the same day, when her five o’clock drum doesn’t wake you. She’s thrilled. Then she hits it harder, to check.
+STO-0585	text	There won’t be any more quicktime events. You’ve found a way to live with your hyperacusis.
+STO-0590	title	ROCK BOTTOM
+STO-0593	-	You knew where this went, and you went anyway.
+STO-0596	-	You wake up in a hospital again. It’s a different city with the same white walls.
+STO-0597	-	nurse: Your blood alcohol when they brought you in was... well. You’re very lucky.
+STO-0598	-	Khan is asleep in the chair by the bed with her shoes still on. The nurse says she’s been there two days and has been told off three times for praying too loudly.
+STO-0599	-	White sweet peas in a jar on the bedside table. Flora’s note says: “They don’t make any noise. Come and see me.”
+STO-0600	name	Alcohol poisoning
+STO-0601	-	~ That was the first time. There shouldn’t be a second.
+STO-0607	title	THE CABINET UNDER THE SINK
+STO-0609	-	You can taste the sake from your grandmother’s kitchen, rice and rust.
+STO-0610	-	Your hands have known where the nearest bottle is all day.
+STO-0612	text	Go and get it.
+STO-0612b	-	The world steps back from you. You hate how grateful you are.
+STO-0613	text	Wake Khan.
+STO-0614	-	khan: (instantly, at full volume) A TEMPTATION! Eejee, wake up!
+STO-0614b	-	She sits on the end of your bed and prays over you until three in the morning. By then you’re too annoyed to want anything except for her to stop.
+STO-0614c	-	player: I hate you.
+STO-0614d	-	khan: I know. Go to sleep.
+STO-0615	text	Go out to the greenhouse. Flora’s usually up.
+STO-0616	-	Flora doesn’t ask. She puts a trowel in your hand and has you repot seedlings until your hands stop shaking.
+STO-0617	text	Breathe it down.
+STO-0617b	lockText	You’d have to be a lot steadier than this.
+STO-0618	-	In for four, hold for four, out for eight. Dr. Ono taught it to you for the gate.
+STO-0618b	-	The cabinet is still there when you open your eyes. You leave it shut.
+STO-0619	text	Ride it out.
+STO-0620	-	It passes the way a train passes: slowly, then all at once.
+STO-0621	-	You make it to 3 a.m. Then you don’t.
+STO-0627	title	THE BOX
+STO-0627b	sub	Room 214
+STO-0629	-	You come back from training and half the room is empty. The shelf of goddesses is wrapped in newspaper. The drum is in a box.
+STO-0630	-	khan: I asked for a transfer. Dormitory D.
+STO-0631	-	player: Why?
+STO-0632	-	khan: The goddesses are done with me here. You’ll win now, hate me or not.
+STO-0633	-	khan: I did it beautifully. Didn’t I?
+STO-0634	-	She says it at a normal volume. You’ve never heard her speak at a normal volume before.
+STO-0635	-	khan: The others hated me right to the end. You were supposed to as well, you impossible girl.
+STO-0636	prompt	She has the box in her arms.
+STO-0637	text	Take the box out of her hands and kiss her.
+STO-0638	-	She goes completely still, which is a first.
+STO-0638b	-	khan: ...The goddesses left this part out.
+STO-0638c	-	player: Good.
+STO-0638d	-	The goddesses go back up on the shelf that night. She’s louder than ever the next morning.
+STO-0639	text	“Then go.”
+STO-0640	-	khan: Good. That’s right. That’s what you’re supposed to say.
+STO-0640b	-	She leaves the drum behind. You can’t tell whether it was an accident.
+STO-0649	title	FIVE O’CLOCK
+STO-0649b	sub	Room 214
+STO-0651	-	At five in the morning, Khan kneels in front of the shelf and beats the hand drum for the morning prayer, as she does every morning.
+STO-0652	-	!! The first beat of the drum drags you out of sleep.
+STO-0653	-	khan: Up, my sour little sunrise! The goddesses are awake, so you are too.
+STO-0655	text	Take the drum off her and throw it out of the window.
+STO-0656	-	khan: That drum crossed the Gobi on a camel!
+STO-0656b	-	She goes down to the flowerbed to fetch it, still in her pyjamas, singing the rest of the prayer from there.
+STO-0657	text	Lie there and take it.
+STO-0658	-	You lie there with your teeth clenched.
+STO-0658b	-	Halfway through she glances at your hands and puts the drum down. She hums the rest of the prayer, low enough that it doesn’t hurt.
+STO-0658c	-	You’ll never admit it helped.
+STO-0659	text	Get up and go running, just to get away from her.
+STO-0660	-	You run eight kilometres before breakfast. She’s waiting with a towel.
+STO-0660b	-	khan: Eight spiteful kilometres! I’m so proud I could scream.
+STO-0660c	-	She does, a little.
+STO-0666	title	EEJEE
+STO-0666b	sub	Three in the morning
+STO-0668	-	You wake at three. The room is quiet, and Khan is never quiet.
+STO-0669	-	She’s kneeling at the shelf with her eyes open, rocking a little. The incense burned out hours ago.
+STO-0670	-	khan: (whispering, not to you) Yes. I hear you. Yes, she’s frightened.
+STO-0671	-	player: Khan?
+STO-0672	-	khan: Eejee’s here.
+STO-0673	-	You look round the room, and she laughs under her breath.
+STO-0674	-	khan: Not like that. They carry the goddesses’ word, and they come in like weather. I feel the pressure change and say what they say.
+STO-0675	-	khan: They say you’re afraid of winning, because then you’d have nothing left to be angry about.
+STO-0677	text	“Tell Eejee to go to hell.”
+STO-0678	-	She blinks, and she’s just Khan again, grinning.
+STO-0678b	-	khan: Oh, they loved that.
+STO-0678c	-	You don’t get back to sleep. At seven you run the fastest mile of your month out of pure spite.
+STO-0679	text	“What does it feel like?”
+STO-0680	-	khan: Like wind on the steppe. If the wind loved you.
+STO-0680b	-	khan: Nobody’s ever asked me that.
+STO-0680c	-	She’s quiet until five. Then the drum.
+STO-0686	title	SCRIPTURE AT 400 METRES
+STO-0686b	sub	The training track
+STO-0688	-	Khan runs alongside you for a lap reading scripture through a rolled-up magazine.
+STO-0689	-	khan: AND THE SECOND GODDESS SAID: THE SLOW SHALL BE LEFT FOR THE CROWS!
+STO-0690	-	You put three lengths into her in a hundred metres. She’s still shouting when you pass the post, and you’ve just run your best split of the month.
+STO-0691	-	khan: (gasping, delighted) See? Hate is FAST.
+STO-0697	title	THE JOB
+STO-0697b	sub	The dorm roof
+STO-0699	-	You find Khan on the roof, praying at the city, louder than the traffic.
+STO-0700	-	player: Why do you do it? You barely race. You don’t care whether you win.
+STO-0701	-	khan: The goddesses don’t need me to win. They need the girls next to me to.
+STO-0702	-	khan: Most runners never find out how fast they are. Something has to drag it out of them. I make them hate me, and they run away from me as fast as they can. They find out.
+STO-0703	-	khan: There were four before you. Three of them won G1s. None of them speak to me anymore.
+STO-0704	-	player: Doesn’t that bother you?
+STO-0705	-	khan: The goddesses say it shouldn’t.
+STO-0706	-	That isn’t the same as saying it doesn’t, and she knows you noticed.
+STO-0707	-	khan: For the record, you prickly thing, I want you furious. I never want you hurt.
+STO-0713	title	THE STEPPE
+STO-0713b	sub	A photograph
+STO-0715	-	Khan shows you a creased photograph of a white tent on a plain so wide and empty that it hurts to look at.
+STO-0716	-	khan: My grandmother’s ger, outside Mörön. There’s nothing for forty kilometres. The only sound is wind.
+STO-0717	-	khan: You’d like it. You could hear yourself think.
+STO-0718	-	player: Is that why you’re so loud? You grew up somewhere silent?
+STO-0719	-	khan: I grew up somewhere nobody could hear me. So I practised.
+STO-0725	title	ROOFTOP
+STO-0727	-	On the dorm roof at night, Khan names the stars after the goddesses’ lesser cousins, loudly and wrongly, until you correct her. You always do.
+STO-0729	text	Tell her how you feel.
+STO-0730	-	khan: ...
+STO-0731	-	For once she has nothing to say. It takes her ten seconds to find something.
+STO-0732	-	khan: I wrote a speech for this. It had eleven adjectives in it, and I’ve lost every one.
+STO-0735	-	khan: (gently, for once) Oh, my prickly duchess. You love the noise I make. It drowns out the other noise.
+STO-0736	-	khan: Hate me properly for a while, then ask again.
+STO-0737	-	You’d rather she had laughed.
+STO-0741	text	Just correct the stars.
+STO-0747	title	HANDS
+STO-0749	-	Khan sits in front of you with a library book on her knees and slowly makes a shape with her hands. Then another.
+STO-0750	-	It takes you a week to work out that she’s learned sign language so she can keep preaching at you.
+STO-0751	-	It takes her another week to learn to sign the prayers faster than you can look away.
+STO-0759	title	TEA AT THE WRONG TEMPERATURE
+STO-0761	-	Your sister makes tea the way the house does: 94 degrees, four minutes, a little milk.
+STO-0762	-	She hands you the cup and watches you hold it.
+STO-0763	-	konig: Wrong.
+STO-0764	-	player: I’m holding it like a normal person.
+STO-0765	-	konig: Yes.
+STO-0766	-	That is the whole conversation, and it lasts an hour.
+STO-0772	title	IRON
+STO-0772b	sub	The Königsstätten locker room
+STO-0774	-	She turns one of her boots over and shows you the sole. Her mother’s initials are etched into the steel at the heel.
+STO-0775	-	konig: I know what these do to you in a race.
+STO-0776	-	player: Are you going to stop wearing them?
+STO-0777	-	konig: Are you going to stop racing?
+STO-0783	title	THE RING
+STO-0783b	sub	After
+STO-0785	-	She lets you hold the ring. It’s heavier than it looks.
+STO-0786	-	konig: Caviar phones her parents every night. They tell her they’re proud of her. Every night.
+STO-0787	-	konig: Excessive.
+STO-0788	-	player: It isn’t.
+STO-0789	-	She takes the ring back and closes her hand round it. She doesn’t argue.
+STO-0797	title	A PLAN FOR YOUR EARS
+STO-0799	-	trainer: Your problem isn’t speed. The race is a noise, and you’re allergic to it.
+STO-0800	-	trainer: So either we teach you to stand in the noise or we teach you to get out of it. The far turn’s quiet and so is the back straight. The home stretch is a riot.
+STO-0801	-	trainer: We’ll make you a racer who has it won before the stretch.
+STO-0809	title	THE PHONE CARD
+STO-0809b	sub	The payphone in the lobby
+STO-0811	-	Black Caviar is at the lobby payphone with a stack of international phone cards, talking to her mum and dad in Victoria.
+STO-0812	-	She waves you over and holds the receiver out to you.
+STO-0813	-	caviar: Mum wants to say hello. Sorry. She does this with everyone. Is that okay? You don’t have to.
+STO-0814	-	Her mother asks if you’re eating properly and whether Tracen is warm enough. Her father asks how your ears are. Caviar has told them about your ears.
+STO-0815	-	caviar: (after she hangs up) They worry about everyone. It’s nice, isn’t it? Sorry. I don’t know your family situation. Sorry.
+STO-0821	title	THE COVER
+STO-0821b	sub	Room 214, unexpectedly
+STO-0823	-	There’s a soft knock, and Caviar comes in and shuts the door behind her very fast.
+STO-0824	-	caviar: Can I hide here? A magazine wants me on the cover. “Australia’s Unbeaten Darling.” The photographers are in the lobby.
+STO-0825	-	caviar: Biwa Hayahide did one cover, and now she’s a model. That’s how it starts!
+STO-0826	-	caviar: I don’t want people to know my face. When they know your face, they want things from you.
+STO-0828	text	Go down and get rid of the photographers.
+STO-0829	-	You tell the photographers that Black Caviar has gone to Kyoto. They believe you, and they leave.
+STO-0829b	-	caviar: You lied for me! Nobody’s ever lied for me. Thank you. Sorry. Thank you.
+STO-0830	-	They don’t believe you. They take a picture of you instead. You’re on page nine the next week, captioned “mystery foreigner.”
+STO-0831	text	Let her stay and talk until they give up.
+STO-0832	-	She tells you about her parents’ chickens for two hours. By the end, the lobby is empty and you know all eleven of their names.
+STO-0838	title	ROOMMATES
+STO-0840	-	caviar: Can I tell you something about your sister? She’d hate it.
+STO-0841	-	caviar: She leaves the light on in our room until I’m asleep. Every night. She never says anything about it, but she knows I’m scared of the dark.
+STO-0842	-	caviar: She’s not as scary as everyone thinks. Well, she is. But not only that.
+STO-0850	title	INDOOR VOICE
+STO-0852	-	manowar: (whispering, enormously) HOW’S THIS.
+STO-0853	-	player: Worse, somehow.
+STO-0854	-	manowar: (whispering, slightly less) Okay, how about this.
+STO-0855	-	player: ...Better.
+STO-0856	-	manowar: Whispering is my new thing! I’ve given up the green hair. Nobody does whispering. I’m going to be the best whisperer in Japan.
+STO-0857	-	By Friday, half the cafeteria is whispering. By Monday, she’s bored of it.
+STO-0863	title	THE MIDDLE TABLE
+STO-0865	-	For one week, Man O’ War decides you’re her best friend. You sit at the middle table and everyone laughs at your jokes, even the bad ones.
+STO-0866	-	On Thursday one of her girls wears the same scarf as her. Man O’ War doesn’t speak to that girl again.
+STO-0867	-	manowar: (noticing your face) What? She was boring as shit. Copying is boring. You’re not boring, babe. Not yet.
+STO-0869	text	Enjoy it while it lasts.
+STO-0870	text	“What happens when I get boring?”
+STO-0871	-	manowar: Then don’t.
+STO-0871b	-	She laughs, but she doesn’t say she’s joking.
+STO-0878	title	MAN O’ WAR
+STO-0882	-	manowar: You WON! Sit down. Tell me everything. Start with the bit where you passed people.
+STO-0883	-	manowar: Everyone’s talking about you. I hate that it wasn’t me. Okay, I love it. Tell me how it felt.
+STO-0884	-	Man O’ War drags you to a brand-new crêpe stand to celebrate your win. Halfway through she decides it’s worse than the old one.
+STO-0888	-	Man O’ War checks her watch twice while you’re talking.
+STO-0889	-	manowar: Babe, you told me this already. Has anything happened to you? Like, at all?
+STO-0891	text	Suggest something she has never tried.
+STO-0892	-	You take her to a rooftop beer garden that only serves non-alcoholic drinks, with a sumo match on a tiny television. She has never been happier.
+STO-0892b	-	manowar: Okay. Okay, you’re forgiven.
+STO-0893	-	manowar: Karaoke? I did karaoke in March.
+STO-0893b	-	manowar: I think we kind of ran our course, you know?
+STO-0893c	-	She’s already waving at someone across the room.
+STO-0894	text	Let her go.
+STO-0894b	-	manowar: Cool. See you around, Bavaria.
+STO-0894c	-	She doesn’t mean it. Win something, and she might.
+STO-0898	-	Man O’ War is learning the shamisen this week. By the end of the afternoon she has given up and wants to try fencing.
+STO-0899	-	Man O’ War has decided to learn Japanese properly. She practises on you for an hour and gets the word for “horse” wrong every time, on purpose, to make you laugh.
+STO-0900	-	Man O’ War takes you shopping in Shibuya and buys three of everything. On the train home she gives two of each to strangers.
+STO-0910	title	THE WORKSHOP
+STO-0910b	sub	Agnes Flight’s room
+STO-0912	-	Agnes Flight’s dorm room is half bedroom and half workshop. A propeller hangs above the bed. The desk is a lathe.
+STO-0913	-	flight: Don’t touch that. Or that. That one you can touch, it’s finished. It’s brilliant, obviously.
+STO-0914	-	She shows you a radio-controlled glider with a wingspan wider than the door. She built the engine from a lawnmower.
+STO-0915	-	flight: The Institute in Tsukuba turned me down. Their loss. I’ll have my own aircraft in the air before any of them do.
+STO-0917	text	“It’s incredible.”
+STO-0918	-	flight: I know it is. You don’t have to tell me.
+STO-0918b	-	She goes pink to the ears. She waits until you’re out of the room to smile.
+STO-0919	text	“It looks like it’ll crash.”
+STO-0920	-	flight: GET THE HELL OUT.
+STO-0920b	-	You’re halfway down the corridor when she opens the door again.
+STO-0920c	-	flight: Thursday. It flies on Thursday. Come and watch it not crash. If you want. I don’t care.
+STO-0926	title	THE HEADSET
+STO-0926b	sub	A prototype
+STO-0928	-	Flight drops something into your lap without looking at you: a pair of pilot’s ear defenders, stripped down and rebuilt.
+STO-0929	-	flight: It’s a prototype. Aviation-grade attenuation. I was testing it, and it’s too small for me. Your head’s smaller, apparently. It’s not a present.
+STO-0930	-	You put it on. The world gets softer at the edges for the first time since the stairs.
+STO-0931	-	flight: Don’t cry on it. It’s not waterproof yet.
+STO-0937	title	THE DOOR
+STO-0939	-	Flight is soldering. She doesn’t look up when you come in.
+STO-0940	-	flight: You keep coming back. Everyone stops coming back eventually. I say something, and they stop.
+STO-0941	-	flight: I’m saying it so you know. You don’t have to keep coming. I’m fine on my own. I’ve got the plane.
+STO-0943	text	Sit down on the floor and hand her the next wire.
+STO-0944	-	She doesn’t say anything for an hour. Then she shows you how the wiring harness works, and doesn’t insult you once.
+STO-0945	text	“You’re not fine. You’re rude, and you know it.”
+STO-0946	-	flight: ...Yes. Fine. I know it.
+STO-0946b	-	flight: Stay. Flora’s bringing flowers up again. She always brings too many.
+STO-0947	-	flight: Get out, then.
+STO-0947b	-	She doesn’t mean it. You both know she doesn’t mean it, and you go anyway.
+STO-0954	title	TWO THOUSAND
+STO-0954b	sub	A framed newspaper
+STO-0956	-	A framed front page hangs over Flight’s workbench: AIR SHAKUR TAKES THE TRIPLE CROWN, 2000. Somebody has given Shakur a very careful moustache.
+STO-0957	-	flight: She retired straight after and makes R&B records now. They’re not even bad, which is worse.
+STO-0958	-	flight: She only got that Derby because I was born a year late.
+STO-0959	-	player: You can’t know that.
+STO-0960	-	flight: I ran the numbers. Twice.
+STO-0962	text	“Then go win the ones she didn’t.”
+STO-0963	-	flight: Obviously. That’s the plan.
+STO-0963b	-	A week later the frame is in her bin, moustache and all.
+STO-0964	text	“The moustache is petty.”
+STO-0965	-	flight: Extremely. Look how well it’s drawn, though.
+STO-0973	title	THE LONG BED
+STO-0973b	sub	Behind Dormitory B
+STO-0975	-	Flora has you weeding the long bed under the dormitory wall. She hums low enough that it doesn’t hurt.
+STO-0976	-	flora: It’s very hard to panic with your hands in the dirt.
+STO-0977	-	By evening you can tell a weed from a cosmos seedling, and your shoulders have come down from around your ears.
+STO-0978	-	flora: Sleep tonight. I’ll check with Khan.
+STO-0984	title	ABOUT KHAN
+STO-0986	-	flora: Can I tell you about Khan? I know she drives you up the wall.
+STO-0987	-	flora: Her grandmother took her to Mongolia at six. She came back at fourteen, very loud and very sure about everything, and none of us knew what to do with her.
+STO-0988	-	flora: She picks one girl and pours everything into her. When the girl starts winning, Khan leaves. Every time.
+STO-0989	-	flora: I hope she doesn’t leave you.
+STO-0995	title	QUIET MORNING
+STO-0995b	sub	Flora’s room
+STO-0997	-	Flora’s room is full of little brown bottles with handwritten labels. One of them has your name on it.
+STO-0998	-	flora: Vetiver, cold iron, a bit of orange peel. I’m calling it Quiet Morning.
+STO-0999	-	flora: Put some on your wrist before a race. When the gate gets loud, smell your wrist.
+STO-1001	-	You tell her about the stairs before you can stop yourself. About the lilies.
+STO-1002	-	flora: Lilies, on a staircase in Bavaria, in winter? That was a perfume, sweetheart.
+STO-1003	-	flora: Lily’s hard to bottle, and hardly anyone bothers. If you ever smell it again, bring me something it’s touched.
+STO-1004	-	~ PLACEHOLDER: hook for the stairs mystery.
+STO-1012	title	THE BOTTLE IN THE BIN
+STO-1014	-	Flora finds the bottle in the greenhouse bin, under the compost. She holds it up for a long time without saying anything.
+STO-1015	-	flora: My uncle used to hide them better than that.
+STO-1016	-	flora: I’m not going to lecture you. I’m out here at three every morning. There’ll be chamomile.
+STO-1024	title	WHEN YOU LEARNED TO WALK
+STO-1024b	sub	The back straight · after dark
+STO-1026	-	linder: You walked first, eleven days before König. She was furious.
+STO-1027	-	linder: She was one and a half. She couldn’t talk yet, so she sat in the middle of the yard and refused to move until you sat down too.
+STO-1028	-	linder: Your mother, Spießkönig, laughed until she had to hold onto the fence. It’s the only time I ever saw her laugh like that.
+STO-1029	-	He says all of it without any expression at all, as if he were reading out split times.
+STO-1030	-	linder: You were the Duchess before anyone gave you the title. I thought you should hear that from someone who was there.
+STO-1037	title	THE LINDER NOTEBOOK
+STO-1039	-	Linder gives you a notebook with a cracked leather cover. It’s full of training plans in four generations of handwriting.
+STO-1040	-	linder: The Linder house has trained Königsstätten squires since before the Institute had a roof. This is what we know.
+STO-1041	-	linder: I wrote a plan for you in the back, the day they sent you away. I didn’t think anyone would ever use it.
+STO-1042	-	player: Why are you giving it to me?
+STO-1043	-	linder: Because I said nothing. Logically, the debt should be paid in something useful.
+STO-1050	title	LINDER
+STO-1050b	sub	After dark
+STO-1053	-	Linder times three gate starts and writes down three numbers. “Better,” he says. You know from him that’s a lot.
+STO-1054	-	Linder corrects your arm carriage with two fingers, the way they did at the Institute. He checks the door twice while he does it.
+STO-1055	-	linder: You keep apologising when you overtake someone. In your head. I can see you doing it. Stop. You are allowed to pass people.
+STO-1056	-	linder: You think the house took your name. It took a title. Your name is the one you write on the entry form. Write it larger.
+STO-1064	title	SEEN
+STO-1064b	sub	The back straight
+STO-1066	-	A Königsstätten squire on the exchange walks past the back straight while Linder is timing you. She sees you both, and walks a little faster.
+STO-1067	-	linder: That was Hannah Schulz’s sister. She writes home every Sunday.
+STO-1068	-	linder: I will be recalled if this continues. I accept that. I’m telling you so that you can choose.
+STO-1069	prompt	What do you do?
+STO-1070	text	Keep meeting him. He knows the risk.
+STO-1071	-	linder: Understood. Thursday, then. Same time.
+STO-1072	text	Tell him to stop. You won’t cost him his post.
+STO-1073	-	linder: That is the correct decision.
+STO-1073b	-	He hands you a page of notes and doesn’t come to the back straight again. He was right, and you miss him anyway.
+STO-1074	text	Find the girl and pay her to leave it out of her letters.
+STO-1075	-	She takes the envelope without looking inside. She has done this before.
+STO-1075b	-	Sunday comes. Whatever she writes home, it isn’t about Thursdays.
+STO-1076	text	Ask König to cover for him.
+STO-1077	-	You tell your sister. She listens without moving.
+STO-1077b	-	konig: He trains me Mondays. Not Thursdays.
+STO-1077c	-	konig: Thursdays, he walks.
+STO-1077d	-	That’s all she says. Nobody from the house mentions it again.
+STO-1083	title	RECALLED
+STO-1083b	sub	A letter on house paper
+STO-1085	-	Linder is recalled to Bavaria. The letter says “for reassignment.” Everybody knows what that means.
+STO-1086	-	He leaves a note in your shoe locker in the same flat handwriting as the notebook.
+STO-1087	-	~ “No regrets. The debt is paid, and I would pay it again. Write your name larger. M. L.”
+STO-1095	title	PINK NOISE
+STO-1095b	sub	Tracen sports-medicine wing
+STO-1097	-	audiologist: Hyperacusis is your brain turning the gain up after an injury and forgetting to turn it back down.
+STO-1098	-	audiologist: We’re going to remind it, very slowly. Pink noise, a little louder every week. For a long time it’ll feel like nothing is happening.
+STO-1099	-	player: And then?
+STO-1100	-	audiologist: And then it will still feel like nothing is happening, but you’ll be able to go to the cafeteria.
+STO-1107	title	THE REGISTRY
+STO-1107b	sub	A reply from Bavaria
+STO-1109	-	An answer, on Akademi letterhead this time.
+STO-1110	-	~ “Your G1 result has been entered in the registry under Released Squires. This section has had no entries since 1974.”
+STO-1111	-	You read it until the fold goes soft.
+STO-1117	title	THE HEADMISTRESS
+STO-1117b	sub	A reply from Bavaria
+STO-1119	-	This reply is handwritten. It’s from Zwischenzug König, headmistress of the Institute.
+STO-1120	-	~ “The Institute remembers its squires, even the inconvenient ones. Keep winning. When the house runs out of excuses, I will see that it notices you. Z. K.”
+STO-1126	title	MARGIN NOTES
+STO-1126b	sub	A reply from Bavaria
+STO-1128	-	Your petition comes back unread. Someone has written in the margins, in small, flat handwriting.
+STO-1129	-	~ “Left stride still short. Third furlong too fast. Grammar acceptable. M. L.”
+STO-1135	title	FORM 7-B
+STO-1135b	sub	A reply from Bavaria
+STO-1137	-	Form 7-B from the registrar, with your name typed into the blank.
+STO-1138	-	~ “Your results have been noted.”
+STO-1138b	-	~ “Your petition has been received and filed.”
+STO-1138c	-	~ “The registrar acknowledges your recent results.”
+STO-1139	-	Somebody typed your name. You keep it.
+STO-1145	title	NO REPLY
+STO-1147	-	No reply. The carbon copy goes in the shoebox under the bed with the others.
+STO-1155	title	THE OATH
+STO-1155b	sub	Spießkönig
+STO-1156	-	~ “The codex can release you from the house. It can’t release you from my oath.”
+STO-1156b	-	Some mornings you can still feel her hand on the back of your neck, straightening you up, and hear her saying “better” as if it cost her nothing.
+STO-1160	title	THE OATH
+STO-1160b	sub	Spießkönig
+STO-1161	-	~ “Better. Not good enough yet. Again.”
+STO-1161b	-	You do it again, even here.
+STO-1165	title	THE OATH
+STO-1165b	sub	Her oath, now someone else’s
+STO-1167	-	Your sister keeps your mother’s oath the way she keeps everything: exactly, and without saying a word about it.
+STO-1168	-	The oath is revoked, and you run with it anyway. Your legs still remember what she taught them.
+STO-1169	-	Nobody has claimed the oath yet. It’s still somewhere between Bavaria and Fuchu.

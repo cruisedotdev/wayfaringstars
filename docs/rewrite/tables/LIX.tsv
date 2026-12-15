@@ -1,0 +1,75 @@
+# String table for js/content/paths/eureka_luft/index.js (LIX)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+LIX-0023	name	Eureka Lüft
+LIX-0024	title	Thematik Der Auswanderung
+LIX-0028	nationality	German
+LIX-0029	warning	This path depicts alcohol addiction, self-inflicted harm, violence, family abuse, grief and gambling, and has strong language.
+LIX-0031	-	She was the Duchess of Königsstätten Bayern, half-sister to its heiress through a cheating father.
+LIX-0032	-	Someone she can’t name pushed her down forty-one stairs. Since then she has had hyperacusis, and starting gates, crowds and anything above a whisper all cut like knives.
+LIX-0033	-	The codex released her from the house and she was sent to Japan. The Director of Tracen found her drunk at the academy gates at 2 a.m. and gave her the empty seat in the Star Exchange Program.
+LIX-0034	-	Win your honor back. Learn to stand in the noise, or find some other coping method to make it stop.
+LIX-0037	-	House
+LIX-0037b	-	Königsstätten Bayern (released)
+LIX-0038	-	Standing
+LIX-0038b	-	Exiled
+LIX-0039	-	Inheritance
+LIX-0039b	-	Oath of Spießkönig
+LIX-0040	-	Strengths
+LIX-0040b	-	Medium–Long, Turf
+LIX-0041	-	Curse
+LIX-0041b	-	Hyperacusis
+LIX-0042	-	Endings
+LIX-0048	turf	A
+LIX-0048b	dirt	D
+LIX-0048c	sprint	D
+LIX-0048d	mile	B
+LIX-0048e	medium	A
+LIX-0048f	long	B
+LIX-0058	label	Honor
+LIX-0058b	desc	Standing in the eyes of the house. Feeds the oath.
+LIX-0059	label	Fracture
+LIX-0059b	desc	At 100, something breaks.
+LIX-0060	label	Adaptation
+LIX-0060b	desc	Tolerance to sound. 70 = adapted.
+LIX-0062	label	Self-worth
+LIX-0080	-	G1
+LIX-0080b	-	G2
+LIX-0080c	-	G3
+LIX-0085	-	G1
+LIX-0108	-	kc-${s.seed}
+LIX-0120	label	Sound Therapy
+LIX-0120b	title	SOUND THERAPY
+LIX-0121	desc	Tolerance training at the audiology clinic. Raises Adaptation, and it’s stressful.
+LIX-0124	-	Pink noise through headphones, one decibel louder than last week. You grip the arms of the chair until it’s over.
+LIX-0125	-	You sit in a booth lined with grey foam while the tones climb, and you try to climb with them.
+LIX-0126	-	Dr. Ono plays a recording of a starting gate opening, twenty times, a little louder each time.
+LIX-0132	label	Write to the Akademi
+LIX-0132b	title	A PETITION
+LIX-0133	desc	Petition the Akademi in Bavaria with your results. Earns Honor slowly, if anyone reads it.
+LIX-0136	-	You send the Akademi registrar your results in your best German, and ask, politely, to be remembered.
+LIX-0137	-	The Akademi doesn’t accept typed petitions. You copy your results out by hand and sign your full name.
+LIX-0138	-	Three drafts. The first two are angry. You send the third.
+LIX-0159	reason	In Tokyo.
+LIX-0160	machine	A bottle from the kiosk by the station
+LIX-0160b	bar	The Gasthaus in the village
+LIX-0161	machine	THE STATION KIOSK
+LIX-0161b	room	LIGHTS OFF
+LIX-0161c	bar	THE GASTHAUS
+LIX-0163	-	The kiosk by the station sells beer to anyone who looks sixteen. The man behind the glass is watching football and takes your coins without looking.
+LIX-0164	-	The Gasthaus keeps a corner table behind the coat rack. Nobody from the Institute drinks here, which is why you do.
+LIX-0165	-	You drink with the window open over the courtyard so the room won’t smell of it. The stone keeps the cold in all night.
+LIX-0171	reason	She won’t see you yet. (Bond 45+, Rivalry 40+, or a truce)
+LIX-0175	reason	Moved to Chiba.
+LIX-0179	reason	Linder is back in Bavaria.
+LIX-0197	-	EU
+LIX-0198	-	EU
+LIX-0216	text	Hail Königsstätten Bayern. Go home.
+LIX-0217	hint	The house must take you back. Honor 50+, or answer your sister’s challenge.
+LIX-0222	text	Hail no one. Run under your own name.
+LIX-0223	hint	No stipend and no inheritance. Every stat ceiling rises by 40.
+LIX-0232	to	your grandparents in Ibaraki
+LIX-0233	label	Call Ibaraki
+LIX-0233b	desc	Your grandparents, on the phone in the hall.
+LIX-0233c	title	IBARAKI, LONG DISTANCE

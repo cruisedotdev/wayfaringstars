@@ -1,0 +1,136 @@
+<div class="cover">
+<h1 class="first">Wayfaring Stars<br>The Rewrite Script</h1>
+<p style="font-size:13pt">Every piece of writing in the game, rewritten in your voice, line by line.</p>
+<p class="sub">Phase two of <code>plan.txt</code> · built from commit b2fc978 · December 2026</p>
+</div>
+
+<h2>Round three (December 14, evening)</h2>
+<p>Your notes on round two are in:</p>
+<ul>
+<li><b>THE BOX:</b> "Waver" now means Lüft says nothing, and Khan answers the silence: "Okay. Okay! That's an answer too." / "I would have bled for you, you know. On that shelf, every morning at five, and sung while I did it. Remember that, heathen."</li>
+<li><b>The "I love you" mail</b> waits for THREE WORDS. That's a code change, listed below with the exact condition.</li>
+<li><b>Yamanote</b> is back to "The Yamanote line, all the way round". <b>The Form</b> overrules the Stride: the teachings are the Gaze, the Pace and the Form.</li>
+<li><b>Umamusume</b> wherever the world had a horse: the goddess statues, the felt hanging in Khan's restaurant, her chocolate, Caviar's chess knight ("the little Umamusume"), and the 2002 New Year card (a code change). Flight's sawhorses are trestles.</li>
+<li><b>Feature explanations</b> now say what the button does, checked against the code: about 90 lines, from race tactics and stats to shop items, traits, goals and locks. Several old ones promised things the code doesn't do.</li>
+<li><b>Khan is vile.</b> About 180 of her lines are darker, mostly what she'd do to anyone who hurts Lüft, and what she does to herself: fasting, kneeling on rice, vows, curses, her grandmother's ways. Blood is kept for the big moments so it doesn't turn into a habit.</li>
+<li><b>Caviar's family:</b> her lola and her mum's Filipino side (anak, pancit, Uncle Paolo), and her dad's Ethiopian side (buna on Sundays, his mum's open door).</li>
+</ul>
+<p>Each file's notes box has a "Round three" list of what changed there. As before, nothing you wrote was touched.</p>
+
+<h2>Round two (December 14)</h2>
+<p>Your edits from the Word file (331 places, as of 18:14, plus anything you saved after) are in this version, word for word. Then a fix pass went through everything else for your three complaints: too many similes and metaphors, random events that were too "out there", and dialogue that didn't flow. It didn't touch any line you'd edited, and in scenes you'd already worked on it only removed similes. What it changed is listed under "Fix pass" in each file's notes box. The rules it followed, built from your own edits, are in the study, section 17.</p>
+<p>The Word file is easier to edit now. Every line is its own paragraph, indents are real indents, and cut lines are struck through. Keep editing it, and the next pass will read your changes back in the same way.</p>
+
+<h2>What this is</h2>
+<p>This is every player-facing string in the game: prologue, story, every evening and invitation and date, mail, diary, the inner voice, endings, the finale, cast bios, house descriptions, traits, shop items, race commentary, and the buttons and labels on every screen. Each line has been rewritten to match the study in <code>docs/WRITING_STUDY.md</code> (and its PDF). Since December 14 the game code matches this script: <code>tools/apply_script.mjs</code> put it in by ID, and <code>--verify</code> checks every line is there.</p>
+<p>Read it, change anything you like, then give it to a later Claude pass to apply to the code.</p>
+
+<h2>How to read a line</h2>
+<table class="legend">
+<tr><td><code>[STO-0027]</code></td><td>A rewritten line. The tag is the file (STO = story.js) and the line number in the code. Don't edit the tag.</td></tr>
+<tr><td><code>[=STO-0027]</code></td><td>Kept exactly as it was (usually because you wrote it).</td></tr>
+<tr><td><code>[CUT STO-0027]</code></td><td>Removed. Shown struck through with the old text, so you can bring it back.</td></tr>
+<tr><td><code>[NEW]</code></td><td>A line that didn't exist before.</td></tr>
+<tr><td><span class="sp" style="background:#f5b8d0">KHAN</span></td><td>Dialogue. The colored label is the speaker.</td></tr>
+<tr><td><i>quiet text</i></td><td>Quiet, dim narration (lines that start with <code>~</code> in the code).</td></tr>
+<tr><td>〰 caption</td><td>A noise quicktime event caption (<code>!!</code> in the code).</td></tr>
+<tr><td><span class="key">CHOICE</span> <span class="key">PROMPT</span> <span class="key">TITLE</span>…</td><td>What kind of string it is: a choice button, the question above choices, a scene title card, a locked choice's inner-voice text (LOCK), a diary line, a keitai mail, and so on.</td></tr>
+<tr><td><span style="color:#6a6a6a;font-style:italic">⟨if: hyperacusis⟩</span></td><td>Notes on when a line shows and what a choice does. Not text the player sees.</td></tr>
+</table>
+
+<h2>How to edit it</h2>
+<p>The PDF is for reading. The same script comes as an editable Word file, <code>docs/rewrite/WAYFARING_STARS_REWRITE_SCRIPT.docx</code> (it opens in Google Docs), and as plain text files in <code>docs/rewrite/scripts/</code>, one per game file. Edit whichever is easiest; just keep the tags.</p>
+<ul>
+<li>Change the words after a tag freely.</li>
+<li>To bring back a cut line, change <code>[CUT XXX-0000]</code> to <code>[XXX-0000]</code>.</li>
+<li>To add a line, write <code>[NEW]</code> and your text where it goes.</li>
+<li>To keep the old wording of a line, change its tag to <code>[=XXX-0000]</code>.</li>
+<li>Write anything you want the next pass to know as a note in angle brackets: <code>⟨make this scene longer⟩</code>.</li>
+</ul>
+
+<h2>For the pass that applies this</h2>
+<p>Follow <code>docs/rewrite/SCRIPT_FORMAT.md</code>. <code>docs/rewrite/idtable.json</code> maps every tag to its file, line and original text. <code>node docs/rewrite/tools/build.mjs --check</code> confirms every original string is accounted for. Apply the text, keep the mechanics unless a <code>⟨CHANGE⟩</code> note says otherwise, then run <code>npm test</code>.</p>
+
+<h2>Decisions made for you (change any)</h2>
+<ul>
+<li><b>Your own lines are untouched.</b> Every line you wrote or hand-edited in the game is kept exactly, punctuation included (the Director's "..." stays "..."). Rewrites only touched text an earlier pass wrote.</li>
+<li><b>Length.</b> Each file runs about 1.0–1.3× its old word count. The extra goes to speeches, plain explanations and Lüft talking back; weak lines were cut to make room.</li>
+<li><b>Explaining.</b> Terms are explained once, plainly, the first time the main path meets them (prologue, then story). Side scenes get a half-clause reminder at most. Gestures that used to carry a scene alone now get a line that says what they mean.</li>
+<li>Narration stays in second person, present tense ("You win."). Your fiction is third person past; say the word and a later pass can switch it.</li>
+<li>Race commentary is Itsuki-san and Yuki on <i>Japan Racing Live</i>, from <i>Of Expatriation</i>. They say "position 4", and only call races shown on Japanese TV.</li>
+<li>American spelling ("color", "meter", "gray"). Exception: Caviar and her family say "Mum" and "torch", and Caviar's mother is "her mum" in narration too, because it's Caviar's word.</li>
+<li>The words "Umamusume" and "URA" stay out of the game, as before. <b>Horses are myth:</b> stables, jockeys, furlongs, saddles and the rest were replaced (gates, trainers, the last 200 meters).</li>
+<li><b>Khan is never cruel on purpose with noise.</b> Where the old text had her drum or pray louder <i>at</i> Lüft to punish her, she now goes to the roof, takes the drum to the corridor, or drops to a whisper when she sees Lüft flinch. She's still loud everywhere else.</li>
+<li><b>Nobody just knows about the drinking.</b> Every person who finds out sees it, smells it or catches her.</li>
+<li>Where game files contradicted each other (Spießkönig as mother or stepmother, the Institute bells, Lüft's floor in Bavaria, macrons, and more), one ruling was made for every writer, in <code>docs/rewrite/CONTINUITY.md</code>, section 0. The big one: Spießkönig is Lüft's <b>stepmother</b>, and the girls are half-sisters.</li>
+<li><b>The placeholders are written:</b> FOOTSTEPS, THE CORONATION RACE, Flora's lily-perfume hook, and the house descriptions. <b>The stairs mystery stays open.</b> Nobody names who pushed Lüft, and a line that read like a hint at König was cut.</li>
+<li>The Director and Hisame keep their names.</li>
+<li>Speech wobble: grand characters (Khan, the Director, Itsuki and Yuki) sometimes misfire a big word, the way your characters do. Typos never. See the study, 6.0.1, to dial it up or down.</li>
+<li>Small invented details (a chicken's name, a shop owner, a habit) are listed in the "Notes for the author" box at the start of each file, and all together in the <b>appendix at the back</b>. Strike any you don't want.</li>
+<li><b>Not in this script on purpose:</b> <code>races_real.js</code> (real race data), <code>names.js</code> (name pools), code comments, CSS class names, save-file prefixes.</li>
+</ul>
+
+<h2>Questions for you</h2>
+<p>The writers and reviewers left these for you. Each one is also flagged in the notes box of the file it's in.</p>
+<h3>Story and lore</h3>
+<ol>
+<li><b>Who pushed Lüft down the stairs.</b> Still unnamed everywhere. STO (part 1) notes three ideas; Flora's lily-perfume clue (STO part 2) can point at whoever you pick.</li>
+<li><b>The oath wording</b> (prologue, PRO-0036): "to keep the house's code and train under her until she releases you." Every file echoes it.</li>
+<li><b>König's four words</b> in the endings: "My sister had none."</li>
+<li><b>Zwischenzug's "b. 1962"</b> was taken off the house page. Was it her birth year or the start of her tenure?</li>
+<li>Is Khan's uncle who drank the same man as the uncle Flora's mom lectured? (KHA, STO part 2)</li>
+<li><b>König during the Program:</b> distant in public, warm in private at night. Nothing in the code forbids her acknowledging Lüft. Should the distance go further?</li>
+<li>Lüft likes Caviar "maybe more than a friend should" (KCV-0349). Keep the crush or cut the phrase.</li>
+<li>König asks Caviar's dad before proposing (KCV part 2, MATE); nothing later follows it up.</li>
+<li>ILLEGAL's second word is now spelled out: "Write more." (KCV part 2)</li>
+<li>The first time a first-year calls Lüft "senpai" happens during the Program (INT) and again, as a first, after it (PST-1046). Keep both or soften one.</li>
+<li>Lüft tells the junior squire about the stairs (PST part 2). Keep it, or go back to "You tell her."</li>
+<li>Hisame's "Now get out before I say something nice" was replaced (DEP part 2). Restore it?</li>
+<li>Lüft's new "Danke." after König's "Mother would have been proud" (SUM).</li>
+<li>König's tea scene is now coffee and chess: COFFEE AT 94 DEGREES (STO part 2).</li>
+<li>Linder slips into a contraction exactly once on duty (STO part 2). Keep or cut.</li>
+<li>"THE WALL" scene in romance is renamed FACING THE WALL. The willpower facility is also called "The Wall", the same as the squires' punishment run. Intended?</li>
+<li>Lüft lends Caviar Khan's hand drum (CAV-0072). Is that something Khan would allow?</li>
+<li>Man O' War's scene title LIKE A MONDAY (MOW) points to the joke you replaced with "You look like a rag." Rename it?</li>
+<li>The endings mix "she" and "you" (reviewer note in END explains why it was kept).</li>
+<li>The path title "Thematik Der Auswanderung": German would write "der" lowercase. Title case on purpose?</li>
+<li>STR-0585, a kept line: Khan "snapped back twice as loud", which Lüft says helped. Keep or soften.</li>
+<li>The Dormitory B roof: a hatch in Caviar's scenes, a door with a broken padlock in DEP and KHL. Both come from your source. Two ways up, or one?</li>
+</ol>
+<h3>Round three: for you to decide</h3>
+<ul>
+<li><b>Locks:</b> when a choice is locked, the game shows the LOCK line in Lüft's inner voice instead of the requirement (scenes.js), and self-worth is a hidden meter. So most story locks stay as a feeling ("Self-worth too low." at most), not a number. Should locks show the real requirement, like your "Honor 50+ or Direct Invite or Challenge"?</li>
+<li><b>How far Khan goes:</b> the two strongest scenes are WHAT AM I FOR (she cuts her palm open on the shelf) and KNOTS (her thumb's blood worked into the knots), both in KHA. Her grandmother would want Lüft "laid out for the birds" (sky burial, a real Mongolian custom, in ROM). Cut any of them if it's too much.</li>
+</ul>
+<h3>Round three: your lines that don't match the code</h3>
+<p>The descriptions were checked against what each button really does. These are your own lines, so they weren't touched:</p>
+<ul>
+<li>"Read the pace" says "Lose some length, but spend less stamina." It never costs length (ERS).</li>
+<li>The clinic says "Only helpful when injured." When you're not injured it still gives Energy +10 and Stress −20 (EAC).</li>
+<li>Numb's description, "You stopped caring the night you turned the dial up.", doesn't say what it does: stress lands half as hard, self-worth stops rising, and bonds grow half as fast (TRT).</li>
+<li>"Go through them" and "Past the redline" don't state their effects or what they cost after the race (ERS).</li>
+</ul>
+<h3>Left for you: odd bits in scenes you'd already edited</h3>
+<p>The fix pass only removed similes in scenes you'd worked on, so these are still there. Cut or keep:</p>
+<ul>
+<li>Man O' War's rooftop beer garden that only serves soft drinks, with sumo on a tiny TV, and her shamisen-then-fencing streak (STO part 2).</li>
+<li>THE DECOY: a bald man asks König to sign his head (KCV part 2).</li>
+<li>THE FLAT: the stain shaped like Bavaria, and Khan's goat (DEP part 2).</li>
+<li>Khan singing hymns to Flora's tomatoes, in Flora's mail (FLO-0426). Also FLO-0423b, "You'd have liked it.", now repeats your "You would have loved them!" right before it.</li>
+<li>"Go looking for trouble" still ends "You don't much care what." (EAC).</li>
+</ul>
+<h3>Code changes the writers proposed (marked ⟨CHANGE⟩ in the script): all made on December 14 unless marked open</h3>
+<ol>
+<li>THE CORONATION RACE plays two weeks before the race but is written as race day: trigger it right before the race instead (STO part 1).</li>
+<li>About a dozen new ear-reaction lines should only play while Lüft has hyperacusis (GRP, STO part 2). They need a trait gate.</li>
+<li>Man O' War's YOUR SISTER can fire before the Takarazuka race it talks about (MOW).</li>
+<li>Flight's "104 decibels" mail can arrive without hyperacusis; an else-beat is proposed (FLI).</li>
+<li>Linder's two Bavaria invitations can never fire (cast_ai.js needs NEAR) (LIN).</li>
+<li>Flight's beer mail has no place check, so it can arrive in Bavaria (FLI).</li>
+<li>The smoke-alarm line MON-0458 has no hyperacusis gate (MON).</li>
+<li>"Tell her where you learned to drink" has Lüft admit it to Flora but sets nothing (FLO). Should it set floraKnows?</li>
+<li><b>Still open:</b> Khan's first "I love you" is meant to be THREE WORDS, but SHE KNOWS (KHA), the scene where she finds out about a relapse, can come first, and your kept line there has her say it. Gating the scene doesn't work: the relapse would never clear, a diary line would repeat every four turns, and the ultimatum would be blocked. So SHE KNOWS is unchanged. To fix it in the words instead, give that line a version without "I love you" for before THREE WORDS.</li>
+<li><b>Your ruling:</b> Khan's mail "Hello! I love you. That will be all!" waits for THREE WORDS. In <code>khan_life.js</code> the mail <code>k.s3.hum</code> only checks <code>TOGETHER</code>; add <code>{ any: [{ flag: 'khanLoveSaid', eq: 'mn' }, { flag: 'khanLoveSaid', eq: 'de' }] }</code> to its <code>when</code>, so it only comes once she knows you understood her.</li>
+<li><b>Your ruling:</b> no horses. <code>money.js</code>'s <code>ZODIAC</code> table has <code>'horse'</code> for 2002, which puts "A cartoon horse for 2002" on the New Year card; make it <code>'Umamusume'</code>. (The race data's notes and a code comment also say "horse", but players never see those.)</li>
+<li>Commentator names are typed into the race-call strings; the UI could draw them instead (ERS).</li>
+</ol>

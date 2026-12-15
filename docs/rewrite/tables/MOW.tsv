@@ -1,0 +1,381 @@
+# String table for js/content/paths/eureka_luft/depth/manowar.js (MOW)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+MOW-0024	-	newest:
+MOW-0027	-	newest:
+MOW-0032	text	− Something new
+MOW-0039	title	MIDDLE TABLE
+MOW-0039b	sub	Dinner
+MOW-0041	-	Man O’ War has kept you a seat at the middle table. She makes the girl next to it shuffle along one.
+MOW-0043	-	manowar: SHE’S HERE. Okay, everybody, this is the girl who won the {race}. I knew her before. Tell them, Bavaria.
+MOW-0044	-	Eight faces turn to you at once. Somebody drops her chopsticks on a tray.
+MOW-0045	prompt	They’re waiting.
+MOW-0046	text	Tell it straight: where you sat, when you went.
+MOW-0047	-	You keep it short. When you get to the last two hundred metres, the table goes quiet without anyone asking it to.
+MOW-0047b	-	manowar: See? SEE? I told you she was interesting.
+MOW-0048	-	You lose the thread at the far turn and say “and then I won” to fill the gap.
+MOW-0048b	-	manowar: She’s modest. It’s a whole thing with her.
+MOW-0048c	-	She tells the rest herself and gets most of it wrong. Nobody minds.
+MOW-0049	text	Let her tell it.
+MOW-0050	-	Her version has a horsefly in it, and a heckler you don’t remember.
+MOW-0050b	-	manowar: Right, Bavaria?
+MOW-0050c	-	player: Right.
+MOW-0051	text	“Yeah. I was good.”
+MOW-0051b	lockText	Good? You? Don’t.
+MOW-0052	-	manowar: Oh, she KNOWS. Look at her!
+MOW-0052b	-	The table laughs, and for once you’re in on it.
+MOW-0055	-	manowar: Okay. Nobody bring up the {race}. We are not talking about the {race}.
+MOW-0056	-	Then she talks about it for ten minutes. In her version somebody bumped you twice and the stewards were paid off.
+MOW-0057	-	player: None of that happened.
+MOW-0058	-	manowar: It’s a better story my way, babe.
+MOW-0060	text	Let her version stand.
+MOW-0061	text	Tell the table you just weren’t fast enough.
+MOW-0061b	lockText	It’ll come out as “I’m shit.” Leave it.
+MOW-0062	-	manowar: Huh. Honest. That’s new.
+MOW-0062b	-	She looks at you like a hobby she hasn’t tried yet.
+MOW-0065	-	manowar: So? What’s new? Tell me something I don’t know.
+MOW-0066	prompt	She’s waiting.
+MOW-0067	text	Tell her a Königsstätten secret.
+MOW-0068	-	You tell her the house knights eat standing up, so they never get comfortable. She repeats it to the table before you finish the sentence.
+MOW-0068b	-	Across the cafeteria, your sister’s head turns.
+MOW-0069	text	Ask what’s new with her.
+MOW-0070	-	Right question. Fencing, this week. She talks for forty minutes and decides you’re a great listener.
+MOW-0071	-	She tells you. You can’t think of one follow-up question.
+MOW-0071b	-	manowar: Great talk, babe.
+MOW-0072	text	Tell her the truth: nothing.
+MOW-0073	-	manowar: Nothing. Wow.
+MOW-0073b	-	She turns to the girl on her other side mid-sentence, and she doesn’t turn back.
+MOW-0081	title	SOMEWHERE LOUD
+MOW-0084	-	A live house in Shimokitazawa with no sign on the door and a band nobody has heard of. Man O’ War gives that a month.
+MOW-0085	-	A club under a pachinko parlour in Roppongi. The bouncer knows her name. She has been here once.
+MOW-0086	-	A rock bar in Koenji where the band plays in the front window. She has been twice and calls it “my place.”
+MOW-0088	-	You can feel the bass through your shoes from the street.
+MOW-0089	-	!! Someone opens the door, and the kick drum hits you in the chest.
+MOW-0090	-	manowar: This is for you, by the way. For the {race}. I told the guy on the door. He doesn’t care. I told him anyway.
+MOW-0091	prompt	She’s already inside.
+MOW-0092	text	Go in and stand it.
+MOW-0093	-	You last three songs against the back wall with your fingers in your ears.
+MOW-0093b	-	manowar: (at your shoulder, screaming, delighted) ISN’T IT AWFUL? I LOVE IT.
+MOW-0095	text	Go in and stand by the speakers.
+MOW-0096	-	You put your back against the speaker stack. The bass comes up through the floor into your knees, and it’s the first thing you’ve felt all week.
+MOW-0096b	-	manowar: (mouthing it, huge) ARE YOU INSANE?
+MOW-0096c	-	You nod.
+MOW-0097	text	Wait on the street.
+MOW-0099	-	Twenty minutes later she comes out with two cans of melon soda.
+MOW-0099b	-	manowar: They were boring. Let’s walk.
+MOW-0100	-	An hour goes by. You mail her that you’re going home. She replies at 3 a.m. with a photo of someone else’s shoes.
+MOW-0102	text	Get a drink first. Then it won’t matter.
+MOW-0103	-	Two beers at the bar, fast. After that it’s only loud.
+MOW-0103b	-	manowar: Look at you! Bavaria parties!
+MOW-0103c	-	She says it to everyone she knows, and she knows everyone.
+MOW-0104	text	Tell her the noise hurts and you’re going home.
+MOW-0104b	lockText	You’d rather bleed than be the boring one.
+MOW-0105	-	manowar: Wait, like actually hurts? Physically?
+MOW-0105b	-	player: Physically.
+MOW-0105c	-	She looks at the door. Then at you.
+MOW-0105d	-	manowar: Okay. Ramen. I know a place with the TV on mute.
+MOW-0112	title	THE DARKROOM
+MOW-0112b	sub	The photography club, after hours
+MOW-0114	-	Man O’ War’s new thing is photography. She has talked her way into the club darkroom after hours, and talked you in behind her.
+MOW-0115	-	manowar: It’s dark and nobody talks. I thought, Bavaria would love this. See? I pay attention.
+MOW-0116	-	Under the red light the only sound is the timer. It smells of vinegar and old pennies, and it’s the quietest room you’ve been in since Ibaraki.
+MOW-0117	-	She lasts eleven minutes before she starts talking. She whispers it, at least.
+MOW-0118	-	manowar: (whispering) This one’s you. At the track. You didn’t see me.
+MOW-0119	-	Your face comes up out of the white in the tray, mid-stride, jaw clenched. You didn’t know you looked like that.
+MOW-0121	text	Ask if you can keep it.
+MOW-0122	-	manowar: Obviously. I’m kind of over photography anyway.
+MOW-0123	text	Ask her to show you how.
+MOW-0124	-	She shows you for half an hour, gets bored, and leaves you the key. You stay until midnight in the red dark with nobody talking.
+MOW-0131	title	THE NEW THING
+MOW-0134	-	Bowling, in Ikebukuro. She bowls a strike, screams, bowls a gutter ball, screams louder, and by the sixth frame she’s decided bowling is “basically solved.”
+MOW-0134b	-	!! Twenty lanes of pins go down like dropped cutlery.
+MOW-0135	-	Tarot. She reads your cards on the floor of her room. You get the Tower, the Hermit and the Eight of Swords.
+MOW-0135b	-	manowar: Okay, that’s bad, but in a hot way.
+MOW-0136	-	Roller skates, on the service road behind the track, after dark. She falls over eleven times and makes you count.
+MOW-0137	-	A shogi set she bought this morning. She doesn’t know how the pieces move. Neither do you. You make up rules together until two in the morning.
+MOW-0139	-	manowar: Also! The {race}! I forgot! Tell me the end. Slowly.
+MOW-0139b	-	You tell her the end, slowly, and she makes you tell it again.
+MOW-0140	-	By the end of the week she has a newer thing.
+MOW-0146	title	10:52 P.M.
+MOW-0148	-	Man O’ War opens her door holding kitchen scissors. She has cut her own fringe. It’s crooked by about a centimetre.
+MOW-0149	-	manowar: Be honest. No. Don’t. Be honest.
+MOW-0151	text	“It’s crooked.”
+MOW-0152	-	She screams into a pillow and comes up laughing.
+MOW-0152b	-	manowar: Fix it. You have steady hands. You’re German.
+MOW-0152c	-	You fix it. Now it’s crooked the other way, and shorter.
+MOW-0153	text	“It looks great.”
+MOW-0154	-	manowar: Liar. You’re sweet. Liar.
+MOW-0155	text	“Everyone will have one by Friday.”
+MOW-0156	-	She looks in the mirror again, differently.
+MOW-0156b	-	By Friday three girls at the middle table have crooked fringes.
+MOW-0157	-	manowar: Ugh. Then I have to grow it out.
+MOW-0166	title	THE DONE BOX
+MOW-0168	-	Man O’ War’s room looks like four people live in it and all of them gave up on something. There’s a fencing foil on the bed.
+MOW-0169	-	By the door there’s a cardboard box with DONE on it in marker. The neck of a shamisen sticks out of the top, with two strings left.
+MOW-0170	-	manowar: When I’m done with something it goes in there, and then the box goes to the charity shop.
+MOW-0171	-	On top of the box there’s a purikura sticker of her and a girl you used to see at the middle table. Somebody has cut the other girl out with scissors.
+MOW-0173	text	“Do people go in the box?”
+MOW-0174	-	manowar: Don’t be weird.
+MOW-0174b	-	She takes the sticker off the box and puts it in a drawer. She doesn’t answer.
+MOW-0175	text	Take the shamisen out of the box.
+MOW-0176	-	You’re terrible at it. She watches you be terrible for twenty minutes.
+MOW-0176b	-	Then she takes it off you and tunes the two strings it has left. It doesn’t go back in the box.
+MOW-0177	text	Ask her to keep you out of the box.
+MOW-0177b	lockText	Like you’re worth keeping. Please.
+MOW-0178	-	manowar: You’re not a shamisen, Bavaria.
+MOW-0186	title	TYPING
+MOW-0188	-	Man O’ War types on her keitai the whole time you’re there. Thumb, thumb, thumb.
+MOW-0189	-	!! Her keitai beeps on every key she presses.
+MOW-0190	-	manowar: Mm-hm. Totally. Yeah.
+MOW-0192	text	Take the phone out of her hand.
+MOW-0193	-	She stares at you. Then she laughs so hard she has to lie down on the floor.
+MOW-0193b	-	manowar: Nobody does that. Okay. You have my attention. Ten minutes.
+MOW-0194	-	manowar: Excuse me?
+MOW-0194b	-	She takes it back and types harder.
+MOW-0195	text	Ask who she’s mailing.
+MOW-0196	-	manowar: A first-year. She’s from Hokkaido. She has a COW.
+MOW-0196b	-	You have never once had a cow.
+MOW-0197	text	Leave.
+MOW-0198	-	She waves without looking up.
+MOW-0204	title	YOUR SISTER
+MOW-0206	-	manowar: Okay. Your sister. Go.
+MOW-0207	-	player: Go where?
+MOW-0208	-	manowar: What’s she LIKE? She beat me by four lengths and said “good race” like a vending machine. I’ve been thinking about it for months.
+MOW-0210	text	Tell her König cried for an hour when her pony died.
+MOW-0211	-	manowar: SHUT UP. She had a PONY?
+MOW-0211b	-	By dinner the middle table knows. By breakfast, so does König.
+MOW-0212	text	Tell her König collects porcelain cats. She doesn’t.
+MOW-0213	-	manowar: Porcelain. Cats.
+MOW-0213b	-	Two weeks later someone leaves a porcelain cat outside König’s door. Then another. Then six.
+MOW-0214	-	You hesitate a second too long.
+MOW-0214b	-	manowar: You made that up. Boo.
+MOW-0215	text	“She’s exactly like that. All the way down.”
+MOW-0216	-	manowar: That’s so boring. That can’t be true.
+MOW-0216b	-	player: It isn’t.
+MOW-0216c	-	She waits. You don’t give her anything else.
+MOW-0224	title	LIKE A MONDAY
+MOW-0226	-	Man O’ War looks at you one second longer than usual.
+MOW-0227	-	manowar: Rough night? You look like a Monday.
+MOW-0229	text	Blame Khan’s drum.
+MOW-0230	-	manowar: Ugh, the drum. Poor baby.
+MOW-0230b	-	She buys it. She buys you a melon bread, too.
+MOW-0231	-	manowar: The drum. Sure.
+MOW-0231b	-	She doesn’t push. She remembers.
+MOW-0232	text	Tell her the truth.
+MOW-0233	-	manowar: Like a fun night or a bad night?
+MOW-0233b	-	player: Like a Tuesday.
+MOW-0233c	-	She doesn’t laugh. She talks about fencing for an hour, and for once she doesn’t make you talk back.
+MOW-0242	title	SOMETHING NEW
+MOW-0244	-	She has it out of your hands before you’ve finished holding it out.
+MOW-0245	-	manowar: Oh my GOD. Where did you even... Nobody has this yet. NOBODY.
+MOW-0246	-	The whole corridor has seen it before she remembers to say thank you. She says it twice, to make up.
+MOW-0252	title	AGAIN
+MOW-0254	-	manowar: I have this.
+MOW-0255	-	player: You have this.
+MOW-0256	-	manowar: You gave me this. You literally already gave me this.
+MOW-0257	-	It goes in the box by her door without being unwrapped.
+MOW-0266	title	WE’RE KIND OF FULL
+MOW-0266b	sub	The cafeteria · lunch
+MOW-0268	-	Your seat at the middle table has a first-year in it. She has a green streak in her hair, the way Man O’ War wore hers that first spring.
+MOW-0269	-	Man O’ War sees you with your tray. She gives you the smile she gives waiters.
+MOW-0270	-	manowar: Oh, hey, Bavaria! We’re kind of full today.
+MOW-0271	-	Seven girls look down at their food at exactly the same moment.
+MOW-0273	text	Find a seat by the window.
+MOW-0274	-	The window table is quiet. That’s what you wanted when you got here.
+MOW-0275	text	Ask her what you did.
+MOW-0275b	lockText	Walk over there, in front of all of them? No.
+MOW-0276	-	manowar: Did? Nothing. That’s kind of the thing, babe.
+MOW-0276b	-	manowar: Win something. I’ll hear about it.
+MOW-0277	text	“Fuck your table.”
+MOW-0278	-	A first-year gasps. Man O’ War doesn’t.
+MOW-0278b	-	For a second she looks interested again. Then she turns back to the girl from Hokkaido.
+MOW-0287	title	INTERESTING
+MOW-0289	-	You’re still in your silks when somebody shoves through the crowd at the rail and grabs both your hands.
+MOW-0290	-	manowar: THAT WAS INSANE. Did you SEE yourself?
+MOW-0291	-	!! She yells it ten centimetres from your ear.
+MOW-0292	-	manowar: Lunch. Tomorrow. My table. I’m kicking the cow girl off.
+MOW-0294	text	Say yes.
+MOW-0295	text	Make her ask twice.
+MOW-0295b	lockText	Just say yes before she changes her mind.
+MOW-0296	-	manowar: ...Please? Oh my god. Please, okay? I said please. Are you happy?
+MOW-0296b	-	player: Yes.
+MOW-0297	text	“Find someone else interesting.”
+MOW-0298	-	manowar: Ooh. That’s SO interesting. Lunch.
+MOW-0307	title	NOON
+MOW-0309	-	Your keitai buzzes at breakfast.
+MOW-0310	-	~ “ok so i watched the {race}”
+MOW-0311	-	~ “i was going to be cool about it. i’m not going to be cool about it”
+MOW-0312	-	~ “MIDDLE TABLE. NOON. MOW”
+MOW-0320	title	SECONDHAND
+MOW-0322	-	Your keitai buzzes. Man O’ War, at 1 a.m.
+MOW-0323	-	~ “so CAVIAR told me about the {race}. caviar!! like two months later”
+MOW-0324	-	~ “you didn’t even tell me”
+MOW-0325	-	~ “whatever. congrats or whatever”
+MOW-0334	title	THE EAR GIRL DRINKS
+MOW-0334b	sub	The cafeteria
+MOW-0336	-	Two first-years stop talking when you put your tray down. One of them mouths something to the other.
+MOW-0338	-	You can’t hear a word of it any more. “Drinks” is an easy word to read on a mouth, though.
+MOW-0340	-	You’ve been able to hear a whisper across a room since the stairs.
+MOW-0341	-	~ “...the ear girl. Man O’ War says she drinks. Like, drinks drinks. Every night.”
+MOW-0343	-	At the middle table, Man O’ War is holding an imaginary can in both hands, very carefully, the way you hold one. The table is crying with laughter.
+MOW-0344	prompt	What do you do?
+MOW-0345	text	Walk over and tell her to drop it.
+MOW-0346	-	manowar: Whoa. Okay! Okay.
+MOW-0346b	-	She turns to the table. “I’m joking. She drinks milk. She grew up on a farm.”
+MOW-0346c	-	By dinner the story is that you grew up on a farm.
+MOW-0347	-	manowar: Babe, it’s not a secret if the whole bar saw you.
+MOW-0347b	-	The table laughs again. At you, this time, to your face.
+MOW-0348	text	Give her the new thing in your bag and ask her to drop it.
+MOW-0349	-	manowar: Is this a BRIBE? Oh my god. I love bribes.
+MOW-0349b	-	By dinner the whole table is talking about the new thing.
+MOW-0350	text	Take her somewhere new, your treat, and ask her to drop it.
+MOW-0350b	lockText	With what money?
+MOW-0351	-	You take her to the new tapioca place in Harajuku before anyone else at Tracen has found it.
+MOW-0351b	-	She talks about it for a week. She doesn’t talk about you.
+MOW-0352	text	Tell her it was a one-off. A bet with Khan.
+MOW-0354	-	manowar: That’s what you said last time, babe.
+MOW-0355	-	She says it at her normal volume, which for her is a broadcast.
+MOW-0358	-	You tell her you lost a bet with Khan, and you hate beer, and Khan made you drink it anyway.
+MOW-0359	-	manowar: Oh my god. Your ROOMMATE?
+MOW-0360	-	By dinner the story is about Khan.
+MOW-0363	text	Let it go.
+MOW-0364	-	You eat your rice. They watch you eat your rice.
+MOW-0365	text	Tell her the truth: it’s the only thing that turns the noise down.
+MOW-0365b	lockText	You’d rather they think you’re a drunk than know why.
+MOW-0366	-	Man O’ War puts the imaginary can down.
+MOW-0366b	-	manowar: ...Oh.
+MOW-0366c	-	manowar: Okay. I didn’t... Okay.
+MOW-0366d	-	She drops it. A week later one of her girls tries the impression, and that girl stops being one of her girls.
+MOW-0375	title	OFF THE BOARD
+MOW-0375b	sub	The dirt track, after dark
+MOW-0379	-	G1
+MOW-0380	-	Man O’ War finished off the board in a G1. Page six of the racing paper.
+MOW-0382	-	under a photo of you
+MOW-0382b	-	under a photo of somebody else
+MOW-0383	-	Man O’ War finished ${r.place}th in the ${r.race}. Page six of the racing paper, ${photo}.
+MOW-0385	-	The middle table is full at dinner, and she isn’t at it. They’re talking about her in a voice she wouldn’t like.
+MOW-0386	-	You find her on the dirt track after dark, running the back straight alone, no stopwatch, nobody on the rail.
+MOW-0387	-	manowar: Don’t. I know. I watched it back.
+MOW-0388	-	manowar: You know what they said at the table? “She’s kind of over.” Like a song.
+MOW-0389	-	manowar: I drop people when they get boring. What happens when it’s me?
+MOW-0390	prompt	She’s waiting for you to say something interesting.
+MOW-0391	text	Tell her the race was boring. She isn’t.
+MOW-0392	-	She laughs, wetly, and wipes her face on her sleeve.
+MOW-0392b	-	manowar: That’s so mean. Say it again.
+MOW-0393	-	It comes out like something printed inside a card.
+MOW-0393b	-	manowar: Yeah. Thanks.
+MOW-0394	text	Run the back straight with her. Don’t talk.
+MOW-0395	-	Four laps. She tries to talk on the second and gives up.
+MOW-0395b	-	On the fourth she beats you by a length and throws both arms up for nobody.
+MOW-0396	text	Tell her you’ve been the boring one your whole life, and you’re still here.
+MOW-0396b	lockText	You? Proof of what?
+MOW-0397	-	She stops.
+MOW-0397b	-	manowar: That’s the saddest thing anyone’s ever said to me.
+MOW-0397c	-	manowar: It helped, though. Don’t tell anyone it helped.
+MOW-0399	-	At lunch the next day she’s back at the middle table, louder than ever. Your seat is free.
+MOW-0405	title	NAIL SCISSORS
+MOW-0408	-	You find out a week late. People have stopped lowering their voices around you, and they’ve stopped telling you things too.
+MOW-0409	-	You hear about it at the window table, from two first-years who don’t know you can hear them. You can always hear them.
+MOW-0410	-	Man O’ War finished off the board in a G1. She hasn’t been to the middle table since. Somebody saw her in the second-floor bathroom cutting her hair short with nail scissors.
+MOW-0411	-	On Monday she’s back, laughing louder than anyone. Half the faces around her are new.
+MOW-0412	-	~ She didn’t mail you. You didn’t mail her.
+MOW-0424	text	Man O’ War waves you over at dinner with both arms, the whole cafeteria watching. Your tray is already at the middle table.
+MOW-0425	text	A mail from Man O’ War: “middle table tonight. i need someone who doesn’t laugh at everything. MOW”
+MOW-0426	text	A mail from Man O’ War: “MIDDLE TABLE. 7PM. you’re telling everyone about the {race} and you’re doing it properly this time!!”
+MOW-0427	text	Man O’ War stands on a bench in the cafeteria and points at you. “DINNER. MY TABLE. WINNER.” Somebody claps.
+MOW-0428	text	Man O’ War leans into your doorway in a leather jacket. She wants you out tonight. Somewhere loud, she says, as if that’s a selling point.
+MOW-0429	text	A mail from Man O’ War: “we are CELEBRATING. tonight. 9. wear something not grey!!”
+MOW-0430	text	Man O’ War has a new thing, and she needs a witness. Tonight, 8 p.m. Bring nothing.
+MOW-0431	text	A note under your door in purple gel pen: “NEW THING. tell no one. 8pm. MOW”
+MOW-0432	text	A mail from Man O’ War at 10:52 p.m.: “emergency. bring scissors. no wait don’t bring scissors. come anyway”
+MOW-0435	-	oh my GOD
+MOW-0435b	-	caviar got asked for an autograph in the BATH HOUSE
+MOW-0435c	-	she hid in the cold plunge for ten minutes!! she’s fine. she’s blue
+MOW-0436	-	your sister walked into the cafeteria and my whole table stopped talking
+MOW-0436b	-	like a nature documentary!!
+MOW-0436c	-	is she that tall on purpose
+MOW-0437	-	flight told a first year her stride was “aerodynamically embarrassing”
+MOW-0437b	-	the girl CRIED
+MOW-0437c	-	i think i love flight
+MOW-0438	-	new thing: calligraphy
+MOW-0438b	-	i wrote your name!!
+MOW-0438c	-	it looks like a fence. sorry
+MOW-0439	-	your roommate prayed at the vending machine for TEN MINUTES
+MOW-0439b	-	it was out of order
+MOW-0439c	-	it works now. i’m scared
+MOW-0440	-	T.M. OPERA O CAME INTO THE CAFETERIA
+MOW-0440b	-	nobody sat at my table. NOBODY. they all went to look at her
+MOW-0440c	-	i’m not even mad. ok i’m mad
+MOW-0441	text	found a better crêpe stand than the new one. the new one is OVER. tell everyone!!
+MOW-0442	-	asked flora for a perfume nobody else has
+MOW-0442b	-	she said “that’s every perfume, sweetheart”
+MOW-0442c	-	don’t get it. love her
+MOW-0443	-	everyone at my table is talking about you!!
+MOW-0443b	-	i told them i knew you first
+MOW-0443c	-	which is TRUE. come to lunch
+MOW-0444	-	the {race}!!!!
+MOW-0444b	-	i watched it in the common room and screamed and khan screamed back
+MOW-0444c	-	we’re friends now, me and khan. this is your fault
+MOW-0445	-	people keep asking me what you’re like
+MOW-0445b	-	i say “mean, and she eats rice like it owes her money”
+MOW-0445c	-	they think i’m joking!!
+MOW-0446	-	are you doing anything this weekend or is it the track again
+MOW-0447	-	saw you coming out of that bar in fuchu
+MOW-0447b	-	no judgement!!
+MOW-0447c	-	ok a little judgement
+MOW-0448	-	I WON
+MOW-0448b	-	tell me you saw. tell me you SAW
+MOW-0448c	-	party at my table. you’re invited. you’re always invited (unless you get boring)
+MOW-0449	text	sorry wrong person!!
+MOW-0452	text	Get the whole cafeteria doing something she started.
+MOW-0453	text	Beat König at anything. Arm-wrestling counts.
+MOW-0454	text	Find a hobby that lasts longer than a week.
+MOW-0455	text	Someone new for the middle table.
+MOW-0456	text	The February Stakes. A mile on dirt, her kind of race.
+MOW-0457	text	The Yasuda Kinen.
+MOW-0458	text	The Tenno Sho in autumn, in front of the biggest crowd of the year.
+MOW-0459	text	The Japan Cup Dirt, by more than four lengths.
+MOW-0460	text	Be seen laughing.
+MOW-0461	text	Someone more interesting than the last one.
+MOW-0466	-	{a} adopted {b} for a week and taught her to wave at cameras. {b} hid behind a pillar.
+MOW-0467	-	{a} dragged {b} into a purikura booth. {b} has her eyes shut in every frame.
+MOW-0470	-	{a} challenged {b} to an arm-wrestle at the middle table. {b} looked at the hand until it went away.
+MOW-0471	-	{a} sat at {b}’s table without asking. {b} kept eating. Twenty minutes, a record.
+MOW-0474	-	{a} and {b} had a shouting match about whether planes are cool. They both said yes. It still took an hour.
+MOW-0475	-	{a} paid {b} to build her a remote-control car. She was bored of it before the paint dried.
+MOW-0478	-	{a} tried to start a chant during {b}’s prayers. {b} out-shouted her.
+MOW-0479	-	{a} dropped {b} from the middle table. {b} didn’t notice for a week.
+MOW-0481	-	{a} asked {b} for a perfume nobody else has. {b} is still working on it.
+MOW-0483	-	{a} collected someone new at dinner.
+MOW-0484	-	{a} stopped talking to a girl at her table. Nobody knows why, including the girl.
+MOW-0487	-	{a} ran sprints with half her table watching.
+MOW-0487b	-	{a} trained on the dirt until dark, shouting at herself.
+MOW-0488	-	{a} spent a day in bed with a new magazine, and the next day with a newer one.
+MOW-0489	-	{a} found a new crêpe stand in Harajuku. She already hates it.
+MOW-0489b	-	{a} took six girls bowling in Ikebukuro and got banned from lane nine.
+MOW-0499	-	{who} holds it up to the light. “Nobody has this yet. NOBODY.” She shows the whole table before she remembers to say thank you.
+MOW-0500	-	{who} turns it over twice and gasps like someone in a commercial. By lunch three girls want to know where you got it.
+MOW-0503	-	{who} says “cute!” and means it for about a day.
+MOW-0504	-	{who} puts it on her desk, next to six other cute things.
+MOW-0506	-	{who} says “aw, thanks, babe,” already looking at something else.
+MOW-0508	-	{who} holds it away from her like it smells. “This is a grandma present. Babe.”
+MOW-0509	-	{who} says thank you in the voice she uses for teachers.
+MOW-0512	-	{who} turns it over. “I have this. You gave me this.” She leaves it on the table when she goes.
+MOW-0513	-	{who} looks at it, then at you, for a long time. “Again?”
+MOW-0520	-	Man O’ War teaches you a handshake with eleven steps. A week later she has a new one, and you’re the only one who remembers the old.
+MOW-0521	-	At lunch, Man O’ War rates everyone who walks in out of ten. Your sister gets “a one, but a scary one.”
+MOW-0522	-	Palm reading, since Tuesday. Man O’ War says you’ll meet a tall stranger, and laughs for a long time.
+MOW-0523	text	Man O’ War stands on a chair at the middle table and makes everyone clap for your {race}. You want the floor to open. It doesn’t, and the clapping goes on.
+MOW-0524	text	Man O’ War has cut your result out of the racing paper and taped it inside her locker, between a sumo wrestler and a boy band.
+MOW-0525	text	Man O’ War asks how the race went. You tell her. She’s watching the door before you finish.
+MOW-0526	text	Man O’ War introduces you to some first-years as “my friend who wins things.” You’ve never heard her call anyone a friend.
+MOW-0527	text	Man O’ War yawns while you’re talking. She doesn’t cover it.
+MOW-0528	text	Man O’ War keeps your seat at the middle table even on days you don’t come. A first-year tries to sit in it once.
+MOW-0529	text	Man O’ War pushes a glass of water across the table at lunch without a word. Then she tells a story about a girl back home who “partied.”
+MOW-0548	-	Man O’ War gave my seat to a girl from Hokkaido who has a cow. I didn’t even like the seat. I keep thinking about the seat.
+MOW-0548b	-	Window table again. Nobody asked me a single thing all lunch. I used to pray for that.
+MOW-0549	text	Half of Tracen thinks I drink now. Which, fine, I do, but they got it from Man O’ War holding an invisible can in both hands at the middle table, and the worst part is it was a good impression. That’s exactly how I hold it.
+MOW-0550	text	Man O’ War keeps a box by her door for things she’s done with, and on top there’s a purikura sticker with some girl cut out of it, neatly, with scissors. I don’t want to go in the box. That’s a stupid thing to write down. I don’t want to go in the box.
+MOW-0554	text	She’s already looking at the door.
+MOW-0555	text	Say something interesting. Quickly.

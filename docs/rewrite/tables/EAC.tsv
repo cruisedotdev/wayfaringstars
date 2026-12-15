@@ -1,0 +1,98 @@
+# String table for js/engine/actions.js (EAC)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EAC-0019	name	Sprint Track
+EAC-0019b	-	Gate drills until the bell stops making you flinch.
+EAC-0019c	-	Flying 200-metre sprints, timed to the tenth of a second.
+EAC-0020	name	Pool & Long Loop
+EAC-0020b	-	Lengths in the pool, with the echo bouncing off the tiles.
+EAC-0020c	-	Two laps of the long loop behind the dorms, then a third.
+EAC-0021	name	Hill & Weights
+EAC-0021b	-	Hill repeats until your thighs burn.
+EAC-0021c	-	Squats and deadlifts in the weight room.
+EAC-0022	name	The Wall
+EAC-0022b	-	Wall sits, held until you shake and then a minute longer.
+EAC-0022c	-	Cold-water drills. You count backwards from a hundred.
+EAC-0023	name	Film Room
+EAC-0023b	-	Race tape, frame by frame, looking for the moment the winner found her gap.
+EAC-0023c	-	Pace charts and positioning maps until your eyes ache.
+EAC-0024	name	Media Room
+EAC-0024b	-	Mock press conferences. You practise smiling, and you practise not answering.
+EAC-0024c	-	A fan event, and a long queue of people who want to shake your hand.
+EAC-0067	-	partners-${s.seed}-${s.absTurn}
+EAC-0109	label	Train
+EAC-0109b	desc	Pick a facility and work on one stat.
+EAC-0110	-	Injured (${s.injury.name})
+EAC-0113	label	Rest
+EAC-0113b	desc	Sleep it off. Restores energy, lowers stress.
+EAC-0122	-	Unavailable
+EAC-0124	label	Socialize
+EAC-0124b	desc	Spend the turn with someone. Charisma helps.
+EAC-0124c	null	You don’t know anyone yet
+EAC-0126	label	Go Out
+EAC-0126b	desc	Leave the grounds for a while.
+EAC-0128	label	Somewhere quiet
+EAC-0128b	desc	A shrine, the riverbank or the library.
+EAC-0129	label	Into town
+EAC-0129b	desc	Arcades, cafés and karaoke.
+EAC-0131	label	The night district
+EAC-0131b	-	Bars, betting halls and pachinko. Easy to find trouble here.
+EAC-0131c	-	Betting halls, pachinko and back alleys. Easy to find trouble here.
+EAC-0134	label	Race
+EAC-0134b	desc	Enter a race this turn.
+EAC-0134c	null	Nothing you can enter this turn
+EAC-0135	label	Work a Shift
+EAC-0135b	desc	Earn some money. Costs energy.
+EAC-0138	label	Clinic
+EAC-0138b	-	Treat your injury faster.
+EAC-0138c	-	Physio, and a room where nobody talks.
+EAC-0144	label	Retire
+EAC-0144b	desc	Stop racing for good. This ends the game.
+EAC-0161	label	Summer Camp
+EAC-0161b	desc	Two weeks away. Raises two stat ceilings. Once a year, June to August.
+EAC-0161c	reason	You can’t afford a camp
+EAC-0194	-	Halfway through, your legs stop listening and the session falls apart.
+EAC-0195	-	Pulled hamstring
+EAC-0195b	-	Shin splints
+EAC-0195c	-	Twisted ankle
+EAC-0195d	-	Strained calf
+EAC-0201	-	 ${partners.map((id) => game.name(id)).join(' and ')} ${partners.length > 1 ? 'train' : 'trains'} beside you.
+EAC-0208	-	 ${game.name(best[0])} won’t let you quit on a rep, and you don’t.
+EAC-0211	-	 You can’t pay for the facility, so you train on the riverbank instead.
+EAC-0214	-	The noise in here never lets up.
+EAC-0214b	-	Every clang lands right behind your eyes.
+EAC-0215	-	TRAINING · ${f.name.toUpperCase()}
+EAC-0230	-	You lie awake. The ceiling has a crack in it shaped like a river, and you follow it for hours.
+EAC-0230b	-	You lie awake and listen to the building. You don’t sleep so much as stop moving.
+EAC-0232	-	Another day in bed. It doesn’t help the way it did.
+EAC-0232b	-	You sleep, wake, sleep. The room is starting to feel like a waiting room.
+EAC-0233	-	You sleep through the afternoon. Nobody knocks.
+EAC-0233b	-	You do nothing all day, and it helps more than you expected.
+EAC-0233c	-	You lie on the floor with the lights off and the curtains shut.
+EAC-0234	-	REST
+EAC-0255	-	TIME WITH ${game.content.cast[id].short || game.name(id).toUpperCase()}
+EAC-0268	-	OUT · ${dest.toUpperCase()}
+EAC-0268b	quiet	You walk until the city thins out.
+EAC-0268c	town	You drift through the shopping arcade.
+EAC-0268d	night	The night district smells of fryer oil and spilled beer.
+EAC-0283	-	CAMP · ${c.name.toUpperCase()}
+EAC-0283b	null	Two weeks at ${c.name}. ${c.desc}
+EAC-0285	-	Summer camp: ${c.name}.
+EAC-0290	-	A SHIFT
+EAC-0290b	-	Stocking shelves at a konbini until midnight.
+EAC-0290c	-	Washing dishes behind a ramen counter.
+EAC-0290d	-	Hauling crates at the fish market before dawn.
+EAC-0297	-	Ice, ultrasound and a doctor who never looks up from the chart.
+EAC-0300	-	 You’re cleared.
+EAC-0301	-	 The ${s.injury.name.toLowerCase()} needs ${s.injury.turns} more turn${s.injury.turns === 1 ? '' : 's'}.
+EAC-0303	-	CLINIC
+EAC-0316	-	path:
+EAC-0323	-	Unknown action ${sel.action}
+EAC-0342	-	You spend the afternoon with ${game.name(id)}.
+EAC-0351	-	Entered: ${game.content.calendar.byId[sel.raceId]?.name}.
+EAC-0352	-	Withdrawn: ${game.content.calendar.byId[sel.raceId]?.name}.
+EAC-0355	-	Paid ${fmtMoney(paid)} off your debt.
+EAC-0376	-	Bet ¥${stake.toLocaleString()} on ${row.name} (${row.odds}×) in the ${board.race.name}.
+EAC-0391	-	Your bet on ${b.runnerName} came in: +¥${payout.toLocaleString()}.
+EAC-0391b	-	${b.runnerName} finished ${ordinal(place)}. The ticket is worthless now.

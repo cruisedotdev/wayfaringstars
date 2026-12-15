@@ -1,4 +1,5 @@
 // Tiny DOM helpers. No framework: h(tag, attrs, ...children).
+import { sfx } from './sfx.js';
 
 export function h(tag, attrs, ...kids) {
   const [name, ...classes] = tag.split('.');
@@ -64,6 +65,7 @@ export function toast(text, kind = 'info', ms = 5200) {
   if (!root) return;
   const t = h(`div.toast${kind === 'big' ? '.big' : ''}`, text);
   root.appendChild(t);
+  sfx.play(kind === 'big' ? 'toastBig' : 'toast', { gap: 120 });
   while (root.children.length > 5) root.removeChild(root.firstChild);
   setTimeout(() => t.remove(), kind === 'big' ? ms * 1.6 : ms);
 }
@@ -79,6 +81,7 @@ export function modal(build, { dismissable = true } = {}) {
     const back = h('div.modal-back');
     const close = (v) => {
       if (!back.isConnected) return;
+      sfx.play('close');
       back.remove();
       modalDepth--;
       document.removeEventListener('keydown', onKey, true);
@@ -89,6 +92,7 @@ export function modal(build, { dismissable = true } = {}) {
     if (dismissable) back.addEventListener('click', (e) => { if (e.target === back) close(null); });
     document.addEventListener('keydown', onKey, true);
     root.appendChild(back);
+    sfx.play('open');
     const f = back.querySelector('button:not(:disabled), textarea, input');
     if (f) f.focus();
   });

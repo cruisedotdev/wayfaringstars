@@ -1,0 +1,13 @@
+# String table for js/engine/entries.js (EEN)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EEN-0057	-	Entries closed
+EEN-0059	-	Entered for the ${clash.name} that weekend
+EEN-0068	-	Entered for the ${race.name} (${race.grade}, ${year}).
+EEN-0082	-	Withdrew from the ${e.name} after entries closed. It was noticed.
+EEN-0083	-	Withdrew from the ${e.name}.
+EEN-0114	-	Withdrawn from the ${e.name} on medical grounds.
+EEN-0115	-	Withdrawn from the ${e.name} (injured).
+EEN-0120	-	Scratched from the ${e.name}. The stewards write your name down.
+EEN-0121	-	Scratched from the ${e.name}.

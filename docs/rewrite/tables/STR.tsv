@@ -1,0 +1,312 @@
+# String table for js/content/paths/eureka_luft/depth/stress.js (STR)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+STR-0063	-	${n}th
+STR-0064	-	Zero
+STR-0064b	-	One
+STR-0064c	-	Two
+STR-0064d	-	Three
+STR-0064e	-	Four
+STR-0064f	-	Five
+STR-0087	-	G1
+STR-0087b	-	G2
+STR-0087c	-	G3
+STR-0087d	-	G1
+STR-0093	sub	A bad stretch
+STR-0097	title	RINGING
+STR-0101	-	You wake at four with a whine in your left ear, thin and high, like a mosquito that never lands.
+STR-0102	-	The door in your head, the one it took a year to build, won’t shut. You lean on it all morning.
+STR-0103	-	By seven everything has edges again. Somebody in the next room is peeling an orange, and you can hear every strip of peel come away.
+STR-0104	-	!! Next door, they split the orange in half.
+STR-0105	-	You put the plugs in. They don’t help, and you leave them in anyway.
+STR-0110	title	23:52
+STR-0114	-	You know the date before you open your eyes.
+STR-0116	-	Your room is at the top of the east staircase. You wait at the door until the corridor is empty, and then you go down holding the rail. You never hold the rail.
+STR-0118	-	Nobody here knows what today is, and you don’t tell them.
+STR-0120	-	All day you keep checking the time.
+STR-0121	-	At 23:52 you’re sitting on the edge of the bed with your boots in your hand. You don’t remember picking them up.
+STR-0125	title	HOUSE PAPER
+STR-0130	-	Someone has slid a typed sheet under your door, on house paper: the room list for the season.
+STR-0131	-	~ “East stair, top floor. LÜFT, E. (readmitted).”
+STR-0132	-	Everyone else on the list just has a name.
+STR-0134	-	An envelope on house paper, cream and stiff as card, with the crest in sapphire on the flap.
+STR-0135	-	For a second you let yourself think the address is in your sister’s hand.
+STR-0135b	-	For a second you let yourself think the address is in your stepmother’s hand.
+STR-0136	-	It’s from the records office. The register is being brought up to date, and they need your signature on the release, for the file. They’ve put in a pen.
+STR-0137	-	You sign. Your hand puts the two dots over the Ü exactly level, the way the Institute taught it.
+STR-0143	title	RACE DAY
+STR-0148	-	You dream you can hear.
+STR-0149	-	Nothing happens in it. It rains, and somebody in another room is laughing at something, and you can hear both.
+STR-0150	-	You wake up and lie very still, the way you would to keep a tune in your head.
+STR-0151	-	It goes anyway.
+STR-0153	-	You dream it’s race day and you’re late.
+STR-0154	-	It’s the ${e.name}. You know that the way you know things in dreams.
+STR-0155	-	The field is already loaded. Your stall is the only empty one, and the handler is holding it open, and your legs won’t go faster than a walk.
+STR-0156	-	!! The bell rings and the gates crash open.
+STR-0157	-	They go without you. You wake up with your feet pushing at the end of the bed.
+STR-0158	-	It’s four in the morning. You don’t try to get back to sleep.
+STR-0164	title	THE BACK PAGE
+STR-0168	-	The Sport-Welt is on the breakfast table, folded open at the racing. Your sister is at the other end of the same table, eating porridge. She doesn’t look up.
+STR-0169	-	Somebody has left the racing paper on the cafeteria table, open at the back page.
+STR-0170	-	The Saturday racing paper gives the foreign results one column on page eleven, and one photograph.
+STR-0173	-	König won the ${r.race} from the front, the way she always does, and nobody else made the photo.
+STR-0174	-	König was ${ord(r.place)} in the ${r.race}. They’ve given her the photo anyway.
+STR-0175	-	The photograph is König on the gallops, looking at the camera as if it asked her something stupid.
+STR-0177	-	You fold the page so she’s on the inside. Then you open it again and look at her left hand.
+STR-0181	title	THE FIRST
+STR-0185	-	Rent day. Seventy thousand yen to Mrs. Kanda, who counts it at the till between two orders of ramen and says nothing, which means it’s all there.
+STR-0187	-	Rent day. Forty-five thousand from you and forty-five from Khan, who pays her half in an envelope with a prayer written across the front.
+STR-0188	-	The laundromat owner counts it on top of the change machine while the dryers go round.
+STR-0189	-	Rent day. Ninety thousand yen in an envelope, down to the laundromat owner, who counts it on top of the change machine while the dryers go round.
+STR-0190	-	That leaves {money}.
+STR-0191	-	The debt went up again this morning. It’s {debt} now.
+STR-0192	-	You do the sums on the back of a receipt, and then again, slower, as if that might change them.
+STR-0196	title	IBARAKI
+STR-0201	-	The phone rings. It’s your grandmother, who says calls are a waste of money and never makes them.
+STR-0202	-	grandmother: Your father telephoned.
+STR-0203	-	grandmother: He asked how you were. I told him you were eating. Are you?
+STR-0204	-	player: Did he leave a number?
+STR-0205	-	grandmother: He said you have it.
+STR-0206	-	You do. It’s been on a slip of paper in the back of your diary since Bavaria.
+STR-0208	-	A fax comes for you in your grandmother’s careful katakana, the kind you’d write for a foreigner.
+STR-0209	-	~ “Your father telephoned. He asked how you are. I told him you were eating. Are you?”
+STR-0210	-	~ “He says you have his number.”
+STR-0211	-	You do. It’s been on a slip of paper in the back of your diary since Bavaria.
+STR-0217	title	RENOVATIONS
+STR-0222	-	A notice in the Dormitory B lobby: new pipes, one floor at a time, 08:00 to 17:00, about three weeks. Thank you for your patience.
+STR-0223	-	Your floor is first.
+STR-0224	-	!! A drill starts in the wall behind your bed.
+STR-0225	-	Khan sings over it, to help. It doesn’t help.
+STR-0226	-	By Thursday you’re sleeping in the afternoons in the empty stand, with your hood up and your back to the wind.
+STR-0229	-	The house is re-leading the chapel roof. Hammers from first light, and a workman on the scaffold outside your window with a radio.
+STR-0230	-	!! The workman turns his radio up over the hammers.
+STR-0231	-	The foreman says three weeks. The elders say it has needed doing since 1911.
+STR-0234	-	The city is digging up the road outside. A jackhammer from eight, and a generator all night to keep the lights on over the hole.
+STR-0235	-	!! The generator coughs back to life at three in the morning.
+STR-0236	-	The sign on the barrier says three weeks, under a cartoon of a workman bowing.
+STR-0241	title	A COLD
+STR-0245	-	It starts as a scratch at the back of your throat, and then it moves in.
+STR-0246	-	Your ears block up. Everything sounds like it’s underwater except your own chewing, which is enormous.
+STR-0248	-	khan: You sound like a goat down a well, my damp, pitiable little creature. Salt tea. Drink all of it, the goddesses insist.
+STR-0249	-	It’s disgusting. She stands over you until you’ve finished it.
+STR-0250	-	You buy lemons on the way home and forget what they were for.
+STR-0251	-	A week later you still can’t taste anything. You sleep ten hours and wake up tired.
+STR-0256	title	NO REASON
+STR-0260	-	Nothing happened.
+STR-0261	-	~ I went back through the whole week like a coat pocket and there’s nothing in it, no letter, no bad race, nobody said a word to me, it just came back..!
+STR-0262	-	It sat down on the end of the bed some time in the night. It’s there when you wake up.
+STR-0263	-	voice: Missed me?
+STR-0268	title	EIGHT HOURS
+STR-0272	-	You keep working out what time it is in Tokyo. Eight hours ahead, seven in summer. You do the sum forty times a day.
+STR-0273	-	Nobody here prays at you. In Room 214 you used to lie awake wishing for exactly that.
+STR-0274	-	At five, long after the bells, you catch yourself waiting for the drum.
+STR-0274b	-	At five you catch yourself with a palm flat on the floorboards, waiting to feel the drum come up through them.
+STR-0275	-	It doesn’t come.
+STR-0280	title	RED MARKER
+STR-0284	-	Hisame has written the date of the year-end review at the top of her whiteboard and boxed it twice in red.
+STR-0285	-	Under it is a column for this year’s results. Nothing in it is enough yet.
+STR-0286	-	trainer: You know what goes in that column.
+STR-0287	-	player: I know.
+STR-0288	-	trainer: Then I won’t say it.
+STR-0289	-	She doesn’t, all week. She doesn’t rub the box out either.
+STR-0293	title	REPLAY
+STR-0297	-	You keep running the {race} in your head.
+STR-0298	-	In bed you find the stride where it went, three hundred metres out, and you go back and fix it, and then you go back to the gate and run the whole thing again, and you still come {place}.
+STR-0299	-	By the end of the week you’ve run it about two hundred times.
+STR-0303	title	MOUTHS
+STR-0307	-	You watch mouths all day. By lunch the backs of your eyes ache with it.
+STR-0308	-	People talk to you slowly now, facing you, with their whole faces, the way you’d talk to a tourist.
+STR-0309	-	In the afternoon somebody calls your name three times from behind you. You find out at dinner, from somebody else.
+STR-0310	-	You go to bed at eight so nobody can say anything else.
+STR-0315	title	NOTHING MUCH
+STR-0319	-	Something’s wrong this week. You can tell from other people’s faces.
+STR-0320	-	You sleep four hours and run twenty kilometres before breakfast, and your legs don’t mention it.
+STR-0321	-	Khan writes ARE YOU OK in your notebook in capitals and pushes it across. You write FINE under it and underline it twice, because she looks like she needs it underlined.
+STR-0322	-	On the way out you take the stairs four at a time. Somebody at the bottom has her hand over her mouth.
+STR-0327	title	FASTER
+STR-0331	-	Everything is too slow this week. You stand at the crossing and the light takes about a year.
+STR-0332	-	You take the morning gallop flat out from the first furlong and hold it there until your legs go out from under you on the bend.
+STR-0333	-	Lying on the turf, you laugh. You can feel it in your ribs.
+STR-0334	-	Someone is running towards you across the infield with her mouth wide open.
+STR-0340	title	THREE A.M.
+STR-0343	-	You stop sleeping.
+STR-0344	-	It goes an hour at a time, the way it did after the stairs, and by the end of the week you’re awake at three every morning, looking at the ceiling.
+STR-0345	-	You don’t mind. You do sit-ups until it gets light.
+STR-0346	-	At three in the morning you can hear a tap dripping two floors down.
+STR-0346b	-	There’s nothing to listen to. You watch the curtain move instead.
+STR-0363	title	THE SCRUM
+STR-0363b	sub	After morning work
+STR-0367	-	They’re at the rail again, more of them than last time. One of them has brought a stepladder.
+STR-0368	-	The man from the racing paper who only wanted coffee is still there, at the back now, behind a wall of zoom lenses.
+STR-0369	-	There are eleven of them at the rail this morning. A year ago there was one man from the racing paper, and mostly he wanted coffee.
+STR-0371	-	The porter keeps them outside the fence, so they shout through it.
+STR-0372	-	!! They all shout your name at once.
+STR-0373	-	All those mouths make your name at once. It looks like feeding time.
+STR-0374	-	reporter: Glass Ears! Over here, Glass Ears!
+STR-0376	-	reporter: What do you think about in the gate?
+STR-0377	-	reporter: They say you don’t sleep before a big race. True?
+STR-0378	-	reporter: Who do you want to beat most?
+STR-0380	-	reporter: Is König afraid of you?
+STR-0381	prompt	They’re waiting.
+STR-0382	text	Answer one. Just the one.
+STR-0383	-	You answer the quietest of them. The rest write it down too.
+STR-0384	text	“She’s the tallest person I know. She’s afraid of doorframes.”
+STR-0384b	lockText	You’d say it wrong, and they’d print it.
+STR-0386	-	They laugh. Sunday’s paper runs it under a photo of your sister ducking through the door of the weighing room.
+STR-0387	text	Say “yes” to everything.
+STR-0388	-	“Yes,” you say, to all of it. It takes them four questions to notice.
+STR-0389	text	Walk through them.
+STR-0390	-	They part for you the way squires used to part for your sister. Sunday’s paper runs a photo of the back of your head.
+STR-0397	title	TAKE FOUR
+STR-0397b	sub	Six in the morning
+STR-0400	-	A German TV van is parked on the road outside the Institute. The porter won’t open the gate for them, so they film you through the bars.
+STR-0401	-	A TV van is parked across the Tracen gate at six in the morning, with a dish on the roof and a presenter in a pink coat holding her microphone like a torch.
+STR-0402	-	A TV van is parked outside the laundromat at six in the morning, with a dish on the roof and a presenter in a pink coat holding her microphone like a torch.
+STR-0403	-	A TV van is parked outside Mrs. Kanda’s at six in the morning. She’s out on the step in her apron, telling the crew which side of the street to stand on.
+STR-0404	-	They want you to run past the camera. Naturally, they say, the way you do every morning.
+STR-0405	-	You run past. They want it again from the left. Then again, slower, so the camera can keep up.
+STR-0406	-	!! The clapperboard cracks at the start of every take.
+STR-0407	-	Khan wanders through the back of take three in her prayer shawl, waving at the camera with both arms.
+STR-0408	-	reporter: Could you smile on this one? Just at the end?
+STR-0409	prompt	Take four.
+STR-0410	text	Smile at the end.
+STR-0410b	lockText	Smile like what? Like a person?
+STR-0412	-	It goes out that night, eleven seconds at the end of the sport. You look almost happy. You watch it twice to make sure.
+STR-0413	text	Run straight through the shot.
+STR-0414	-	That’s the take they use. They put dramatic music under it.
+STR-0415	text	Go back inside.
+STR-0416	-	They film the door shutting behind you, and that’s what goes out that night, under a voice-over about pressure.
+STR-0423	title	THE BLUE CAN
+STR-0423b	sub	A hotel lobby in Shinjuku
+STR-0426	-	A man from a sports-drink company buys you lunch in a hotel lobby in Shinjuku. He has a folder with your name on the front, spelled right, umlaut and all.
+STR-0427	-	stranger: One year. Three posters, one commercial, and the can on your shoulder at every race.
+STR-0428	-	stranger: And a smile, of course. Our customers like a smile.
+STR-0429	-	There’s a fountain in the middle of the lobby. You can hear every drop land.
+STR-0430	-	He writes the figures on a napkin for you, very neatly, and turns it round.
+STR-0431	-	The number on the last page has more zeroes than your stipend ever had.
+STR-0432	prompt	He slides a pen across.
+STR-0433	text	Sign.
+STR-0434	-	He shakes your hand with both of his. You’ve never drunk the stuff. You suppose you will now, on camera.
+STR-0435	text	Sign, and tell him you don’t smile.
+STR-0435b	lockText	Say that and he’ll take the folder back.
+STR-0437	-	stranger: ...We can work with serious. Serious sells too.
+STR-0437b	-	He writes something in the margin. It knocks a zero off the bonus.
+STR-0438	text	Leave the folder on the table.
+STR-0439	-	His office faxes twice more that month. The second fax asks if you know anyone else.
+STR-0446	title	THE NAME
+STR-0446b	sub	Königsstätten
+STR-0450	-	The elders send for you. A long table, the headmistress at one end and your sister at the other, and the house register open between them.
+STR-0451	-	zwischenzug: Every racer of this house runs under its name. The world list prints yours with nothing in front of it.
+STR-0452	-	zwischenzug: Sign, and the board will say Königsstätten before it says Lüft.
+STR-0453	prompt	The pen is already uncapped.
+STR-0454	text	Sign.
+STR-0455	-	The next list has it: KÖNIGSSTÄTTEN · EUREKA LÜFT, the longest name on the board. You check it every morning to make sure it’s still there.
+STR-0456	text	Keep your own name.
+STR-0457	-	zwischenzug: Noted.
+STR-0457b	-	At the far end of the table your sister moves one pawn on the pocket set by her elbow.
+STR-0460	-	House paper, cream and sapphire, signed by an elder you half remember from the far end of a long table.
+STR-0461	-	~ “The international press refers to you as Eureka Lüft of Königsstätten. The house has not authorised this, and asks that you correct it wherever it appears.”
+STR-0462	-	~ “The house notes your recent results with interest.”
+STR-0463	prompt	Your next interview is on Thursday.
+STR-0464	text	Correct them.
+STR-0465	-	player: Eureka Lüft. Just that.
+STR-0465b	-	Four papers run it the next morning as a story about the house.
+STR-0466	text	Let them print whatever they like.
+STR-0467	-	They keep printing it. The house doesn’t write again, and for weeks you wait for it to.
+STR-0475	title	ONE WORD
+STR-0475b	sub	A message
+STR-0478	-	Your phone buzzes once at eleven at night. She’s two floors up.
+STR-0479	-	Your keitai buzzes once at eleven at night. In Bavaria it’s the middle of the afternoon.
+STR-0480	-	~ König: “${WORD[worldRank(ctx)] || 'Close'}.”
+STR-0481	-	It takes you a second to see that it’s your place on the world list. So she’s been counting too.
+STR-0482	prompt	The cursor blinks.
+STR-0483	text	“One.”
+STR-0484	-	You send it before you can think better of it. She doesn’t answer.
+STR-0485	text	“I know.”
+STR-0486	-	Less than a minute later: “Good.”
+STR-0487	text	Don’t answer.
+STR-0488	-	You leave it open on the screen until the battery dies.
+STR-0495	title	TOP TWENTY
+STR-0495b	sub	The world list
+STR-0501	-	You’re ${ord(n)}.
+STR-0501b	-	Someone has drawn a box round the top three. Your name is in it, with your sister’s.
+STR-0501c	-	You’re ${ord(n)}.
+STR-0504	-	There’s a chalkboard by the refectory door for the house racers’ entries. Somebody has put up a second one beside it: the world list, top twenty, in a squire’s round hand.
+STR-0506	-	The squires read it on the way in to breakfast, and all through breakfast they keep looking down the table at you.
+STR-0509	-	Somebody has started keeping the world list on the whiteboard by the cafeteria tray return, top twenty, in marker.
+STR-0511	-	Every lunchtime the first-years stop to read it. Then they look at you, and then at what’s on your tray.
+STR-0512	-	You start eating standing up, by the window.
+STR-0515	-	The laundromat owner has taped the world list to the change machine, top twenty, with your name circled in red.
+STR-0517	-	People read it while their sheets dry. Then they watch you come down the stairs with your kit bag.
+STR-0520	-	Mrs. Kanda has taped the world list to the till, next to the health certificate, with your name circled in red.
+STR-0522	-	Customers ask her about you. She tells them you’re upstairs. You start using the back stairs.
+STR-0545	-	My ears have gone bad again and I don’t know why, nothing happened, I didn’t go anywhere loud, they just decided..! Somebody tore a page out of a notebook at lunch and I nearly threw my tray at her.
+STR-0546	-	Sat up till 23:52 with my boots in my hand like an idiot. Then it was 23:53 and nothing happened, of course nothing happened, it’s a date on a calendar. I fell asleep still holding them.
+STR-0548	-	(readmitted). Typed, in brackets. Every other girl on that sheet is just a name, and I’m the only one who comes with a note in case anybody wonders what I’m doing back here..!
+STR-0549	-	Signed my own release, for their file, with their pen. Put the dots on the Ü dead level the way they taught me, and it came out perfect, and I hated how good it looked.
+STR-0551	-	Dreamt I could hear. Rain, mostly, and somebody laughing in another room. Woke up and lay there dead still trying to keep it, like a song, like an idiot. Gone by six.
+STR-0552	-	Late for the gate again, in the dream. I have never once been late for anything, I sit in the car park for an hour before a race..! Doesn’t matter. Awake at four.
+STR-0553	-	Z. in the paper. Folded it so she was on the inside, then unfolded it to look at her left hand. Perfect. Of course it is.
+STR-0554	-	Rent. Did the sums four times on the back of a receipt and got the same number four times, so at least I can still add.
+STR-0555	-	He rang Ibaraki. Not me, Ibaraki. I’ve had his number the whole time, it’s right here in the back of this book, and tonight I looked at it for an hour as if it might dial itself.
+STR-0557	dorm	Drills. In the wall, all day, for three weeks, the notice says. I slept in the empty stand this afternoon with my hood up and honestly it was the best hour I’ve had all week.
+STR-0558	house	The chapel roof. Hammering from first light, and a man up there with a radio. The elders say it has needed doing since 1911, so I’d like to know why it had to be this month.
+STR-0559	free	The hole in the road. Jackhammer all day, generator all night. The little bowing man on the sign is the only one who’s sorry.
+STR-0560	solo	The hole in the road. Jackhammer all day, generator all night. The little bowing man on the sign is the only one who’s sorry.
+STR-0563	-	Khan made me drink salt tea. I still can’t taste anything, which turned out to be lucky.
+STR-0564	-	Cold. Can’t breathe through my nose or taste anything, and there’s a bag of lemons on the windowsill and I have no idea why I bought them. Otherwise fine, honestly.
+STR-0565	-	Nothing happened. I keep writing that. Nothing happened and here it is anyway, sitting on the end of the bed like it pays rent.
+STR-0566	-	Worked out what time it is in Tokyo about forty times today. Wrote her a letter and didn’t send it because it was mostly about the weather, which is stupid, she’d have loved the weather, she’d have read it out to the goddesses..!
+STR-0567	-	Hisame’s box is still on the whiteboard. She hasn’t said a word about it. She doesn’t have to, it’s in red, she went round it TWICE.
+STR-0568	-	Ran the {race} in my head about two hundred times today. Fixed it in maybe a hundred and ninety of them. Still came {place}.
+STR-0569	-	Somebody called my name three times behind me today and I kept walking, and I only found out at dinner. She thinks I was being rude. Fine. Rude I can do.
+STR-0570	-	Bad week, apparently. Everybody’s faces say so. I feel fine. Ran twenty kilometres.
+STR-0571	-	Fell on the bend at full speed. Laughed. Nobody else did.
+STR-0573	-	Not sleeping. Doesn’t matter. Did four hundred sit-ups.
+STR-0574	-	Awake at three again. I’ve named the cracks in the ceiling. The long one is Heinrich.
+STR-0576	-	Bad week. There isn’t one big thing, everything just weighs a bit more every day, like somebody keeps adding a spoon to the scales when I’m not looking.
+STR-0577	-	The good things still happen, I just get them a day late, like the post. Something nice happened at lunch on Tuesday and I felt it on Wednesday night, on my own.
+STR-0578	-	Laced my left boot four times this morning. It was fine the first time. I just couldn’t tell.
+STR-0579	-	Counting again. Two hundred and six dots on the ceiling, thirty-one floor tiles from the bed to the door, and I did the tiles twice because I thought I’d skipped one. I hadn’t.
+STR-0580	-	Didn’t cry. Wanted to all day, like a sneeze that won’t come.
+STR-0581	-	It always lifts. I know it does, I’ve written it in here myself three times, I can see my own handwriting saying so..! I just can’t feel the lifting part from in here.
+STR-0584	-	Snapped at a squire for dropping a boot. She’s twelve. I went and found her afterwards to say sorry and she flinched before I’d opened my mouth.
+STR-0585	-	Snapped at Khan over nothing, over a sock. She snapped back twice as loud, which honestly helped.
+STR-0586	-	Snapped at the girl in the konbini over nothing, over change. Went back later to apologise. She looked more frightened the second time.
+STR-0588	-	Hisame asked if I was all right and I said yes so fast she wrote something down.
+STR-0589	-	It’s doubled up on itself this week. The grey, and then this on top of the grey, like wearing two wet coats at once.
+STR-0590	-	Started a letter to S. Got as far as the “Dear” before I remembered. Wrote the rest anyway. It’s under the mattress.
+STR-0591	-	Had a drink to take the edge off. Then three. The edge is still there and now my head hurts too.
+STR-0592	-	Z. stopped me in the yard and looked at me for a long time, and then walked on. She always knows when I’m like this, even when we were small she knew. She has never once said so.
+STR-0593	-	The dryers downstairs go all night. Usually I like them. This week every single one of them is going round inside my skull.
+STR-0594	-	Couldn’t follow anything at dinner, too many mouths at once. Nodded in the right places, I think. Somebody laughed and I laughed late.
+STR-0595	-	Top ten in the world, more or less, and I can’t make myself eat breakfast. Somebody should put that on the board.
+STR-0596	-	They keep asking. Fine.
+STR-0596b	-	Didn’t sleep. Didn’t need to.
+STR-0596c	-	Ran until it got dark. Then ran in the dark.
+STR-0600	text	She sent me my own number. That’s all, one word. I’ve been looking at it all night like it’s a move I have to answer.
+STR-0602	text	Ran past the same lamppost eleven times for the television. The lamppost came out of it better than I did.
+STR-0604	text	Signed. My face is going on a can of something I’ve never tasted, so I bought one at the konbini on the way home. It tastes blue.
+STR-0614	-	Told you it wasn’t over.
+STR-0615	-	Lie down if you like. It’ll still be here when you get up.
+STR-0616	-	Four days. Five. Maybe this is just you now.
+STR-0617	-	You were doing so well. Weren’t you?
+STR-0618	-	Everybody can see it on you.
+STR-0619	-	Go on, blame the week.
+STR-0620	-	Make yourself smaller.
+STR-0621	-	Count the tiles again. You lost your place.
+STR-0622	-	Look how careful they’re being with you.
+STR-0623	-	Nothing happened, and look at the state of you.
+STR-0624	-	Twice the weight. Same legs.
+STR-0625	-	Hear that? Of course you do.
+STR-0626	-	She said it twice. You missed it twice.
+STR-0627	-	Top ten in the world and you can’t get your boots on.
+STR-0628	-	Khan, being gentle. You must look awful.
+STR-0629	-	She saw. She’ll never say.
+STR-0630	-	She’s about to ask if you’re all right. Lie better this time.
+STR-0631	-	Faster.
+STR-0632	-	What’s the worst that happens? Find out.
+STR-0633	-	Bad week? Whose?
+STR-0634	-	Let them worry. Somebody should.
+STR-0635	-	Four at a time. Why not five?

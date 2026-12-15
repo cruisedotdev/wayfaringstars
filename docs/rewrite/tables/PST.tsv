@@ -1,0 +1,847 @@
+# String table for js/content/paths/eureka_luft/depth/post.js (PST)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+PST-0068	-	the King George
+PST-0069	-	the Arc
+PST-0070	-	the Grosser Preis von Baden
+PST-0071	-	the Krönungsrennen
+PST-0072	-	the Japan Cup
+PST-0073	-	the Arima Kinen
+PST-0074	-	the autumn Tenno Sho
+PST-0075	-	the spring Tenno Sho
+PST-0076	-	the Takarazuka Kinen
+PST-0077	-	the Coronation Cup
+PST-0078	-	the Prince of Wales’s
+PST-0079	-	the Dubai World Cup
+PST-0080	-	the Breeders’ Cup Classic
+PST-0081	-	the Melbourne Cup
+PST-0085	-	at ten to midnight
+PST-0086	-	just after eleven at night
+PST-0087	-	at two in the morning
+PST-0088	-	at seven in the morning
+PST-0089	-	at one in the afternoon
+PST-0090	-	at half past eleven at night
+PST-0091	-	at half past eleven at night
+PST-0095	-	${n}th
+PST-0109	-	the ${k.race}
+PST-0111	-	Germany
+PST-0120	-	G1
+PST-0123	-	That evening your keitai buzzes. Your sister, from her hotel.
+PST-0123b	-	At four in the morning your keitai buzzes. Bavaria.
+PST-0129	-	You were in ${m.name} yourself, ${ord(m.mine)}, close enough to see all of it.
+PST-0132	-	The Institute sends two buses of squires to ${m.name}. You watch from the rail with your hands in your pockets.
+PST-0133	-	${cap(m.name)} is in Japan, at twenty to eight in the morning here. The squires watch it in the common room in their dressing gowns. You stand at the back, by the door.
+PST-0134	-	Forty squires crowd round the common-room television for ${m.name}. You stand at the back, by the door.
+PST-0137	-	Tokyo
+PST-0138	-	${cap(m.name)} is at Tokyo Racecourse, twenty minutes’ walk away. You watch from the far end of the rail, where the crowd thins out.
+PST-0139	-	!! A hundred thousand people yell as the gates open.
+PST-0141	-	${cap(m.name)} is on Sunday afternoon, at ${m.course}. You watch it ${s.career.status === 'solo' ? 'on Mrs. Kanda’s set over the counter' : s.career.hail === 'tracen' ? 'in the Dormitory B common room' : 'on the little television on top of your fridge'}.
+PST-0142	-	You keep the sound off.
+PST-0149	-	on Mrs. Kanda’s set over the counter, after closing, with the chairs up on the tables
+PST-0150	-	in a booth at the all-night manga café by Fuchu station, on a television the size of a lunchbox
+PST-0151	-	in the Dormitory B common room
+PST-0152	-	on the little television on top of your fridge
+PST-0154	-	${cap(m.name)} is on the satellite racing channel ${when}, Tokyo time. You watch it ${where}.
+PST-0155	-	You keep the sound off.
+PST-0166	title	FOUR HUNDRED AND TWELVE
+PST-0166b	sub	The Star Exchange Program
+PST-0169	-	The Director calls you into her office to show you a graph. She has drawn it in green felt-tip on the back of a cafeteria menu.
+PST-0170	-	director: Aha! Look at that line, dearie. Look at it go.
+PST-0173	-	The Director finds you in the laundromat under your flat at nine at night, with a cafeteria menu folded in her coat pocket. You don’t ask how she knew where you live.
+PST-0174	-	There’s a graph on the back of it in green felt-tip. She holds it up over the folding table.
+PST-0177	-	The Director sits down next to you at Mrs. Kanda’s counter and orders the miso without looking at the menu. She’s been here before.
+PST-0178	-	She’s brought her own menu, from the Tracen cafeteria. There’s a graph on the back in green felt-tip.
+PST-0181	-	A letter from Tokyo on Tracen paper. Folded inside it is a cafeteria menu with a graph on the back, in green felt-tip.
+PST-0183	-	The line goes up. That’s all it does.
+PST-0185	-	~ “Four hundred and twelve applications for the second intake. For twelve seats! In 2001 we had nine, and two of them were the groundsman’s cousins.”
+PST-0186	-	~ “The board has stopped talking about selling the east dormitory. They tell me it was never serious. It was extremely serious, Ms. Germany.”
+PST-0187	-	~ “The first twelve did that. Don’t argue with me. I have a graph.”
+PST-0189	-	director: Four hundred and twelve applications for the second intake. For twelve seats! In 2001 we had nine, and two of them were the groundsman’s cousins.
+PST-0190	-	director: The board wanted to sell the east dormitory for a car park. Now they tell me it was never serious.
+PST-0191	-	director: It was extremely serious.
+PST-0193	-	player: I didn’t finish.
+PST-0194	-	director: You were in the first intake, dearie. Seat seven. The review doesn’t get to take that back.
+PST-0196	-	director: The first twelve did that. Don’t argue with me. I have a graph.
+PST-0198	prompt	You want to argue.
+PST-0199	text	Let her say it.
+PST-0199b	lockText	It’s about somebody else. Wait for it.
+PST-0200	-	You fold the menu into the back of your diary, graph side out.
+PST-0200b	-	player: Okay.
+PST-0200c	-	director: Okay! She says okay. I’ll take okay.
+PST-0201	text	“That was Man O’ War. And my sister.”
+PST-0202	-	You write back and tell her so. Her reply takes nine days and says “Nonsense,” with a small drawing of a flowerbed.
+PST-0203	-	director: Nonsense.
+PST-0203b	-	She draws a little flowerbed in the corner of the graph and won’t explain it.
+PST-0211	title	SEAT SEVEN
+PST-0211b	sub	The second intake
+PST-0214	-	They announce the second intake in the great hall with the same brass band. The alumnae stand at the back. You stand at the very back.
+PST-0216	-	You’re walking past the main gate when you see the brass band’s empty cases stacked on the great hall steps. The second intake. You stop, for no reason you’d say out loud.
+PST-0218	-	You hear the second intake before you see it. The brass band in the great hall carries all the way to the main gate, where you’ve stopped for no reason you’d say out loud.
+PST-0221	-	!! The tuba comes in a beat late and far too loud.
+PST-0222	-	Same player, by the sound of him. Three years and he hasn’t improved.
+PST-0225	-	The new exchange students go up one at a time. Seat seven is a girl from Lyon.
+PST-0226	-	She takes the steps carefully, the way people do after a bad break, even though it’s had three years to mend.
+PST-0227	-	Afterwards she finds you in the corridor and shakes your hand much too hard.
+PST-0228	-	~ “You had my seat.”
+PST-0229	-	player: I kept it warm.
+PST-0230	-	~ “I watched your races on tape. In the hospital, and after.”
+PST-0231	-	She looks at you like you’re somebody she’s heard about. The last people who looked at you like that were in Bavaria, and they’d heard the wrong things.
+PST-0233	-	A girl comes out of a side door in a brand-new Tracen jacket, lost, and asks you in careful English which way is the great hall.
+PST-0234	-	She walks like someone who broke a leg once, a long time ago.
+PST-0235	-	You point. She looks at you again, properly.
+PST-0236	-	~ “You are Lüft. Seat seven. I was supposed to be seat seven.”
+PST-0237	-	player: The girl from Lyon.
+PST-0238	-	~ “Yes. It’s mine now. I asked for it.”
+PST-0239	-	She goes in. You stay at the gate until the doors open again and people start coming out.
+PST-0240	-	She goes in. You stay at the gate until the band stops.
+PST-0242	-	Afterwards you can’t remember what you’d meant to do with the rest of the day.
+PST-0249	title	QUESTIONS
+PST-0249b	sub	The second intake
+PST-0252	-	Hisame has three of the new exchange students running quarters. Between sets she sends them over to you, like paperwork she can’t be bothered with.
+PST-0253	-	trainer: Questions for the alumna. Make them good. She bites.
+PST-0255	-	Word gets round. Three of the new exchange students turn up on the riverbank at dawn in brand-new Tracen tracksuits and stand in a row, waiting for you to finish stretching.
+PST-0256	-	Somebody told them where to find you. You have a fair idea who. She owns a green felt-tip.
+PST-0258	-	The first one wants to know how you deal with the gate, and the second asks about the press.
+PST-0259	-	The third doesn’t ask anything. She’s holding her own elbows. You know that one.
+PST-0260	prompt	They wait.
+PST-0261	text	Tell them how you got here.
+PST-0261b	lockText	The true answer has a bottle in it. Not for three kids you just met.
+PST-0264	-	player: The first time the Director saw me, I was drunk outside the gates at two in the morning. It didn’t stop there. Not for a long time.
+PST-0265	-	player: If it gets like that, find someone with a key. Hisame. The Director. Anyone.
+PST-0266	-	Nobody says anything. The third girl lets go of her elbows.
+PST-0268	text	Teach them how you stand in the gate.
+PST-0270	-	You show them how to breathe out when the doors clang, so the sound lands on empty lungs. It’s the one useful thing the first year taught you.
+PST-0271	-	You don’t tell them why you had to learn it.
+PST-0273	text	Give them your splits and leave it there.
+PST-0274	-	They copy the numbers down very seriously. The third girl writes nothing and watches you the whole time.
+PST-0276	-	trainer: (afterwards, not looking up from the stopwatch) Not bad.
+PST-0282	title	THE WAYFARING STARS
+PST-0282b	sub	The Saturday racing paper
+PST-0284	-	The Saturday racing paper gives a whole page to the Star Exchange Program’s first intake. Somebody at the paper has given you all a name: the Wayfaring Stars.
+PST-0285	-	There’s a photograph of the great hall in January 2002, the twelve of you in a row, squinting at the flashbulbs.
+PST-0286	-	The headline says the Program saved Tracen. The article underneath says it more carefully, and gives up being careful in the last paragraph.
+PST-0288	-	~ Man O’ War, USA. Black Caviar, Königsstätten Bayern. Agnes Flight, Japan. Zugzwang König, Head of Estate, Königsstätten Bayern.
+PST-0289	-	~ Man O’ War, USA. Black Caviar, retired to Victoria. Agnes Flight, Japan. Zugzwang König, Head of Estate, Königsstätten Bayern.
+PST-0291	-	~ Eureka Lüft, Germany (withdrawn).
+PST-0292	-	They’ve spelled the umlaut right, at least. Someone must have argued for it.
+PST-0294	-	~ Eureka Lüft, Germany.
+PST-0295	-	They’ve spelled the umlaut right. Someone must have argued for it.
+PST-0297	-	Your sister leaves the page on your chair in the chess room, folded so your name is on the outside. She doesn’t mention it, all through the game.
+PST-0299	-	Somebody pins it up in the Dormitory B lobby. By evening somebody has drawn a crown on you, and somebody else a moustache on König.
+PST-0300	-	Khan swears the crown was the goddesses. The moustache was definitely her.
+PST-0302	-	The laundromat owner tapes it to the change machine and won’t take it down. People read about you while their sheets dry.
+PST-0303	-	Mrs. Kanda cuts it out with the kitchen scissors and tapes it to the till, next to the health certificate.
+PST-0304	-	You read it twice. It could be about anyone.
+PST-0305	-	You read it once, and leave it on the chair where she put it.
+PST-0306	-	You read it standing up in the konbini and put it back on the rack.
+PST-0313	title	PAGE FOUR
+PST-0313b	sub	The Tracen prospectus
+PST-0316	-	The new Tracen prospectus comes out in February. Mrs. Kanda’s nephew brings a copy because his girlfriend is applying.
+PST-0317	-	You aren’t in it. Then you are: on the back page, in the group photo of the 2002 intake, the blur at the end of the row, half turned away.
+PST-0318	-	Someone has labelled the blur. Seat 7.
+PST-0320	-	The new Tracen prospectus comes out in February. On page four there’s a photograph of you, coming off the final turn at Tokyo with your mouth open.
+PST-0321	-	The caption underneath says ANYONE CAN BELONG HERE.
+PST-0323	-	The Director posts ten copies to the Institute. By supper one is going round the squires’ table.
+PST-0324	-	whisper1: Is that the Duchess?
+PST-0325	-	whisper2: She looks happy.
+PST-0326	-	whisper1: She looks like she’s shouting.
+PST-0327	-	You laugh out loud at it, once, like a cough.
+PST-0329	-	Khan buys nine copies and gives them away to strangers on the Keiō line.
+PST-0330	-	You look at the girl in the photo for a long time. She looks like she was having a good day. You can’t remember it.
+PST-0331	-	You can’t look at it for long. You don’t throw it away either.
+PST-0338	title	THE STAIN
+PST-0338b	sub	Room 214
+PST-0341	-	There’s a waiting list for Room 214. You find out because the first-years next door ask, very politely, when you plan to leave.
+PST-0342	-	The rumour is that it’s lucky. Three of them want to touch the door frame before their debut.
+PST-0343	-	One stays behind after the others have gone, looking past you at the ceiling over your bed.
+PST-0344	-	~ “Is it true the stain looks like Bavaria? My roommate says it’s a duck.”
+PST-0346	-	A letter, forwarded by the Director, from the girl who sleeps in your old bed in Room 214.
+PST-0347	-	~ “Dear Ms. Lüft. Everyone says the water stain on the ceiling over the left bed is shaped like Bavaria. I think it is a duck. My roommate says you will know. Please settle this.”
+PST-0349	-	You’ve spent a lot of nights squinting at that stain.
+PST-0350	prompt	Bavaria, or a duck?
+PST-0351	text	“Bavaria.”
+PST-0352	-	She looks up at it again and nods slowly, like you’ve told her something sad.
+PST-0353	-	You draw a little map in the margin to show where Königsstätten would be. Then you cross it out and send it anyway.
+PST-0354	text	“A duck. It was always a duck.”
+PST-0354b	lockText	You’d have to stop squinting first.
+PST-0355	-	You only ever saw Bavaria because you were looking for it.
+PST-0355b	-	She grins. Her roommate owes her a canned coffee.
+PST-0356	text	“Whatever you need it to be.”
+PST-0357	-	She thinks about that harder than you meant her to.
+PST-0357b	-	It’s a cop-out, and you know it, and you post it anyway.
+PST-0364	sub	Tracen · the main gate
+PST-0364b	title	02:14
+PST-0367	-	Another letter from Tokyo in green felt-tip, this one on the back of a konbini receipt.
+PST-0368	-	~ “Found a girl at the gates last night. Galway, this time. Sober, thank goodness. She reminded me of you anyway. I gave her a pork bun and a seat for the spring.”
+PST-0369	-	~ “They’ve voted for an intake every year now. Every year! I’ll need more gates.”
+PST-0370	-	You read it twice, looking for the part that’s supposed to land.
+PST-0370b	-	You read it on the east stairs and lose count of the steps.
+PST-0373	-	You can’t sleep, so you walk the grounds.
+PST-0373b	-	You’re walking home past Tracen at two in the morning, the long way.
+PST-0374	-	The Director is standing at the main gate with a konbini bag, looking at the empty street.
+PST-0375	-	director: Aha! Ms. Germany. Couldn’t sleep either?
+PST-0376	-	player: What are you doing out here?
+PST-0377	-	director: Checking. I walk the gates most nights. You’d be amazed who turns up.
+PST-0378	-	director: They’ve voted for an intake every year now. And the east dormitory’s getting a new roof. They were going to knock it down for a car park, you know.
+PST-0380	-	player: You said.
+PST-0381	-	director: I’ll say it again at my retirement party. Pork bun?
+PST-0382	-	director: Pork bun?
+PST-0383	-	Two in the bag, still warm.
+PST-0384	prompt	You take one.
+PST-0385	text	Ask her why she let you in.
+PST-0386	-	director: You hit that gate very fast, dearie. I thought, that one isn’t finished.
+PST-0386b	-	director: I was right. I’m nearly always right. Ask anyone except the board.
+PST-0387	text	Eat it and keep her company.
+PST-0388	-	You stand at the gate together until the bag’s empty. Nobody turns up. She seems pleased about that too.
+PST-0396	title	A FEW WORDS
+PST-0396b	sub	The great hall · the intake ceremony
+PST-0398	-	The Director asks you to say a few words at the intake ceremony. You say no. She puts you on the programme anyway, between the brass band and the school song.
+PST-0399	-	Twelve new exchange students in the front row. The girl from Lyon is two rows back, with the rest of the second intake, grinning at you.
+PST-0400	-	You can’t hear whether the microphone is on. You watch the front row to find out. It is.
+PST-0401	-	!! The microphone squeals when you touch it.
+PST-0401b	-	Everybody in the hall flinches. For once it isn’t only you.
+PST-0402	-	One of the twelve is sitting on her hands.
+PST-0403	prompt	The hall waits.
+PST-0404	text	Tell them how you came in.
+PST-0404b	lockText	Tell a whole hall? You? Sit down.
+PST-0406	-	player: Five years ago the Director found me outside that gate at two in the morning, with nowhere to go. She gave me a seat anyway.
+PST-0407	-	player: If you came in carrying something, you can put it down here. Somebody will help. Somebody helped me.
+PST-0408	-	The girl sitting on her hands takes one of them out.
+PST-0410	text	Tell them you didn’t finish.
+PST-0410b	lockText	Tell a whole hall? You? Sit down.
+PST-0412	-	player: I didn’t finish the Program. They sent me down before the end.
+PST-0413	-	player: I’m still running. I live over a noodle shop and I’m still running. That’s all I came to say.
+PST-0414	-	Nobody claps for a second. Then the girl from Lyon does, much too loudly, and the hall catches it off her.
+PST-0416	text	Read the card the Director wrote for you.
+PST-0417	-	It says ANYONE CAN BELONG HERE in green felt-tip. You read it out. The tuba comes in early and drowns the end.
+PST-0419	-	director: (afterwards) Aha! Short. I like short. The board likes short.
+PST-0432	title	A NECK
+PST-0432b	sub	König and Venus Paques
+PST-0439	-	They run the King George at Newbury this year, while Ascot is rebuilt. It’s the first time the two of them have met in Europe.
+PST-0442	-	König takes the lead in the first hundred metres, the way she always does. Nobody goes with her.
+PST-0443	-	Venus Paques sits two lengths behind her the whole way round, grinning.
+PST-0445	-	At the furlong pole Venus comes to her. They go to the line together, stride for stride, and nobody else is in the picture.
+PST-0446	-	At the furlong pole Venus comes past her, and König has nothing left.
+PST-0446b	-	In the straight they both run out of room, and somebody else gets first run.
+PST-0447	-	Venus by a neck.
+PST-0447b	-	Venus by a stride. König is second.
+PST-0447c	-	König fades to ${ord(m.k)}.
+PST-0447d	-	Venus Paques ${ord(m.v)}, König ${ord(m.k)}.
+PST-0449	-	Venus thanks everyone within reach in the unsaddling enclosure: her lad, a steward, the man with the microphone, you. Then she goes and finds König.
+PST-0450	-	Venus thanks everyone within reach: her lad, a steward, the man with the microphone. Then she goes and finds König.
+PST-0452	-	venus: That was the best race of my whole life. Will you teach me now? Please?
+PST-0453	-	You can see her ask. You know what she’s asking.
+PST-0453b	-	You can see her ask König something. König shakes her head.
+PST-0454	-	konig: No.
+PST-0454b	-	Venus beams at her anyway, as if no were a very good start.
+PST-0456	-	${cap(m.name)} isn’t on television in Japan. You get it from the paper on the Monday: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.
+PST-0460	-	Back at the Institute your sister goes straight to the chess room. At midnight she’s still there, playing both sides.
+PST-0461	-	Your sister gets home on the Monday and goes straight to the chess room. At midnight she’s still there, playing both sides.
+PST-0462	-	She doesn’t look up when you lean in the doorway.
+PST-0463	-	konig: She enjoys it.
+PST-0464	-	player: Winning?
+PST-0465	-	konig: All of it.
+PST-0467	-	~ “${cap(ord(m.k))}.”
+PST-0468	-	Ten minutes later, another one.
+PST-0468b	-	~ “She asked again.”
+PST-0478	title	THE FURLONG POLE
+PST-0478b	sub	König and Venus Paques
+PST-0490	-	You see her try it at the thousand. She sits up and slows the field, and Venus Paques waits longer.
+PST-0491	-	She goes for home much too early, and Venus Paques picks her up in the last hundred metres like something dropped.
+PST-0492	-	It goes the same way: König in front, Venus waiting, and then the furlong pole.
+PST-0493	-	Venus wins it. König is ${ord(m.k)}.
+PST-0493b	-	Venus Paques ${ord(m.v)}, König ${ord(m.k)}.
+PST-0494	-	Venus waves to the stand with both arms all the way back to the enclosure.
+PST-0496	-	You get ${m.name} from the back page of the paper, two days late: Venus Paques ${ord(m.v)}, König ${ord(m.k)}. The paper doesn’t say how.
+PST-0498	-	This time the chess board stays in its box.
+PST-0499	-	Your keitai, that evening:
+PST-0499b	-	Your keitai, at four in the morning:
+PST-0499c	-	~ “Same.”
+PST-0502	-	Venus Paques wins ${m.name}. König is ${ord(m.k)}.
+PST-0502b	-	${cap(m.name)}: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.
+PST-0505	-	Venus thanks König before she thanks anyone else. König nods, once, and walks away.
+PST-0506	-	Venus is laughing in the unsaddling enclosure, about nothing anyone can see.
+PST-0507	-	Venus asks König something on the walk back. You don’t need to lip-read to know what.
+PST-0510	-	Nobody in the common room looks at you. You’re grateful.
+PST-0511	-	You don’t stay for the presentation.
+PST-0512	-	You switch it off before the replay.
+PST-0512b	-	You stop reading after the first line.
+PST-0523	title	IT DOESN’T COUNT
+PST-0523b	sub	König and Venus Paques
+PST-0530	-	König leads from the gate and is never caught. Venus Paques finishes ${ord(m.v)} and is the first to congratulate her.
+PST-0531	-	You read about ${m.name} in the paper, two days late. König from the gate, never caught. Venus Paques ${ord(m.v)}.
+PST-0533	-	Venus gets to her before the stewards do and hugs her round the neck, laughing.
+PST-0534	-	venus: You were wonderful! Will you teach me? Please?
+PST-0535	-	König stands very straight until she lets go.
+PST-0537	-	konig: It doesn’t count.
+PST-0537b	-	player: You won.
+PST-0537c	-	konig: She was pleased for me.
+PST-0538	-	~ “Doesn’t count.”
+PST-0538b	-	And then:
+PST-0538c	-	~ “She was pleased.”
+PST-0548	title	WARTEZUG
+PST-0548b	sub	A waiting move
+PST-0551	-	Sunday, board twenty. Your sister sets the pieces up and doesn’t touch them.
+PST-0552	-	konig: She doesn’t race me. She waits for me to finish.
+PST-0553	-	player: You lead from the first stride. She knows exactly where you are for twenty-four hundred metres. She can see your whole plan from behind it.
+PST-0554	-	konig: There is no other plan.
+PST-0555	prompt	The board is set.
+PST-0556	text	Push her king’s pawn one square, not two.
+PST-0558	-	player: Then make her move first. Slow it down in the middle, so she has to come to you before she wants to.
+PST-0559	-	König looks at the pawn for a long time.
+PST-0560	-	konig: Wartezug.
+PST-0561	-	player: A waiting move. Nobody likes it when somebody else picks the moment.
+PST-0562	-	konig: I don’t.
+PST-0564	text	“Don’t lead. Sit behind her for once.”
+PST-0566	-	konig: No.
+PST-0567	-	That’s the whole answer. You knew it would be.
+PST-0568	-	She plays the game out in silence and wins in thirty-one moves. Around move twenty she stops looking at the board and starts looking at you, as if she’s working something out.
+PST-0572	-	You can’t sleep, so you draw the race as a chess game on the back of a betting slip.
+PST-0573	-	A white pawn charges up the middle on the first move. A black queen sits on the back rank and doesn’t move at all until move forty.
+PST-0574	prompt	It’s obvious once it’s on paper.
+PST-0575	text	Draw the pawn one square forward instead of two, and post it to Bavaria.
+PST-0577	-	It costs a hundred and ten yen to send a betting slip to Germany. The man at the post office counter weighs it twice anyway.
+PST-0578	-	Twelve days later, a postcard of the Institute chapel. One word on the back, in her hand:
+PST-0579	-	~ “Wartezug.”
+PST-0581	text	Throw it away. She won’t take racing advice from you.
+PST-0582	-	You put it in the bin under the sink. In the morning you nearly take it out again.
+PST-0582b	-	She’ll work it out herself. She usually does, the hard way.
+PST-0593	title	LOOKING AT HER BACK
+PST-0593b	sub	König and Venus Paques
+PST-0604	-	König takes the lead from the gate, like always.
+PST-0606	-	At the thousand-metre pole she does something she has never done in a race in her life. She sits up, and the whole field slows down behind her.
+PST-0607	-	Venus Paques has to decide early. You watch her decide.
+PST-0608	-	She comes for König a long way out, and König goes again.
+PST-0610	-	Six hundred metres out she kicks for home, much too early, and keeps going.
+PST-0611	-	Venus Paques has to chase her the whole length of the straight.
+PST-0613	-	Venus comes to her at the furlong pole, the same as before. This time König has something left.
+PST-0615	-	Venus Paques runs the last furlong looking at her back.
+PST-0616	-	Half a length.
+PST-0616b	-	König wins ${m.name}. Venus is second.
+PST-0616c	-	König wins ${m.name}. Venus is ${ord(m.v)}.
+PST-0617	-	Venus is laughing before she’s pulled up. She’s still laughing when she reaches König, and she throws both arms round her, and König lets her.
+PST-0618	-	!! Forty squires scream at the television in one small room.
+PST-0618b	-	You don’t leave.
+PST-0619	-	The common room goes up like a bonfire. Squires on the furniture. Somebody is crying, and it isn’t you, probably.
+PST-0621	-	${cap(m.name)} isn’t on television in Japan. You find out at four in the morning, from your keitai.
+PST-0621b	-	~ “Won.”
+PST-0625	-	In the unsaddling enclosure Venus Paques finds you too, still out of breath, and hugs you because you’re there.
+PST-0626	-	In the unsaddling enclosure Venus Paques finds you, of all people, and hugs you too, because you’re there.
+PST-0627	-	venus: Did you see her? Did you SEE her? Now I really want lessons.
+PST-0628	-	Your sister passes you on her way to the presentation. She stops, and says very quietly, without turning round:
+PST-0628b	-	konig: Thank you.
+PST-0629	-	Your sister passes you on her way to the presentation. She doesn’t stop, but she touches your shoulder going by, once, which she hasn’t done since you were small.
+PST-0631	-	On the bus home she sits at the front, alone, with the trophy on her knees.
+PST-0631b	-	She comes home on the Tuesday. At the top of the east stairs she stops and nods to you, once.
+PST-0632	-	konig: Wartezug.
+PST-0634	-	~ “Won.”
+PST-0635	-	Ten minutes later, a second mail:
+PST-0635b	-	~ “Wartezug.”
+PST-0637	-	Ten minutes later, a second mail:
+PST-0637b	-	~ “Wartezug.”
+PST-0645	-	That night you find her on the hotel fire stairs, halfway up, in the dark, with the trophy on the step beside her.
+PST-0646	-	That night you find her on the east stairs, halfway up, in the dark, with the trophy on the step beside her.
+PST-0647	-	konig: She laughed.
+PST-0648	-	player: She lost.
+PST-0649	-	konig: She laughed anyway. And asked again.
+PST-0650	-	You sit down one step below her. Her shoulders are still going up and down, as if she hasn’t stopped running.
+PST-0651	-	konig: The yard. The frost.
+PST-0652	-	konig: You liked the sound.
+PST-0653	-	player: So did you.
+PST-0654	-	konig: Yes.
+PST-0655	-	She turns the trophy a quarter turn on the step, and back.
+PST-0656	-	konig: When did I stop?
+PST-0657	prompt	The timer light on the landing goes out. Neither of you gets up for it.
+PST-0658	text	“Come down to the yard with me. Half past four.”
+PST-0660	-	konig: It’s cold.
+PST-0661	-	player: It was always cold.
+PST-0662	-	At half past four she’s in the yard before you. She runs the length of it once on the frost, and her steel soles ring on the stones.
+PST-0663	-	You can’t hear it. You watch her face instead.
+PST-0663b	-	She doesn’t say anything about it, and neither do you.
+PST-0665	text	“Then teach her. She might teach you back.”
+PST-0666	-	konig: No.
+PST-0666b	-	She picks up the trophy and goes up three steps, and stops.
+PST-0666c	-	konig: Not yet.
+PST-0667	text	Say nothing. Stay on the step.
+PST-0668	-	You stay. Neither of you says anything.
+PST-0668b	-	After a while she hands you the trophy to hold, the way she used to hand you her gloves, and goes up to bed.
+PST-0671	-	An hour later, another one.
+PST-0672	-	~ “She lost. She laughed.”
+PST-0673	-	Then, near midnight:
+PST-0673b	-	Then, just before six:
+PST-0674	-	~ “We used to.”
+PST-0675	prompt	Your keitai is warm in your hand.
+PST-0676	text	Write back: “The yard. Half past four. Remember?”
+PST-0677	-	~ “Yes.”
+PST-0677b	-	A week later, a postcard of the Institute yard under frost. Nothing on the back at all.
+PST-0678	text	Write back: “Then teach her.”
+PST-0679	-	~ “No.”
+PST-0679b	-	The next morning, one more:
+PST-0679c	-	~ “Not yet.”
+PST-0681	text	Write back: “I know.”
+PST-0682	-	She doesn’t answer. You know she read it, and that she’s still awake.
+PST-0683	text	Ring her.
+PST-0684	-	She picks up on the first ring. Neither of you says anything for a minute and a half, at international rates.
+PST-0684b	-	konig: Goodnight.
+PST-0684c	-	She hangs up first. She always did.
+PST-0688	-	You wait to feel it. Something comes, from a long way off, like a train you feel in the rails before you see it.
+PST-0699	title	VERSAILLES
+PST-0699b	sub	König and Venus Paques
+PST-0708	-	König wins ${m.name}. Venus Paques is ${ord(m.v)}.
+PST-0708b	-	${cap(m.name)}: König ${ord(m.k)}, Venus Paques ${ord(m.v)}.
+PST-0709	-	Venus Paques wins ${m.name}, and apologises to König for it in the paddock. König is ${ord(m.k)}.
+PST-0709b	-	${cap(m.name)}: Venus Paques ${ord(m.v)}, König ${ord(m.k)}.
+PST-0711	-	The week after, a letter comes from Versailles for your sister: thick cream paper with a gold edge, and a sun drawn on the back in coloured pencil.
+PST-0711b	-	She leaves it on the hall table for nine days without opening it. On the tenth day it’s gone.
+PST-0712	-	A card from Versailles, addressed to you, with a sun drawn in the corner.
+PST-0712b	-	~ “I asked her again!! She said no again!! How is she? Is she eating? V.”
+PST-0714	-	Another letter from Versailles. This time she opens it at breakfast and reads it twice.
+PST-0714b	-	konig: She wants lessons.
+PST-0714c	-	player: She always wants lessons.
+PST-0714d	-	konig: She says please.
+PST-0714e	-	It goes in her breast pocket.
+PST-0715	-	Another card from Versailles.
+PST-0715b	-	~ “She OPENED my letter!! I have a spy at the Institute. I won’t say who. V.”
+PST-0718	-	A letter goes the other way. You see it on the hall table, addressed to Versailles in your sister’s hand.
+PST-0718b	-	Inside, you find out later, there’s no letter at all, just a chess position: white to play and mate in three.
+PST-0719	-	A card from Versailles. The handwriting has gone all over the place.
+PST-0719b	-	~ “She sent me a PUZZLE!! Mate in three!! I have been looking at it for four days and I have no idea!! Best thing that has EVER happened to me. V.”
+PST-0722	-	Your sister writes back. You see the envelope on the hall table, and she tells you what’s in it without being asked.
+PST-0722b	-	konig: No.
+PST-0722c	-	A month later Venus tells L’Équipe she has had it framed. She says it’s the nicest letter anyone has ever sent her.
+PST-0724	-	A card from Versailles.
+PST-0724b	-	~ “She wrote back!! She said NO!! I’m having it framed. V.”
+PST-0728	-	Another chess problem goes to Versailles. Another card comes back, mostly exclamation marks.
+PST-0729	-	Venus solves one. She sends König a photograph of herself holding the board over her head.
+PST-0729b	-	König puts it in the drawer with the chess clocks, face up.
+PST-0729c	-	König posts it on to you. No note, just the photograph.
+PST-0733	-	Venus asks again in the paddock. König says no again. Venus seems to like this better every time.
+PST-0734	-	Another letter from Versailles. König opens this one straight away, which is new.
+PST-0734b	-	A card from Versailles: “Still no!! Still asking!! V.”
+PST-0735	-	venus: (to a reporter, afterwards) One day she’ll say yes. I’m very patient. I’m not, actually. But I’m going to be.
+PST-0738	-	konig: She thanked me again.
+PST-0747	title	NEXT YEAR
+PST-0747b	sub	König and Venus Paques
+PST-0750	-	The last Sunday of the year. Board twenty. Your sister sets up the pieces, and then sets up a second board beside it, and moves nothing on either.
+PST-0751	-	konig: Next year.
+PST-0752	-	player: Next year.
+PST-0754	-	A Christmas card from Bavaria, which has never happened before. A plain card, the chapel in snow.
+PST-0755	-	Inside, in her hand:
+PST-0756	-	~ “Next year.”
+PST-0757	-	The ink has pooled on the full stop. She held the pen there a long time.
+PST-0765	title	THE PAGE
+PST-0765b	sub	Four pin holes
+PST-0768	-	The racing page has gone from your sister’s door. She brought it back from Tokyo and pinned it up again the week she got home: Venus Paques winning the Arc in October 2002, with a small neat cross over her face.
+PST-0769	-	There’s a paler square on the wood where it was, and four pin holes.
+PST-0770	-	Neither of you mentions it. On Sunday she lets you have white.
+PST-0772	-	A padded envelope from Bavaria. Inside is a racing page from October 2002, Venus Paques winning the Arc, with a small neat cross over her face and a pin hole in every corner.
+PST-0773	-	No note.
+PST-0775	text	Pin it up over your bed.
+PST-0775b	-	It looks wrong on your wall. You leave it there anyway.
+PST-0776	text	Put it in the drawer with the letters.
+PST-0776b	-	It goes in with the others. There aren’t many, from her. You keep every one.
+PST-0790	title	THE WINTER GUEST
+PST-0790b	sub	The Institute
+PST-0793	-	Khan is back for the winter, with the same cardboard box and another return ticket for the end of February.
+PST-0794	-	The squires on the gate salute her now. Nobody remembers deciding to.
+PST-0796	-	Khan turns up at the Institute gate with three goddesses in a cardboard box and a return ticket for the end of February. She didn’t write to say she was coming.
+PST-0798	-	Khan came over on your flight, “for the winter”, with a return ticket for the end of February that she showed to everyone at Narita, including a man mopping the floor.
+PST-0800	-	Khan arrives for the winter with three goddesses in a cardboard box and a return ticket for the end of February, which she shows to the squires on the gate as if it were a passport.
+PST-0803	-	The bursar puts her in the guest room at the end of the east corridor. There’s a crucifix over the bed. She turns it gently to face the window and explains to it that the view is better.
+PST-0804	-	Your sister passes her on the stairs and stops one step above her, which makes her very tall indeed.
+PST-0805	-	konig: You.
+PST-0806	-	khan: Me.
+PST-0806b	-	khan: ME!
+PST-0807	-	By supper the elders have asked, in writing, how long the guest is staying.
+PST-0810	-	She’s quieter than she used to be. She doesn’t bring the drum.
+PST-0811	-	You both pretend the guest room was always the plan.
+PST-0813	-	She has knitted you a scarf on the plane. It’s four metres long. She says it’s for both of you, in case.
+PST-0814	-	She’s brought a whole suitcase of mandarins through customs. Nobody can work out how.
+PST-0815	-	The guest room still has her incense in the curtains from last year. She sniffs them and says, “Home.”
+PST-0817	-	On the first night she stands in your doorway for a long time, talking about the snow, and doesn’t come in, and doesn’t leave.
+PST-0819	-	khan: A whole winter! Your sister’s face and the bells, every single day. The goddesses have never been so excited.
+PST-0828	title	RETURN TICKET
+PST-0828b	sub	Munich · departures
+PST-0830	-	You take her to the airport on the first bus. She wears her del, as a statement, and everyone on the bus stares, as a response.
+PST-0831	-	!! A tannoy above the gate starts reading out flight numbers.
+PST-0831b	-	Khan reaches round from behind and puts her hands over your ears, in the middle of the queue, and leaves them there until it stops.
+PST-0832	-	At security she turns round with her boarding pass in her hand.
+PST-0834	-	khan: Ask me something. Anything. Quickly, there’s a queue.
+PST-0836	text	“Stay.”
+PST-0837	-	khan: Not like that. Not at a gate with my boarding pass in my hand and a man behind me holding a ski.
+PST-0838	-	khan: Ask me properly. Next winter. I’ll be here, I’m always here in winter. It’s practically a theology now.
+PST-0840	text	“Have a good flight.”
+PST-0840b	-	khan: Coward.
+PST-0840c	-	She says it very fondly, and goes.
+PST-0843	-	khan: Eat something green. Sleep. Don’t let that house make you hate yourself. I’ll know.
+PST-0844	-	khan: Same time next year.
+PST-0845	-	She sets off the metal detector, blesses it, and is gone.
+PST-0854	title	AIR MAIL
+PST-0854b	sub	A letter from Tokyo
+PST-0856	-	A letter from Tokyo in purple ink. Eleven pages, three of them about the weather.
+PST-0857	-	~ “Room 214 is very tidy. Too tidy. I have a new roommate from Osaka who says nothing and folds her socks. I bless her daily. She has not once thrown a pillow.”
+PST-0858	-	~ “I race on Sunday. I will not win. I hope you do, in your cold country with your tall sister, somewhere I can read about it.”
+PST-0859	-	~ “P.S. Nobody here is annoying enough. I have to do all of it myself.”
+PST-0861	text	Write back.
+PST-0862	-	Two pages. You put the weather in, to be fair to her. She never mentions it. You decide that means she kept it.
+PST-0863	text	Put it in the drawer.
+PST-0863b	-	It stays in the drawer. You know exactly where.
+PST-0871	title	HALF PAST FOUR
+PST-0871b	sub	The bell tower
+PST-0873	-	At 04:25 Khan is already on the bell-tower stairs with the drum under her arm and her breath smoking.
+PST-0874	-	khan: Your bells and my goddesses have been introduced. I want them to get along.
+PST-0875	-	The bells go at half past four, two of them, enormous.
+PST-0876	-	You feel them in the stone. You feel her, too, singing next to you, through the hand she’s holding.
+PST-0877	-	!! The big bell swings over your head.
+PST-0877b	-	She sings straight into them, louder than they are, and somehow the two noises cancel out into something you can stand.
+PST-0878	-	She sings straight into them, louder than they are.
+PST-0879	-	Somewhere below, a window opens and an elder shouts something about the codex.
+PST-0880	-	khan: (waving) GOOD MORNING!
+PST-0887	title	BOARD TWENTY
+PST-0887b	sub	The chess room
+PST-0889	-	Khan challenges your sister to chess. Your sister accepts without looking up.
+PST-0890	-	Khan loses in fourteen moves. She praises your sister’s bishop at length, and asks for its name.
+PST-0891	-	konig: It’s a bishop.
+PST-0892	-	khan: A magnificent, merciless bishop. Again!
+PST-0893	-	She loses forty-one games in a row. By the last of them, your sister has started leaving the chair at board twenty pulled out for her.
+PST-0900	title	MIDNIGHT
+PST-0900b	sub	Over the laundromat
+PST-0902	-	At midnight the dryers downstairs stop, one at a time. Khan counts them down from the futon like a rocket launch.
+PST-0903	-	khan: Three. Two.
+PST-0904	-	The last one rattles, and stops.
+PST-0905	-	khan: There.
+PST-0906	-	She says it as if she did it herself.
+PST-0907	-	In the quiet you can hear the fridge, a scooter two streets away, her breathing. You can hear yourself think. It’s fine. It’s actually fine.
+PST-0914	sub	Room 214
+PST-0914b	title	05:02
+PST-0916	-	At 05:02 a first-year knocks on Room 214 to complain about the drum.
+PST-0917	-	Khan invites her in.
+PST-0918	-	Within a month there are four of them on the floor at five every morning, kneeling in a row in their pyjamas, and you’ve moved your bed to the other wall.
+PST-0919	-	khan: I’m not converting them. I’m giving them somewhere to be at five o’clock. Five o’clock is very lonely in a new country.
+PST-0920	-	You can’t argue with that. You were here at five o’clock in a new country once.
+PST-0931	title	THE BOOT ROOM
+PST-0931b	sub	The Institute
+PST-0933	-	Two squires in the boot room, younger than the pair who used to discuss your blood out in this corridor, and just as loud.
+PST-0934	-	whisper1: That’s her. The Duchess.
+PST-0935	-	whisper2: She’s not a duchess anymore.
+PST-0936	-	whisper1: My sister says somebody pushed her.
+PST-0937	-	whisper2: My sister says she jumped.
+PST-0938	prompt	They think you can’t hear them.
+PST-0939	text	“I can hear you.”
+PST-0940	-	They go white. In the morning one of them is outside your door to carry your kit, and won’t be told not to.
+PST-0941	text	“Forty-one steps. I counted on the way down.”
+PST-0942	-	Neither of them says anything else, ever, where you can hear it.
+PST-0942b	-	Which is everywhere.
+PST-0943	text	Take your boots and go.
+PST-0944	-	You hear them start again before the door has closed. You let it close.
+PST-0951	title	FORTY-ONE
+PST-0951b	sub	The east staircase
+PST-0953	-	The east staircase has a carpet runner now, red, held down with brass rods. Somebody decided that after you.
+PST-0954	-	Your room is at the top of it. You climb it every day, and you count every time.
+PST-0955	-	The rods tick under your boots, steel sole on brass, forty-one times.
+PST-0955b	-	Forty-one.
+PST-0956	-	At thirty-nine you stop, the way you always stop, and listen for whatever it was. Nothing. There’s never anything.
+PST-0957	-	Today your sister is at the bottom when you reach the top. She waits until you’re off the last step before she starts up.
+PST-0964	title	THE REGISTER
+PST-0964b	sub	The headmistress’s study
+PST-0966	-	The headmistress of the Institute keeps the house register on a lectern by her window. The register is older than the window.
+PST-0967	-	zwischenzug: Sit down.
+PST-0968	-	She opens it to the year you were released. There’s a red line through your name, ruled straight, with the section of the codex in the margin.
+PST-0969	-	Under it, in black ink that hasn’t had time to fade, your name again.
+PST-0970	-	zwischenzug: The house doesn’t correct its book. It adds to it.
+PST-0971	-	zwischenzug: I told you I would see that it noticed you. It has.
+PST-0973	text	Ask who drew the red line.
+PST-0974	-	zwischenzug: I did. It was the law, and I would do it again.
+PST-0974b	-	She taps the black line.
+PST-0974c	-	zwischenzug: This one too.
+PST-0975	text	Thank her.
+PST-0976	-	zwischenzug: Don’t. It’s a book.
+PST-0976b	-	She closes it. She takes a little longer about it than she needs to.
+PST-0984	title	THE JUNIOR TRIAL
+PST-0984b	sub	The house track
+PST-0986	-	They ask you to start the junior trial. 1600 metres on the house track, sapphire-and-gold bunting snapping in the wind, twelve squires in the gates.
+PST-0987	-	You were one of them once. Your sister was in the next stall.
+PST-0988	-	You ring the bell.
+PST-0989	-	You don’t hear it. You see the smallest one in stall four flinch at it, hard.
+PST-0989b	-	The smallest one, in stall four, flinches at it. Hard.
+PST-0990	-	Her hands go up to her ears and come down again before anybody but you has seen.
+PST-0992	text	Find her afterwards.
+PST-0994	-	She’s sitting on an upturned bucket behind the stables, not crying, with her jaw set the way yours used to set.
+PST-0995	-	You show her the trick with the breath, so the bang lands on empty lungs.
+PST-0996	-	She asks how you know it. You tell her. It’s the first time you’ve said it in this house out loud.
+PST-0998	text	Leave her be. She’ll work it out.
+PST-0999	-	She finishes ninth. You watch her walk back with her shoulders up round her ears, and you think about it for a week.
+PST-1007	title	JULY
+PST-1007b	sub	Behind the chapel
+PST-1009	-	Spießkönig is buried behind the chapel under a flat stone: her name, the house crest, and nothing else. The codex doesn’t hold with epitaphs.
+PST-1010	-	Your sister is there when you come round the corner. She doesn’t look up.
+PST-1011	-	She has a chess piece in her hand, a white knight worn smooth at the ears. She sets it on the stone.
+PST-1012	-	konig: She hated losing a knight.
+PST-1014	text	Stand with her.
+PST-1015	-	You stand there until the bell goes for supper. Neither of you says anything, and neither of you leaves first.
+PST-1016	text	“She never let go of my oath. Even when the codex let go of me.”
+PST-1017	-	konig: She said you’d come back.
+PST-1017b	-	A long time passes.
+PST-1017c	-	konig: I didn’t believe her.
+PST-1026	title	THREE FILES
+PST-1026b	sub	Hisame’s office
+PST-1028	-	Hisame puts a file on the desk. Then another one. Then a third.
+PST-1029	-	trainer: Three first-years. One’s fast, one’s rich, one cries in the toilets between sets.
+PST-1030	-	player: Why are you telling me?
+PST-1031	-	trainer: Alumnae help with the juniors. It’s on the housing form. You signed it on a windowsill.
+PST-1032	-	trainer: They’re your problem now.
+PST-1034	text	Take the one who cries.
+PST-1034b	-	trainer: Figured.
+PST-1035	text	Take the fast one.
+PST-1035b	-	trainer: Course you did.
+PST-1036	text	Take all three.
+PST-1037	-	Hisame clicks the stopwatch once, for no reason.
+PST-1037b	-	trainer: Stupid. Fine.
+PST-1044	title	THE OLDEST GIRL
+PST-1044b	sub	Dormitory B
+PST-1046	-	You’re the oldest girl in Dormitory B now. You find out when a first-year calls you senpai in the bath and you look round for whoever she means.
+PST-1047	-	The radiator in 214 still knocks. They never fixed it. The first-years think it’s you.
+PST-1048	-	Khan is the second oldest, and she is making the most of it.
+PST-1055	title	THE SPARE
+PST-1055b	sub	Hisame’s office
+PST-1057	-	Hisame opens her desk drawer and takes out a stopwatch on a string. Not hers. A cheaper one, with a scratched face.
+PST-1058	-	trainer: My spare. You keep borrowing mine.
+PST-1059	-	player: I don’t borrow it.
+PST-1060	-	trainer: You look at it. Same thing.
+PST-1061	-	She hangs it round your neck herself and goes back to her entry forms.
+PST-1062	-	trainer: Don’t lose it. And don’t be a very good fifth.
+PST-1062b	-	trainer: Don’t lose it.
+PST-1071	title	KEY MONEY
+PST-1071b	sub	Fuchu
+PST-1074	-	You looked at nine flats in a week. Khan had opinions about all of them.
+PST-1075	-	The first was too quiet, which she said meant a cemetery. The fourth had a shrine on the corner, and she was negotiating with it before the estate agent had found the key.
+PST-1077	-	You looked at nine flats in a week. The estate agent drove you round in a tiny white van and talked the whole way.
+PST-1079	-	The ninth was one room over a laundromat. You stood in it with the dryers going underneath and waited to hate it.
+PST-1080	-	It hummed, and it never stopped humming, but it was the same hum all day, low and even. After ten minutes you found you could stand on top of it.
+PST-1081	-	You felt the machines through the floorboards, a low, even shiver. You found you didn’t mind.
+PST-1081b	-	It hummed. You found you didn’t mind.
+PST-1083	-	khan: Well?
+PST-1084	-	player: This one.
+PST-1085	-	Moving in took one van and four trips, because the goddesses travel separately, on Khan’s knees, in a taxi.
+PST-1086	-	She put them on the windowsill over the street. You put your boots by the door. There’s nowhere else to put anything.
+PST-1087	-	khan: It’s a shoebox. It’s our shoebox. Thank the goddesses.
+PST-1090	-	You signed for it with your own seal, in katakana, made the week before. The shop wanted three weeks to do it in kanji.
+PST-1091	-	Moving in took one trip. A duffel bag, your boots, a box of race programmes and a rice cooker from your grandmother.
+PST-1092	-	The first night you sat on the floor with the light off and the dryers going underneath, and nobody knocked.
+PST-1093	-	Nobody knocked the second night either. You’d stopped listening for it by the third, mostly.
+PST-1093b	-	Nobody knocked the second night either. It was wonderful.
+PST-1101	title	FRIDAY
+PST-1101b	sub	Fuchu · 23:40
+PST-1103	-	The man upstairs plays mahjong on Fridays with three friends. They play until two.
+PST-1104	-	!! Mahjong tiles clatter through the ceiling above your bed.
+PST-1104b	-	They shuffle by tipping the whole set out onto a bare table and stirring it with both hands. It sounds like gravel thrown at a window.
+PST-1105	-	The tiles go down on a bare table. Through the ceiling it sounds like somebody tidying gravel.
+PST-1106	prompt	Half past eleven.
+PST-1107	text	Go up and knock.
+PST-1109	-	Four men in their seventies in a cloud of cigarette smoke, very sorry, very polite. One of them is a retired jockey and knows exactly who you are.
+PST-1110	-	They’re one short next Friday. You sit in.
+PST-1111	-	After that they play on a felt mat, and you lose a thousand yen a week to a man called Mr. Hara, and you can’t hear any of it from downstairs.
+PST-1113	text	Earplugs, a pillow, and wait.
+PST-1114	-	The moulded plugs take the edge off. The pillow takes the rest. You fall asleep at one, counting tiles.
+PST-1115	text	Bang on the ceiling with a broom.
+PST-1116	-	There’s a silence upstairs. Then a single, very careful tile.
+PST-1116b	-	Then they carry on, more quietly, all of them laughing.
+PST-1123	title	WHITE SILKS
+PST-1123b	sub	The laundromat · 01:00
+PST-1125	-	You wash your own silks downstairs at one in the morning, when the laundromat’s empty. Machine three. It doesn’t knock.
+PST-1126	-	Plain white, one black line at the collar. You paid for them, so you wash them by hand first, in the sink, and then put them in anyway.
+PST-1127	-	You sit on the bench and watch them go round.
+PST-1128	-	Nothing’s yours, the house always said. You look at the machine and wait to feel that it’s wrong. You don’t feel much of anything.
+PST-1129	-	Nobody’s colours. Nobody to send the results to, and nobody to take them off you.
+PST-1138	title	TWO YEARS
+PST-1138b	sub	The letting agent
+PST-1140	-	The lease is up. Renewing it costs a month’s rent on top of the month’s rent, which the agent calls a formality.
+PST-1142	-	Khan reads the renewal form aloud in the voice of the Second Goddess, who has never heard of a formality and doesn’t care for it.
+PST-1143	-	You sign. She signs under you, in letters a centimetre high.
+PST-1146	-	You sign it at his desk with your katakana seal. Two years. You hadn’t noticed it had been two years.
+PST-1147	-	You nearly don’t sign. You couldn’t have said what you’d do instead.
+PST-1157	title	THE TELEVISION
+PST-1157b	sub	Mrs. Kanda’s
+PST-1159	-	Mrs. Kanda has a television on a bracket over the counter. It shows baseball, sumo or the weather, in that order of importance.
+PST-1160	-	On Sunday afternoon you come down for noodles and it’s showing the racing.
+PST-1161	-	She doesn’t look at you.
+PST-1162	-	~ “My nephew likes it.”
+PST-1163	-	Her nephew isn’t here. He’s never here on Sundays.
+PST-1164	-	You eat. She turns it up one notch, looks at you, and turns it back down. She never says anything about it.
+PST-1165	-	You eat. She turns it up.
+PST-1172	title	THE TRUMPET
+PST-1172b	sub	The Tama riverbank · dawn
+PST-1174	-	The man with the trumpet is still on the riverbank every morning. He is still very bad.
+PST-1175	-	Today he stops you. He’s about seventy, in a cardigan, with the case open at his feet. Nobody has ever put a coin in it.
+PST-1176	-	~ “My granddaughter gets married in October. I promised her ‘Ave Maria’ on this. I learned it when I was your age. I’ve forgotten everything.”
+PST-1177	-	He plays you the first line to show you.
+PST-1178	-	!! His trumpet goes flat a metre from your ear.
+PST-1180	text	Tell him which note is flat.
+PST-1182	-	player: The fourth one. Every time. You’re pinching it.
+PST-1183	-	He tries it again. It’s still flat, but now he can hear that it is, which is a start.
+PST-1184	-	He comes every morning. So do you. Within a month you know his name is Mr. Sugawara, and he knows your splits.
+PST-1186	text	Ask him to practise further down the river.
+PST-1187	-	He moves four hundred metres downstream without a word of complaint. Some mornings the wind brings him back anyway.
+PST-1195	title	AVE MARIA
+PST-1195b	sub	The Tama riverbank
+PST-1197	-	The Monday after the wedding, Mr. Sugawara is on the riverbank in a suit, which he has clearly slept in.
+PST-1198	-	He doesn’t say anything. He takes the trumpet out and plays it, the whole thing, once, all the way through.
+PST-1199	-	You can’t hear a note of it. You watch his fingers come to the fourth note, and his face, and you know it’s right.
+PST-1200	-	The fourth note is right.
+PST-1201	-	Then he bows to you, very low, and puts the trumpet in the case, and you never see him on the riverbank again.
+PST-1210	title	SERVICE WASHES
+PST-1210b	sub	The laundromat
+PST-1212	-	The laundromat owner pays you to fold the service washes on Thursday nights. Strangers’ shirts, strangers’ socks.
+PST-1213	-	Once, a wedding dress. You fold it like a flag.
+PST-1220	title	THE SINK
+PST-1220b	sub	Mrs. Kanda’s
+PST-1222	-	Mrs. Kanda needs someone at the sink on Saturday nights. She pays in cash, and a bowl of noodles at closing.
+PST-1223	-	Tonight there’s an egg in it. That’s how you know you did well.
+PST-1234	title	VICTORIA
+PST-1234b	sub	Caviar goes home
+PST-1237	-	A fax comes through to the Institute office at six in the morning, from a hotel at Narita. The squire who brings it up is trying hard not to have read it.
+PST-1238	-	~ “It’s me! I’m going home! I wanted to say goodbye to somebody who wouldn’t make a fuss. I know you won’t. That’s why it’s you.”
+PST-1239	-	~ “They’re calling my flight. Sorry. Sorry!”
+PST-1241	-	The payphone by the boot room rings at six in the morning. A squire comes up to fetch you, and you go down in your socks.
+PST-1242	-	caviar: It’s me! I’m at Narita! I’m going home!
+PST-1243	-	caviar: I wanted to say goodbye to somebody who wouldn’t make a fuss.
+PST-1244	-	player: I won’t make a fuss.
+PST-1245	-	caviar: I know. That’s why I rang you.
+PST-1246	-	They call her for boarding in the background. She says sorry to you about it, twice.
+PST-1248	-	Black Caviar is going home to Victoria. You go to Narita to see her off.
+PST-1249	-	She has four suitcases, and three of them are presents for her parents.
+PST-1250	-	caviar: I’m not going to cry. I decided on the train.
+PST-1251	-	caviar: And there aren’t any photographers. I checked twice. I checked the toilets.
+PST-1252	-	She cries at the security gate. She apologises to the security man for it, and then to you, and then hugs you so hard your ribs creak.
+PST-1253	-	caviar: Write to me. Even if it’s boring. Especially if it’s boring.
+PST-1254	-	She goes through without looking back. If she looks back, she’ll come back. She told you that on the train too.
+PST-1262	title	THIRTEEN CHICKENS
+PST-1262b	sub	A letter from Victoria
+PST-1264	-	A fat envelope from Australia with a koala on the stamp, addressed in her mum’s handwriting and then corrected in hers.
+PST-1265	-	~ “I help with the little ones at the picnic races on Saturdays. Everybody here knows who I am, but nobody minds, which is better than nobody knowing.”
+PST-1266	-	~ “We have thirteen chickens now. I named one of the new ones Eureka. She is very grumpy and lays the best eggs. Sorry. That’s a compliment.”
+PST-1267	-	~ “Mum says thank you for looking after me. I said you didn’t, really. She said she can tell from how I talk about you.”
+PST-1268	-	You read it three times. Then you put it under your pillow, which is a stupid place for a letter.
+PST-1270	text	Write back about something boring.
+PST-1271	-	You write two pages about the weather and what you had for breakfast. It’s the easiest letter you’ve ever written.
+PST-1272	text	Keep it for later.
+PST-1272b	-	Later turns into a long time. You keep the letter in the meantime.
+PST-1280	title	A DOG CALLED TOKYO
+PST-1280b	sub	From America
+PST-1282	-	The office secretary fetches you to the telephone with a face like a shut door. An American, she says, who doesn’t believe in time differences.
+PST-1283	-	Your keitai rings at four in the morning with a number that’s far too long.
+PST-1284	-	manowar: DUDE. Guess where I am.
+PST-1285	-	player: America.
+PST-1286	-	manowar: America! Okay, you guessed it. Okay. I bought a truck. I’m learning the banjo. I ran a race last week with a sponsor nobody can pronounce, and I got a dog. The dog is called Tokyo.
+PST-1288	-	manowar: Anyway, I saw your result. In a newspaper! Here! You’re in American newspapers, small, at the bottom. Tell me EVERYTHING.
+PST-1289	-	You tell her. She shouts at all the right places, so loudly you hold the phone at arm’s length.
+PST-1292	-	manowar: So what’s new with you?
+PST-1293	-	You tell her. She says “cool” twice. You can hear her losing interest from the other side of the Pacific.
+PST-1294	-	manowar: Okay! Love you! Win something!
+PST-1302	title	FORTY GREENHOUSES
+PST-1302b	sub	Chiba
+PST-1305	-	A parcel from Chiba: a brown glass bottle with a handwritten label, and a photograph of a dog with a tomato in his mouth.
+PST-1306	-	~ “For your pillow, sweetheart. Lavender and something I’m not telling you. Kuri says hello. Eat something.”
+PST-1309	-	Two trains and a bus that comes once an hour. Forty greenhouses in rows, and Flora in the middle of them in a straw hat, waving a trowel.
+PST-1310	-	A dog runs at you with a tomato in his mouth. This is Kuri.
+PST-1311	-	flora: Sweetheart! You came all this way. Are you eating? You’re not eating.
+PST-1312	-	She shows you every greenhouse. In the last one there’s nothing but lavender, rows and rows of it, for the little brown bottles.
+PST-1313	-	It’s very quiet out here. Wind on the plastic sheeting, the dog panting, a kettle somewhere. Nothing you have to brace for.
+PST-1314	-	flora: Stay for supper. You’re staying for supper.
+PST-1315	-	You stay for supper.
+PST-1323	title	ELEVEN MINUTES
+PST-1323b	sub	A farm strip in Ibaraki
+PST-1326	-	A padded envelope from Japan. A photograph of a small yellow aeroplane over a field of cabbages, taken from the ground, a bit crooked.
+PST-1327	-	On the back, in tiny capitals:
+PST-1328	-	~ “POWERED. 11 MIN. NOBODY SCREAMED.”
+PST-1329	-	~ “nvm”
+PST-1332	-	Four keitai mails from Flight, one after the other:
+PST-1333	-	~ “first flight saturday”
+PST-1334	-	~ “powered. a real engine. a real lawnmower engine”
+PST-1335	-	~ “farm strip near mito. near your grandparents?? i looked it up. i didn’t look it up”
+PST-1336	-	~ “nvm”
+PST-1337	-	You take the Jōban line on Saturday.
+PST-1338	-	The plane is yellow, smaller than a car, and held together with a great many more rivets than it needs.
+PST-1339	-	She’s wearing a helmet this time. You notice, and she notices you noticing.
+PST-1340	-	!! The lawnmower engine coughs and catches, ten metres away.
+PST-1341	-	She taxis to the end of the strip and turns round, and doesn’t look at you. Then she does.
+PST-1342	-	She’s in the air for eleven minutes.
+PST-1343	-	flight: Did you time it?
+PST-1344	-	player: No.
+PST-1345	-	flight: Doesn’t matter. I timed it. I wasn’t going to fly unless somebody came. That’s a joke.
+PST-1346	-	flight: That’s not a joke.
+PST-1348	text	Take her to your grandparents’ for lunch.
+PST-1349	-	Twenty minutes on the bus. Your grandmother feeds her three times. Flight is polite to her the whole afternoon, which you have never once seen her be to anyone.
+PST-1350	text	Help her push the plane back into the barn.
+PST-1351	-	flight: Mind the wing. Mind the OTHER wing.
+PST-1351b	-	You mind both wings. She tells you about the engine for an hour, and you don’t follow most of it, and she doesn’t mind.
+PST-1361	title	THE SECOND
+PST-1361b	sub	Ibaraki · New Year
+PST-1363	-	You went on the second, the way he asked. The trains were full anyway.
+PST-1364	-	Your grandmother wrote in December: come for New Year, if you like. You went on the second, because the trains are full on the first.
+PST-1365	-	Your grandmother made ozōni. There was enough for three, and this time there were three.
+PST-1366	-	grandmother: You’re thin. Is that what they feed you in Tokyo?
+PST-1367	-	The house was quiet in the way old houses are. A clock, the kettle, your grandmother’s slippers on the tatami. You’d forgotten.
+PST-1369	-	After lunch your grandfather took you outside to look at the roof.
+PST-1370	-	He didn’t say anything about it. You didn’t either. You stood in the yard with your hands in your pockets and looked at it for a long time.
+PST-1371	-	grandfather: Good roof.
+PST-1373	-	Your grandfather said three words all day. One of them was your name.
+PST-1375	-	You slept on the train home with your forehead on the window. It was the best sleep you’d had in a month.
+PST-1382	title	MITO
+PST-1382b	sub	The hospital
+PST-1385	-	A telegram from Ibaraki. Your grandmother has never sent a telegram in her life.
+PST-1386	-	~ “GRANDFATHER FELL OFF THE ROOF. FINE. VERY ANGRY. MITO HOSPITAL.”
+PST-1388	-	The office secretary comes to find you. A call from Japan.
+PST-1388b	-	Your grandmother rings. She never rings. It costs money to ring.
+PST-1389	-	grandmother: Your grandfather fell off the roof.
+PST-1390	-	grandmother: He’s fine. He’s very angry. He’s in Mito.
+PST-1393	-	They put him on the ward telephone. He says “Hm,” and then “The gutter,” and then gives the telephone back.
+PST-1394	-	A week later a letter comes in your grandmother’s hiragana: his hip, the nurses, the food. At the bottom, in brush, a heavier hand, quite shaky:
+PST-1395	-	~ “Win something.”
+PST-1398	-	You take the Jōban line the same afternoon. He’s in a ward with five other old men, his hip pinned, furious about the gutter.
+PST-1399	-	grandfather: The gutter.
+PST-1400	-	player: I know. Grandmother told me.
+PST-1401	-	When he sends you to get his glasses from the bedside cabinet, they’re on top of a stack of racing pages, folded to your results. Every one since 2002. The dates are in his handwriting.
+PST-1402	-	He sees you see it.
+PST-1403	-	grandfather: Your grandmother keeps them.
+PST-1405	text	Let him have that.
+PST-1405b	-	You give him his glasses. Neither of you says anything else about it, and you stay until the nurses make you leave.
+PST-1406	text	“That’s your handwriting.”
+PST-1406b	-	grandfather: Hm.
+PST-1406c	-	He takes the top page, puts his glasses on, and reads it for a long time. It’s upside down.
+PST-1417	text	Four hundred and twelve. I keep thinking about the twelve who’ll get in, and the four hundred who won’t, and how one of them is probably sitting at a gate somewhere tonight.
+PST-1419	text	Venus Paques beat Z. and then went round thanking everybody, her lad, the man with the microphone, Z., and Z. looked like somebody had handed her a bill. She’ll be playing both sides of the board tonight. I hope she at least lets herself lose to herself.
+PST-1421	text	When did she stop? I don’t know. I was small. I remember the sound on the stones and her laughing at me for liking it, and I can’t remember the last time she laughed at anything, which I think is the answer..!
+PST-1424	-	She did it. Venus ran the last furlong looking at her back. I read it twice to see if I’d feel more the second time. A bit. Enough to write down.
+PST-1425	-	She did it. Venus ran the last furlong looking at her back. I’ve been grinning at a wall for an hour, which isn’t like me at all, and I don’t care..!
+PST-1427	text	Khan’s gone back to Tokyo. The guest room still smells of incense. I went in and sat on the bed for ten minutes, for no reason, and then I left.
+PST-1429	text	Eleven pages from Khan. Three about the weather. I read the weather ones twice.
+PST-1431	text	There’s a chicken in Victoria called Eureka. She’s grumpy and she lays the best eggs. I don’t know what to do with that information, so I’m writing it down.
+PST-1433	text	Grandfather showed me the roof. We stood in the yard and looked at it with our hands in our pockets for ten minutes. Best conversation we’ve ever had.
+PST-1435	text	It’s a duck. Years I looked at that ceiling and saw Bavaria, and it’s a duck. I laughed so hard I had to sit down on the floor..!
+PST-1439	-	Supper at the end of the long table again. Nobody sits next to me, which is fine, honestly, I’d only have to talk to them.
+PST-1440	-	Board twenty on Sunday. Z. played the Sicilian and I lost in forty moves. She said “better.” It was not better. I’ll take it.
+PST-1443	text	Khan sang at the bells again. Two elders wrote to the bursar, and the bursar wrote to me. I put his letter under the goddesses, which is where she keeps the important things.
+PST-1446	-	The first-years knock on 214 to ask things. Where the good showers are. How you stand in the gate. Whether it gets easier. I lie about the showers.
+PST-1447	-	Hisame let me hold the stopwatch for the first-years’ quarters. She didn’t say anything, and she took it back after. I think that was a ceremony.
+PST-1452	-	Rent day. Khan sorted the coin bag on the floor in stacks of ten and blessed every stack, which took two hours. I watched the whole thing. Rent day is my favourite day now, which is insane.
+PST-1453	-	Rent’s paid. My money, my legs, my silks. I keep waiting to feel proud about it.
+PST-1454	-	Rent’s paid. I paid it, with money I won with my own legs in my own silks..! Nobody’s stipend. I sat on the floor afterwards and laughed like an idiot.
+PST-1457	text	Nobody in the flat but me and the dryers downstairs. I keep waiting for someone to tell me to turn the light off. Nobody does, so I leave it on, out of spite, at nobody.
+PST-1460	-	Mrs. Kanda’s extractor fan stopped at two. I lay there in the quiet afterwards like it was a bath.
+PST-1461	-	Counted my own splits on the riverbank. No stopwatch. Probably got them wrong in my favour. Nobody to check, so they stand.
+PST-1465	text	Everybody says the Program was a success. I was in it. I don’t know why that makes me feel further away from it instead of closer.
+PST-1467	text	Somebody asked me if I miss the Program. I thought about it properly, the whole way home. I don’t know. That’s the honest answer, and it’s a bad one.
+PST-1472	text	You came back. They always come back.
+PST-1473	text	Forty-one. Did you think they’d moved?
+PST-1474	text	She sings in my chapel now. I allow it. Remember that I allow it.
+PST-1475	text	A junior. Imagine trusting you with somebody’s child.
+PST-1476	text	“Mine,” she says. As if anything was ever yours.
+PST-1477	text	Seat seven went to Seville. Sensible of them.
+PST-1478	text	Four hundred and twelve girls wanted what you had. Most of them would have kept it.
+PST-1479	text	She found you at a gate. She collects strays, dear. It’s a hobby.
+PST-1480	text	She did it without you. Don’t flatter yourself.
+PST-1481	text	Your idea. Write it down somewhere, because nobody else will.
+PST-1482	text	Everyone is doing so well. Look at them all, doing well.
+PST-1483	text	Nothing gets in now. I did always say you were too soft.

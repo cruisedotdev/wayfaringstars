@@ -1,0 +1,40 @@
+# String table for js/engine/vice.js (EVI)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+EVI-0035	-	Shaky hands
+EVI-0035b	-	The sweats
+EVI-0035c	-	The worst of it
+EVI-0052	-	Six dry turns. The worst of the withdrawal breaks.
+EVI-0053	-	Still dry. The shaking comes less often now.
+EVI-0056	-	Another dry month. The thirst is a little quieter.
+EVI-0092	text	${game.content.cast[id]?.short || game.name(id)} noticed
+EVI-0106	work	work a shift
+EVI-0106b	train	train
+EVI-0106c	social	see someone
+EVI-0106d	outing	go out
+EVI-0111	-	do something else
+EVI-0114	title	YOU MEANT TO
+EVI-0114b	sub	A craving
+EVI-0115	text	You meant to ${meant} today.
+EVI-0116	text	Instead you’re standing in front of the machine behind Dormitory B with coins in your hand, and you don’t remember walking here.
+EVI-0119	text	Turn around and go back.
+EVI-0119b	checkLabel	Willpower
+EVI-0120	text	Breathe it down, one count at a time.
+EVI-0120b	null	Willpower B
+EVI-0120c	-	Always works. Costs energy.
+EVI-0121	text	Feed it the coins.
+EVI-0126	label	Willpower
+EVI-0128	text	You put the coins back in your pocket. Your hand doesn’t want to let go of them.
+EVI-0132	text	In for four, hold for four, out for eight. You do it until the machine is just a machine.
+EVI-0136	text	The first can goes down right there at the machine. You stop counting after that.
+EVI-0138	-	A craving took the day. You meant to ${meant}.
+EVI-0149	title	THE FLASK
+EVI-0150	text	The stand is filling up. You can already hear it in your teeth.
+EVI-0151	text	There’s a flask in the side pocket of your bag. Two mouthfuls and the noise would go soft at the edges.
+EVI-0153	text	Two mouthfuls.
+EVI-0153b	hint	Much less noise this race. Slower legs and hands. Someone might notice.
+EVI-0154	text	Leave it in the bag.
+EVI-0160	text	Warm, then quiet. The crowd moves back a few metres.
+EVI-0166	-	Seen drinking before the ${race.name}.
+EVI-0170	text	You zip the pocket shut and keep your hand on it until they call you to the gate.

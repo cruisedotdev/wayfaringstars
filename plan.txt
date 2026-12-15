@@ -1,0 +1,38 @@
+Hey Claude, big step/pass for you right now, which comes in two phases.
+
+Phase One:
+
+I'm having dissatisfaction with the story and writing made, mostly due to the AI-semblance and badly written structures put in place.
+The /humanize skill which I suggest you use for certain parts of this pass especially for writing was used a couple times and thrown
+over all the writing, but structure, pacing, and especially dialogue still comes thrown as not written by a human, or more importantly, me.
+
+I have 5 pdfs in the doc now, all which are story elements, fanfiction, or lore pieces I have written myself. You will study this writing,
+my prose, my choice in words, adverbs, adjectives, etcetera, and note how i pace, structure, do backstory, do grounding, lay out scenes,
+execute them, and more. This study must be done in depth. You will challenge yourself by using the writing to make small text excerpts, then
+grade yourself on matching me until a viable score is reached, or was reached on the first turn.
+
+This study should result in a very long accessable file for me and all future AI passes as to note how exactly they should write, and where
+i can tweak. Even now, how I talk, and all this dumb jazz, is my own writing. Feel free to even reference this plan txt file.
+
+My complaints are mainly:
+- Story. The story feels rather unexplained on certain parts, and is left to inference. Details like what Khan makes you eat (what was it, buul?)
+aren't explained, and stuff like that no matter how miniscule will come off as lazy since we didnt tell you what you're talking about
+or doing. Briefness is also key. Conciseness.
+- Dialogue, my biggest complaint. The flow of conversations is horrible, and badly reflects how real ones go. I highly suggest researching
+online written conversations that aren't written by AI to see how real people talk. Not all conversations are deep. Alot of them are dumb,
+and have no meaning, and that's the best fucking part about being human. These characters are also teenagers. THe only truly mature focal
+character is Konig, who has been drilled to act like an adult.
+- Small, and rather unrelated, but you can also assume placeholders to be under your control, and write story and dialogue for them too.
+
+My Dialogue > My Style of Writing > Humanizer Results > Current
+
+In the end of phase one, you should have a full idea of exactly how to write like me. Just being confident isn't enough. You have to know.
+
+Phase Two:
+
+In Phase Two, you will rewrite, restructure, and redo writing in every single aspect of this game, from button labels, to the most critical
+scenes we show the player. Analyze, compare after your study is complete, and recheck. Its fine to remove certain parts of the story or dialogue. You can remove story elements and add as you wish, so long as the 'core' ideas of Luft stay.
+
+You will, however, not output this directly into the code. You will make an easy to read PDF seperate to the study pdf for both me, the human, and you, in a later pass,
+that shows every single damn piece of writing and dialogue, and everything in the game that I can edit easily, scrutinize, and change to my liking then, have a later claude pass
+use that PDF to update all the changed pieces of the game. That is the end of this plan and pass. Thank you! :)

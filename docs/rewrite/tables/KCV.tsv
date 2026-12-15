@@ -1,0 +1,649 @@
+# String table for js/content/paths/eureka_luft/depth/konig_caviar.js (KCV)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+KCV-0078	-	${n}th
+KCV-0088	title	SIX O’CLOCK
+KCV-0088b	sub	The main track · first light
+KCV-0091	-	You’re out on the track at six because you can’t sleep past five any more.
+KCV-0092	-	You’re out on the track at six because the radiator in 214 started knocking at five and your ears wouldn’t let it go.
+KCV-0093	-	König is already out there. At six.
+KCV-0094	-	Your sister has run at half past four every morning since she was eight, Institute hours. She once ran through a fever to keep them.
+KCV-0095	-	Caviar is doing her stretches by the rail. She trains at six, before the photographers are up.
+KCV-0096	-	König jogs past her, turns at the rail, and stretches the same hamstring.
+KCV-0097	-	trainer: (on the rail, stopwatch running) Your sister’s changed her slot. Six to eight, every day. Her trainer was on the phone to Bavaria about it for an hour.
+KCV-0098	-	player: Why?
+KCV-0099	-	trainer: She says six is more efficient.
+KCV-0100	prompt	Caviar waves at you with both hands.
+KCV-0101	text	Ask König.
+KCV-0103	-	player: Efficient?
+KCV-0104	-	konig: Yes.
+KCV-0105	-	player: You ran through a fever at half four.
+KCV-0106	-	konig: And now six.
+KCV-0107	-	She goes back to the hamstring. Caviar switches legs, and König switches to match.
+KCV-0109	text	Ask Caviar if she’s noticed.
+KCV-0111	-	caviar: Noticed what? Oh! König! Isn’t it lucky? Her slot moved to mine.
+KCV-0112	-	caviar: I’m never out here on my own now. I used to hate it in the dark.
+KCV-0113	-	player: Lucky.
+KCV-0114	-	caviar: So lucky!
+KCV-0116	text	Run your laps and keep your mouth shut.
+KCV-0117	-	Every time you come round they’re stretching in step, the same leg on the same count. Caviar is doing all the talking.
+KCV-0127	title	SAPPHIRE AND GOLD
+KCV-0127b	sub	Room 214 · between the beds
+KCV-0129	-	Caviar has been knitting on the floor of 214 all week, between the beds. She can’t do it in her own room with König in it.
+KCV-0130	-	It’s a scarf. It’s two metres long already and she says it needs another half.
+KCV-0131	-	Sapphire and gold, in stripes as wide as your hand.
+KCV-0132	-	player: Those are house colours.
+KCV-0133	-	caviar: Are they? Whose?
+KCV-0134	-	player: Mine. Hers. Königsstätten.
+KCV-0135	-	caviar: Oh! I just picked the ones she looks nice in.
+KCV-0136	-	caviar: She looked cold. On the track at six her ears go all red.
+KCV-0137	prompt	She holds up the gold end for you to check.
+KCV-0138	text	“In Bavaria you’d be engaged by now.”
+KCV-0140	-	caviar: WHAT.
+KCV-0141	-	caviar: That’s not true. Is it true? Sorry. Is it?
+KCV-0142	-	player: No.
+KCV-0143	-	caviar: Oh.
+KCV-0144	-	For about a second she sounds disappointed. Then she goes back to the tassels.
+KCV-0146	text	Help her with the tassels.
+KCV-0148	-	You do the gold and she does the blue.
+KCV-0149	-	Khan blesses each tassel from her bed at full volume. Caviar thanks her for every one.
+KCV-0151	text	“She doesn’t get cold.”
+KCV-0152	-	caviar: Everyone gets cold. She just doesn’t say.
+KCV-0155	-	Two weeks later König comes down to breakfast in it. Both ends hang past her knees.
+KCV-0156	-	She wears it all through March. In May she wears it in the paddock at Kyoto, and the racing papers print a photograph of it.
+KCV-0157	-	It’s twenty-four degrees.
+KCV-0158	-	Nobody in Dorm B says a word about it to her face.
+KCV-0167	title	ONE UMBRELLA
+KCV-0167b	sub	Rainy season
+KCV-0170	-	It’s rained for nine days. You’re under the eaves of the main building, waiting for it to ease off.
+KCV-0171	-	It’s rained for nine days. You’re under the awning of Mrs. Kanda’s shop when they come up the high street from the station.
+KCV-0172	-	König and Caviar are sharing König’s umbrella, which is black and about the size of a small tent.
+KCV-0173	-	König holds it over Caviar. Caviar pushes the handle back over König. König moves it back, and Caviar pushes it back again.
+KCV-0174	-	In the end it sits exactly over the middle, where nobody is, and they walk off in step with one shoulder each out in the rain.
+KCV-0176	-	You’re holding two umbrellas. One of them is Khan’s.
+KCV-0177	-	You’re holding two umbrellas. You always carry a spare in June.
+KCV-0180	-	Ten minutes later you find them in the lobby, dripping side by side on the mat.
+KCV-0181	-	At the corner they give up and come back to shelter under the awning next to you.
+KCV-0182	-	König is soaked down her left side and Caviar down her right. Put together, they’d make one dry person.
+KCV-0183	-	caviar: It’s a really bad umbrella. Sorry, König. It’s a lovely umbrella. It doesn’t work.
+KCV-0184	-	konig: It works.
+KCV-0185	prompt	Two wet faces turn to you, as if you’d know.
+KCV-0186	text	Hold out your spare.
+KCV-0187	-	They both look at it.
+KCV-0187b	-	konig: We have one.
+KCV-0187c	-	Caviar nods. They do have one.
+KCV-0188	text	“You’re both idiots.”
+KCV-0190	-	konig: Explain.
+KCV-0191	-	You explain. It takes a while, because they keep stopping you to agree that the umbrella was fine.
+KCV-0192	-	When you finish, König nods slowly.
+KCV-0193	-	konig: Yes. It was raining.
+KCV-0195	text	Say nothing.
+KCV-0197	-	You leave them to drip. Khan’s umbrella turns out to be lime green with a goddess printed on it, and you use it anyway.
+KCV-0198	-	You leave them to drip, and go home dry on both sides.
+KCV-0210	title	THE PINK LAMP
+KCV-0210b	sub	Dorm B · half past one
+KCV-0213	-	Half past one. You can’t sleep, so you walk the corridor in your socks out of habit. You couldn’t hear your boots now anyway.
+KCV-0214	-	Half past one. You can’t sleep, so you walk the corridor in your socks.
+KCV-0215	-	König and Caviar’s door is open a hand’s width, and the pink lamp is on.
+KCV-0216	-	König is sitting up on her bed in her uniform, the way she sat the night the letter came. Caviar is asleep against her shoulder with a torch in her lap.
+KCV-0217	-	From the angle of König’s arm, she hasn’t moved in hours.
+KCV-0220	-	She sees you in the doorway. With her free hand she takes a pencil and a game score off the desk and writes on the back of it.
+KCV-0221	-	~ “Don’t.”
+KCV-0222	-	You write underneath: “Don’t what?”
+KCV-0223	-	~ “Wake her.”
+KCV-0224	-	After that she just keeps writing, and you read over her arm.
+KCV-0227	-	konig: (barely a breath) Don’t.
+KCV-0228	-	player: (as low) Don’t what?
+KCV-0229	-	konig: Wake her.
+KCV-0232	-	You sit on the end of Caviar’s empty bed.
+KCV-0233	-	konig: She came over at eleven. She said she couldn’t sleep.
+KCV-0234	-	konig: She sleeps fine. I’ve listened for two years.
+KCV-0235	-	konig: The elders wrote today. A Head of Estate can’t afford a weakness. Grandmother’s words, in the margin.
+KCV-0236	-	She looks down at the top of Caviar’s head, then at you, as if you might know which weakness they meant.
+KCV-0237	prompt	She won’t ask it twice.
+KCV-0238	text	“It isn’t a weakness, Zugzwang.”
+KCV-0239	lockText	She’s never once taken your advice. She won’t start at half one in the morning.
+KCV-0242	-	konig: No?
+KCV-0243	-	player: Mother had the clock carried out of her study because of me. Was that a weakness?
+KCV-0244	-	König doesn’t answer.
+KCV-0245	-	After a while she shifts her arm, very slowly, so that Caviar’s head sits better on her shoulder.
+KCV-0246	-	konig: Go to bed, Eureka.
+KCV-0248	text	“Grandmother’s right.”
+KCV-0249	lockText	You don’t hate her that much. Not with Mother barely in the ground.
+KCV-0252	-	player: You’re Head of Estate now. She goes home to Victoria next December. Do the sums.
+KCV-0253	-	König looks at you until you look away.
+KCV-0254	-	konig: Yes.
+KCV-0255	-	She slides a hand under Caviar’s cheek, lifts her off her shoulder and lays her down on the pillow. Then she spends the rest of the night at the desk with the lamp on.
+KCV-0256	-	In the morning Caviar is back on her own side of the room, and nobody tells her why.
+KCV-0258	text	Say nothing. Keep her company until it’s light.
+KCV-0260	-	Around four König’s arm starts to shake. She doesn’t move it.
+KCV-0261	-	When the birds start, Caviar wakes up, sees whose shoulder she’s on, and says sorry nine times.
+KCV-0262	-	konig: Cramp.
+KCV-0273	title	TWO KNOCKS
+KCV-0273b	sub	Room 214 · December
+KCV-0276	-	Ten at night. The door opens a crack, because Caviar knows you won’t hear a knock.
+KCV-0277	-	Ten at night. A knock so soft you nearly miss it.
+KCV-0278	-	caviar: Sorry! Quick question. What does König want for Christmas?
+KCV-0279	-	caviar: She’ll say nothing. She always says nothing. Don’t tell her I asked.
+KCV-0280	-	She’s gone before you can answer.
+KCV-0283	-	Ten minutes later the door opens again, all the way.
+KCV-0284	-	Ten minutes later, a second knock. This one shakes the frame.
+KCV-0285	-	!! König’s knock goes through the door like a starting gun.
+KCV-0286	-	konig: Caviar. Christmas. What.
+KCV-0287	prompt	Your sister fills the doorway, waiting.
+KCV-0288	text	Tell her Caviar just asked you the same thing.
+KCV-0290	-	konig: The same thing.
+KCV-0291	-	player: What you want. Ten minutes ago.
+KCV-0292	-	König looks down the corridor at her own door.
+KCV-0293	-	konig: Why.
+KCV-0294	-	She doesn’t wait for an answer. She goes back down the corridor and stands outside her own door for a while before she goes in.
+KCV-0296	text	Tell König a torch. In the morning, tell Caviar Milo.
+KCV-0298	-	On Christmas morning König gives Caviar a torch the size of a rolling pin, and Caviar gives König a tin of Milo the size of a bucket.
+KCV-0299	-	Caviar falls asleep that night holding the torch. König has Milo at breakfast until March.
+KCV-0301	text	“Nothing. She’d hate a fuss.” Tell Caviar the same.
+KCV-0303	-	konig: Yes.
+KCV-0304	-	On Christmas morning they give each other nothing, with enormous relief, and then go for a walk in the snow that lasts three hours.
+KCV-0315	title	LONG DISTANCE
+KCV-0315b	sub	Victoria, on the line
+KCV-0318	-	Nine o’clock, the lobby payphone. Caviar puts the receiver in your hand, already apologising, and runs upstairs for another phone card.
+KCV-0319	-	Caviar turns up at Mrs. Kanda’s with a handful of phone cards and takes you across the road to the grey payphone, the one that does international. Three sentences in, she hands you the receiver and runs to the konbini for more cards.
+KCV-0320	-	It’s her dad. He asks about your ears first. He always does.
+KCV-0321	-	Then he covers the mouthpiece and says something to her mum, and you hear her say, “Go on, then.”
+KCV-0322	-	“Listen, love,” he says. “This König. Tall girl. Your sister.”
+KCV-0323	-	“Caviar’s mentioned her.”
+KCV-0324	-	In the background her mum says, “Mentioned!”
+KCV-0325	-	“Every night for two years,” he says. “König made her Milo. König knows the chickens. Last week König stood in a doorway, and we’re still not sure what that one meant. So we wondered, her mum and I.”
+KCV-0326	-	You can hear him deciding how to put it.
+KCV-0327	-	“Is she a nice girl?”
+KCV-0328	prompt	The line hisses. In the background her mum has gone quiet.
+KCV-0329	text	“Tell Caviar to bring her home for Christmas.”
+KCV-0330	lockText	You? Telling somebody’s family what to do? Look at yours.
+KCV-0333	-	A long pause on the line.
+KCV-0334	-	“Right,” he says. “Right you are.”
+KCV-0335	-	When Caviar comes back with the cards she takes the receiver, listens, and goes pink right down her neck.
+KCV-0336	-	caviar: (after she hangs up) Dad says I have to bring König home for Christmas. Why would he say that? She doesn’t even like Christmas.
+KCV-0337	-	caviar: Sorry. Why would he say that?
+KCV-0338	-	player: No idea.
+KCV-0340	text	“It’s not like that. They’re roommates.”
+KCV-0341	lockText	Lie to her dad? He asked about your ears before anything else.
+KCV-0344	-	“Oh,” he says. “Right. Well. We only wondered.”
+KCV-0345	-	Her mum says something you don’t catch. It sounds like “Oh, but.”
+KCV-0346	-	When Caviar comes back, her dad tells her to come straight home in December. They’ll have her room ready.
+KCV-0347	-	She’s so pleased she hugs the payphone.
+KCV-0349	-	~ You tell yourself it was for her sake.
+KCV-0351	text	“You should ask Caviar.”
+KCV-0352	-	“We have,” he says. “She says König’s her roommate.”
+KCV-0352b	-	“Twice a night,” says her mum.
+KCV-0364	title	OPPOSITION
+KCV-0364b	sub	The dorm roof · eleven at night
+KCV-0367	-	You’ve been up on the roof every night since you said it. You tell yourself it’s for the quiet.
+KCV-0368	-	At eleven at night the roof is the only quiet place in Dorm B. You come up most nights.
+KCV-0369	-	There’s a can in your hand. Up here there usually is.
+KCV-0370	-	Tonight the hatch opens behind you. König climbs out first, then turns and holds it for Caviar.
+KCV-0371	-	You get behind the water tank before either of them sees you. The hatch is the only way down.
+KCV-0372	-	~ Oh, for fuck’s sake.
+KCV-0373	-	Caviar has a blanket. König has a magnetic pocket chess set.
+KCV-0374	-	They sit on the blanket with the board between them. Under the roof light you can see it from where you are: two kings, one square apart, and nothing else.
+KCV-0376	-	You can’t hear them from behind the tank. You can see the board, though, and you know the shape of the word on your sister’s mouth. Mother said it every Sunday.
+KCV-0377	-	~ Opposition.
+KCV-0378	-	König points at the kings, then at the empty square between them. From Caviar’s face, she’s explained it before.
+KCV-0379	-	Caviar frowns at the board.
+KCV-0380	-	Then she picks up both kings and puts them down on the same square.
+KCV-0382	-	konig: Opposition.
+KCV-0383	-	konig: The kings can’t stand next to each other. It’s illegal. So they stand like this, one square between, and whoever has to move first gives way.
+KCV-0384	-	caviar: You told me. Three times. I wrote it on my hand.
+KCV-0385	-	konig: Four.
+KCV-0386	-	Caviar frowns at the board.
+KCV-0387	-	caviar: That’s a stupid rule.
+KCV-0388	-	She picks up both kings and puts them down on the same square.
+KCV-0391	-	König looks at the board, then at Caviar.
+KCV-0392	-	It goes on so long that both your legs go to sleep behind the tank.
+KCV-0393	-	König’s mouth makes one short word. You know that one too.
+KCV-0393b	-	konig: Yes.
+KCV-0394	-	Caviar kisses her. Or König kisses Caviar. From behind the water tank you can’t tell, and afterwards neither of them can either.
+KCV-0395	card	TOGETHER
+KCV-0395b	sub	Zugzwang König · Black Caviar
+KCV-0399	prompt	You’re still behind the water tank. They show no sign of leaving.
+KCV-0400	text	Wait them out.
+KCV-0402	-	They stay until one. Caviar names the stars for König, every one of them in the wrong sky, and König lets her.
+KCV-0403	-	When the hatch finally shuts behind them you climb down with no feeling in either foot.
+KCV-0405	text	Cough.
+KCV-0407	-	Caviar jumps a foot in the air and knocks the blanket off the roof.
+KCV-0408	-	konig: Eureka.
+KCV-0409	-	player: Zugzwang.
+KCV-0410	-	konig: How long.
+KCV-0411	-	player: Since the kings.
+KCV-0412	-	konig: Hm.
+KCV-0414	-	Her eyes go to the can by your foot, then back to your face.
+KCV-0417	-	caviar: Sorry! We didn’t know! Oh my God. Sorry.
+KCV-0418	-	You go down first. Somebody has to fetch the blanket.
+KCV-0422	-	At breakfast Caviar is glowing. She apologises to the girl at the toaster for nothing at all.
+KCV-0424	-	König is at the far end of the table, eating with the scarf on.
+KCV-0425	-	König is at the far end of the table, eating, bolt upright.
+KCV-0426	-	Under the table their boots are touching.
+KCV-0427	-	konig: (without looking up) Don’t.
+KCV-0428	prompt	Your sister has seen your face.
+KCV-0429	text	Don’t.
+KCV-0430	-	You eat your rice and say nothing. You have to bite the inside of your cheek to manage it.
+KCV-0431	text	“Finally.”
+KCV-0433	-	konig: Finally?
+KCV-0435	-	player: Since the timetable, Zugzwang.
+KCV-0435b	-	König puts her chopsticks down.
+KCV-0435c	-	konig: What timetable.
+KCV-0435d	-	caviar: What timetable?
+KCV-0437	-	player: Since the scarf, Zugzwang.
+KCV-0437b	-	König looks down at the scarf she’s wearing.
+KCV-0437c	-	konig: It was cold.
+KCV-0438	-	player: Since about the first week.
+KCV-0438b	-	konig: No.
+KCV-0438c	-	caviar: (very small) Was it?
+KCV-0449	title	TWO KINGS
+KCV-0449b	sub	Late autumn
+KCV-0452	-	König comes into 214 without knocking, sits on the end of your bed and opens a magnetic pocket chess set on her knee.
+KCV-0453	-	König ducks under Mrs. Kanda’s noren at closing time, folds herself onto a stool at the counter and opens a magnetic pocket chess set next to the soy sauce.
+KCV-0454	-	Two kings, one square apart. Nothing else on the board.
+KCV-0455	-	konig: Victoria. How far.
+KCV-0456	-	player: Nine thousand kilometres. About.
+KCV-0457	-	konig: Hm.
+KCV-0458	-	She moves the white king one square sideways, then back.
+KCV-0459	-	konig: Her trunk’s been packed since Tuesday. She unpacks it every night to find her pyjamas.
+KCV-0460	prompt	She closes the set and puts it in her pocket.
+KCV-0461	text	“Go and tell her. Whatever it is.”
+KCV-0462	lockText	Tell her how to say what she feels? You’ve never managed it once.
+KCV-0465	-	konig: Tell her what.
+KCV-0466	-	player: You know what.
+KCV-0467	-	König sits there long enough for the fridge to cycle twice.
+KCV-0469	-	Then she gets up, ducks under the doorframe and goes.
+KCV-0469b	-	Her boots go up the stairs towards the roof, not down.
+KCV-0470	-	Then she gets up, ducks out under the noren and walks back towards Tracen, fast.
+KCV-0472	text	“I was wrong before. Go and tell her.”
+KCV-0473	lockText	You put that wall up. You don’t get to knock it down now.
+KCV-0476	-	konig: Before.
+KCV-0477	-	player: What I said. It was wrong.
+KCV-0478	-	She looks at you the way she looks at a position she’s already seen through.
+KCV-0479	-	konig: I know.
+KCV-0481	-	Then she gets up, ducks under the doorframe and goes.
+KCV-0482	-	Then she gets up, ducks out under the noren and walks back towards Tracen, fast.
+KCV-0484	text	Hold your hand out for the set.
+KCV-0485	-	She gives it back to you. You stand the two kings one square apart. She looks at them for a while, then sets up the other thirty pieces and beats you in twenty moves without a word.
+KCV-0486	text	“She’s going home, Zugzwang. Let her.”
+KCV-0487	-	konig: Yes.
+KCV-0487b	-	She takes the set with her when she goes.
+KCV-0498	title	FRONT PAGE
+KCV-0498b	sub	Room 214 · between the beds
+KCV-0500	-	Caviar is sitting on the floor of 214 between the beds again. She hasn’t needed to in weeks.
+KCV-0501	-	caviar: Can I ask you about Bavaria? You have to tell me the truth. You’re the only one who will.
+KCV-0502	-	caviar: König says there are papers there. They print what the Head of Estate does. Who she has dinner with.
+KCV-0503	-	caviar: Will they print me?
+KCV-0504	prompt	She’s holding on to her knees.
+KCV-0505	text	“Some. And König will stand in the doorway. You know she will.”
+KCV-0506	-	caviar: She does do that.
+KCV-0506b	-	caviar: Okay. Okay.
+KCV-0506c	-	She stays another hour and talks about chickens.
+KCV-0507	text	“Probably. You’ll hate it. You’ll do it anyway.”
+KCV-0508	lockText	Tell her she’s brave? You can’t even say it about yourself.
+KCV-0510	-	caviar: Like you and the gates.
+KCV-0510b	-	player: Like me and the gates.
+KCV-0511	text	Tell her exactly how bad it will be. Make it worse than it is.
+KCV-0512	lockText	She’d go straight to König and ask. König would tell her the truth.
+KCV-0514	label	What you told Caviar
+KCV-0516	-	So you tell her.
+KCV-0517	-	The photographers at the Institute gates on race days, with lenses as long as your arm. The magazines in Munich that put the house on the cover every month and the Head of Estate’s girl on page two.
+KCV-0518	-	Half of it is true. You make the rest up as you go, and you’re good at it.
+KCV-0519	-	Caviar doesn’t cry. She listens to all of it and nods, the way she listens to her dad.
+KCV-0520	-	caviar: Thank you. For telling me. Nobody else would have.
+KCV-0521	-	caviar: Sorry.
+KCV-0529	title	THE LAMP IS OFF
+KCV-0529b	sub	Dorm B
+KCV-0531	-	Caviar ended it on Tuesday, in the corridor outside their room. It took her about a minute. Afterwards she came and told you, as if you’d want to know it went all right.
+KCV-0532	-	They still share a room. There isn’t another one free.
+KCV-0533	-	The pink lamp is off now. Caviar sleeps with her torch under the covers. König sleeps with her desk lamp on, facing the wall.
+KCV-0535	-	At one in the morning König is in the doorway of 214.
+KCV-0536	-	She’s written it on a card already, and she holds it out while you read.
+KCV-0537	-	konig: She said it was the papers.
+KCV-0538	-	konig: She was never afraid of the papers. Not with me in the doorway.
+KCV-0539	-	konig: Did she say anything to you.
+KCV-0540	prompt	Your sister has never asked you a straight question at one in the morning before.
+KCV-0541	text	“No. Nothing.”
+KCV-0541b	lockText	Not to her. Not twice.
+KCV-0543	-	konig: Hm.
+KCV-0543b	-	She goes. Under her door the line of the desk lamp stays on until morning.
+KCV-0544	text	Tell her what you did.
+KCV-0546	-	player: I told her what the papers would do to her. I made it worse than it is.
+KCV-0547	-	König doesn’t move.
+KCV-0548	-	konig: Why.
+KCV-0550	-	player: Because you got everything else.
+KCV-0551	-	player: I don’t know.
+KCV-0552	-	konig: Get out.
+KCV-0553	-	player: It’s my room.
+KCV-0554	-	konig: Yes.
+KCV-0556	-	So she goes. You feel the door of her room go through the floor.
+KCV-0558	-	So she goes. You hear her all the way down the corridor. She’s pulled the rubber off her heels.
+KCV-0559	-	So she goes. Her boots ring all the way down the corridor.
+KCV-0561	text	Say nothing.
+KCV-0562	-	König reads it off your face, the way she reads a position.
+KCV-0562b	-	konig: I see.
+KCV-0572	title	THE AKADEMI FORM
+KCV-0572b	sub	Late December 2004
+KCV-0575	-	Three days before Christmas Caviar knocks on 214 with a form in her hand.
+KCV-0576	-	Three days before Christmas Caviar comes into Mrs. Kanda’s with a form in her hand and sits at the counter.
+KCV-0579	-	caviar: Before you read it. I have to tell you something. Sorry. It’s about König.
+KCV-0580	-	caviar: She was explaining the kings again. They can’t stand next to each other, it’s illegal, there has to be one square between.
+KCV-0581	-	caviar: And I said that’s a stupid rule.
+KCV-0582	-	caviar: And I moved them both onto the same square. Sorry.
+KCV-0583	-	caviar: And she said “Yes.”
+KCV-0584	-	She puts her face in her hands and laughs into them.
+KCV-0585	card	TOGETHER
+KCV-0585b	sub	Zugzwang König · Black Caviar
+KCV-0590	-	It’s the Akademi form. Two pages, in German. König has filled in everything Caviar can’t read and left the signature line for her.
+KCV-0591	-	caviar: My flight’s on the twenty-ninth. I’m still going. For a week. Then Bavaria.
+KCV-0592	-	caviar: It needs a witness. Anyone will do. I wanted it to be you.
+KCV-0593	-	She phones home first. She always does.
+KCV-0595	-	You can’t hear the call. You watch her face instead. It does about six things in four minutes, and the last one is a grin.
+KCV-0596	-	You can hear her dad from where you’re standing. “About bloody time,” he says. Then her mum takes the phone and cries for a while, happily.
+KCV-0597	-	caviar: They said yes. They said they knew in 2002. How did they know in 2002? I didn’t know in 2002.
+KCV-0598	-	She signs it: Black Caviar, of Hunter Victorium, hails the Akademi of Königsstätten Bayern.
+KCV-0599	-	Then she looks up at you, horrified.
+KCV-0600	-	caviar: I’m going to be your house. Sorry. Is that weird?
+KCV-0601	prompt	The pen’s still in her hand.
+KCV-0602	text	“Welcome to Königsstätten.”
+KCV-0603	-	She hugs you so hard the form crumples, and she has to flatten it out with the side of her hand.
+KCV-0604	text	“It’s the weirdest thing that’s ever happened to it.”
+KCV-0605	-	caviar: Weirder than you?
+KCV-0605b	-	player: Much.
+KCV-0606	text	“They ring the bells at half past four, you know.”
+KCV-0608	-	caviar: König says she’s going to talk to them about that.
+KCV-0609	-	player: Nobody talks to the bells.
+KCV-0610	-	caviar: She said that too. Then she said she’d talk to them anyway.
+KCV-0613	-	You sign under her name, as the witness.
+KCV-0620	title	THE LAST NIGHT
+KCV-0620b	sub	Late December 2004
+KCV-0623	-	On Caviar’s last night in Dorm B you knock two doors down, because she asked you to.
+KCV-0624	-	Her side of the room is bare. The chickens have come off the wall and gone into an envelope, in order.
+KCV-0625	-	The trunk is shut, and she’s sitting on it. König is at her desk with the board. She hasn’t moved a piece since you came in.
+KCV-0626	-	caviar: I’m not going to cry. I decided.
+KCV-0627	-	caviar: König, you have to keep the lamp. It doesn’t fit in the trunk. Sorry. You can throw it away.
+KCV-0628	-	konig: No.
+KCV-0629	-	Caviar gives König her mum’s Anzac recipe, the one on the back of a race card. König gives Caviar a pocket chess set.
+KCV-0630	-	caviar: I can’t play.
+KCV-0631	-	konig: Keep it anyway.
+KCV-0633	-	You sit with them until Caviar falls asleep on top of her trunk, still in her coat.
+KCV-0634	-	König gets up, puts a blanket over her and turns the pink lamp on.
+KCV-0635	-	Then she sits back down at the board. Two kings, one square apart. She doesn’t move either of them.
+KCV-0636	prompt	It’s two in the morning.
+KCV-0637	text	Sit with your sister.
+KCV-0638	-	You sit with her until it’s light. Neither of you says anything, and the lamp stays on.
+KCV-0639	text	Go to bed.
+KCV-0640	-	At the door you look back. König is turning the white king over in her fingers, the way Mother did when she was thinking.
+KCV-0643	-	On Caviar’s last night in Japan she brings König to Mrs. Kanda’s. She asked, and König came.
+KCV-0644	-	König sits at the counter with her knees nearly up at her chin. Caviar talks the whole time. Mrs. Kanda gives them an egg each, which she has never once done for you.
+KCV-0645	-	Caviar gives König her mum’s Anzac recipe, the one on the back of a race card. König gives Caviar a pocket chess set.
+KCV-0646	-	caviar: I can’t play.
+KCV-0647	-	konig: Keep it anyway.
+KCV-0648	-	They walk back to Tracen together at eleven, in step. You watch them from the door all the way to the corner. Neither of them reaches for the other’s hand.
+KCV-0656	title	THE TWENTY-NINTH
+KCV-0656b	sub	Late December 2004
+KCV-0660	-	Caviar’s trunk has been packed for a week. Her flight isn’t until January.
+KCV-0661	-	König has turned her desk lamp to face the wall.
+KCV-0662	-	On the twenty-ninth Caviar comes to the door of 214 in her coat, as if she’s leaving tonight, and hugs you.
+KCV-0664	-	Caviar comes to Mrs. Kanda’s on the twenty-ninth, with her coat on and her bag over her shoulder, and hugs you at the door.
+KCV-0665	-	caviar: Thank you. For being honest. Nobody else was.
+KCV-0666	-	caviar: Will you make sure she eats? You don’t have to. Sorry. Will you?
+KCV-0667	prompt	She’s waiting for an answer.
+KCV-0668	text	“I will.”
+KCV-0669	-	caviar: Okay. Okay. Thank you.
+KCV-0670	text	Tell her the truth. All of it.
+KCV-0671	lockText	And lose her as well? She still thinks you’re the honest one.
+KCV-0674	-	You tell her. It takes about two minutes.
+KCV-0675	-	Caviar listens to all of it standing in the doorway in her coat, with her hands in the pockets.
+KCV-0676	-	caviar: Oh.
+KCV-0677	-	caviar: I have to go. Sorry. I have to go.
+KCV-0678	-	She doesn’t hug you again.
+KCV-0680	text	Say nothing. Let her go.
+KCV-0682	-	She goes. In the morning the pink lamp is in the bin outside König’s door.
+KCV-0683	-	She goes. You don’t watch her to the corner.
+KCV-0692	title	RESIGNS
+KCV-0692b	sub	Caviar’s room
+KCV-0694	-	Caviar and König are at the desk with the board between them. Caviar has white, and Caviar is winning, which can’t be right.
+KCV-0695	-	You look closer. It isn’t. König has mate in two.
+KCV-0696	-	Caviar checks the back of her hand, where she’s written how the knight moves, and puts her knight somewhere it can be taken for nothing.
+KCV-0697	-	König stares at the knight.
+KCV-0698	-	konig: I resign.
+KCV-0699	-	caviar: I WON? I won! Sorry! I won!
+KCV-0700	-	She runs down to the lobby to phone her parents.
+KCV-0701	-	player: That was mate in two.
+KCV-0702	-	konig: I know.
+KCV-0703	-	player: For you.
+KCV-0704	-	konig: I know.
+KCV-0705	prompt	She starts putting the pieces away.
+KCV-0706	text	“You’ve never resigned a won game in your life.”
+KCV-0707	-	konig: No.
+KCV-0707b	-	She shuts the box.
+KCV-0707c	-	konig: She looked happy.
+KCV-0708	text	Set it back up and play it out.
+KCV-0709	-	You play it out from the knight. She mates you in two.
+KCV-0709b	-	konig: See.
+KCV-0710	text	Go down and listen to Caviar tell her parents.
+KCV-0712	-	caviar: (into the receiver) I beat König! At chess! No, really! Dad, I did! She resigned!
+KCV-0713	-	On the stairs behind you König stops, listens to the whole call, and goes back up without a sound.
+KCV-0723	title	FIVE O’CLOCK
+KCV-0723b	sub	The Institute · the training yard
+KCV-0725	-	Caviar has known since November what the Akademi oath means: the training yard at dawn, in front of whoever’s awake. At half past four that’s two hundred squires. She’s been sick twice this week.
+KCV-0726	-	This morning the bells don’t ring at half past four.
+KCV-0728	-	You wake at half past four out of habit and wait for the boots to come through the floor. Nothing does.
+KCV-0729	-	You wake at ten past four like always and lie there waiting. Half past comes and goes in silence. You check your ears with a finger, twice.
+KCV-0730	-	At ten to five you go down to the yard.
+KCV-0731	-	It’s empty. The Head of Estate is standing in the middle of it in the dark, with Caviar beside her in a coat that comes down to her ankles.
+KCV-0732	-	Linder is by the gate, checking the hinges for no reason.
+KCV-0733	-	konig: Bells at five. Today only.
+KCV-0734	-	The bells haven’t moved since 1948. Last night she pinned one note to the chapel door, in her square handwriting.
+KCV-0735	-	Caviar says the oath in German. She practised it on the phone to her dad for a week, and her accent is pure Victoria.
+KCV-0736	prompt	A rider needs someone at her shoulder to answer for her.
+KCV-0737	text	Stand at her shoulder.
+KCV-0738	-	You step up beside her. She grabs a handful of your sleeve and doesn’t let go until it’s over.
+KCV-0738b	-	player: I answer for her.
+KCV-0739	text	Leave it to Linder.
+KCV-0740	-	linder: I answer for her.
+KCV-0740b	-	He says it as if he’s been waiting all morning to.
+KCV-0742	-	konig: I hold your oath. I answer for you.
+KCV-0743	-	Then, and it isn’t part of the oath:
+KCV-0744	-	konig: Good.
+KCV-0746	-	At five the bells ring. Two hundred squires pour out into an empty yard and never find out what they missed.
+KCV-0747	-	By breakfast the elders have sent König four pages about the bells. She folds them up and puts them under the short leg of the table at board twenty.
+KCV-0756	title	LIGHTS OUT
+KCV-0756b	sub	The Institute · the east corridor
+KCV-0758	-	Two in the morning, and you’re in the corridor because you can’t sleep.
+KCV-0759	-	There’s been a line of light under König’s door every night for three years. She started leaving the lamp on in Dorm B, for somebody who was scared of the dark.
+KCV-0760	-	Tonight there isn’t one.
+KCV-0761	-	You stand there a second longer than you should. Then you go back to bed, fast.
+KCV-0763	-	At twenty past four, on your way down to the yard, you pass König’s door just as Caviar comes out of it with her boots in her hand and her hair everywhere. She walks straight into you.
+KCV-0764	-	caviar: Morning! Sorry! Morning.
+KCV-0765	-	She’s wearing König’s shirt. It comes down past her knees.
+KCV-0766	-	König is in the doorway behind her, already dressed, already looking at you from a great height.
+KCV-0767	-	konig: Eureka.
+KCV-0768	-	player: Zugzwang.
+KCV-0769	prompt	Two squires have stopped dead on the stairs.
+KCV-0770	text	Walk past and say nothing.
+KCV-0771	-	You keep your face completely still all the way down to the boot room. It nearly kills you.
+KCV-0772	text	“Lamp broken?”
+KCV-0774	-	konig: No.
+KCV-0775	-	Caviar makes a noise like a kettle and vanishes into her own room. As far as you can tell, nobody’s slept in there for a month.
+KCV-0777	text	Tell the squires on the stairs to mind their own business.
+KCV-0778	-	They go. König watches them all the way down.
+KCV-0778b	-	konig: Thank you.
+KCV-0785	title	MATE
+KCV-0785b	sub	The Institute · Christmas
+KCV-0787	-	Caviar’s parents fly in for Christmas. Melbourne to Munich is thirty hours, and they bring a cool box of Anzac biscuits that customs nearly confiscates.
+KCV-0788	-	Her dad shakes König’s hand at the gate and calls her “mate”.
+KCV-0789	-	Nobody has ever called König mate. You watch her decide not to mind.
+KCV-0790	-	Her mum hugs you before she hugs Caviar.
+KCV-0791	-	“So you’re Eureka,” she says, into your shoulder. “We named a hen after you. She’s grumpy. Best layer we’ve got.”
+KCV-0793	-	Dinner is in the Institute hall. König has had the long table cleared for the five of you.
+KCV-0794	-	Her dad tests König on the chickens back home. She names all thirteen, in order of age.
+KCV-0795	-	He laughs so hard he has to put his fork down.
+KCV-0796	-	!! His laugh bounces off the ceiling, louder than Khan’s.
+KCV-0796b	-	!! His laugh bounces off the high ceiling of the hall.
+KCV-0798	-	Late, out on the terrace in the snow, König and Caviar’s dad stand side by side looking at the yard. She’s a head taller than him.
+KCV-0800	-	You can’t hear them from the door. You see König say something very short, and her dad laugh and slap her on the back, which nobody has done in her entire life.
+KCV-0802	-	From the door you catch two words from your sister.
+KCV-0803	-	konig: May I.
+KCV-0804	-	“Took you long enough, mate,” he says, and slaps her on the back, which nobody has done in her entire life.
+KCV-0806	-	Indoors, Caviar is showing her mum the chess room and hasn’t noticed a thing.
+KCV-0807	prompt	Her dad comes back in red to the ears and winks at you. He’s a terrible winker. It takes his whole face.
+KCV-0808	text	Keep your mouth shut.
+KCV-0809	-	You don’t say a word all evening. On the way up to bed König puts her hand on your shoulder for about a second.
+KCV-0810	text	Ask him what she asked.
+KCV-0811	-	“Ask your sister,” he says.
+KCV-0811b	-	You do. She doesn’t even slow down on the stairs.
+KCV-0811c	-	konig: Chess.
+KCV-0820	title	THE ELDERS ASK
+KCV-0820b	sub	A letter under your door
+KCV-0822	-	House paper, from the elders, addressed to the Duchess.
+KCV-0823	-	~ “The elders ask the Duchess, as the Head of Estate’s nearest blood, for her view of Miss Black Caviar of Hunter Victorium, and of the attention she brings to the house.”
+KCV-0824	-	They want a reason. One line from you and they’ll have it.
+KCV-0825	-	Downstairs Caviar is teaching two squires her mum’s Anzac biscuits in the Institute kitchen. Her German is terrible. She apologises in it perfectly.
+KCV-0826	prompt	There’s a pen on the desk.
+KCV-0827	text	Write that she’s the best thing to happen to the house since Mother.
+KCV-0828	-	The elders don’t answer.
+KCV-0828b	-	The next Sunday König gives you white at board twenty without being asked.
+KCV-0829	text	Put the letter in the stove.
+KCV-0830	-	It burns slowly. House paper is thick.
+KCV-0831	text	Write that she’s a liability. Sign it Duchess.
+KCV-0832	lockText	They’d never act on a letter from you. They sent your petitions back unread.
+KCV-0834	label	The letter to the elders
+KCV-0836	-	You write it in your best German. Half a page. You use the word Belastung twice.
+KCV-0837	-	The elders meet on Thursday.
+KCV-0838	-	On Friday a photographer from a Munich magazine is waiting at the Institute gate when Caviar comes back from the gallops. Nobody can tell you who told him she’d be there.
+KCV-0839	-	On Saturday she’s gone.
+KCV-0840	-	She leaves König a note. She leaves you a tin of Anzac biscuits with “Thank you for everything” on the lid in round handwriting.
+KCV-0842	-	On Sunday König sits at board twenty and plays both sides.
+KCV-0843	-	konig: (not looking up) The elders quoted your letter.
+KCV-0844	-	It’s the last thing she says to you for a month.
+KCV-0853	title	ILLEGAL
+KCV-0853b	sub	The chess room · Sunday
+KCV-0855	-	There’s a stack of postcards on König’s side of board twenty, all with koala stamps.
+KCV-0856	-	Caviar has decided they’re playing postal chess. Every card has a move on it in round handwriting, and every move is illegal.
+KCV-0857	-	~ “Horse to the middle one! Sorry if that’s wrong!! The chickens say hi. C.”
+KCV-0858	-	König answers each one the day it comes: one word, “Illegal”, with the position drawn underneath, very neatly.
+KCV-0859	-	player: She just wants a letter, Zugzwang.
+KCV-0860	-	konig: I do write back.
+KCV-0861	-	player: One word.
+KCV-0862	-	konig: It’s the right word.
+KCV-0863	prompt	She squares the postcards into a stack.
+KCV-0864	text	“Write her a letter. A real one.”
+KCV-0865	lockText	Says the girl whose last real letter was a petition nobody answered.
+KCV-0867	-	konig: No.
+KCV-0867b	-	On Monday the card she posts has two words on it. You don’t ask what the second one is.
+KCV-0868	text	Leave it.
+KCV-0869	-	You play her at board twenty. She wins, and puts the newest postcard in her breast pocket instead of on the stack.
+KCV-0878	title	LUFTPOST
+KCV-0878b	sub	An airmail envelope from Bavaria
+KCV-0880	-	Round handwriting on the front, and a koala sticker over the flap.
+KCV-0881	-	~ “The bells here ring at half past four!! König moved them to five for my oath. Just that once. The elders wrote her four pages about it.”
+KCV-0882	-	~ “It snowed in March. She lent me the scarf back. It’s still too long.”
+KCV-0883	-	~ “I said the oath in German. I practised on the phone to Dad for a week, and now he can say it too, and he does, at dinner.”
+KCV-0884	-	~ “I don’t know how to write this without it being weird. I’m really happy. Is that okay to put in a letter? Mum says it is. Sorry.”
+KCV-0885	-	At the bottom, in square upright handwriting, someone has added one word.
+KCV-0886	-	~ “Eat. Z.”
+KCV-0887	prompt	There’s an airmail form in the drawer.
+KCV-0888	text	Write back.
+KCV-0889	-	You write a page and a half about nothing. At the bottom you add one word for your sister: “No.”
+KCV-0890	text	Keep it for later.
+KCV-0891	-	You put it in the drawer with the others. There aren’t any others yet.
+KCV-0898	title	DECOY
+KCV-0898b	sub	Fuchu
+KCV-0902	-	König ran in Japan at the weekend, and Caviar came with her.
+KCV-0906	-	${r.place === 1 ? `König won the ${r.race}` : `König finished ${ord(r.place)} in the ${r.race}`} at the weekend. Caviar came with her.
+KCV-0907	-	You were in it too, and you finished in front of her. She hasn’t mentioned it.
+KCV-0907b	-	You were in it too. You saw her back for most of it.
+KCV-0911	-	On Monday they come to find you at Tracen. In the corridors the juniors flatten themselves against the walls for König, the way they always did.
+KCV-0913	-	On Monday they come to find you at Mrs. Kanda’s. König has to fold herself in half to get under the noren.
+KCV-0914	-	On Monday they climb the stairs to your room over the laundromat. König has to duck the whole way up.
+KCV-0915	-	Caviar is in a cap and sunglasses.
+KCV-0916	-	caviar: Nobody’s recognised me all weekend! Not once! I’m standing next to the tallest person in Japan. It’s the best disguise there is.
+KCV-0917	-	konig: Decoy.
+KCV-0918	-	caviar: She’s a decoy! She’s so good at it.
+KCV-0920	-	Caviar has a disposable camera and makes you take their picture.
+KCV-0921	-	Through the viewfinder, König is looking at Caviar and Caviar is looking at the camera.
+KCV-0922	prompt	Caviar wants one more.
+KCV-0923	text	“König. Look at the camera.”
+KCV-0924	-	konig: No.
+KCV-0924b	-	You take it anyway. It comes out the same.
+KCV-0925	text	Take it the way it is.
+KCV-0926	-	Two months later a print turns up in an airmail envelope. On the back, in round handwriting: “Your favourite!! Sorry. Mine too.”
+KCV-0937	title	HONEST
+KCV-0937b	sub	A letter from Victoria
+KCV-0939	-	Caviar’s handwriting is smaller than it used to be.
+KCV-0940	-	~ “I’m home. The chickens are all fine. Dad’s built them a new house.”
+KCV-0941	-	~ “I wanted to say thank you again for being honest with me. I think about it most days. You were right. I couldn’t have done it, I’d have made her miserable. Sorry. That’s not a nice thing to put in a letter.”
+KCV-0942	-	~ “Is she eating? You don’t have to answer that.”
+KCV-0943	-	You read it twice and put it face down on the desk.
+KCV-0944	prompt	There’s an airmail form in the drawer.
+KCV-0945	text	Write back about the weather.
+KCV-0946	-	Two pages about the weather. You leave König out of it, and the truth with her.
+KCV-0947	text	Write back and tell her what you did.
+KCV-0948	lockText	Then she’d know. She’s the last person who thinks you’re honest.
+KCV-0950	-	It takes all night and four airmail forms.
+KCV-0950b	-	She doesn’t write back.
+KCV-0951	text	Don’t answer.
+KCV-0952	-	The letter goes in the drawer.
+KCV-0961	text	König trains at six now, never half past four. When you ask, she says “Efficient.” Six is also when Caviar trains.
+KCV-0962	text	König is wearing the sapphire-and-gold scarf again. It’s far too warm for it, and both ends still reach her knees.
+KCV-0963	text	König asks you what Milo is. Then how you make it. Then, after a long pause, how many spoons.
+KCV-0964	text	König lets Caviar hold her hand in the corridor. Juniors still flatten themselves against the walls for her, and now they stare while they do it.
+KCV-0965	text	In the middle of a game König says “Caviar,” and then nothing else. It seems to be a complete thought.
+KCV-0966	text	Sunday at board twenty. König plays you with Caviar asleep against her shoulder, and moves only with her left hand.
+KCV-0967	text	König plays both sides of the board now. She doesn’t turn it round to give you white.
+KCV-0968	text	There’s a bundle of envelopes with koala stamps in König’s desk drawer, under the house letters. You only know because she keeps checking it.
+KCV-0969	text	The lamp is on under König’s door every night again. Nobody in the Institute is scared of the dark.
+KCV-0972	text	Caviar tells you König trains at six now too. “Isn’t that lucky?” It’s the fourth time she’s told you.
+KCV-0973	text	Caviar is learning German off a cassette. When you ask why, she says it’s a useful language, goes pink, and can’t name one use for it.
+KCV-0974	text	Caviar mentions König eleven times in twenty minutes. You count on your fingers under the table and run out.
+KCV-0975	text	Caviar holds König’s hand in the cafeteria queue, and apologises to the girl behind them for it.
+KCV-0976	text	Caviar tells you König said three sentences to her yesterday, in a row. She wrote them on the back of her hand. They’re still there.
+KCV-0977	text	Caviar can say Entschuldigung nine different ways now, and uses every one of them on the squires.
+KCV-0978	text	Caviar has found the one warm room in the Institute: the chess room on Sundays, at board twenty, next to König.
+KCV-0979	text	Caviar talks to you about everything except König, which takes some doing. They still share a room.
+KCV-0980	text	Caviar asks if you’re all right. You’ve been a bit weird with her lately, she says. Sorry. It’s probably her.
+KCV-0989	text	Teach Caviar the opposition. Properly this time.
+KCV-0990	text	Move the bells. Once.
+KCV-0991	text	Keep the Munich photographers off the gallops.
+KCV-0995	text	Danke.
+KCV-1000	text	{a} moved her training to match {b}’s again, and called it efficient again.
+KCV-1001	text	{a} and {b} fell asleep over the same textbook. {a} woke first and didn’t move for an hour.
+KCV-1002	text	{a} walked {b} down to the payphone and held her hand through the gap in the booth door for the whole call.
+KCV-1003	text	{a} taught {b} the opposition again in the chess room. {b} still says it’s a stupid rule.
+KCV-1010	text	Caviar at your door at the Institute with two mugs of Milo: “König’s with the elders. Do you want to sit with me? You can say no!”
+KCV-1013	text	Work out why she can’t stop thinking about König. Probably the chess.
+KCV-1014	text	Learn the Akademi oath in German before January.
+KCV-1015	text	Get through one Sunday in the chess room without saying sorry.
+KCV-1018	-	It’s raining!! Do you have a spare umbrella?
+KCV-1018b	-	Sorry, never mind. König has one.
+KCV-1019	-	König says hi!
+KCV-1019b	-	She didn’t. She said “Eureka.” But she meant hi.
+KCV-1020	-	Is it always this cold here??
+KCV-1020b	-	König lent me her coat. It goes down to my ankles. Sorry, I just wanted to tell somebody.
+KCV-1025	text	{a} taught {b} to make Anzac biscuits. {b} made forty-eight, all the same size.
+KCV-1026	text	{a} knitted {b} gloves to go with the scarf. {b} is wearing both, indoors.
+KCV-1027	text	{a} phoned home and handed the receiver to {b}. {b} said one word to {a}’s dad, and he seemed to think it was plenty.
+KCV-1036	text	Z. has moved her whole morning to six. SIX. The Institute couldn’t have got her off half past four with a court order. She says it’s efficient, Caviar says it’s lucky, and apparently I’m the only person in Dorm B with eyes.
+KCV-1038	text	Caviar knitted Z. a scarf in sapphire and gold “because she looked cold.” Two and a half metres of it. Z. came down to breakfast in it with both ends past her knees and nobody said a word, and I nearly choked on my rice..!
+KCV-1040	text	Z. and Caviar spent the whole walk pushing one umbrella back over each other until it ended up over the gap in the middle, and they both got soaked down one side. I was standing right there holding two umbrellas..!
+KCV-1042	text	Found Z. sitting up in her uniform at half one with Caviar asleep on her shoulder, and from the angle of her arm she hadn’t moved in hours, all so Caviar wouldn’t wake up. I keep thinking about Mother’s study with the clock gone out of it. I don’t know why that’s the thing.
+KCV-1044	text	I did something tonight I’m not writing down. I’m writing down that I’m not writing it down, so I know I did it.
+KCV-1046	text	Kings can’t stand next to each other, it’s illegal, S. taught us that before we could read, and Caviar said that’s a stupid rule and put them on the same square. Two years of chess lessons and THAT’S what went in..! I laughed about it all through training. I’m happy for them. Mostly. Hell, I am.
+KCV-1048	text	Caviar thanked me for being honest with her, and then she said sorry. To me.
+KCV-1050	text	Caviar’s gone home. Z. kept the pink lamp. It doesn’t go with a single thing she owns, and she leaves it on all night anyway.
+KCV-1052	text	The bells rang at five this morning, first time since 1948, because my sister pinned one note to the chapel door. Caviar was sick twice this week over the oath and then said the whole thing in German, in that accent. At the end Z. said “Good.” That isn’t in the oath, I swore the same oath in the same yard, it is NOT in there..!
+KCV-1054	text	No light under Z.’s door last night. That’s all I’m writing about that, ever.
+KCV-1056	text	Caviar’s dad called Z. “mate” and slapped her on the back and she LET him. Her mum hugged me before her own daughter. There’s a grumpy hen in Victoria named after me, best layer they’ve got, apparently. I don’t know what to do with any of this, so it’s going in here.
+KCV-1058	text	Belastung. I used it twice. I was proud of the grammar.
+KCV-1060	text	They came to see me! Z. stood in my doorway like a wardrobe and nobody in Fuchu looked at Caviar once, which Caviar says makes Z. the best disguise she’s ever had. Z. said “Decoy,” like it’s her job title now.
+KCV-1063	text	She moved her whole morning for that girl. She never moved a minute for you.
+KCV-1064	text	She’s talking about your sister again. Count them.
+KCV-1065	text	Even your sister found somebody. Even her.
+KCV-1066	text	Look at her. Happy. It doesn’t suit her. It does, though.
+KCV-1067	text	You did that. Smile at her.
+KCV-1068	text	She thanked you. She actually thanked you.
+KCV-1069	text	Ask her why the lamp’s on. Go on. You know why.

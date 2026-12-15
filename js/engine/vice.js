@@ -32,7 +32,7 @@ export function withdrawalTick(game) {
   const stress = [0, 2, 5, 4][stage];
   game.addMeter('stress', stress);
   if (s.m.energy > cap) s.m.energy = cap;
-  return { stage, cap, stress, label: ['', 'Shaky hands', 'The sweats', 'The worst of it'][stage] };
+  return { stage, cap, stress, label: ['', 'Shaky hands', 'The sweats', 'Climbing out'][stage] };
 }
 
 // Turn end: count dry turns, wear the hangover off, and let a long dry stretch do its work.
@@ -49,11 +49,11 @@ export function viceTurnEnd(game) {
       if (v.dry === 6) {
         s.flags.otherSide = (s.flags.otherSide || 0) + 1;
         s.flags.otherSideNew = true;
-        notes.push('Six dry turns. The worst of the withdrawal breaks.');
+        notes.push('Three months without a drink. You finally recover.');
       } else notes.push('Still dry. The shaking comes less often now.');
     } else if (s.m.alcohol > 0 && s.m.alcohol < 60 && v.dry % 4 === 0) {
       game.addMeter('alcohol', -4);
-      notes.push('Another dry month. The thirst is a little quieter.');
+      notes.push('Two more months dry. The thirst is a little quieter.');
     }
   }
   // A hangover lasts one morning; a heavy one leaves a little behind.
@@ -113,7 +113,7 @@ export async function hijack(game, io, sel, applyEffects) {
   const odds = checkChance(s.stats.willpower, dc, 70);
   await io.sceneStart({ id: 'sys.hijack', title: 'YOU MEANT TO', sub: 'A craving', card: false, kind: 'system' });
   await io.line({ text: `You meant to ${meant} today.`, style: 'narr' });
-  await io.line({ text: 'Instead you’re standing in front of the machine behind Dormitory B with coins in your hand, and you don’t remember walking here.', style: 'dim' });
+  await io.line({ text: 'Instead you’re standing in front of the beer machine behind Dormitory B with a fistful of hundred-yen coins, and you don’t remember walking here.', style: 'dim' });
   const breathe = s.stats.willpower >= 500;
   const idx = await io.choose({ prompt: null, options: [
     { text: 'Turn around and go back.', odds, checkLabel: 'Willpower' },
@@ -129,11 +129,11 @@ export async function hijack(game, io, sel, applyEffects) {
       await io.effects(applyEffects({ stats: { willpower: 4 }, m: { stress: 4 } }, game.ctx()));
     } else took = true;
   } else if (idx === 1) {
-    await io.line({ text: 'In for four, hold for four, out for eight. You do it until the machine is just a machine.', style: 'narr' });
+    await io.line({ text: 'In for four, hold for four, out for eight.', style: 'narr' });
     await io.effects(applyEffects({ m: { energy: -12, stress: 2 } }, game.ctx()));
   } else took = true;
   if (took) {
-    await io.line({ text: 'The first can goes down right there at the machine. You stop counting after that.', style: 'narr' });
+    await io.line({ text: 'The first can goes down right there at the machine, cold enough to hurt your gums. You stop counting after that.', style: 'narr' });
     await io.effects(applyEffects({ m: { alcohol: 8, stress: -6, energy: -10, money: -3000 } }, game.ctx()));
     game.log(`A craving took the day. You meant to ${meant}.`);
   }
@@ -148,16 +148,16 @@ export async function raceDayDrink(game, io, race, applyEffects) {
   if (!sensitive || s.m.alcohol < 20) return false;
   await io.sceneStart({ id: 'sys.flask', title: 'THE FLASK', sub: race.name, card: false, kind: 'system' });
   await io.line({ text: 'The stand is filling up. You can already hear it in your teeth.', style: 'narr' });
-  await io.line({ text: 'There’s a flask in the side pocket of your bag. Two mouthfuls and the noise would go soft at the edges.', style: 'dim' });
+  await io.line({ text: 'There’s a flask in the side pocket of your bag, full of cheap shōchū, which is basically Japanese vodka. It would help the noise problem.', style: 'dim' });
   const idx = await io.choose({ prompt: null, options: [
-    { text: 'Two mouthfuls.', hint: 'Much less noise this race. Slower legs and hands. Someone might notice.' },
+    { text: 'Two mouthfuls.', hint: 'Much less noise this race. Someone might notice.' },
     { text: 'Leave it in the bag.' },
   ] });
   let drank = false;
   if (idx === 0) {
     drank = true;
     s.raceDrink = true;
-    await io.line({ text: 'Warm, then quiet. The crowd moves back a few metres.', style: 'narr' });
+    await io.line({ text: 'It burns going down, then it’s warm, then it’s quiet, and the whole crowd seems to take a few steps back from you.', style: 'narr' });
     const lines = applyEffects({ m: { alcohol: 6 } }, game.ctx());
     const seen = noticeRolls(game, 'race');
     if (seen.length) {

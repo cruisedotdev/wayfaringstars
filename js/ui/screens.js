@@ -38,7 +38,7 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'A non-profit fan work. Not affiliated with any company or game. Contains mature themes.'), h('span', `v0.1 demo · build ${app.build}`)),
+    h('div.fineprint', h('span', 'A non-profit fan work, by Soup. Not affiliated with any company or game. Contains mature themes.'), h('span', `v0.1 demo · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -79,7 +79,7 @@ export function titleScreen(app) {
       }
       runs.push([cls, line]);
       for (const [k, raw] of runs) {
-        const txt = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const txt = raw.replace(/&/g, '&').replace(/</g, '<');
         frag.push(k ? `<span class="${k}">${txt}</span>` : txt);
       }
       frag.push('\n');
@@ -254,6 +254,8 @@ export function settingsScreen(app) {
     h('div.setting', h('span', 'Scanlines'), opt('crt', [[true, 'On'], [false, 'Off']])),
     h('div.setting', h('span', 'Reduce motion'), opt('calm', [[false, 'Off'], [true, 'On']])),
     h('div.setting', h('span', 'Keep SKIP across scenes'), opt('skipSeen', [[false, 'No'], [true, 'Yes']])),
+    h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
+    h('div.setting', h('span', 'Voice ticks'), opt('voices', [[true, 'On'], [false, 'Off']])),
     h('p.dim', { style: { fontSize: '12px' } }, 'Keys: Space/Enter/→ advance · 1–9 pick a choice · hold Ctrl to fast-forward · ` opens the dev panel (when enabled with ?dev).'),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
@@ -262,9 +264,9 @@ export function settingsScreen(app) {
 // ── about ──
 function aboutScreen(app) {
   return modal((close) => win('ABOUT', [
-    h('p', h('b', 'Wayfaring Stars'), ' is a non-profit, text-based fan RPG set in an alternate universe of horse-girl racing, with noble houses, bloodlines and the real 2002–2004 racing calendar.'),
-    h('p', 'Characters are original to the Wayfaring Stars AU or named after real racehorses, as racing fiction usually does. No art, music, characters or text from any commercial game are used.'),
-    h('p.dim', 'Themes: gambling, addiction, violence, grief, family abuse, religious fanaticism, and self-harm involving hearing. Romance is non-explicit.'),
+    h('p', h('b', 'Wayfaring Stars'), ' is a non-profit, text-based fan RPG set in an alternate universe of Umamusume, with noble houses, bloodlines and the real 2002–2004 racing calendar.'),
+    h('p', 'Main characters are original to the Wayfaring Stars AU. Some Umamusume characters do make it in, though, so pay attention!'),
+    h('p.dim', 'Themes: gambling, addiction, violence, grief, family abuse, religious fanaticism, and self-harm.'),
     h('p.dim', 'Font: VT323 by Peter Hull (SIL Open Font License). Code: BSD-3-Clause.'),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));

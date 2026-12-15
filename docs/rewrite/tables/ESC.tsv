@@ -1,0 +1,10 @@
+# String table for js/engine/scenes.js (ESC)
+
+Every line: ID · source line · key → text. Rewrite each ID exactly once (or mark it CUT).
+
+ESC-0032	-	goto: unknown label "${sig.goto}" in ${event.id}
+ESC-0128	label	Bond (${game.name(c.bond)})
+ESC-0151	-	Locked
+ESC-0154	-	costs more when ${tier}
+ESC-0212	-	the race
+ESC-0216	-	the Director

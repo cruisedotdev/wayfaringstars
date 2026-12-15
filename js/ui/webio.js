@@ -9,6 +9,7 @@ import { summitFinale } from './finale.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
 import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
 import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
+import { sfx, effectSounds } from './sfx.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -37,11 +38,16 @@ export class WebIO {
     const s = this.game.state;
     const bar = document.getElementById('topbar');
     clear(bar);
+    const unread = (s.inbox || []).filter((m) => !m.read).length;
+    if (this._unread != null && unread > this._unread) sfx.play('mail', { gap: 400 });
+    this._unread = unread;
+    // Deaf (Silence): the game's own sounds come through as if under water.
+    sfx.setMuffled(s.traits.some((t) => this.game.content.traits[t]?.race?.noiseImmune));
     bar.append(
       h('span.brand', 'WAYFARING STARS'),
       h('span.when', s.time.phase === 'pre' ? `${s.name} · Before` : `${s.name} · ${phaseLabel(s)} · ${dateLabel(s)}`),
       h('span.menu',
-        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { await mailModal(this.game); this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail' }) : null,
+        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { await mailModal(this.game); this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail, on your flip phone' }) : null,
         s.time.phase !== 'pre' ? btn('DIARY', () => diaryModal(this.game), { cls: 'pixel ghost', title: 'Her diary' }) : null,
         btn('LOG', () => this.showLog(), { cls: 'pixel ghost', title: 'Recent events and past scenes' }),
         btn('SAVE', () => this.showSave(), { cls: 'pixel ghost', title: 'Save slot and export code' }),
@@ -166,6 +172,7 @@ export class WebIO {
       const art = meta.art ? this.game.content.art[meta.art] : null;
       const tc = h('div.titlecard', art ? h('pre', art.replace(/^\n/, '')) : null, h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
       st.append(tc);
+      if (!this.skip) sfx.play('card');
       await this.waitAdvance('BEGIN', !this.skip);
       tc.remove();
     }
@@ -219,6 +226,11 @@ export class WebIO {
       this.record({ s: l.style || 'narr', t: l.text });
     }
     st.append(el);
+    if (!this.skip) {
+      if (l.style === 'say' && l.speaker) sfx.voice(l.speaker.id, l.text);
+      else if (l.style === 'sys') sfx.play('sys');
+      else sfx.play('narr');
+    }
     this.scrollDown();
     this.dirty = true;
     await this.waitAdvance();
@@ -235,6 +247,7 @@ export class WebIO {
     const st = this.ensureStory();
     st.append(h(`div.card${c.kind ? '.' + c.kind : ''}`, c.kind === 'romance' ? h('div.ck', '♥') : c.kind === 'milestone' ? h('div.ck', 'UNLOCKED') : null, h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
     this.record({ s: 'card', t: c.title, sub: c.sub || '' });
+    sfx.play(c.kind === 'romance' ? 'romance' : c.kind === 'milestone' ? 'milestone' : 'card');
     this.scrollDown();
     this.dirty = true;
     await this.waitAdvance('CONTINUE', true);
@@ -245,6 +258,7 @@ export class WebIO {
     if (this.race) { this.race.appendComm(lines.map((l) => l.text).join(' · '), 'fx'); return; }
     const st = this.ensureStory();
     st.append(h('div.fx', lines.map((l) => h(`span.${l.tone || 'info'}`, l.text))));
+    if (!this.skip) effectSounds(lines);
     this.record({ s: 'fx', fx: lines.map((l) => [l.text, l.tone || 'info']) });
     if (this.rec && !this.rec.fx) this.rec.fx = lines.map((l) => l.text).join(' · ');
     this.scrollDown();
@@ -255,6 +269,7 @@ export class WebIO {
     const st = this.ensureStory();
     st.append(h('div.check', h('span.dim', `${c.label} · ${Math.round(c.chance * 100)}% `), h(`b.${c.success ? 'up' : 'down'}`, c.success ? 'SUCCESS' : 'FAILED')));
     this.record({ s: 'check', t: `${c.label} · ${Math.round(c.chance * 100)}%`, ok: !!c.success });
+    sfx.play(c.success ? 'checkOk' : 'checkFail');
     this.scrollDown();
     this.dirty = true;
   }
@@ -267,6 +282,7 @@ export class WebIO {
       const box = h('div.choices', prompt ? h('div.prompt', prompt) : null);
       const pick = (i) => {
         document.removeEventListener('keydown', onKey);
+        sfx.play('select');
         box.replaceWith(h('div.chosen', '› ', options[i].text));
         this.record({ s: 'chosen', t: options[i].text });
         if (this.rec && !this.rec.picked) this.rec.picked = options[i].text;
@@ -280,7 +296,7 @@ export class WebIO {
         if (o.hint) meta.push(o.hint);
         if (o.locked && o.lockStyle === 'inner') return innerLockButton(i, o, meta, me);
         if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
-        return h('button.btn', { type: 'button', disabled: o.locked || null, onclick: () => pick(i) },
+        return h('button.btn', { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(i) },
           h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null);
       });
       box.append(...buttons);
@@ -383,7 +399,7 @@ export class WebIO {
             h('span.k', 'G1 top-3'), h('span', m.summary.g1Top3))),
           h('p.dim.center', m.pass
             ? (m.year >= 3 ? 'You’ve finished the Program. What happens next is up to you.' : 'The board signs off without looking up. You have another year.')
-            : 'The board says it’s sorry, and doesn’t sound it. Your seat goes to someone else. The tracks are still open to anyone who can pay the entry fee.'),
+            : 'The board says it’s sorry. Your seat goes to someone else. The tracks are still open to anyone who can pay the entry fee.'),
           h('div.center', btn('CONTINUE', () => resolve(0), { cls: 'pixel on' })),
         );
       } else {
@@ -425,6 +441,7 @@ export class WebIO {
   }
 
   dispose() {
+    sfx.setMuffled(false);
     document.removeEventListener('keydown', this._keys);
     document.removeEventListener('keyup', this._keys);
   }

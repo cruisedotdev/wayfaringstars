@@ -27,7 +27,7 @@ export function renderEvening(io, model, resolve) {
       meter('Energy', s.m.energy, s.m.energy < 35 ? 'danger' : ''),
       meter('Stress', s.m.stress, s.m.stress >= 60 ? 'danger' : ''),
     ),
-    model.withdrawal ? h('div.eve-warn.down', 'Your hands haven’t stopped shaking since noon.') : null,
+    model.withdrawal ? h('div.eve-warn.down', 'You’re in withdrawal.') : null,
   );
 
   const invites = model.invites.length
@@ -63,7 +63,7 @@ export function renderEvening(io, model, resolve) {
     if (o.id === 'drink') panel.append(drinkPanel(game, o, done));
     if (o.id === 'introduce') panel.append(introPanel(game, o, done));
   };
-  panel.append(h('p.dim', model.invites.length ? 'Someone asked for you tonight. Anything else means saying no.' : 'One more thing before the day is over.'));
+  panel.append(h('p.dim', model.invites.length ? 'Someone asked for you tonight. Doing anything else means saying no.' : 'One more thing before the day is over.'));
 
   stage.append(h('div.evening',
     head,
@@ -85,7 +85,7 @@ function visitPanel(game, o, done) {
     ? h('select', { onchange: (e) => { gift = e.target.value; } }, h('option', { value: '' }, 'Bring nothing'), gifts.map((g) => h('option', { value: g.id }, `Bring: ${g.name}${g.n > 1 ? ` (${g.n})` : ''}`)))
     : null;
   return h('div',
-    h('div.head', h('span.t', 'SEE SOMEONE'), giftSel ? h('span', giftSel) : h('span.dim', 'No gifts on hand (see SHOP)')),
+    h('div.head', h('span.t', 'SEE SOMEONE'), giftSel ? h('span', giftSel) : h('span.dim', 'No gifts on hand (buy them under Money)')),
     h('div.opt-list', o.people.map((p) => {
       const row = h('div.opt-row',
         h('button.btn.opt', { type: 'button', disabled: p.locked || null, onclick: () => done({ action: 'visit', target: p.id, gift: gift || undefined }) },
@@ -93,7 +93,7 @@ function visitPanel(game, o, done) {
           h('span.oR', h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
           h('span.o2', p.locked ? p.reason : (castOf(game, p.id).bio || '').split('. ')[0] + '.')),
         p.romanceable && !p.locked && p.rstage < 3
-          ? btn(p.moveCooling ? 'Not yet' : 'Make a move', () => done({ action: 'visit', target: p.id, move: true }), { cls: 'small move', disabled: !p.canMove, title: p.moveCooling ? 'Give it time.' : p.rstage < 1 ? 'There’s nothing there yet.' : 'Say it. It might be too early.' })
+          ? btn(p.moveCooling ? 'Not yet' : 'Make a move', () => done({ action: 'visit', target: p.id, move: true }), { cls: 'small move', disabled: !p.canMove, title: p.moveCooling ? 'Locked for 6 turns after a failed move.' : p.rstage < 1 ? 'Needs at least ♥ Thorn in your side.' : 'Try for the next romance stage. If it’s too early, it fails and locks for 6 turns.' })
           : null);
       return row;
     })));
@@ -111,10 +111,10 @@ function datePanel(game, o, done) {
 function drinkPanel(game, o, done) {
   const s = game.state;
   return h('div',
-    h('div.head', h('span.t', 'DRINK'), h('span.dim', s.m.alcohol >= 60 ? 'You don’t have to.' : 'Someone might notice.')),
+    h('div.head', h('span.t', 'DRINK'), h('span.dim', s.m.alcohol >= 60 ? 'Someone might notice.' : 'Someone might notice.')),
     h('div.opt-list', o.where.map((w) => h('button.btn.opt', { type: 'button', onclick: () => done({ action: 'drink', where: w.id }) },
       h('span.o1', w.label), h('span.oR', fmtMoney(w.cost)),
-      h('span.o2', { room: 'Nobody sees. Nobody stops you either.', machine: 'Quick and cheap, if nobody’s looking out of a window.', bar: 'The noise stays outside. So does everyone you know, usually.' }[w.id] || '')))));
+      h('span.o2', { room: 'Private, unless someone shares your room.', machine: 'Quick and cheap, but out in the open.', bar: 'Helps the most. Hardly anyone you know goes there.' }[w.id] || '')))));
 }
 
 function introPanel(game, o, done) {
@@ -144,7 +144,7 @@ export async function mailModal(game) {
         grp.items.map((m) => h('div.mail-msg', m.text)))))
       : h('p.dim', 'No mail.');
     for (const m of s.inbox || []) m.read = true;
-    return win('KEITAI', [h('p.dim', `${inbox.length} message${inbox.length === 1 ? '' : 's'} · the last 60 are kept`), body, h('div.actions', btn('Close', () => close(), { cls: 'on' }))], { cls: 'phone' });
+    return win('KEITAI', [h('p.dim', `${inbox.length} message${inbox.length === 1 ? '' : 's'} on your flip phone · the last 60 are kept`), body, h('div.actions', btn('Close', () => close(), { cls: 'on' }))], { cls: 'phone' });
   });
 }
 
@@ -197,7 +197,7 @@ export function entriesPanel(game, model, choose) {
   if (!list.length) return h('p.dim', 'No G1s or G2s in the next six months.');
   return h('div',
     h('div.head', h('span.t', 'ENTRIES'), h('span.dim', 'G1 closes 2 months out, G2 1 month. Doesn’t use the turn.')),
-    h('p.dim.small', 'Being entered weighs on you as the day gets closer. Not turning up costs standing. Missed the deadline? A late entry costs a fee.'),
+    h('p.dim.small', 'Being entered raises stress in the last turns before the race, most on race day. Not running costs standing. After the deadline, entry costs a fee.'),
     h('div.opt-list', list.map((e) => {
       const r = e.race;
       const status = e.entered ? h('span.up', 'ENTERED') : !e.open ? h('span.dim', 'closed: late entry only') : e.block ? h('span.dim', e.block) : !e.elig.ok ? h('span.down', e.elig.reason) : null;
