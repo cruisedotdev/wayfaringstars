@@ -38,7 +38,7 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'A non-profit fan work, by Soup. Not affiliated with any company or game. Contains mature themes.'), h('span', `v0.1 demo · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v0.1 demo · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -134,7 +134,7 @@ export function pathSelect(app) {
   stage.append(h('div.page',
     h('div.row', btn('← BACK', () => titleScreen(app), { cls: 'small' })),
     h('h2', 'CHOOSE A STAR'),
-    h('p.lede', 'Each path follows one character from the Wayfaring Stars AU through her own story, with her own starting stats and endings. More paths are on the way.'),
+    h('p.lede', 'All my canonical characters, with like, hundreds of varying paths you can take. Only EL is finished.'),
     h('div.paths', C.pathList.map((p) => {
       if (p.sealed) {
         return win('SEALED', [h('div.pname', p.name), h('div.ptitle', p.title), h('div', { style: { marginTop: 'auto' } }, 'Coming in a later chapter.')], { cls: 'pathcard sealed' });

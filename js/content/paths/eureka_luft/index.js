@@ -29,7 +29,7 @@ export default {
   warning: 'This path depicts alcohol addiction, self-inflicted harm, violence, family abuse, grief and gambling, and has strong language.',
   blurb: [
     'Eureka Lüft was the Duchess of Königsstätten Bayern, the strictest racing house in Europe, and half-sister to its heiress, Zugzwang König, by way of a father who cheated.',
-    'Due to ill circumstance, she obtained four straight racing losses in a row, and the house’s codex released her, and she was shipped off to her grandparents in Japan. The Director of Tracen Academy found her and gave her the one empty seat in the Star Exchange Program: three years, and if she doesn’t win, she’s out. She has nowhere else to go.',
+    'Due to ill circumstance, she obtained four straight racing losses in a row, and the house’s law exiled her, and she was shipped off to her grandparents in Japan.',
     'Win your honor back. Win what they took from you.',
   ],
   dossier: [
