@@ -657,7 +657,7 @@ const EVENTS = [
         else: [{ if: { trait: 'silence' },
           then: ['You slept straight through it. You sleep through everything now.'],
           else: ['At three in the morning you heard steel soles on the far turn, and you knew whose, and you put the pillow over your head.'] }] },
-      { do: { m: { stress: 3, worth: -1 } } },
+      { do: { m: { stress: 3, worth: -1, fracture: 5 } } },
     ],
   },
 ];

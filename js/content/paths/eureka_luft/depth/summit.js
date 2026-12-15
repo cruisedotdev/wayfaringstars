@@ -793,6 +793,7 @@ const SUMMIT = [
       const deaf = s.traits.includes('silence');
       const numb = s.traits.includes('numb');
       const low = s.traits.includes('depressed') || (s.m.worth ?? 40) < 30;
+      const quiet = !!s.flags.deprLifted;   // the inner voice is gone for good
       const hail = s.career.status === 'solo' ? 'solo' : s.career.hail;
       const rows = board(ctx);
       const under = rows.filter((r) => !r.player).slice(0, 2);
@@ -930,6 +931,8 @@ const SUMMIT = [
       out.push('--');
       if (numb) {
         out.push('You wait to feel it.', 'Your hands are shaking. You didn’t tell them to.', 'You sit down right where you are and let them shake. Some part of you is happy, even if you can’t feel it yet.');
+      } else if (quiet) {
+        out.push('You let yourself have it, all of it, the stairs and the clinic and the plane and the gates at two in the morning, and somehow it all fits on one line of a newspaper, and you’re just happy, the plain dumb kind.');
       } else if (low) {
         out.push('voice: Luck.', 'You don’t argue. You read the list out loud to it instead, from the top, the way you used to read out your splits.', 'It only takes one line, and the voice doesn’t have a thing to say back to it.');
       } else {

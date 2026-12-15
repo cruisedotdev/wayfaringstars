@@ -55,6 +55,7 @@ async function runBeat(game, io, beat, ctx) {
   if (Array.isArray(beat)) return runBeats(game, io, beat, ctx);
   if (typeof beat === 'string') {
     const l = parseLine(game, fmt(beat, ctx));
+    if (l.speaker && voiceGone(game, l.speaker.id, ctx)) return null;
     if (l.style === 'noise') return noiseBeat(game, io, l.text, ctx);
     await io.line(l);
     if (l.speaker) await maybeIntrude(game, io, ctx, l.speaker.id);
@@ -96,6 +97,12 @@ async function runBeat(game, io, beat, ctx) {
     if (sig) return sig;
   }
   return null;
+}
+
+// The inner voice has gone quiet for good (path.innerVoice.gone): its lines are skipped.
+export function voiceGone(game, speakerId, ctx = game.ctx()) {
+  const conf = game.path.innerVoice;
+  return !!(conf?.gone && speakerId === conf.speaker && evalCond(conf.gone, ctx));
 }
 
 // The inner voice breaks in after someone else speaks, at most once a scene (see engine/life.js).

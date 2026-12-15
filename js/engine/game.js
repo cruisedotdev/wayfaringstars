@@ -117,6 +117,7 @@ export class Game {
     const before = this.state.m[k] ?? 0;
     v = this.scaleGain(k, v);
     this.state.m[k] = clamp(before + v, def.min ?? -Infinity, def.max ?? Infinity);
+    if (k === 'standing' && this.state.m[k] < before) this.state.flags._standingHitAt = this.state.absTurn;
   }
 
   // Traits that bend meter gains: Depressed doubles stress and blunts relief; Numb halves stress

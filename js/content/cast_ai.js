@@ -8,6 +8,7 @@
 //   partners — base weights for the other cast she seeks out
 //   mailRate(game, b) — chance per turn she sends the player a keitai mail
 //   decline  — effect when the player turns an invitation down
+//   rivalryTemper — scales how much rivalry keeps her away (config.rivalry); default 1
 //   peek     — verb shown in the peek window ("KHAN · Socialize → Eureka Lüft (62)")
 
 // Where Linder can reach her: during the Program, at Tracen if she hailed it, or at the Institute if she hailed the house.
@@ -20,6 +21,8 @@ export const CAST_AI = {
     partners: { flora: 4, flight: 3, caviar: 1.5, manowar: 1, konig: 0.5 },
     mailRate: (game, b) => (b.met ? 0.08 + b.bond / 650 : 0),
     decline: { rivalry: { khan: 1 } },
+    // She makes people hate her on purpose. Rivalry keeps her away half as much as anyone else.
+    rivalryTemper: 0.5,
     peek: 'Socialize',
   },
   konig: {

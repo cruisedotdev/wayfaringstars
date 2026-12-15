@@ -62,13 +62,19 @@ export function applyEffects(eff, ctx) {
       s.m[k] = after;
       const d = after - before;
       if (k === 'alcohol' && d > 0) onDrink(g, d);
-      if (d === 0 || def.display === 'hidden') continue;
+      if (k === 'standing' && d < 0) s.flags._standingHitAt = s.absTurn;
+      // A meter can drag another with it when it drops (path meters: onDrop: { other: perPoint }).
+      const linkedLines = d < 0 && def.onDrop
+        ? applyEffects({ m: Object.fromEntries(Object.entries(def.onDrop).map(([mk, per]) => [mk, Math.round(-d * per)])) }, ctx)
+        : [];
+      if (d === 0 || def.display === 'hidden') { out.push(...linkedLines); continue; }
       const good = def.invert ? d < 0 : d > 0;
       const tone = (k === 'stress' || def.vice) ? (d > 0 ? 'down' : 'up') : (good ? 'up' : 'down');
       if (def.display === 'money' && k !== 'money') push(`${def.label} ${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone, k);
       else if (def.display === 'money') push(`${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone, k);
       else if (def.display === 'arrow') push(`${def.label} ${d > 0 ? '↑' : '↓'}`, tone, k);
       else push(`${def.label} ${signed(Math.round(d))}`, tone, k);
+      out.push(...linkedLines);
     }
   }
   if (eff.mood) {

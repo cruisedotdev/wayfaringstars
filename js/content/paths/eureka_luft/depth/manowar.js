@@ -419,7 +419,7 @@ const EVENTS = [
       'Man O’ War finished off the board in a G1, nowhere near the top three. She hasn’t been to the middle table since. Somebody saw her in the second-floor bathroom, cutting her hair short with nail scissors.',
       'On Monday she’s back, laughing louder than anyone, with her hair chopped up above her ears. Half the faces around her are new.',
       '~ She didn’t mail you. You didn’t mail her either, and you should have, and you know it.',
-      { do: { castMood: { manowar: -1 }, m: { stress: 2 } }, silent: true },
+      { do: { castMood: { manowar: -1 }, m: { stress: 2, fracture: 4 } }, silent: true },
     ],
   },
 ];

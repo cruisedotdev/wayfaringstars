@@ -277,7 +277,7 @@ const EVENTS = [
       'That evening you knock on her door.',
       'flight: (through the door) I’m busy.',
       'You can hear her pencil on the other side. It doesn’t stop, and the door doesn’t open, and you stand there long enough to know it isn’t going to.',
-      { do: { flags: { flightCrashed: true, flightCrashMissed: true }, bond: { flight: -4 }, m: { stress: 3, worth: -1 } } },
+      { do: { flags: { flightCrashed: true, flightCrashMissed: true }, bond: { flight: -4 }, m: { stress: 3, worth: -1, fracture: 5 } } },
     ],
   },
   {

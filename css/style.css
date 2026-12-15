@@ -239,6 +239,7 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .kv > .k { color: var(--dim); }
 .meter-row { display: grid; grid-template-columns: 86px 1fr 44px; gap: 8px; align-items: center; margin: 3px 0; font-size: 0.92em; }
 .meter-row .v { text-align: right; color: var(--dim); }
+.meter-row.wide { grid-template-columns: 86px 1fr 104px; }
 .statgrid { display: grid; grid-template-columns: 36px 26px 1fr 64px; gap: 4px 8px; align-items: center; }
 .statgrid .g { font-family: var(--pixel); font-size: 22px; line-height: 1; text-align: center; color: var(--hi); }
 .statgrid .n { font-size: 0.9em; color: var(--dim); }
@@ -365,6 +366,7 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; }
 .codex-grid .win { min-height: 76px; }
 .codex-grid .locked { color: var(--faint); border-color: var(--faint); }
+.codex-hint { font-size: 12px; line-height: 1.35; color: var(--dim); margin-top: 6px; }
 
 /* settings */
 .setting { display: grid; grid-template-columns: 200px 1fr; gap: 8px; align-items: center; margin: 8px 0; }

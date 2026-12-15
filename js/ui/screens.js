@@ -38,7 +38,7 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v0.1 demo · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v0.2 demo · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -232,8 +232,9 @@ export function codexScreen(app) {
       return h('div', h('h3.pixel', { style: { fontWeight: 'normal', fontSize: '26px', margin: '8px 0 4px' } }, `${full.name} · ${Object.keys(got).length}/${full.endings.length}`),
         h('div.codex-grid', full.endings.map((e) => {
           const g = got[e.id];
-          return g ? win(e.tier, [h('div.pixel.hi', { style: { fontSize: '22px' } }, e.title), h('div.dim', { style: { fontSize: '12px' } }, `Reached ${g.count}×`)])
-            : win('???', h('div.faint', 'Not yet found.'), { cls: 'locked' });
+          const hint = e.hint ? h('div.codex-hint', e.hint) : null;
+          return g ? win(e.tier, [h('div.pixel.hi', { style: { fontSize: '22px' } }, e.title), h('div.dim', { style: { fontSize: '12px' } }, `Reached ${g.count}×`), hint])
+            : win('???', [h('div.faint', 'Not yet found.'), hint], { cls: 'locked' });
         })));
     }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),

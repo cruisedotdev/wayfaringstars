@@ -71,6 +71,42 @@ export function castRoster(game) {
   });
 }
 
+// ── rivalry keeps people away (config.rivalry) ──
+function rivalryConf(game) {
+  return game.content.config.rivalry || {};
+}
+function temper(id) {
+  return CAST_AI[id]?.rivalryTemper ?? 1;
+}
+
+// Multiplier on how often she asks for you: 1 below `reachFrom`, down to `reachFloor`.
+export function rivalryReachMult(game, id, b = game.bond(id)) {
+  const R = rivalryConf(game);
+  if (!R.reachSpan) return 1;
+  const over = Math.max(0, (b.rivalry || 0) - R.reachFrom) * temper(id);
+  const m = Math.max(R.reachFloor ?? 0, 1 - over / R.reachSpan);
+  return (b.rstage ?? 0) >= 3 ? Math.max(0.6, m) : m;
+}
+
+// Chance she turns you away when you go to see her (0 for partners and low rivalry).
+export function refuseChance(game, id) {
+  const R = rivalryConf(game);
+  const b = game.bond(id);
+  if (!R.refuseSpan || (b.rstage ?? 0) >= 3) return 0;
+  const over = Math.max(0, (b.rivalry || 0) - R.refuseFrom) * temper(id);
+  if (!over) return 0;
+  const base = Math.min(R.refuseCap ?? 1, over / R.refuseSpan);
+  const ease = Math.max(0.2, Math.min(1, 1.2 - (b.bond || 0) / (R.refuseBondEase || 80)));
+  return Math.round(base * ease * 100) / 100;
+}
+
+// The scene when she turns you away: path.refusals[id] (a list of beat lists) or a plain line.
+export function refusalEvent(game, id) {
+  const list = game.path.refusals?.[id] || game.path.refusals?._ || null;
+  const beats = list?.length ? list[Math.floor(game.rng.next() * list.length)] : [`${prose(game, id)} doesn’t want to see you.`];
+  return { id: `refuse.${id}`, title: `${(game.content.cast[id]?.short || game.name(id)).toUpperCase()} · NO`, card: false, kind: 'system', beats: typeof beats === 'string' ? [beats] : beats };
+}
+
 function pickLine(game, list, ctx) {
   const ok = (list || []).filter((x) => typeof x === 'string' || !x.when || evalCond(x.when, ctx));
   if (!ok.length) return null;
@@ -116,7 +152,7 @@ export function simulateCast(game) {
     if (act === 'train') c.stress = clamp(c.stress + 3, 0, 100);
     if (act === 'out' && rng.next() < 0.4) c.mood = clamp(c.mood + 1, -2, 2);
     if (act === 'see') {
-      const wantsPlayer = b.met && rng.next() < (ai.reach ? ai.reach(game, b) : 0);
+      const wantsPlayer = b.met && rng.next() < (ai.reach ? ai.reach(game, b) * rivalryReachMult(game, id, b) : 0);
       if (wantsPlayer) {
         const hesitates = ai.hesitate && rng.next() < ai.hesitate(game, b);
         if (hesitates) {

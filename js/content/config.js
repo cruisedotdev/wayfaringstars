@@ -123,6 +123,26 @@ export const CONFIG = {
     ],
   },
 
+  // Rivalry cools a relationship. Past `reachFrom` she asks you out less (down to `reachFloor` of
+  // the usual chance at `reachFrom + reachSpan`). Past `refuseFrom` she can turn you away when you
+  // go to see her, up to `refuseCap`; bond softens it (friendly rivals still say yes). Partners
+  // (rstage 3+) never refuse. A cast profile's `rivalryTemper` scales both (Khan likes being hated).
+  rivalry: {
+    reachFrom: 20, reachSpan: 55, reachFloor: 0.1,
+    refuseFrom: 40, refuseSpan: 80, refuseCap: 0.75,
+    refuseBondEase: 80,        // refusal × (1.2 − bond / this), floored at 0.2
+    refuseCost: { stress: 3 },
+  },
+
+  // Standing: your name in racing. Each point is worth `eligibility.standingWeight` renown at entry.
+  standing: {
+    win: { G1: 6, G2: 4, G3: 3, OP: 2, other: 1 },
+    gradedPlace: 1,            // 2nd or 3rd in a graded race
+    cleanMonth: 1,             // a month with no standing lost
+    cleanMonthCap: 15,         // clean months alone don't take you past this
+    hail: { house: 20, tracen: 15, free: 0 },
+  },
+
   // ---- Stress tiers (see engine/life.js) ----
   stressTiers: [
     { id: 'breaking', min: 80, label: 'BREAKING' },

@@ -66,7 +66,7 @@ const HOLLOW = [
   },
   {
     id: 'luft.inner.hollow.luck', pool: 'race:after', once: false, cooldown: 4, weight: 6, card: false,
-    when: hollowNow,
+    when: { all: [hollowNow, { notFlag: 'deprLifted' }] },
     title: 'LUCK',
     beats: [
       'You pull up past the post, and before you can feel anything, the voice starts.',
@@ -342,8 +342,8 @@ const DRINKS = [
     beats: [
       'You don’t bother with the mug anymore.',
       'You sit on the floor against the bed frame and drink straight from the bottle until you can’t feel much of anything.',
-      'voice: There. Isn’t that better?',
-      'It goes quiet after that. Everything does, even the voice.',
+      { if: { notFlag: 'deprLifted' }, then: ['voice: There. Isn’t that better?', 'It goes quiet after that. Everything does, even the voice.'],
+        else: ['It goes quiet after that. Everything does.'] },
     ],
   },
   {
@@ -775,7 +775,7 @@ const DIARY = [
   { id: 'd.hollowwin', priority: 58, cooldown: 4, tone: 'flat', when: hollowNow,
     text: [
       'Won the {race}. Felt nothing. Checked the board twice to make sure it was my name.',
-      'Another win. The voice says luck. I looked for the good part and couldn’t find it. Ate dinner anyway.',
+      'Another win. Luck, probably. I looked for the good part and couldn’t find it. Ate dinner anyway.',
       'First. They all stood up and cheered, and I just watched them.',
     ] },
   { id: 'd.win', priority: 55, cooldown: 4, tone: 'warm', when: { all: [won, notHollow] },

@@ -140,6 +140,12 @@ async function beginTurn(game, io) {
   if (s.time.turn % 2 === 0) {
     const money = monthlyMoney(game);
     if (money) notes.push(money);
+    // A clean month (no standing lost in it) earns a little back, up to a modest cap.
+    const SC = game.content.config.standing;
+    if (SC?.cleanMonth && s.time.phase !== 'pre' && s.absTurn - (s.flags._standingHitAt ?? -99) > 2 && s.m.standing < SC.cleanMonthCap) {
+      game.addMeter('standing', SC.cleanMonth);
+      notes.push(`A clean month: standing +${SC.cleanMonth}.`);
+    }
     recapStart(game);
   }
   game.addMeter('energy', 5);
@@ -525,6 +531,9 @@ async function hailChoice(game, io) {
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;
   game.path.onHail?.(game, s.career.hail);
+  // Running under a name again: the house or the academy vouches for you.
+  const hs = (game.path.hailStanding || game.content.config.standing?.hail || {})[s.career.hail];
+  if (hs) await io.effects(applyEffects({ m: { standing: hs } }, ctx));
   if (pick.do) await io.effects(applyEffects(pick.do, ctx));
   if (pick.then) await playEvent(game, io, eventById(game, pick.then));
   await io.sceneEnd({});

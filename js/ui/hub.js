@@ -8,7 +8,7 @@ import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
 import { stageName } from '../engine/romance.js';
 import { stressTierOf, withdrawalStage } from '../engine/conditions.js';
-import { entriesPanel, shopPanel, morningWindow, peekStack } from './life.js';
+import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './life.js';
 
 const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
 
@@ -27,7 +27,8 @@ export function renderHub(io, model, resolve) {
   const house = game.content.houses[s.house];
   const status = win('STATUS', [
     h('div.pixel.hi', { style: { fontSize: '30px', lineHeight: '1' } }, s.name),
-    h('div.dim', { style: { marginBottom: '8px' } }, `${house?.short || house?.name || '—'} · ${standingLabel(s.m.standing)} (${s.m.standing > 0 ? '+' : ''}${Math.round(s.m.standing)})`),
+    h('div.dim', { style: { marginBottom: '8px' } }, `${house?.short || house?.name || '—'} · `,
+      h('span', { title: STANDING_DESC(game), style: { cursor: 'help' } }, `Standing: ${standingLabel(s.m.standing)} (${s.m.standing > 0 ? '+' : ''}${Math.round(s.m.standing)})`)),
     h('div.kv',
       h('span.k', 'Age'), h('span', s.age),
       h('span.k', 'Style'), h('span', STYLES[s.style]?.name || s.style),
@@ -44,6 +45,7 @@ export function renderHub(io, model, resolve) {
   const cond = [];
   for (const [k, def] of Object.entries(game.path.meters || {})) {
     if (def.display === 'hidden') continue;
+    if (def.display === 'band') { cond.push(bandRow(def, s.m[k] ?? 0)); continue; }
     cond.push(meterRow(def.label, s.m[k] ?? 0, def.max ?? 100, def.danger && (s.m[k] ?? 0) >= 60 ? 'danger' : (k === 'adaptation' && s.m[k] >= 70 ? 'good' : ''), def.desc));
   }
   const vices = Object.entries(CORE_METERS).filter(([, d]) => d.vice).map(([k, d]) => {
@@ -142,6 +144,25 @@ const TIER_NOTE = {
   breaking: 'Willpower check to enter the gate. Rest helps less. Training is much weaker.',
 };
 
+// A meter shown as a bar plus the word for where it sits (path meter display: 'band').
+export function bandOf(def, v) {
+  let name = '';
+  for (const [min, n] of def.bands || []) if (v >= min) name = n;
+  return name;
+}
+function bandRow(def, v) {
+  const max = def.max ?? 100;
+  const low = (def.bands?.[2]?.[0] ?? 25);
+  return h('div.meter-row.wide', { title: def.desc || '' },
+    h('span.dim', def.label), bar(v / max, { cls: v < low ? 'danger' : '' }), h('span.v', `${bandOf(def, v)} ${Math.round(v)}`));
+}
+
+// Standing's tooltip: what it does and what moves it.
+function STANDING_DESC(game) {
+  const w = game.content.config.eligibility?.standingWeight ?? 10;
+  return `Standing: your name in racing. Each point counts as ${w} renown for race entry. Raised by wins, graded places, clean months, hailing and sending money home. Lowered by fights, scandals, scratches and pulling out of races.`;
+}
+
 function meterRow(label, v, max, cls = '', title = null) {
   return h('div.meter-row', { title },
     h('span.dim', label), bar(v / max, { cls }), h('span.v', Math.round(v)));
@@ -215,7 +236,7 @@ function socialPanel(game, a, choose) {
     h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
       h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(o.rstage)}`) : null),
       h('span.oR', h('span', { title: friendLevel(game, o.bond).name }, `Lv${friendLevel(game, o.bond).lv} ♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
-      h('span.o2', o.locked ? o.reason : clipWords(game.content.cast[o.id]?.bio || '', 110))))));
+      h('span.o2', o.locked ? o.reason : [refuseTag(o.refuse), clipWords(game.content.cast[o.id]?.bio || '', 110)])))));
 }
 
 // Shorten to `n` characters at a word boundary.

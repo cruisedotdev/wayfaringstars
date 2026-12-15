@@ -55,6 +55,13 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
 
   const eff = { m: { renown, money: prize, energy: -25 } };
   if (rec.newScalps.length && W.firstScalpRoofs) eff.roofs = { all: W.firstScalpRoofs * rec.newScalps.length };
+  // Standing: wins put your name about; a graded place helps a little.
+  const SC = game.content.config.standing;
+  if (SC) {
+    const graded = ['G1', 'G2', 'G3'].includes(race.grade);
+    const st = place === 1 ? (SC.win[race.grade] ?? SC.win.other) : (graded && place <= 3 ? SC.gradedPlace : 0);
+    if (st) eff.m.standing = st;
+  }
   if (place === 1) { eff.mood = race.grade === 'G1' ? 2 : 1; eff.m.stress = -15; }
   else if (place <= 3) { eff.m.stress = -3; }
   else { eff.m.stress = ['G1', 'G2', 'G3'].includes(race.grade) && place > 5 ? 10 : 5; if (place > 5) eff.mood = -1; }

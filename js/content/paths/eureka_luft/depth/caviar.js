@@ -330,7 +330,7 @@ const EVENTS = [
         else: ['You were upstairs. If you’d been listening, you’d have heard the dial tone, and you feel sick that you didn’t.'] },
       'Caviar passes your table with her tray and gives you a little wave.',
       'caviar: Morning! I’m fine! Really. Sorry.',
-      { do: { m: { stress: 4, worth: -1 }, flags: { caviarFameMissed: true } } },
+      { do: { m: { stress: 4, worth: -1, fracture: 5 }, flags: { caviarFameMissed: true } } },
     ],
   },
 

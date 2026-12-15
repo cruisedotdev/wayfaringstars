@@ -659,7 +659,7 @@ export const STORY = [
         'nurse: Your blood alcohol when they brought you in was... well. You’re very lucky.',
         { if: { met: 'khan' }, then: ['Khan is asleep in the chair by the bed with her shoes still on. The nurse says she’s been there two days without eating, and has been scolded three times for praying too loudly.', 'khan: You’re awake! Oh, goddesses. Don’t you ever do this to me again, you stupid, stubborn, pickled little German, do you hear me? Two days in this chair! F..Fuck! They threatened to throw me out for praying, and I’d have prayed from the parking lot! This really, really worried me!', 'player: …Sorry.', 'khan: Drink your water. All of it. I’m watching. Please.'] },
         { if: { met: 'flora' }, then: ['White sweet peas in a jar on the bedside table. Flora’s note says: “They don’t make any noise. Come and see me.”'] },
-        { do: { add: { rockBottom: 1 }, m: { alcohol: -40, honor: -15, standing: -10, stress: 10 }, injury: { name: 'Alcohol poisoning', turns: 3 }, bond: { khan: 5 } } },
+        { do: { add: { rockBottom: 1 }, m: { alcohol: -40, honor: -15, standing: -10, stress: 10, fracture: 15 }, injury: { name: 'Alcohol poisoning', turns: 3 }, bond: { khan: 5 } } },
         '~ That was the first time. There shouldn’t be a second.',
       ] },
     ],

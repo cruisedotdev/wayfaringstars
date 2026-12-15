@@ -4,6 +4,7 @@
 export const ENDINGS = [
   {
     id: 'luft.end.lost', tier: 'BAD', priority: 100, title: 'THE LOST RACER',
+    hint: 'Retire with Alcohol at 90+, or hit Rock Bottom twice.',
     when: { all: [{ notFlag: 'worldNo1' }, { any: [{ meter: 'alcohol', gte: 90 }, { flag: 'rockBottom', gte: 2 }] }] },
     beats: [
       'There’s a bar in Fuchū with six stools and no name on the door.',
@@ -18,6 +19,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.canon', tier: 'CANON', priority: 90, title: 'WAYFARING STAR',
+    hint: 'At Fracture 100, give up your hearing. Romance Khan, reach König bond 60+, hail no one, and win 3 G1s or reach world top 3.',
     when: { all: [
       { trait: 'silence' }, { romance: 'khan' }, { bond: 'konig', gte: 60 }, { hail: ['free', 'solo'] },
       { any: [{ wins: 'G1', gte: 3 }, { peakRank: 'world', lte: 3 }] },
@@ -42,6 +44,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.usurper', tier: 'HIGH HONOR', priority: 80, title: 'ZUGZWANG',
+    hint: 'Hail the house. Beat König in a G1. Win 2+ G1s with Honor 60+, König rivalry 75+ and König bond 30 or less.',
     when: { all: [
       { hail: 'house' }, { rivalry: 'konig', gte: 75 }, { bond: 'konig', lte: 30 },
       { flag: 'beatKonigG1', gte: 1 }, { meter: 'honor', gte: 60 }, { wins: 'G1', gte: 2 },
@@ -65,6 +68,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.duchess', tier: 'HIGH HONOR', priority: 70, title: 'THE DUCHESS RETURNS',
+    hint: 'Hail the house with your hearing. Adaptation 70+, Honor 70+, König bond 40+. Don’t romance Khan.',
     when: { all: [
       { hail: 'house' }, { notTrait: 'silence' }, { meter: 'adaptation', gte: 70 }, { not: { romance: 'khan' } },
       { meter: 'honor', gte: 70 }, { bond: 'konig', gte: 40 },
@@ -82,6 +86,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.acknowledged', tier: 'MIDDLE HONOR', priority: 60, title: 'ACKNOWLEDGED',
+    hint: 'Hail the house with your hearing. Adaptation 70+, Honor 60+, and romance Khan.',
     when: { all: [
       { hail: 'house' }, { notTrait: 'silence' }, { meter: 'adaptation', gte: 70 }, { romance: 'khan' }, { meter: 'honor', gte: 60 },
     ] },
@@ -102,6 +107,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.wiped', tier: 'BAD', priority: 50, title: 'WIPED FROM HISTORY',
+    hint: 'At Fracture 100, give up your hearing. Then stay out of the world top 50, or win no G1 and stay out of the top 10.',
     when: { all: [{ notFlag: 'worldNo1' }, { trait: 'silence' }, { any: [{ peakRank: 'world', gt: 50 }, { all: [{ wins: 'G1', lt: 1 }, { peakRank: 'world', gt: 10 }] }] }] },
     beats: [
       'She gave up her hearing to win, and then she didn’t win, not the big ones, not enough for anybody to write it down.',
@@ -113,6 +119,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.summit', tier: 'WORLD No.1', priority: 5, title: 'FIRST',
+    hint: 'Reach world No.1 after the Program.',
     when: { flag: 'worldNo1' },
     beats: [
       'The world rankings come out on Mondays, and for a while, Monday after Monday, the first name on them was hers. Eureka Lüft, number one in the world.',
@@ -126,6 +133,7 @@ export const ENDINGS = [
   },
   {
     id: 'luft.end.gray', tier: 'GRAY', priority: 0, title: 'GRAY',
+    hint: 'Retire without meeting any other ending.',
     beats: [
       'She raced, won a few, and lost more.',
       { if: { wins: 'G1', gte: 1 }, then: ['There was one G1. People who were there still bring it up at parties, loudly, and she pretends to be embarrassed about it.'] },

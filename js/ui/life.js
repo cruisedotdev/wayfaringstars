@@ -91,7 +91,7 @@ function visitPanel(game, o, done) {
         h('button.btn.opt', { type: 'button', disabled: p.locked || null, onclick: () => done({ action: 'visit', target: p.id, gift: gift || undefined }) },
           h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(p.rstage)}`) : null),
           h('span.oR', h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
-          h('span.o2', p.locked ? p.reason : (castOf(game, p.id).bio || '').split('. ')[0] + '.')),
+          h('span.o2', p.locked ? p.reason : [refuseTag(p.refuse), (castOf(game, p.id).bio || '').split('. ')[0] + '.'])),
         p.romanceable && !p.locked && p.rstage < 3
           ? btn(p.moveCooling ? 'Not yet' : 'Make a move', () => done({ action: 'visit', target: p.id, move: true }), { cls: 'small move', disabled: !p.canMove, title: p.moveCooling ? 'Locked for 6 turns after a failed move.' : p.rstage < 1 ? 'Needs at least ♥ Thorn in your side.' : 'Try for the next romance stage. If it’s too early, it fails and locks for 6 turns.' })
           : null);
@@ -258,4 +258,9 @@ export function peekStack(game) {
 export function mailButtonLabel(game) {
   const n = unreadMail(game.state);
   return n ? `MAIL (${n})` : 'MAIL';
+}
+
+// Rivalry: the chance she turns you away (the turn or evening is spent either way).
+export function refuseTag(p) {
+  return p > 0 ? h('span.down', { title: 'High rivalry. If she refuses, the time is spent and stress rises.' }, `${Math.round(p * 100)}% she refuses · `) : null;
 }

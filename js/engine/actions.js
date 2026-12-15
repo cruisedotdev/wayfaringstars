@@ -14,6 +14,7 @@ import { upcomingEntries, register, withdraw } from './entries.js';
 import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
 import { giveGift } from './evening.js';
 import { suspect } from './vice.js';
+import { refuseChance, refusalEvent } from './castsim.js';
 
 const FACILITY = {
   speed: { name: 'Sprint Track', noise: 1, lines: ['Gate drills, to stop yourself from flinching.', 'Flying 200-meter sprints down the home straight.'] },
@@ -118,7 +119,7 @@ export function hubModel(game) {
       const away = !pr.here;
       const gate = game.path.socialGate?.[id];
       const gateOk = !gate || evalCond(gate.req, game.ctx());
-      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color,
+      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color, refuse: refuseChance(game, id),
         locked: away || !gateOk, reason: away ? pr.reason : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null) };
     });
   actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone.', options: socialList, gifts: giftable(game), locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
@@ -193,6 +194,9 @@ export async function performAction(game, io, sel, runRace) {
         eff.mood = -1;
         text = 'Halfway through, your legs stop listening. Fuck.';
         if (s.m.energy < 25 && rng.next() < 0.4) eff.injury = { name: rng.pick(['Pulled hamstring', 'Shin splints', 'Twisted ankle', 'Strained calf']), turns: rng.int(2, 4) };
+        // Path mechanics (e.g. fracture for Lüft): { m: {...} } merged into this turn's effects.
+        const extra = game.path.hooks?.trainFail?.(game, { injured: !!eff.injury });
+        if (extra?.m) for (const [k, v] of Object.entries(extra.m)) eff.m[k] = (eff.m[k] || 0) + v;
       } else {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
         eff.m.energy = -pv.energy;
@@ -240,6 +244,14 @@ export async function performAction(game, io, sel, runRace) {
       const cha = s.stats.charisma;
       const at = s.time.phase === 'post' && s.career.hail !== 'tracen' ? 0.6 : 1;
       const gain = Math.round(rng.int(6, 10) * (1 + cha / 700) * at);
+      // A strong enough rival can turn you away. The turn's gone either way; the gift stays in your bag.
+      if (rng.next() < refuseChance(game, id)) {
+        await playEvent(game, io, refusalEvent(game, id), { target: id });
+        const lines = applyEffects({ m: { ...(game.content.config.rivalry?.refuseCost || {}) } }, game.ctx());
+        if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+        game.log(`${game.name(id)} wouldn’t see you.`);
+        return;
+      }
       if (sel.gift) await giveGift(game, io, id, sel.gift);
       const ev = fromPool(game, `social:${id}`, { target: id });
       // Time with someone only lowers stress if she trusts them.

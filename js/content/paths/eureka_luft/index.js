@@ -13,6 +13,7 @@ import { mergeDepth } from './depth/index.js';
 import { SeededRNG } from '../../../engine/rng.js';
 import { EPILOGUE, SUMMIT_TAGLINE } from './depth/summit.js';
 import { DATES, ROMANCES, MORNINGS, EVENING_TEXT } from './depth/core.js';
+import { REFUSALS } from './depth/refusals.js';
 
 const DEPTH = mergeDepth();
 
@@ -58,10 +59,13 @@ export default {
   // Path-specific meters (shown in the status window).
   meters: {
     honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 10, desc: 'Your standing in the eyes of the house. This is an exclusive feature to Zugzwang and Eureka.' },
-    fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'How close you are to cracking. At 100, you will break.' },
+    fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Rises with losses, failed training, Stress 60+ and lost Self-worth. Falls with wins and Stress under 30.' },
     adaptation: { label: 'Adaptation', min: 0, max: 100, display: 'bar', start: 0, desc: 'Noise costs you less in races and training. At 70, you’ve adapted.' },
-    // Self-worth. Never shown as a number: it shows in what she can't make herself say.
-    worth: { label: 'Self-worth', min: 0, max: 100, display: 'hidden', start: 18 },
+    // Self-worth. A bar with a word for where she is; some choices lock below a line (lockText).
+    // Every point lost also cracks her a little (onDrop: fracture per point).
+    worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 18, onDrop: { fracture: 3 },
+      bands: [[0, 'Worthless'], [12, 'Low'], [25, 'Shaky'], [35, 'Steady'], [50, 'Sure'], [70, 'Proud']],
+      desc: 'Low Self-worth locks some choices. Under 30, wins don’t raise it. Each point lost adds 3 Fracture.' },
   },
 
   inheritance: {
@@ -92,12 +96,12 @@ export default {
         else eff.m.worth = Math.max(0, Math.round((graded ? 2 : 1) * (1 - s.m.worth / 80)));
       } else {
         eff.add.lossStreak = 1;
-        let fr = graded && rec.place >= 4 ? 6 : 2;
-        if ((s.flags.lossStreak || 0) + 1 >= 3) fr += 6;
+        let fr = graded && rec.place >= 4 ? 8 : 3;
+        if ((s.flags.lossStreak || 0) + 1 >= 3) fr += 8;
         eff.m.fracture = fr;
         if (graded && rec.place >= 6) eff.m.worth = -1;
       }
-      if (rec.overwhelmed) eff.m.fracture += 2 * rec.overwhelmed;
+      if (rec.overwhelmed) eff.m.fracture += 3 * rec.overwhelmed;
       if (s.traits.includes('hyperacusis')) eff.m.adaptation = rec.overwhelmed ? 1 : 3;
       return eff;
     },
@@ -109,10 +113,17 @@ export default {
       if (s.flags.kcFate) return {};
       return { flags: { kcFate: new SeededRNG(`kc-${s.seed}`).next() < 0.5 ? 'together' : 'apart' } };
     },
+    // Failed training cracks her a little; getting hurt doing it, more.
+    trainFail(game, { injured }) {
+      return { m: { fracture: injured ? 9 : 5 } };
+    },
     turnEnd(game) {
       const s = game.state;
       const m = {};
+      // Calm lets it heal; living at high stress wears it open.
       if (s.m.fracture > 0 && s.m.fracture < 100 && s.m.stress < 30) m.fracture = -1;
+      else if (s.m.stress >= 80) m.fracture = 3;
+      else if (s.m.stress >= 60) m.fracture = 1;
       return { m };
     },
   },
@@ -212,6 +223,9 @@ export default {
     return s.career.hail === 'free' && s.flags.khanFollowed === 'free' && !s.flags.khanLeft ? 0.5 : 1;
   },
 
+  // Standing on the hailing: the house taking her back ends the exile (the prologue's −40).
+  hailStanding: { house: 45, tracen: 15, free: 0 },
+
   hailOptions: [
     {
       id: 'house', replaces: 'house', hail: 'house',
@@ -235,6 +249,7 @@ export default {
   callHome: { label: 'Call Ibaraki', desc: 'Call your grandparents. Lowers stress.', cost: 1200, title: 'IBARAKI, LONG DISTANCE' },
   castLife: DEPTH.castLife,
   giftLines: DEPTH.giftLines,
+  refusals: REFUSALS,
   chatter: DEPTH.chatter,
   crises: DEPTH.crises,
   diary: DEPTH.diary,
@@ -243,7 +258,10 @@ export default {
     speaker: 'voice',
     // It starts after the stairs: its first words are scripted in prologue IV ("Forty."), which
     // sets voiceAwake. Saves already past the prologue have it on.
-    when: { any: [{ flag: 'voiceAwake' }, { not: { phase: 'pre' } }] },
+    when: { all: [{ any: [{ flag: 'voiceAwake' }, { not: { phase: 'pre' } }] }, { notFlag: 'deprLifted' }] },
+    // Once the depression lifts (any way: Khan, adapting, beating König, going numb) the voice is
+    // gone for good: no more intrusions, and its scripted lines in scenes are skipped.
+    gone: { flag: 'deprLifted' },
     // Louder when she's low, depressed or drinking; quiet when she's all right.
     chance: (game) => {
       const s = game.state;

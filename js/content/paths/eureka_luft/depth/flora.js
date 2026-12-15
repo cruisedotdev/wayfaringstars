@@ -382,7 +382,7 @@ export default {
         { if: { phase: 'program' },
           then: ['One moonflower is left on the trellis, half dead. You carry it back to Room 214, put it on the windowsill and water it that night, because it’s the only thing she asked anybody for and you missed everything else.'],
           else: ['One moonflower is left on the trellis, half dead. You take it home on the first train, on your knees, and water it that night, because it’s the only thing she asked for and you missed the rest.'] },
-        { do: { flags: { floraMissed: true }, m: { stress: 4, worth: -1 } } },
+        { do: { flags: { floraMissed: true }, m: { stress: 4, worth: -1, fracture: 5 } } },
       ],
     },
 

@@ -11,7 +11,7 @@ import { fromPool, eventById } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { moveState, stageName } from './romance.js';
 import { giftable, giftTier, giftSpecial, giftOutcome, logGift, itemDef } from './economy.js';
-import { declineEffects } from './castsim.js';
+import { declineEffects, refuseChance, refusalEvent } from './castsim.js';
 import { noticeRolls, suspect } from './vice.js';
 import { castRel, presence, retireYear } from './conditions.js';
 import { EVENING_TEXT } from '../content/life.js';
@@ -47,7 +47,7 @@ function socialPeople(game) {
       const gateOk = !gate || evalCond(gate.req, game.ctx());
       const mv = moveState(game, id);
       return {
-        id, name: game.name(id), color: game.content.cast[id].color, bond: b.bond, rivalry: b.rivalry, rstage: b.rstage ?? 0,
+        id, name: game.name(id), color: game.content.cast[id].color, bond: b.bond, rivalry: b.rivalry, rstage: b.rstage ?? 0, refuse: (s.invites || []).some((iv) => iv.from === id) ? 0 : refuseChance(game, id),
         locked: away || gone || !gateOk, reason: away ? pr.reason : gone ? 'Moved away' : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null),
         canMove: mv.ok, moveCooling: mv.cooling, romanceable: !!game.path.romances?.[id],
       };
@@ -133,6 +133,8 @@ export async function performEvening(game, io, sel) {
     await io.notify(`You let ${declined.map((iv) => game.name(iv.from)).join(' and ')} down tonight.${lines.length ? ' ' + lines.map((l) => l.text).join(' · ') : ''}`);
   }
   s.invites = [];
+  // She asked for you tonight, so she won't turn you away.
+  if (sel.target && pending.some((iv) => iv.from === sel.target)) sel = { ...sel, invited: true };
   switch (sel.action) {
     case 'invite': return acceptInvite(game, io, pending[sel.idx]);
     case 'visit': return visit(game, io, sel);
@@ -176,6 +178,14 @@ async function visit(game, io, sel) {
   const id = sel.target;
   if (sel.move) return makeMove(game, io, id);
   const extra = { target: id };
+  // A strong enough rival can turn you away at the door. The evening's gone; the gift stays in your bag.
+  if (!sel.invited && game.rng.next() < refuseChance(game, id)) {
+    await playEvent(game, io, refusalEvent(game, id), extra);
+    const lines = applyEffects({ m: { ...(game.content.config.rivalry?.refuseCost || {}) } }, game.ctx(extra));
+    if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+    game.log(`${game.name(id)} wouldn’t see you.`);
+    return;
+  }
   if (sel.gift) return giveGift(game, io, id, sel.gift);
   const b = game.bond(id);
   const eff = { bond: { [id]: socialGain(game, game.rng.int(4, 6)) } };
