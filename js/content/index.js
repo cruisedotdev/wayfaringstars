@@ -9,6 +9,7 @@ import { NAME_PARTS, HOUSE_SCIONS } from './names.js';
 import { JRA_RACES, INTL_RACES } from './races_real.js';
 import { AU_RACES } from './races_au.js';
 import { ART } from './art.js';
+import { RECORDS } from './records.js';
 import { COMMON_EVENTS } from './events_common.js';
 import { ITEMS } from './shop.js';
 import { NOTICE_TABLE } from './cast_ai.js';
@@ -23,6 +24,7 @@ export const PATHS = [
   { id: 'man_o_war', name: 'Man O’ War', title: 'Hydrogen Bomb', sealed: true, house: 'riddle' },
   { id: 'agnes_flight', name: 'Agnes Flight', title: 'Supersonic', sealed: true, house: 'agnes' },
   { id: 'black_caviar', name: 'Black Caviar', title: 'Iridescent Pearl', sealed: true, house: 'hunter_victorium' },
+  { id: 'agnes_khan', name: 'Agnes Khan', title: 'Khanate of the Goddesses', sealed: true, house: 'agnes' },
 ];
 
 export function buildContent() {
@@ -58,6 +60,7 @@ export function buildContent() {
     houseScions: HOUSE_SCIONS,
     calendar,
     art: ART,
+    records: RECORDS,
     events: events.filter((e) => !e.ending),
     eventIndex,
     paths,

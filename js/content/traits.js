@@ -24,6 +24,20 @@ export const TRAITS = {
     kind: 'scar',
     desc: 'You stopped caring the night you turned the dial up.',
   },
+  // Counts as Numb everywhere (`as`), cuts every bond gain but Zange's hard (`bondMult`,
+  // `bondExempt`, engine/game.js scaleBond), and words the reckless race moves the way she means them.
+  tyrannical: {
+    name: 'Tyrannical',
+    kind: 'scar',
+    desc: 'You had your sister broken for a ring. You feel about as much as Numb lets you, and nobody gets close anymore. Except Zange.',
+    as: ['numb'], bondMult: 0.25, bondExempt: ['zange'], cruelTactics: true,
+  },
+  zangeShadow: {
+    name: 'Zange at Your Back',
+    kind: 'gift',
+    desc: 'Zange goes where you go. Your Willpower ceiling is gone, and the field can feel her behind you: better intimidation.',
+    race: { intimidate: 0.2 },
+  },
   silence: {
     name: 'Silence',
     kind: 'scar',

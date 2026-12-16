@@ -2,7 +2,8 @@
 import { StateRNG } from './rng.js';
 import { CORE_METERS, STAT_IDS } from '../content/stats.js';
 import { clamp, deepClone } from './util.js';
-import { initWorld } from './world.js';
+import { initWorld, addCastNpcs } from './world.js';
+import { hasTrait } from './conditions.js';
 
 export const SAVE_VERSION = 2;
 
@@ -34,6 +35,7 @@ export function upgradeState(state, content) {
     if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
     if (b.dates === undefined) b.dates = 0;
   }
+  addCastNpcs(state, content);
   state.v = SAVE_VERSION;
   return state;
 }
@@ -124,7 +126,7 @@ export class Game {
   // and stops self-worth rising. A bad stretch blunts relief too. Self-worth gains also shrink as
   // it climbs. Used by addMeter and effects.js.
   scaleGain(k, v) {
-    const t = this.state.traits || [];
+    const t = (this.state.traits || []).concat(hasTrait(this, 'numb') ? ['numb'] : []);
     if (k === 'stress' && v < 0) {
       const S = this.content.config.stress || {};
       let f = 1;
@@ -146,11 +148,20 @@ export class Game {
   }
 
   // Positive bond changes grow slowly (config.bondGain), and are halved again while Numb.
-  scaleBond(v) {
+  // Tyrannical (traits.js `bondMult`, `bondExempt`) cuts them harder, for everyone but the exempt.
+  scaleBond(v, id) {
     if (!(v > 0)) return v;
     let f = this.content.config.bondGain ?? 1;
-    if ((this.state.traits || []).includes('numb')) f /= 2;
-    return Math.max(1, Math.round(v * f));
+    const exempt = (this.state.traits || []).some((t) => this.content.traits?.[t]?.bondExempt?.includes(id));
+    if (hasTrait(this, 'numb') && !exempt) f /= 2;
+    let floor = 1;
+    for (const t of this.state.traits || []) {
+      const T = this.content.traits?.[t];
+      if (T?.bondMult != null && !(T.bondExempt || []).includes(id)) { f *= T.bondMult; floor = 0; }
+    }
+    // A path can freeze a bond outright (path.bondFrozen → true: no gains at all).
+    if (id && this.path?.bondFrozen?.(this, id)) return 0;
+    return Math.max(floor, Math.round(v * f));
   }
 
   // A bad stretch (see flow.js): a few turns where everything weighs more.

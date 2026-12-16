@@ -1,7 +1,7 @@
 // Career progression: race rewards, year reviews, aging, inheritance, leaderboard climbing, endings.
 import { STAT_IDS, statById } from '../content/stats.js';
 import { applyEffects } from './effects.js';
-import { evalCond } from './conditions.js';
+import { evalCond, castIs } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
@@ -67,6 +67,7 @@ export function applyRaceResult(game, race, result, tacticLog = []) {
   else { eff.m.stress = ['G1', 'G2', 'G3'].includes(race.grade) && place > 5 ? 10 : 5; if (place > 5) eff.mood = -1; }
   const riv = {};
   for (const [id, p] of Object.entries(castPlaces)) {
+    if (castIs(game, id, 'loner')) continue;
     if (p < place) riv[id] = 6;
     else if (Math.abs(p - place) <= 3) riv[id] = 3;
   }

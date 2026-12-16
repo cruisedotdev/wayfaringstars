@@ -21,7 +21,11 @@ export function monthlyMoney(game) {
   if (st) { game.addMeter('money', st); parts.push(`stipend +${fmtMoney(st)}`); }
   const rent = s.time.phase === 'pre' ? 0 : Math.round((cfg.rent?.[sup] || 0) * (game.path.rentShare?.(game) ?? 1));
   if (rent) { game.addMeter('money', -rent); parts.push(`rent −${fmtMoney(rent)}`); }
-  if ((s.m.debt || 0) > 0) {
+  // A payment plan (flag debtPlan, from content): no interest, a fixed sum off each month instead.
+  if ((s.m.debt || 0) > 0 && s.flags.debtPlan) {
+    const pay = Math.max(0, Math.min(s.m.money, s.m.debt, cfg.debt.planPayment || 20000));
+    if (pay) { s.m.money -= pay; s.m.debt -= pay; parts.push(`payment plan −${fmtMoney(pay)}`); }
+  } else if ((s.m.debt || 0) > 0) {
     const interest = Math.max(1000, Math.round((s.m.debt * cfg.debt.interest) / 1000) * 1000);
     game.addMeter('debt', interest);
     parts.push(`interest on your debt +${fmtMoney(interest)}`);
@@ -154,6 +158,9 @@ export function giftSpecial(castId, itemId) {
 // Effects + a reaction line for a plain (non-special) gift.
 export function giftOutcome(game, castId, itemId) {
   const s = game.state;
+  // A path can take over the reaction (path.giftOverride → { tier, text, eff }, or null).
+  const over = game.path.giftOverride?.(game, castId, itemId);
+  if (over) return over;
   const tier = giftTier(game, castId, itemId);
   const gl = game.path.giftLines || game.content.giftLines;
   const lines = gl?.[castId]?.[tier] || GIFT_LINES_DEFAULT[tier];

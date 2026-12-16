@@ -669,7 +669,7 @@ const DEBT = [
         { text: 'Say you’ll think about it. Then tell Hisame everything.', if: { phase: 'program' },
           do: { m: { honor: 2, standing: -2, stress: 4 }, suspicion: { trainer: 1 }, bond: { trainer: 4 } },
           then: [
-            'Hisame listens without writing anything down. Then she goes pale and phones someone at the racing authority whose name she won’t tell you.',
+            'Hisame listens without writing anything down. Then she goes pale and phones someone at the URA whose name she won’t tell you.',
             'trainer: Good. Now go back to the dorm, kid. Don’t talk to anybody in a suit.',
             'You never see the gray suit again. The statements still come.',
           ] },

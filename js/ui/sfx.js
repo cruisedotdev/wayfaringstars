@@ -1,8 +1,11 @@
 // Sound effects. Every sound is synthesized with WebAudio at play time; there are no audio files.
+// (The theme songs are files, played by ui/music.js through the music bus here.)
 //
 //   sfx.play(name)            a one-shot from SOUNDS below ('click', 'moodUp', 'gate'…)
 //   sfx.voice(id, text)       a burst of dialogue ticks in that speaker's voice (VOICES)
 //   sfx.staticStart()         the hyperacusis quicktime static; returns { level(0..1), stop() }
+//   sfx.musicOut()            { ctx, bus } for music (Options → Music), or null without WebAudio
+//   sfx.crackle()             vinyl surface noise on the music bus; returns { stop() }
 //
 // The context starts on the first click or key press (browsers block audio before that), suspends
 // while the tab is hidden, and runs through one master gain (Options → Sound) and a soft clip so
@@ -14,6 +17,9 @@ let muffle = null;
 let noiseBuf = null;
 let crackleBuf = null;
 let volume = 0.7;
+let musicBus = null;
+let musicMuffle = null;
+let musicVol = 0.7;
 let voicesOn = true;
 let muffled = false;
 const lastAt = {};
@@ -36,6 +42,14 @@ function ensure(given = null) {
   for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh((i / (curve.length - 1)) * 2 - 1);
   clip.curve = curve;
   master.connect(muffle).connect(clip).connect(ctx.destination);
+  // Music skips the soft clip (it would squash a mastered track) and the master volume.
+  // It goes under water with everything else when she can't hear.
+  musicBus = ctx.createGain();
+  musicBus.gain.value = musicVol * 0.8;
+  musicMuffle = ctx.createBiquadFilter();
+  musicMuffle.type = 'lowpass';
+  musicMuffle.frequency.value = muffled ? 380 : 20000;
+  musicBus.connect(musicMuffle).connect(ctx.destination);
   // White noise, and a sparse crackle (single pops at random) for the static.
   const sr = ctx.sampleRate;
   noiseBuf = ctx.createBuffer(1, sr * 2, sr);
@@ -180,6 +194,20 @@ const SOUNDS = {
   thud: () => { tone({ f: 120, f2: 68, dur: 0.17, vol: 0.12 }); noise({ dur: 0.06, vol: 0.04, type: 'lowpass', f: 500 }); },
   hook: () => { tone({ type: 'triangle', f: 1900, dur: 0.05, vol: 0.04 }); tone({ type: 'triangle', f: 2850, at: 0.015, dur: 0.07, vol: 0.025 }); },
   type: () => noise({ dur: 0.014, vol: 0.05, f: 3200, q: 1.2 }),
+
+  // the record wall: a fingertip on a sleeve, a sleeve set down on the ledge, a sleeve pulled off
+  // the wall, the disc sliding out of its sleeve and back in, the needle going down and coming up
+  sleeve: () => noise({ dur: 0.11, vol: 0.03, f: 2200, f2: 1100, q: 0.9, attack: 0.02 }),
+  tock: () => { tone({ type: 'triangle', f: 190, f2: 120, dur: 0.07, vol: 0.06 }); noise({ dur: 0.035, vol: 0.035, type: 'lowpass', f: 1400 }); },
+  pull: () => { noise({ dur: 0.3, vol: 0.05, f: 600, f2: 1700, q: 0.7, attack: 0.04 }); tone({ type: 'triangle', f: 240, f2: 150, at: 0.02, dur: 0.08, vol: 0.03 }); },
+  slideOut: () => { noise({ dur: 1.0, vol: 0.035, type: 'highpass', f: 2200, f2: 3800, q: 0.5, attack: 0.25 }); noise({ dur: 0.9, vol: 0.02, f: 700, f2: 1100, q: 0.6, attack: 0.3 }); },
+  slideIn: () => { noise({ dur: 0.6, vol: 0.035, type: 'highpass', f: 3800, f2: 2000, q: 0.5, attack: 0.12 }); noise({ dur: 0.5, vol: 0.02, f: 1100, f2: 650, q: 0.6, attack: 0.1 }); },
+  needle: () => {
+    tone({ f: 95, f2: 48, dur: 0.14, vol: 0.07 });
+    noise({ dur: 0.05, vol: 0.05, type: 'lowpass', f: 800 });
+    for (let i = 0; i < 6; i++) noise({ at: 0.04 + Math.random() * 0.5, dur: 0.008, vol: 0.05 + Math.random() * 0.05, f: 2500 + Math.random() * 2500, q: 1.5 });
+  },
+  needleUp: () => { noise({ dur: 0.03, vol: 0.04, f: 3000, q: 1.2 }); tone({ f: 70, f2: 40, dur: 0.08, vol: 0.04 }); },
 };
 
 // ── voices: one dialogue tick per speaker ──
@@ -237,8 +265,50 @@ export const sfx = {
 
   configure(settings) {
     volume = settings.sfx ?? 0.7;
+    musicVol = settings.music ?? 0.7;
     voicesOn = settings.voices !== false;
     if (master) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
+    if (musicBus) musicBus.gain.setTargetAtTime(musicVol * 0.8, ctx.currentTime, 0.05);
+  },
+
+  get musicVolume() { return musicVol; },
+
+  // Where music goes. Starts the context if it hasn't been (call it from a click).
+  musicOut() {
+    if (!ensure()) return null;
+    if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+    return { ctx, bus: musicBus };
+  },
+
+  // Surface noise for a record: the crackle loop, high-passed, on the music bus. Louder for the
+  // first few seconds after the needle goes down, then a faint bed under the song.
+  crackle() {
+    if (!ensure() || musicVol <= 0) return { stop() {} };
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = crackleBuf;
+    src.loop = true;
+    src.playbackRate.value = 0.42;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1500;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.05);
+    g.gain.setTargetAtTime(0.022, t + 2.5, 1.2);
+    src.connect(hp).connect(g).connect(musicBus);
+    src.start(t);
+    let stopped = false;
+    return {
+      stop(fade = 0.3) {
+        if (stopped) return;
+        stopped = true;
+        const now = ctx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setTargetAtTime(0.0001, now, fade / 3);
+        src.stop(now + fade + 0.1);
+      },
+    };
   },
 
   // She can't hear: everything comes through as if from under water.
@@ -246,6 +316,7 @@ export const sfx = {
     if (muffled === !!on) return;
     muffled = !!on;
     if (muffle) muffle.frequency.setTargetAtTime(muffled ? 380 : 20000, ctx.currentTime, 0.2);
+    if (musicMuffle) musicMuffle.frequency.setTargetAtTime(muffled ? 380 : 20000, ctx.currentTime, 0.2);
   },
 
   play(name, { gap = 30 } = {}) {

@@ -4,7 +4,7 @@ const NS = 'wfs.';
 export const SLOTS = 3;
 
 // ── settings ──
-const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, voices: true };
+const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true };
 export function loadSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(NS + 'settings') || '{}') }; } catch { return { ...DEFAULT_SETTINGS }; }
 }

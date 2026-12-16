@@ -67,6 +67,57 @@ export const ENDINGS = [
     ],
   },
   {
+    // Zange, the third time (depth/zange.js): forced when you lose the fight on the rail.
+    id: 'luft.end.rail', tier: 'BAD', priority: 99, title: 'THE FAR TURN',
+    hint: 'Call the authorities someone. Make no effort to stop her, after.',
+    when: { flag: 'zKilled' },
+    beats: [
+      'The papers run it on the front page for one day.',
+      '~ “TRACEN RUNNER DIES IN FALL ON FAR TURN.”',
+      'The girl in white is arrested on the track, sitting in the grass next to you, still holding your hand. She tells the police it was only her.',
+      { if: { met: 'khan' }, then: ['Khan sings at the funeral, every verse of every hymn she knows, at the top of her voice, whispering about a failed dream.'] },
+      { if: { met: 'konig' }, then: ['König stands at the back in a black coat and doesn’t come up to the grave. She leaves before the end.'] },
+      { if: { met: 'trainer' }, then: ['Hisame keeps your stopwatch time from the morning before, 2:24.1, on a strip of tape on her clipboard, and never peels it off.'] },
+      '--',
+      'At the Institute, the elders read about it over breakfast. Nobody says anything. One of them folds the paper and passes the salt.',
+      { card: 'ENDING · THE FAR TURN', sub: 'And I never got up off that grass, and they got what they wanted after all.' },
+    ],
+  },
+  {
+    // Zugzwang's other face: forced when she wins the Krönungsrennen with König sidelined by Zange.
+    id: 'luft.end.tyrant', tier: 'BAD', priority: 95, title: 'THE TYRANT',
+    hint: 'Send someone after König. Then, win the Königsstätten Krönungsrennen after.',
+    when: { flag: 'crownTaken' },
+    beats: (ctx) => {
+      const s = ctx.game.state;
+      const khan = (s.bonds.khan?.rstage ?? 0) >= 3 && !s.flags.khanLeft;
+      return [
+        'The ring comes to you on a velvet cushion, carried by the oldest of the elders, because your sister can’t walk that far.',
+        'You make him kneel to hand it over, and then you make him stay down there while you put it on.',
+        'player: Lower.',
+        'He goes lower. The whole house watches him do it. Nobody claps. They kneel too.',
+        '--',
+        'Head of Estate Eureka is the first in the house’s history without a drop of Brecher’s blood in her, and the house has never been so quiet.',
+        'You keep every one of the elders who sat in that room and decided you should die on the stairs. You keep them because they flinch when you walk in, and you like it.',
+        'The satellite school, the one with no name on it, gets a new roof that winter and twice the intake. You pick the girls yourself, from the orphanages, the youngest ones, because they last longest.',
+        { if: { flag: 'zRightHand' }, then: ['Zange stands one step behind your chair at every dinner, in a plain grey uniform, hands behind her back. She doesn’t answer to the payphone anymore. She answers to you, and she’d walk off the bell tower if you told her to.'] },
+        'König lives in the east wing, in the room at the bottom of the forty-one steps, because you put her there. Once a year, on the night of the Krönungsrennen, you have her brought up them to dinner, one step at a time, with the cane, with the whole house watching.',
+        'She’s never asked you for anything since. You’re still waiting for her to.',
+        ...(khan ? [
+          '--',
+          'Agnes Khan wears the Duchess’s ring now, your old title, on a chain around her neck.',
+          'She loves it. She loves the house, the stone, the kneeling, the squires who flinch when she sings at five in the morning. She calls the elders “my little sinners” to their faces, and they take it.',
+          'khan: The goddesses gave you a crown, my love. Who are we to hand it back?',
+          'She kisses the ring on your hand and goes back to her breakfast.',
+        ] : []),
+        '--',
+        'You are the strongest, now. Yes, by technicality, but who cares?',
+        'The Akademi is in your fist now, and subsequently, the world.',
+        { card: 'ENDING · THE TYRANT', sub: khan ? 'And I became the thing that pushed me down those stairs, and she loves me for it. I’m the King now, and she’s my Duchess.' : 'And I became the thing that pushed me down those stairs, and I’d do it again. I’m the ruler now.' },
+      ];
+    },
+  },
+  {
     id: 'luft.end.duchess', tier: 'HIGH HONOR', priority: 70, title: 'THE DUCHESS RETURNS',
     hint: 'Hail the house with your hearing. Adaptation 70+, Honor 70+, König bond 40+. Don’t romance Khan.',
     when: { all: [

@@ -342,7 +342,13 @@ export const STORY = [
     ],
   },
   {
-    id: 'luft.footsteps', trigger: 'turn', when: { careerYear: { gte: 2 }, phase: 'program', notFlag: 'footstepsHeard' }, chance: 0.2,
+    // The first G1 win, the first G2 win or the third G3 win brings her to Tracen (depth/zange.js).
+    id: 'luft.footsteps', trigger: 'turn', priority: 30,
+    when: { all: [
+      { notFlag: 'footstepsHeard' },
+      { any: [{ phase: 'program' }, { all: [{ phase: 'post' }, { not: { hail: 'house' } }] }] },
+      { any: [{ wins: 'G1', gte: 1 }, { wins: 'G2', gte: 1 }, { wins: 'G3', gte: 3 }] },
+    ] },
     title: 'FOOTSTEPS', sub: 'The east stairwell of the main building',
     beats: [
       'Past midnight, climbing the east stairwell of the main building, you hear footsteps on the steps below you. In no hurry.',
@@ -360,7 +366,7 @@ export const STORY = [
       'Whoever pushed you, whoever ruined you, they’re here.',
       'A chill hits your skin.',
       'You really oughta’ watch out, now.',
-      { do: { flags: { footstepsHeard: true }, m: { fracture: 12, stress: 12 } } },
+      { do: (ctx) => ({ flags: { footstepsHeard: true, zStage: 1, zAt: ctx.game.state.absTurn }, m: { fracture: 12, stress: 12 } }) },
     ],
   },
   {
@@ -405,7 +411,7 @@ export const STORY = [
       'Because she’s abroad, the house makes her Head of Estate, head of the whole family, by fax. It prints at 03:12 in the admin office. It’s such a gracious honor, boiled down to paper. A sprinkle of salt on her wound.',
       '--',
       { prompt: 'What do you do?', choice: [
-        { text: 'Go to her room and knock.', do: { bond: { konig: 15 }, m: { fracture: 10, stress: 15 } },
+        { text: 'Go to her room and knock.', if: { notFlag: 'zHitKonig' }, do: { bond: { konig: 15 }, m: { fracture: 10, stress: 15 } },
           then: [
             'She opens the door in her uniform. She has been sitting on the edge of the bed in it for four hours.',
             'caviar: (from the other bed, lamp on, knees up) Sorry. I’ll… I’ll get water. Does anyone want water?',
@@ -415,6 +421,13 @@ export const STORY = [
             'Her face does nothing while she says it. It never could, so you watch her hands instead, and they’re shaking.',
             'You sit next to her on the bed with your shoulder against hers, and you stay until the birds start.',
             { do: { flags: { konigTruce: true } } },
+          ] },
+        // After Zange: the tyrant's answer (depth/zange.js).
+        { text: 'Go and watch her grieve.', if: { flag: 'zHitKonig' }, do: { rivalry: { konig: 10 } },
+          then: [
+            'You go down the corridor and stand outside her door, and listen.',
+            'Nothing. Then the cane, once, as she shifts her weight on the bed, and her breath catching on it.',
+            'You stand there until you’ve heard enough, and go back to bed, and sleep fine.',
           ] },
         { text: 'Stay away. She doesn’t want you. She never did.', do: { rivalry: { konig: 10 }, m: { fracture: 15, stress: 20 } },
           then: ['You lie on your bed with your hands over your ears until morning. You don’t sleep. You don’t think she does either.'] },

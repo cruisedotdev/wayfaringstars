@@ -22,6 +22,7 @@
 //   inv:     { mandarins: 1 }   own: ['earplugs']   card: { title, sub }
 //   mail:    { from: 'khan', text: '…' | ['…', '…'] }   invite: { from, kind, text }
 //   diary:   'an entry in the player character’s voice'   peek: 'KHAN · …'
+//   sideline: { konig: 3 }   a cast runner is out of racing for 3 calendar years (and loses her ranking)
 import { STAT_IDS, statById } from '../content/stats.js';
 import { signed, fmtMoney, clamp } from './util.js';
 import { fmt } from './scenes.js';
@@ -95,7 +96,7 @@ export function applyEffects(eff, ctx) {
       const b = g.bond(id);
       b.met = true;
       const before = b.bond;
-      b.bond = clamp(b.bond + g.scaleBond(v), 0, 100);
+      b.bond = clamp(b.bond + g.scaleBond(v, id), 0, 100);
       if (b.bond !== before) push(`${g.name(id)} ♦ ${signed(b.bond - before)}`, b.bond > before ? 'up' : 'down', 'bond');
     }
   }
@@ -192,6 +193,18 @@ export function applyEffects(eff, ctx) {
     for (const q of [].concat(eff.queue)) {
       const item = typeof q === 'string' ? { id: q, in: 1 } : q;
       s.queue.push({ id: item.id, at: s.absTurn + (item.in ?? 1) });
+    }
+  }
+  // sideline: { konig: 3 } — out of racing for that many calendar years, her points gone, and a
+  // star's floor with them (engine/world.js).
+  if (eff.sideline) {
+    for (const [id, years] of Object.entries(eff.sideline)) {
+      const npc = s.world?.npcs?.[id];
+      if (!npc) continue;
+      npc.out = s.time.year + years;
+      npc.pts = [];
+      npc.crippled = true;
+      push(`${g.name(id)} is out of racing until ${npc.out}`, 'info');
     }
   }
   if (eff.log) g.log(eff.log);

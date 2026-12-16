@@ -9,8 +9,9 @@
 // noSocial       — can't be befriended (no Socialize entry, not shown in BONDS).
 // socialGate     — { req, reason }: shown locked in Socialize until `req` holds (paths can override).
 //
-// Cygames' own characters are deliberately NOT in this file. Roles like the Director are named
-// placeholders: rename them here (name/short) and every scene follows.
+// Roles like the Director are named placeholders: rename them here (name/short) and every scene
+// follows. Canon Umamusume cast cameo as background (the author's AU notes): speakers below, and a
+// few world racers; their scenes are in paths/eureka_luft/depth/canon.js.
 
 export const CAST = {
   // ───────────────────────── player-path characters ─────────────────────────
@@ -202,6 +203,120 @@ export const CAST = {
     bio: 'Of the Linder training house at the Akademi in Bavaria, and König’s trainer for the Star Exchange. He was seventeen when the two sisters learned to walk. On duty his face shows nothing. He kept his mouth shut when the house sent you away, and he’s felt he owes you ever since. Being seen with you could cost him his post.',
   },
 
+  // A Selbstmordläufer of the Akademi's unregistered satellite school (depth/zange.js). A year younger
+  // than Lüft. She races only when she's sent to (or, once she lives with you, when the path enters
+  // her: path.castWantsRace), and shows on the board only in years she races (`zRacing`).
+  // loner: no evening visits, introductions or training beside you until she lives with you
+  // (`zWithYou`); no invites or mail ever (she isn't in cast_ai.js).
+  zange: {
+    name: 'Zange Fesse', short: 'ZANGE', color: '#cfe3ee', house: 'none', loner: { unless: { flag: 'zWithYou' } },
+    bio: 'A runner from the Akademi’s satellite school, the one with no name on it. White and cream-blue silks, steel in her soles, a year younger than you. Lives alone in a room by the river and waits for the house to call.',
+    racer: {
+      cy2002: 1, unranked: { unless: { flag: 'zRacing' } },
+      peak: { speed: 800, stamina: 740, strength: 900, willpower: 700, intelligence: 520, charisma: 240 },
+      apt: { turf: 'A', dirt: 'B', sprint: 'B', mile: 'A', medium: 'B', long: 'C' },
+      style: 'stalker', traits: ['ironboots'],
+      circuit: { default: 'JP' },
+      schedule: {},
+    },
+  },
+
+  // ───────────────────────── canon world racers (no social) ─────────────────────────
+  // Real 2002–04 winners, below the top five. Their real wins are in WORLD_SCRIPT.
+  kris: {
+    name: 'Symboli Kris S', short: 'KRIS S', color: '#9fb6e0', house: 'tracen', noSocial: true,
+    bio: 'Born overseas, raced in Japan. Says almost nothing. “Victory is my mission.”',
+    racer: {
+      cy2002: 2, retireAfter: 2003,
+      peak: { speed: 880, stamina: 900, strength: 870, willpower: 890, intelligence: 860, charisma: 760 },
+      apt: { turf: 'A', dirt: 'D', sprint: 'E', mile: 'C', medium: 'A', long: 'A' },
+      style: 'stalker', traits: [],
+      circuit: { default: 'JP' },
+      schedule: { 2002: ['tokyo-yushun', 'tenno-sho-autumn', 'arima-kinen'], 2003: ['takarazuka-kinen', 'tenno-sho-autumn', 'japan-cup', 'arima-kinen'] },
+    },
+  },
+  gimlet: {
+    name: 'Tanino Gimlet', short: 'GIMLET', color: '#c9d98a', house: 'tracen', noSocial: true,
+    bio: 'Strong, cool, and hard on the rails. The 2002 Derby winner.',
+    racer: {
+      cy2002: 2, retireAfter: 2002,
+      peak: { speed: 870, stamina: 850, strength: 880, willpower: 840, intelligence: 800, charisma: 780 },
+      apt: { turf: 'A', dirt: 'D', sprint: 'D', mile: 'A', medium: 'A', long: 'C' },
+      style: 'closer', traits: [],
+      circuit: { default: 'JP' },
+      schedule: { 2002: ['satsuki-sho', 'tokyo-yushun'] },
+    },
+  },
+  universe: {
+    name: 'Neo Universe', short: 'NEO', color: '#c8b8f0', house: 'tracen', noSocial: true,
+    bio: 'Talks about the universe and “the other side.” Refers to herself as Neo. Won the 2003 Satsuki Shō and Derby.',
+    racer: {
+      cy2002: 1, retireAfter: 2003,
+      peak: { speed: 870, stamina: 860, strength: 850, willpower: 850, intelligence: 840, charisma: 800 },
+      apt: { turf: 'A', dirt: 'E', sprint: 'E', mile: 'B', medium: 'A', long: 'B' },
+      style: 'stalker', traits: [],
+      circuit: { default: 'JP' },
+      schedule: { 2003: ['satsuki-sho', 'tokyo-yushun', 'kikuka-sho', 'japan-cup'] },
+    },
+  },
+  stillinlove: {
+    name: 'Still in Love', short: 'STILL', color: '#f2c4d6', house: 'tracen', noSocial: true,
+    bio: 'Quiet and sensible, with a weakness for sweets. The 2003 Triple Tiara.',
+    racer: {
+      cy2002: 1, retireAfter: 2004,
+      peak: { speed: 860, stamina: 820, strength: 820, willpower: 830, intelligence: 840, charisma: 790 },
+      apt: { turf: 'A', dirt: 'E', sprint: 'D', mile: 'A', medium: 'A', long: 'C' },
+      style: 'stalker', traits: [],
+      circuit: { default: 'JP' },
+      schedule: { 2003: ['oka-sho', 'yushun-himba', 'shuka-sho'], 2004: ['queen-elizabeth-ii-commemorative-cup'] },
+    },
+  },
+  robroy: {
+    name: 'Zenno Rob Roy', short: 'ROB ROY', color: '#b9d4c2', house: 'tracen', noSocial: true,
+    bio: 'The library committee’s bookworm, who wants to be the hero of a story. The 2004 autumn triple.',
+    racer: {
+      cy2002: 1, retireAfter: 2005,
+      peak: { speed: 875, stamina: 890, strength: 850, willpower: 880, intelligence: 860, charisma: 770 },
+      apt: { turf: 'A', dirt: 'E', sprint: 'E', mile: 'C', medium: 'A', long: 'A' },
+      style: 'stalker', traits: [],
+      circuit: { default: 'JP' },
+      schedule: { 2003: ['tokyo-yushun', 'kikuka-sho', 'arima-kinen'], 2004: ['tenno-sho-autumn', 'japan-cup', 'arima-kinen'], auto: 0.3 },
+    },
+  },
+  orfevre: {
+    name: 'Orfevre', short: 'ORFEVRE', color: '#e8c36a', house: 'tracen', noSocial: true,
+    bio: 'Japan’s runner in France, and Dream Journey’s younger sister. Domineering, regal, and twice second in the Arc to Venus Paques.',
+    racer: {
+      cy2002: 2,
+      peak: { speed: 900, stamina: 905, strength: 890, willpower: 880, intelligence: 840, charisma: 820 },
+      apt: { turf: 'A', dirt: 'E', sprint: 'E', mile: 'C', medium: 'A', long: 'A' },
+      style: 'stalker', traits: [],
+      circuit: { default: 'EU' },
+      schedule: { 2002: ['prix-de-larc-de-triomphe'], 2003: ['prix-de-larc-de-triomphe'], auto: 0.35 },
+    },
+  },
+
+  // ───────────────────────── canon speakers (no social) ─────────────────────────
+  teio: { name: 'Tokai Teio', short: 'TEIO', color: '#7fb3ff', noSocial: true, bio: 'President of the Tracen student council, older than any student at the academy. Co-wrote the Star Exchange Program.' },
+  jungle: { name: 'Jungle Pocket', short: 'POCKET', color: '#d9b27c', noSocial: true, bio: 'A Tracen trainer. Loud. Beat T.M. Opera O in the 2001 Japan Cup and will tell you so.' },
+  tachyon: { name: 'Agnes Tachyon', short: 'TACHYON', color: '#e9e19a', house: 'agnes', noSocial: true, bio: 'Flora and Flight’s sister. A resident trainer with a cane and a clipboard, still looking for a runner who can break her limit.' },
+  glasse: { name: 'Bitter Glasse', short: 'GLASSE', color: '#ff9b7a', noSocial: true, bio: 'A Tracen trainer, rebuilding Team Zenith the way her old trainer, Riko Kashimoto, ran it.' },
+  cocon: { name: 'Little Cocon', short: 'COCON', color: '#f5e17a', noSocial: true, bio: 'Team Zenith’s assistant: the money, the sponsors, the press. Sharp tongue.' },
+  journey: { name: 'Dream Journey', short: 'JOURNEY', color: '#d8c08a', noSocial: true, bio: 'A former Arima Kinen winner. Very small, very polite. She plans things.' },
+  bakushin: { name: 'Sakura Bakushin O', short: 'BAKUSHIN', color: '#ffb3c8', noSocial: true, bio: 'The Sprint Queen, and student council vice president. Loud.' },
+  fuji: { name: 'Fuji Kiseki', short: 'FUJI', color: '#c3b0e6', noSocial: true, bio: 'A Tracen trainer and dorm leader. Does magic tricks.' },
+  nature: { name: 'Nice Nature', short: 'NATURE', color: '#e7a3a3', noSocial: true, bio: 'Third in three Arima Kinens in a row. Works behind the bar at her family’s place in Fuchū.' },
+  fuku: { name: 'Matikanefukukitaru', short: 'FUKU', color: '#f0c070', noSocial: true, bio: 'A fortune-teller with a folding table outside Fuchū station.' },
+  digital: { name: 'Agnes Digital', short: 'DIGITAL', color: '#ffc2e0', house: 'agnes', noSocial: true, bio: 'A distant Agnes cousin. Won on turf and dirt; now draws comics about other runners.' },
+  flash: { name: 'Eishin Flash', short: 'FLASH', color: '#9a8070', noSocial: true, bio: 'A Tracen graduate with a bakery in Munich that opens at six exactly.' },
+  brian: { name: 'Narita Brian', short: 'BRIAN', color: '#8fa0b0', noSocial: true, bio: 'The old vice president. A Triple Crown in 1994. Runs alone at night.' },
+  staygold: { name: 'Stay Gold', short: 'STAY GOLD', color: '#e6d27a', noSocial: true, bio: 'A wanderer. Knows what a horse is.' },
+  reddesire: { name: 'Red Desire', short: 'RED DESIRE', color: '#e08080', noSocial: true, bio: 'A self-proclaimed saint in Sapporo, and Khan’s pen pal.' },
+  transcend: { name: 'Transcend', short: 'TRANSCEND', color: '#9ad6e8', noSocial: true, bio: 'A Tracen dirt runner and the academy’s computer kid. Sharp ears.' },
+  festa: { name: 'Nakayama Festa', short: 'FESTA', color: '#a0c080', noSocial: true, bio: 'Retired. Lives off gambling. Wants company on the edge.' },
+  sasami: { name: 'Sasami Anshinzawa', short: 'SASAMI', color: '#b8e0c8', noSocial: true, bio: 'The Tracen school nurse. Acupuncture. “This might sting!”' },
+  parcae: { name: 'Parcae', short: 'PARCAE', color: '#a0ffa0', noSocial: true, bio: 'Air Shakur’s prediction program, now sentient, and the academy’s. Lives in a beige tower in the data room. Smug.' },
+
   // ───────────────────────── Tracen ─────────────────────────
   director: { name: 'The Director', short: 'DIRECTOR', color: '#c9f2c7', noSocial: true, bio: 'Director of Tracen Academy. A small woman in a long coat who says “Aha!” a lot, calls you “dearie”, and is a good deal sharper than she lets on.' },
   trainer: { name: 'Trainer Hisame', short: 'HISAME', color: '#e8e8e8', bio: 'Your WS Program trainer. Dry, tired, and never without the stopwatch on its string and the clipboard under her arm. Calls you “kid”.' },
@@ -242,8 +357,17 @@ export const KNIGHTS = [
 // Fixed world results (applied only if the player is NOT in that race — the player can rewrite history).
 export const WORLD_SCRIPT = [
   { year: 2002, race: 'takarazuka-kinen', order: ['konig', 'manowar'], note: 'König’s Japan debut. Man O’ War second, four lengths back.' },
-  { year: 2002, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques by three lengths.' },
-  { year: 2003, race: 'prix-de-larc-de-triomphe', order: ['venus'], note: 'Venus Paques again.' },
+  { year: 2002, race: 'prix-de-larc-de-triomphe', order: ['venus', 'orfevre'], note: 'Venus Paques by three lengths. Orfevre second.' },
+  { year: 2003, race: 'prix-de-larc-de-triomphe', order: ['venus', 'orfevre'], note: 'Venus Paques again. Orfevre second again.' },
+  // Canon winners of the Program years, only in races none of the main cast are scheduled for
+  // (Kris S and Rob Roy's real autumn wins would mean beating König, so they just run).
+  { year: 2002, race: 'tokyo-yushun', order: ['gimlet'], note: 'Tanino Gimlet wins the Derby.' },
+  { year: 2002, race: 'tenno-sho-autumn', order: ['kris'], note: 'Symboli Kris S.' },
+  { year: 2003, race: 'satsuki-sho', order: ['universe'], note: 'Neo Universe.' },
+  { year: 2003, race: 'tokyo-yushun', order: ['universe'], note: 'Neo Universe takes the Derby too.' },
+  { year: 2003, race: 'oka-sho', order: ['stillinlove'], note: 'Still in Love.' },
+  { year: 2003, race: 'yushun-himba', order: ['stillinlove'], note: 'Still in Love.' },
+  { year: 2003, race: 'shuka-sho', order: ['stillinlove'], note: 'Still in Love, and the Triple Tiara.' },
   { year: 2005, race: 'king-george-vi-and-queen-elizabeth-stakes', order: ['venus', 'konig'], note: 'Venus Paques beats König by a neck, at their first meeting on European turf.', gapM: 0.6 },
   { year: 2005, race: 'prix-de-larc-de-triomphe', order: ['konig', 'venus'], note: 'Zugzwang König beats Venus Paques in the Arc. Half a length.', gapM: 1.2 },
 ];

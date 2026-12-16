@@ -93,7 +93,7 @@ export const PROLOGUE = [
       'Someone else on the stairs isn’t being so careful.',
       '--',
       'Footsteps behind you, in no hurry.',
-      'Then a hand between your shoulder blades.',
+      'Then a hand between your shoulder blades. A small one.',
       '--',
       '--',
       'White.',

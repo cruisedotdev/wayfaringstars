@@ -184,6 +184,13 @@ async function beginTurn(game, io) {
     await playEvent(game, io, ev);
     if (s.pendingEnding) return;
   }
+  // Canon cameos: a small chance each turn of one item from pool 'canon', so a run sees some of
+  // them and never all (config.canon.chance; the items themselves are once-only).
+  const canon = game.content.config.canon;
+  if (canon && s.time.phase !== 'pre' && game.rng.next() < canon.chance) {
+    const ev = fromPool(game, 'canon');
+    if (ev) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
+  }
   // Cravings.
   for (const vice of ['alcohol', 'gambling']) {
     const v = s.m[vice] || 0;
@@ -284,7 +291,25 @@ export async function runRace(game, io, race, opts = {}) {
   s.ranRaceId = race.id;
   const size = { G1: 16, G2: 14, G3: 14 }[race.grade] || (race.kind === 'debut' ? 10 : 12);
   const ids = fieldFor(game, race).slice(0, size - 1);
+  // A path can break into this race (path.raceInterrupt → { event, at, runner }): `runner` joins the
+  // field whatever the race, and at segment `at` the event plays and the player is out (DNF).
+  const intr = game.path.raceInterrupt?.(game, race) || null;
+  if (intr?.runner && s.world.npcs[intr.runner] && !ids.includes(intr.runner)) {
+    if (ids.length >= size - 1) ids.pop();
+    ids.splice(game.rng.int(0, ids.length), 0, intr.runner);
+  }
   const field = ids.map((id) => runnerFromNpc(game, s.world.npcs[id]));
+  // The planted runner shouldn't stand out in the paddock: she runs on the field's median stats.
+  const plant = intr?.runner && field.find((r) => r.id === intr.runner);
+  if (plant) {
+    plant.cast = false;
+    plant.color = null;
+    const others = field.filter((r) => r !== plant);
+    for (const k of Object.keys(plant.stats)) {
+      const v = others.map((r) => r.stats[k]).sort((x, y) => x - y);
+      if (v.length) plant.stats[k] = v[Math.floor(v.length / 2)];
+    }
+  }
   const extra = { race, fieldIds: ids };
   for (const ev of triggered(game, 'race_before', extra, 1)) await playEvent(game, io, ev, extra);
   if (s.pendingEnding) return;
@@ -301,7 +326,25 @@ export async function runRace(game, io, race, opts = {}) {
   await io.raceStart(sim.view(), sim.paddock());
   const tactics = [];
   let qtes = 0;
+  let dnf = false;
+  let intrLive = intr;
   while (!sim.done) {
+    if (intrLive && sim.seg >= (intr.at ?? 3)) {
+      // Broken off mid-race: the scene plays, and the rest of the race runs without her. A scene can
+      // let her race on instead (flag `_raceGoesOn`), or end the game (an ending).
+      await io.raceAbort?.();
+      await playEvent(game, io, eventById(game, intr.event), extra);
+      if (s.pendingEnding) return;
+      if (s.flags._raceGoesOn) {
+        delete s.flags._raceGoesOn;
+        intrLive = null;
+        await io.raceResume?.(sim.view());
+        continue;
+      }
+      dnf = true;
+      while (!sim.done) { const o = sim.options().find((x) => !x.locked); sim.stepStart(o.id); sim.stepFinish(); }
+      break;
+    }
     const choice = await io.raceDecision(sim.view(), sim.options());
     tactics.push(choice);
     const head = sim.stepStart(choice);
@@ -318,16 +361,32 @@ export async function runRace(game, io, race, opts = {}) {
       await io.racePhase(sim.view(), lines);
     }
   }
-  const result = sim.result();
+  let result = sim.result();
+  if (dnf) {
+    // Did not finish: last, whatever the sim says.
+    // Did not finish: last, whatever the sim says. The planted runner is disqualified, just ahead of her.
+    const me = result.order.find((r) => r.isPlayer);
+    const dq = result.order.find((r) => r.id === intr.runner);
+    const rest = result.order.filter((r) => !r.isPlayer && r !== dq);
+    const tail = rest.at(-1)?.behindM ?? 0;
+    const order = [...rest, ...(dq ? [{ ...dq, behindM: tail + 50, marginM: 50, dq: true }] : []), { ...me, behindM: tail + 60, marginM: 60, dnf: true }].map((r, i) => ({ ...r, place: i + 1 }));
+    result = { ...result, order, dnf: true };
+  }
   const summary = applyRaceResult(game, race, result, tactics);
+  if (dnf) summary.rec.dnf = true;
   s.lastPlayerRun = race.generated ? null : { raceId: race.id, result: result.order.map((r) => ({ id: r.isPlayer ? 'player' : r.id, name: r.name, place: r.place, gapM: r.behindM })) };
   s.raceDrink = false;
   s.raceMods = null;
   // Entry fulfilled.
   s.career.entries = s.career.entries.filter((e) => !(e.raceId === race.id && e.year === s.time.year));
-  recapNote(game, `${race.name}: ${ordinal(summary.rec.place)} of ${summary.rec.field}.`);
-  await io.raceResult(result, summary);
+  recapNote(game, dnf ? `${race.name}: did not finish.` : `${race.name}: ${ordinal(summary.rec.place)} of ${summary.rec.field}.`);
+  if (dnf) {
+    game.log(`${race.name}: did not finish.`);
+    await io.notify(['Did not finish.', ...summary.lines.map((l) => l.text)].join(' · '));
+  } else await io.raceResult(result, summary);
   await recklessAftermath(game, io, tactics);
+  // Broken off mid-race: the story already said what happened; no papers, no scalps.
+  if (dnf) return;
   // First time beating one of the world's top five: her scene (trigger 'scalp', gated on the
   // `scalp_<id>` flag the result just set).
   if (summary.rec.newScalps?.length) {
@@ -527,7 +586,13 @@ async function hailChoice(game, io) {
   const opts = [...base.filter((b) => !(game.path.hailOptions || []).some((o) => o.replaces === b.id && (!o.if || evalCond(o.if, ctx)))), ...extra];
   await io.sceneStart({ id: 'sys.hail', title: 'THE HAILING', sub: 'Graduation · WS Program', card: true, kind: 'system' });
   await io.line({ text: 'The three years are over. Now comes the hailing. This is important. You stand up in front of everyone and say, out loud, whose name you’ll run under from now on.', style: 'narr' });
-  const idx = await io.choose({ prompt: 'Whom do you hail?', options: opts.map((o) => ({ text: o.text, hint: o.hint, locked: o.req ? !evalCond(o.req, ctx) : false })) });
+  // A path can take the choice away (path.hailForced → hail id and a reason): only that one is open.
+  const forced = game.path.hailForced?.(game) || null;
+  const idx = await io.choose({ prompt: 'Whom do you hail?', options: opts.map((o) => {
+    const id = o.hail || o.id;
+    if (forced) return { text: o.text, hint: id === forced.hail ? o.hint : forced.reason, locked: id !== forced.hail, reason: id === forced.hail ? null : forced.reason };
+    return { text: o.text, hint: o.hint, locked: o.req ? !evalCond(o.req, ctx) : false };
+  }) });
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;
   game.path.onHail?.(game, s.career.hail);

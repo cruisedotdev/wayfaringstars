@@ -9,7 +9,7 @@ import { fromPool } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
 import { morningTrainMult, morningFail } from './life.js';
-import { stressTierOf, presence, retireYear } from './conditions.js';
+import { stressTierOf, presence, retireYear, castIs } from './conditions.js';
 import { upcomingEntries, register, withdraw } from './entries.js';
 import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
 import { giveGift } from './evening.js';
@@ -69,13 +69,15 @@ export function partnersThisTurn(game) {
   const out = {};
   for (const [id, b] of Object.entries(s.bonds)) {
     const c = game.content.cast[id];
-    if (!b.met || !c?.racer || c.noSocial || id === s.speaker) continue;
+    if (!b.met || !c?.racer || c.noSocial || castIs(game, id, 'loner') || id === s.speaker) continue;
     const npc = s.world.npcs[id];
     const ra = retireYear(game, id);
-    if (!npc || npc.ret || (ra && s.time.year > ra) || !presence(game, id).here) continue;
+    if (!npc || npc.ret || (npc.out && s.time.year < npc.out) || (ra && s.time.year > ra) || !presence(game, id).here) continue;
     if (offGrounds && b.bond < friendMin) continue;
-    if (rng.next() < (offGrounds ? 0.35 : 0.55)) {
-      const f = rng.pick(STAT_IDS);
+    // A path can make someone turn up more, and favor one facility (path.partnerBias → { chance, stat, weight }).
+    const bias = game.path.partnerBias?.(game, id) || null;
+    if (rng.next() < (bias?.chance ?? (offGrounds ? 0.35 : 0.55))) {
+      const f = bias?.stat && rng.next() < (bias.weight ?? 0.6) ? bias.stat : rng.pick(STAT_IDS);
       (out[f] ||= []).push(id);
     }
   }
@@ -261,6 +263,8 @@ export async function performAction(game, io, sel, runRace) {
       if (s.morning?.id === 'hungover' && rng.next() < 0.35) suspect(game, id, 1);
       if (ev) {
         await playEvent(game, io, ev, { target: id });
+        // A scene can cancel the usual gain (you went looking for her and didn't find her).
+        if (s.flags._noSocialGain) { delete s.flags._noSocialGain; return; }
         const lines = applyEffects(eff, game.ctx());
         await io.notify(lines.map((l) => l.text).join(' · '));
       } else {

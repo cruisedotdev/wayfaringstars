@@ -3,6 +3,8 @@
 import { h, clear, win, btn, toast, modal, modalOpen, sleep, alertBox, confirmBox } from './dom.js';
 import { renderHub } from './hub.js';
 import { RaceView } from './race.js';
+import { startRaceMusic } from './racemusic.js';
+import { music } from './music.js';
 import { qteWidget } from './qte.js';
 import { careerSummaryView } from './summary.js';
 import { summitFinale } from './finale.js';
@@ -370,12 +372,24 @@ export class WebIO {
   // ───────────── racing ─────────────
   async raceStart(view, paddock) {
     this.story = null;
+    this.lastPaddock = paddock;
     this.race = new RaceView(this, view, paddock);
+    this.raceMusic = startRaceMusic(this, view.race, paddock, this.race.root);
     await this.race.paddock();
   }
   raceDecision(view, options) { return this.race.decide(view, options); }
+  // The race is broken off mid-way (a story event takes over): drop the race view.
+  async raceAbort() { this.race = null; this.raceMusic?.end(1.5); }
+  // …and picked up again after the scene (no paddock this time).
+  async raceResume(view) {
+    this.story = null;
+    this.race = new RaceView(this, view, this.lastPaddock || []);
+    this.raceMusic = startRaceMusic(this, view.race, this.lastPaddock || [], this.race.root);
+  }
   racePhase(view, lines, opts) { return this.race.phase(view, lines, opts); }
+  // The theme fades out as the result comes up.
   async raceResult(result, summary) {
+    this.raceMusic?.end(3.5);
     await this.race.result(result, summary);
     this.race = null;
   }
@@ -425,6 +439,9 @@ export class WebIO {
     await this.checkpoint();
     if (m.summary?.summit) await summitFinale(this, m.summary);
     clear(this.stage);
+    // Your own theme, at last: it plays over the ending screen until you leave it.
+    const theme = this.game.content.records?.[s.pathId]?.song;
+    if (theme && sfx.musicVolume > 0) music.play(theme, { from: 1, windUp: 0, fade: 3, crackle: false, restart: true });
     await new Promise((resolve) => {
       this.stage.append(h('div.ending',
         m.summary?.summit ? h('div.tier.summit', 'WORLD No.1') : null,
@@ -442,6 +459,7 @@ export class WebIO {
 
   dispose() {
     sfx.setMuffled(false);
+    music.fadeOut(1.5);
     document.removeEventListener('keydown', this._keys);
     document.removeEventListener('keyup', this._keys);
   }

@@ -9,6 +9,7 @@
 import { PROLOGUE } from './prologue.js';
 import { STORY } from './story.js';
 import { ENDINGS } from './endings.js';
+import { ZANGE_HOOKS, zangeOnHail, tyrantGate, tyrantGateCrises } from './depth/zange.js';
 import { mergeDepth } from './depth/index.js';
 import { SeededRNG } from '../../../engine/rng.js';
 import { EPILOGUE, SUMMIT_TAGLINE } from './depth/summit.js';
@@ -102,6 +103,11 @@ export default {
         if (graded && rec.place >= 6) eff.m.worth = -1;
       }
       if (rec.overwhelmed) eff.m.fracture += 3 * rec.overwhelmed;
+      // The Coronation Race, won on the house's own track while the sister you had broken watches.
+      if (rec.place === 1 && rec.raceId === 'konigsstatten-kronungsrennen' && s.flags.zHitKonig && (s.world?.npcs?.konig?.out ?? 0) > s.time.year) {
+        eff.flags ||= {};
+        eff.flags.crownTaken = true;
+      }
       if (s.traits.includes('hyperacusis')) eff.m.adaptation = rec.overwhelmed ? 1 : 3;
       return eff;
     },
@@ -110,6 +116,10 @@ export default {
     // can change it.
     turnStart(game) {
       const s = game.state;
+      // Saves from before Zange: FOOTSTEPS already heard starts her stalking.
+      if (s.flags.footstepsHeard && !s.flags.zStage) s.flags.zStage = 1;
+      // Zange shows on the board only in the years she races (cast.js `unranked`).
+      s.flags.zRacing = !!(s.flags.zWithYou && !s.flags.zJailed && s.flags.zRacingFrom && s.time.year >= s.flags.zRacingFrom);
       if (s.flags.kcFate) return {};
       return { flags: { kcFate: new SeededRNG(`kc-${s.seed}`).next() < 0.5 ? 'together' : 'apart' } };
     },
@@ -124,6 +134,8 @@ export default {
       if (s.m.fracture > 0 && s.m.fracture < 100 && s.m.stress < 30) m.fracture = -1;
       else if (s.m.stress >= 80) m.fracture = 3;
       else if (s.m.stress >= 60) m.fracture = 1;
+      // After Zange breaks her, König never comes down from it.
+      if (s.flags.zHitKonig && s.bonds.konig && s.bonds.konig.rivalry < 95) s.bonds.konig.rivalry = 95;
       return { m };
     },
   },
@@ -140,6 +152,15 @@ export default {
       ]),
       effects: (game) => ({ m: { adaptation: 6 + Math.round(game.state.stats.willpower / 120), stress: 6, energy: -8, money: game.state.time.phase === 'program' ? 0 : -8000 } }),
       pool: 'therapy',
+    },
+    {
+      // Parcae (depth/canon.js): a prediction for the next race you're entered in.
+      id: 'parcae', label: 'Ask Parcae', title: 'THE DATA ROOM', hide: true,
+      desc: 'A predicted finish for your next race. Small Intelligence gain.',
+      req: { all: [{ flag: 'parcaeMet' }, { any: [{ phase: 'program' }, { all: [{ phase: 'post' }, { hail: 'tracen' }] }] }] },
+      text: () => 'You go down to the data room. The beige tower is humming.',
+      effects: { stats: { intelligence: 3 } },
+      pool: 'parcae',
     },
     {
       id: 'letter', label: 'Write to the Akademi', title: 'A PETITION', hide: true,
@@ -163,6 +184,7 @@ export default {
     with: {
       konig: true,
       linder: true,
+      zange: { any: [{ flag: 'zFollowed', eq: 'house' }, { flag: 'zRightHand' }] },
       caviar: { flag: 'kcTogether' },
       khan: { any: [
         { all: [{ flag: 'khanFollowed', eq: 'house' }, { notFlag: 'khanLeft' }] },
@@ -187,11 +209,23 @@ export default {
       req: { calYear: { lte: 2003 } },
       reason: 'Moved to Chiba.',
     },
+    // She isn't at Tracen and doesn't come to you: you have to go and find her (depth/zange.js).
+    zange: {
+      req: { all: [{ notFlag: 'zJailed' }, { any: [
+        { flag: 'zWithYou' }, { flag: 'zRightHand' },
+        { all: [{ flag: 'zangeAd' }, { notFlag: 'zClosed' }, { not: { all: [{ phase: 'post' }, { hail: 'house' }] } }] },
+      ] }] },
+      reason: 'You can’t reach Zange now.',
+    },
     linder: {
       req: { all: [{ notFlag: 'linderRecalled' }, { notFlag: 'linderStopped' }, { any: [{ phase: 'program' }, { hail: 'house' }] }] },
       reason: 'Linder is back in Bavaria.',
     },
   },
+
+  // Zange (depth/zange.js): the ram and the hunt mid-race, the forced hailing after König, her
+  // races and training, and König cut off from you for good once you've had her broken.
+  ...ZANGE_HOOKS,
 
   // The World No.1 finale (ui/finale.js): a line under her name, and where everyone ended up.
   summitTagline: SUMMIT_TAGLINE,
@@ -202,12 +236,14 @@ export default {
     const s = game.state;
     const b = s.bonds.khan;
     if (b?.met && (b.rstage ?? 0) >= 3 && !s.flags.khanLeft && ['house', 'tracen', 'free'].includes(hail)) s.flags.khanFollowed = hail;
+    zangeOnHail(game, hail);
   },
   // Khan races out of Europe once she's followed Lüft to the house; Caviar does too if she and
   // König got together (she hails the Akademi instead of retiring).
   circuitFor(game, id) {
     const f = game.state.flags;
     if (id === 'khan' && f.khanFollowed === 'house' && !f.khanLeft) return 'EU';
+    if (id === 'zange') return f.zFollowed === 'house' ? 'EU' : 'JP';
     if (id === 'caviar' && f.kcTogether && !f.kcBroken && game.state.time.year >= 2005) return 'EU';
     return null;
   },
@@ -251,7 +287,7 @@ export default {
   giftLines: DEPTH.giftLines,
   refusals: REFUSALS,
   chatter: DEPTH.chatter,
-  crises: DEPTH.crises,
+  crises: tyrantGateCrises(DEPTH.crises),
   diary: DEPTH.diary,
   goneAfterRetire: ['flora', 'caviar'],
   innerVoice: {
@@ -274,6 +310,6 @@ export default {
   },
 
   prologue: PROLOGUE.map((e) => e.id),
-  events: [...PROLOGUE, ...STORY, ...DEPTH.events],
+  events: tyrantGate([...PROLOGUE, ...STORY, ...DEPTH.events]),
   endings: ENDINGS,
 };

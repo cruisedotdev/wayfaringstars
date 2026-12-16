@@ -128,6 +128,7 @@ The speaker id is the code in beats (`khan: …`). Lüft speaks as `player:`.
 - VIII: König calls in December; it's 10 p.m. in Bavaria (prologue.js:314–319).
 - IX: the Tracen gates at 02:14 (prologue.js:349). Later, König greets her "after a year" (story.js:82).
 - Lüft's exact age at the stairs is never given.
+- **Who pushed her (ruled 2026-12-15):** Zange Fesse, a Selbstmordläufer from the Akademi's unregistered satellite school, a year younger than Lüft, sent by elders who call the Duchess's blood a stain. Her age at the time is never given either ("I am little then"). König has never heard of the satellite school; Linder has only heard rumors from above. Satellite runners wear white and cream-blue with no crest. Story in depth/zange.js. Zange doesn’t know her own birthday or exact age (“Sixteen, I think. Maybe seventeen.”, depth/zange_life.js). Her name in katakana is ザンゲ, which a Tracen teacher tells her is already a Japanese word, 懺悔, repentance. On the forgiven path in Bavaria, König has the satellite school chained shut (zSchoolShut). Tracen has no school tie: uniforms are the red tracksuit (author, Dec 15).
 
 **The Program.** 24 turns a year; turn 0 is Early January; each year is assessed in Late December (config.js:6–13).
 

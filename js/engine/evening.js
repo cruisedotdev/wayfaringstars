@@ -6,7 +6,7 @@
 // `date:<place>` · `date` · `drink:<where>` · `call:home` · `intro:<a>:<b>` · `intro` · `sleep`.
 // Path data: path.dates, path.romances, path.callHome, path.eveningText.
 import { applyEffects } from './effects.js';
-import { evalCond, describeCond, checkChance } from './conditions.js';
+import { evalCond, describeCond, checkChance, castIs, hasTrait } from './conditions.js';
 import { fromPool, eventById } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { moveState, stageName } from './romance.js';
@@ -36,7 +36,7 @@ function sensitive(game) {
 function socialPeople(game) {
   const s = game.state;
   return Object.entries(s.bonds)
-    .filter(([id, b]) => b.met && game.content.cast[id] && id !== s.speaker && !game.content.cast[id].noSocial)
+    .filter(([id, b]) => b.met && game.content.cast[id] && id !== s.speaker && !game.content.cast[id].noSocial && !castIs(game, id, 'loner'))
     .map(([id, b]) => {
       const npc = s.world.npcs[id];
       const pr = presence(game, id);
@@ -82,7 +82,7 @@ export function eveningModel(game) {
     opts.push({ id: 'call', label: game.path.callHome.label || 'Call home', desc: game.path.callHome.desc || '', cost: game.path.callHome.cost ?? 1000,
       locked: deaf, reason: deaf ? 'Deaf. You write letters instead.' : null });
   }
-  if (s.traits.includes('numb')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
+  if (hasTrait(game, 'numb')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
   opts.push({ id: 'sleep', label: 'Sleep early', desc: 'Extra energy & stress reduction.' });
   const intro = introPairs(game, people);
   if (intro.length) opts.push({ id: 'introduce', label: 'Introduce two people', desc: 'Get two of them talking.', pairs: intro, locked: s.stats.charisma < 200, reason: 'Charisma E (200)' });

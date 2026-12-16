@@ -14,6 +14,8 @@ const SCENARIOS = {
   eureka_luft: {
     'luft.end.lost': (s) => { s.m.alcohol = 95; },
     'luft.end.canon': (s, g) => { swapSilence(s); g.bond('khan').romance = true; g.bond('konig').bond = 70; s.career.hail = 'free'; s.career.races.push(...g1(3)); s.career.peak.world = 2; },
+    'luft.end.rail': (s) => { s.flags.zKilled = true; },
+    'luft.end.tyrant': (s, g) => { s.career.hail = 'house'; s.flags.crownTaken = true; s.flags.zHitKonig = true; g.bond('khan').rstage = 3; },
     'luft.end.usurper': (s, g) => { s.career.hail = 'house'; Object.assign(g.bond('konig'), { rivalry: 80, bond: 10 }); s.flags.beatKonigG1 = 1; s.m.honor = 70; s.career.races.push(...g1(2)); },
     'luft.end.duchess': (s, g) => { s.career.hail = 'house'; s.m.adaptation = 80; s.m.honor = 80; g.bond('konig').bond = 60; },
     'luft.end.acknowledged': (s, g) => { s.career.hail = 'house'; s.m.adaptation = 80; s.m.honor = 65; g.bond('khan').romance = true; },

@@ -3,7 +3,7 @@
 // picks someone else, their relationship moves. She also sends keitai mail, has a current goal,
 // and can hit a crisis of her own. Profiles: content/cast_ai.js; words: path.castLife.
 import { CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from '../content/cast_ai.js';
-import { evalCond, presence, retireYear } from './conditions.js';
+import { evalCond, presence, retireYear, castIs } from './conditions.js';
 import { addMail, addInvite, addPeek } from './inbox.js';
 import { recapNote } from './life.js';
 import { fmt } from './scenes.js';
@@ -58,6 +58,7 @@ export function castRoster(game) {
   const s = game.state;
   return Object.keys(CAST_AI).filter((id) => {
     if (id === s.speaker || !game.content.cast[id]) return false;
+    if (castIs(game, id, 'loner')) return false;
     const npc = s.world?.npcs[id];
     if (npc) {
       if (npc.ret) return false;
@@ -90,6 +91,9 @@ export function rivalryReachMult(game, id, b = game.bond(id)) {
 
 // Chance she turns you away when you go to see her (0 for partners and low rivalry).
 export function refuseChance(game, id) {
+  // A path can decide outright (path.refuseOverride → 0..1, or null).
+  const forced = game.path.refuseOverride?.(game, id);
+  if (forced != null) return forced;
   const R = rivalryConf(game);
   const b = game.bond(id);
   if (!R.refuseSpan || (b.rstage ?? 0) >= 3) return 0;
@@ -152,7 +156,8 @@ export function simulateCast(game) {
     if (act === 'train') c.stress = clamp(c.stress + 3, 0, 100);
     if (act === 'out' && rng.next() < 0.4) c.mood = clamp(c.mood + 1, -2, 2);
     if (act === 'see') {
-      const wantsPlayer = b.met && rng.next() < (ai.reach ? ai.reach(game, b) * rivalryReachMult(game, id, b) : 0);
+      // A path can cut someone off from the player entirely (path.castMuted → no invites, no mail).
+      const wantsPlayer = b.met && !game.path.castMuted?.(game, id) && rng.next() < (ai.reach ? ai.reach(game, b) * rivalryReachMult(game, id, b) : 0);
       if (wantsPlayer) {
         const hesitates = ai.hesitate && rng.next() < ai.hesitate(game, b);
         if (hesitates) {
@@ -189,7 +194,7 @@ export function simulateCast(game) {
       if (l) recapNote(game, fill(typeof l === 'string' ? l : l.text, game, id), 'cast');
     }
     // Mail.
-    if (b.met && rng.next() < (ai.mailRate ? ai.mailRate(game, b) : 0)) {
+    if (b.met && !game.path.castMuted?.(game, id) && rng.next() < (ai.mailRate ? ai.mailRate(game, b) : 0)) {
       const pool = (ai.mail || []).filter((m) => (!m.when || evalCond(m.when, ctx)) && !(m.once && c.mailUsed[m.id || m.text]) && (s.absTurn - (c.mailUsed[m.id || String(m.text)] ?? -99)) >= (m.cooldown ?? 12));
       if (pool.length) {
         const m = pickWeighted(rng, pool, (e) => e.weight ?? 10);

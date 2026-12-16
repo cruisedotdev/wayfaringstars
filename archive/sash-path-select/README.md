@@ -6,6 +6,10 @@ spreads it over the screen and rolls it up from the bottom to show the career ou
 rolls it back down. Shelved on 2026-12-14 for the old card grid (`pathSelect` in
 `js/ui/screens.js`), because it still felt a little off. Nothing here is loaded by the game.
 
+On 2026-12-15 the card grid was replaced in turn by the record wall (`js/ui/recordwall.js`, designs
+in `js/content/records.js`). The card grid is still in git: `pathSelect` and `pathDetail` in
+`js/ui/screens.js` at commit 6cf7123.
+
 ## What's here
 
 - `current/` is the last version. The crests are layered, satin-stitched cloth shapes, and the names
@@ -38,7 +42,7 @@ right now.
 2. Append its `sash.css` to `css/style.css`. For `current/`, put the `@font-face` block near the
    top, beside VT323's.
 3. In `js/ui/screens.js`, add `import { pathSelect as sashRack } from './pathselect.js';` at the
-   top. Then replace `pathSelect` and `pathDetail` with:
+   top. Then replace `pathSelect` (it calls the record wall now) with:
 
    ```js
    // ── path select: the sash rack (pathselect.js) ──

@@ -276,9 +276,10 @@ export const COMMON_EVENTS = [
   },
 
   // ───────────────────────── the racing paper (AU world news) ─────────────────────────
-  // Short items about the wider world. No title card; each shows up once, at random.
+  // Short items about the wider world. No title card; each shows up once, at random, from the
+  // canon pool (config.canon), with the canon cameos in depth/canon.js.
   {
-    id: 'news.era', trigger: 'turn', card: false, chance: 0.15, priority: 2,
+    id: 'news.era', pool: 'canon', once: true, card: false,
     when: { calYear: 2002, phase: 'program' },
     title: 'THE RACING PAPER', sub: 'End of an era',
     beats: [
@@ -287,7 +288,7 @@ export const COMMON_EVENTS = [
     ],
   },
   {
-    id: 'news.gentildonna', trigger: 'turn', card: false, chance: 0.12, priority: 2,
+    id: 'news.gentildonna', pool: 'canon', once: true, card: false,
     when: { calYear: { lte: 2003 }, phase: ['program', 'post'] },
     title: 'THE RACING PAPER', sub: 'Retirement',
     beats: [
@@ -297,7 +298,7 @@ export const COMMON_EVENTS = [
     ],
   },
   {
-    id: 'news.farm', trigger: 'turn', card: false, chance: 0.1, priority: 2,
+    id: 'news.farm', pool: 'canon', once: true, card: false,
     when: { calYear: { gte: 2003 }, phase: ['program', 'post'] },
     title: 'THE RACING PAPER', sub: 'Where are they now',
     beats: [
@@ -306,7 +307,7 @@ export const COMMON_EVENTS = [
     ],
   },
   {
-    id: 'news.fenomeno', trigger: 'turn', card: false, chance: 0.1, priority: 2,
+    id: 'news.fenomeno', pool: 'canon', once: true, card: false,
     when: { phase: ['program', 'post'], careerYear: { gte: 2 } },
     title: 'THE RACING PAPER', sub: 'Local news',
     beats: [
@@ -315,7 +316,7 @@ export const COMMON_EVENTS = [
     ],
   },
   {
-    id: 'news.opera', trigger: 'turn', card: false, chance: 0.1, priority: 2,
+    id: 'news.opera', pool: 'canon', once: true, card: false,
     when: { phase: ['program', 'post'], calYear: { gte: 2003 } },
     title: 'THE RACING PAPER', sub: 'Academies',
     beats: [

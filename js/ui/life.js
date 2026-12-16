@@ -50,6 +50,7 @@ export function renderEvening(io, model, resolve) {
       onclick: () => {
         if (o.id === 'sleep') return done({ action: 'sleep' });
         if (o.id === 'call') return done({ action: 'call' });
+        if (o.id === 'trouble') return done({ action: 'trouble' });
         select(o, b);
       },
     }, h('span.al', o.label), h('span.ad', o.locked ? o.reason : (o.cost ? `${o.desc} ${fmtMoney(o.cost)}.` : o.desc)));

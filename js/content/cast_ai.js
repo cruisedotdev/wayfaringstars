@@ -15,6 +15,16 @@
 const near = (game) => game.state.time.phase === 'program' || ['tracen', 'house'].includes(game.state.career.hail);
 
 export const CAST_AI = {
+  // Only active while she lives with you (cast.js `loner` lifts on zWithYou; castRoster skips loners).
+  // Invites and mail wait for her keitai (zKeitai, depth/zange_life.js).
+  zange: {
+    social: 2.5, train: 2, rest: 0.4, out: 0.3,
+    reach: (game, b) => (game.state.flags.zKeitai ? Math.min(0.7, 0.35 + b.bond / 300) : 0),
+    partners: { khan: 0.6, caviar: 0.8, manowar: 0.8, flight: 0.5, konig: 0.3 },
+    mailRate: (game, b) => (game.state.flags.zKeitai ? 0.22 : 0),
+    decline: {},
+    peek: 'Asks',
+  },
   khan: {
     social: 3, train: 1.2, rest: 0.6, out: 0.8,
     reach: (game, b) => (b.met ? Math.min(0.92, 0.5 + b.bond / 220 + (b.rstage >= 3 ? 0.2 : 0)) : 0),

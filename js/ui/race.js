@@ -26,7 +26,7 @@ export class RaceView {
     this.youEl = h('div');
     this.ctrlEl = h('div');
     this.segTitle = h('span.sub', '');
-    stage.append(h('div.race',
+    this.root = h('div.race',
       h('div.rhead',
         h('div', h('div.dim.pixel', { style: { fontSize: '20px' } }, `${r.grade === 'allowance' ? '1-WIN CLASS' : r.grade.toUpperCase()}${r.marquee ? ' · ★ MARQUEE' : ''}${r.intl ? ` · ${r.country}` : ''}`), h('div.rname', r.name)),
         h('div.rmeta',
@@ -35,7 +35,8 @@ export class RaceView {
           sensitive ? h('div.warn', `Crowd noise ${'▮'.repeat(Math.ceil(r.noise || 1))}${'▯'.repeat(Math.max(0, 4 - Math.ceil(r.noise || 1)))}`) : null)),
       h('div.grid',
         h('div', win('COURSE', this.courseEl), win('THE FIELD', this.lanesEl), win('DECISION', this.ctrlEl, { sub: this.segTitle })),
-        h('div', win('YOU', this.youEl), win('CALL', this.commEl, { sub: 'race commentary' })))));
+        h('div', win('YOU', this.youEl), win('CALL', this.commEl, { sub: 'race commentary' }))));
+    stage.append(this.root);
     this.drawTrack(view);
     stage.scrollTop = 0;
   }

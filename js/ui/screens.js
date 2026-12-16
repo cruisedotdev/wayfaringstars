@@ -1,6 +1,7 @@
 // Out-of-game screens: title, path select, load, import, codex, settings, about.
 import { h, clear, win, btn, modal, confirmBox, alertBox, toast } from './dom.js';
 import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings } from './store.js';
+import { recordWall } from './recordwall.js';
 
 // ── title: a drifting glyph nebula, white on black ──
 // Density levels, each with a few glyph variants so the cloud has texture (picked per cell, stable).
@@ -36,9 +37,10 @@ export function titleScreen(app) {
     btn('IMPORT', () => importScreen(app), { cls: 'pixel' }),
     btn('CODEX', () => app.openCodex(), { cls: 'pixel' }),
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
+    btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v0.2 demo · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v1.0 · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -126,41 +128,9 @@ function launchMeteor(layer) {
   anim.oncancel = () => m.remove();
 }
 
-// ── path select ──
+// ── path select: the record wall (recordwall.js) ──
 export function pathSelect(app) {
-  const stage = document.getElementById('stage');
-  clear(stage);
-  const C = app.content;
-  stage.append(h('div.page',
-    h('div.row', btn('← BACK', () => titleScreen(app), { cls: 'small' })),
-    h('h2', 'CHOOSE A STAR'),
-    h('p.lede', 'All my canonical characters, with like, hundreds of varying paths you can take. Only EL is finished.'),
-    h('div.paths', C.pathList.map((p) => {
-      if (p.sealed) {
-        return win('SEALED', [h('div.pname', p.name), h('div.ptitle', p.title), h('div', { style: { marginTop: 'auto' } }, 'Coming in a later chapter.')], { cls: 'pathcard sealed' });
-      }
-      const full = C.paths[p.id];
-      const seen = Object.keys(codex()[p.id] || {}).length;
-      return win(C.houses[full.house]?.short?.toUpperCase() || 'PATH', [
-        h('div.pname', full.name),
-        h('div.ptitle', full.title),
-        full.blurb.slice(0, 2).map((b) => h('p', { style: { margin: '4px 0', fontSize: '13px' } }, b)),
-        h('dl.dossier', (full.dossier || []).map(([k, v]) => [h('dt', k), h('dd', v)])),
-        h('div.dim', { style: { fontSize: '12px' } }, `Endings found: ${seen} / ${full.endings.length}`),
-      ], { cls: 'pathcard', attrs: { tabindex: 0, role: 'button', onclick: () => pathDetail(app, full), onkeydown: (e) => { if (e.key === 'Enter') pathDetail(app, full); } } });
-    }))));
-}
-
-async function pathDetail(app, p) {
-  const go = await modal((close) => win(p.name.toUpperCase(), [
-    h('div.dim', { style: { fontStyle: 'italic' } }, p.title),
-    p.blurb.map((b) => h('p', b)),
-    p.warning ? win('CONTENT NOTE', h('p', { style: { margin: 0 } }, p.warning, ' Romance is non-explicit. Some scenes are intense, but nothing is graphic.'), { cls: 'dashed' }) : null,
-    h('div.actions', btn('Back', () => close(false)), btn('BEGIN', () => close(true), { cls: 'on pixel' })),
-  ]));
-  if (!go) return;
-  const slot = await pickSlot(app, 'Start in which slot?');
-  if (slot) app.startNew(p.id, slot);
+  recordWall(app, { back: () => titleScreen(app), pickSlot });
 }
 
 export async function pickSlot(app, title) {
@@ -256,6 +226,7 @@ export function settingsScreen(app) {
     h('div.setting', h('span', 'Reduce motion'), opt('calm', [[false, 'Off'], [true, 'On']])),
     h('div.setting', h('span', 'Keep SKIP across scenes'), opt('skipSeen', [[false, 'No'], [true, 'Yes']])),
     h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
+    h('div.setting', h('span', 'Music'), opt('music', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Voice ticks'), opt('voices', [[true, 'On'], [false, 'Off']])),
     h('p.dim', { style: { fontSize: '12px' } }, 'Keys: Space/Enter/→ advance · 1–9 pick a choice · hold Ctrl to fast-forward · ` opens the dev panel (when enabled with ?dev).'),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
@@ -269,6 +240,27 @@ function aboutScreen(app) {
     h('p', 'Main characters are original to the Wayfaring Stars AU. Some Umamusume characters do make it in, though, so pay attention!'),
     h('p.dim', 'Themes: gambling, addiction, violence, grief, family abuse, religious fanaticism, and self-harm.'),
     h('p.dim', 'Font: VT323 by Peter Hull (SIL Open Font License). Code: BSD-3-Clause.'),
+    h('div.actions', btn('Close', () => close(), { cls: 'on' })),
+  ]));
+}
+
+// What changed, newest first.
+const CHANGELOG = [
+  { version: '1.0', notes: [
+    'Finished all content for Luft. Have fun with that!',
+    '2 new endings for Luft',
+    '1 new major NPC.',
+    'Many more rivalry paths, especially in combo with this NPC.',
+    'Many more canon Umamusume cast appearances.',
+    'Reworked the menu career screen.',
+    'Added theme songs.',
+    'Much more statistics to read, and while complicated, helps know what the hell affects your game. Self worth is no longer a hidden stat.',
+  ] },
+];
+
+function changelogScreen(app) {
+  return modal((close) => win('CHANGELOG', [
+    ...CHANGELOG.flatMap((v) => [h('p', h('b', `v${v.version}`)), h('ul.changelog', ...v.notes.map((n) => h('li', n)))]),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
 }

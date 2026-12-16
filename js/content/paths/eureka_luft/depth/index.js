@@ -23,8 +23,11 @@ import konigCaviar from './konig_caviar.js';
 import romance from './romance.js';
 import stress from './stress.js';
 import noise from './noise.js';
+import zange from './zange.js';
+import zangeLife from './zange_life.js';
+import canon from './canon.js';
 
-export const DEPTH = [core, khan, khanLife, konig, caviar, linder, manowar, flight, flora, group, interior, money, depression, post, summit, konigCaviar, romance, stress, noise];
+export const DEPTH = [core, khan, khanLife, konig, caviar, linder, manowar, flight, flora, group, interior, money, depression, post, summit, konigCaviar, romance, stress, noise, zange, zangeLife, canon];
 
 function mergeInto(dst, src) {
   for (const [k, v] of Object.entries(src || {})) {

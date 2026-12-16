@@ -4,7 +4,7 @@ import { SeededRNG } from './rng.js';
 import { APT, STAT_IDS } from '../content/stats.js';
 import { agesOk, classRaces } from './races.js';
 import { clamp } from './util.js';
-import { retireYear } from './conditions.js';
+import { retireYear, castIs } from './conditions.js';
 
 const CURVE = [0.56, 0.76, 0.9, 0.98, 1.0, 0.97, 0.93, 0.88, 0.83, 0.78, 0.72];
 export function curve(cyFloat) {
@@ -57,8 +57,22 @@ export function initWorld(game) {
     }
   }
   // The named cast.
-  for (const [id, c] of Object.entries(game.content.cast)) {
-    if (!c.racer || id === s.speaker) continue;
+  addCastNpcs(s, game.content);
+  // Königsstätten knights.
+  for (const k of game.content.knights) {
+    const npc = makeNpc(game, rng, 'EU', rng.int(3, 5), k.talent);
+    npc.n = k.name; npc.h = 'konigsstatten'; npc.st = k.style; npc.tr = ['ironboots', 'doctrine']; npc.knight = true;
+    addNpc(game, npc);
+  }
+  prewarm(game, rng);
+}
+
+// The named cast as world NPCs. Also run on load, so cast added after a save was made turn up.
+export function addCastNpcs(s, content) {
+  const w = s.world;
+  if (!w) return;
+  for (const [id, c] of Object.entries(content.cast)) {
+    if (!c.racer || id === s.speaker || w.npcs[id]) continue;
     const r = c.racer;
     w.npcs[id] = {
       id, n: c.name, h: c.house, cast: true,
@@ -67,13 +81,6 @@ export function initWorld(game) {
       pts: [], last: -99, wins: {}, ret: false,
     };
   }
-  // Königsstätten knights.
-  for (const k of game.content.knights) {
-    const npc = makeNpc(game, rng, 'EU', rng.int(3, 5), k.talent);
-    npc.n = k.name; npc.h = 'konigsstatten'; npc.st = k.style; npc.tr = ['ironboots', 'doctrine']; npc.knight = true;
-    addNpc(game, npc);
-  }
-  prewarm(game, rng);
 }
 
 function circuitFor(c, year) {
@@ -187,6 +194,9 @@ function castWantsRace(game, npc, race) {
   const year = game.state.time.year;
   const list = sch[year];
   if (list) return list.includes(race.id);
+  // A path can enter someone it controls (path.castWantsRace → true/false, or null to fall through).
+  const want = game.path.castWantsRace?.(game, npc.id, race);
+  if (want != null) return want;
   // Auto-schedule after scripted years: enter fitting G1s on their circuit.
   if (race.grade !== 'G1' || !sch.auto) return false;
   const fit = (APT[npc.apt[race.surface]] ?? 0) * (APT[npc.apt[race.distCat]] ?? 0);
@@ -203,6 +213,8 @@ function starTravels(game, npc, race) {
 
 function active(game, npc) {
   if (npc.ret) return false;
+  // Sidelined (badly hurt): out of every field and off the board until the year `out`.
+  if (npc.out && game.state.time.year < npc.out) return false;
   if (npc.cast) {
     const ra = retireYear(game, npc.id);
     if (ra && game.state.time.year > ra) return false;
@@ -416,6 +428,8 @@ export function starPoints(game, npc, raw) {
   const st = starOf(game, npc);
   const s = game.state;
   if (!st) return raw;
+  // A star who was taken out (`crippled`) has lost the name that kept her up there.
+  if (npc.crippled) return raw;
   const w = s.world;
   const win = game.content.config.rollingWindow;
   const dent = (w.dents || []).reduce((a, [t, id, v]) => a + (id === npc.id && t > w.t - win ? v : 0), 0);
@@ -432,6 +446,7 @@ export function standings(game, tierId) {
   const rows = [];
   for (const npc of Object.values(w.npcs)) {
     if (!active(game, npc) || !f(npc)) continue;
+    if (npc.cast && castIs(game, npc.id, 'unranked')) continue;
     const pts = starPoints(game, npc, rollingPoints(npc.pts, w.t, win));
     if (pts <= 0 && !npc.cast) continue;
     rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast, star: starOf(game, npc)?.rank || null });

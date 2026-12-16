@@ -96,8 +96,8 @@ export function evalCond(cond, ctx) {
       case 'datePlace': ok = compare(ctx.date?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
       case 'gift': ok = compare(ctx.gift?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
       case 'giftTier': ok = compare(ctx.gift?.tier, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'trait': ok = s.traits.includes(val); break;
-      case 'notTrait': ok = !s.traits.includes(val); break;
+      case 'trait': ok = hasTrait(g, val); break;
+      case 'notTrait': ok = !hasTrait(g, val); break;
       case 'phase': ok = compare(s.time.phase, Array.isArray(val) ? { in: val } : { eq: val }); break;
       case 'programYear': ok = s.time.phase === 'program' && compare(s.time.programYear, val); break;
       case 'careerYear': ok = compare(s.time.careerYear, val); break;
@@ -231,6 +231,22 @@ function joinParts(parts, sep) {
 }
 
 // Logistic stat check. `value` vs difficulty `dc`; spread controls how forgiving it is.
+// A cast flag that can lift (cast.js): `loner: true`, or `loner: { unless: cond }`. Also read off
+// the racer block (`racer.unranked`).
+export function castIs(game, id, key) {
+  const c = game.content.cast[id];
+  const v = c?.[key] ?? c?.racer?.[key];
+  if (!v) return false;
+  if (v === true) return true;
+  return !(v.unless && evalCond(v.unless, game.ctx()));
+}
+
+// Does she have this trait? A trait can count as others (traits.js `as`): Tyrannical is also Numb.
+export function hasTrait(game, id, traits = game.state.traits || []) {
+  if (traits.includes(id)) return true;
+  return traits.some((t) => game.content.traits?.[t]?.as?.includes(id));
+}
+
 export function checkChance(value, dc, spread = 70) {
   const p = 1 / (1 + Math.exp(-(value - dc) / spread));
   return Math.max(0.05, Math.min(0.95, p));

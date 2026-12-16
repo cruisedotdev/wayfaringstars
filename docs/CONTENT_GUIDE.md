@@ -26,6 +26,7 @@ npm run sim       # 20 headless full playthroughs (crashes + balance readout)
 | `shop.js` | Shop items, gift likes and dislikes, sending money home. |
 | `paths/<id>/` | A playable character: `index.js` (definition), `prologue.js`, `story.js`, `endings.js`, and `depth/` (evening, cast life, diary, voice; see Depth systems below). |
 | `index.js` | Registers paths. Sealed paths appear in the menu as "coming later". |
+| `records.js` | The New Game record wall: each path's sleeve symbol, colours and theme song (the theme also plays in races and on the ending screen). |
 
 ## Events
 
@@ -150,7 +151,7 @@ Copy `paths/eureka_luft/` and edit `index.js`:
 - `hailOptions` — graduation choices that replace or add to the defaults (house / Tracen).
 - `careerStart.level` — `{ meter: level }`: where a vice meter sits when the Program starts, whatever the prologue did (levels count from 0, so with five levels, 2 = 40–59). The prologue's value picks the spot inside the band.
 
-Then register it in `js/content/index.js` (replace its sealed placeholder).
+Then register it in `js/content/index.js` (replace its sealed placeholder). Its record on the New Game wall comes from `records.js`; a path with no entry there gets a sleeve with its initial and no music.
 
 ## Depth systems (evening, living cast, money, the voice)
 
@@ -178,6 +179,8 @@ optional) and `depth/index.js` merges them into the path.
 | `intro:<a>:<b>` · `intro` | introducing two people (CHA 200+) | `pair [a, b]`, `introOk` |
 | `sleep` | rarely, on an early night | |
 | `race:after` | after every race, after `race_after` triggers | `race`, `lastRace` |
+| `canon` | at turn start, after `turn` triggers, with chance `config.canon.chance` (0.2) | |
+| `parcae` | the Ask Parcae action (Lüft) | |
 | `social:<id>` · `craving:<vice>` · `bet:won`/`bet:lost` | as before | |
 
 The engine applies the base effects for these (bond, stress, money) itself, so a pool event only
@@ -342,6 +345,23 @@ only shows from `config.drinkOptionAt` alcohol.
 `flags.kcTogether` keeps Caviar racing (path `retireYear`, `circuitFor`: Europe from 2005) and puts
 her in Bavaria (relocation); `kcBroken` undoes it. `retireYear(game, id)` in conditions.js is the
 one place retirement is decided.
+
+### Canon cameos
+
+Where the Umamusume cast is in 2002–2005, in small scenes: `paths/eureka_luft/depth/canon.js`,
+from the author-approved proposals in `docs/canon/` (`proposals*.mjs`, `round*_marks.json`, the
+marked DOCX files). Most are in pool `canon`, `once: true`: each turn has a `config.canon.chance`
+roll to play one, so a run sees some and never all of them. Give an item with a short window (one
+month, one race day) `priority: 1` so it wins the roll when it's live. The `news.*` items in
+`events_common.js` share the pool. Scenes that belong to an action go in that action's pool
+(`train`, `outing:town`, `clinic`, `drink:bar`, `race:after`…), `once: true`.
+
+The canon speakers and racers are in `cast.js` (all `noSocial`). The world racers (Kris S, Gimlet,
+Neo Universe, Still in Love, Rob Roy, Orfevre) peak below the top five, and `WORLD_SCRIPT` gives
+them their real wins only in races the main cast isn't scheduled for. Dream Journey's payment plan
+sets `flags.debtPlan`: no interest, `config.debt.planPayment` (¥20,000) off the debt each month.
+
+Gold Ship is never in the game. Only Stay Gold and Neo Universe may say “horse”.
 
 ### Placeholders
 

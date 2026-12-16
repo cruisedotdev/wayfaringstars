@@ -2,7 +2,7 @@
 // before each one the player picks a tactic, then the field runs that segment tick by tick.
 import { SeededRNG } from './rng.js';
 import { APT } from '../content/stats.js';
-import { checkChance } from './conditions.js';
+import { checkChance, hasTrait } from './conditions.js';
 import { marginText, clamp } from './util.js';
 import { scoreStats, oddsFor } from './world.js';
 
@@ -79,13 +79,15 @@ export const TACTICS = {
     { id: 'hold', label: 'Hold your line', desc: 'Stay put and hope you can break out of the pack.', v: 0, drain: 1 },
     { id: 'early', label: 'Go now', desc: 'Start the spurt before the turn ends. High stamina cost.', v: 0.3, drain: 1.5 },
     { id: 'force', label: 'Force a lane', desc: 'With high power, force yourself out of the crowd.', v: -0.05, drain: 1.15, noBlock: true, minStat: { strength: 500 } },
-    { id: 'barge', label: 'Go through them', desc: 'Somebody’s going to get hurt and you don’t care who.', v: 0.3, drain: 1.15, noBlock: true, needTrait: 'numb', reckless: true },
+    { id: 'barge', label: 'Go through them', desc: 'Somebody’s going to get hurt and you don’t care who.', v: 0.3, drain: 1.15, noBlock: true, needTrait: 'numb', reckless: true,
+      cruel: { label: 'Break them', desc: 'Put somebody into the rail. They’re in your way, and you’ve done worse to your own blood.' } },
   ],
   spurt: [
     { id: 'allout', label: 'All out', desc: 'Full spurt. Uses whatever stamina you have left.', v: 0.3, drain: 1.6 },
     { id: 'measured', label: 'Measured drive', desc: 'Half spurt. Uses less stamina than All out.', v: 0.15, drain: 1.25 },
     { id: 'grit', label: 'Dig deep', desc: 'If your stamina runs out, keep going on willpower (WIL check).', check: 'willpower', v: 0.1, drain: 1.25 },
-    { id: 'redline', label: 'Past the redline', desc: 'Everything you have and then some.', v: 0.45, drain: 1.9, needTrait: 'numb', reckless: true },
+    { id: 'redline', label: 'Past the redline', desc: 'Everything you have and then some.', v: 0.45, drain: 1.9, needTrait: 'numb', reckless: true,
+      cruel: { label: 'Spend the body', desc: 'Run your legs until they give out. They’re yours to waste.' } },
   ],
 };
 
@@ -145,9 +147,12 @@ export class RaceSim {
   options() {
     const segId = this.segment.id;
     const p = this.player;
-    // Reckless tactics (needTrait) only exist for a player who has stopped caring.
-    return TACTICS[segId].filter((t) => !t.needTrait || (p.traits || []).includes(t.needTrait)).map((t) => {
-      const o = { id: t.id, label: t.label, desc: t.desc, reckless: !!t.reckless };
+    // Reckless tactics (needTrait) only exist for a player who has stopped caring. A tyrant gets
+    // the same moves, said the way she means them (`cruel`).
+    const cruel = (p.traits || []).some((t) => this.game.content.traits?.[t]?.cruelTactics);
+    return TACTICS[segId].filter((t) => !t.needTrait || hasTrait(this.game, t.needTrait, p.traits || [])).map((t) => {
+      const words = cruel && t.cruel ? t.cruel : t;
+      const o = { id: t.id, label: words.label, desc: words.desc, reckless: !!t.reckless };
       if (t.minStat) {
         const miss = Object.entries(t.minStat).find(([k, v]) => (p.baseStats || p.stats)[k] < v);
         if (miss) { o.locked = true; o.reason = `${miss[0][0].toUpperCase()}${miss[0].slice(1)} ${miss[1]}+`; return o; }

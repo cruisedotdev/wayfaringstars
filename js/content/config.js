@@ -68,7 +68,9 @@ export const CONFIG = {
   // Share of prize money the runner keeps. During the Program, the Program keeps the rest.
   prizeShare: { program: 0.2, default: 1 },
   // Debt: whatever money you can't cover at the end of a turn goes on the books, and grows monthly.
-  debt: { interest: 0.05, collectorAt: 50000 },
+  debt: { interest: 0.05, collectorAt: 50000, planPayment: 20000 },
+  // Canon cameos (pool 'canon'): chance each turn that one plays. Each item plays once a run.
+  canon: { chance: 0.2 },
 
   // ---- Race registration (G1 and G2 need an entry made in advance) ----
   //   lead: register at least this many turns before race day (G1 two months, G2 one).
