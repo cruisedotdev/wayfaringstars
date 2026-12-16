@@ -9,7 +9,6 @@
 //   anything else   narration
 import { evalCond, describeCond, checkChance, stressTierOf } from './conditions.js';
 import { applyEffects } from './effects.js';
-import { statById } from '../content/stats.js';
 import { pickVoiceLine } from './life.js';
 import { fmtMoney } from './util.js';
 import { noiseBeat } from './qte.js';
@@ -128,7 +127,7 @@ function stressPenalty(game, c) {
 function checkValue(game, c) {
   if (c.stat) {
     const pen = stressPenalty(game, c);
-    const name = statById[c.stat]?.name ?? c.stat;
+    const name = game.content.statById[c.stat]?.name ?? c.stat;
     return { value: game.state.stats[c.stat] - pen, label: pen ? `${name} (${stressTierOf(game)})` : name };
   }
   if (c.meter) return { value: game.state.m[c.meter] ?? 0, label: game.meterDef(c.meter)?.label ?? c.meter };

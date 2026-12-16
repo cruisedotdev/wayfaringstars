@@ -14,7 +14,6 @@ import { giftable, giftTier, giftSpecial, giftOutcome, logGift, itemDef } from '
 import { declineEffects, refuseChance, refusalEvent } from './castsim.js';
 import { noticeRolls, suspect } from './vice.js';
 import { castRel, presence, retireYear } from './conditions.js';
-import { EVENING_TEXT } from '../content/life.js';
 import { fmtMoney } from './util.js';
 
 // The player has moved (path.relocation, e.g. home to Bavaria): its text and labels win.
@@ -24,7 +23,7 @@ function relocated(game) {
 }
 
 function text(game, key) {
-  const t = relocated(game)?.eveningText?.[key] || game.path.eveningText?.[key] || EVENING_TEXT[key] || [''];
+  const t = relocated(game)?.eveningText?.[key] || game.path.eveningText?.[key] || game.content.eveningText[key] || [''];
   return Array.isArray(t) ? t[Math.floor(game.rng.next() * t.length)] : t;
 }
 
@@ -205,7 +204,7 @@ export async function giveGift(game, io, id, itemId) {
   const it = itemDef(game, itemId);
   if (!it || !(game.state.inv[itemId] > 0)) return;
   const extra = { target: id, gift: { id: it.base, item: itemId, name: it.name, tier: giftTier(game, id, itemId) } };
-  const special = giftSpecial(id, itemId);
+  const special = giftSpecial(game, id, itemId);
   if (special && game.content.eventIndex[special]) {
     applyEffects({ inv: { [itemId]: -1 } }, game.ctx(extra));
     logGift(game, id, itemId);
@@ -264,7 +263,7 @@ async function date(game, io, sel) {
   } else {
     await vignette(game, io, `A DATE · ${place.name.toUpperCase()}`, place.line || `You take ${game.name(id)} to ${place.name}.`, eff, game.ctx(extra));
   }
-  game.log(`A date with ${game.name(id)}: ${place.name}. (${stageName(b.rstage)})`);
+  game.log(`A date with ${game.name(id)}: ${place.name}. (${stageName(game, b.rstage)})`);
 }
 
 const DRINK = {

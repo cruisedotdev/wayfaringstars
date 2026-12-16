@@ -1,5 +1,4 @@
 // Career progression: race rewards, year reviews, aging, inheritance, leaderboard climbing, endings.
-import { STAT_IDS, statById } from '../content/stats.js';
 import { applyEffects } from './effects.js';
 import { evalCond, castIs } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
@@ -135,11 +134,11 @@ export function rollYear(game) {
   if (eff) lines.push(...applyEffects(eff, game.ctx()));
   if (eff && eff.roofs.all < 0) {
     // past the peak: stats above their ceiling erode
-    for (const k of STAT_IDS) {
+    for (const k of game.content.statIds) {
       if (s.stats[k] > s.roofs[k]) {
         const loss = Math.ceil((s.stats[k] - s.roofs[k]) / 2);
         s.stats[k] -= loss;
-        lines.push({ text: `−${loss} ${statById[k].name} (age)`, tone: 'down' });
+        lines.push({ text: `−${loss} ${game.content.statById[k].name} (age)`, tone: 'down' });
       }
     }
   }

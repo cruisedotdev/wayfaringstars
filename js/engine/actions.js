@@ -1,5 +1,4 @@
 // Hub actions: what the player can do with a turn, previews, and their resolution.
-import { STATS, STAT_IDS, statById } from '../content/stats.js';
 import { SeededRNG } from './rng.js';
 import { applyEffects } from './effects.js';
 import { evalCond, describeCond } from './conditions.js';
@@ -77,7 +76,7 @@ export function partnersThisTurn(game) {
     // A path can make someone turn up more, and favor one facility (path.partnerBias → { chance, stat, weight }).
     const bias = game.path.partnerBias?.(game, id) || null;
     if (rng.next() < (bias?.chance ?? (offGrounds ? 0.35 : 0.55))) {
-      const f = bias?.stat && rng.next() < (bias.weight ?? 0.6) ? bias.stat : rng.pick(STAT_IDS);
+      const f = bias?.stat && rng.next() < (bias.weight ?? 0.6) ? bias.stat : rng.pick(game.content.statIds);
       (out[f] ||= []).push(id);
     }
   }
@@ -99,7 +98,7 @@ function trainPreview(game, stat, partners) {
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
   const cost = sup === 'solo' && !broke ? T.soloCost : 0;
-  return { stat, name: statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
+  return { stat, name: game.content.statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
 }
 
 export function hubModel(game) {
@@ -111,7 +110,7 @@ export function hubModel(game) {
   actions.push({
     id: 'train', label: 'Train', desc: 'Train your main stats.',
     locked: injured, reason: injured ? `Injured (${s.injury.name})` : null,
-    options: STAT_IDS.map((k) => trainPreview(game, k, partners[k])),
+    options: game.content.statIds.map((k) => trainPreview(game, k, partners[k])),
   });
   actions.push({ id: 'rest', label: 'Rest', desc: 'Restores energy, lowers stress.' });
   const socialList = Object.entries(s.bonds)

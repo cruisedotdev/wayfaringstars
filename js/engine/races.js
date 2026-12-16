@@ -1,7 +1,6 @@
 // Race catalogue: real graded races + AU races + generated class races (debut/maiden/1-win/OP),
 // and the player's entry eligibility.
 import { SeededRNG } from './rng.js';
-import { distCat } from '../content/stats.js';
 import { turnOf } from './calendar.js';
 import { needsEntry, entryFor, lateFee } from './entries.js';
 
@@ -27,6 +26,14 @@ const MEETS = {
 };
 const OP_NAMES = ['Lantern', 'Kingfisher', 'Ashen Moon', 'Hazel', 'Ferryman', 'Whitecap', 'Cicada', 'Harvest Moon', 'Paper Crane',
   'Snowmelt', 'Ginkgo', 'Lighthouse', 'Wisteria', 'Night Heron', 'First Frost', 'Tidewater', 'Cormorant', 'Bellflower'];
+
+// Distance category from metres. Race roles hang off these four, so they stay engine-side.
+export function distCat(distance) {
+  if (distance <= 1400) return 'sprint';
+  if (distance <= 1800) return 'mile';
+  if (distance <= 2400) return 'medium';
+  return 'long';
+}
 
 export function prepareRace(r) {
   const intl = !!(r.intl || r.country);

@@ -1,7 +1,6 @@
 // Dev panel — enable with ?dev in the URL, toggle with the backtick key.
 // Edits apply to the live state; most changes show on the next hub render.
 import { h, clear, win, btn, toast } from './dom.js';
-import { STAT_IDS } from '../content/stats.js';
 
 export function installDev(app) {
   const on = new URLSearchParams(location.search).has('dev');
@@ -22,8 +21,8 @@ export function installDev(app) {
     const act = (label, fn) => btn(label, () => { fn(s, g); toast(`dev: ${label}`); render(); });
     const bond = (id, k, d) => { const b = g.bond(id); b.met = true; b[k] = Math.max(0, Math.min(100, (b[k] || 0) + d)); };
     panel.append(win('DEV', [
-      h('div', act('+100 all stats', () => STAT_IDS.forEach((k) => { s.roofs[k] = Math.max(s.roofs[k], s.stats[k] + 100); s.stats[k] += 100; })),
-        act('+100 roofs', () => STAT_IDS.forEach((k) => { s.roofs[k] += 100; })),
+      h('div', act('+100 all stats', () => g.content.statIds.forEach((k) => { s.roofs[k] = Math.max(s.roofs[k], s.stats[k] + 100); s.stats[k] += 100; })),
+        act('+100 roofs', () => g.content.statIds.forEach((k) => { s.roofs[k] += 100; })),
         act('energy 100', () => { s.m.energy = 100; s.m.stress = 0; }),
         act('+¥1M', () => { s.m.money += 1e6; }),
         act('+2000 renown', () => { s.m.renown += 2000; })),

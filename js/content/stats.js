@@ -11,21 +11,11 @@ export const STATS = [
 export const STAT_IDS = STATS.map((s) => s.id);
 export const statById = Object.fromEntries(STATS.map((s) => [s.id, s]));
 
-const GRADE_BANDS = [[900, '★'], [800, 'SS'], [700, 'S'], [600, 'A'], [500, 'B'], [400, 'C'], [300, 'D'], [200, 'E'], [100, 'F'], [0, 'G']];
-export function grade(v) {
-  for (const [min, g] of GRADE_BANDS) if (v >= min) return g;
-  return 'G';
-}
+export const GRADE_BANDS = [[900, '★'], [800, 'SS'], [700, 'S'], [600, 'A'], [500, 'B'], [400, 'C'], [300, 'D'], [200, 'E'], [100, 'F'], [0, 'G']];
 
 // Aptitude letter → multiplier on stat effectiveness in a race.
 export const APT = { S: 1.03, A: 1.0, B: 0.96, C: 0.91, D: 0.85, E: 0.78, F: 0.7, G: 0.6 };
 export const APT_KEYS = ['turf', 'dirt', 'sprint', 'mile', 'medium', 'long'];
-export function distCat(distance) {
-  if (distance <= 1400) return 'sprint';
-  if (distance <= 1800) return 'mile';
-  if (distance <= 2400) return 'medium';
-  return 'long';
-}
 export const DIST_NAMES = { sprint: 'Sprint', mile: 'Mile', medium: 'Medium', long: 'Long' };
 
 export const STYLES = {
@@ -51,16 +41,13 @@ export const CORE_METERS = {
   gambling: { label: 'Gambling', min: 0, max: 100, display: 'arrow', vice: true, levels: ['Clean', 'Curious', 'Hooked', 'Chasing', 'Ruined Addict'] },
 };
 
-export function viceLevel(def, v) {
-  const lv = def.levels;
-  return lv[Math.min(lv.length - 1, Math.floor(v / (100 / lv.length + 0.0001)))];
-}
+// Standing labels: the first band whose `max` the value is at or under wins (`lt`: strictly under).
+export const STANDING_BANDS = [
+  { max: -60, label: 'Disgraced' },
+  { max: -20, label: 'Exiled' },
+  { lt: 15, label: 'Nobody' },
+  { lt: 40, label: 'Known' },
+  { lt: 70, label: 'Esteemed' },
+  { label: 'Nobility' },
+];
 
-export function standingLabel(v) {
-  if (v <= -60) return 'Disgraced';
-  if (v <= -20) return 'Exiled';
-  if (v < 15) return 'Nobody';
-  if (v < 40) return 'Known';
-  if (v < 70) return 'Esteemed';
-  return 'Nobility';
-}

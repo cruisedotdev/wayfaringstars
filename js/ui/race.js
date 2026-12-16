@@ -1,7 +1,6 @@
 // Race screen: paddock → five decisions (gate, early, middle, corner, stretch) → result.
 import { h, clear, win, bar, btn, sleep, modalOpen } from './dom.js';
 import { SEGMENTS } from '../engine/racesim.js';
-import { STYLES, DIST_NAMES } from '../content/stats.js';
 import { lengthsShort, ordinal, marginText } from '../engine/util.js';
 import { qteWidget } from './qte.js';
 import { sfx } from './sfx.js';
@@ -30,7 +29,7 @@ export class RaceView {
       h('div.rhead',
         h('div', h('div.dim.pixel', { style: { fontSize: '20px' } }, `${r.grade === 'allowance' ? '1-WIN CLASS' : r.grade.toUpperCase()}${r.marquee ? ' · ★ MARQUEE' : ''}${r.intl ? ` · ${r.country}` : ''}`), h('div.rname', r.name)),
         h('div.rmeta',
-          h('div', `${r.course || ''} · ${r.surface === 'dirt' ? 'Dirt' : 'Turf'} ${r.distance}m · ${DIST_NAMES[r.distCat]}`),
+          h('div', `${r.course || ''} · ${r.surface === 'dirt' ? 'Dirt' : 'Turf'} ${r.distance}m · ${this.game.content.distNames[r.distCat]}`),
           h('div', `${paddock.length} runners · ${this.game.dateShort()}`),
           sensitive ? h('div.warn', `Crowd noise ${'▮'.repeat(Math.ceil(r.noise || 1))}${'▯'.repeat(Math.max(0, 4 - Math.ceil(r.noise || 1)))}`) : null)),
       h('div.grid',
@@ -73,7 +72,7 @@ export class RaceView {
       const name = (x.isPlayer ? 'YOU' : x.name).slice(0, 18).padEnd(18);
       const gl = lengthsShort(x.gapM || 0);
       const gap = x.place === 1 || gl === '—' ? '  —  ' : `+${gl}`.padStart(5);
-      const st = STYLES[x.style]?.short || '';
+      const st = this.game.content.styles[x.style]?.short || '';
       const status = x.status?.length ? ` ${x.status.join(' ')}` : '';
       return h('div', { class: x.isPlayer ? 'me' : x.cast ? 'cast' : null, style: { color: !x.isPlayer && x.cast ? x.color : null } },
         `${String(x.place).padStart(2)} ${lane} ${name} ${gap} ${st}${status}`);
@@ -81,7 +80,7 @@ export class RaceView {
     clear(this.lanesEl).append(...rows);
 
     // you
-    const sty = STYLES[this.game.state.style];
+    const sty = this.game.content.styles[this.game.state.style];
     clear(this.youEl).append(
       h('div.row', h('span.pixel.hi', { style: { fontSize: '40px', lineHeight: '1' } }, ordinal(me.place)), h('span.dim', `of ${view.runners.length}`), h('span.grow'), h('span.dim', sty?.name || '')),
       h('div.meter-row', h('span.dim', 'Stamina'), bar(me.hp ?? 1, { cls: (me.hp ?? 1) < 0.25 ? 'danger' : '' }), h('span.v', `${Math.round((me.hp ?? 1) * 100)}%`)),
@@ -100,7 +99,7 @@ export class RaceView {
     const rows = this.pad.slice().sort((a, b) => a.gate - b.gate).map((p) => h(`tr${p.isPlayer ? '.me' : ''}`,
       h('td.num', p.gate),
       h('td', { style: { color: !p.isPlayer && p.cast ? p.color : null } }, p.isPlayer ? `${p.name} (you)` : p.name),
-      h('td.dim', STYLES[p.style]?.short || ''),
+      h('td.dim', this.game.content.styles[p.style]?.short || ''),
       h('td.num', `${p.odds}×`),
       h('td.num.dim', `#${p.fav}`)));
     this.appendComm(`They’re in the paddock for the ${this.view.race.name}.`, 'dim');
@@ -110,7 +109,7 @@ export class RaceView {
       clear(this.ctrlEl).append(
         h('table.paddock', h('tr', h('th', '#'), h('th', 'Runner'), h('th', 'Style'), h('th.num', 'Odds'), h('th.num', 'Fav')), rows),
         h('div.row', { style: { marginTop: '10px', justifyContent: 'flex-end' } },
-          h('span.dim', { style: { fontSize: '12px' } }, `${STYLES[s.style]?.name}: ${STYLES[s.style]?.desc}`),
+          h('span.dim', { style: { fontSize: '12px' } }, `${this.game.content.styles[s.style]?.name}: ${this.game.content.styles[s.style]?.desc}`),
           btn('TO THE GATE', () => resolve(), { cls: 'pixel on' })));
     });
   }

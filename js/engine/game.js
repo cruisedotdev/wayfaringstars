@@ -1,6 +1,5 @@
 // Game: owns the save state + content, and the small accessors everything else uses.
 import { StateRNG } from './rng.js';
-import { CORE_METERS, STAT_IDS } from '../content/stats.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
 import { hasTrait } from './conditions.js';
@@ -94,7 +93,7 @@ export class Game {
   }
 
   meterDef(k) {
-    return CORE_METERS[k] || this.path.meters?.[k] || null;
+    return this.content.coreMeters[k] || this.path.meters?.[k] || null;
   }
 
   bond(id) {
@@ -219,7 +218,7 @@ export class Game {
 
   markSeen(id) { this.state.seen[id] = (this.state.seen[id] || 0) + 1; }
 
-  totalStats() { return STAT_IDS.reduce((a, k) => a + this.state.stats[k], 0); }
+  totalStats() { return this.content.statIds.reduce((a, k) => a + this.state.stats[k], 0); }
 
   snapshot() { return deepClone(this.state); }
 }

@@ -14,8 +14,6 @@
 //   { seen: 'luft.y1.arrival' }  { notSeen: 'x' }  { chance: 0.3 }
 //   before/after a race: { raceKind: 'debut' } { raceGrade: ['G1','G2'] } { raceId: 'arima-kinen' } { marquee: true } { inField: 'konig' }
 //   { all: [...] }  { any: [...] }  { not: {...} }  { fn: (ctx) => boolean }
-import { statById } from '../content/stats.js';
-import { ROMANCE_STAGES } from '../content/life.js';
 
 const OPS = ['gte', 'gt', 'lte', 'lt', 'eq', 'ne', 'in'];
 
@@ -203,13 +201,13 @@ export function describeCond(cond, game) {
     switch (key) {
       case 'all': parts.push(joinParts(val.map((c) => describeCond(c, game)), ' & ')); break;
       case 'any': parts.push(joinParts(val.map((c) => describeCond(c, game)), ' or ')); break;
-      case 'stat': parts.push(`${statById[val]?.name ?? val} ${opText(cond)}`); break;
+      case 'stat': parts.push(`${game.content.statById[val]?.name ?? val} ${opText(cond)}`); break;
       case 'meter': parts.push(`${game.meterDef(val)?.label ?? val} ${opText(cond)}`); break;
       case 'bond': parts.push(`Bond: ${game.name(val)} ${opText(cond)}`); break;
       case 'rivalry': parts.push(`Rivalry: ${game.name(val)} ${opText(cond)}`); break;
       case 'met': parts.push(`Know ${game.name(val)}`); break;
       case 'romance': parts.push(`Together with ${game.name(val)}`); break;
-      case 'rstage': { const st = ROMANCE_STAGES[cond.gte ?? cond.gt ?? cond.eq ?? 0]; parts.push(`${game.name(val)}: ${st?.name || 'closer'}`); break; }
+      case 'rstage': { const st = game.content.romanceStages[cond.gte ?? cond.gt ?? cond.eq ?? 0]; parts.push(`${game.name(val)}: ${st?.name || 'closer'}`); break; }
       case 'owned': parts.push(`Own: ${game.content.items?.[val]?.name ?? val}`); break;
       case 'has': parts.push(`Carry: ${game.content.items?.[val]?.name ?? val}`); break;
       case 'trait': parts.push(`Trait: ${game.content.traits[val]?.name ?? val}`); break;

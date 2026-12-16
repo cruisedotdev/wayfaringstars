@@ -1,7 +1,6 @@
 // Phase-by-phase race simulator. Five segments (break, early, middle, final corner, stretch);
 // before each one the player picks a tactic, then the field runs that segment tick by tick.
 import { SeededRNG } from './rng.js';
-import { APT } from '../content/stats.js';
 import { checkChance, hasTrait } from './conditions.js';
 import { marginText, clamp } from './util.js';
 import { scoreStats, oddsFor } from './world.js';
@@ -119,6 +118,7 @@ export class RaceSim {
     this.runners = field.map((r, i) => {
       const mods = traitMods(game, r.traits || []);
       if (r.isPlayer) mods.noiseSensitivity *= (1 - (adapt / 100) * 0.85) * (r.noiseMult ?? 1);
+      const APT = game.content.apt;
       const aptMult = (APT[r.apt[race.surface]] ?? 0.8) * (APT[r.apt[race.distCat]] ?? 0.8);
       const staApt = APT[r.apt[race.distCat]] ?? 0.8;
       const hpMax = (TUNE.hpBase + r.stats.stamina * TUNE.hpPerSta) * staApt * Math.pow(race.distance / 1600, TUNE.hpDistExp);
@@ -526,7 +526,7 @@ export class RaceSim {
   }
 
   expectedScore(r) {
-    return scoreStats(r.stats, r.apt, this.race.distCat, this.race.surface);
+    return scoreStats(this.game, r.stats, r.apt, this.race.distCat, this.race.surface);
   }
 }
 

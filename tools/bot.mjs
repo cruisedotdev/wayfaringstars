@@ -1,7 +1,6 @@
 // The heuristic bot player shared by tools/sim.mjs (balance readout) and tools/golden.mjs (canon
 // regression harness). Options: { verbose, random, strong, noqte } (see sim.mjs for what each does).
 import { scoreStats, fieldFor, runnerFromNpc } from '../js/engine/world.js';
-import { STAT_IDS } from '../js/content/stats.js';
 import { qteOn, qteWindow } from '../js/engine/qte.js';
 
 const DRINKY = /drink|bottle|mouthful|\bcan\b|beer|sake|schnapps|whisk|pour|swig|glass|coins|bet|ticket|stake/i;
@@ -64,7 +63,7 @@ export class BotIO {
     if (this.freeTurn !== s.absTurn) { this.freeTurn = s.absTurn; this.freeCount = 0; }
     if (this.freeCount >= 4) return null;
     const go = (sel) => { this.freeCount++; this.stats.free++; return { action: 'free', ...sel }; };
-    const myScore = (r) => scoreStats(s.stats, s.apt, r.distCat, r.surface);
+    const myScore = (r) => scoreStats(this.g, s.stats, s.apt, r.distCat, r.surface);
     // Enter any open G1/G2 that looks winnable (a player planning ahead), up to 3 in hand.
     const held = s.career.entries.length;
     if (held < 3) {
@@ -173,7 +172,7 @@ export class BotIO {
   }
   expand(a) {
     switch (a.id) {
-      case 'train': return { action: 'train', stat: STAT_IDS[Math.floor(this.r() * 6)] };
+      case 'train': return { action: 'train', stat: this.g.content.statIds[Math.floor(this.r() * 6)] };
       case 'social': { const o = a.options.filter((x) => !x.locked); return o.length ? { action: 'social', target: o[0].id } : { action: 'rest' }; }
       case 'outing': return { action: 'outing', dest: ['quiet', 'town', 'night'][Math.floor(this.r() * 3)] };
       case 'camp': { const o = a.options.filter((x) => x.afford); return o.length ? { action: 'camp', camp: o[0].id } : { action: 'rest' }; }
@@ -185,11 +184,11 @@ export class BotIO {
     const g = this.g;
     const s = g.state;
     let best = null; let bestVal = -1;
-    const myScore = (r) => scoreStats(s.stats, s.apt, r.distCat, r.surface);
+    const myScore = (r) => scoreStats(this.g, s.stats, s.apt, r.distCat, r.surface);
     const gradeVal = { G1: 10, G2: 6, G3: 4, OP: 2, allowance: 1.5, maiden: 1.2, debut: 1.2 };
     for (const r of races) {
       const ids = fieldFor(g, r).slice(0, 13);
-      const scores = ids.map((id) => { const x = runnerFromNpc(g, s.world.npcs[id]); return scoreStats(x.stats, x.apt, r.distCat, r.surface); }).sort((a, b) => b - a);
+      const scores = ids.map((id) => { const x = runnerFromNpc(g, s.world.npcs[id]); return scoreStats(g, x.stats, x.apt, r.distCat, r.surface); }).sort((a, b) => b - a);
       const mine = myScore(r);
       const rank = scores.filter((x) => x > mine).length + 1;
       const val = (rank === 1 ? 1 : rank <= 3 ? 0.5 : rank <= 5 ? 0.15 : 0) * gradeVal[r.grade];

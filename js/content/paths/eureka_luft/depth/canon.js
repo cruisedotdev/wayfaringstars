@@ -811,10 +811,10 @@ function parcaeCall(game) {
   const race = game.content.calendar.byId[next.raceId];
   if (!race) return null;
   const ids = fieldFor(game, race);
-  const mine = scoreStats(s.stats, s.apt, race.distCat, race.surface);
+  const mine = scoreStats(game, s.stats, s.apt, race.distCat, race.surface);
   const better = ids.filter((id) => {
     const r = runnerFromNpc(game, s.world.npcs[id]);
-    return scoreStats(r.stats, r.apt, race.distCat, race.surface) > mine;
+    return scoreStats(game, r.stats, r.apt, race.distCat, race.surface) > mine;
   }).length;
   return { race, year: next.year, place: better + 1, size: ids.length + 1 };
 }

@@ -90,7 +90,7 @@ function visitPanel(game, o, done) {
     h('div.opt-list', o.people.map((p) => {
       const row = h('div.opt-row',
         h('button.btn.opt', { type: 'button', disabled: p.locked || null, onclick: () => done({ action: 'visit', target: p.id, gift: gift || undefined }) },
-          h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(p.rstage)}`) : null),
+          h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(game, p.rstage)}`) : null),
           h('span.oR', h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
           h('span.o2', p.locked ? p.reason : [refuseTag(p.refuse), (castOf(game, p.id).bio || '').split('. ')[0] + '.'])),
         p.romanceable && !p.locked && p.rstage < 3

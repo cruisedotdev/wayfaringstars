@@ -23,7 +23,6 @@
 //   mail:    { from: 'khan', text: '…' | ['…', '…'] }   invite: { from, kind, text }
 //   diary:   'an entry in the player character’s voice'   peek: 'KHAN · …'
 //   sideline: { konig: 3 }   a cast runner is out of racing for 3 calendar years (and loses her ranking)
-import { STAT_IDS, statById } from '../content/stats.js';
 import { signed, fmtMoney, clamp } from './util.js';
 import { fmt } from './scenes.js';
 import { onDrink } from './vice.js';
@@ -40,18 +39,18 @@ export function applyEffects(eff, ctx) {
   const push = (text, tone = 'info', key = null) => out.push(key ? { text, tone, key } : { text, tone });
 
   if (eff.stats) {
-    for (const [k, v] of expandAll(eff.stats)) {
+    for (const [k, v] of expandAll(g, eff.stats)) {
       const got = g.addStat(k, v);
-      if (got !== 0) push(`${signed(got)} ${statById[k].name}`, got > 0 ? 'up' : 'down', 'stat');
-      else if (v > 0) push(`${statById[k].name} at its ceiling`, 'info');
+      if (got !== 0) push(`${signed(got)} ${g.content.statById[k].name}`, got > 0 ? 'up' : 'down', 'stat');
+      else if (v > 0) push(`${g.content.statById[k].name} at its ceiling`, 'info');
     }
   }
   if (eff.roofs) {
-    const entries = expandAll(eff.roofs);
-    const allSame = entries.length === STAT_IDS.length && entries.every(([, v]) => v === entries[0][1]);
+    const entries = expandAll(g, eff.roofs);
+    const allSame = entries.length === g.content.statIds.length && entries.every(([, v]) => v === entries[0][1]);
     for (const [k, v] of entries) s.roofs[k] = clamp(s.roofs[k] + v, 50, g.content.config.statCap);
     if (allSame) push(`Ceilings ${signed(entries[0][1])} (all)`, entries[0][1] > 0 ? 'up' : 'down');
-    else for (const [k, v] of entries) push(`${statById[k].name} ceiling ${signed(v)}`, v > 0 ? 'up' : 'down');
+    else for (const [k, v] of entries) push(`${g.content.statById[k].name} ceiling ${signed(v)}`, v > 0 ? 'up' : 'down');
   }
   if (eff.m) {
     for (const [k, v] of Object.entries(eff.m)) {
@@ -122,7 +121,7 @@ export function applyEffects(eff, ctx) {
   if (eff.rstage) {
     for (const [id, v] of Object.entries(eff.rstage)) {
       const r = setStage(g, id, v);
-      if (r) push(`${r.up ? '♥' : '♡'} ${g.name(id)}: ${stageName(r.to)}`, r.up ? 'up' : 'down');
+      if (r) push(`${r.up ? '♥' : '♡'} ${g.name(id)}: ${stageName(g, r.to)}`, r.up ? 'up' : 'down');
     }
   }
   if (eff.suspicion) {
@@ -217,10 +216,10 @@ export function applyEffects(eff, ctx) {
   return out;
 }
 
-function expandAll(obj) {
+function expandAll(g, obj) {
   const entries = [];
   for (const [k, v] of Object.entries(obj)) {
-    if (k === 'all') for (const id of STAT_IDS) entries.push([id, v]);
+    if (k === 'all') for (const id of g.content.statIds) entries.push([id, v]);
     else entries.push([k, v]);
   }
   return entries;
