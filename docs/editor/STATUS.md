@@ -141,6 +141,29 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Browser test (Marionette): wizard, every section renders, typing saves, undo/redo, check, blocked
   export, autosave reaches IndexedDB, opening the test disc, a real export download.
 
+### Pass 7: beat editor
+- **Script grammar**: `docs/editor/SCRIPT.md` (please review, see Questions), `js/editor/script.js`.
+  `node tools/script-roundtrip.mjs`: all 622 canon scenes without code in them go beats → text →
+  beats unchanged, and the text is stable.
+- **Blocks** (`js/editor/beats.js`): one block per beat (line with kind + speaker picker +
+  placeholder menu, pause, choice with per-option settings, if/else, effects, check with pass/fail,
+  random, card, art, label, go to, end, and "Other" for anything else as a value). Nested branches,
+  drag to move (also into and out of branches), add after any block, duplicate, delete.
+  **Script tab** shows the same scene; edits sync both ways; text with errors lists them by line
+  and isn't saved until it parses.
+- **Builders** (`js/editor/builders.js`) from the registries: conditions (all/any groups, not,
+  pickers for stats, bars, characters, traits, items, events, races, flags with suggestions,
+  comparisons, expressions, a value box for the rest) and effects (stat/bar/bond/flag maps, lists,
+  traits, style, queue, ending, and a value box for the rest).
+- **Events** and **Endings** have forms now (id with rename, title, when it plays: on a date / at a
+  moment / from an action / only when called, condition, chance, once, cooldown, priority, weight,
+  group; endings: tier, priority, hint, condition). **Opening** lists the prologue chapters.
+- **Preview** (`js/editor/preview.js`): plays the scene in a panel against a fake state (phase,
+  year, turn, bars, flags, bonds); choices are buttons, checks roll, effects show as chips, and at
+  the end it lists what changed. Nothing is saved.
+- Browser test: every block kind added from the menu, typing in a block, script edit and a broken
+  script, undo back to the start, preview with a choice, a check scene and an ending.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -187,9 +210,21 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   number can come with pass 8.
 - Pass 6: Preview, Test and Simulate aren't on the top bar yet (passes 7 and 9).
 
+- Pass 7 (§9): I wrote the script grammar and built it, without your review first (you said no
+  stopping tonight). It's question 1 below. Changing it is cheap until discs exist.
+- Pass 7: commands are in square brackets (`[do …]`, `[card …]`, `[goto …]`) so a line of prose
+  can never be mistaken for one; prose that starts with a bracket gets a backslash.
+- Pass 7: preview shows the whole scene at once (no click per line) and skips quicktime events
+  (they show as plain lines).
+
 ## Questions for you
 
-1. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
+1. **Review the script grammar** (`docs/editor/SCRIPT.md`, five minutes). Main choices: Python-style
+   indents with `if …:` / `else:`, options as `* text` with `@settings`, commands in `[brackets]`,
+   conditions and effects written the way the game's source writes them. Anything you'd rather
+   read differently?
+
+2. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
    replaced) reads it: a claimed oath keeps the inheritance after a revoke and pulls 25% harder.
    Only the `?dev` panel sets it. The checker now warns about it. Is there a scene that was meant
    to set it, or should the reads go?

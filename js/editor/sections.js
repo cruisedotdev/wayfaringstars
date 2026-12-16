@@ -5,6 +5,9 @@ import { h, btn, confirmBox } from '../ui/dom.js';
 import { field, text, num, paras, lines, select, check, color, multi, numOrExpr, json, table, pairs, group, grid } from './forms.js';
 import { slugId } from '../disc/format.js';
 import { BASE_ROLES } from '../disc/compile.js';
+import { beatEditor } from './beats.js';
+import { condBuilder } from './builders.js';
+import { previewPanel } from './preview.js';
 
 const STAT_IDS = ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'];
 const RESERVED_METERS = ['energy', 'stress', 'mood', 'money', 'debt', 'renown', 'standing', 'alcohol', 'gambling'];
@@ -313,11 +316,149 @@ const statsSection = {
   },
 };
 
+// ───────────────────────── Events and endings ─────────────────────────
+const TRIGGERS = [['turn', 'Start of a turn'], ['race_before', 'Before a race'], ['race_after', 'After a race'], ['year_end', 'End of the year'], ['graduation', 'Graduation'], ['expelled', 'Expelled'], ['tier', 'New ranking tier'], ['summit', 'World No.1'], ['retire', 'Retiring'], ['inheritance', 'Inheritance']];
+const POOLS = ['outing:quiet', 'outing:town', 'outing:night', 'train', 'rest', 'work', 'clinic', 'craving:alcohol', 'craving:gambling', 'bet:won', 'bet:lost', 'race:after', 'sleep', 'call:home', 'date', 'intro'];
+
+const evIndex = (ed, list, id) => (ed.disc[list] || []).findIndex((e) => e.id === id);
+const allEventIds = (ed) => new Set([...(ed.disc.events || []), ...(ed.disc.endings || [])].map((e) => e.id));
+
+async function addEvent(ed, list, what, make) {
+  const title = await ed.ask(`NEW ${what.toUpperCase()}`, 'Title');
+  if (!title) return;
+  const id = slugId(`${list === 'endings' ? 'end' : 'ev'} ${title}`, allEventIds(ed)).replace(/_/g, '.').replace(/^(ev|end)\./, '$1.');
+  ed.set([list], [...(ed.disc[list] || []), make(title, id)], { structural: true });
+  ed.go(list, id);
+}
+
+function whenPlays(ed, E) {
+  const ev = ed.get(E);
+  const mode = ev.at ? 'at' : ev.trigger ? 'trigger' : ev.pool ? 'pool' : 'none';
+  const setMode = (m) => {
+    const n = { ...ed.get(E) };
+    delete n.at; delete n.trigger; delete n.pool;
+    if (m === 'at') n.at = { programYear: 1, turn: 0 };
+    if (m === 'trigger') n.trigger = 'turn';
+    if (m === 'pool') n.pool = `social:${Object.keys(ed.disc.cast || {})[0] || 'someone'}`;
+    ed.set(E, n, { structural: true });
+    ed.rerender();
+  };
+  const pools = [...Object.keys(ed.disc.cast || {}).flatMap((id) => [`social:${id}`, `evening:${id}`, `invite:${id}`]), ...POOLS];
+  const dl = h('datalist', { id: 'pool-list' }, pools.map((p) => h('option', { value: p })));
+  return group('WHEN IT PLAYS', [
+    h('div.row', ...[['at', 'On a date'], ['trigger', 'At a moment'], ['pool', 'From an action'], ['none', 'Only when called']].map(([m, l]) => btn(l, () => setMode(m), { cls: `small${m === mode ? ' on' : ''}` }))),
+    mode === 'at' ? grid([
+      field('Program year', num(ed, [...E, 'at', 'programYear'], { min: 1, max: 3 }), 'Or leave empty and use career year.'),
+      field('Career year', num(ed, [...E, 'at', 'careerYear'], { min: 1 })),
+      field('Calendar year', num(ed, [...E, 'at', 'calYear'])),
+      field('Turn (0–23)', num(ed, [...E, 'at', 'turn'], { min: 0, max: 23 }), '0 = early January, 23 = late December.'),
+    ], 4) : null,
+    mode === 'trigger' ? field('Moment', select(ed, [...E, 'trigger'], TRIGGERS, { empty: false })) : null,
+    mode === 'pool' ? field('Action', h('div', (() => { const t = text(ed, [...E, 'pool'], { mono: true }); t.setAttribute('list', 'pool-list'); return t; })(), dl), 'social:<id> plays when she socializes with that character; outing:town on a town outing…') : null,
+    mode === 'none' ? h('p.fh', 'Plays only from the prologue list, a [goto]-less queue effect, or a rule.') : null,
+    h('div.f', h('span.fl', 'Only if'), condBuilder(ed, ev.when, (c) => ed.set([...E, 'when'], c))),
+    grid([
+      field('Chance', num(ed, [...E, 'chance'], { min: 0, max: 1, step: 0.05, placeholder: 1 })),
+      field('Once', select(ed, [...E, 'once'], [[true, 'once'], [false, 'can repeat']], { empty: mode === 'pool' ? '(can repeat)' : '(once)' })),
+      field('Cooldown (turns)', num(ed, [...E, 'cooldown'], { min: 0 })),
+      field('Priority', num(ed, [...E, 'priority'])),
+      field('Weight', num(ed, [...E, 'weight'], { min: 0 })),
+      field('Group', text(ed, [...E, 'group'], { mono: true }), 'One scene per group per turn.'),
+    ], 6),
+  ]);
+}
+
+function sceneTail(ed, E, list) {
+  const idx = E[1];
+  return [
+    group('SCENE', beatEditor(ed, [...E, 'beats'])),
+    group('PREVIEW', previewPanel(ed, () => ({ ...ed.get(E), isEnding: list === 'endings' }))),
+    group('JSON', json(ed, E, { rows: 10 }), { cls: 'raw' }),
+  ];
+}
+
+function renameField(ed, list, E) {
+  const el = h('input', { type: 'text', class: 'mono', value: ed.get([...E, 'id']) });
+  el.addEventListener('change', () => {
+    const v = el.value.trim();
+    if (!v || allEventIds(ed).has(v)) { el.value = ed.get([...E, 'id']); return; }
+    ed.set([...E, 'id'], v, { structural: true });
+    ed.go(list, v);
+  });
+  return field('Id', el, 'Other scenes and rules refer to this. Check lists anything left pointing at the old one.');
+}
+
+const eventsSection = {
+  id: 'events', label: 'Events',
+  list: (ed) => (ed.disc.events || []).map((e) => ({ id: e.id, label: e.title ? `${e.title}` : e.id })),
+  render(ed, id) {
+    if (!id) {
+      return h('div.stack',
+        h('div.row', btn('New event', () => addEvent(ed, 'events', 'event', (title, eid) => ({ id: eid, title: title.toUpperCase(), trigger: 'turn', once: true, beats: ['Something happens.'] })), { cls: 'on' })),
+        h('div.tbl', h('table', h('thead', h('tr', h('th', 'Id'), h('th', 'Title'), h('th', 'Plays'))),
+          h('tbody', (ed.disc.events || []).map((e) => h('tr', { style: { cursor: 'pointer' }, onclick: () => ed.go('events', e.id) }, h('td.mono', e.id), h('td', e.title || ''), h('td.dim', e.at ? `turn ${e.at.turn}${e.at.programYear ? `, Program year ${e.at.programYear}` : ''}` : e.trigger || e.pool || '(called)')))))));
+    }
+    const i = evIndex(ed, 'events', id);
+    if (i < 0) return h('p.fh', 'Not found.');
+    const E = ['events', i];
+    return h('div.stack',
+      h('div.row', h('span.grow'), btn('Delete', async () => {
+        if (!(await confirmBox('DELETE', `Delete the event ${id}?`, 'Delete'))) return;
+        const l = [...ed.disc.events]; l.splice(i, 1); ed.set(['events'], l, { structural: true }); ed.go('events');
+      }, { cls: 'small' })),
+      group('EVENT', grid([
+        renameField(ed, 'events', E),
+        field('Title', text(ed, [...E, 'title'])),
+        field('Subtitle', text(ed, [...E, 'sub'])),
+        field('Title card', select(ed, [...E, 'card'], [[false, 'small header']], { empty: '(full card)' })),
+      ], 4)),
+      whenPlays(ed, E),
+      ...sceneTail(ed, E, 'events'));
+  },
+};
+
+const endingsSection = {
+  id: 'endings', label: 'Endings',
+  list: (ed) => (ed.disc.endings || []).map((e) => ({ id: e.id, label: e.title || e.id })),
+  render(ed, id) {
+    if (!id) {
+      return h('div.stack',
+        h('p.fh', 'Checked when she retires (or an effect ends the career), highest priority first; the first whose condition holds is hers. One without a condition is the fallback.'),
+        h('div.row', btn('New ending', () => addEvent(ed, 'endings', 'ending', (title, eid) => ({ id: eid, title: title.toUpperCase(), tier: 'GOOD', priority: 10, hint: '', beats: ['How it ends.', { card: `ENDING · ${title.toUpperCase()}` }] })), { cls: 'on' })));
+    }
+    const i = evIndex(ed, 'endings', id);
+    if (i < 0) return h('p.fh', 'Not found.');
+    const E = ['endings', i];
+    return h('div.stack',
+      h('div.row', h('span.grow'), btn('Delete', async () => {
+        if (!(await confirmBox('DELETE', `Delete the ending ${id}?`, 'Delete'))) return;
+        const l = [...ed.disc.endings]; l.splice(i, 1); ed.set(['endings'], l, { structural: true }); ed.go('endings');
+      }, { cls: 'small' })),
+      group('ENDING', [grid([
+        renameField(ed, 'endings', E),
+        field('Title', text(ed, [...E, 'title'])),
+        field('Tier', text(ed, [...E, 'tier'], { placeholder: 'GOOD' }), 'A word on the codex card: BAD, GOOD, CANON…'),
+        field('Priority', num(ed, [...E, 'priority'], { placeholder: 0 }), 'Higher is checked first.'),
+      ], 4),
+      field('Hint', text(ed, [...E, 'hint']), 'Shown in the codex before it’s found.'),
+      h('div.f', h('span.fl', 'Condition'), condBuilder(ed, ed.get([...E, 'when']), (c) => ed.set([...E, 'when'], c)), h('span.fh', 'Empty: the fallback.'))]),
+      ...sceneTail(ed, E, 'endings'));
+  },
+};
+
+const openingSection = {
+  id: 'opening', label: 'Opening',
+  render(ed) {
+    const ids = (ed.disc.events || []).map((e) => e.id);
+    return h('div.stack',
+      h('p.fh', 'Prologue chapters, played in order before enrollment. Leave empty to start at enrollment.'),
+      field('Chapters (event ids, one per line)', lines(ed, ['opening', 'prologue'], { rows: 6 })),
+      group('EVENTS IN THIS DISC', h('div.cards', ids.map((x) => h('span.card.ro', x)))));
+  },
+};
+
 // ───────────────────────── JSON-only sections (forms come in passes 7 and 8) ─────────────────────────
 const RAW = [
-  ['opening', 'Opening', 'Prologue: { "prologue": ["event ids in order"] }.'],
-  ['events', 'Events', 'A list of scenes (docs/CONTENT_GUIDE.md). The beat editor comes next.'],
-  ['endings', 'Endings', 'A list. One without "when" is the fallback. At least one is needed to export.'],
   ['logic', 'Logic', 'Rules: [{ "id", "trigger", "when", "do" }]. See docs/editor/DISC_FORMAT.md.'],
   ['goals', 'Goals', 'Program rules and the win condition.'],
   ['calendar', 'Calendar', '{ "startYear", "add", "remove", "edit" }.'],
@@ -338,5 +479,5 @@ const rawSections = RAW.map(([id, label, note]) => ({
   },
 }));
 
-export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, ...rawSections];
+export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...rawSections];
 export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
