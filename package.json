@@ -9,7 +9,9 @@
     "check": "node tools/check-content.mjs",
     "endings": "node tools/endings.mjs",
     "sim": "node tools/sim.mjs 20",
-    "test": "node tools/check-content.mjs && node tools/endings.mjs && node tools/sim.mjs 6"
+    "test": "node tools/check-content.mjs && node tools/endings.mjs && node tools/sim.mjs 6",
+    "golden": "node tools/golden.mjs",
+    "golden:update": "node tools/golden.mjs --update"
   },
   "license": "BSD-3-Clause"
 }
