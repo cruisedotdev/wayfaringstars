@@ -38,6 +38,14 @@ export const TRIGGERS = {
   retire: { label: 'Retiring', vars: [] },
   rankMark: { label: 'A world-rank mark is crossed', vars: ['mark'] },
   summit: { label: 'World No.1', vars: [] },
+  // After the turn's action (flow.js careerTurn): rules and modular traits (engine/traitparts.js).
+  'action:train': { label: 'After she trains', vars: ['action', 'stat'] },
+  'action:rest': { label: 'After she rests', vars: ['action'] },
+  'action:social': { label: 'After she socializes', vars: ['action'] },
+  'action:outing': { label: 'After she goes out', vars: ['action'] },
+  'action:work': { label: 'After she works a shift', vars: ['action'] },
+  'action:clinic': { label: 'After the clinic', vars: ['action'] },
+  'action:race': { label: 'After she races (from the hub)', vars: ['action'] },
 };
 
 // Watches: `trigger` as an object. Checked at the start and the end of every turn against the value

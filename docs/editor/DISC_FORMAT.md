@@ -100,6 +100,15 @@ note, factors }]`). Added to canon's.
 Traits by id (canon shape plus the blocks: `mods { gain, relief, bondGain, bondNoFloor }`,
 `unlocks { evening: [...] }`, `as`, `bondExempt`). Added to canon's.
 
+`parts` (modular traits, `js/engine/traitparts.js`), each one sentence:
+- `{ kind: 'mod', what, target, dir: 'raise'|'lower', pct, while }`. `what`: `statGain` and
+  `raceStat` (target a stat id or `'*'`), `meterRise`/`meterDrop` (target a bar id), `bondGain`,
+  `trainFail`, `trainEnergy`, `workPay`. `while`: a condition, checked each time. Parts multiply.
+- `{ kind: 'when', on, chance (0–100), if, do, cue, once, cooldown }`: compiled to a rule
+  `trait.<id>.<n>` on moment `on` (any rule moment, or `action:train|rest|social|outing|work|clinic|race`),
+  while she has the trait; `cue` is the line the player reads.
+With no `desc`, the description is written from the parts.
+
 ### `meters` (Bars)
 By id: `name`, `min` (0), `max` (100), `start` (0), `display` (`bar`/`band`), `danger`, `desc`,
 `bands` (`[[from, word], …]`), `gainCurve { per, floor }`, `onDrop { meter: perPoint }`.
@@ -152,7 +161,8 @@ Extra hub actions (canon `path.actions` shape: `id, label, title, desc, req, hid
 pool`). `effects` numbers can be `{ expr }`.
 
 ### `shop`
-`items` (added to canon's), `sendHome` (rows).
+`items` (added to canon's), `sendHome` (rows), `remove` (canon item ids taken off sale; still
+defined, so scenes can give them).
 
 ### `art`
 Text art by key.

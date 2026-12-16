@@ -1,4 +1,5 @@
 // Hub actions: what the player can do with a turn, previews, and their resolution.
+import { traitFactor } from './traitparts.js';
 import { SeededRNG } from './rng.js';
 import { applyEffects } from './effects.js';
 import { evalCond, describeCond } from './conditions.js';
@@ -41,6 +42,7 @@ function failChance(game) {
   if (tier === 'strained') p += 0.05;
   if (tier === 'breaking') p += 0.1;
   p += morningFail(game);
+  if (game.content.traitParts) p *= traitFactor(game, 'trainFail');
   return clamp(p, 0, 0.9);
 }
 
@@ -99,8 +101,14 @@ function trainPreview(game, stat, partners) {
   const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus));
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
+  let energy = T.energy[stat];
+  // A disc's modular traits (engine/traitparts.js): per-stat gain and energy cost.
+  if (game.content.traitParts) {
+    for (const k of Object.keys(gains)) { const f = traitFactor(game, 'statGain', k); if (f !== 1) gains[k] = gains[k].map((x) => Math.round(x * f)); }
+    energy = Math.round(energy * traitFactor(game, 'trainEnergy'));
+  }
   const cost = sup === 'solo' && !broke ? T.soloCost : 0;
-  return { stat, name: game.content.statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
+  return { stat, name: game.content.statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy, fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
 }
 
 export function hubModel(game) {
@@ -305,7 +313,8 @@ export async function performAction(game, io, sel, runRace) {
       return;
     }
     case 'work': {
-      const pay = s.time.phase === 'program' ? rng.int(25, 40) * 1000 : rng.int(40, 70) * 1000;
+      let pay = s.time.phase === 'program' ? rng.int(25, 40) * 1000 : rng.int(40, 70) * 1000;
+      if (game.content.traitParts) pay = Math.round(pay * traitFactor(game, 'workPay') / 100) * 100;
       await vignette(game, io, 'A SHIFT', rng.pick(['Stocking shelves at the konbini, the all-night convenience store, until midnight.', 'Washing dishes behind a ramen counter.', 'Hauling crates of ice and mackerel at the fish market before dawn.']), { m: { money: pay, energy: -15, stress: 5 } });
       if (rng.next() < 0.2) await poolEvent(game, io, 'work');
       return;

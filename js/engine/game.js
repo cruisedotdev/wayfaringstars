@@ -1,4 +1,5 @@
 // Game: owns the save state + content, and the small accessors everything else uses.
+import { traitFactor } from './traitparts.js';
 import { StateRNG } from './rng.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
@@ -171,12 +172,14 @@ export class Game {
       let f = 1;
       for (const m of mods) if (m.relief?.[k] != null) f *= m.relief[k];
       if (k === 'stress' && this.inStretch()) f *= this.content.config.stress?.stretchRelief ?? 1;
+      if (this.content.traitParts) f *= traitFactor(this, 'meterDrop', k);
       return f === 1 ? v : Math.round(v * f);
     }
     if (!(v > 0)) return v;
     let f = 1;
     let touched = k === 'stress';
     for (const m of mods) if (m.gain?.[k] != null) { f *= m.gain[k]; touched = true; }
+    if (this.content.traitParts) { const tf = traitFactor(this, 'meterRise', k); if (tf !== 1) { f *= tf; touched = true; } }
     if (f === 0) return 0;
     v *= f;
     const curve = this.meterDef(k)?.gainCurve;
@@ -200,6 +203,7 @@ export class Game {
         if (m.bondNoFloor) floor = 0;
       }
     }
+    if (!exempt && this.content.traitParts) f *= traitFactor(this, 'bondGain');
     // A path can freeze a bond outright (path.bondFrozen → true: no gains at all).
     if (id && this.path?.bondFrozen?.(this, id)) return 0;
     return Math.max(floor, Math.round(v * f));

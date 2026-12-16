@@ -154,3 +154,48 @@ pre.api { font-size: 11px; color: var(--dim); border: 1px solid var(--faint); pa
 details.help { border: 1px dashed var(--faint); padding: 4px 10px; margin: -6px 0 12px; font-size: 13px; color: var(--dim); }
 details.help > summary { cursor: pointer; font-size: 11px; letter-spacing: 1px; }
 details.help p { margin: 4px 0; }
+
+/* folding: sidebar groups, lists, side panels, boxed groups */
+.ed.side-min { grid-template-columns: 30px minmax(0, 1fr) 290px; }
+.ed.insp-min { grid-template-columns: 230px minmax(0, 1fr) 30px; }
+.ed.side-min.insp-min { grid-template-columns: 30px minmax(0, 1fr) 30px; }
+.ed.side-min .ed-side, .ed.insp-min .ed-insp { padding: 6px 2px; overflow: hidden; }
+.ed-fold { background: none; border: 1px solid var(--faint); color: var(--dim); cursor: pointer; font-size: 11px; padding: 1px 6px; }
+.ed-fold:hover { color: var(--fg); border-color: var(--dim); }
+.ed-sidetop { display: flex; gap: 4px; padding: 0 8px 6px; }
+.ed-insptop { display: flex; justify-content: flex-end; margin: -8px 0 6px; }
+.ed-grp { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--faint); margin-top: 6px; padding: 6px 10px 3px; color: var(--dim); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.ed-grp:hover { color: var(--fg); }
+.ed-row { display: flex; align-items: stretch; }
+.ed-row .ed-node { flex: 1; padding-left: 2px; }
+.ed-tw { width: 18px; flex: none; background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 10px; padding: 0 0 0 6px; }
+.ed-tw:hover { color: var(--fg); }
+fieldset.grp > legend { cursor: pointer; user-select: none; }
+fieldset.grp > legend::before { content: '▾ '; color: var(--dim); }
+fieldset.grp.closed > legend::before { content: '▸ '; }
+fieldset.grp.closed > :not(legend) { display: none; }
+fieldset.grp.closed { padding-bottom: 0; min-height: 0; }
+
+/* traits tab (js/editor/traits.js) */
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.tpl-card { border: 1px solid var(--faint); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.tpl-card .small, .small { font-size: 12px; }
+.parts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.part { border: 1px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.part-head { display: flex; justify-content: space-between; align-items: center; }
+.part-tools { display: flex; gap: 4px; }
+.part-line { line-height: 2.1; }
+select.inl, input.inl { display: inline-block; width: auto; margin: 0 2px; padding: 1px 4px; }
+.part-sub > summary { cursor: pointer; color: var(--dim); font-size: 12px; }
+.part-say { color: var(--dim); font-size: 12px; font-style: italic; border-top: 1px dashed var(--faint); padding-top: 4px; }
+
+/* manual (js/editor/manual.js) */
+.manual { max-width: 860px; line-height: 1.55; }
+.manual h3 { font-family: var(--pixel); font-weight: normal; font-size: 22px; letter-spacing: 1px; margin: 26px 0 6px; color: var(--hi); border-bottom: 1px solid var(--faint); }
+.manual h4 { margin: 14px 0 4px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+.manual p, .manual li { margin: 6px 0; }
+.manual pre { border: 1px solid var(--faint); padding: 8px 10px; font-size: 12px; overflow: auto; }
+.manual code { background: var(--ghost); padding: 0 3px; }
+.man-toc { display: flex; flex-wrap: wrap; gap: 4px 12px; border: 1px dashed var(--faint); padding: 8px 10px; font-size: 12px; }
+.man-toc a { color: var(--dim); }
+.man-toc a:hover { color: var(--fg); }

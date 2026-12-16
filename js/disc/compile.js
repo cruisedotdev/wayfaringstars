@@ -14,6 +14,9 @@
 import { migrateDisc, DiscError } from './format.js';
 import { buildCalendar } from '../engine/races.js';
 import { num } from '../engine/expr.js';
+import { partSentence, traitNames } from '../engine/traitparts.js';
+import { describeCond } from '../engine/conditions.js';
+import { TRIGGERS } from '../engine/rules.js';
 
 export const DISC_PREFIX = 'disc:';
 
@@ -157,11 +160,19 @@ export function compileDisc(disc0, base, opts = {}) {
   const statsPart = compileStats(disc, base);
 
   const traits = { ...base.traits, ...(disc.traits || {}) };
+  // Modular traits: a description from the parts when the author wrote none.
+  const partTraits = Object.entries(disc.traits || {}).filter(([, t]) => t.parts?.length);
+  if (partTraits.length) {
+    const names = traitNames({ ...base, ...statsPart }, { meters: disc.meters || {}, triggers: TRIGGERS, describeCond });
+    for (const [id, t] of partTraits) if (!t.desc) traits[id] = { ...t, desc: t.parts.map((p) => partSentence(p, names)).filter(Boolean).join(' ') };
+  }
   const acad = compileAcademies(disc);
   const houses = { ...base.houses, ...acad.factions, ...(disc.houses || {}) };
   const ancestorIndex = {};
   for (const h of Object.values(houses)) for (const a of h.ancestors || []) ancestorIndex[a.id] = a;
   const items = { ...base.items, ...(disc.shop?.items || {}) };
+  // The game's items a disc takes off sale: still defined (scenes can still give them), never sold.
+  for (const id of disc.shop?.remove || []) if (items[id]) items[id] = { ...items[id], offSale: true };
 
   const pr = disc.protagonist || {};
   const career = disc.career || {};
@@ -204,7 +215,7 @@ export function compileDisc(disc0, base, opts = {}) {
     actions: disc.actions || [],
     dates: disc.dates || romance.dates || [],
     romances: romance.characters || {},
-    rules: [...(disc.logic || []), ...coupleRules(romance.couples), ...objectiveRules(disc.goals?.objectives)],
+    rules: [...(disc.logic || []), ...coupleRules(romance.couples), ...objectiveRules(disc.goals?.objectives), ...traitRules(disc.traits)],
     objectives: (disc.goals?.objectives || []).filter((o) => o.id && o.label).map((o) => ({ id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden })),
     school: acad.school,
     components: (disc.advanced || []).filter((c) => c && c.code),
@@ -239,6 +250,7 @@ export function compileDisc(disc0, base, opts = {}) {
     ...statsPart,
     config,
     traits,
+    ...(partTraits.length ? { traitParts: true } : {}),
     houses,
     houseScions: disc.world?.houseScions || {},
     ancestor: (id) => ancestorIndex[id],
@@ -316,6 +328,22 @@ function coupleRules(couples) {
 // Career objectives (PLAN §1 Goals): shown to the player in the hub; when one's condition holds at
 // the end of a turn it's marked done (flag `objective.<id>`), its reward applies, and it may end
 // the career with an ending.
+// Modular traits' `when` parts → rules: the moment, while she has the trait, the part's condition,
+// then its chance (rolled last, so a part that can't apply never spends a roll). The cue is the note.
+function traitRules(traits = {}) {
+  const out = [];
+  for (const [tid, t] of Object.entries(traits)) {
+    (t.parts || []).forEach((p, i) => {
+      if (p.kind !== 'when' || !p.on) return;
+      const all = [{ trait: tid }];
+      if (p.if) all.push(p.if);
+      if (p.chance != null && Number(p.chance) < 100) all.push({ chance: Math.max(0, Number(p.chance)) / 100 });
+      out.push({ id: `trait.${tid}.${i}`, trigger: p.on, when: { all }, do: p.do || {}, ...(p.cue ? { note: p.cue } : {}), ...(p.once ? { once: true } : {}), ...(p.cooldown ? { cooldown: Number(p.cooldown) } : {}) });
+    });
+  }
+  return out;
+}
+
 function objectiveRules(objs) {
   return (objs || []).filter((o) => o?.id && o.when).map((o) => ({
     id: `objective.${o.id}`, trigger: 'turnEnd', once: true,

@@ -12,6 +12,8 @@ import { PASS8_SECTIONS } from './sections8.js';
 import { testSection } from './testing.js';
 import { librarySection } from './library.js';
 import { advancedSection } from './advanced.js';
+import { traitsSection } from './traits.js';
+import { manualSection } from './manual.js';
 
 const STAT_IDS = ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'];
 const RESERVED_METERS = ['energy', 'stress', 'mood', 'money', 'debt', 'renown', 'standing', 'alcohol', 'gambling'];
@@ -23,7 +25,7 @@ export const houseOpts = (ed) => Object.entries({ ...ed.base.houses, ...(ed.disc
 export const traitOpts = (ed) => Object.entries({ ...ed.base.traits, ...(ed.disc.traits || {}) }).map(([id, t]) => [id, t.name || id, t.desc]);
 export const castOpts = (ed) => Object.entries(ed.disc.cast || {}).map(([id, c]) => [id, c.name || id]);
 export const meterIds = (ed) => [...RESERVED_METERS, ...Object.keys(ed.disc.meters || {})];
-const meterOpts = (ed) => meterIds(ed).map((id) => [id, ed.disc.meters?.[id]?.name || ed.base.coreMeters[id]?.label || id]);
+export const meterOpts = (ed) => meterIds(ed).map((id) => [id, ed.disc.meters?.[id]?.name || ed.base.coreMeters[id]?.label || id]);
 
 export function statBlock(ed, path, { placeholder } = {}) {
   return grid(STAT_IDS.map((id) => field(ed.disc.stats?.[id]?.name || ed.base.statById[id].name, num(ed, [...path, id], { min: 0, max: 1200, placeholder: placeholder?.[id] ?? '' }))), 6);
@@ -205,41 +207,28 @@ const RACE_MODS = [
   ['noiseImmune', 'Ignores noise', 'bool'],
   ['intimidateImmune', 'Can’t be intimidated', 'bool'],
 ];
-const traitsSection = {
-  id: 'traits', label: 'Traits',
-  list: (ed) => Object.entries(ed.disc.traits || {}).map(([id, t]) => ({ id, label: t.name || id })),
-  render(ed, id) {
-    if (!id) {
-      return h('div.stack',
-        h('p.fh', 'The game’s traits are available already. Add your own here, or one with a game trait’s id to change it for this disc.'),
-        h('div.row', btn('New trait', () => addNamed(ed, ['traits'], 'trait', (name) => ({ name, kind: 'quirk', desc: '' })), { cls: 'on' })),
-        group('IN THE GAME', h('div.cards', Object.entries(ed.base.traits).map(([tid, t]) => h('span.card.ro', { title: t.desc }, t.name)))));
-    }
-    const T = ['traits', id];
-    if (!ed.get(T)) return h('p.fh', 'Not found.');
-    return h('div.stack',
-      h('div.row', h('span.grow.dim', `id: ${id}`), btn('Delete', () => removeNamed(ed, ['traits'], id, 'trait'), { cls: 'small' })),
-      group('TRAIT', [grid([
-        field('Name', text(ed, [...T, 'name'])),
-        field('Kind', select(ed, [...T, 'kind'], [['gift', 'Gift'], ['curse', 'Curse'], ['scar', 'Scar'], ['quirk', 'Quirk']], { empty: false })),
-      ], 2), field('Description', text(ed, [...T, 'desc'], { area: true, rows: 3 }))]),
-      group('IN RACES', grid(RACE_MODS.map(([k, label, type, help]) => (type === 'bool' ? h('div', check(ed, [...T, 'race', k], label)) : field(label, num(ed, [...T, 'race', k], { step: 0.05 }), help))), 3)),
-      group('ON HER BARS', [
-        h('p.fh', 'Multipliers while she has the trait. 2 doubles, 0.5 halves, 0 stops it.'),
-        h('div.tbl', h('table', h('thead', h('tr', h('th', 'Bar'), h('th', 'Rises ×'), h('th', 'Drops ×'))),
-          h('tbody', meterOpts(ed).map(([mid, label]) => h('tr', h('td', label), h('td', num(ed, [...T, 'mods', 'gain', mid], { step: 0.05, placeholder: 1 })), h('td', num(ed, [...T, 'mods', 'relief', mid], { step: 0.05, placeholder: 1 }))))))),
-        grid([
-          field('Bond gains ×', num(ed, [...T, 'mods', 'bondGain'], { step: 0.05, placeholder: 1 })),
-          h('div', check(ed, [...T, 'mods', 'bondNoFloor'], 'Small bond gains can round to 0')),
-        ], 2),
-        field('Except with', multi(ed, [...T, 'bondExempt'], castOpts(ed))),
-        field('Counts as', multi(ed, [...T, 'as'], traitOpts(ed).filter(([x]) => x !== id)), 'She also counts as having these (their effects and checks apply).'),
-        field('Opens evening options', multi(ed, [...T, 'unlocks', 'evening'], [['trouble', 'Find trouble']])),
-      ]),
-      group('JSON', json(ed, T, { rows: 8 }), { cls: 'raw' }),
-    );
-  },
-};
+// The older trait blocks (race modifiers, bar multipliers, counts as…), shown folded under the
+// modular parts in the Traits tab (js/editor/traits.js).
+export function traitExtras(ed, T, id) {
+  return [
+    group('IN RACES', grid(RACE_MODS.map(([k, label, type, help]) => (type === 'bool' ? h('div', check(ed, [...T, 'race', k], label)) : field(label, num(ed, [...T, 'race', k], { step: 0.05 }), help))), 3), { closed: true }),
+    group('BAR MULTIPLIERS', [
+      h('p.fh', 'Multipliers while she has the trait. 2 doubles, 0.5 halves, 0 stops it. (The same as a part; older discs use these.)'),
+      h('div.tbl', h('table', h('thead', h('tr', h('th', 'Bar'), h('th', 'Rises ×'), h('th', 'Drops ×'))),
+        h('tbody', meterOpts(ed).map(([mid, label]) => h('tr', h('td', label), h('td', num(ed, [...T, 'mods', 'gain', mid], { step: 0.05, placeholder: 1 })), h('td', num(ed, [...T, 'mods', 'relief', mid], { step: 0.05, placeholder: 1 }))))))),
+      grid([
+        field('Bond gains ×', num(ed, [...T, 'mods', 'bondGain'], { step: 0.05, placeholder: 1 })),
+        h('div', check(ed, [...T, 'mods', 'bondNoFloor'], 'Small bond gains can round to 0')),
+      ], 2),
+      field('Except with', multi(ed, [...T, 'bondExempt'], castOpts(ed))),
+    ], { closed: true }),
+    group('LINKS', [
+      field('Counts as', multi(ed, [...T, 'as'], traitOpts(ed).filter(([x]) => x !== id)), 'She also counts as having these (their effects and checks apply).'),
+      field('Opens evening options', multi(ed, [...T, 'unlocks', 'evening'], [['trouble', 'Find trouble']])),
+    ], { closed: true }),
+    group('JSON', json(ed, T, { rows: 8 }), { cls: 'raw', closed: true }),
+  ];
+}
 
 // ───────────────────────── Bars ─────────────────────────
 const barsSection = {
@@ -484,5 +473,5 @@ const rawSections = RAW.map(([id, label, note]) => ({
   },
 }));
 
-export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, advancedSection, librarySection, testSection, ...rawSections];
+export const SECTIONS = [discSection, protagonistSection, manualSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, advancedSection, librarySection, testSection, ...rawSections];
 export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));

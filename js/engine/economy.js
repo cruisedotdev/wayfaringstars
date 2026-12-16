@@ -83,6 +83,7 @@ export function shopModel(game) {
   const ctx = game.ctx();
   const rows = [];
   for (const [id, it] of Object.entries(game.content.items)) {
+    if (it.offSale) continue;   // a disc took it off sale (disc/compile.js shop.remove)
     if (it.req && !evalCond(it.req, ctx)) continue;
     if (it.kind === 'upgrade' && s.owned[id]) { rows.push({ id, ...it, owned: true }); continue; }
     if (it.rotating) {

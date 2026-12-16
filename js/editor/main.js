@@ -7,7 +7,7 @@
 import { buildContent } from '../content/index.js';
 import { h, clear, btn, modal, win, toast, alertBox, confirmBox } from '../ui/dom.js';
 import { openDB } from '../ui/db.js';
-import { getIn, setIn } from './forms.js';
+import { getIn, setIn, folded, setFolded } from './forms.js';
 import { SECTIONS, sectionById } from './sections.js';
 import { simulateDialog } from './testing.js';
 import { HELP } from './help.js';
@@ -147,7 +147,9 @@ function renderShell() {
     insp: h('aside.ed-insp'),
     probs: h('div.ed-probs'),
   };
-  stage.append(h('div.ed', els.side, els.main, els.insp, els.probs));
+  els.root = h('div.ed', els.side, els.main, els.insp, els.probs);
+  applyFolds();
+  stage.append(els.root);
   renderTop();
   renderSidebar();
   renderMain();
@@ -176,21 +178,58 @@ function renderTop() {
   );
 }
 
+// The sidebar: sections in folding groups; a section's list (Events, Characters…) folds too; the
+// whole column and the right panel shrink to strips. Every fold is remembered (forms.js folded).
+const SIDE_GROUPS = [
+  [null, ['meta', 'protagonist', 'manual']],
+  ['People', ['cast', 'romance', 'voices']],
+  ['Traits', ['traits']],
+  ['Story', ['opening', 'events', 'endings', 'goals']],
+  ['World', ['calendar', 'world', 'academies', 'houses']],
+  ['Systems', ['meters', 'stats', 'config', 'shop', 'actions', 'logic', 'art']],
+  ['Code & JSON', ['advanced', 'castLife', 'career']],
+  ['Tools', ['library', 'testPresets']],
+];
+
+function applyFolds() {
+  els.root?.classList.toggle('side-min', folded('ui:side'));
+  els.root?.classList.toggle('insp-min', folded('ui:insp'));
+}
+function flip(key, dflt = false) { setFolded(key, !folded(key, dflt)); }
+
 function renderSidebar() {
   if (!els.side) return;
-  const forms = SECTIONS.filter((s) => !s.raw);
-  const raw = SECTIONS.filter((s) => s.raw);
+  if (folded('ui:side')) {
+    clear(els.side).append(h('button.ed-fold', { type: 'button', title: 'Show the sections', onclick: () => { flip('ui:side'); applyFolds(); renderSidebar(); } }, '▸'));
+    return;
+  }
   const entry = (s) => {
     const items = s.list ? s.list(ed) : [];
     const here = ed.section === s.id;
+    const lkey = `l:${s.id}`;
+    const shut = items.length && folded(lkey, items.length > 8);
+    const shown = shut ? items.filter((it) => here && ed.item === it.id) : items;
     return h('div.ed-sec',
-      h('button.ed-node', { type: 'button', class: here && !ed.item ? 'on' : null, onclick: () => ed.go(s.id) }, s.label, items.length ? h('span.dim', ` ${items.length}`) : null),
-      items.length ? h('div.ed-items', items.map((it) => h('button.ed-node.sub', { type: 'button', class: here && ed.item === it.id ? 'on' : null, onclick: () => ed.go(s.id, it.id) }, it.label, it.tag ? h('span.dim', ` · ${it.tag}`) : null))) : null);
+      h('div.ed-row',
+        items.length ? h('button.ed-tw', { type: 'button', title: shut ? 'Show the list' : 'Fold the list', onclick: () => { flip(lkey, items.length > 8); renderSidebar(); } }, shut ? '▸' : '▾') : h('span.ed-tw'),
+        h('button.ed-node', { type: 'button', class: here && !ed.item ? 'on' : null, onclick: () => ed.go(s.id) }, s.label, items.length ? h('span.dim', ` ${items.length}`) : null)),
+      shown.length ? h('div.ed-items', shown.map((it) => h('button.ed-node.sub', { type: 'button', class: here && ed.item === it.id ? 'on' : null, onclick: () => ed.go(s.id, it.id) }, it.label, it.tag ? h('span.dim', ` · ${it.tag}`) : null))) : null);
   };
-  clear(els.side).append(
-    ...forms.map(entry),
-    h('div.ed-head', 'JSON'),
-    ...raw.map(entry));
+  const placed = new Set(SIDE_GROUPS.flatMap(([, ids]) => ids));
+  const groups = [...SIDE_GROUPS, ['Other', SECTIONS.filter((s) => !placed.has(s.id)).map((s) => s.id)]];
+  const out = [h('div.ed-sidetop', h('button.ed-fold', { type: 'button', title: 'Shrink this column', onclick: () => { flip('ui:side'); applyFolds(); renderSidebar(); } }, '◂'),
+    h('button.ed-fold', { type: 'button', title: 'Fold every group', onclick: () => { for (const [g] of groups) if (g) setFolded(`s:${g}`, true); renderSidebar(); } }, 'fold all'),
+    h('button.ed-fold', { type: 'button', title: 'Open every group', onclick: () => { for (const [g] of groups) if (g) setFolded(`s:${g}`, false); renderSidebar(); } }, 'open all'))];
+  for (const [g, ids] of groups) {
+    const secs = ids.map((id) => sectionById[id]).filter(Boolean);
+    if (!secs.length) continue;
+    if (!g) { out.push(...secs.map(entry)); continue; }
+    const key = `s:${g}`;
+    const shut = folded(key) && !secs.some((s) => s.id === ed.section);
+    out.push(h('button.ed-grp', { type: 'button', onclick: () => { setFolded(key, !shut); renderSidebar(); } }, `${shut ? '▸' : '▾'} ${g}`));
+    if (!shut) out.push(...secs.map(entry));
+  }
+  clear(els.side).append(...out);
 }
 
 function renderMain() {
@@ -201,7 +240,7 @@ function renderMain() {
   let body;
   try { body = s.render(ed, ed.item); } catch (e) { console.error(e); body = h('pre.bad', `This form broke: ${e.message}`); }
   const help = HELP[s.id] ? h('details.help', { open: ed.helpOpen ? true : null, ontoggle: (e) => { ed.helpOpen = e.target.open; } }, h('summary', 'HELP'), HELP[s.id].map((t) => h('p', t))) : null;
-  clear(els.main).append(h('h2', title), help, body);
+  clear(els.main).append(...[h('h2', title), help, body].filter(Boolean));
 }
 
 // Which section an issue belongs to (the checker's `where` strings).
@@ -244,7 +283,10 @@ function renderInspector() {
     return sec === ed.section && (!ed.item || item === ed.item);
   });
   const s = sectionById[ed.section];
+  const fold = h('button.ed-fold', { type: 'button', title: folded('ui:insp') ? 'Show the panel' : 'Shrink this panel', onclick: () => { flip('ui:insp'); applyFolds(); renderInspector(); } }, folded('ui:insp') ? '◂' : '▸');
+  if (folded('ui:insp')) { clear(els.insp).append(...[fold, mine.length ? h('div.dim', { title: `${mine.length} problem(s) here` }, `${mine.length}!`) : null].filter(Boolean)); return; }
   clear(els.insp).append(
+    h('div.ed-insptop', fold),
     win('HERE', mine.length ? mine.map(([x, k]) => issueRow(x, k)) : h('p.dim', 'No problems in this section.')),
     win('PROJECT', [
       h('p.dim', `Saved in this browser. Undo: ${ed.undo.length} step(s).`),

@@ -12,6 +12,7 @@
 // cravings) → hub (free actions, then one day action) → evening → turn end (world, bets, vices,
 // debt, diary, month-end recap, year end).
 import { setupComponents, runComponents } from './components.js';
+import { traitFactor } from './traitparts.js';
 import { playEvent, fmt } from './scenes.js';
 import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
 import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
@@ -114,6 +115,8 @@ async function careerTurn(game, io) {
       const p = hijackChance(game, sel);
       const took = p > 0 && game.rng.next() < p ? await hijack(game, io, sel, applyEffects) : false;
       if (!took) await performAction(game, io, sel, (race, opts) => runRace(game, io, race, opts));
+      // The action moment (rules on `action:<id>`, e.g. modular traits). Canon has none.
+      if (!took && !s.pendingEnding) await fireRules(game, io, `action:${sel.action}`, {}, { action: sel.action, stat: sel.stat || null });
       break;
     }
     if (s.flags.retiredEarly) { s.pendingEnding = resolveEnding(game); return; }
@@ -265,6 +268,7 @@ function raceDayStats(game) {
   if (s.raceDrink) { for (const k of ['speed', 'intelligence', 'strength']) mult(k, 0.95); noise *= 0.4; labels.push('a drink'); }
   if (s.owned?.shoes) { mult('speed', 1.025); mult('strength', 1.015); }
   if (s.owned?.earplugs) noise *= 0.88;
+  if (game.content.traitParts) for (const k of Object.keys(st)) { const f = traitFactor(game, 'raceStat', k); if (f !== 1) mult(k, f); }
   if (s.raceMods) {
     for (const [k, v] of Object.entries(s.raceMods.stats || {})) mult(k, v);
     noise *= s.raceMods.noise ?? 1;

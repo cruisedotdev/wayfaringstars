@@ -4,6 +4,7 @@
 //
 // `source` is the text the flag heuristic searches for writes (canon: the content and engine
 // source; a disc: its JSON). Flags read somewhere but never visibly set are warned about.
+import { MOD_WHAT } from '../engine/traitparts.js';
 import { Game } from '../engine/game.js';
 import { evalCond } from '../engine/conditions.js';
 import { EFFECTS } from '../engine/effects.js';
@@ -201,7 +202,7 @@ export function checkWorld(content, { source = '' } = {}) {
   // The generic blocks (PLAN §4.2): trait mods/unlocks, tactics, reactions, the quicktime affliction.
   const REACTION_MOMENTS = new Set(['gateRefusal', 'inquiry', 'raceDrinkSeen', 'giftLoved', 'dateLoved', 'loudDate', 'callHome']);
   const MOD_KEYS = new Set(['gain', 'relief', 'bondGain', 'bondNoFloor']);
-  const TRAIT_KEYS = new Set(['name', 'kind', 'desc', 'race', 'mods', 'unlocks', 'as', 'bondExempt']);
+  const TRAIT_KEYS = new Set(['name', 'kind', 'desc', 'race', 'mods', 'unlocks', 'as', 'bondExempt', 'parts']);
   const EVENING_UNLOCKS = new Set(['trouble']);
   for (const [id, t] of Object.entries(content.traits)) {
     const where = `trait ${id}`;
@@ -209,6 +210,19 @@ export function checkWorld(content, { source = '' } = {}) {
     for (const k of Object.keys(t.mods || {})) if (!MOD_KEYS.has(k)) err(where, `mods: unknown key "${k}"`);
     for (const k of [...Object.keys(t.mods?.gain || {}), ...Object.keys(t.mods?.relief || {})]) if (!meterIds.has(k)) err(where, `mods: unknown meter "${k}"`);
     for (const a of t.as || []) if (!traitIds.has(a)) err(where, `as: unknown trait "${a}"`);
+    // Modular parts (engine/traitparts.js); `when` parts are checked again as rules.
+    (t.parts || []).forEach((p, i) => {
+      const w = `${where} › part ${i + 1}`;
+      if (p.kind === 'mod') {
+        if (!MOD_WHAT[p.what]) err(w, `unknown change "${p.what}"`);
+        else if (MOD_WHAT[p.what].key === 'meter' && p.target && !meterIds.has(p.target)) err(w, `unknown bar "${p.target}"`);
+        else if (MOD_WHAT[p.what].key === 'stat' && p.target && p.target !== '*' && !content.statById?.[p.target]) err(w, `unknown stat "${p.target}"`);
+        if (!(Number(p.pct) >= 0)) err(w, 'needs a percentage');
+      } else if (p.kind === 'when') {
+        if (!p.on) err(w, 'needs a moment');
+        if (!p.do || !Object.keys(p.do).length) warn(w, 'does nothing');
+      } else err(w, `unknown part kind "${p.kind}"`);
+    });
     for (const c of t.bondExempt || []) if (!cast[c]) err(where, `bondExempt: unknown cast "${c}"`);
     for (const [kind, ids] of Object.entries(t.unlocks || {})) {
       if (kind !== 'evening') err(where, `unlocks: unknown kind "${kind}"`);

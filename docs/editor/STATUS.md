@@ -288,6 +288,26 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   repo work.
 - **Not merged.** When you're happy: `git checkout main && git merge --no-ff editor -m "v2.0"`.
 
+### After review (Dec 16, day): Soup's four changes
+- **Traits tab** (its own sidebar group): traits are sentences. "Changes a number": raises/lowers
+  her stat gains from training (one stat or all), stats in races, a bar's gains or losses, bond
+  gains, training fail risk, training energy cost, shift pay, by N%, optionally only while a
+  condition holds. "Something happens": when a moment comes (after each hub action, or any rule
+  moment), N% of the time, only if…, effects, and the line the player reads; once / cooldown.
+  Engine: `js/engine/traitparts.js`, hooks inert for canon (golden ✓). The description writes
+  itself from the sentences. 14 templates (Insomniac, Pumped Up, Early Riser, Night Owl, Iron
+  Lungs, Glass Legs, Thick Skin, Worrier, Stage Fright, Social Butterfly, Homesick, Hustler,
+  Coasting, Late Bloomer); the game's traits can be copied to change them; the older blocks are
+  folded underneath. Rules (Logic) can use the new "after she trains/rests/…" moments too.
+- **Folding everywhere**: sidebar groups (People, Traits, Story, World, Systems, Code & JSON,
+  Tools), fold all / open all, each section's list folds (long lists start folded), the sidebar and
+  right panel shrink to strips, and every boxed group on a page folds by its title. All remembered.
+- **Manual** tab under Disc and Protagonist: `docs/editor/MANUAL.md` as one page with a contents
+  strip, plus a reference generated from the game (every condition, effect, moment, watch, trait
+  change), so it can't go stale.
+- **Shop**: the game's items have a Sold box (Sell none / Sell all). Off-sale items stay defined
+  so scenes can still give them (`shop.remove`).
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.

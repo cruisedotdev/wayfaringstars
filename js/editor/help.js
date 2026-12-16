@@ -17,7 +17,10 @@ export const HELP = {
     'Minor characters speak in scenes, and can race in the world if you tick Races in the world.',
     'Ids are what scenes use: “ines: Hello.” is Ines speaking.',
   ],
-  traits: ['Your own traits, or one with a game trait’s id to change it. Race modifiers change how she runs; the blocks change gains and relief.'],
+  traits: [
+    'A trait is sentences. “Changes a number”: raises or lowers a gain, a cost, a risk, a race stat, optionally only while a condition holds. “Something happens”: at a moment, some of the time, if a condition holds, apply effects and show a line.',
+    'Templates add a ready one. The game’s traits can be copied to change them. Older blocks (race modifiers, multipliers, counts as) are folded at the bottom.',
+  ],
   meters: ['Bars of your own, like Nerve. Range, how it shows (bar, band or hidden), drift per turn, what happens at thresholds, knock-on effects on other bars.'],
   config: ['The game’s numbers. Grey values are the game’s; type to change one for this disc only.'],
   stats: ['Rename and retune the six stats. Each keeps its race role (Speed is still top speed). Grade bands and training gains are here too.'],

@@ -192,8 +192,18 @@ export function pairs(ed, path, { keyLabel = 'Label', valueLabel = 'Value', rere
     btn('Add row', () => { ed.set(path, [...(ed.get(path) || []), ['', '']], { structural: true }); rerender?.(); }, { cls: 'small' }));
 }
 
+// A boxed group. Click its title to fold it; folds are remembered by title (localStorage), and
+// `closed` sets the default.
+let folds = null;
+const foldState = () => { if (!folds) { try { folds = JSON.parse(localStorage.getItem('wfse.folds') || '{}'); } catch { folds = {}; } } return folds; };
+export function folded(key, dflt = false) { const f = foldState(); return key in f ? f[key] : dflt; }
+export function setFolded(key, v) { foldState()[key] = v; try { localStorage.setItem('wfse.folds', JSON.stringify(folds)); } catch { /* private mode */ } }
 export function group(title, kids, opts = {}) {
-  return h(`fieldset.grp${opts.cls ? '.' + opts.cls : ''}`, h('legend', title), opts.note ? h('p.fh', opts.note) : null, kids);
+  const key = `g:${title}`;
+  const fs = h(`fieldset.grp${opts.cls ? '.' + opts.cls : ''}`, { class: folded(key, !!opts.closed) ? 'closed' : null },
+    h('legend', { title: 'Click to fold', onclick: () => { const c = !fs.classList.contains('closed'); fs.classList.toggle('closed', c); setFolded(key, c); } }, title),
+    opts.note ? h('p.fh', opts.note) : null, kids);
+  return fs;
 }
 
 export function grid(kids, cols = 2) {

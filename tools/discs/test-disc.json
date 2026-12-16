@@ -47,7 +47,11 @@
       "m": {
         "money": 30000,
         "nerve": 40
-      }
+      },
+      "traits": [
+        "insomniac",
+        "pumped"
+      ]
     }
   },
   "opening": {
@@ -446,5 +450,77 @@
       "trigger": "yearEnd",
       "code": "throw new Error('boom (test)');"
     }
-  ]
+  ],
+  "traits": {
+    "insomniac": {
+      "name": "Insomniac",
+      "kind": "curse",
+      "parts": [
+        {
+          "kind": "when",
+          "on": "turnStart",
+          "chance": 30,
+          "do": {
+            "m": {
+              "energy": -15
+            }
+          },
+          "cue": "You were up until four again."
+        },
+        {
+          "kind": "mod",
+          "what": "meterRise",
+          "target": "energy",
+          "dir": "lower",
+          "pct": 20
+        }
+      ]
+    },
+    "pumped": {
+      "name": "Pumped Up",
+      "kind": "gift",
+      "parts": [
+        {
+          "kind": "mod",
+          "what": "statGain",
+          "target": "*",
+          "dir": "raise",
+          "pct": 10,
+          "while": {
+            "meter": "stress",
+            "lt": 40
+          }
+        },
+        {
+          "kind": "when",
+          "on": "raceResult",
+          "if": {
+            "expr": "won"
+          },
+          "do": {
+            "m": {
+              "energy": 10
+            }
+          },
+          "cue": "Still buzzing from the win."
+        },
+        {
+          "kind": "when",
+          "on": "action:rest",
+          "chance": 50,
+          "do": {
+            "m": {
+              "stress": -3
+            }
+          },
+          "cue": "You shadowbox in your room for a while."
+        }
+      ]
+    }
+  },
+  "shop": {
+    "remove": [
+      "earplugs"
+    ]
+  }
 }

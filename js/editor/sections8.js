@@ -289,9 +289,27 @@ const shopSection = {
       group('GIFT TASTES', majors.length ? giftTable(ed, majors, items) : h('p.fh', 'Major characters only.')),
       group('SENDING MONEY HOME', [grid([field('Sends to', text(ed, ['career', 'sendHome', 'to'], { placeholder: 'your family' }), 'Empty: no Send money home in the shop.')], 2), table(ed, ['shop', 'sendHome'], [col('amount', 'Amount', nm({ min: 0, step: 1000 })), col('standing', 'Standing +', nm({})), col('stress', 'Stress', nm({}))],
         { make: () => ({ amount: 30000, standing: 1, stress: -2 }), addLabel: 'Add row', rerender: ed.rerender })], { note: 'Amounts: empty uses the game’s three.' }),
-      group('THE GAME’S ITEMS', h('div.cards', Object.entries(ed.base.items).map(([iid, it]) => h('span.card.ro', { title: it.desc }, `${it.name} · ¥${it.price}`)))));
+      gameItems(ed));
   },
 };
+
+// The game's items, each with a Sold box: unticked ones go in shop.remove (still given by scenes,
+// never on sale).
+function gameItems(ed) {
+  const off = new Set(ed.disc.shop?.remove || []);
+  const setOff = (ids) => ed.set(['shop', 'remove'], ids.length ? ids : undefined, { structural: true });
+  const all = Object.keys(ed.base.items);
+  const mine = ed.disc.shop?.items || {};
+  return group('THE GAME’S ITEMS', [
+    h('p.fh', 'Untick to take an item off sale. Scenes can still give it. An item of yours with the same id replaces it.'),
+    h('div.row', btn('Sell none', () => setOff(all), { cls: 'small' }), btn('Sell all', () => setOff([]), { cls: 'small' })),
+    h('div.tbl', h('table', h('thead', h('tr', h('th', 'Sold'), h('th', 'Item'), h('th', 'Kind'), h('th', 'Price'), h('th', ''))),
+      h('tbody', Object.entries(ed.base.items).map(([iid, it]) => h('tr', { class: off.has(iid) ? 'dim' : null },
+        h('td', h('input', { type: 'checkbox', checked: !off.has(iid) || null, onchange: (e) => setOff(e.target.checked ? [...off].filter((x) => x !== iid) : [...off, iid]) })),
+        h('td', { title: it.desc || '' }, it.name || iid), h('td.dim', it.rotating ? 'rotating' : it.kind || ''), h('td', `¥${it.price}`),
+        h('td.dim', mine[iid] ? 'replaced by yours' : '')))))),
+  ]);
+}
 
 function giftTable(ed, majors, items) {
   const cell = (cid, k) => h('td', h('details', h('summary', `${(ed.disc.cast[cid].gifts?.[k] || []).length} item(s)`), multi(ed, ['cast', cid, 'gifts', k], items)));
