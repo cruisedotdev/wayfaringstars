@@ -29,7 +29,7 @@ const CTX_FUNCS = {
   random: (ctx) => ctx.game.rng.next(),
 };
 const TIME = {
-  year: (s) => s.time.year, turn: (s) => s.time.turn, month: (s) => Math.floor(s.time.turn / 2) + 1,
+  year: (s) => s.time.year + (s.yearOffset || 0), turn: (s) => s.time.turn, month: (s) => Math.floor(s.time.turn / 2) + 1,
   careerYear: (s) => s.time.careerYear, programYear: (s) => s.time.programYear, age: (s) => s.age,
   absTurn: (s) => s.absTurn, phase: (s) => s.time.phase, status: (s) => s.career.status,
   hail: (s) => s.career.hail, house: (s) => s.house, style: (s) => s.style,

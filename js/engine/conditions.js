@@ -89,7 +89,8 @@ export const CONDITIONS = {
   phase: (val, cond, ctx, g, s) => compare(s.time.phase, Array.isArray(val) ? { in: val } : { eq: val }),
   programYear: (val, cond, ctx, g, s) => s.time.phase === 'program' && compare(s.time.programYear, val),
   careerYear: (val, cond, ctx, g, s) => compare(s.time.careerYear, val),
-  calYear: (val, cond, ctx, g, s) => compare(s.time.year, val),
+  // Calendar years are the ones the player sees (a disc can relabel them: state.yearOffset).
+  calYear: (val, cond, ctx, g, s) => compare(s.time.year + (s.yearOffset || 0), val),
   turn: (val, cond, ctx, g, s) => compare(s.time.turn, val),
   month: (val, cond, ctx, g, s) => compare(Math.floor(s.time.turn / 2) + 1, val),
   half: (val, cond, ctx, g, s) => (s.time.turn % 2 === 0 ? 'early' : 'late') === val,

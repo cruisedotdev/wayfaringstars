@@ -269,7 +269,7 @@ export async function performAction(game, io, sel, runRace) {
         // A scene can cancel the usual gain (you went looking for her and didn't find her).
         if (s.flags._noSocialGain) { delete s.flags._noSocialGain; return; }
         const lines = applyEffects(eff, game.ctx());
-        await io.notify(lines.map((l) => l.text).join(' · '));
+        if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
       } else {
         await vignette(game, io, `TIME WITH ${game.content.cast[id].short || game.name(id).toUpperCase()}`, pickChatter(game, id), eff);
       }

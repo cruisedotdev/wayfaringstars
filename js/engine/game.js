@@ -72,6 +72,10 @@ export class Game {
       world: null,
       ...freshExtras(),
     };
+    // A disc can relabel the years (calendar.startYear): the engine keeps its own years, the
+    // player sees these (dateShort, dateLabel, calYear conditions, `year` in expressions).
+    if (content.config.yearOffset) state.yearOffset = content.config.yearOffset;
+    if (p.disc) state.disc = { ...p.disc };
     const g = new Game(content, state);
     for (const [id, b] of Object.entries(p.start.bonds || {})) Object.assign(g.bond(id), b);
     initWorld(g);
@@ -226,7 +230,7 @@ export class Game {
     const t = this.state.time;
     if (t.phase === 'pre') return 'PROLOGUE';
     const m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][Math.floor(t.turn / 2)];
-    return `${t.turn % 2 ? 'L' : 'E'}·${m} ${t.year}`;
+    return `${t.turn % 2 ? 'L' : 'E'}·${m} ${t.year + (this.state.yearOffset || 0)}`;
   }
 
   markSeen(id) { this.state.seen[id] = (this.state.seen[id] || 0) + 1; }

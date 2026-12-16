@@ -4,7 +4,7 @@ import { evalCond, castIs } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
-import { num } from './expr.js';
+import { num, evalExpr } from './expr.js';
 
 // ───────────────────────── races ─────────────────────────
 
@@ -104,7 +104,9 @@ export function programReview(game) {
   const rules = game.content.config.programRules;
   const rule = rules[s.time.programYear] || rules.default;
   const y = yearSummary(game);
-  const items = rule.check(y);
+  // Canon writes the check as code; a disc as data: items [{ label, ok: 'expression' }] reading the
+  // year summary (wins, gradedWins, minorGradedWins, g1Wins, g1Top3, starts).
+  const items = rule.check ? rule.check(y) : (rule.items || []).map((it) => ({ label: it.label, ok: !!evalExpr(it.ok, game.ctx({ vars: y })) }));
   const pass = items.every((i) => i.ok);
   return { year: s.time.programYear, lines: rule.lines, items, pass, summary: y };
 }

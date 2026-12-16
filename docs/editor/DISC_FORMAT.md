@@ -1,0 +1,161 @@
+# The `.wayfarer` disc format (format 1)
+
+A disc is a zip:
+
+```
+manifest.json     what the shelf needs without opening the disc
+disc.json         every section, one JSON object
+assets/…          MP3s (the theme, character themes), stored uncompressed
+```
+
+Code: `js/disc/format.js` (version, sections, migrations), `js/disc/zip.js` (zip read/write over
+`CompressionStream('deflate-raw')`), `js/disc/compile.js` (`compileDisc(disc, base)` → a world),
+`js/disc/check.js` (the content checker, shared with canon), `js/disc/io.js` (`readDisc`,
+`writeDisc`, `validateDisc`). Tool: `node tools/disc.mjs check|pack|unpack|play <file>`.
+The test disc is `tools/discs/test-disc.json`.
+
+One `disc.json`, not a file per section (§9 default): one parse, one diff, and the DOCX route
+works on the scene text either way.
+
+## manifest.json
+
+| field | |
+|---|---|
+| `format` | disc format number (this document: 1) |
+| `id` | the disc's UUID (same as `meta.id`) |
+| `title`, `author`, `version` | from `meta` |
+| `access` | `open` or `play-only` (a soft lock the editor respects; the zip is still readable) |
+| `minGame` | the oldest game version that can play it (`2.0.0`) |
+| `basedOn` | credit line when the disc started from another (template, someone's disc) |
+| `created`, `updated` | ISO times |
+| `hasCode` | true when `advanced` has code components |
+| `sizes` | bytes per asset |
+
+A disc whose `format` is newer than the game's, or whose `minGame` is newer than the game, is refused
+with "Update the game to play it." Older formats are upgraded in place by `MIGRATIONS` (none yet).
+
+## Compiling
+
+`compileDisc(disc, base)` returns the same shape `buildContent()` does, with exactly one path, id
+`disc:<meta.id>`. The base is canon. A disc **inherits** from canon: config (deep-merged with the
+disc's), stats, grade bands, aptitudes, styles, tactics, houses, traits, the race calendar, shop
+items, mornings/evening text, romance stage names, NPC name parts, the common events (outings,
+cravings, training scenes, the clinic; `world.commonEvents: false` drops them) and the role speakers
+those events use (`director, trainer, announcer, reporter, bartender, stranger, clerk, nurse`; define a
+character with the same id to rename one). A disc does **not** get canon's cast, story events,
+knights, scripted world results, or Lüft's bars (Honor, Fracture, Adaptation, Self-worth).
+
+Ids are lowercase letters, digits and `_`. Characters are referred to by id in scripts
+(`ines: Lights out at nine.`).
+
+## Sections
+
+Every section is optional except `meta` and `protagonist`. Conditions, effects and beats are the
+same as canon (docs/CONTENT_GUIDE.md); numbers in effects can be `{ "expr": "…" }`
+(engine/expr.js).
+
+### `meta`
+`id` (UUID, required), `title` (required), `subtitle`, `author`, `version`, `access`
+(`open`/`play-only`), `minGame`, `basedOn`, `created`, `blurb` (paragraphs for the record),
+`dossier` (`[label, value]` rows), `warning` (content warning shown before starting).
+
+### `record`
+The record on the wall: `symbol` (one text glyph), `sleeve` (colour), `ink` (colour), `label`
+(`[paper, ring]`), `theme` (`assets/…mp3`, plays when the record is out, in races and on endings).
+
+### `protagonist`
+`id` (speaker id, default `hero`), `name`, `short`, `color`, `age`, `nationality`, `house` (house
+id), `bio`, `start` { `stats`, `roofs`, `apt`, `style`, `traits`, `m` (bars, money), `bonds`,
+`flags` }, `careerStart` { `level`: { vice: level } }. Missing start values get plain defaults
+(stats 250, roofs 550, money ¥20,000).
+
+### `opening`
+`prologue`: event ids played in order before the Program. Empty: the game starts at enrollment.
+
+### `config`
+Any part of canon's `config.js`, deep-merged. Arrays and numbers replace; objects merge.
+
+### `stats`
+Per stat id: `{ name, short, desc }` to relabel. `gradeBands`, `apt` replace the tables.
+
+### `calendar`
+`startYear` (relabels years: the engine still counts from 2002, the player sees `startYear`;
+`calYear` conditions and `year` in expressions use the shown year; racer `circuit`/`schedule` keys
+and `retireAfter` are in shown years too), `add` (races: `id, name, course, distance, surface,
+grade, month, half, ages, intl, country, marquee, theme`), `remove` (race ids), `edit` (`{ raceId:
+{ fields } }`).
+
+### `world`
+`knights` (`[{ name, house, traits, … }]`), `script` (scripted results, canon `WORLD_SCRIPT`
+shape), `houseScions`, `commonEvents` (false drops canon's common events).
+
+### `houses`
+Houses by id, canon shape (`name, short, country, tier, colors, motto, desc, ancestors[{ id, name,
+note, factors }]`). Added to canon's.
+
+### `inheritance`
+`sources`: `[{ id: ancestorId, when: condition, strength: number | { expr } }]`.
+
+### `traits`
+Traits by id (canon shape plus the blocks: `mods { gain, relief, bondGain, bondNoFloor }`,
+`unlocks { evening: [...] }`, `as`, `bondExempt`). Added to canon's.
+
+### `meters` (Bars)
+By id: `name`, `min` (0), `max` (100), `start` (0), `display` (`bar`/`band`), `danger`, `desc`,
+`bands` (`[[from, word], …]`), `gainCurve { per, floor }`, `onDrop { meter: perPoint }`.
+
+### `cast`
+Characters by id: `name`, `short`, `color`, `house`, `bio`, `romance`, `noSocial`, `socialGate {
+req, reason }`, `tier` (`major`: takes turns in the living cast, Socialize, bonds; `minor`: a
+speaker, maybe a world racer). `racer` { `cy` (career year at the start year), `peak` (six stats),
+`apt`, `style`, `traits`, `circuit` (`{ year: 'JP'|'EU'|'US'|'OC'|'AS', default }`), `schedule`
+(`{ year: [raceIds], auto: 0..1 }`), `retireAfter`, `star { rank, floor }` }.
+Major characters: `life` { `social`, `train`, `rest`, `out` (weights), `reach` and `mailRate` (a
+number or `{ expr }` with names `bond, rivalry, rstage, met, romance`), `hesitate`, `partners` (`{
+id: weight }`), `decline`, `peek`, `rivalryTemper` }, `notice` (`{ where: chance }`), `gifts` (`{
+love, like, dislike }` item ids), `giftLines`.
+
+### `castLife`
+`words` (canon `castLife` per character: invites, mail, goals, lines), `startRel` (`{ 'a:b': n }`),
+`noticeBoost` (`{ id: { rstage, mult, max } }`).
+
+### `romance`
+`characters` (`{ id: { ready, yes, no, cooldown, thorn } }`), `stages` (stage names), `dates`
+(date places).
+
+### `events`, `endings`
+Canon shape (CONTENT_GUIDE). Endings: `priority`, `when`, `hint`, `tier`, `title`, `beats`; one
+without `when` is the fallback.
+
+### `goals`
+`program.rules`: `{ 1: { items: [{ label, ok }] }, default: { … } }` where `ok` is an expression over
+the year's `starts, wins, gradedWins, minorGradedWins, g1Wins, g1Top3`. `program.years` (Program
+length). `winCondition`: `summit` (World No.1 ends the game, the default) or `none`.
+
+### `actions`
+Extra hub actions (canon `path.actions` shape: `id, label, title, desc, req, hide, text, effects,
+pool`). `effects` numbers can be `{ expr }`.
+
+### `shop`
+`items` (added to canon's), `sendHome` (rows).
+
+### `art`
+Text art by key.
+
+### `career`
+Path-level blocks the engine reads (canon names): `reactions`, `callHome`, `sendHome`,
+`hailOptions`, `hailStanding`, `innerVoice`, `mornings`, `eveningText`, `milestones`, `diary`,
+`crises`, `refusals`, `relocation`, `socialGate`, `goneAfterRetire`, `summitTagline`, `epilogue`,
+`chatter`. The editor will spread these over its Academies, Voices and Characters forms (pass 8);
+the file keeps them here.
+
+### `logic`
+Rules (engine/rules.js): `[{ id, trigger, when, do, play, queue, once, cooldown, priority, quiet,
+note }]`. Triggers: `turnStart, turnEnd, monthEnd, yearEnd, raceBefore, raceResult, trainFail,
+hail, graduation, expelled, retire, rankMark, summit`, or a watch, checked at turn start and turn
+end: `{ meter|stat|bond|rivalry: id, crosses: n, dir: 'up'|'down' }`, `{ rstage: id }`, `{ flag }`,
+`{ seen }`, `{ trait }` (see the header of engine/rules.js).
+
+### Reserved (stored, not compiled yet)
+`academies` (pass 8), `dates`/`gifts` top-level (pass 8; use `romance.dates`, `cast.*.gifts` for
+now), `voices` (pass 8), `advanced` (pass 11), `testPresets` (pass 9).

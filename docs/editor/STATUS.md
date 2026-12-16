@@ -74,6 +74,25 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Checker: effect keys come from the registry; rules, expressions (compile errors are errors,
   unknown names are warnings), data inheritance sources and path actions are checked.
 
+### Pass 4: disc format and compiler
+- `js/disc/`: `format.js` (format 1, sections, migrations, manifest, ids), `zip.js` (zip
+  reader/writer over the platform's deflate-raw; MP3s stored, JSON deflated; reads zips made by
+  `zip` too), `compile.js` (`compileDisc(disc, base)` → a world with one path `disc:<uuid>`),
+  `check.js` (the content checker moved here so discs get all of it; `tools/check-content.mjs`
+  output is byte-identical), `io.js` (`readDisc`, `writeDisc`, `validateDisc`).
+- The schema, section by section: `docs/editor/DISC_FORMAT.md`.
+- Test disc `tools/discs/test-disc.json` (two characters, five scenes, a custom bar "Nerve", two
+  rules, two endings, Program goals as data). `node tools/disc.mjs play tools/discs/test-disc.json
+  --games=4` plays it to an ending headless; `--text` prints every line. Pack → unpack → play from
+  the `.wayfarer` works; a newer format or game version, garbage, and a flipped byte are refused
+  with plain messages.
+- Engine additions (canon untouched): `state.yearOffset` (a disc's start year relabels dates,
+  `calYear`, `year`), Program rules as data (`items: [{ label, ok: 'expression' }]`),
+  `config.world.summitEnds: false` (World No.1 doesn't end the game), a path with no prologue.
+- Canon fix found by the disc's transcript: socializing with someone at bond 100 and stress 0 showed
+  an empty notice. Golden: one game's io stream changed at that one notice (same state, same
+  ending); re-recorded that game only.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -92,6 +111,19 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 3: watches are checked at turn start and turn end only (not after every scene). Cheap and
   predictable; finer timing can come later if a disc needs it.
 - Pass 3: in expressions an unknown name reads as 0 (the checker warns) rather than crashing a game.
+- Pass 4 (§9 default): one `disc.json` inside the zip, not a file per section.
+- Pass 4: a disc inherits canon's config, stats, traits, races, items, houses, common events and
+  the role speakers those events use (Director, Trainer Hisame, bartender…), but none of canon's
+  cast, story, knights or Lüft's bars. A disc can rename a role by defining the same id. A canon
+  race's `theme` is dropped when the disc doesn't have that character.
+- Pass 4: `validateDisc` hides checker findings that belong to inherited canon content (e.g. the
+  arcade outing's Adaptation choice, only reachable with hyperacusis); instead, if a disc can give
+  the quicktime trait without defining its bar, that's an error.
+- Pass 4: bars in a disc use `name` (the engine's `label`), like everything else in the editor.
+- Pass 4: path-level blocks with no editor home yet live in a `career` section; pass 8 spreads them
+  over the forms, the file keeps them there.
+- Pass 4: in a disc world the bot wins about half its races (only generated NPCs plus the disc's
+  own racers; no canon top five). That's the World section's job in pass 8 (top five, floors).
 
 ## Questions for you
 

@@ -45,11 +45,13 @@ export async function runGame(game, io) {
 
 async function prologueTurn(game, io) {
   const s = game.state;
-  const ids = game.path.prologue;
+  const ids = game.path.prologue || [];
   await io.checkpoint();
-  const ev = eventById(game, ids[s.time.pre]);
-  await playEvent(game, io, ev, { prologue: s.time.pre + 1, prologueTotal: ids.length });
-  s.time.pre += 1;
+  if (s.time.pre < ids.length) {
+    const ev = eventById(game, ids[s.time.pre]);
+    await playEvent(game, io, ev, { prologue: s.time.pre + 1, prologueTotal: ids.length });
+    s.time.pre += 1;
+  }
   if (s.time.pre >= ids.length) {
     s.time.phase = 'program';
     s.time.step = 'start';
@@ -497,8 +499,9 @@ async function endTurn(game, io) {
     const ev = triggered(game, c.summit ? 'summit' : 'tier', { climb: c }, 1)[0];
     if (ev) await playEvent(game, io, ev, { climb: c });
     // World No.1 is the end of the road: the game closes on it.
-    if (c.summit) {
-      await fireRules(game, io, 'summit');
+    if (c.summit) await fireRules(game, io, 'summit');
+    // (A disc can keep going past it: goals.winCondition 'none' → config.world.summitEnds false.)
+    if (c.summit && game.content.config.world?.summitEnds !== false) {
       s.flags.summitEnd = true;
       if (!s.pendingEnding) s.pendingEnding = resolveEnding(game);
       return;

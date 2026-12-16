@@ -34,5 +34,5 @@ export function phaseLabel(state) {
 export function dateLabel(state) {
   const t = state.time;
   if (t.phase === 'pre') return 'Before';
-  return `${turnDate(t.turn).label} ${t.year}`;
+  return `${turnDate(t.turn).label} ${t.year + (state.yearOffset || 0)}`;
 }
