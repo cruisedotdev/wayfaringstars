@@ -4,6 +4,7 @@ import { evalCond } from './conditions.js';
 import { SeededRNG } from './rng.js';
 import { fmtMoney } from './util.js';
 import { reaction } from './blocks.js';
+import { applyEffects } from './effects.js';
 
 export function support(game) {
   const s = game.state;
@@ -111,6 +112,8 @@ export function buy(game, id) {
       if (s.injury) { s.injury.turns -= 1; if (s.injury.turns <= 0) { s.injury = null; lines.push({ text: 'Injury healed', tone: 'up' }); } }
     }
   } else { s.inv[id] = (s.inv[id] || 0) + 1; lines.push({ text: `+ ${it.name}`, tone: 'info' }); }
+  // A disc's items can carry effects of their own (canon's don't).
+  if (it.effects) lines.push(...applyEffects(it.effects, game.ctx()));
   game.log(`Bought: ${it.name} (${fmtMoney(it.price)}).`);
   return lines;
 }

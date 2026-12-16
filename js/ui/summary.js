@@ -6,7 +6,7 @@ import { fmtMoney } from '../engine/util.js';
 export function careerSummaryView(game, sm) {
   const tiers = game.content.config.tiers;
   const houseName = (id) => game.content.houses[id]?.name || '—';
-  const hail = { house: houseName(game.state.house), tracen: 'Tracen Academy', free: 'No one (free racer)', solo: 'Solo-taught' }[sm.hail] || (sm.status === 'solo' ? 'Solo-taught' : '—');
+  const hail = sm.hailName || { house: houseName(game.state.house), tracen: 'Tracen Academy', free: 'No one (free racer)', solo: 'Solo-taught' }[sm.hail] || (sm.status === 'solo' ? 'Solo-taught' : '—');
   return h('div', { style: { textAlign: 'left' } },
     win('RECORD', [
       h('div.kv',

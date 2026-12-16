@@ -68,6 +68,7 @@ export function renderHub(io, model, resolve) {
   ]);
 
   const goal = goalWindow(game);
+  const objectives = objectivesWindow(game);
   const morning = morningWindow(game);
 
   // ── column 2 ──
@@ -134,7 +135,7 @@ export function renderHub(io, model, resolve) {
   const log = logWindow(io, ui);
 
   stage.append(h('div.hub',
-    h('div.col.c1', status, morning, condition, goal),
+    h('div.col.c1', status, morning, condition, goal, objectives),
     h('div.col.c2', statsWin, actions),
     h('div.col.c3', peekStack(game), calendar, ranking, bonds, log)));
 }
@@ -175,6 +176,16 @@ function hint(game) {
   if (s.m.energy < 35) return 'Your energy is low. Training could fail or get you hurt.';
   if (s.m.stress >= 60) return 'Your stress is high. Training suffers, and rest helps less.';
   return 'Choose how to spend this half-month.';
+}
+
+// A disc's career objectives (path.objectives): done ones ticked, hidden ones shown once done.
+function objectivesWindow(game) {
+  const list = (game.path.objectives || []).filter((o) => !o.hidden || game.state.flags[`objective.${o.id}`]);
+  if (!list.length) return null;
+  return win('OBJECTIVES', h('ul.goal', list.map((o) => {
+    const done = !!game.state.flags[`objective.${o.id}`];
+    return h('li', { title: o.desc || '' }, h(`span.${done ? 'up' : 'dim'}`, done ? '[✓] ' : '[ ] '), o.label);
+  })));
 }
 
 function goalWindow(game) {

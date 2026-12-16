@@ -8,20 +8,21 @@ import { BASE_ROLES } from '../disc/compile.js';
 import { beatEditor } from './beats.js';
 import { condBuilder } from './builders.js';
 import { previewPanel } from './preview.js';
+import { PASS8_SECTIONS } from './sections8.js';
 
 const STAT_IDS = ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'];
 const RESERVED_METERS = ['energy', 'stress', 'mood', 'money', 'debt', 'renown', 'standing', 'alcohol', 'gambling'];
 
-const statOpts = (ed) => ed.base.stats.map((s) => [s.id, ed.disc.stats?.[s.id]?.name || s.name]);
+export const statOpts = (ed) => ed.base.stats.map((s) => [s.id, ed.disc.stats?.[s.id]?.name || s.name]);
 const aptGrades = (ed) => Object.keys(ed.base.apt).map((g) => [g, g]);
-const styleOpts = (ed) => Object.entries(ed.base.styles).map(([id, s]) => [id, s.name || id]);
-const houseOpts = (ed) => Object.entries({ ...ed.base.houses, ...(ed.disc.houses || {}) }).map(([id, x]) => [id, x.name || id]);
-const traitOpts = (ed) => Object.entries({ ...ed.base.traits, ...(ed.disc.traits || {}) }).map(([id, t]) => [id, t.name || id, t.desc]);
-const castOpts = (ed) => Object.entries(ed.disc.cast || {}).map(([id, c]) => [id, c.name || id]);
+export const styleOpts = (ed) => Object.entries(ed.base.styles).map(([id, s]) => [id, s.name || id]);
+export const houseOpts = (ed) => Object.entries({ ...ed.base.houses, ...(ed.disc.houses || {}) }).map(([id, x]) => [id, x.name || id]);
+export const traitOpts = (ed) => Object.entries({ ...ed.base.traits, ...(ed.disc.traits || {}) }).map(([id, t]) => [id, t.name || id, t.desc]);
+export const castOpts = (ed) => Object.entries(ed.disc.cast || {}).map(([id, c]) => [id, c.name || id]);
 export const meterIds = (ed) => [...RESERVED_METERS, ...Object.keys(ed.disc.meters || {})];
 const meterOpts = (ed) => meterIds(ed).map((id) => [id, ed.disc.meters?.[id]?.name || ed.base.coreMeters[id]?.label || id]);
 
-function statBlock(ed, path, { placeholder } = {}) {
+export function statBlock(ed, path, { placeholder } = {}) {
   return grid(STAT_IDS.map((id) => field(ed.disc.stats?.[id]?.name || ed.base.statById[id].name, num(ed, [...path, id], { min: 0, max: 1200, placeholder: placeholder?.[id] ?? '' }))), 6);
 }
 function aptBlock(ed, path, placeholder = {}) {
@@ -29,7 +30,7 @@ function aptBlock(ed, path, placeholder = {}) {
 }
 
 // New ids come from the name and never change afterwards (renaming only changes the name).
-async function addNamed(ed, sectionPath, what, make, extraTaken = []) {
+export async function addNamed(ed, sectionPath, what, make, extraTaken = []) {
   const name = await ed.ask(`NEW ${what.toUpperCase()}`, 'Name');
   if (!name) return;
   const taken = new Set([...Object.keys(ed.get(sectionPath) || {}), ...extraTaken]);
@@ -38,7 +39,7 @@ async function addNamed(ed, sectionPath, what, make, extraTaken = []) {
   ed.go(sectionPath[0], id);
 }
 
-async function removeNamed(ed, sectionPath, id, what) {
+export async function removeNamed(ed, sectionPath, id, what) {
   const item = ed.get([...sectionPath, id]);
   if (!(await confirmBox('DELETE', `Delete ${what} ${item?.name || id}? Anything that refers to its id will show up in Check.`, 'Delete'))) return;
   ed.set([...sectionPath, id], undefined, { structural: true });
@@ -184,7 +185,7 @@ const charactersSection = {
           field('Seeks you out', numOrExpr(ed, [...C, 'life', 'reach'], { placeholder: 'met ? min(0.6, 0.2 + bond / 250) : 0' }), 'Chance per turn. Names: bond, rivalry, rstage, met, romance.'),
           field('Writes to you', numOrExpr(ed, [...C, 'life', 'mailRate'], { placeholder: 'met ? 0.05 + bond / 900 : 0' }), 'Chance per turn.'),
         ], 2),
-        field('Gifts she loves', multi(ed, [...C, 'gifts', 'love'], Object.entries(ed.base.items).map(([iid, it]) => [iid, it.name || iid]))),
+        field('Her words', json(ed, ['castLife', 'words', id], { rows: 6, placeholder: '{ "invites": [...], "mail": [...], "goals": [...], "recap": [...] }' }), 'Invites, letters, what she’s after each month, recap lines (the game’s castLife shape). Gift tastes: Shop & gifts.'),
       ]) : null,
       group('JSON', json(ed, C, { rows: 10 }), { cls: 'raw' }),
     );
@@ -453,24 +454,24 @@ const openingSection = {
     return h('div.stack',
       h('p.fh', 'Prologue chapters, played in order before enrollment. Leave empty to start at enrollment.'),
       field('Chapters (event ids, one per line)', lines(ed, ['opening', 'prologue'], { rows: 6 })),
-      group('EVENTS IN THIS DISC', h('div.cards', ids.map((x) => h('span.card.ro', x)))));
+      group('EVENTS IN THIS DISC', h('div.cards', ids.map((x) => h('span.card.ro', x)))),
+      group('CHARACTER CREATOR', [
+        h('div', check(ed, ['opening', 'creator', 'on'], 'Let the player shape her before the Program (her name stays yours)')),
+        ed.disc.opening?.creator?.on ? [
+          grid([field('Title', text(ed, ['opening', 'creator', 'title'], { placeholder: 'WHO YOU ARE' })), field('Plays', select(ed, ['opening', 'creator', 'at'], [['start', 'before the chapters'], ['end', 'after the chapters']], { empty: false }))], 2),
+          field('Opening lines', paras(ed, ['opening', 'creator', 'intro'], { rows: 3 })),
+          field('Running styles to pick from', multi(ed, ['opening', 'creator', 'styles'], styleOpts(ed))),
+          field('Traits to pick one from', multi(ed, ['opening', 'creator', 'traits'], traitOpts(ed))),
+          grid([field('Stat picks', num(ed, ['opening', 'creator', 'points'], { min: 0, max: 10, placeholder: 0 })), field('Each pick adds', num(ed, ['opening', 'creator', 'step'], { min: 1, max: 100, placeholder: 20 }), 'To the stat and its ceiling.')], 2),
+        ] : null,
+      ]));
   },
 };
 
-// ───────────────────────── JSON-only sections (forms come in passes 7 and 8) ─────────────────────────
+// ───────────────────────── JSON-only sections ─────────────────────────
 const RAW = [
-  ['logic', 'Logic', 'Rules: [{ "id", "trigger", "when", "do" }]. See docs/editor/DISC_FORMAT.md.'],
-  ['goals', 'Goals', 'Program rules and the win condition.'],
-  ['calendar', 'Calendar', '{ "startYear", "add", "remove", "edit" }.'],
-  ['world', 'World', '{ "knights", "script", "commonEvents" }.'],
-  ['houses', 'Houses', 'Houses by id, added to the game’s.'],
-  ['inheritance', 'Inheritance', '{ "sources": [{ "id", "when", "strength" }] }.'],
-  ['castLife', 'Cast life', '{ "words", "startRel", "noticeBoost" }.'],
-  ['romance', 'Romance', '{ "characters", "stages", "dates" }.'],
-  ['actions', 'Hub actions', 'Extra day actions.'],
-  ['shop', 'Shop', '{ "items", "sendHome" }.'],
-  ['art', 'Art', 'Text art by key.'],
-  ['career', 'Career', 'Other career blocks (reactions, callHome, hailOptions, innerVoice…).'],
+  ['castLife', 'Cast life', '{ "words", "startRel", "noticeBoost" }: per-character invites, mail, monthly goals and recap lines; starting relations between characters.'],
+  ['career', 'Career', 'Other career blocks (reactions, callHome, hailOptions, innerVoice, mornings, diary, crises…). See docs/editor/DISC_FORMAT.md.'],
 ];
 const rawSections = RAW.map(([id, label, note]) => ({
   id, label, raw: true,
@@ -479,5 +480,5 @@ const rawSections = RAW.map(([id, label, note]) => ({
   },
 }));
 
-export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...rawSections];
+export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, ...rawSections];
 export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));

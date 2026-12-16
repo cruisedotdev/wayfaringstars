@@ -122,7 +122,8 @@ export function validateDisc(disc, base) {
   let world;
   try { world = compileDisc(disc, base); } catch (e) { errors.push({ where: 'compile', msg: e.message }); return { errors, warnings, world: null }; }
   try {
-    const r = checkWorld(world, { source: JSON.stringify(disc) });
+    // The compiled rules count as source too (couples and objectives become rules there).
+    const r = checkWorld(world, { source: JSON.stringify(disc) + JSON.stringify(world.pathList.map((p) => p.rules)) });
     // Issues in what the disc inherits from canon (common events, canon traits, the quicktime
     // config) are canon's business: they're checked with canon. Keep only the disc's own.
     const mine = (x) => !baseOwned(x.where, disc, base);

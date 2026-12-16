@@ -53,7 +53,21 @@
   "opening": {
     "prologue": [
       "test.pro.1"
-    ]
+    ],
+    "creator": {
+      "on": true,
+      "intro": [
+        "Before the gates open, a few things about you."
+      ],
+      "styles": [
+        "front",
+        "stalker",
+        "closer"
+      ],
+      "traits": [],
+      "points": 2,
+      "step": 20
+    }
   },
   "meters": {
     "nerve": {
@@ -115,6 +129,11 @@
         ],
         "like": [],
         "dislike": []
+      },
+      "voice": {
+        "type": "sine",
+        "f": 520,
+        "jit": 0.06
       }
     },
     "hale": {
@@ -318,7 +337,23 @@
         }
       }
     },
-    "winCondition": "summit"
+    "winCondition": "summit",
+    "objectives": [
+      {
+        "id": "first_win",
+        "label": "Win a race",
+        "when": {
+          "wins": {
+            "gte": 1
+          }
+        },
+        "reward": {
+          "m": {
+            "money": 5000
+          }
+        }
+      }
+    ]
   },
   "logic": [
     {
@@ -347,5 +382,49 @@
       },
       "quiet": true
     }
-  ]
+  ],
+  "academies": {
+    "kildare": {
+      "name": "Kildare Academy",
+      "short": "Kildare",
+      "place": "Kildare, Ireland",
+      "attend": true,
+      "faction": {
+        "on": true,
+        "colors": "grey & green",
+        "motto": "Hold the line.",
+        "country": "IE",
+        "tier": 2,
+        "ancestors": [
+          {
+            "id": "kil_founder",
+            "name": "Maeve Kildare",
+            "note": "Founder.",
+            "factors": {
+              "stamina": 2,
+              "willpower": 1
+            }
+          }
+        ]
+      }
+    },
+    "rook": {
+      "name": "Rook Stables",
+      "short": "Rook",
+      "hail": {
+        "on": true,
+        "like": "house",
+        "hint": "Ines’s family yard. Europe covered."
+      }
+    }
+  },
+  "romance": {
+    "couples": [
+      {
+        "a": "ines",
+        "b": "hale",
+        "chance": 0.5
+      }
+    ]
+  }
 }

@@ -164,6 +164,33 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Browser test: every block kind added from the menu, typing in a block, script edit and a broken
   script, undo back to the start, preview with a choice, a check scene and an ending.
 
+### Pass 8: the rest of the sections
+- New forms (`js/editor/sections8.js`): **Calendar & races** (start year; your races as a table;
+  every game race with an on/off box and cells to override name, grade, course, distance),
+  **World** (final win, keep the everyday scenes, the top five's rank targets, tier names, knights,
+  JSON for house runner names and scripted results), **Academies**, **Houses & inheritance**
+  (houses with ancestors and stars; inheritance sources with ancestor, strength and a condition),
+  **Goals** (Program years and per-year goals, career objectives), **Romance** (stages, who's
+  romanceable with ready rule / yes / no / cooldown, NPC couples, date places), **Shop & gifts**
+  (items with effects, gift tastes per character, sending money home), **Hub actions**, **Logic**
+  (rule form with moments and watches), **Art** (monospace canvas with ruler and size),
+  **Audio & voices** (voice tick per character with ▶ preview, theme MP3 per character). Opening
+  gained the **character creator**. Cast life and Career stay JSON (see own calls).
+- Engine/compile additions, all inert for canon (golden ✓ unchanged, check-content same 1 warning):
+  - Academies: `path.school` stands where Tracen does (hailing line, "<short> Alumna" tag, school
+    inheritance); other academies as hailing options (`hailTag`/`hailName` on the career); factions
+    compile into houses.
+  - NPC couples compile into two `turnStart` rules (fate rolled once): flags
+    `couple.<a>.<b>.together` / `.apart`.
+  - Career objectives compile into `turnEnd` rules; a hub OBJECTIVES window shows them.
+  - Character creator: a generated prologue scene (style, one trait, stat picks).
+  - Voices: `world.voices` from the disc; `sfx.setVoices` per game; `sfx.previewVoice` for the editor.
+  - Disc shop items can carry `effects`.
+  - A protagonist with no house gets no "Hail <house>" option.
+- The test disc now uses all of these; headless: creator plays, objective ticks, couple rolls both
+  ways across seeds, hailing shows "Hail Kildare…" and "Hail Rook…". Browser: every section renders,
+  the disc plays 2,682 random steps with no errors.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -216,6 +243,18 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   can never be mistaken for one; prose that starts with a bracket gets a backslash.
 - Pass 7: preview shows the whole scene at once (no click per line) and skips quicktime events
   (they show as plain lines).
+- Pass 8 (§9 NPC monthly goals): kept, as part of a major character's form ("Her words": the
+  castLife JSON for her: invites, mail, monthly goals, recap lines). Not a separate form yet.
+- Pass 8 (§9 removing canon world racers): a disc's world has only its own racers already (canon
+  cast and knights never come along), so there is nothing to remove. Canon *races* can be switched
+  off one by one in Calendar & races.
+- Pass 8: an academy that's a hailing option supports her "like a house / like the school / like no
+  one" (the engine's three kinds) instead of a new money model. Hailing a non-school academy uses
+  her own house's ancestors for inheritance; I didn't add per-academy inheritance there.
+- Pass 8: the creator's stat picks raise the stat and its ceiling by the same step.
+- Pass 8: "Career" (reactions, callHome, innerVoice, mornings, diary, crises…) stays a JSON
+  section. Spreading those across forms is a lot of small forms for rarely used blocks; Pass 12 can
+  do it if you want.
 
 ## Questions for you
 

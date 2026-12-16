@@ -25,7 +25,7 @@ export function phaseLabel(state) {
   if (t.phase === 'pre') return 'Pre-Enrollment';
   if (t.phase === 'program') return `WS Program · Year ${t.programYear} (${careerYearName(t.careerYear)})`;
   if (t.phase === 'post') {
-    const tag = { solo: 'Solo-Taught', tracen: 'Tracen Alumna', house: 'House Racer', free: 'Free Racer' }[state.career.hail || state.career.status] || 'Post-Stage';
+    const tag = state.career.hailTag || { solo: 'Solo-Taught', tracen: 'Tracen Alumna', house: 'House Racer', free: 'Free Racer' }[state.career.hail || state.career.status] || 'Post-Stage';
     return `Post-Stage · ${tag} · Year ${t.careerYear}`;
   }
   return state.flags?.summitEnd ? 'World No.1' : 'Retired';

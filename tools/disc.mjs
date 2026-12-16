@@ -74,7 +74,8 @@ if (cmd === 'check') {
       await runGame(game, io);
       const s = game.state;
       const wins = s.career.races.filter((r) => r.place === 1).length;
-      console.log(`seed ${seed}: ${s.pendingEnding} · ${s.career.races.length} races, ${wins} wins · nerve ${Math.round(s.m.nerve ?? 0)} · ${game.dateShort()} · seen ${Object.keys(s.seen).filter((k) => world.eventIndex[k]?.path).length} disc events`);
+      const flags = Object.keys(s.flags).filter((k) => /^(couple|objective)\./.test(k));
+      console.log(`seed ${seed}: ${s.pendingEnding} · ${s.career.races.length} races, ${wins} wins · nerve ${Math.round(s.m.nerve ?? 0)} · ${game.dateShort()} · hailed ${s.career.hail || "-"}${s.career.hailName ? ` (${s.career.hailName})` : ""} · seen ${Object.keys(s.seen).filter((k) => world.eventIndex[k]?.path).length} disc events${flags.length ? ` · ${flags.join(", ")}` : ""}`);
     } finally { Math.random = saved; }
   }
 } else {

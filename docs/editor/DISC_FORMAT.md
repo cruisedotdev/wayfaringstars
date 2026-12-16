@@ -120,17 +120,31 @@ love, like, dislike }` item ids), `giftLines`.
 `noticeBoost` (`{ id: { rstage, mult, max } }`).
 
 ### `romance`
-`characters` (`{ id: { ready, yes, no, cooldown, thorn } }`), `stages` (stage names), `dates`
-(date places).
+`characters` (`{ id: { ready, yes, no, cooldown, thorn } }`), `stages` (`[{ name, sub }]`), `dates`
+(date places: `id, name, price, desc, loud, when, taste { castId: 'love'|'like'|… }`; a date plays
+an event from pool `date:<id>` or `date`). `couples`: `[{ a, b, chance }]`: rolled once on the
+first turn, setting flag `couple.<a>.<b>.together` or `couple.<a>.<b>.apart` (two `turnStart`
+rules, ids `couple.<a>.<b>.roll` / `.else`).
 
 ### `events`, `endings`
 Canon shape (CONTENT_GUIDE). Endings: `priority`, `when`, `hint`, `tier`, `title`, `beats`; one
 without `when` is the fallback.
 
+### `academies`
+By id: `name`, `short`, `place`, `desc`. `attend: true` (one only): she attends it instead of
+Tracen; the hailing's school option uses its name (`hail.text`, `hail.hint` override the line),
+the post-stage tag reads "<short> Alumna", and hailing it inherits the faction's first ancestor
+(Eclipse if it has none). `hail { on, text, hint, like: 'house'|'tracen'|'free', req, do }`: offered
+at the hailing (stipend and travel like that kind; shown as "<short> Racer"). `faction { on, colors,
+motto, country, tier, desc, ancestors }`: compiled into a house with the academy's id.
+
 ### `goals`
 `program.rules`: `{ 1: { items: [{ label, ok }] }, default: { … } }` where `ok` is an expression over
 the year's `starts, wins, gradedWins, minorGradedWins, g1Wins, g1Top3`. `program.years` (Program
 length). `winCondition`: `summit` (World No.1 ends the game, the default) or `none`.
+`objectives`: `[{ id, label, desc, hidden, when, reward, ending }]`, shown in the hub. Compiled to a
+`turnEnd` rule `objective.<id>` (once) that sets flag `objective.<id>`, applies `reward` (effects)
+and, with `ending`, ends the career.
 
 ### `actions`
 Extra hub actions (canon `path.actions` shape: `id, label, title, desc, req, hide, text, effects,
@@ -156,6 +170,18 @@ hail, graduation, expelled, retire, rankMark, summit`, or a watch, checked at tu
 end: `{ meter|stat|bond|rivalry: id, crosses: n, dir: 'up'|'down' }`, `{ rstage: id }`, `{ flag }`,
 `{ seen }`, `{ trait }` (see the header of engine/rules.js).
 
+### `opening`
+`prologue` (event ids, in order). `creator { on, at: 'start'|'end', title, intro, styles, traits,
+points, step }`: a generated prologue scene `disc.creator` where the player picks a running style,
+one trait, and `points` times a stat (+`step` to the stat and its ceiling).
+
+### Voices
+`cast.<id>.voice` and `protagonist.voice`: `{ type: sine|triangle|square|sawtooth, f (Hz), jit,
+len, gap, vol, bend? }` (ui/sfx.js `VOICES`). Missing fields fall back to the voice made from the id.
+
+### Shop items
+Disc items can carry `effects` (applied on buying, any kind).
+
 ### Reserved (stored, not compiled yet)
-`academies` (pass 8), `dates`/`gifts` top-level (pass 8; use `romance.dates`, `cast.*.gifts` for
-now), `voices` (pass 8), `advanced` (pass 11), `testPresets` (pass 9).
+`dates`/`gifts` top-level (use `romance.dates`, `cast.*.gifts`), `advanced` (pass 11),
+`testPresets` (pass 9).

@@ -12,7 +12,7 @@ import * as shelfLib from './ui/shelf.js';
 import { alertBox, h, win, btn, modal } from './ui/dom.js';
 import { phaseLabel, dateLabel } from './engine/calendar.js';
 import { installDev } from './ui/dev.js';
-import { installSfx } from './ui/sfx.js';
+import { installSfx, sfx } from './ui/sfx.js';
 
 const app = {
   version: '2.0',
@@ -93,6 +93,7 @@ const app = {
 
   async run(game) {
     app.game = game;
+    sfx.setVoices(game.content.voices);
     app.io?.dispose();
     const io = new WebIO(app, game);
     app.io = io;

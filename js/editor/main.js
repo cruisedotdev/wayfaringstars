@@ -185,7 +185,7 @@ function renderSidebar() {
   };
   clear(els.side).append(
     ...forms.map(entry),
-    h('div.ed-head', 'JSON (forms later)'),
+    h('div.ed-head', 'JSON'),
     ...raw.map(entry));
 }
 

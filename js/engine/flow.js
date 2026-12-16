@@ -615,7 +615,12 @@ async function hailChoice(game, io) {
     { id: 'house', text: `Hail ${house?.name || 'your old bloodline'} and run under your family’s name again.`, hint: 'House inheritance · stipend · European travel covered' },
     { id: 'tracen', text: 'Hail Tracen and make the academy your bloodline.', hint: 'Eclipse’s inheritance · stipend · best training · all travel covered' },
   ];
+  // A disc's own school (path.school, from its academies) stands where Tracen does.
+  const school = game.path.school;
+  if (school) base[1] = { id: 'tracen', text: school.hailText || `Hail ${school.short || school.name} and make the academy your bloodline.`, hint: school.hailHint || 'The school’s inheritance · stipend · best training · all travel covered', tag: `${school.short || school.name} Alumna`, name: school.name };
   const extra = (game.path.hailOptions || []).filter((o) => !o.if || evalCond(o.if, ctx));
+  // No house to go back to (a disc protagonist with house 'none'): no house option.
+  if (!house || s.house === 'none') base.splice(0, 1);
   const opts = [...base.filter((b) => !(game.path.hailOptions || []).some((o) => o.replaces === b.id && (!o.if || evalCond(o.if, ctx)))), ...extra];
   await io.sceneStart({ id: 'sys.hail', title: 'THE HAILING', sub: 'Graduation · WS Program', card: true, kind: 'system' });
   await io.line({ text: 'The three years are over. Now comes the hailing. This is important. You stand up in front of everyone and say, out loud, whose name you’ll run under from now on.', style: 'narr' });
@@ -628,6 +633,9 @@ async function hailChoice(game, io) {
   }) });
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;
+  // Names to show for it (a disc's school or academy); canon has none.
+  if (pick.tag) s.career.hailTag = pick.tag;
+  if (pick.name) s.career.hailName = pick.name;
   game.path.onHail?.(game, s.career.hail);
   // Running under a name again: the house or the academy vouches for you.
   const hs = (game.path.hailStanding || game.content.config.standing?.hail || {})[s.career.hail];

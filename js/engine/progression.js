@@ -154,7 +154,7 @@ export function inheritanceSources(game) {
   const s = game.state;
   const p = game.path;
   if (s.time.phase === 'post' && s.career.hail) {
-    if (s.career.hail === 'tracen') return [{ id: 'eclipse', strength: 1 }];
+    if (s.career.hail === 'tracen') return [{ id: game.path.school?.inherit || 'eclipse', strength: 1 }];
     if (s.career.hail === 'house') {
       const h = game.content.houses[s.house];
       return (h?.ancestors || []).map((a) => ({ id: a.id, strength: 0.45 }));
@@ -272,6 +272,7 @@ export function careerSummary(game) {
     money: s.m.money,
     renown: s.m.renown,
     hail: s.career.hail,
+    ...(s.career.hailName ? { hailName: s.career.hailName } : {}),
     status: s.career.status,
     stats: { ...s.stats },
     bonds: Object.entries(s.bonds).filter(([, b]) => b.met).map(([id, b]) => ({ id, name: game.name(id), ...b })),
