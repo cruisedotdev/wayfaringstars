@@ -191,6 +191,32 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   ways across seeds, hailing shows "Hail Kildare…" and "Hail Rook…". Browser: every section renders,
   the disc plays 2,682 random steps with no errors.
 
+### Pass 9: test, check, simulate
+- **Shared bot and sim**: the bot moved to `js/sim/bot.js` (`tools/bot.mjs` re-exports it; golden
+  ✓ unchanged). `js/sim/sim.js`: `simOne`/`simulate`/`report` (crashes placed by event and last
+  line, endings reached and never reached, events never played, review pass rate, medians for
+  races, wins, peak rank, stress, money, debt) and `fastForward` (bot plays to a career year and
+  turn, returns the state at that hub).
+- **Editor worker** (`js/editor/simworker.js`, module worker) runs both off the page.
+- **SIMULATE** (topbar): 20 careers (or 5) with a progress bar, then the report.
+- **TEST** (topbar → Test section): presets saved in the disc (`testPresets`): date (very beginning,
+  or career year + turn), world seed, stats, ceilings, style, status, hail, traits, bars and money,
+  wins added this year (for goal checks), flags on (every flag the disc mentions), bonds per
+  character, events already seen. ▶ RUN TEST fast-forwards in the worker, applies the setup, stores
+  it in IndexedDB (kv `test`) and opens `index.html?test` in a new tab.
+- **Test mode in the game** (`js/ui/testmode.js`): a TEST toolbar: State (edit m, stats, ceilings,
+  flags, bonds, traits, time as JSON), Events (pick any event: why it would or wouldn't play, gate by
+  gate with the condition explained; Fire now plays it at the hub whatever its conditions), Skip
+  1/4/12/24 turns (the bot plays them), Next race #1/#2/#3/#8 (forces the next result). Test runs
+  never write a save (autosave and SAVE are off). `?dev` still works for canon.
+- Engine additions, inert for canon (golden ✓): `explainEvent` (events.js), `game.testForce` in
+  runRace, `io.atHub` in the web IO.
+- **Checker** (discs): events nothing can play (no date/moment/action and nothing queues them),
+  flags set but never read. Gotos/labels and unknown speakers were already checked.
+- Browser test: simulate 5 careers (9 s, report right), new preset, run test (state at E·MAR 2003
+  with the setup applied), test page: toolbar, why-not on an event, fire an event, force #1 and skip
+  4 turns, 0 saves written. `npm run check`, `npm run sim` work.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -255,6 +281,13 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 8: "Career" (reactions, callHome, innerVoice, mornings, diary, crises…) stays a JSON
   section. Spreading those across forms is a lot of small forms for rarely used blocks; Pass 12 can
   do it if you want.
+- Pass 9 (§9 test from inside a real game): editor only for now. The toolbar code doesn't care
+  where the state came from, so a "test from here" button in the game is small if you want it.
+- Pass 9: "Fire now" only works at the hub (that's when the engine is waiting on you). Skip uses
+  the bot, so it makes the bot's choices in those turns.
+- Pass 9: the "unreachable endings" check is the simulate report's "never reached" list, not a
+  static check (an ending's condition can depend on anything).
+- Pass 9: test presets are stored in the disc and go out with the export; the game ignores them.
 
 ## Questions for you
 

@@ -93,6 +93,7 @@ export class WebIO {
   }
 
   async showSave() {
+    if (this.app.test) { toast('Test runs aren’t saved.', 'info'); return; }
     const s = this.game.state;
     const code = await exportCode(s);
     const meta = slotMeta()[this.app.slot];
@@ -341,6 +342,7 @@ export class WebIO {
     this.renderTopbar();
     const s = this.game.state;
     for (const n of s.notices.splice(0)) toast(n.text, n.kind);
+    if (this.app.test) return; // test runs never save
     try {
       await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, disc: s.disc?.title || null, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
     } catch (e) {
@@ -353,7 +355,9 @@ export class WebIO {
     this.story = null;
     this.renderTopbar();
     return new Promise((resolve) => {
-      renderHub(this, model, resolve);
+      // Kept for test mode (ui/testmode.js), which can act at the hub from outside.
+      this.atHub = { model, resolve: (v) => { this.atHub = null; resolve(v); } };
+      renderHub(this, model, this.atHub.resolve);
     });
   }
 

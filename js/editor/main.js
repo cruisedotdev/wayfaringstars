@@ -9,6 +9,7 @@ import { h, clear, btn, modal, win, toast, alertBox, confirmBox } from '../ui/do
 import { openDB } from '../ui/db.js';
 import { getIn, setIn } from './forms.js';
 import { SECTIONS, sectionById } from './sections.js';
+import { simulateDialog } from './testing.js';
 import { validateDisc, writeDisc, readDisc } from '../disc/io.js';
 import { FORMAT_VERSION, newId, slugId } from '../disc/format.js';
 
@@ -166,6 +167,8 @@ function renderTop() {
       btn('↶', () => ed.doUndo(), { cls: 'small', title: 'Undo (Ctrl+Z)', disabled: !ed.undo.length }),
       btn('↷', () => ed.doRedo(), { cls: 'small', title: 'Redo (Ctrl+Y)', disabled: !ed.redo.length }),
       btn(n ? `CHECK ✖${n}` : w ? `CHECK ⚠${w}` : 'CHECK ✓', () => { ed.runCheck(); els.probs.classList.toggle('open'); }, { cls: `small${n ? ' bad' : ''}` }),
+      btn('TEST', () => ed.go('testPresets'), { cls: 'small', title: 'Play the disc from any date' }),
+      btn('SIMULATE', () => simulateDialog(ed), { cls: 'small', title: 'A bot plays 20 careers' }),
       btn('EXPORT', () => exportDisc(), { cls: 'small' }),
       btn('BACKUP', () => exportBackup(), { cls: 'small', title: 'Save the whole project as a file' }),
       btn('PROJECTS', async () => { await ed.save(); closeProject(); }, { cls: 'small' })),

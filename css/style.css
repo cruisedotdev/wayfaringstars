@@ -706,3 +706,11 @@ body.calm .rsel *, body.calm .rsel *::before, body.calm .rsel *::after { animati
   .rs-main { flex-direction: column; justify-content: flex-start; align-items: center; overflow-y: auto; padding: 10px 14px 0; gap: 14px; }
   .rs-info { flex: none; width: 100%; max-height: none; overflow: visible; }
 }
+
+/* test mode toolbar (js/ui/testmode.js) */
+.testbar { position: fixed; left: 14px; bottom: 30px; z-index: 95; font-size: 12px; }
+.testpanel { display: none; margin-top: 6px; width: 340px; background: var(--bg, #000); border: 1px solid var(--line, #888); padding: 8px 10px; }
+.testpanel .tb-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.testpanel .btn { font-size: 11px; padding: 1px 6px; }
+.tb-why { margin: 8px 0; font-size: 13px; max-height: 50vh; overflow: auto; }
+.tb-why .up { color: var(--up, #9f9); } .tb-why .down { color: var(--down, #f99); }

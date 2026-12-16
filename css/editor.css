@@ -128,3 +128,9 @@ textarea.script { width: 100%; font: 13px/1.45 var(--mono); tab-size: 2; white-s
 .pv-choice { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .pv-end { color: var(--dim); border-top: 1px dashed var(--faint); padding-top: 6px; }
 .pv-err { color: var(--down); }
+
+/* simulate (js/editor/testing.js) */
+.sim-bar { height: 6px; border: 1px solid var(--faint); margin: 6px 0; }
+.sim-bar span { display: block; height: 100%; background: var(--hi); transition: width .2s; }
+.sim-out pre { font-size: 11px; white-space: pre-wrap; }
+tr.off td { color: var(--faint); }

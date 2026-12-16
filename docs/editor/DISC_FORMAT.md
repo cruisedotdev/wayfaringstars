@@ -183,5 +183,9 @@ len, gap, vol, bend? }` (ui/sfx.js `VOICES`). Missing fields fall back to the vo
 Disc items can carry `effects` (applied on buying, any kind).
 
 ### Reserved (stored, not compiled yet)
-`dates`/`gifts` top-level (use `romance.dates`, `cast.*.gifts`), `advanced` (pass 11),
-`testPresets` (pass 9).
+`dates`/`gifts` top-level (use `romance.dates`, `cast.*.gifts`), `advanced` (pass 11).
+
+### `testPresets` (editor only)
+`[{ id, name, phase: 'pre'|'play', careerYear, turn, seed, stats, roofs, apt, style, traits, m,
+flags: [names], bonds: { id: { met, bond, rivalry, rstage } }, seen: [ids], status, hail, record: {
+G1, G2, G3, OP } }]`. The game ignores them.

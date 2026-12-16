@@ -380,6 +380,15 @@ export async function runRace(game, io, race, opts = {}) {
     const order = [...rest, ...(dq ? [{ ...dq, behindM: tail + 50, marginM: 50, dq: true }] : []), { ...me, behindM: tail + 60, marginM: 60, dnf: true }].map((r, i) => ({ ...r, place: i + 1 }));
     result = { ...result, order, dnf: true };
   }
+  // Test mode (editor): the next race result forced to a place. Never set outside a test.
+  if (game.testForce?.place && !dnf) {
+    const want = Math.max(1, Math.min(result.order.length, game.testForce.place));
+    game.testForce = null;
+    const me = result.order.find((r) => r.isPlayer);
+    const rest = result.order.filter((r) => !r.isPlayer);
+    rest.splice(want - 1, 0, me);
+    result = { ...result, order: rest.map((r, i) => ({ ...r, place: i + 1, behindM: i === 0 ? 0 : (r.behindM || i * 0.5) })) };
+  }
   const summary = applyRaceResult(game, race, result, tactics);
   if (dnf) summary.rec.dnf = true;
   s.lastPlayerRun = race.generated ? null : { raceId: race.id, result: result.order.map((r) => ({ id: r.isPlayer ? 'player' : r.id, name: r.name, place: r.place, gapM: r.behindM })) };

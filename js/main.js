@@ -13,6 +13,7 @@ import { alertBox, h, win, btn, modal } from './ui/dom.js';
 import { phaseLabel, dateLabel } from './engine/calendar.js';
 import { installDev } from './ui/dev.js';
 import { installSfx, sfx } from './ui/sfx.js';
+import { isTest, startTest } from './ui/testmode.js';
 
 const app = {
   version: '2.0',
@@ -132,8 +133,10 @@ async function boot() {
   window.WFS = app; // handy in the console
   app.lib = { store: storeLib, shelf: shelfLib, Game }; // the same module instances, for the console and tools/smoke.py
   try { await initStore(); } catch (e) { console.error(e); }
-  titleScreen(app);
   app.ready = true;
+  // ?test: a test run from the editor (ui/testmode.js); afterwards, the title as usual.
+  if (isTest()) { await startTest(app); return; }
+  titleScreen(app);
 }
 
 boot();

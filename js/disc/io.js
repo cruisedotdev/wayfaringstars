@@ -136,7 +136,54 @@ export function validateDisc(disc, base) {
   if (q.trait && q.meter && src.includes(`"${q.trait}"`) && !world.paths[discPathId(disc)].meters[q.meter]) {
     errors.push({ where: 'meters', msg: `the "${q.trait}" trait trains the "${q.meter}" bar (config.qte): add a "${q.meter}" bar, or point config.qte.meter at one of yours` });
   }
+  warnings.push(...reachWarnings(disc, world));
   return { errors, warnings, world };
+}
+
+// Disc-only warnings (PLAN §5.6): events nothing can play, and flags set but never read.
+function reachWarnings(disc, world) {
+  const out = [];
+  const path = world.paths[discPathId(disc)];
+  const { testPresets, ...rest } = disc;
+  const src = JSON.stringify(rest) + JSON.stringify(path.rules);
+  // Ids something plays or queues: the prologue, queue/play/then/ending effects and fields, romance
+  // yes/no scenes. Anything with a date, a moment or an action plays on its own.
+  const called = new Set(path.prologue || []);
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    for (const [k, x] of Object.entries(v)) {
+      if (['queue', 'play', 'then', 'yes', 'no', 'ending'].includes(k)) {
+        if (typeof x === 'string') called.add(x);
+        else if (x && typeof x === 'object' && typeof x.id === 'string') called.add(x.id);
+      }
+      walk(x);
+    }
+  };
+  walk(rest);
+  walk(path.rules);
+  for (const ev of disc.events || []) {
+    if (ev.at || ev.trigger || ev.pool || called.has(ev.id)) continue;
+    out.push({ where: `event ${ev.id}`, msg: 'nothing plays it: no date, moment or action, and nothing queues it' });
+  }
+  // Flags the disc sets but never reads (the engine's couple.* and objective.* flags excepted).
+  const set = new Set();
+  const walkSet = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach(walkSet); return; }
+    for (const [k, x] of Object.entries(v)) {
+      if ((k === 'flags' || k === 'add') && x && typeof x === 'object' && !Array.isArray(x)) Object.keys(x).forEach((f) => set.add(f));
+      walkSet(x);
+    }
+  };
+  walkSet(rest);
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const f of set) {
+    if (/^(couple|objective)\./.test(f)) continue;
+    const read = new RegExp(`"(?:flag|notFlag)":"${esc(f)}"|\\bflags?\\.${esc(f)}\\b|\\bflags?\\[['"]${esc(f)}['"]\\]`).test(src);
+    if (!read) out.push({ where: 'flags', msg: `flag "${f}" is set but never read` });
+  }
+  return out;
 }
 
 export { compileDisc, discPathId };
