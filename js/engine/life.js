@@ -21,6 +21,8 @@ function pickText(game, list, ctx) {
   return t == null ? '' : typeof t === 'string' ? t : t.text;
 }
 
+const MORNING_KEYS = new Set(['energy', 'stress', 'train', 'fail', 'race']);
+
 export function rollMorning(game) {
   const s = game.state;
   const ctx = game.ctx();
@@ -41,7 +43,8 @@ export function rollMorning(game) {
   s.morning = { id: pick.id, label: pick.label, text, mods };
   if (mods.energy) game.addMeter('energy', mods.energy);
   if (mods.stress) game.addMeter('stress', mods.stress);
-  if (mods.worth && game.meterDef('worth')) game.addMeter('worth', mods.worth);
+  // Any other key that names a meter moves it (canon: Self-worth).
+  for (const [k, v] of Object.entries(mods)) if (!MORNING_KEYS.has(k) && v && typeof v === 'number' && game.meterDef(k)) game.addMeter(k, v);
   s.sleptEarly = false;
   return s.morning;
 }

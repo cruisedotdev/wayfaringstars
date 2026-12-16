@@ -177,7 +177,7 @@ export function recapModal(game, m) {
   const rows = [];
   if (m.races.length) rows.push(win('RACES', m.races.map((r) => h('div.kv2', h('span', h('span.tag', r.grade), ' ', r.name), h('span', { class: r.place === 1 ? 'up' : r.place > 5 ? 'down' : '' }, `${ordinal(r.place)} / ${r.field}`)))));
   if (m.stats.length) rows.push(win('TRAINING', h('div.recap-stats', m.stats.map((x) => h('span.tag', `${x.short} ${x.from}→${x.to} (${sign(x.to - x.from)})`)))));
-  const mrows = m.meters.map((x) => h('div.kv2', h('span.dim', x.label), h('span', { class: (x.id === 'stress' || x.id === 'fracture') ? (x.to > x.from ? 'down' : 'up') : (x.to > x.from ? 'up' : 'down') }, `${x.from} → ${x.to}`)));
+  const mrows = m.meters.map((x) => h('div.kv2', h('span.dim', x.label), h('span', { class: (x.id === 'stress' || game.meterDef(x.id)?.danger) ? (x.to > x.from ? 'down' : 'up') : (x.to > x.from ? 'up' : 'down') }, `${x.from} → ${x.to}`)));
   const money = m.money;
   mrows.push(h('div.kv2', h('span.dim', 'Money'), h('span', { class: money.to >= money.from ? 'up' : 'down' }, `${money.fmt(money.from)} → ${money.fmt(money.to)}`)));
   if (money.debtFrom || money.debtTo) mrows.push(h('div.kv2', h('span.dim', 'Debt'), h('span', { class: money.debtTo > money.debtFrom ? 'down' : 'up' }, `${money.fmt(money.debtFrom)} → ${money.fmt(money.debtTo)}`)));

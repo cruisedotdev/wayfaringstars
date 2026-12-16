@@ -12,8 +12,9 @@ import { AU_RACES } from './races_au.js';
 import { ART } from './art.js';
 import { RECORDS } from './records.js';
 import { COMMON_EVENTS } from './events_common.js';
+import { TACTICS } from './tactics.js';
 import { ITEMS, NEWEST, GIFT_PREFS, GIFT_BOND, GIFT_LINES_DEFAULT, SEND_HOME } from './shop.js';
-import { NOTICE_TABLE, CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from './cast_ai.js';
+import { NOTICE_TABLE, NOTICE_BOOST, CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from './cast_ai.js';
 import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
@@ -61,6 +62,7 @@ export function buildContent() {
     moods: MOODS,
     coreMeters: CORE_METERS,
     styles: STYLES,
+    tactics: TACTICS,
     // Day-to-day tables (content/life.js).
     romanceStages: ROMANCE_STAGES,
     mornings: MORNINGS,
@@ -70,7 +72,8 @@ export function buildContent() {
     ancestor: ancestorById,
     traits: TRAITS,
     cast: CAST,
-    knights: KNIGHTS,
+    // Named world racers outside the cast (canon: the Königsstätten knights): house and traits default.
+    knights: KNIGHTS.map((k) => ({ house: 'konigsstatten', traits: ['ironboots', 'doctrine'], ...k })),
     worldScript: WORLD_SCRIPT,
     nameParts: NAME_PARTS,
     houseScions: HOUSE_SCIONS,
@@ -94,5 +97,6 @@ export function buildContent() {
     castSeeDefault: CAST_SEE_DEFAULT,
     castActDefault: CAST_ACT_DEFAULT,
     noticeTable: NOTICE_TABLE,
+    noticeBoost: NOTICE_BOOST,
   };
 }

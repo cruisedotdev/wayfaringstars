@@ -63,8 +63,9 @@ export default {
     fracture: { label: 'Fracture', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Rises with losses, failed training, Stress 60+ and lost Self-worth. Falls with wins and Stress under 30.' },
     adaptation: { label: 'Adaptation', min: 0, max: 100, display: 'bar', start: 0, desc: 'Noise costs you less in races and training. At 70, you’ve adapted.' },
     // Self-worth. A bar with a word for where she is; some choices lock below a line (lockText).
-    // Every point lost also cracks her a little (onDrop: fracture per point).
-    worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 18, onDrop: { fracture: 3 },
+    // Every point lost also cracks her a little (onDrop: fracture per point). Rises shrink as it
+    // climbs (gainCurve: × max(floor, 1 − worth / per)).
+    worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 18, onDrop: { fracture: 3 }, gainCurve: { per: 100, floor: 0.2 },
       bands: [[0, 'Worthless'], [12, 'Low'], [25, 'Shaky'], [35, 'Steady'], [50, 'Sure'], [70, 'Proud']],
       desc: 'Low Self-worth locks some choices. Under 30, wins don’t raise it. Each point lost adds 3 Fracture.' },
   },
@@ -282,7 +283,18 @@ export default {
   mornings: MORNINGS,
   eveningText: EVENING_TEXT,
   sendHome: { to: 'your grandparents in Ibaraki' },
-  callHome: { label: 'Call Ibaraki', desc: 'Call your grandparents. Lowers stress.', cost: 1200, title: 'IBARAKI, LONG DISTANCE' },
+  callHome: { label: 'Call Ibaraki', desc: 'Call your grandparents. Lowers stress.', cost: 1200, title: 'IBARAKI, LONG DISTANCE',
+    lockIf: { trait: 'silence' }, lockReason: 'Deaf. You write letters instead.' },
+  // Meter changes the engine adds at fixed moments (engine/blocks.js lists them).
+  reactions: {
+    gateRefusal: { worth: -3 },
+    inquiry: { honor: -3 },
+    raceDrinkSeen: { honor: -4 },
+    giftLoved: { worth: 1 },
+    dateLoved: { worth: 2 },
+    loudDate: { adaptation: 2 },
+    callHome: { worth: 1 },
+  },
   castLife: DEPTH.castLife,
   giftLines: DEPTH.giftLines,
   refusals: REFUSALS,

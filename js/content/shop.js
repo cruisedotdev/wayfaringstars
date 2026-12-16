@@ -74,7 +74,7 @@ export const GIFT_LINES_DEFAULT = {
 
 // Sending money home to the grandparents in Ibaraki.
 export const SEND_HOME = [
-  { amount: 30000, standing: 1, stress: -2, worth: 1 },
-  { amount: 100000, standing: 2, stress: -4, worth: 2 },
-  { amount: 300000, standing: 4, stress: -6, worth: 3 },
+  { amount: 30000, standing: 1, stress: -2, m: { worth: 1 } },
+  { amount: 100000, standing: 2, stress: -4, m: { worth: 2 } },
+  { amount: 300000, standing: 4, stress: -6, m: { worth: 3 } },
 ];

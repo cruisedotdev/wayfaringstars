@@ -4,6 +4,7 @@ import { applyEffects } from './effects.js';
 import { evalCond, describeCond } from './conditions.js';
 import { racesThisTurn, eligibility } from './races.js';
 import { fieldFor, runnerFromNpc, oddsFor } from './world.js';
+import { adaptLevel } from './qte.js';
 import { fromPool } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
@@ -343,7 +344,7 @@ export async function performAction(game, io, sel, runRace) {
 function noiseStress(game, level) {
   const s = game.state;
   if (!level || !s.traits.some((t) => game.content.traits[t]?.race?.noiseSensitivity) || s.traits.some((t) => game.content.traits[t]?.race?.noiseImmune)) return 0;
-  const adapt = (s.m.adaptation ?? 0) / 100;
+  const adapt = adaptLevel(game) / 100;
   const plugs = s.owned?.earplugs ? 0.5 : 1;
   return Math.round(level * 3 * (1 - adapt * 0.85) * plugs);
 }

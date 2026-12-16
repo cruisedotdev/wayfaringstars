@@ -2,6 +2,7 @@
 import { h, clear, win, bar, btn, confirmBox } from './dom.js';
 import { grade, viceLevel, standingLabel } from '../engine/tables.js';
 import { standings, fieldFor } from '../engine/world.js';
+import { qteConfig, afflicted } from '../engine/qte.js';
 import { betBoard, FACILITIES, friendLevel } from '../engine/actions.js';
 import { programReview } from '../engine/progression.js';
 import { turnDate } from '../engine/calendar.js';
@@ -46,7 +47,7 @@ export function renderHub(io, model, resolve) {
   for (const [k, def] of Object.entries(game.path.meters || {})) {
     if (def.display === 'hidden') continue;
     if (def.display === 'band') { cond.push(bandRow(def, s.m[k] ?? 0)); continue; }
-    cond.push(meterRow(def.label, s.m[k] ?? 0, def.max ?? 100, def.danger && (s.m[k] ?? 0) >= 60 ? 'danger' : (k === 'adaptation' && s.m[k] >= 70 ? 'good' : ''), def.desc));
+    cond.push(meterRow(def.label, s.m[k] ?? 0, def.max ?? 100, def.danger && (s.m[k] ?? 0) >= 60 ? 'danger' : (k === qteConfig(game).meter && qteConfig(game).goodAt != null && s.m[k] >= qteConfig(game).goodAt ? 'good' : ''), def.desc));
   }
   const vices = Object.entries(game.content.coreMeters).filter(([, d]) => d.vice).map(([k, d]) => {
     const v = s.m[k] || 0;
@@ -203,7 +204,7 @@ function goalWindow(game) {
 // ── panels ──
 function trainPanel(game, a, choose) {
   const s = game.state;
-  const sensitive = s.traits.includes('hyperacusis');
+  const sensitive = afflicted(game);
   return h('div', h('div.head', h('span.t', 'TRAIN'), h('span.dim', `Fail risk ${Math.round(a.options[0].fail * 100)}%`)),
     h('div.opt-list', a.options.map((o) => {
       const [lo, hi] = o.gains[o.stat];

@@ -2,7 +2,6 @@
 import { StateRNG } from './rng.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
-import { hasTrait } from './conditions.js';
 
 export const SAVE_VERSION = 2;
 
@@ -121,42 +120,56 @@ export class Game {
     if (k === 'standing' && this.state.m[k] < before) this.state.flags._standingHitAt = this.state.absTurn;
   }
 
-  // Traits that bend meter gains: Depressed doubles stress and blunts relief; Numb halves stress
-  // and stops self-worth rising. A bad stretch blunts relief too. Self-worth gains also shrink as
-  // it climbs. Used by addMeter and effects.js.
+  // The traits in force: her own, plus whatever they count as (traits.js `as`), each once.
+  activeTraits() {
+    const own = this.state.traits || [];
+    const out = [];
+    for (const t of own) {
+      if (!out.includes(t)) out.push(t);
+      for (const a of this.content.traits?.[t]?.as || []) if (!out.includes(a)) out.push(a);
+    }
+    return out;
+  }
+
+  // Trait modifiers (traits.js `mods`) bend meter changes: `gain[meter]` multiplies rises,
+  // `relief[meter]` multiplies drops. Canon: Depressed doubles stress, Numb halves it and stops
+  // Self-worth rising. A bad stretch blunts stress relief too. A meter's own `gainCurve`
+  // (path.meters) shrinks rises as it climbs. Stress rises are always whole numbers. Used by
+  // addMeter and effects.js.
   scaleGain(k, v) {
-    const t = (this.state.traits || []).concat(hasTrait(this, 'numb') ? ['numb'] : []);
-    if (k === 'stress' && v < 0) {
-      const S = this.content.config.stress || {};
+    const mods = this.activeTraits().map((t) => this.content.traits?.[t]?.mods).filter(Boolean);
+    if (v < 0) {
       let f = 1;
-      if (t.includes('depressed')) f *= S.depressedRelief ?? 1;
-      if (this.inStretch()) f *= S.stretchRelief ?? 1;
+      for (const m of mods) if (m.relief?.[k] != null) f *= m.relief[k];
+      if (k === 'stress' && this.inStretch()) f *= this.content.config.stress?.stretchRelief ?? 1;
       return f === 1 ? v : Math.round(v * f);
     }
     if (!(v > 0)) return v;
-    if (k === 'stress') {
-      if (t.includes('depressed')) v *= 2;
-      if (t.includes('numb')) v *= 0.5;
-      return Math.round(v);
-    }
-    if (k === 'worth') {
-      if (t.includes('numb')) return 0;
-      return Math.round(v * Math.max(0.2, 1 - (this.state.m.worth ?? 0) / 100));
-    }
-    return v;
+    let f = 1;
+    let touched = k === 'stress';
+    for (const m of mods) if (m.gain?.[k] != null) { f *= m.gain[k]; touched = true; }
+    if (f === 0) return 0;
+    v *= f;
+    const curve = this.meterDef(k)?.gainCurve;
+    if (curve) { v *= Math.max(curve.floor ?? 0, 1 - (this.state.m[k] ?? 0) / (curve.per ?? 100)); touched = true; }
+    return touched ? Math.round(v) : v;
   }
 
-  // Positive bond changes grow slowly (config.bondGain), and are halved again while Numb.
-  // Tyrannical (traits.js `bondMult`, `bondExempt`) cuts them harder, for everyone but the exempt.
+  // Positive bond changes grow slowly (config.bondGain). Trait modifiers cut them further
+  // (`mods.bondGain`; canon: Numb halves them, Tyrannical quarters them with no floor of 1), except
+  // toward anyone a held trait exempts (`bondExempt`; canon: Tyrannical exempts Zange).
   scaleBond(v, id) {
     if (!(v > 0)) return v;
     let f = this.content.config.bondGain ?? 1;
     const exempt = (this.state.traits || []).some((t) => this.content.traits?.[t]?.bondExempt?.includes(id));
-    if (hasTrait(this, 'numb') && !exempt) f /= 2;
     let floor = 1;
-    for (const t of this.state.traits || []) {
-      const T = this.content.traits?.[t];
-      if (T?.bondMult != null && !(T.bondExempt || []).includes(id)) { f *= T.bondMult; floor = 0; }
+    if (!exempt) {
+      for (const t of this.activeTraits()) {
+        const m = this.content.traits?.[t]?.mods;
+        if (m?.bondGain == null) continue;
+        f *= m.bondGain;
+        if (m.bondNoFloor) floor = 0;
+      }
     }
     // A path can freeze a bond outright (path.bondFrozen → true: no gains at all).
     if (id && this.path?.bondFrozen?.(this, id)) return 0;

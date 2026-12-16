@@ -30,6 +30,7 @@ import { romanceTick } from './romance.js';
 import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
 import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
+import { reaction } from './blocks.js';
 
 export async function runGame(game, io) {
   const s = game.state;
@@ -276,7 +277,7 @@ export async function runRace(game, io, race, opts = {}) {
     await io.check({ label: 'Willpower', chance: odds, success: ok });
     if (!ok) {
       await io.line({ text: 'Your legs won’t take you in. You just stand there, shaking, until two attendants walk you off the track.', style: 'narr' });
-      await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...(game.meterDef('worth') ? { worth: -3 } : {}) } }, game.ctx()));
+      await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...reaction(game, 'gateRefusal') } }, game.ctx()));
       await io.sceneEnd({});
       game.log(`Wouldn’t go into the gate for the ${race.name}.`);
       s.ranRaceId = race.id; // already paid for it in standing; no second penalty as a scratch
@@ -384,7 +385,7 @@ export async function runRace(game, io, race, opts = {}) {
     game.log(`${race.name}: did not finish.`);
     await io.notify(['Did not finish.', ...summary.lines.map((l) => l.text)].join(' · '));
   } else await io.raceResult(result, summary);
-  await recklessAftermath(game, io, tactics);
+  await tacticAftermath(game, io, tactics);
   // Broken off mid-race: the story already said what happened; no papers, no scalps.
   if (dnf) return;
   // First time beating one of the world's top five: her scene (trigger 'scalp', gated on the
@@ -560,16 +561,22 @@ async function yearEnd(game, io) {
   if (lines.length) await io.notify(`NEW YEAR ${s.time.year}: ${lines.map((l) => l.text).join(' · ')}`);
 }
 
-// Numb Lüft's reckless tactics cost something after the line: the stewards, or her legs.
-async function recklessAftermath(game, io, tactics) {
+// Tactics with a cost after the line (content/tactics.js `after`; canon: the reckless moves bring
+// the stewards, or cost her legs). Checked in catalogue order, each tactic once.
+async function tacticAftermath(game, io, tactics) {
   const lines = [];
-  if (tactics.includes('barge') && game.rng.next() < 0.45) {
-    lines.push('Stewards’ inquiry: you went through them.', ...applyEffects({ m: { standing: -8, honor: -3 } }, game.ctx()).map((l) => l.text));
-  }
-  if (tactics.includes('redline')) {
-    const eff = { m: { energy: -15 } };
-    if (game.rng.next() < 0.3) eff.injury = { name: 'Torn hamstring', turns: 3 };
-    lines.push(...applyEffects(eff, game.ctx()).map((l) => l.text));
+  const done = new Set();
+  for (const seg of Object.values(game.content.tactics)) {
+    for (const t of seg) {
+      const a = t.after;
+      if (!a || done.has(t.id) || !tactics.includes(t.id)) continue;
+      done.add(t.id);
+      if (a.chance != null && !(game.rng.next() < a.chance)) continue;
+      const eff = { m: { ...(a.m || {}), ...(a.reaction ? reaction(game, a.reaction) : {}) } };
+      if (a.injury && game.rng.next() < a.injury.chance) eff.injury = { name: a.injury.name, turns: a.injury.turns };
+      if (a.note) lines.push(a.note);
+      lines.push(...applyEffects(eff, game.ctx()).map((l) => l.text));
+    }
   }
   if (lines.length) await io.notify(lines.join(' · '));
 }

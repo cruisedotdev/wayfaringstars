@@ -112,6 +112,12 @@ export const NOTICE_TABLE = {
 };
 
 // Recap lines when cast members spend time with each other: '{a}' and '{b}' are short names.
+// Someone notices drinking more once things are serious: from romance stage `rstage` her chance is
+// multiplied by `mult`, up to `max` (engine/vice.js noticeRolls).
+export const NOTICE_BOOST = {
+  khan: { rstage: 3, mult: 1.5, max: 0.95 },
+};
+
 export const CAST_SEE_DEFAULT = ['{a} spent an evening with {b}.', '{a} and {b} got lunch.', '{a} found {b} on the track and stayed for a lap.'];
 export const CAST_ACT_DEFAULT = {
   train: ['{a} trained hard for two weeks straight.'],

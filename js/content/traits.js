@@ -6,6 +6,13 @@
 //   intimidate        — bonus to intimidation attempts (0..1)
 //   awareness         — +/- to positioning reads (corner blocks, thread-the-gap)
 //   bigStage          — bonus in G1s / big crowds (fraction of speed)
+// `mods` bend the player's meters and bonds (engine/game.js scaleGain / scaleBond):
+//   gain: { meter: × }   multiplies rises (0 stops them)
+//   relief: { meter: × } multiplies drops
+//   bondGain: ×          multiplies bond rises, except toward anyone in a held trait's `bondExempt`
+//   bondNoFloor: true    with bondGain, a rise can round down to 0 (otherwise at least 1)
+// `unlocks: { evening: [optionIds] }` opens extra evening options while the trait is held.
+// `as: [traitIds]` makes the trait count as those too (their mods, unlocks and checks apply).
 
 export const TRAITS = {
   hyperacusis: {
@@ -18,19 +25,24 @@ export const TRAITS = {
     name: 'Depressed',
     kind: 'curse',
     desc: 'Everything’s been gray since the stairs. Stress hits you twice as hard, and some days it decides what you do instead of you.',
+    mods: { gain: { stress: 2 }, relief: { stress: 1 } },
   },
   numb: {
     name: 'Numb',
     kind: 'scar',
     desc: 'You stopped caring the night you turned the dial up.',
+    mods: { gain: { stress: 0.5, worth: 0 }, bondGain: 0.5 },
+    unlocks: { evening: ['trouble'] },
   },
-  // Counts as Numb everywhere (`as`), cuts every bond gain but Zange's hard (`bondMult`,
-  // `bondExempt`, engine/game.js scaleBond), and words the reckless race moves the way she means them.
+  // Counts as Numb everywhere (`as`), cuts every bond gain but Zange's hard (`mods.bondGain`,
+  // `bondExempt`, engine/game.js scaleBond), and words the reckless race moves the way she means them
+  // (content/tactics.js `alt`).
   tyrannical: {
     name: 'Tyrannical',
     kind: 'scar',
     desc: 'You had your sister broken for a ring. You feel about as much as Numb lets you, and nobody gets close anymore. Except Zange.',
-    as: ['numb'], bondMult: 0.25, bondExempt: ['zange'], cruelTactics: true,
+    as: ['numb'], bondExempt: ['zange'],
+    mods: { bondGain: 0.25, bondNoFloor: true },
   },
   zangeShadow: {
     name: 'Zange at Your Back',

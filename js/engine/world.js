@@ -57,10 +57,10 @@ export function initWorld(game) {
   }
   // The named cast.
   addCastNpcs(s, game.content);
-  // Königsstätten knights.
+  // Named world racers outside the cast (canon: the Königsstätten knights). They retire late.
   for (const k of game.content.knights) {
     const npc = makeNpc(game, rng, 'EU', rng.int(3, 5), k.talent);
-    npc.n = k.name; npc.h = 'konigsstatten'; npc.st = k.style; npc.tr = ['ironboots', 'doctrine']; npc.knight = true;
+    npc.n = k.name; npc.h = k.house; npc.st = k.style; npc.tr = [...(k.traits || [])]; npc.knight = true;
     addNpc(game, npc);
   }
   prewarm(game, rng);

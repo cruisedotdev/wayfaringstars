@@ -85,13 +85,11 @@ export const CONFIG = {
   },
 
   // ---- Stress pressure ----
-  //   depressedRelief: anything that lowers stress does this much of it while Depressed.
   //   stretch: every so often a bad stretch starts (pool `stretch:start` plays its scene): for
-  //   `turns` turns stress rises by `perTurn` each turn (before Depressed doubles it) and relief is
+  //   `turns` turns stress rises by `perTurn` each turn (before trait modifiers, e.g. Depressed doubling it) and relief is
   //   blunted by `stretchRelief`. `chance` per turn once `gap` turns have passed since the last.
   //   `firstYear` overrides those in the first Program year.
   stress: {
-    depressedRelief: 1,
     stretchRelief: 0.5,
     stretch: { chance: 0.1, gap: 8, turns: [3, 5], perTurn: 7, firstYear: { chance: 0.05, perTurn: 5 } },
     trustBond: 35,           // time with someone only lowers stress from this bond up
@@ -103,7 +101,12 @@ export const CONFIG = {
   // least `min` and at most `max`. Past `max`, noise lines play as plain narration; if a window
   // reaches its last turn with fewer than `min`, an everyday noise scene plays (pool noise:ambient).
   // A race only gets one if its crowd noise is at least `raceMinNoise` (G3 = 2).
+  // The affliction itself: `trait` turns them on, `meter` is what they train (and what dulls noise in
+  // races and training), `doneFlag` switches them off for good once set, `firstNote` follows the
+  // first one ({ms} and {firstMs} in seconds), `goodAt` colours the meter as good from that value.
   qte: {
+    trait: 'hyperacusis', meter: 'adaptation', doneFlag: 'adapted', goodAt: 70,
+    firstNote: 'Quicktime events from now on last {ms} seconds instead of {firstMs}. They only stop if you find a way to deal with your hyperacusis.',
     firstMs: 12000, ms: 6000, window: 4, min: 1, max: 2, raceMinNoise: 2,
     perfect: 0.06, quiet: 0.33, loud: 0.66,
     effects: { perfect: { adaptation: 3 }, quiet: null, loud: { stress: 2 }, peak: { stress: 4, adaptation: -2 } },

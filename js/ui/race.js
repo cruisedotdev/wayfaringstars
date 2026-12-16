@@ -3,6 +3,7 @@ import { h, clear, win, bar, btn, sleep, modalOpen } from './dom.js';
 import { SEGMENTS } from '../engine/racesim.js';
 import { lengthsShort, ordinal, marginText } from '../engine/util.js';
 import { qteWidget } from './qte.js';
+import { hearsNoise } from '../engine/qte.js';
 import { sfx } from './sfx.js';
 
 // Lane strip width in characters: fits the window (≈7.8px per glyph at 13px, ~34 chars of labels).
@@ -18,7 +19,7 @@ export class RaceView {
     const s = this.game.state;
     const stage = io.stage;
     clear(stage);
-    const sensitive = s.traits.includes('hyperacusis') && !s.traits.includes('silence');
+    const sensitive = hearsNoise(this.game);
     this.courseEl = h('div.course');
     this.lanesEl = h('div.lanes');
     this.commEl = h('div.commentary');

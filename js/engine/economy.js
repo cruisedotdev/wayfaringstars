@@ -3,6 +3,7 @@
 import { evalCond } from './conditions.js';
 import { SeededRNG } from './rng.js';
 import { fmtMoney } from './util.js';
+import { reaction } from './blocks.js';
 
 export function support(game) {
   const s = game.state;
@@ -130,7 +131,8 @@ export function sendHome(game, idx) {
   const st = already ? Math.round(o.stress / 2) : o.stress;
   game.addMeter('stress', st);
   if (st) lines.push({ text: `Stress ${st}`, tone: 'up' });
-  if (game.meterDef('worth') && !already) game.addMeter('worth', o.worth);
+  // Path meters the row moves (canon: Self-worth), on the first send each month.
+  if (!already) for (const [k, d] of Object.entries(o.m || {})) if (game.meterDef(k)) game.addMeter(k, d);
   if (!s.flags.homeReplyAt || s.flags.homeReplyAt < s.absTurn) s.flags.homeReplyAt = s.absTurn + 2;
   game.log(`Sent ${fmtMoney(o.amount)} to ${game.path.sendHome.to}.`);
   return lines;
@@ -168,7 +170,7 @@ export function giftOutcome(game, castId, itemId) {
   const specific = gl?.[castId]?.items?.[base];
   const pool = specific?.length ? specific : lines;
   const text = pool[Math.floor(game.rng.next() * pool.length)].replace(/\{who\}/g, game.name(castId));
-  return { tier, text, eff: { bond: { [castId]: game.content.giftBond[tier] ?? 2 }, inv: { [itemId]: -1 }, ...(tier === 'love' && game.meterDef('worth') ? { m: { worth: 1 } } : {}) } };
+  return { tier, text, eff: { bond: { [castId]: game.content.giftBond[tier] ?? 2 }, inv: { [itemId]: -1 }, ...(tier === 'love' && Object.keys(reaction(game, 'giftLoved')).length ? { m: reaction(game, 'giftLoved') } : {}) } };
 }
 
 export function logGift(game, castId, itemId) {

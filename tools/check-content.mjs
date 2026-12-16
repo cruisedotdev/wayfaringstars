@@ -156,6 +156,47 @@ for (const [id, c] of Object.entries(cast)) {
 }
 for (const ws of content.worldScript) { if (!raceIds.has(ws.race)) err('WORLD_SCRIPT', `unknown race ${ws.race}`); for (const id of ws.order) if (!cast[id]) err('WORLD_SCRIPT', `unknown cast ${id}`); }
 
+// The generic blocks (PLAN §4.2): trait mods/unlocks, tactics, reactions, the quicktime affliction.
+const REACTION_MOMENTS = new Set(['gateRefusal', 'inquiry', 'raceDrinkSeen', 'giftLoved', 'dateLoved', 'loudDate', 'callHome']);
+const MOD_KEYS = new Set(['gain', 'relief', 'bondGain', 'bondNoFloor']);
+const TRAIT_KEYS = new Set(['name', 'kind', 'desc', 'race', 'mods', 'unlocks', 'as', 'bondExempt']);
+const EVENING_UNLOCKS = new Set(['trouble']);
+for (const [id, t] of Object.entries(content.traits)) {
+  const where = `trait ${id}`;
+  for (const k of Object.keys(t)) if (!TRAIT_KEYS.has(k)) err(where, `unknown trait key "${k}"`);
+  for (const k of Object.keys(t.mods || {})) if (!MOD_KEYS.has(k)) err(where, `mods: unknown key "${k}"`);
+  for (const k of [...Object.keys(t.mods?.gain || {}), ...Object.keys(t.mods?.relief || {})]) if (!meterIds.has(k)) err(where, `mods: unknown meter "${k}"`);
+  for (const a of t.as || []) if (!traitIds.has(a)) err(where, `as: unknown trait "${a}"`);
+  for (const c of t.bondExempt || []) if (!cast[c]) err(where, `bondExempt: unknown cast "${c}"`);
+  for (const [kind, ids] of Object.entries(t.unlocks || {})) {
+    if (kind !== 'evening') err(where, `unlocks: unknown kind "${kind}"`);
+    for (const u of ids) if (!EVENING_UNLOCKS.has(u)) err(where, `unlocks.evening: unknown option "${u}"`);
+  }
+}
+for (const [seg, list] of Object.entries(content.tactics)) for (const t of list) {
+  const where = `tactic ${seg}.${t.id}`;
+  if (t.needTrait && !traitIds.has(t.needTrait)) err(where, `needTrait: unknown trait "${t.needTrait}"`);
+  for (const a of t.alt || []) if (!traitIds.has(a.trait)) err(where, `alt: unknown trait "${a.trait}"`);
+  if (t.after?.reaction && !REACTION_MOMENTS.has(t.after.reaction)) err(where, `after.reaction: unknown moment "${t.after.reaction}"`);
+  for (const k of Object.keys(t.after?.m || {})) if (!meterIds.has(k)) err(where, `after.m: unknown meter "${k}"`);
+}
+for (const p of Object.values(content.paths)) {
+  for (const [moment, m] of Object.entries(p.reactions || {})) {
+    if (!REACTION_MOMENTS.has(moment)) err(`path ${p.id}`, `reactions: unknown moment "${moment}"`);
+    for (const k of Object.keys(m)) if (!meterIds.has(k)) err(`path ${p.id}`, `reactions.${moment}: unknown meter "${k}"`);
+  }
+  for (const [k, d] of Object.entries(p.meters || {})) if (d.gainCurve && !(d.gainCurve.per > 0)) err(`path ${p.id}`, `meters.${k}.gainCurve: needs per > 0`);
+  if (p.callHome?.lockIf) checkCond(p.callHome.lockIf, `path ${p.id} callHome.lockIf`);
+}
+{
+  const q = content.config.qte || {};
+  if (q.trait && !traitIds.has(q.trait)) err('config.qte', `trait: unknown trait "${q.trait}"`);
+  if (q.meter && !meterIds.has(q.meter)) err('config.qte', `meter: unknown meter "${q.meter}"`);
+  for (const [tier, e] of Object.entries(q.effects || {})) for (const k of Object.keys(e || {})) if (!meterIds.has(k)) err('config.qte', `effects.${tier}: unknown meter "${k}"`);
+}
+for (const [id, nb] of Object.entries(content.noticeBoost || {})) if (!cast[id]) err('noticeBoost', `unknown cast "${id}"`);
+for (const r of Object.values(content.calendar.byId)) if (r.theme && !cast[r.theme]) err(`race ${r.id}`, `theme: unknown cast "${r.theme}"`);
+
 // Flags read somewhere but never written anywhere in the content source (heuristic).
 const src = [];
 const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) src.push(readFileSync(p, 'utf8')); } };
