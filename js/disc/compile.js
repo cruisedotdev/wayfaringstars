@@ -134,7 +134,8 @@ function compileGoals(disc, config) {
   if (!G.program) return config;
   const rules = {};
   for (const [k, r] of Object.entries(G.program.rules || {})) rules[k] = { lines: r.lines || r.items.map((i) => i.label), items: r.items };
-  return { ...config, programRules: { ...config.programRules, ...rules }, ...(G.program.years ? { programYears: G.program.years } : {}) };
+  // With a `default`, the disc's rules are the whole set; without one, they replace canon's year by year.
+  return { ...config, programRules: rules.default ? rules : { ...config.programRules, ...rules }, ...(G.program.years ? { programYears: G.program.years } : {}) };
 }
 
 // opts.assetUrl(path) → a playable URL for an `assets/…` path (the browser: blob URLs from the

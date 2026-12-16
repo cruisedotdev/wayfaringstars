@@ -330,6 +330,16 @@ function blankDisc({ title, author, name }) {
 }
 
 async function newProject() {
+  const kind = await modal((close) => win('NEW DISC', [
+    h('p.dim', 'Start from:'),
+    h('div.actions', { style: { justifyContent: 'flex-start', flexWrap: 'wrap' } },
+      btn('Tracen Template', () => close('template'), { cls: 'on', title: 'The game’s world without Lüft: the cohort, the world’s best, the calendar' }),
+      btn('Blank', () => close('blank'), { title: 'An empty career' }),
+      btn('Cancel', () => close(null))),
+    h('p.fh', 'Tracen Template: the game’s Tracen and world, without Lüft. Blank: nothing but the rules.'),
+  ]));
+  if (kind === 'template') return newFromTemplate();
+  if (kind !== 'blank') return;
   const title = h('input', { type: 'text', placeholder: 'Disc title' });
   const author = h('input', { type: 'text', placeholder: 'Your name' });
   const name = h('input', { type: 'text', placeholder: 'Her full name' });
@@ -342,6 +352,43 @@ async function newProject() {
   ]));
   if (!got) return;
   const project = { id: newId(), name: got.title, disc: blankDisc(got), assets: {}, created: Date.now(), updated: Date.now() };
+  await ed.db.put('projects', project);
+  openProject(project);
+}
+
+// The Tracen Template wizard (PLAN §1): seat, roommate, house. All of it changes later.
+const ROOMMATES = [['khan', 'Agnes Khan'], ['manowar', 'Man O’ War'], ['flight', 'Agnes Flight'], ['flora', 'Agnes Flora'], ['', 'No one (a single room)']];
+async function newFromTemplate() {
+  let tpl;
+  try { tpl = await (await fetch('presets/tracen-template.json', { cache: 'no-cache' })).json(); } catch (e) { await alertBox('NO TEMPLATE', `The template didn’t load: ${e.message}`); return; }
+  const title = h('input', { type: 'text', placeholder: 'Disc title' });
+  const author = h('input', { type: 'text', placeholder: 'Your name' });
+  const name = h('input', { type: 'text', placeholder: 'Her full name' });
+  const seat = h('select', {}, h('option', { value: 'program' }, 'A WS Program seat (yearly goals, expelled if missed)'), h('option', { value: 'regular' }, 'A regular Tracen student (no Program goals)'));
+  const room = h('select', {}, ROOMMATES.map(([v, l]) => h('option', { value: v }, l)));
+  const houses = Object.entries(ed.base.houses).map(([id, x]) => [id, x.name || id]);
+  const house = h('select', {}, h('option', { value: 'none' }, 'No house'), houses.map(([v, l]) => h('option', { value: v }, l)));
+  const got = await modal((close) => win('TRACEN TEMPLATE', [
+    h('p.dim', 'Tracen, the exchange cohort, the world’s best and the whole calendar, without Lüft. All of these can be changed later, in Protagonist and Goals.'),
+    h('label.f', h('span.fl', 'Title'), title),
+    h('label.f', h('span.fl', 'Author'), author),
+    h('label.f', h('span.fl', 'Protagonist'), name, h('span.fh', 'Fixed for players. You can still change it here.')),
+    h('label.f', h('span.fl', 'Seat'), seat),
+    h('label.f', h('span.fl', 'Roommate'), room),
+    h('label.f', h('span.fl', 'House'), house),
+    h('div.actions', btn('Cancel', () => close(null)), btn('Create', () => close({ title: title.value.trim() || 'Untitled', author: author.value.trim(), name: name.value.trim() || 'New Runner', seat: seat.value, room: room.value, house: house.value }), { cls: 'on' })),
+  ]));
+  if (!got) return;
+  const disc = tpl;
+  disc.meta = { ...disc.meta, id: newId(), title: got.title, author: got.author, version: '0.1.0', subtitle: '' };
+  const taken = new Set(Object.keys(disc.cast || {}));
+  disc.protagonist = { ...disc.protagonist, id: slugId(got.name, taken), name: got.name, house: got.house };
+  const start = (disc.protagonist.start ||= {});
+  start.flags = { ...(start.flags || {}) };
+  start.bonds = { ...(start.bonds || {}) };
+  if (got.room) { start.flags[`roommate_${got.room}`] = true; start.bonds[got.room] = { met: true, bond: 20 }; }
+  if (got.seat === 'regular') { start.flags.regularStudent = true; disc.goals = { ...(disc.goals || {}), program: { rules: { default: { items: [] } } } }; }
+  const project = { id: newId(), name: got.title, disc, assets: {}, created: Date.now(), updated: Date.now() };
   await ed.db.put('projects', project);
   openProject(project);
 }

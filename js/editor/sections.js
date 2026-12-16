@@ -10,6 +10,7 @@ import { condBuilder } from './builders.js';
 import { previewPanel } from './preview.js';
 import { PASS8_SECTIONS } from './sections8.js';
 import { testSection } from './testing.js';
+import { librarySection } from './library.js';
 
 const STAT_IDS = ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'];
 const RESERVED_METERS = ['energy', 'stress', 'mood', 'money', 'debt', 'renown', 'standing', 'alcohol', 'gambling'];
@@ -408,6 +409,7 @@ const eventsSection = {
         if (!(await confirmBox('DELETE', `Delete the event ${id}?`, 'Delete'))) return;
         const l = [...ed.disc.events]; l.splice(i, 1); ed.set(['events'], l, { structural: true }); ed.go('events');
       }, { cls: 'small' })),
+      ed.get([...E, 'draft']) ? group('COPIED FROM THE GAME: NOTES', [h('ul.lib-notes', [].concat(ed.get([...E, 'draft'])).map((n) => h('li', n))), btn('Done with these', () => { ed.set([...E, 'draft'], undefined, { structural: true }); ed.rerender(); }, { cls: 'small' })]) : null,
       group('EVENT', grid([
         renameField(ed, 'events', E),
         field('Title', text(ed, [...E, 'title'])),
@@ -481,5 +483,5 @@ const rawSections = RAW.map(([id, label, note]) => ({
   },
 }));
 
-export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, testSection, ...rawSections];
+export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, librarySection, testSection, ...rawSections];
 export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));

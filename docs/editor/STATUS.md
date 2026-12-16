@@ -217,6 +217,39 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   with the setup applied), test page: toolbar, why-not on an event, fire an event, force #1 and skip
   4 turns, 0 saves written. `npm run check`, `npm run sim` work.
 
+### Pass 10: library and Tracen Template
+- **Library** section (`js/editor/library.js`): every canon character (Copy in: profile + racing
+  only: name, short, colour, bio, house, voice tick, racer stats/apts/style/traits/circuit/schedule/
+  star) and every canon scene (search, filter by group, read-only script view, Copy into disc as a
+  draft). A copied scene loses any code (counted in a note) and gets notes in a COPIED FROM THE GAME
+  box on its Events page: written for Lüft's career, mentions Lüft, speakers the disc lacks, canon
+  flags it reads, timing kept. "Done with these" clears them.
+- **Tracen Template** (`tools/build-template.mjs` → `presets/tracen-template.json`, `npm run
+  template`): built from canon by rule, so it follows canon. 43 characters: the cohort as major
+  (Khan, König, Caviar, Man O' War, Flight, Flora; romance off), world racers, cameos, staff,
+  announcers, the Königsstätten elders. Left out: Lüft, Zange, Linder, the grandparents, Dr. Ono,
+  the inner voice. Khan's reach/mail set like the rest of the cohort (her canon numbers are the
+  roommate's). Living-cast words, chatter, canon cameos and the cohort's Socialize/invite/evening/
+  gift/date scenes are kept only if they don't lean on Lüft (her name, her flags, her bars, her
+  sister/grandparents/noise; list in the script). Result: 47 canon scenes kept, 151 left out; 10
+  new reference scenes; 2 endings. Plays headless to its endings; 3 Program reviews pass.
+- **Wizard**: NEW DISC → Tracen Template or Blank. Template asks title, author, her name, seat (WS
+  Program, or a regular student with no Program goals), roommate (Khan, Man O' War, Flight, Flora,
+  or no one), house; says all of it can be changed later (it's all in Protagonist and Goals).
+- **Drafts for you** (`docs/editor/template/`): `scenes.txt` (10 reference scenes, drafted by a
+  helper agent after reading WRITING_STUDY 6.0/14/16/17 and CONTINUITY; I read through them),
+  `endings.txt` (2 endings, mine), `bios.txt` (Khan without "Your roommate", Spießkönig without
+  Eureka, the trainer without "WS Program": fewest words changed). **`TEMPLATE_DRAFTS.docx`**
+  holds all three, one paragraph per line. Edit it in LibreOffice, then `npm run template:import`
+  (pulls the text back and rebuilds the template). Tested: a LibreOffice-resaved copy imports back
+  byte for byte. `node tools/template-docx.mjs build` won't overwrite the DOCX without `--force`.
+- Engine/format: a disc `goals.program.rules.default` now replaces canon's goals for every year
+  (before, canon's year 1 stayed); an empty goal list is allowed (no goals that year). Checker: flags
+  the engine sets (summitEnd, worldNo1…) count as set; a romanceable major character without yes/no
+  scenes is an error (Make a move would crash). Condition builder: one-of words are checkboxes.
+- Golden ✓, check-content unchanged, browser: template wizard (regular student, Flora, Mejiro) →
+  0 errors, 43 characters, 57 events; scenes open in the block editor.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -288,6 +321,14 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 9: the "unreachable endings" check is the simulate report's "never reached" list, not a
   static check (an ending's condition can depend on anything).
 - Pass 9: test presets are stored in the disc and go out with the export; the game ignores them.
+- Pass 10 (§9 cameo pool written to Lüft): dropped the ones that lean on her, didn't neutralize
+  them (neutralizing means rewriting your approved text). 25 of 46 cameos stay.
+- Pass 10: the same rule for the cohort's own scenes and words, which drops a lot: Khan keeps no
+  invites or mail (all 49 were written as Lüft's roommate/love interest), König keeps no
+  Socialize scenes. See question 3.
+- Pass 10: the template's ids for kept canon scenes are `tracen.*` (canon's `luft.*` renamed).
+- Pass 10: reference scenes play at turn start, 20% a turn, once, after she's met who's in them;
+  the Director's hello is week one; the Flora scenes stop after 2003 (she leaves in canon).
 
 ## Questions for you
 
@@ -295,6 +336,12 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
    indents with `if …:` / `else:`, options as `* text` with `@settings`, commands in `[brackets]`,
    conditions and effects written the way the game's source writes them. Anything you'd rather
    read differently?
+
+3. **The template's cohort is thin in places** after leaving out what's written to Lüft: Khan has
+   no invites or keitai mail, König has no Socialize scenes, Man O' War one evening. Want a second
+   drafting round (same DOCX route) for those, or leave them for disc authors?
+4. **Read `docs/editor/template/TEMPLATE_DRAFTS.docx`**: the 10 reference scenes, 2 endings and 3
+   bio edits are unreviewed drafts. The template uses them until you edit them.
 
 2. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
    replaced) reads it: a claimed oath keeps the inheritance after a revoke and pulls 25% harder.

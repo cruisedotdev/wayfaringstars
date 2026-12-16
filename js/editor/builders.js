@@ -77,6 +77,16 @@ export function litIn(value, onChange, placeholder = '') {
   return el;
 }
 
+// One or more of a few words: one checked → the word, several → a list.
+function oneOfBoxes(words, value, put) {
+  const cur = new Set([].concat(value ?? []));
+  return h('span.multi', words.map((w) => h('label.chk', h('input', { type: 'checkbox', checked: cur.has(w) || null, onchange: (e) => {
+    if (e.target.checked) cur.add(w); else cur.delete(w);
+    const l = words.filter((x) => cur.has(x));
+    put(l.length === 0 ? undefined : l.length === 1 ? l[0] : l);
+  } }), h('span', w))));
+}
+
 // ───────────────────────── conditions ─────────────────────────
 const condGroups = () => {
   const g = {};
@@ -157,7 +167,7 @@ export function condBuilder(ed, cond, set, { rerender, allowEmpty = true } = {})
         parts.push(el, h('datalist', { id: dl }, L.flag.map(([f]) => h('option', { value: f }))));
         break;
       }
-      case 'oneOf': parts.push(info.words ? sel(info.words.map((w) => [w, w]), Array.isArray(c[k]) ? c[k][0] : c[k], (v) => upd({ [k]: v }), { empty: '—' }) : textIn(Array.isArray(c[k]) ? c[k].join(',') : c[k], (v) => upd({ [k]: v && v.includes(',') ? v.split(',').map((x) => x.trim()) : v }))); break;
+      case 'oneOf': parts.push(info.words ? oneOfBoxes(info.words, c[k], (v) => upd({ [k]: v })) : textIn(Array.isArray(c[k]) ? c[k].join(',') : c[k], (v) => upd({ [k]: v && v.includes(',') ? v.split(',').map((x) => x.trim()) : v }))); break;
       case 'bool': parts.push(sel([[true, 'yes'], [false, 'no']], c[k], (v) => upd({ [k]: v === 'true' }), {})); break;
       case 'number': parts.push(numIn(c[k], (v) => upd({ [k]: v }), '0.5')); break;
       case 'text': parts.push(textIn(c[k], (v) => upd({ [k]: v }))); break;

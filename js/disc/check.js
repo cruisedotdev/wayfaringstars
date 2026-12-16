@@ -10,6 +10,9 @@ import { EFFECTS } from '../engine/effects.js';
 import { compileExpr, exprNames, isExpr } from '../engine/expr.js';
 import { TRIGGERS, WATCHES } from '../engine/rules.js';
 
+// Flags the engine sets itself (flow.js, progression.js…): readable by any scene.
+const ENGINE_FLAGS = new Set(['summitEnd', 'worldNo1', 'worldNo1At', 'expelled', 'qteSeen', 'campYear', 'relapses', 'relapsePending', 'sentHomeTotal', 'otherSide', 'otherSideNew', 'stretchStart', 'retiredEarly']);
+
 export function checkWorld(content, { source = '' } = {}) {
   const errors = [];
   const warnings = [];
@@ -245,7 +248,8 @@ export function checkWorld(content, { source = '' } = {}) {
     const q = '["\']?';
     const written = new RegExp(`add\\.${flag}\\s*=|flags\\.${flag}\\s*=|flags${q}:\\s*\\{[^}]*\\b${flag}${q}\\s*:|add${q}:\\s*\\{[^}]*\\b${flag}${q}\\s*:|flags\\[['"]${flag}['"]\\]`).test(all)
       || (prefix && all.includes(`flags[\`${prefix}\${`));
-    if (!written) warn(where, `flag "${flag}" is read but never visibly set`);
+    // Flags the engine itself sets (World No.1 and the like) count as set.
+    if (!written && !ENGINE_FLAGS.has(flag)) warn(where, `flag "${flag}" is read but never visibly set`);
   }
 
   return { errors, warnings, counts: { events: allEvents.length, cast: Object.keys(cast).length, races: raceIds.size, paths: Object.keys(content.paths).length } };

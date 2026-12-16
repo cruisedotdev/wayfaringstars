@@ -141,7 +141,8 @@ motto, country, tier, desc, ancestors }`: compiled into a house with the academy
 ### `goals`
 `program.rules`: `{ 1: { items: [{ label, ok }] }, default: { … } }` where `ok` is an expression over
 the year's `starts, wins, gradedWins, minorGradedWins, g1Wins, g1Top3`. `program.years` (Program
-length). `winCondition`: `summit` (World No.1 ends the game, the default) or `none`.
+length). With a `default`, the disc's rules are the whole set (canon's year-1 goals no longer apply);
+without one, the disc's years replace canon's one by one. An empty `items` list means no goals that year. `winCondition`: `summit` (World No.1 ends the game, the default) or `none`.
 `objectives`: `[{ id, label, desc, hidden, when, reward, ending }]`, shown in the hub. Compiled to a
 `turnEnd` rule `objective.<id>` (once) that sets flag `objective.<id>`, applies `reward` (effects)
 and, with `ending`, ends the career.

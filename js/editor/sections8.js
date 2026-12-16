@@ -208,6 +208,7 @@ const goalsSection = {
       group('THE PROGRAM', [grid([field('Years', num(ed, ['goals', 'program', 'years'], { min: 1, max: 6, placeholder: ed.base.config.programYears }), 'Reviewed every late December. Miss a goal and she’s out.')], 3)]),
       ...Array.from({ length: years }, (_, i) => yr(String(i + 1), `YEAR ${i + 1}`)),
       yr('default', 'ANY OTHER YEAR'),
+      h('p.fh', 'Empty everywhere: the game’s goals. Goals under Any other year replace the game’s for every year you leave empty.'),
       group('CAREER OBJECTIVES', [
         h('p.fh', 'Shown in the hub. When one is met it’s ticked, its reward applies, and it can end the career.'),
         h('div.row', btn('New objective', () => addToArray(ed, ['goals', 'objectives'], 'goals', 'objective', (label, oid) => ({ id: oid, label, when: { wins: { gte: 1 } } })), { cls: 'on' })),

@@ -77,7 +77,7 @@ function structure(disc) {
   const YEAR_NAMES = new Set(['starts', 'wins', 'gradedWins', 'minorGradedWins', 'g1Wins', 'g1Top3']);
   for (const [k, r] of Object.entries(disc.goals?.program?.rules || {})) {
     if (k !== 'default' && !(Number(k) >= 1)) err(`goals.program.rules.${k}`, 'keys are Program years (1, 2, 3) or "default"');
-    if (!Array.isArray(r.items) || !r.items.length) { err(`goals.program.rules.${k}`, 'needs items: [{ label, ok }]'); continue; }
+    if (!Array.isArray(r.items)) { err(`goals.program.rules.${k}`, 'needs items: [{ label, ok }] (an empty list: no goals that year)'); continue; }
     for (const it of r.items) {
       if (!it.label) err(`goals.program.rules.${k}`, 'an item has no label');
       try {
@@ -137,6 +137,12 @@ export function validateDisc(disc, base) {
     errors.push({ where: 'meters', msg: `the "${q.trait}" trait trains the "${q.meter}" bar (config.qte): add a "${q.meter}" bar, or point config.qte.meter at one of yours` });
   }
   warnings.push(...reachWarnings(disc, world));
+  // A romanceable major character needs her yes and no scenes (Make a move plays one of them).
+  for (const [id, c] of Object.entries(disc.cast || {})) {
+    if (!c.romance || c.tier !== 'major') continue;
+    const r = disc.romance?.characters?.[id] || {};
+    for (const k of ['yes', 'no']) if (!r[k] || !world.eventIndex[r[k]]) errors.push({ where: `romance ${id}`, msg: `romanceable, but has no "${k}" scene (Romance section)` });
+  }
   return { errors, warnings, world };
 }
 

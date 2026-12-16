@@ -1,0 +1,337 @@
+=== tpl.flora.greenhouse
+title: THE GREENHOUSE
+sub: Behind Dormitory B
+needs: flora
+premise: Flora wants help in the greenhouse.
+---
+Flora wants help in the greenhouse. She catches you on the path behind Dormitory B with a sack of compost on her hip, sweating right through her red tracksuit.
+flora: Oh, thank goodness, a pair of hands! Are you busy? Say no.
+me: I mean…
+flora: Wonderful! In you come.
+It’s warm inside, and wet, and it smells like tomato leaves and dirt. Every bench is full, there are more pots underneath the benches, and along the windowsill sits a row of little brown bottles with handwritten labels you can’t read.
+flora: The tomatoes need tying up before they fall over and take the peppers down with them. Twine’s in the coffee tin. Loose knots, sweetheart, loose! They’re still growing.
+You tie for a while. She works the next bench over, and she talks the whole time.
+flora: Khan came in last week and blessed the cucumbers. Stood right there with her rosary and sang at them, the whole song, every verse. Two of them were dead by Friday! I’m not saying it’s connected. I’m just saying she does her blessings from the doorway now.
+me: What are the bottles?
+flora: Those? Perfume. Well, they will be. That one’s mostly lavender, and that one’s a mistake.
+choice:
+  * “Can I smell the mistake?”
+    [do {bond: {flora: 3}, m: {stress: -3}}]
+    She uncorks it and holds it under your nose. It’s sharp, then sweet, then sour, sour enough that you pull your head back.
+    me: Oh. Oh, that’s bad.
+    flora: Isn’t it?! Too much vetiver. It’s a root, it’s supposed to smell like rain on soil when you get it right. I did not get it right..!
+    She laughs so hard she has to sit down on an upturned bucket, and then you’re laughing too, and it’s a few minutes before either of you can tie a knot again.
+  * Keep tying.
+    [do {bond: {flora: 2}, stats: {strength: 2}}]
+    You finish the whole row without asking anything else. Flora comes over afterwards and checks every knot, and she doesn’t redo a single one, and you’re kind of proud of that.
+    flora: Look at that! You’ve done this before.
+    me: No.
+    flora: Well, you’ve got the hands for it, then. Same row on Thursday? The peppers are next, and I’ll need somebody to hold the canes while I tie.
+
+=== tpl.flight.hold
+title: HOLD THIS
+sub: Flight’s room
+needs: flight
+premise: Flight needs someone to hold a part steady.
+---
+Flight needs someone to hold a part steady, and you’re the one walking past her door.
+flight: You. Come here. No, don’t touch anything. Just come here.
+Half her room is a workshop. Her bed is shoved against the wall under a shelf of jam jars full of screws, and the rest of the floor is newspaper, a vise bolted to her desk, and a wing made of balsa wood and plastic film that’s about as long as you are tall.
+flight: Hold the rib. That one. By the edges, the glue’s still wet.
+me: What’s a rib?
+flight: The wing’s made of them. This one’s cracked, and if I don’t fix it, the whole wing twists in the air and goes nose-first into the ground. Don’t move.
+You don’t move. She bends over the joint with a tube of glue and a toothpick, her ears pinned all the way forward, holding her breath.
+flight: Your hand’s shaking.
+me: It’s not.
+flight: It is. Two millimeters. I can see it.
+me: Then you hold it.
+flight: I can’t hold it and glue it, that’s the entire reason you’re here! What, did you think I invited you in for the conversation?
+--
+Her ears drop. She keeps her eyes on the glue.
+flight: Shit. That came out wrong.
+me: Kinda, yeah.
+flight: I-I meant… your hand’s fine. You’re fine. One more minute.
+choice:
+  * Hold it and say nothing.
+    [do {bond: {flight: 3}, stats: {willpower: 2}}]
+    You hold it for four more minutes. Your fingers cramp at three. She checks the joint twice with a steel ruler, blows on it, and nods.
+    flight: Okay. Let go. Slowly! Okay.
+    flight: It’s good. It’s actually good. I’m doing the tail on Saturday, if you want. You don’t have to. I’m just telling you when it is.
+    She says it to the wing, not to you, but you can tell she’s been working up to it the whole time you’ve been standing there.
+  * “You could just say thanks, you know.”
+    [do {bond: {flight: 4}}]
+    flight: Thanks.
+    flight: There! Happy? I don’t know why everybody needs me to say it out loud, I’m obviously grateful, I asked you in here, I don’t ask people in here. Flora’s been in here twice and she cried about the smell both times.
+    me: She cried?
+    flight: Her eyes watered! It’s acetone, it does that to everyone. Don’t let go yet.
+
+=== tpl.manowar.middle
+title: THE MIDDLE TABLE
+sub: The cafeteria
+needs: manowar
+premise: Man O’ War pulls you over to the middle table at the cafeteria.
+---
+Man O’ War pulls you over to the middle table at the cafeteria. You were only walking past with your tray. She grabbed your elbow, and now you’re sitting.
+There are seven girls at the table, and every one of them turns to look at you.
+manowar: Okay! Everybody, this is {first}. {first}, everybody. Don’t bother learning their names, half of them won’t be here next month.
+Two of them laugh. The girl next to you slides her tray over to make room, and doesn’t look at you.
+manowar: So. Question. Very important, be honest. Is this flashy, or is this tacky?
+She sticks her foot out from under the table. Her sneaker has gold laces, and somebody has glued gold glitter all the way around the sole.
+me: …It’s a lot.
+manowar: A lot good or a lot bad?
+me: I don’t know, dude. It’s a shoe.
+manowar: It’s not a shoe, it’s a statement! Okay, fine, ask me why. Ask me why I did it.
+me: Why’d you do it?
+manowar: Because everybody here wears the same red tracksuit every single day! I was up in the stands on Tuesday watching a heat and I couldn’t tell who was who. So now when I win, everyone sees gold going past. Flashy! That’s the reason, it’s a great reason, and somebody at this table says it’s tacky, but somebody at this table wears socks with sandals, so who gives a shit?
+The girl at the end of the table goes red and looks down into her soup.
+choice:
+  * “It’s flashy.”
+    [do {bond: {manowar: 3}}]
+    manowar: THANK you! See? She gets it. You get it! You’re sitting here tomorrow. Same seat.
+    She’s turned to somebody else before you can answer, but she leaves her hand on your shoulder while she talks, and it stays there until lunch is over.
+  * “It’s tacky.”
+    [do {bond: {manowar: 2}, m: {stress: 2}}]
+    The whole table goes quiet.
+    manowar: Wow.
+    manowar: Wow! Okay! Honest! I like that. Nobody here’s honest, they say “cute” about everything, I could come in wearing a trash bag and they’d say cute. You’re gonna say it to my face every time, right? Promise me.
+    me: Sure..?
+    She puts her foot up on the bench, glitter and all, so the rest of the cafeteria can get a good look.
+  * Eat and let her talk.
+    [do {m: {energy: 3}}]
+    You eat. She talks about the shoes, then about a Korean drama she’s watching without subtitles so she can learn the language, then about the shoes again. Nobody asks you anything else.
+    By the time your tray’s empty she’s forgotten you’re there, and you’re kind of relieved.
+
+=== tpl.konig.chess
+title: WHITE TO PLAY
+sub: The common room
+needs: konig
+premise: König is playing chess alone in the common room.
+---
+König is playing chess alone in the common room. It’s past nine. Somebody’s left the TV on with the sound off, and she has her back to it, at the low table in the corner, folded up small for someone 186 centimeters tall, with her knees nearly up at her chin.
+There’s a book open beside the board. She moves a piece for white, thinks for a while, then moves one for black.
+me: Who’s winning?
+konig: Black.
+me: Aren’t you both?
+konig: Yes.
+me: Why aren’t you playing in your room?
+konig: Caviar’s asleep. The pieces click. She wakes up and apologizes to me. For waking up.
+She still hasn’t looked up. You’re about to leave when she pushes the white pieces an inch toward the empty chair.
+konig: Sit, if you’re staying. You’re blocking the lamp.
+choice:
+  * Sit down and play white.
+    [do {bond: {konig: 3}, stats: {intelligence: 2}}]
+    She resets the board without asking if you know how. It takes her eleven moves to take your queen, and you don’t notice it’s gone until five moves after that.
+    konig: You brought your queen out early. Everyone does it. It’s stupid.
+    me: Wow. Thanks.
+    konig: I did it too, when I was small. Mother took my queen on the ninth move, every Sunday, for a year, until I stopped.
+    konig: Again. Pawns first.
+  * “I don’t really play.”
+    [do {bond: {konig: 2}}]
+    konig: Then watch.
+    You sit and watch. She plays both sides for half an hour and doesn’t say a word, and you don’t either. When it’s over she tips the black king over with one finger, which means black lost.
+    me: I thought black was winning.
+    konig: It was. White always makes the same mistake on move twenty-two. I make it. Tonight I didn’t.
+    konig: Same time tomorrow. If you want.
+    It’s the most she’s said to you all week, and she looks annoyed with herself for saying it.
+
+=== tpl.caviar.mum
+title: MUM
+sub: The cafeteria, dinner
+needs: caviar
+premise: Caviar’s mum calls during dinner, and Caviar hands you the phone.
+---
+Caviar’s mum calls in the middle of dinner. Caviar always calls home at nine, so when her keitai starts buzzing on the table at half past six, she nearly knocks her curry over grabbing it.
+caviar: Mum? Is everything okay? Is it Dad?
+caviar: Oh. Oh, okay. No, I’m just eating. No, you’re not interrupting! Sorry. I’m with a friend.
+--
+caviar: Yes, a real one, Mum.
+Her tail is going back and forth against the bench. She covers the phone with her hand and leans across the table to you.
+caviar: Sorry. She wants to say hello. You don’t have to! She’s just… she gets really excited that I have people here. Sorry. You can say no, honestly.
+choice:
+  * Take the phone.
+    [do {bond: {caviar: 4}, m: {stress: -2}}]
+    me: Hello..?
+    The voice on the other end is loud, and warm, and talking before you’ve finished the word.
+    “Hello, darling! Are you the friend? Is she eating? She tells me she’s eating, she always tells me, and then she comes home at Christmas looking like a little stick! You make sure. And you come to Victoria in the holidays, all right? There’s room. There’s always room. Her aunties have been sleeping on our couch for twenty years.”
+    me: Um. Yes. She’s eating. She’s got curry right now.
+    “Good! Good girl. Put her back on, darling, I’ve got to tell her about the chickens.”
+    You hand it back. Caviar’s ears have gone flat, and she’s smiling so hard she can’t look at you.
+    caviar: Sorry. Sorry, she does that to everyone, she did it to the postman. Mum? What about the chickens?
+  * “Tell her I said hi.”
+    [do {bond: {caviar: 2}}]
+    caviar: She says hi, Mum. Yes. Yes, she’s nice. M-Mum! She can hear you!
+    She takes the phone out past the cafeteria doors. You can see her through the glass, nodding and nodding, one finger in her other ear.
+    She’s back twenty minutes later with red eyes, and her curry’s gone cold.
+    caviar: Sorry I left you. I’m fine! It’s stupid. When she calls at nine I’m ready, you know? I’ve got the whole day saved up to tell her. And when she calls early I haven’t got anything ready, I just hear her voice, and I miss the kitchen. And the dog. And Dad’s awful radio. Sorry. I’m fine.
+    You sit with her until they start turning the lights off at the far end of the cafeteria.
+
+=== tpl.khan.prayer
+title: THE NIGHT BEFORE
+sub: The Dormitory B corridor
+needs: khan
+premise: Khan prays out loud in the hallway before a race day.
+---
+Khan is praying out loud in the hallway, the night before a race day. It’s ten o’clock. She’s kneeling on the floor outside her door with her rosary wrapped twice around her hand, and she is not being quiet about it.
+khan: …and to the Second Goddess, who gave us legs, I give back my legs! Tomorrow they’re yours. Use them! Use them well!
+A door down the corridor opens. A girl in pajamas yells at her to shut up, and slams it again.
+khan: She doesn’t mean it. Goddesses, she doesn’t mean it, she has an exam.
+Khan’s eyes are still shut, but she hears you anyway.
+khan: You! Little shadow in the corridor! Are you running tomorrow?
+choice:
+  * “Yeah. I’m running.”
+    [do {bond: {khan: 3}, m: {stress: -3}}]
+    khan: I knew it! Eejee’s been pacing up and down all evening, they always pace when somebody near me is racing. Kneel! Kneel down, right here next to me.
+    You kneel next to her on the cold floorboards. She grabs your hand and wraps the end of the rosary around it too, so you’re stuck.
+    khan: Goddesses, this one is new to you, and stubborn, and a heathen, probably! But she has good knees and she’s kneeling next to me, so she counts! Keep her legs straight tomorrow. Keep everybody’s elbows off her. And if anyone shoves her at the turn, break their ankle. A small break. Nothing permanent, I’m not greedy.
+    me: Khan, what the hell.
+    khan: A small one! I said small! Eejee, tell her it’s a reasonable request.
+    She turns her head to the empty air on her other side, and listens, and nods.
+    khan: They say it’s reasonable. Now say amen, cutie.
+    me: …Amen.
+    khan: Louder! They’re very old, they don’t hear well!
+  * “No. Just you.”
+    [do {bond: {khan: 2}, m: {stress: -2}}]
+    khan: Then pray for me! Somebody should. I’ve been out here since eight and my knees have gone completely dead.
+    me: I don’t really pray.
+    khan: Then sit! Sit and be a witness. A heathen witness still counts, it’s in the rules.
+    You sit against the wall. She goes on for another twenty minutes, about the track, and then for a long time about a crow on the fence that morning that she’s certain was a sign. You don’t follow half of it, but she means every word so much that you can’t bring yourself to get up and go.
+    khan: I’d bleed on this floor for a good race tomorrow, you know. I’ve done it before! A little cut, right here, on the thumb. The goddesses like to know you’re serious.
+    me: Please don’t bleed in the hallway.
+    khan: Then stay until I’m done, and I won’t need to! Closer. You’re cold, I can feel it from here.
+    You stay until she’s done. It’s nearly eleven.
+
+=== tpl.konig_caviar.library
+title: THE FREE SEAT
+sub: The library
+needs: konig caviar
+premise: König and Caviar are studying in the library, and there’s a free seat at their table.
+---
+König and Caviar are studying in the library, and there’s a free seat at their table. Every other table is full. It’s exam week, and somebody by the window is eating instant noodles where they’re not allowed to.
+Caviar sees you first and waves, small, so the librarian won’t notice.
+caviar: (whispering) Sit! Sit, sit. Sorry. Do you want to sit?
+König doesn’t look up. She has a history textbook open, and she’s writing notes in very small, very straight capitals, with her chair pushed back far enough to fit her legs under the table.
+me: (whispering) What are you guys doing?
+caviar: Japanese history. The test’s on Friday, and I know nothing. I know the Tokugawa were there. That’s it. I just know they were there.
+konig: Tokugawa Ieyasu. Sekigahara, 1600. Write it down.
+caviar: I wrote it down! I wrote it down three times, it keeps falling out of my head!
+konig: Then write it a fourth time.
+Caviar’s pencil snaps. Before she can even say sorry, König slides another one across the table without looking up. It’s already sharpened. König only ever uses one pencil. She brought the second one for Caviar and sharpened it before they sat down, and Caviar says thank you and has no idea.
+choice:
+  * Help Caviar with the dates.
+    [do {bond: {caviar: 3}, stats: {intelligence: 2}}]
+    You quiz her off König’s notes. She gets Sekigahara right on the fourth try and claps once, very loudly, and the librarian looks over.
+    caviar: Sorry! Sorry.
+    konig: You’ll get it on Friday.
+    caviar: Do you think so?
+    konig: Yes. You remember everything else. You remember every one of the chickens’ names.
+    caviar: That’s different! The chickens have faces!
+    König thinks about that. Then she draws a little face next to Tokugawa Ieyasu in the margin of her notes, a grumpy one with a mustache, and pushes the page across to her without a word.
+    Caviar laughs so hard she has to put her head down on the table, and this time the librarian comes over.
+  * Sit down and do your own work.
+    [do {stats: {intelligence: 3}, m: {stress: -2}}]
+    For an hour the only sounds are pages, König’s pencil, and Caviar sighing at her textbook every few minutes.
+    Then Caviar falls asleep on her arms. König takes off her tracksuit jacket and puts it over Caviar’s shoulders and goes on reading, and her ears have gone a bit pink at the tips.
+    konig: (to you, very quietly) Don’t wake her. She was up at five.
+    me: How do you know?
+    konig: I was up at five. Read your book.
+
+=== tpl.flight_flora.window
+title: THE WINDOW
+sub: The greenhouse
+needs: flight flora
+premise: Flight took a window out of Flora’s greenhouse for a part, and Flora has found out.
+---
+Flight took a window out of Flora’s greenhouse for a part, and Flora has found out. You can hear them from the path.
+There’s a square hole in the side wall where a pane used to be, and the cold is coming straight in. Flora stands in front of it with her hands on her hips. Flight stands behind her with the pane under her arm, already marked up in grease pencil where she’s going to cut it.
+flora: It’s freezing tonight, Flight! The peppers are going to die!
+flight: They’re peppers. They’re from Mexico. They can take it.
+flora: They’re from the garden center in Fuchū, and they cannot take it!
+flight: I needed a flat piece of glass exactly that size, and it was exactly that size! What was I supposed to do, buy one?
+flora: Yes! Yes, sweetheart, that’s what people do!
+Then Flora sees you on the path.
+flora: Oh, good, a witness. Tell her. Tell her you don’t take windows out of other people’s greenhouses.
+flight: Don’t tell me anything. It’s not even her greenhouse, it belongs to the school.
+flora: I built half of it! I built the shelves, I put in the hose, and I’ve been out here at three in the morning every night since I got here, so that makes it mine! You don’t even like plants. You said they were boring. You said it to my face, at New Year’s, in front of Mom.
+flight: They ARE boring! They don’t do anything!
+flora: They grow, Flight! That’s what they do!
+flora: And I’m not even mad about the glass. I am, I’m mad about the glass, but you could have asked me. You never ask me anything! You just take things, and then you hide in your room for a week because you think I’m angry, and I’m not angry, I’m cold, and so are my peppers!
+Flight’s ears go flat. She holds the glass a little tighter.
+flight: …I was going to put it back. After, when the part was done. I measured it. I wasn’t going to break it.
+choice:
+  * “Just give her the window back, Flight.”
+    [do {bond: {flora: 3}, m: {stress: -2}}]
+    flight: Fine. FINE. Everyone’s against me, as usual.
+    She holds the pane up to the hole. It fits. Flora tapes it in with the green garden tape from her pocket while Flight holds it steady and glares at the peppers.
+    flight: I’ll find another one. From somewhere nobody’s growing anything.
+    flora: Thank you, sweetheart.
+    flight: Don’t call me that in front of people.
+    She keeps holding the glass until the tape’s on all four sides, though.
+  * “Can’t you just put plastic over the hole?”
+    [do {bond: {flight: 3, flora: 1}}]
+    flight: …Yes. Yes! Polythene sheet! I’ve got a whole roll under my bed. It insulates nearly as well as one pane of glass, it’s lighter, and Flora can’t break it with the hose.
+    flora: I’ve never broken anything with the hose.
+    flight: You broke the shed window.
+    flora: That was a ball! Some first-year’s ball!
+    Flight is already running back to the dorm for the plastic. Flora watches her go and rubs her arms against the cold, and lets out a long breath through her nose.
+    flora: She’ll do it properly, too. She always does everything properly. I just wish she’d ask me first, for once.
+  * Stay out of it.
+    [do {m: {stress: 2}}]
+    You stay out of it. It goes on for another ten minutes, through the peppers and New Year’s and a hair dryer Flight borrowed when she was twelve and never gave back, until Flora starts laughing in the middle of a sentence and can’t stop.
+    flora: Oh, goddesses. Give me the glass.
+    flight: No.
+    flora: Give me the glass, and I’ll buy you a new piece on Saturday. A proper one, cut to your size.
+    Flight thinks about it for a while, then hands it over.
+
+=== tpl.director.corridor
+title: AHA!
+sub: The main building
+needs: director
+premise: The Director stops you in the corridor in your first week.
+---
+The Director stops you in the corridor in your first week. She comes around the corner fast with an armful of folders, a small woman in a long coat, and nearly walks straight into you.
+director: Aha! Oh! Sorry, sorry, dearie. I wasn’t looking. I never look. Tazuna says I’ll walk straight into the pond one day.
+She shifts the folders onto one hip and looks you over, ears to shoes.
+director: You’re one of my new ones! Don’t tell me. Don’t tell me..! {first}?
+me: Yeah. How’d you know?
+director: I read every file! Every single one, some of them twice, because I fall asleep. How are you finding it? Be honest. Nobody is ever honest with me, they think I’ll have them expelled, and I’ve only done that twice, and both times they deserved it!
+choice:
+  * “It’s good. It’s a lot.”
+    [do {m: {stress: -3}}]
+    director: A lot! Yes! It’s supposed to be a lot. The first week is always the worst, dearie. Everyone cries at least once, usually in the laundry room, because it’s warm in there. If you cry, cry in the laundry room. Nobody will bother you, and I’ll know where to look.
+    me: I’m not gonna cry.
+    director: Of course not! Haha! Now. Which way is the records office? I’ve been walking in circles since lunch.
+  * “Honestly? I don’t know anyone.”
+    [do {m: {stress: -4}, stats: {charisma: 2}}]
+    director: Oh, dearie. Nobody knows anyone in the first week! That’s what the first week is for.
+    director: Here’s what you do. At dinner, sit at a table where somebody’s already sitting. Not an empty one! Sit down, say your name, and ask her where she’s from. Half of them are just as frightened as you, and the other half will talk your ear off, and either way you’ll know somebody by Friday. It’s the most effectual trick I know.
+    me: That’s it?
+    director: That’s it! I never said it was clever. Now shoo, I’m late for something. I’m sure I am.
+
+=== tpl.trainer.lap
+title: ONE LAP
+sub: The outer track
+needs: trainer
+premise: Your trainer times one lap and says nothing about it.
+---
+Your trainer times one lap and says nothing about it.
+It’s seven in the morning, and the outer track is still wet. She’s standing at the rail by the finish post with her stopwatch on its string and her clipboard under her arm, and she hasn’t said a thing since you got here except “One lap, kid. Go.”
+You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs burning like they’ve been scalded and every breath scraping on the way down.
+She clicks the watch as you go past the post. She looks at it. She writes something on the clipboard.
+me: …Well?
+trainer: Well what?
+me: How was it?
+trainer: It was a lap.
+She writes something else. You try to read it upside down, and she tips the clipboard away from you.
+me: Good or bad?
+trainer: Go get some water, kid.
+choice:
+  * Go get some water.
+    [do {bond: {trainer: 2}, stats: {stamina: 2}}]
+    You get some water. When you come back she’s crouched by the rail, retying her shoe, and the clipboard is lying on the ground face up. The last line has your name, a time, and next to it, very small, a plus sign.
+    You don’t know what a plus sign means, exactly. It isn’t a minus, though, and you’ll take it.
+  * Push her for an answer.
+    [do {bond: {trainer: 2}, stats: {willpower: 2}, m: {stress: 2}}]
+    me: Come on. Just tell me.
+    trainer: If I tell you it was good, you’ll run it the same way tomorrow. If I tell you it was bad, you’ll sulk all through breakfast and run it worse. So I’m not telling you. You went out too fast. That’s all you get.
+    me: Seriously?
+    trainer: Seriously. Seven tomorrow. Bring your own water, I’m not your mother.

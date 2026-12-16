@@ -213,7 +213,7 @@ const SOUNDS = {
 // ── voices: one dialogue tick per speaker ──
 // type, base pitch (Hz), jitter (fraction of pitch, per tick), tick length (s), gap between ticks
 // (s), volume, and an optional filter or vibrato. Anyone not listed gets a voice from her id.
-const VOICES = {
+export const VOICES = {
   luft: { type: 'triangle', f: 520, jit: 0.06, len: 0.045, gap: 0.062, vol: 0.06 },
   konig: { type: 'square', f: 175, jit: 0.01, len: 0.05, gap: 0.08, vol: 0.05, filter: { type: 'lowpass', f: 900 } },
   khan: { type: 'sawtooth', f: 690, jit: 0.22, len: 0.035, gap: 0.048, vol: 0.035, filter: { type: 'lowpass', f: 3200 } },
