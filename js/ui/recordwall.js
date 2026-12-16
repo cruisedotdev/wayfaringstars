@@ -20,7 +20,8 @@ import { music } from './music.js';
 const SPIN = 3600;   // ms per turn at full speed (slow on purpose; a real LP turns in 1.8 s)
 const G = -0.3;      // the space between records, as a fraction of a record's width: each overlaps the last by 30%
 const LIFT = 0.24;   // how far a hovered record lifts, as a fraction of its height (also each slot's headroom)
-const DECK_W = 1.58; // the deck's width, in records: the sleeve plus the disc that sticks out of it
+const DECK_W = 1.58;
+const DISC_GAP = 0.45; // the gap before the first disc, as a fraction of a record's width // the deck's width, in records: the sleeve plus the disc that sticks out of it
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // An animation's end, whether it finished or was cancelled, with a timer in case frames stop.
@@ -69,16 +70,20 @@ function strengths(apt) {
   return [dist, surf].filter(Boolean).join(', ');
 }
 
-export function recordWall(app, { back, pickSlot }) {
+// `discs`: [{ entry (ui/shelf.js discEntry), record (its compiled sleeve, song as a blob URL) }].
+// They stand after the canon records, past a gap with a thin divider on the same ledge.
+export function recordWall(app, { back, pickSlot, discs = [] }) {
   const stage = document.getElementById('stage');
   clear(stage);
   const C = app.content;
   const reduce = () => !!(app.settings.calm || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const T = (ms) => (reduce() ? 1 : ms);
 
-  const items = C.pathList.map((p, i) => ({
-    i, p, full: C.paths[p.id] || p, sealed: !!p.sealed,
-    d: C.records?.[p.id] || plainRecord(i, (C.paths[p.id] || p).name),
+  const canon = C.pathList.map((p) => ({ p, full: C.paths[p.id] || p, sealed: !!p.sealed, d: C.records?.[p.id] }));
+  const fromDiscs = discs.map(({ entry, record }) => ({ p: { id: entry.id }, full: entry, sealed: false, d: record, disc: entry }));
+  const items = [...canon, ...fromDiscs].map((x, i) => ({
+    ...x, i,
+    d: x.d || plainRecord(i, x.full.name),
     tilt: (((i * 7919) % 13) / 13 - 0.5) * 1.6,   // hand-placed, a little crooked
     spin: null, spinRamp: 0, tok: 0,
   }));
@@ -121,6 +126,7 @@ export function recordWall(app, { back, pickSlot }) {
       onclick: () => choose(it),
       onkeydown: (e) => slotKey(e, it),
     }, h('div.rs-lamp'), it.plac, h('div.rs-ghost'), it.rec, h('div.rs-lip'));
+    if (it.disc && it.i === canon.length) it.slot.classList.add('disc-first');
     row.append(it.slot);
   }
   stage.append(root);
@@ -141,7 +147,7 @@ export function recordWall(app, { back, pickSlot }) {
       let rs = Math.min(250, wide / (per + (per - 1) * G), (availH * 0.9) / (rows * (1 + LIFT) + (rows - 1) * 0.12));
       rs = Math.max(48, Math.floor(rs));
       root.style.setProperty('--rs', `${rs}px`);
-      row.style.maxWidth = `${Math.ceil(per * rs + (per - 1) * rs * G) + 2}px`;
+      row.style.maxWidth = `${Math.ceil(per * rs + (per - 1) * rs * G + (discs.length ? rs * DISC_GAP : 0)) + 2}px`;
       const wallH = rows * rs * (1 + LIFT) + (rows - 1) * rs * 0.12;
       wall.style.top = `${Math.round(hb + Math.max(6, (availH - wallH) / 2))}px`;
     } else {
@@ -445,6 +451,19 @@ export function recordWall(app, { back, pickSlot }) {
     const { p, full, sealed, d } = it;
     const house = C.houses[full.house];
     const step = (el) => { el.classList.add('ri-step'); return el; };
+    if (it.disc) {
+      const seen = Object.keys(codex()[p.id] || {}).length;
+      return win('DISC', [
+        h('div.ri-name', { 'aria-label': full.name }),
+        step(h('div.ri-title', full.title)),
+        step(h('div.dim', `${full.discTitle} · by ${full.author || 'unknown'} · version ${full.version || '?'}`)),
+        full.blurb.map((b) => step(h('p', b))),
+        full.warning ? step(win('CONTENT NOTE', h('p', full.warning), { cls: 'dashed' })) : null,
+        full.dossier.length ? step(h('dl.dossier', full.dossier.map(([k, v]) => [h('dt', k), h('dd', v)]))) : null,
+        step(h('div.dim.ri-found', `Endings found: ${seen} / ${full.endings.length}`)),
+        step(h('div.ri-actions', btn('BEGIN', () => begin(it), { cls: 'on pixel' }))),
+      ], { cls: 'ri', tools: btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: 'Put it back (Esc)' }) });
+    }
     const close = btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: 'Put it back (Esc)' });
     const top = [
       h('div.ri-name', { 'aria-label': full.name }),

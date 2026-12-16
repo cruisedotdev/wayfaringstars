@@ -575,6 +575,9 @@ body.calm .finale .reveal, body.calm .fboard .frow.climb, body.calm .road .line 
 /* each record overlaps the one before it by 30% (later ones sit on top) */
 .rs-slot { position: relative; flex: none; width: var(--rs); height: calc(var(--rs) * 1.24); margin-right: calc(var(--rs) * -.3); outline: none; cursor: pointer; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .rs-slot.hot, .rs-slot.picked { z-index: 5; }
+/* discs stand after the canon records, past a gap with a thin divider on the same ledge */
+.rs-slot.disc-first { margin-left: calc(var(--rs) * .45); }
+.rs-slot.disc-first::before { content: ''; position: absolute; left: calc(var(--rs) * -.08); bottom: 0; height: 72%; border-left: 1px dashed var(--line, #555); opacity: .7; pointer-events: none; }
 
 /* the light over each record, and the ledge it stands on (one piece per record, so a wrapped row gets its own) */
 .rs-lamp { position: absolute; z-index: 0; left: -50%; right: -50%; top: -70%; bottom: -10%; pointer-events: none;

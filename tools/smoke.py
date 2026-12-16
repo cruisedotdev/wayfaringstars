@@ -104,13 +104,28 @@ def main():
         m = Marionette(MPORT)
         m.cmd('WebDriver:NewSession', {'capabilities': {}})
         m.cmd('WebDriver:Navigate', {'url': f'http://127.0.0.1:{HTTP_PORT}/{PAGE}'})
-        time.sleep(1.5)
+        time.sleep(1.0)
+        for _ in range(100):   # boot opens IndexedDB before the title shows (app.ready)
+            if PAGE != 'index.html' or m.js('return !!(window.WFS && window.WFS.ready);'): break
+            time.sleep(0.1)
         m.js(HOOK)
         if 'script' in args:
             src = open(args['script']).read()
             out['script'] = m.js(src, asy=True)
         elif PAGE == 'index.html':
             m.js("WFS.settings.textMode = 'instant'; localStorage.clear(); window.__path = arguments[0];", [args.get('path', 'eureka_luft')])
+            if 'disc' in args:
+                # Import a .wayfarer through the shelf (as the DISCS tab does) and play its career.
+                out['disc'] = m.js("""
+                  const done = arguments[arguments.length - 1];
+                  (async () => {
+                    const shelf = WFS.lib.shelf;
+                    const bytes = new Uint8Array(await (await fetch('/' + arguments[0])).arrayBuffer());
+                    const res = await shelf.importDiscFile(bytes, WFS.content);
+                    window.__path = 'disc:' + res.record.id;
+                    done(window.__path);
+                  })().catch((e) => done('IMPORT FAILED: ' + e + ' ' + (e.stack || '')));
+                """, [args['disc']], asy=True)
             t0 = time.time()
             while time.time() - t0 < SECS:
                 r = m.js(CLICKER)
@@ -124,6 +139,7 @@ def main():
             out['where'] = m.js("const g = window.WFS?.game; return g ? `${g.state.time.phase} ${g.state.time.year} t${g.state.time.turn} ${g.state.time.step}` : 'title';")
         out['errors'] += m.js('return window.__errs || [];') or []
         out['games'] = m.js('return window.__games || 0;')
+        out['endings'] = m.js("try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('wfs.codex') || '{}')).map(([k, v]) => [k, Object.keys(v)])); } catch (e) { return String(e); }")
         if 'shot' in args:
             m.js("const s = document.createElement('style'); s.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(s);")
             png = m.cmd('WebDriver:TakeScreenshot', {'full': True}).get('value')

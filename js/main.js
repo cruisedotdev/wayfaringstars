@@ -1,16 +1,21 @@
 // Boot: build content, route between title / game, own the save slot.
 import { buildContent } from './content/index.js';
-import { Game, SAVE_VERSION } from './engine/game.js';
+import { Game, SAVE_VERSION, upgradeForDisc } from './engine/game.js';
 import { runGame } from './engine/flow.js';
 import { WebIO } from './ui/webio.js';
 import { titleScreen, codexScreen, settingsScreen } from './ui/screens.js';
-import { loadSettings, applySettings, readSlot, writeSlot, lastSlot, slotMeta } from './ui/store.js';
+import { loadSettings, applySettings, readSlot, writeSlot, lastSlot, slotMeta, initStore } from './ui/store.js';
+import { isDiscPath, discIdOf, worldForDisc, getDisc } from './ui/shelf.js';
+import { importScreen } from './ui/screens.js';
+import * as storeLib from './ui/store.js';
+import * as shelfLib from './ui/shelf.js';
 import { alertBox, h, win, btn, modal } from './ui/dom.js';
 import { phaseLabel, dateLabel } from './engine/calendar.js';
 import { installDev } from './ui/dev.js';
 import { installSfx } from './ui/sfx.js';
 
 const app = {
+  version: '2.0',
   build: '2026.12',
   content: null,
   settings: loadSettings(),
@@ -23,8 +28,16 @@ const app = {
   openSettings: () => settingsScreen(app),
   reloadToTitle() { location.hash = ''; location.reload(); },
 
+  // The world a path plays in: canon, or its disc compiled (cached for the session).
+  async worldFor(pathId) {
+    if (!isDiscPath(pathId)) return app.content;
+    return worldForDisc(app, discIdOf(pathId));
+  },
+
   async startNew(pathId, slot) {
-    const game = Game.create(app.content, pathId);
+    const world = await app.worldFor(pathId);
+    if (!world) { await alertBox('MISSING DISC', 'That disc is no longer on the shelf.'); return; }
+    const game = Game.create(world, pathId);
     app.slot = slot;
     await app.run(game);
   },
@@ -39,14 +52,42 @@ const app = {
       await alertBox('LOAD FAILED', e.message);
       return;
     }
+    let world = app.content;
+    let note = null;
+    if (isDiscPath(state.pathId)) {
+      const rec = await getDisc(discIdOf(state.pathId));
+      const d = state.disc || {};
+      if (!rec) {
+        const go = await modal((close) => win('NEEDS DISC', [
+          h('p', `This save needs the disc ${d.title || 'it was made with'}${d.author ? ` by ${d.author}` : ''}${d.version ? ` (version ${d.version} or newer)` : ''}.`),
+          h('p.dim', 'Import the disc first: IMPORT, then Discs.'),
+          h('div.actions', btn('Cancel', () => close(false)), btn('IMPORT', () => close(true), { cls: 'on' })),
+        ]));
+        if (go) importScreen(app, 'discs');
+        return;
+      }
+      try {
+        world = await worldForDisc(app, rec.id);
+      } catch (e) {
+        await alertBox('LOAD FAILED', `The disc ${rec.disc.meta.title} doesn’t load: ${e.message}`);
+        return;
+      }
+      const now = rec.disc.meta.version;
+      if (d.version && now !== d.version) {
+        const changed = upgradeForDisc(state, world);
+        note = `This save was made on version ${d.version} of ${rec.disc.meta.title}. It now plays on version ${now}.${changed.length ? ` (${changed.join('; ')}.)` : ''}`;
+      }
+    }
     app.slot = Number(slot);
-    await app.run(new Game(app.content, state));
+    const game = new Game(world, state);
+    if (note) game.notice(note);
+    await app.run(game);
   },
 
   continueLast() { const s = lastSlot(); if (s) app.continueSlot(s); },
 
   async importState(state, slot) {
-    await writeSlot(slot, state, { pathId: state.pathId, name: state.name, label: state.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(state)} · ${dateLabel(state)}`, ended: state.time.phase === 'ended' });
+    await writeSlot(slot, state, { pathId: state.pathId, name: state.name, disc: state.disc?.title || null, label: state.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(state)} · ${dateLabel(state)}`, ended: state.time.phase === 'ended' });
     await app.continueSlot(slot);
   },
 
@@ -76,7 +117,7 @@ async function crashReport(err, game) {
   ]), { dismissable: false });
 }
 
-function boot() {
+async function boot() {
   installSfx(app.settings);
   applySettings(app.settings);
   try {
@@ -88,7 +129,10 @@ function boot() {
   }
   installDev(app);
   window.WFS = app; // handy in the console
+  app.lib = { store: storeLib, shelf: shelfLib, Game }; // the same module instances, for the console and tools/smoke.py
+  try { await initStore(); } catch (e) { console.error(e); }
   titleScreen(app);
+  app.ready = true;
 }
 
 boot();

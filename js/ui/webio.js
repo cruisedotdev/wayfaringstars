@@ -342,7 +342,7 @@ export class WebIO {
     const s = this.game.state;
     for (const n of s.notices.splice(0)) toast(n.text, n.kind);
     try {
-      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
+      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, disc: s.disc?.title || null, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
     } catch (e) {
       toast(`Autosave failed: ${e.message}`, 'big');
     }

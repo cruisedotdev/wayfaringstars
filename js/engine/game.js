@@ -3,7 +3,8 @@ import { StateRNG } from './rng.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
 
-export const SAVE_VERSION = 2;
+// 3: saves can belong to a disc (state.disc: { id, version, title, author }; pathId 'disc:<uuid>').
+export const SAVE_VERSION = 3;
 
 // Fields added after a save format was first shipped. upgradeState() fills any that are missing, so
 // older saves load into newer builds (idempotent: safe to run on every load).
@@ -33,9 +34,33 @@ export function upgradeState(state, content) {
     if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
     if (b.dates === undefined) b.dates = 0;
   }
+  if (content.disc) upgradeForDisc(state, content);
   addCastNpcs(state, content);
   state.v = SAVE_VERSION;
   return state;
+}
+
+// A save loads on the newest version of its disc (PLAN §4.6). What the new version no longer has is
+// dropped, new bars start at their start values (above), and every bar is clamped to its range.
+// Seen ids that vanished stay: harmless. Returns what it changed, for the load notice.
+export function upgradeForDisc(state, content) {
+  const changed = [];
+  const p = content.paths[state.pathId];
+  const qn = state.queue.length;
+  state.queue = state.queue.filter((q) => content.eventIndex[typeof q === 'string' ? q : q.id]);
+  if (state.queue.length !== qn) changed.push(`${qn - state.queue.length} queued scene(s) dropped`);
+  if (state.pendingEnding && !content.eventIndex[state.pendingEnding]) { state.pendingEnding = null; changed.push('pending ending dropped'); }
+  for (const id of Object.keys(state.bonds || {})) if (!content.cast[id]) { delete state.bonds[id]; changed.push(`${id} is gone`); }
+  for (const id of Object.keys(state.cast || {})) if (!content.cast[id]) delete state.cast[id];
+  state.invites = (state.invites || []).filter((i) => !i.from || content.cast[i.from]);
+  for (const [k, d] of Object.entries({ ...content.coreMeters, ...(p?.meters || {}) })) {
+    if (state.m[k] === undefined) continue;
+    const v = Math.min(d.max ?? Infinity, Math.max(d.min ?? -Infinity, state.m[k]));
+    if (v !== state.m[k]) state.m[k] = v;
+  }
+  state.traits = state.traits.filter((t) => content.traits[t]);
+  if (p?.disc) state.disc = { ...p.disc };
+  return changed;
 }
 
 export class Game {

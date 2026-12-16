@@ -93,6 +93,30 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   an empty notice. Golden: one game's io stream changed at that one notice (same state, same
   ending); re-recorded that game only.
 
+### Pass 5: storage, saves, shelf
+- `js/ui/db.js`: IndexedDB `wfs` (discs, assets, saves, projects, kv), quota errors in plain words,
+  `navigator.storage.persist()` asked for; an in-memory fallback where IndexedDB is missing (saves
+  then use localStorage as before).
+- `js/ui/store.js`: **10 slots** in IndexedDB, metadata cached so the screens stay synchronous. The
+  first v2.0 boot copies the localStorage saves into the same slot numbers; each old key is removed
+  only after its copied save has loaded once (browser test: slots 1 and 3 moved, slot 1's old key
+  gone after loading, slot 3's kept, second boot moves nothing, ten slots fill).
+- `js/ui/shelf.js`: import (newer replaces; older asks first; a disc that doesn't compile is
+  refused with the reason), delete (warns how many slots use it), compiled worlds cached per session,
+  assets as blob URLs.
+- Saves: `SAVE_VERSION` 3, `state.disc`. Loading a disc save finds the disc, compiles it, and if the
+  disc is newer runs `upgradeForDisc` (drops queued scenes/characters that are gone, clamps bars,
+  drops unknown traits) with a notice saying which versions. Missing disc: "NEEDS DISC" with the
+  title, author and version, and an IMPORT button. Importing a code for a disc you don't have says
+  which disc to get.
+- IMPORT is a page with **SAVES** and **DISCS** tabs. Codex has a section per disc. Discs stand
+  on the record wall after canon, past a gap with a dashed divider (same ledge); their panel shows
+  title, author, version, blurb, content note, dossier, endings found. Disc characters with a
+  `theme` MP3 join the race-music rule; the disc's own theme plays on its ending screen.
+- Title says v2.0. `WFS.lib` exposes the store and shelf modules (console, smoke tests).
+- `tools/smoke.py --disc=tools/discs/test-disc.wayfarer` imports the disc in the browser and plays
+  it with the random clicker; it waits for `WFS.ready` now.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -124,6 +148,13 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   over the forms, the file keeps them there.
 - Pass 4: in a disc world the bot wins about half its races (only generated NPCs plus the disc's
   own racers; no canon top five). That's the World section's job in pass 8 (top five, floors).
+- Pass 5 (§9): discs on the **same ledge after a gap with a dashed divider**, not a second row. I
+  didn't mock the second-row version; say if you want to see it.
+- Pass 5 (§9): save codes **don't bundle the disc** (they'd balloon with MP3s). The import says which
+  disc to get. A "bundle" checkbox on .wfs file export could come later.
+- Pass 5 (§9): a disc for a newer game version or format is **refused** with "Update the game".
+- Pass 5: importing an older version of a disc you have asks before replacing it (the plan says
+  saves always move to the newest; this only guards against an accidental downgrade).
 
 ## Questions for you
 

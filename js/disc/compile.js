@@ -137,7 +137,10 @@ function compileGoals(disc, config) {
   return { ...config, programRules: { ...config.programRules, ...rules }, ...(G.program.years ? { programYears: G.program.years } : {}) };
 }
 
-export function compileDisc(disc0, base) {
+// opts.assetUrl(path) → a playable URL for an `assets/…` path (the browser: blob URLs from the
+// shelf). Without it, asset paths stay as they are.
+export function compileDisc(disc0, base, opts = {}) {
+  const assetUrl = opts.assetUrl || ((p) => p || null);
   const disc = migrateDisc(clone(disc0));
   const meta = disc.meta || {};
   if (!meta.id) throw new DiscError('The disc has no id.');
@@ -245,7 +248,7 @@ export function compileDisc(disc0, base) {
     worldScript: disc.world?.script || [],
     calendar: compileCalendar(disc, base, cast),
     art: { ...base.art, ...(disc.art || {}) },
-    records: { [pathId]: discRecord(disc, pid) },
+    records: discRecords(disc, pid, cast, assetUrl),
     events: all.filter((e) => !e.ending),
     eventIndex,
     paths: { [pathId]: path },
@@ -260,12 +263,19 @@ function pick(obj, keys) {
   return out;
 }
 
-// The record-wall entry for the disc (ui/recordwall.js reads world.records).
-function discRecord(disc, pid) {
+// The record-wall entry for the disc (ui/recordwall.js reads world.records), plus one entry per
+// character with a theme MP3 (`cast.<id>.theme`), so they join the race-music rule.
+function discRecords(disc, pid, cast, assetUrl) {
+  const out = { [discPathId(disc)]: discRecord(disc, pid, assetUrl) };
+  for (const [id, c] of Object.entries(disc.cast || {})) if (c.theme && cast[id]) out[`theme:${id}`] = { cast: id, song: assetUrl(c.theme) };
+  return out;
+}
+
+export function discRecord(disc, pid, assetUrl = (p) => p || null) {
   const r = disc.record || {};
   return {
     cast: pid,
-    song: r.theme || null,
+    song: assetUrl(r.theme),
     sym: r.symbol || '◎',
     bg: r.sleeve || '#efede6',
     ink: r.ink || '#111111',
