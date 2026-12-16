@@ -50,6 +50,30 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Already data before this pass, left as is: lock text (`req` + `lockText`), the inner voice
   (`path.innerVoice`), forced coping (scenes with `lose: 'day'`).
 
+### Pass 3: registry, rules, expressions
+- **Conditions** are a registry (`CONDITIONS` in conditions.js: key → eval) with `CONDITION_INFO`
+  (group, label, value type, ops, fixed words, describe). `describeCond` reads it; its output is
+  byte-identical to before on all 4110 condition objects in canon. New: `explainCond(cond, ctx)` for
+  "why didn't it fire?" (every part pass/fail, `chance` shown as random and not rolled), and the
+  `expr` condition.
+- **Effects** are an ordered registry (`EFFECTS` in effects.js, same order and guards as the old
+  function) with `EFFECT_INFO`. Numbers in stats/roofs/m/bond/rivalry/add can be `{ expr }`.
+- **Expressions** (`js/engine/expr.js`): + − × ÷ %, comparisons, && || !, ternary, min/max/round/
+  floor/ceil/abs/clamp/sqrt/pow, seen(), wins(), random(); names read stats, meters, `flag.x`,
+  `bond.x`, time, and whatever a rule's moment passes in. Compiled once to closures, no `eval`.
+- **Rules** (`js/engine/rules.js`, `path.rules`): `{ id, trigger, when, do, play, queue, once,
+  cooldown, priority, quiet, note }`. Moments wired into the flow: turnStart, turnEnd, monthEnd,
+  yearEnd, raceBefore, raceResult, trainFail (adds to the failed training's own effects), hail,
+  graduation, expelled, retire, rankMark, summit. Watches (checked at turn start and end): meter /
+  stat / bond / rivalry crossing a value, romance stage change, flag set, event seen, trait
+  gained/lost. Rules only add state (`ruleLog`, `ruleWatch`) when they use once/cooldown/watches.
+- **Lüft rewritten as data, golden unchanged**: the Spießkönig oath inheritance (when + expression;
+  1616-case grid test against the old function: identical), the turn-end Fracture tick (three quiet
+  rules), failed-training Fracture (a trainFail rule with `injured ? 9 : 5`), Sound Therapy's
+  effect (two expressions). The König rivalry pin stays a hook.
+- Checker: effect keys come from the registry; rules, expressions (compile errors are errors,
+  unknown names are warnings), data inheritance sources and path actions are checked.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -63,4 +87,15 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 2: the race-role tables (stat weights per distance, facility noise, distance bands) stay in
   the engine, as the plan's "six stats with fixed race roles" says.
 
+- Pass 3: rules fire every rule that holds for a moment (priority order), not just the first.
+  Effect lines from a rule show as one notice line unless `quiet`.
+- Pass 3: watches are checked at turn start and turn end only (not after every scene). Cheap and
+  predictable; finer timing can come later if a disc needs it.
+- Pass 3: in expressions an unknown name reads as 0 (the checker warns) rather than crashing a game.
+
 ## Questions for you
+
+1. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
+   replaced) reads it: a claimed oath keeps the inheritance after a revoke and pulls 25% harder.
+   Only the `?dev` panel sets it. The checker now warns about it. Is there a scene that was meant
+   to set it, or should the reads go?

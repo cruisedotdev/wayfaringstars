@@ -5,6 +5,7 @@ import { evalCond, describeCond } from './conditions.js';
 import { racesThisTurn, eligibility } from './races.js';
 import { fieldFor, runnerFromNpc, oddsFor } from './world.js';
 import { adaptLevel } from './qte.js';
+import { ruleEffects, foldMeters } from './rules.js';
 import { fromPool } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
@@ -196,9 +197,11 @@ export async function performAction(game, io, sel, runRace) {
         eff.mood = -1;
         text = 'Halfway through, your legs stop listening. Fuck.';
         if (s.m.energy < 25 && rng.next() < 0.4) eff.injury = { name: rng.pick(['Pulled hamstring', 'Shin splints', 'Twisted ankle', 'Strained calf']), turns: rng.int(2, 4) };
-        // Path mechanics (e.g. fracture for Lüft): { m: {...} } merged into this turn's effects.
+        // Path mechanics (canon: Fracture for Lüft): a `trainFail` hook's { m } and the `trainFail`
+        // rules' `m` are summed into this turn's effects.
         const extra = game.path.hooks?.trainFail?.(game, { injured: !!eff.injury });
         if (extra?.m) for (const [k, v] of Object.entries(extra.m)) eff.m[k] = (eff.m[k] || 0) + v;
+        foldMeters(eff.m, ruleEffects(game, 'trainFail', {}, { injured: !!eff.injury, stat: sel.stat }));
       } else {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
         eff.m.energy = -pv.energy;

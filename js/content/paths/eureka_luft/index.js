@@ -70,16 +70,24 @@ export default {
       desc: 'Low Self-worth locks some choices. Under 30, wins don’t raise it. Each point lost adds 3 Fracture.' },
   },
 
+  // The oath to Spießkönig: on while sworn (and not revoked, unless she claimed it back). Its pull
+  // follows Honor, and a renewed or claimed oath pulls a quarter harder.
   inheritance: {
-    sources(game) {
-      const s = game.state;
-      if (!s.flags.oath) return [];
-      if (s.flags.oathRevoked && !s.flags.oathClaimed) return [];
-      let k = 0.25 + (s.m.honor / 100) * 0.75;
-      if (s.flags.oathRenewed || s.flags.oathClaimed) k *= 1.25;
-      return [{ id: 'spiesskonig', strength: Math.min(1.25, Math.round(k * 100) / 100) }];
-    },
+    sources: [{
+      id: 'spiesskonig',
+      when: { all: [{ flag: 'oath' }, { any: [{ notFlag: 'oathRevoked' }, { flag: 'oathClaimed' }] }] },
+      strength: { expr: 'min(1.25, round((0.25 + honor / 100 * 0.75) * (flag.oathRenewed || flag.oathClaimed ? 1.25 : 1) * 100) / 100)' },
+    }],
   },
+
+  // Fracture, as rules (engine/rules.js): calm lets it heal, living at high stress wears it open,
+  // and failed training cracks her a little (more if she got hurt doing it).
+  rules: [
+    { id: 'fracture.heal', trigger: 'turnEnd', quiet: true, when: { all: [{ meter: 'fracture', gt: 0 }, { meter: 'fracture', lt: 100 }, { meter: 'stress', lt: 30 }] }, do: { m: { fracture: -1 } } },
+    { id: 'fracture.breaking', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 80 }, do: { m: { fracture: 3 } } },
+    { id: 'fracture.strained', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 60, lt: 80 }, do: { m: { fracture: 1 } } },
+    { id: 'fracture.trainFail', trigger: 'trainFail', do: { m: { fracture: { expr: 'injured ? 9 : 5' } } } },
+  ],
 
   hooks: {
     raceResult(game, rec) {
@@ -124,20 +132,12 @@ export default {
       if (s.flags.kcFate) return {};
       return { flags: { kcFate: new SeededRNG(`kc-${s.seed}`).next() < 0.5 ? 'together' : 'apart' } };
     },
-    // Failed training cracks her a little; getting hurt doing it, more.
-    trainFail(game, { injured }) {
-      return { m: { fracture: injured ? 9 : 5 } };
-    },
+    // (Failed training and the turn-end Fracture tick are rules now: `rules` above.)
     turnEnd(game) {
       const s = game.state;
-      const m = {};
-      // Calm lets it heal; living at high stress wears it open.
-      if (s.m.fracture > 0 && s.m.fracture < 100 && s.m.stress < 30) m.fracture = -1;
-      else if (s.m.stress >= 80) m.fracture = 3;
-      else if (s.m.stress >= 60) m.fracture = 1;
       // After Zange breaks her, König never comes down from it.
       if (s.flags.zHitKonig && s.bonds.konig && s.bonds.konig.rivalry < 95) s.bonds.konig.rivalry = 95;
-      return { m };
+      return null;
     },
   },
 
@@ -151,7 +151,7 @@ export default {
         'You sit in a booth lined with gray foam while the tones get higher and louder, until your eyes water.',
         'Dr. Ono, the Tracen audiologist, plays a recording of a starting gate opening, twenty times, a little louder each time. By the twelfth you’re shaking, and you tell her to keep going.',
       ]),
-      effects: (game) => ({ m: { adaptation: 6 + Math.round(game.state.stats.willpower / 120), stress: 6, energy: -8, money: game.state.time.phase === 'program' ? 0 : -8000 } }),
+      effects: { m: { adaptation: { expr: '6 + round(willpower / 120)' }, stress: 6, energy: -8, money: { expr: "phase == 'program' ? 0 : -8000" } } },
       pool: 'therapy',
     },
     {

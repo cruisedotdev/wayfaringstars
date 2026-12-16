@@ -4,6 +4,7 @@ import { evalCond, castIs } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
+import { num } from './expr.js';
 
 // ───────────────────────── races ─────────────────────────
 
@@ -158,7 +159,13 @@ export function inheritanceSources(game) {
     }
     return [];
   }
-  return p.inheritance ? p.inheritance.sources(game) : [];
+  // path.inheritance.sources: canon code (a function), or data: [{ id, when, strength }] where
+  // strength is a number or { expr }.
+  const src = p.inheritance?.sources;
+  if (!src) return [];
+  if (typeof src === 'function') return src(game);
+  const ctx = game.ctx();
+  return src.filter((x) => evalCond(x.when, ctx)).map((x) => ({ id: x.id, strength: num(x.strength ?? 1, ctx) }));
 }
 
 export function inheritanceEffects(game, sources) {

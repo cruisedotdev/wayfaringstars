@@ -6,6 +6,9 @@ import { join } from 'node:path';
 import { buildContent } from '../js/content/index.js';
 import { Game } from '../js/engine/game.js';
 import { evalCond } from '../js/engine/conditions.js';
+import { EFFECTS } from '../js/engine/effects.js';
+import { compileExpr, exprNames, isExpr } from '../js/engine/expr.js';
+import { TRIGGERS, WATCHES } from '../js/engine/rules.js';
 
 const content = buildContent();
 const errors = [];
@@ -39,10 +42,11 @@ function checkCond(cond, where, game = anyGame) {
     if ((k === 'trait' || k === 'notTrait') && !traitIds.has(v)) err(where, `${k}: unknown trait "${v}"`);
     if ((k === 'seen' || k === 'notSeen') && !eventIds.has(v)) warn(where, `${k}: unknown event "${v}"`);
     if (k === 'raceId' && ![].concat(v).every((r) => raceIds.has(r))) err(where, `raceId: unknown race ${v}`);
+    if (k === 'expr') checkExpr(v, where);
   }
 }
 
-const EFFECT_KEYS = new Set(['stats', 'roofs', 'm', 'mood', 'flags', 'add', 'meet', 'bond', 'rivalry', 'romance', 'rstage', 'suspicion', 'lied', 'rel', 'castMood', 'castStress', 'linger', 'raceMod', 'inv', 'own', 'card', 'mail', 'invite', 'peek', 'diary', 'traits', 'apt', 'style', 'injury', 'heal', 'queue', 'log', 'note', 'ending', 'fn', 'lose']);
+const EFFECT_KEYS = new Set(EFFECTS.map((e) => e.key));
 const meterIds = new Set(Object.keys(anyGame.state.m));
 
 function checkEffects(eff, where) {
@@ -50,6 +54,7 @@ function checkEffects(eff, where) {
   if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where)); return; }
   for (const k of Object.keys(eff)) if (!EFFECT_KEYS.has(k)) err(where, `unknown effect key "${k}"`);
   for (const k of Object.keys(eff.m || {})) if (!meterIds.has(k)) err(where, `m: unknown meter "${k}"`);
+  for (const key of ['stats', 'roofs', 'm', 'bond', 'rivalry', 'add']) for (const v of Object.values(eff[key] || {})) if (isExpr(v)) checkExpr(v.expr, where);
   for (const key of ['rstage', 'suspicion', 'castMood', 'castStress']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
   for (const id of [].concat(eff.lied || [])) if (!cast[id]) err(where, `lied: unknown cast "${id}"`);
   for (const pair of Object.keys(eff.rel || {})) if (!pair.split(':').every((x) => cast[x]) || pair.split(':').length !== 2) err(where, `rel: bad pair "${pair}"`);
@@ -155,6 +160,40 @@ for (const [id, c] of Object.entries(cast)) {
   for (const [yr, list] of Object.entries(sched)) if (Array.isArray(list)) for (const r of list) if (!raceIds.has(r)) err(`cast.${id}.schedule.${yr}`, `unknown race id "${r}"`);
 }
 for (const ws of content.worldScript) { if (!raceIds.has(ws.race)) err('WORLD_SCRIPT', `unknown race ${ws.race}`); for (const id of ws.order) if (!cast[id]) err('WORLD_SCRIPT', `unknown cast ${id}`); }
+
+// Expressions (engine/expr.js): must compile; names it can't place read as 0, so warn.
+const KNOWN_NAMES = new Set(['year', 'turn', 'month', 'careerYear', 'programYear', 'age', 'absTurn', 'phase', 'status', 'hail', 'house', 'style', 'value', ...Object.values(TRIGGERS).flatMap((t) => t.vars)]);
+function checkExpr(src, where) {
+  try { compileExpr(src); } catch (e) { err(where, `expression "${src}": ${e.message}`); return; }
+  for (const n of exprNames(src)) {
+    const [scope, k] = n.includes('.') ? n.split('.') : [null, n];
+    if (scope) continue;
+    if (!content.statIds.includes(k) && !meterIds.has(k) && !KNOWN_NAMES.has(k)) warn(where, `expression "${src}": "${k}" isn't a stat, meter or known name (reads as 0)`);
+  }
+}
+
+// Rules (engine/rules.js).
+for (const p of Object.values(content.paths)) {
+  const ids = new Set();
+  for (const r of p.rules || []) {
+    const where = `path ${p.id} rule ${r.id}`;
+    if (!r.id) err(where, 'rule without an id');
+    if (ids.has(r.id)) err(where, 'duplicate rule id');
+    ids.add(r.id);
+    if (typeof r.trigger === 'string') { if (!TRIGGERS[r.trigger]) err(where, `unknown trigger "${r.trigger}"`); }
+    else if (!r.trigger || !WATCHES.some((k) => k in r.trigger)) err(where, `trigger: want a moment or a watch (${WATCHES.join(', ')})`);
+    checkCond(r.when, where);
+    checkEffects(r.do, where);
+    for (const id of [r.play, r.queue].filter(Boolean)) if (!eventIds.has(typeof id === 'string' ? id : id.id)) err(where, `unknown event "${id}"`);
+  }
+  for (const src of Array.isArray(p.inheritance?.sources) ? p.inheritance.sources : []) {
+    const where = `path ${p.id} inheritance ${src.id}`;
+    if (!content.ancestor(src.id)) err(where, 'unknown ancestor');
+    checkCond(src.when, where);
+    if (isExpr(src.strength)) checkExpr(src.strength.expr, where);
+  }
+  for (const a of p.actions || []) if (a.effects && typeof a.effects === 'object') checkEffects(a.effects, `path ${p.id} action ${a.id}`);
+}
 
 // The generic blocks (PLAN §4.2): trait mods/unlocks, tactics, reactions, the quicktime affliction.
 const REACTION_MOMENTS = new Set(['gateRefusal', 'inquiry', 'raceDrinkSeen', 'giftLoved', 'dateLoved', 'loudDate', 'callHome']);

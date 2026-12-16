@@ -31,6 +31,7 @@ import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
 import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
 import { reaction } from './blocks.js';
+import { fireRules, watchRules } from './rules.js';
 
 export async function runGame(game, io) {
   const s = game.state;
@@ -170,6 +171,9 @@ async function beginTurn(game, io) {
     const lines = applyEffects(game.path.hooks.turnStart(game), game.ctx());
     if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
   }
+  await fireRules(game, io, 'turnStart');
+  await watchRules(game, io);
+  if (s.pendingEnding) return;
   // A letter back from home, a couple of turns after sending money.
   if (s.flags.homeReplyAt && s.flags.homeReplyAt <= s.absTurn) {
     s.flags.homeReplyAt = 0;
@@ -290,6 +294,7 @@ export async function runRace(game, io, race, opts = {}) {
   const cost = travelCost(game, race);
   if (cost) game.addMeter('money', -cost);
   s.ranRaceId = race.id;
+  await fireRules(game, io, 'raceBefore', { race }, { raceId: race.id, grade: race.grade });
   const size = { G1: 16, G2: 14, G3: 14 }[race.grade] || (race.kind === 'debut' ? 10 : 12);
   const ids = fieldFor(game, race).slice(0, size - 1);
   // A path can break into this race (path.raceInterrupt → { event, at, runner }): `runner` joins the
@@ -386,6 +391,11 @@ export async function runRace(game, io, race, opts = {}) {
     await io.notify(['Did not finish.', ...summary.lines.map((l) => l.text)].join(' · '));
   } else await io.raceResult(result, summary);
   await tacticAftermath(game, io, tactics);
+  {
+    const r = summary.rec;
+    await fireRules(game, io, 'raceResult', { race, lastRace: r }, { raceId: race.id, grade: race.grade, place: r.place, won: r.place === 1, field: r.field, dnf: !!dnf });
+    if (s.pendingEnding) return;
+  }
   // Broken off mid-race: the story already said what happened; no papers, no scalps.
   if (dnf) return;
   // First time beating one of the world's top five: her scene (trigger 'scalp', gated on the
@@ -479,6 +489,7 @@ async function endTurn(game, io) {
     if (!climbs.some((c) => c.summit)) {
       const ev = triggered(game, 'rankmark', { mark: best }, 1)[0];
       if (ev) await playEvent(game, io, ev, { mark: best });
+      await fireRules(game, io, 'rankMark', { mark: best }, { mark: best });
     }
   }
   for (const c of climbs) {
@@ -487,6 +498,7 @@ async function endTurn(game, io) {
     if (ev) await playEvent(game, io, ev, { climb: c });
     // World No.1 is the end of the road: the game closes on it.
     if (c.summit) {
+      await fireRules(game, io, 'summit');
       s.flags.summitEnd = true;
       if (!s.pendingEnding) s.pendingEnding = resolveEnding(game);
       return;
@@ -502,13 +514,19 @@ async function endTurn(game, io) {
     if (s.time.turn % 2 === 1 && W.trickle) applyEffects({ roofs: { all: W.trickle } }, game.ctx());
   }
   if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
+  await fireRules(game, io, 'turnEnd');
+  await watchRules(game, io);
   for (const n of viceTurnEnd(game)) await io.notify(n);
   const short = sweepDebt(game);
   if (short) await io.notify(short);
   writeDiary(game, fmt);
   s.invites = [];
   if (s.pendingEnding) return;
-  // Month end: the recap.
+  // Month end: rules, then the recap.
+  if (s.time.turn % 2 === 1) {
+    await fireRules(game, io, 'monthEnd');
+    if (s.pendingEnding) return;
+  }
   if (s.time.turn % 2 === 1 && io.recap) {
     const m = recapModel(game);
     if (m) await io.recap(m);
@@ -528,6 +546,8 @@ async function yearEnd(game, io) {
   const s = game.state;
   const cfg = game.content.config;
   for (const ev of triggered(game, 'year_end', {}, 2)) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
+  await fireRules(game, io, 'yearEnd');
+  if (s.pendingEnding) return;
   if (s.time.phase === 'program') {
     const rev = programReview(game);
     s.career.reviews.push({ year: rev.year, pass: rev.pass, items: rev.items });
@@ -538,11 +558,13 @@ async function yearEnd(game, io) {
       s.flags.expelled = true;
       const ev = triggered(game, 'expelled', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
+      await fireRules(game, io, 'expelled');
     } else if (rev.year >= cfg.programYears) {
       s.career.status = 'graduate';
       const ev = triggered(game, 'graduation', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
-      if (!s.career.hail) await hailChoice(game, io);
+      await fireRules(game, io, 'graduation');
+      if (!s.career.hail) { await hailChoice(game, io); await fireRules(game, io, 'hail', {}, { hail: s.career.hail }); }
       s.time.phase = 'post';
     } else {
       s.time.programYear += 1;
@@ -553,6 +575,7 @@ async function yearEnd(game, io) {
     if (idx === 1) {
       const ev = triggered(game, 'retire', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
+      await fireRules(game, io, 'retire');
       s.pendingEnding = resolveEnding(game);
       return;
     }
