@@ -426,5 +426,25 @@
         "chance": 0.5
       }
     ]
-  }
+  },
+  "advanced": [
+    {
+      "id": "team.setup",
+      "name": "Team: window and button",
+      "trigger": "init",
+      "code": "wfs.data.team ||= { name: 'Team Vale', points: 0 };\nwfs.ui.statusWindow({ id: 'team', title: 'TEAM', render: () => `${wfs.data.team.name}\\nPoints: ${wfs.data.team.points}` });\nwfs.ui.hubButton({ id: 'team.rally', label: 'Team talk', desc: 'Team points +1. Free.', onClick: (w) => { w.data.team.points += 1; } });"
+    },
+    {
+      "id": "team.points",
+      "name": "Team: points from races",
+      "trigger": "raceResult",
+      "code": "if (wfs.vars.place <= 3) wfs.data.team.points += 4 - wfs.vars.place;"
+    },
+    {
+      "id": "broken",
+      "name": "Broken on purpose",
+      "trigger": "yearEnd",
+      "code": "throw new Error('boom (test)');"
+    }
+  ]
 }

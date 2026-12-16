@@ -250,6 +250,22 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Golden ✓, check-content unchanged, browser: template wizard (regular student, Flora, Mejiro) →
   0 errors, 43 characters, 57 events; scenes open in the block editor.
 
+### Pass 11: advanced components
+- `js/engine/components.js`: a disc's `advanced` components compile once per load (`new Function`),
+  `init` runs at every start/load, the rest at the rule moments (hooked into `fireRules`, so they
+  share the rules' moments and names). The `wfs` API as in PLAN §4.8: state, game, vars, apply,
+  cond, queue, play, rng, data (saved in `state.discData`), ui.hubButton / statusWindow /
+  statPanel / modal.
+- UI slots: the hub draws status windows under column 1, stat panels under STATS, and buttons in
+  a DISC window under ACTIONS; the web IO has `componentModal`; the bot answers 0.
+- Errors: caught, shown with the component's name, and the component goes off for that save
+  (`state.componentsOff`); crash reports name the disc and any failed components.
+- Editor: **Advanced** section: name, when it runs, off switch, a monospace code box (Tab = two
+  spaces) with a live syntax check, the API beside it, and **"Stuck? Ask Soup!"** on every page.
+- `docs/editor/ADVANCED.md`: the API and the team-system example. The test disc carries it (and a
+  component that fails on purpose). Headless: points add up from race results, the broken one is
+  switched off with its message. Browser: the TEAM window and the Team talk button work. Golden ✓.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -329,6 +345,10 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 10: the template's ids for kept canon scenes are `tracen.*` (canon's `luft.*` renamed).
 - Pass 10: reference scenes play at turn start, 20% a turn, once, after she's met who's in them;
   the Director's hello is week one; the Flora scenes stop after 2003 (she leaves in canon).
+- Pass 11 (§9 code editor): a monospace box with a syntax check, no syntax colours. A vendored
+  editor is a big file for a few authors; easy to add later if you want it.
+- Pass 11: components can't watch (meter crosses etc.), only moments, init and buttons; a watch is
+  a rule, and a rule can't call code. Say if you want rules able to run a component.
 
 ## Questions for you
 

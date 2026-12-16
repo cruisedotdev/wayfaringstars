@@ -114,7 +114,7 @@ const app = {
 async function crashReport(err, game) {
   await modal((close) => win('SOMETHING BROKE', [
     h('p', 'The engine hit an error. Your last autosave (start of this turn) is safe in its slot. If you report this, include the text below.'),
-    h('textarea', { readonly: true }, `${err.stack || err}\n\npath=${game.state.pathId} phase=${game.state.time.phase} year=${game.state.time.year} turn=${game.state.time.turn} step=${game.state.time.step}`),
+    h('textarea', { readonly: true }, `${err.stack || err}\n\npath=${game.state.pathId} phase=${game.state.time.phase} year=${game.state.time.year} turn=${game.state.time.turn} step=${game.state.time.step}${game.state.disc ? `\ndisc=${game.state.disc.title} ${game.state.disc.version}${game.path.components?.length ? ' (has code components)' : ''}` : ''}${(game.componentErrors || []).map((c) => `\ncomponent ${c.name || c.id}: ${c.msg}`).join('')}`),
     h('div.actions', btn('Back to title', () => close(), { cls: 'on' })),
   ]), { dismissable: false });
 }

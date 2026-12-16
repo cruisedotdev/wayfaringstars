@@ -142,3 +142,10 @@ tr.off td { color: var(--faint); }
 .lib-view { min-width: 0; }
 .lib-script { white-space: pre-wrap; font-size: 12px; max-height: 58vh; overflow: auto; border: 1px solid var(--faint); padding: 8px; }
 .lib-notes { color: var(--warn); font-size: 12px; }
+
+/* advanced (js/editor/advanced.js) */
+.stuck { border: 1px solid var(--line); padding: 6px 10px; display: inline-block; }
+.code-split { display: grid; grid-template-columns: 1fr 380px; gap: 12px; }
+textarea.code { width: 100%; font: 13px/1.45 var(--mono); tab-size: 2; white-space: pre; }
+.code-msg { font-size: 12px; margin-top: 4px; }
+pre.api { font-size: 11px; color: var(--dim); border: 1px solid var(--faint); padding: 8px; white-space: pre-wrap; margin: 0; }

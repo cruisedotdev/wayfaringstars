@@ -184,7 +184,11 @@ len, gap, vol, bend? }` (ui/sfx.js `VOICES`). Missing fields fall back to the vo
 Disc items can carry `effects` (applied on buying, any kind).
 
 ### Reserved (stored, not compiled yet)
-`dates`/`gifts` top-level (use `romance.dates`, `cast.*.gifts`), `advanced` (pass 11).
+`dates`/`gifts` top-level (use `romance.dates`, `cast.*.gifts`).
+
+### `advanced`
+Code components: `[{ id, name, trigger: 'init'|'manual'|<rule moment>, code, off }]`. See
+`docs/editor/ADVANCED.md`. The manifest records `hasCode` (for crash reports only).
 
 ### `testPresets` (editor only)
 `[{ id, name, phase: 'pre'|'play', careerYear, turn, seed, stats, roofs, apt, style, traits, m,

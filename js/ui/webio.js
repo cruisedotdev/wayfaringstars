@@ -92,6 +92,15 @@ export class WebIO {
     });
   }
 
+  // A disc component's box (engine/components.js wfs.ui.modal): resolves with the button's index.
+  componentModal(spec = {}) {
+    const buttons = [].concat(spec.buttons || ['OK']);
+    return modal((close) => win(spec.title || 'DISC', [
+      ...String(spec.text || '').split('\n').map((t) => h('p', t)),
+      h('div.actions', buttons.map((b, i) => btn(String(b), () => close(i), { cls: i === buttons.length - 1 ? 'on' : '' }))),
+    ]), { dismissable: false });
+  }
+
   async showSave() {
     if (this.app.test) { toast('Test runs aren’t saved.', 'info'); return; }
     const s = this.game.state;

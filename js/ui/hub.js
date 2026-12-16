@@ -3,7 +3,7 @@ import { h, clear, win, bar, btn, confirmBox } from './dom.js';
 import { grade, viceLevel, standingLabel } from '../engine/tables.js';
 import { standings, fieldFor } from '../engine/world.js';
 import { qteConfig, afflicted } from '../engine/qte.js';
-import { betBoard, FACILITIES, friendLevel } from '../engine/actions.js';
+import { betBoard, FACILITIES, friendLevel, hubModel } from '../engine/actions.js';
 import { programReview } from '../engine/progression.js';
 import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
@@ -69,6 +69,13 @@ export function renderHub(io, model, resolve) {
 
   const goal = goalWindow(game);
   const objectives = objectivesWindow(game);
+  // A disc's advanced components (engine/components.js): their windows and buttons.
+  const cui = game.ui;
+  const rerender = () => renderHub(io, hubModel(game), resolve);
+  const compWin = (w) => { let body; try { body = w.render ? w.render(game) : ''; } catch (e) { body = `(${e.message})`; } return win(w.title || 'DISC', typeof body === 'string' ? h('div', { style: { whiteSpace: 'pre-wrap' } }, body) : body); };
+  const extraStatus = (cui?.statusWindows || []).map(compWin);
+  const extraStats = (cui?.statPanels || []).map(compWin);
+  const discButtons = cui?.hubButtons?.length ? win('DISC', h('div.actions-grid', cui.hubButtons.map((b) => h('button.btn', { type: 'button', title: b.desc || null, onclick: async () => { await b.run({}); rerender(); } }, h('span.al', b.label || 'Button'), h('span.ad', b.desc || ''))))) : null;
   const morning = morningWindow(game);
 
   // ── column 2 ──
@@ -135,8 +142,8 @@ export function renderHub(io, model, resolve) {
   const log = logWindow(io, ui);
 
   stage.append(h('div.hub',
-    h('div.col.c1', status, morning, condition, goal, objectives),
-    h('div.col.c2', statsWin, actions),
+    h('div.col.c1', status, morning, condition, goal, objectives, ...extraStatus),
+    h('div.col.c2', statsWin, ...extraStats, actions, discButtons),
     h('div.col.c3', peekStack(game), calendar, ranking, bonds, log)));
 }
 

@@ -22,6 +22,7 @@ import { applyEffects } from './effects.js';
 import { num } from './expr.js';
 import { eventById } from './events.js';
 import { playEvent } from './scenes.js';
+import { runComponents } from './components.js';
 
 export const TRIGGERS = {
   turnStart: { label: 'A turn starts', vars: [] },
@@ -71,6 +72,8 @@ function sorted(list) {
 // Fire every rule for a moment. `extra` joins the condition context (race, lastRace…); `vars` are
 // the names the moment passes to conditions and expressions.
 export async function fireRules(game, io, trigger, extra = {}, vars = {}) {
+  // A disc's advanced components on the same moment (engine/components.js); canon has none.
+  if (game.components) await runComponents(game, io, trigger, vars);
   const rules = rulesOf(game);
   if (!rules.length) return;
   for (const r of sorted(rules.filter((x) => x.trigger === trigger))) await runRule(game, io, r, extra, vars);

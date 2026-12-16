@@ -11,6 +11,7 @@ import { previewPanel } from './preview.js';
 import { PASS8_SECTIONS } from './sections8.js';
 import { testSection } from './testing.js';
 import { librarySection } from './library.js';
+import { advancedSection } from './advanced.js';
 
 const STAT_IDS = ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'];
 const RESERVED_METERS = ['energy', 'stress', 'mood', 'money', 'debt', 'renown', 'standing', 'alcohol', 'gambling'];
@@ -483,5 +484,5 @@ const rawSections = RAW.map(([id, label, note]) => ({
   },
 }));
 
-export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, librarySection, testSection, ...rawSections];
+export const SECTIONS = [discSection, protagonistSection, charactersSection, traitsSection, barsSection, rulesSection, statsSection, openingSection, eventsSection, endingsSection, ...PASS8_SECTIONS, advancedSection, librarySection, testSection, ...rawSections];
 export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));

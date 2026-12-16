@@ -207,6 +207,7 @@ export function compileDisc(disc0, base, opts = {}) {
     rules: [...(disc.logic || []), ...coupleRules(romance.couples), ...objectiveRules(disc.goals?.objectives)],
     objectives: (disc.goals?.objectives || []).filter((o) => o.id && o.label).map((o) => ({ id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden })),
     school: acad.school,
+    components: (disc.advanced || []).filter((c) => c && c.code),
     castLife: disc.castLife?.words || {},
     giftLines,
     inheritance: disc.inheritance?.sources ? { sources: disc.inheritance.sources } : undefined,

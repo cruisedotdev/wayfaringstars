@@ -11,6 +11,7 @@
 // A career turn: turn start (money, morning, withdrawal, dread, the cast's own turns, events,
 // cravings) → hub (free actions, then one day action) → evening → turn end (world, bets, vices,
 // debt, diary, month-end recap, year end).
+import { setupComponents, runComponents } from './components.js';
 import { playEvent, fmt } from './scenes.js';
 import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
 import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
@@ -35,6 +36,8 @@ import { fireRules, watchRules } from './rules.js';
 
 export async function runGame(game, io) {
   const s = game.state;
+  // A disc's advanced components: compiled once per load, then their 'init' (engine/components.js).
+  if (setupComponents(game)) await runComponents(game, io, 'init');
   let guard = 0;
   while (!s.pendingEnding && s.time.phase !== 'ended' && guard++ < 5000) {
     if (s.time.phase === 'pre') await prologueTurn(game, io);
