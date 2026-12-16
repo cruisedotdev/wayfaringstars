@@ -3949,7 +3949,7 @@
    "beats": [
     "Your trainer times one lap and says nothing about it.",
     "It’s seven in the morning, and the outer track is still wet. She’s standing at the rail by the finish post with her stopwatch on its string and her clipboard under her arm, and she hasn’t said a thing since you got here except “One lap, kid. Go.”",
-    "You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs burning like they’ve been scalded and every breath scraping on the way down.",
+    "You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs are burning and every breath scrapes on the way down.",
     "She clicks the watch as you go past the post. She looks at it. She writes something on the clipboard.",
     "me: …Well?",
     "trainer: Well what?",
@@ -5739,8 +5739,7 @@
    },
    "beats": [
     "The board goes up at the end of the month, and your name is at the top of it.",
-    "Nobody's above you. Not in Japan, not in Europe, not anywhere.",
-    "You read it three times anyway.",
+    "Nobody anywhere is above you, and you still read it three times.",
     "The trainer finds you in the hallway after. She doesn't say anything at first.",
     "trainer: Kid.",
     "--",
@@ -5756,11 +5755,9 @@
    "hint": "She retires (the fallback ending).",
    "beats": [
     "You run your last race and you don't know it's the last one until a week later.",
-    "Then you know.",
     "You clean out your locker. It takes ten minutes.",
     "~ Somebody else will have it in April.",
-    "You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend.",
-    "She'll learn."
+    "You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend."
    ]
   }
  ]

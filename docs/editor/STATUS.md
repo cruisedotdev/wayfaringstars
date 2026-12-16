@@ -3,6 +3,10 @@
 Run: 2026-12-16, 00:12 → 06:42 PST (6½ h). Branch `editor`. One commit per pass.
 `main` had nothing new to merge (it is an ancestor of `editor`).
 
+**Short version:** all 13 passes (0–12) are done and committed on `editor`, one commit each. Canon
+plays the same (golden ✓ after every engine pass, the last at 02:05). Not merged into `main`: that's
+yours, after the review questions below (command in Pass 12).
+
 ## Done
 
 ### Pass 0: safety net
@@ -266,6 +270,24 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
   component that fails on purpose). Headless: points add up from race results, the broken one is
   switched off with its message. Browser: the TEAM window and the Team talk button work. Golden ✓.
 
+### Pass 12: docs, polish, release
+- In-editor help: a HELP box (closed by default, remembers open/closed) at the top of every
+  section, text in `js/editor/help.js`.
+- `docs/DISC_GUIDE.md`: the author's guide (start, the parts, scenes, testing, sharing, code).
+- Changelog: a 2.0 entry on the title screen's CHANGELOG (discs, editor, template, 10 slots, codex
+  per disc). Short, in the same casual register as your 1.0 notes; rewrite freely.
+- Humanizer pass on the drafted template text: cut a simile in the trainer scene and the closers in
+  both endings (`Not in Japan, not in Europe, not anywhere.`, `Then you know.`, `She'll learn.`).
+  TEMPLATE_DRAFTS.docx rebuilt from the txt (you hadn't touched it yet; git showed it unchanged).
+- The whole suite, all green: golden ✓, check-content OK (1 warning, oathClaimed), every canon
+  ending resolves and plays, `npm run sim`, 622 scenes round-trip, test disc and template check
+  and play headless, browser random-play of canon (3005 clicks, 7 games, 0 errors) and of the
+  template as an imported disc (3260 clicks into 2014, 0 errors).
+- Found and fixed on the way: `tools/smoke.py --disc=` with a path outside the repo failed the
+  import silently and played canon instead. It now counts as an error, and absolute paths in the
+  repo work.
+- **Not merged.** When you're happy: `git checkout main && git merge --no-ff editor -m "v2.0"`.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -345,6 +367,11 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 10: the template's ids for kept canon scenes are `tracen.*` (canon's `luft.*` renamed).
 - Pass 10: reference scenes play at turn start, 20% a turn, once, after she's met who's in them;
   the Director's hello is week one; the Flora scenes stop after 2003 (she leaves in canon).
+- Pass 12: left the merge into `main` for you (see Questions 1–3; a release shouldn't ship
+  unreviewed drafts).
+- Pass 12: the template's checker shows 5 warnings: flags its kept canon scenes set
+  (`mowBored`, `mowNews`, `floraToldRetire`, `floraSeeds`, `signLanguage`) whose readers were
+  Lüft's scenes. Harmless; an author can use them or ignore them.
 - Pass 11 (§9 code editor): a monospace box with a syntax check, no syntax colours. A vendored
   editor is a big file for a few authors; easy to add later if you want it.
 - Pass 11: components can't watch (meter crosses etc.), only moments, init and buttons; a watch is
@@ -357,13 +384,16 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
    conditions and effects written the way the game's source writes them. Anything you'd rather
    read differently?
 
+
+2. **Read `docs/editor/template/TEMPLATE_DRAFTS.docx`**: the 10 reference scenes, 2 endings and 3
+   bio edits are unreviewed drafts. The template uses them until you edit them.
+
+
 3. **The template's cohort is thin in places** after leaving out what's written to Lüft: Khan has
    no invites or keitai mail, König has no Socialize scenes, Man O' War one evening. Want a second
    drafting round (same DOCX route) for those, or leave them for disc authors?
-4. **Read `docs/editor/template/TEMPLATE_DRAFTS.docx`**: the 10 reference scenes, 2 endings and 3
-   bio edits are unreviewed drafts. The template uses them until you edit them.
 
-2. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
+4. **`oathClaimed` is never set anywhere in canon.** The oath inheritance (and the old code it
    replaced) reads it: a claimed oath keeps the inheritance after a revoke and pulls 25% harder.
    Only the `?dev` panel sets it. The checker now warns about it. Is there a scene that was meant
    to set it, or should the reads go?

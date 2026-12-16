@@ -129,9 +129,10 @@ def main():
                     window.__path = 'disc:' + res.record.id;
                     done(window.__path);
                   })().catch((e) => done('IMPORT FAILED: ' + e + ' ' + (e.stack || '')));
-                """, [args['disc']], asy=True)
+                """, [os.path.relpath(os.path.abspath(args['disc']), ROOT) if os.path.isabs(args['disc']) else args['disc']], asy=True)
+                if str(out['disc']).startswith('IMPORT FAILED'): out['errors'].append(out['disc'])
             t0 = time.time()
-            while time.time() - t0 < SECS:
+            while time.time() - t0 < SECS and not out['errors']:
                 r = m.js(CLICKER)
                 out['steps'] += 1
                 if 'verbose' in args and r != 'adv': print(r, flush=True)

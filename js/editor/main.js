@@ -10,6 +10,7 @@ import { openDB } from '../ui/db.js';
 import { getIn, setIn } from './forms.js';
 import { SECTIONS, sectionById } from './sections.js';
 import { simulateDialog } from './testing.js';
+import { HELP } from './help.js';
 import { validateDisc, writeDisc, readDisc } from '../disc/io.js';
 import { FORMAT_VERSION, newId, slugId } from '../disc/format.js';
 
@@ -199,7 +200,8 @@ function renderMain() {
   const title = item ? `${s.label.toUpperCase()} · ${item.label}` : s.label.toUpperCase();
   let body;
   try { body = s.render(ed, ed.item); } catch (e) { console.error(e); body = h('pre.bad', `This form broke: ${e.message}`); }
-  clear(els.main).append(h('h2', title), body);
+  const help = HELP[s.id] ? h('details.help', { open: ed.helpOpen ? true : null, ontoggle: (e) => { ed.helpOpen = e.target.open; } }, h('summary', 'HELP'), HELP[s.id].map((t) => h('p', t))) : null;
+  clear(els.main).append(h('h2', title), help, body);
 }
 
 // Which section an issue belongs to (the checker's `where` strings).

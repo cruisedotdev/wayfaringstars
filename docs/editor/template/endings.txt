@@ -4,8 +4,7 @@ sub: The board
 premise: She reaches World No.1.
 ---
 The board goes up at the end of the month, and your name is at the top of it.
-Nobody's above you. Not in Japan, not in Europe, not anywhere.
-You read it three times anyway.
+Nobody anywhere is above you, and you still read it three times.
 The trainer finds you in the hallway after. She doesn't say anything at first.
 trainer: Kid.
 --
@@ -17,8 +16,6 @@ sub: Retired
 premise: She retires (the fallback ending).
 ---
 You run your last race and you don't know it's the last one until a week later.
-Then you know.
 You clean out your locker. It takes ten minutes.
 ~ Somebody else will have it in April.
 You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend.
-She'll learn.

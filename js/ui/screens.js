@@ -321,6 +321,13 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.0', notes: [
+    'Discs! Make your own career in the editor (EDITOR on the title screen) and share it as a .wayfarer file.',
+    'Discs sit on the record wall next to Luft. IMPORT handles saves and discs now.',
+    'The Tracen Template: Tracen without Luft, to start a disc from.',
+    '10 save slots instead of 3.',
+    'Each disc gets its own codex.',
+  ] },
   { version: '1.0', notes: [
     'Finished all content for Luft. Have fun with that!',
     '2 new endings for Luft',

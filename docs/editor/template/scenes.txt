@@ -315,7 +315,7 @@ premise: Your trainer times one lap and says nothing about it.
 ---
 Your trainer times one lap and says nothing about it.
 It’s seven in the morning, and the outer track is still wet. She’s standing at the rail by the finish post with her stopwatch on its string and her clipboard under her arm, and she hasn’t said a thing since you got here except “One lap, kid. Go.”
-You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs burning like they’ve been scalded and every breath scraping on the way down.
+You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs are burning and every breath scrapes on the way down.
 She clicks the watch as you go past the post. She looks at it. She writes something on the clipboard.
 me: …Well?
 trainer: Well what?
