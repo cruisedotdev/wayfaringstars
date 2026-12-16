@@ -98,6 +98,10 @@ def main():
     prof = tempfile.mkdtemp(prefix='wfs-ff-')
     with open(os.path.join(prof, 'user.js'), 'w') as f:
         f.write(f'user_pref("marionette.port", {MPORT});\nuser_pref("media.autoplay.default", 0);\n')
+        # Downloads (EXPORT, BACKUP) go straight to <profile>/downloads; listed in the output.
+        dl = os.path.join(prof, 'downloads')
+        os.makedirs(dl)
+        f.write(f'user_pref("browser.download.folderList", 2);\nuser_pref("browser.download.dir", "{dl}");\nuser_pref("browser.download.useDownloadDir", true);\nuser_pref("browser.download.always_ask_before_handling_new_types", false);\nuser_pref("browser.helperApps.neverAsk.saveToDisk", "application/zip,application/octet-stream");\nuser_pref("browser.download.manager.showWhenStarting", false);\nuser_pref("browser.download.alwaysOpenPanel", false);\n')
     ff = subprocess.Popen(['firefox', '--headless', '--marionette', '-no-remote', '--profile', prof], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out = {'errors': [], 'steps': 0}
     try:
@@ -106,7 +110,7 @@ def main():
         m.cmd('WebDriver:Navigate', {'url': f'http://127.0.0.1:{HTTP_PORT}/{PAGE}'})
         time.sleep(1.0)
         for _ in range(100):   # boot opens IndexedDB before the title shows (app.ready)
-            if PAGE != 'index.html' or m.js('return !!(window.WFS && window.WFS.ready);'): break
+            if m.js('return !!((window.WFS && window.WFS.ready) || (window.WFSE && window.WFSE.ready) || !/index|editor/.test(location.pathname));'): break
             time.sleep(0.1)
         m.js(HOOK)
         if 'script' in args:
@@ -139,6 +143,8 @@ def main():
             out['where'] = m.js("const g = window.WFS?.game; return g ? `${g.state.time.phase} ${g.state.time.year} t${g.state.time.turn} ${g.state.time.step}` : 'title';")
         out['errors'] += m.js('return window.__errs || [];') or []
         out['games'] = m.js('return window.__games || 0;')
+        time.sleep(0.5)
+        out['downloads'] = {n: os.path.getsize(os.path.join(dl, n)) for n in os.listdir(dl)}
         out['endings'] = m.js("try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('wfs.codex') || '{}')).map(([k, v]) => [k, Object.keys(v)])); } catch (e) { return String(e); }")
         if 'shot' in args:
             m.js("const s = document.createElement('style'); s.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(s);")

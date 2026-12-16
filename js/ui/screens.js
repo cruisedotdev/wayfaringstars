@@ -37,6 +37,7 @@ export function titleScreen(app) {
     btn('LOAD', () => loadScreen(app), { cls: 'pixel' }),
     btn('IMPORT', () => importScreen(app), { cls: 'pixel' }),
     btn('CODEX', () => app.openCodex(), { cls: 'pixel' }),
+    btn('EDITOR', () => { location.href = 'editor.html'; }, { cls: 'pixel' }),
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
@@ -245,6 +246,7 @@ async function discsPanel(app) {
         h('span.dim', `${kb(r.size || 0)} · ${m.access === 'play-only' ? 'play-only' : 'open'}`)),
       m.subtitle ? h('div.dim', m.subtitle) : null,
       h('div.row', { style: { marginTop: '8px', justifyContent: 'flex-end' } },
+        m.access === 'play-only' ? null : btn('Open in editor', () => { location.href = `editor.html#disc=${encodeURIComponent(m.id)}`; }, { cls: 'small' }),
         btn('Delete', async () => {
           const extra = slots ? ` ${slots} save slot(s) use it and won’t load until it’s imported again.` : '';
           if (await confirmBox('DELETE DISC', `Delete ${m.title} from the shelf?${extra}`, 'Delete')) { await deleteDisc(r.id); importScreen(app, 'discs'); }

@@ -117,6 +117,30 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - `tools/smoke.py --disc=tools/discs/test-disc.wayfarer` imports the disc in the browser and plays
   it with the random clicker; it waits for `WFS.ready` now.
 
+### Pass 6: editor shell
+- `editor.html` + `js/editor/` (`boot.js` revalidates like the game, `main.js` the shell,
+  `forms.js` bound fields, `sections.js` the forms) + `css/editor.css`. EDITOR button on the title.
+- Layout as in §5.1: top bar (title · version, undo/redo, CHECK with the count, EXPORT, BACKUP,
+  PROJECTS), sidebar tree, the form, an inspector (problems in this section, project info), a
+  problems strip at the bottom (click an issue to go to its section).
+- Projects in IndexedDB, autosave 0.8 s after a change, Ctrl+S, undo/redo (Ctrl+Z / Ctrl+Y,
+  200 steps, this session only), the URL remembers project and section.
+- New disc (Blank): title, author, protagonist name. Open a `.wayfarer` (play-only refused);
+  "Open in editor" on the game's DISCS tab copies a shelf disc into a project.
+- Forms: Disc (meta, blurb, dossier, warning, sleeve, theme MP3 upload), Protagonist (everything in
+  `start`, bars, vice levels, flags, start bonds), Characters (profile, tier, racing, living cast,
+  loved gifts; ids from names, never renamed), Traits (race modifiers, bar multipliers, bond rules,
+  counts-as, unlocks), Bars (range, display incl. words, gain curve, knock-on per point lost), Rules
+  (every config number with the game's value as the placeholder), Stats (names, grade bands).
+  Every form has its JSON underneath.
+- The other sections (Events, Endings, Logic, Goals, Calendar, World, …) are JSON editors for now,
+  so a whole disc can already be made here; their forms are passes 7 and 8.
+- Export: blocked by checker errors, no author, no version, or no ending (a list says which); then
+  Open / Play-only (with the soft-lock note); downloads `<title>-<version>.wayfarer`. BACKUP writes
+  the project as an open `.wayfarer` without checks.
+- Browser test (Marionette): wizard, every section renders, typing saves, undo/redo, check, blocked
+  export, autosave reaches IndexedDB, opening the test disc, a real export download.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.
@@ -155,6 +179,13 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - Pass 5 (§9): a disc for a newer game version or format is **refused** with "Update the game".
 - Pass 5: importing an older version of a disc you have asks before replacing it (the plan says
   saves always move to the newest; this only guards against an accidental downgrade).
+- Pass 6: sections without a form yet are raw JSON editors (with a pointer to DISC_FORMAT.md), so
+  nothing is blocked on passes 7–8. Each form also shows its JSON at the bottom.
+- Pass 6: undo history lives for the session only (not saved with the project). Saving it is easy
+  if you want it.
+- Pass 6: Rules shows the config keys as words ("start year"); proper labels and help for each
+  number can come with pass 8.
+- Pass 6: Preview, Test and Simulate aren't on the top bar yet (passes 7 and 9).
 
 ## Questions for you
 
