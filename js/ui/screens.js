@@ -256,6 +256,15 @@ const CHANGELOG = [
     'Added theme songs.',
     'Much more statistics to read, and while complicated, helps know what the hell affects your game. Self worth is no longer a hidden stat.',
   ] },
+  { version: '0.2 demo', notes: [
+    'fixed bugs regarding stress',
+    'rebalances to make fracture easier to attain',
+    'added descriptions to endings, and how to get them',
+    'overhauled ending page',
+  ] },
+  { version: '0.1 demo', notes: [
+    'release!!!',
+  ] },
 ];
 
 function changelogScreen(app) {
