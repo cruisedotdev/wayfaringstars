@@ -90,7 +90,7 @@ function visitPanel(game, o, done) {
     h('div.opt-list', o.people.map((p) => {
       const row = h('div.opt-row',
         h('button.btn.opt', { type: 'button', disabled: p.locked || null, onclick: () => done({ action: 'visit', target: p.id, gift: gift || undefined }) },
-          h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(p.rstage)}`) : null),
+          h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(game, p.rstage)}`) : null),
           h('span.oR', h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
           h('span.o2', p.locked ? p.reason : [refuseTag(p.refuse), (castOf(game, p.id).bio || '').split('. ')[0] + '.'])),
         p.romanceable && !p.locked && p.rstage < 3
@@ -177,7 +177,7 @@ export function recapModal(game, m) {
   const rows = [];
   if (m.races.length) rows.push(win('RACES', m.races.map((r) => h('div.kv2', h('span', h('span.tag', r.grade), ' ', r.name), h('span', { class: r.place === 1 ? 'up' : r.place > 5 ? 'down' : '' }, `${ordinal(r.place)} / ${r.field}`)))));
   if (m.stats.length) rows.push(win('TRAINING', h('div.recap-stats', m.stats.map((x) => h('span.tag', `${x.short} ${x.from}→${x.to} (${sign(x.to - x.from)})`)))));
-  const mrows = m.meters.map((x) => h('div.kv2', h('span.dim', x.label), h('span', { class: (x.id === 'stress' || x.id === 'fracture') ? (x.to > x.from ? 'down' : 'up') : (x.to > x.from ? 'up' : 'down') }, `${x.from} → ${x.to}`)));
+  const mrows = m.meters.map((x) => h('div.kv2', h('span.dim', x.label), h('span', { class: (x.id === 'stress' || game.meterDef(x.id)?.danger) ? (x.to > x.from ? 'down' : 'up') : (x.to > x.from ? 'up' : 'down') }, `${x.from} → ${x.to}`)));
   const money = m.money;
   mrows.push(h('div.kv2', h('span.dim', 'Money'), h('span', { class: money.to >= money.from ? 'up' : 'down' }, `${money.fmt(money.from)} → ${money.fmt(money.to)}`)));
   if (money.debtFrom || money.debtTo) mrows.push(h('div.kv2', h('span.dim', 'Debt'), h('span', { class: money.debtTo > money.debtFrom ? 'down' : 'up' }, `${money.fmt(money.debtFrom)} → ${money.fmt(money.debtTo)}`)));

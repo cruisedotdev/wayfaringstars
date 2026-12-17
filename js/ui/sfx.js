@@ -213,7 +213,7 @@ const SOUNDS = {
 // ── voices: one dialogue tick per speaker ──
 // type, base pitch (Hz), jitter (fraction of pitch, per tick), tick length (s), gap between ticks
 // (s), volume, and an optional filter or vibrato. Anyone not listed gets a voice from her id.
-const VOICES = {
+export const VOICES = {
   luft: { type: 'triangle', f: 520, jit: 0.06, len: 0.045, gap: 0.062, vol: 0.06 },
   konig: { type: 'square', f: 175, jit: 0.01, len: 0.05, gap: 0.08, vol: 0.05, filter: { type: 'lowpass', f: 900 } },
   khan: { type: 'sawtooth', f: 690, jit: 0.22, len: 0.035, gap: 0.048, vol: 0.035, filter: { type: 'lowpass', f: 3200 } },
@@ -236,7 +236,14 @@ const VOICES = {
   yuki: { type: 'sawtooth', f: 560, jit: 0.12, len: 0.04, gap: 0.055, vol: 0.08, filter: { type: 'bandpass', f: 1800, q: 3 } },
 };
 const TYPES = ['sine', 'triangle', 'square'];
+// A disc's own voices (world.voices), set for the game being played.
+let extraVoices = {};
 function voiceOf(id) {
+  if (extraVoices[id]) return { ...voiceOf.base(id), ...extraVoices[id] };
+  if (VOICES[id]) return VOICES[id];
+  return voiceOf.base(id);
+}
+voiceOf.base = (id) => {
   if (VOICES[id]) return VOICES[id];
   let n = 0;
   for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
@@ -325,6 +332,15 @@ export const sfx = {
     if (now - (lastAt[name] || 0) < gap) return;
     lastAt[name] = now;
     try { SOUNDS[name](); } catch (e) { if (window.WFS_SFX_DEBUG) throw e; /* never let a sound break the game */ }
+  },
+
+  // A disc's voices for the game being played (null for canon).
+  setVoices(map) { extraVoices = map || {}; },
+
+  // One line of ticks in a voice spec (the editor's voice preview).
+  previewVoice(spec, text = 'Hello there, nice to meet you.') {
+    if (!live()) return;
+    try { ticks({ ...voiceOf.base('preview'), ...spec }, Math.max(3, Math.min(14, Math.round(text.length / 4)))); } catch (e) { if (window.WFS_SFX_DEBUG) throw e; }
   },
 
   // A line of dialogue arriving: a few ticks, more for longer lines.

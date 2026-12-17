@@ -6,7 +6,7 @@
 // `date:<place>` · `date` · `drink:<where>` · `call:home` · `intro:<a>:<b>` · `intro` · `sleep`.
 // Path data: path.dates, path.romances, path.callHome, path.eveningText.
 import { applyEffects } from './effects.js';
-import { evalCond, describeCond, checkChance, castIs, hasTrait } from './conditions.js';
+import { evalCond, describeCond, checkChance, castIs } from './conditions.js';
 import { fromPool, eventById } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { moveState, stageName } from './romance.js';
@@ -14,8 +14,8 @@ import { giftable, giftTier, giftSpecial, giftOutcome, logGift, itemDef } from '
 import { declineEffects, refuseChance, refusalEvent } from './castsim.js';
 import { noticeRolls, suspect } from './vice.js';
 import { castRel, presence, retireYear } from './conditions.js';
-import { EVENING_TEXT } from '../content/life.js';
 import { fmtMoney } from './util.js';
+import { reaction, traitUnlocks } from './blocks.js';
 
 // The player has moved (path.relocation, e.g. home to Bavaria): its text and labels win.
 function relocated(game) {
@@ -24,7 +24,7 @@ function relocated(game) {
 }
 
 function text(game, key) {
-  const t = relocated(game)?.eveningText?.[key] || game.path.eveningText?.[key] || EVENING_TEXT[key] || [''];
+  const t = relocated(game)?.eveningText?.[key] || game.path.eveningText?.[key] || game.content.eveningText[key] || [''];
   return Array.isArray(t) ? t[Math.floor(game.rng.next() * t.length)] : t;
 }
 
@@ -78,11 +78,13 @@ export function eveningModel(game) {
     ].map((w) => ({ ...w, label: drinkPlace(game, w.id).label || w.label })),
   });
   if (game.path.callHome) {
-    const deaf = s.traits.includes('silence');
-    opts.push({ id: 'call', label: game.path.callHome.label || 'Call home', desc: game.path.callHome.desc || '', cost: game.path.callHome.cost ?? 1000,
-      locked: deaf, reason: deaf ? 'Deaf. You write letters instead.' : null });
+    // path.callHome.lockIf / lockReason (canon: Silence, deaf).
+    const ch = game.path.callHome;
+    const deaf = !!(ch.lockIf && evalCond(ch.lockIf, game.ctx()));
+    opts.push({ id: 'call', label: ch.label || 'Call home', desc: ch.desc || '', cost: ch.cost ?? 1000,
+      locked: deaf, reason: deaf ? ch.lockReason || 'Locked.' : null });
   }
-  if (hasTrait(game, 'numb')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
+  if (traitUnlocks(game, 'evening').includes('trouble')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
   opts.push({ id: 'sleep', label: 'Sleep early', desc: 'Extra energy & stress reduction.' });
   const intro = introPairs(game, people);
   if (intro.length) opts.push({ id: 'introduce', label: 'Introduce two people', desc: 'Get two of them talking.', pairs: intro, locked: s.stats.charisma < 200, reason: 'Charisma E (200)' });
@@ -205,7 +207,7 @@ export async function giveGift(game, io, id, itemId) {
   const it = itemDef(game, itemId);
   if (!it || !(game.state.inv[itemId] > 0)) return;
   const extra = { target: id, gift: { id: it.base, item: itemId, name: it.name, tier: giftTier(game, id, itemId) } };
-  const special = giftSpecial(id, itemId);
+  const special = giftSpecial(game, id, itemId);
   if (special && game.content.eventIndex[special]) {
     applyEffects({ inv: { [itemId]: -1 } }, game.ctx(extra));
     logGift(game, id, itemId);
@@ -252,9 +254,9 @@ async function date(game, io, sel) {
   eff.m.stress = { love: -10, like: -6, neutral: -3, dislike: 2 }[tier];
   if (place.loud && sensitive(game)) {
     eff.m.stress += s.owned?.earplugs ? 3 : 8;
-    if (game.meterDef('adaptation')) eff.m.adaptation = 2;
+    Object.assign(eff.m, reaction(game, 'loudDate'));
   }
-  if (tier === 'love' && game.meterDef('worth')) eff.m.worth = 2;
+  if (tier === 'love') Object.assign(eff.m, reaction(game, 'dateLoved'));
   const extra = { target: id, date: { ...place, tier } };
   const ev = fromPool(game, [`date:${place.id}`, 'date'], extra);
   if (ev) {
@@ -264,7 +266,7 @@ async function date(game, io, sel) {
   } else {
     await vignette(game, io, `A DATE · ${place.name.toUpperCase()}`, place.line || `You take ${game.name(id)} to ${place.name}.`, eff, game.ctx(extra));
   }
-  game.log(`A date with ${game.name(id)}: ${place.name}. (${stageName(b.rstage)})`);
+  game.log(`A date with ${game.name(id)}: ${place.name}. (${stageName(game, b.rstage)})`);
 }
 
 const DRINK = {
@@ -314,7 +316,7 @@ async function drink(game, io, where) {
 async function callHome(game, io) {
   const s = game.state;
   const c = game.path.callHome || {};
-  const eff = { m: { money: -(c.cost ?? 1000), stress: -6, ...(game.meterDef('worth') ? { worth: 1 } : {}) } };
+  const eff = { m: { money: -(c.cost ?? 1000), stress: -6, ...reaction(game, 'callHome') } };
   const ev = game.rng.next() < 0.7 ? fromPool(game, 'call:home') : null;
   if (ev) {
     await playEvent(game, io, ev);

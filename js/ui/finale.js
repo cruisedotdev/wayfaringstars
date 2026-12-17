@@ -3,7 +3,7 @@
 // there as a line of ranks, the numbers, the five you had to beat, and where everyone ended up.
 import { h, clear, win, btn } from './dom.js';
 import { shootingStars } from './screens.js';
-import { STATS, grade } from '../content/stats.js';
+import { grade } from '../engine/tables.js';
 import { evalCond } from '../engine/conditions.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,7 +44,7 @@ export async function summitFinale(io, sm) {
   if ((sm.rankHist || []).length > 1) await show(road(game, sm), 1100);
   await show(numbers(sm, calm), 900);
   if (sm.stars?.length) await show(fiveView(game, sm), 900);
-  if (sm.startStats) await show(growth(sm), 700);
+  if (sm.startStats) await show(growth(game, sm), 700);
   const lines = epilogue(game);
   if (lines.length) await show(win('WHERE THEY ARE NOW', h('div.epi', lines.map((l) => h('p', l.who ? h('span', { style: { color: game.content.cast[l.who]?.color } }, `${game.content.cast[l.who]?.short || l.who} `) : null, l.text)))), 600);
 
@@ -134,13 +134,13 @@ function fiveView(game, sm) {
   })));
 }
 
-function growth(sm) {
-  return win('FROM THE FIRST DAY', h('div.fgrow', STATS.map((st) => {
+function growth(game, sm) {
+  return win('FROM THE FIRST DAY', h('div.fgrow', game.content.stats.map((st) => {
     const a = sm.startStats[st.id] ?? 0, b = sm.stats[st.id] ?? 0;
     return h('div.fg',
       h('span.dim', st.short),
       h('span.fbar', h('span.was', { style: { width: `${(a / 1000) * 100}%` } }), h('span.now', { style: { left: `${(a / 1000) * 100}%`, width: `${(Math.max(0, b - a) / 1000) * 100}%` } })),
-      h('span', h('span.dim', `${grade(a)} → `), h('b', grade(b)), h('span.dim', ` ${Math.round(b)}`)));
+      h('span', h('span.dim', `${grade(game.content, a)} → `), h('b', grade(game.content, b)), h('span.dim', ` ${Math.round(b)}`)));
   })));
 }
 

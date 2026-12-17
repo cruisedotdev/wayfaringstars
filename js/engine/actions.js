@@ -1,10 +1,12 @@
 // Hub actions: what the player can do with a turn, previews, and their resolution.
-import { STATS, STAT_IDS, statById } from '../content/stats.js';
+import { traitFactor } from './traitparts.js';
 import { SeededRNG } from './rng.js';
 import { applyEffects } from './effects.js';
 import { evalCond, describeCond } from './conditions.js';
 import { racesThisTurn, eligibility } from './races.js';
 import { fieldFor, runnerFromNpc, oddsFor } from './world.js';
+import { adaptLevel } from './qte.js';
+import { ruleEffects, foldMeters } from './rules.js';
 import { fromPool } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
@@ -40,6 +42,7 @@ function failChance(game) {
   if (tier === 'strained') p += 0.05;
   if (tier === 'breaking') p += 0.1;
   p += morningFail(game);
+  if (game.content.traitParts) p *= traitFactor(game, 'trainFail');
   return clamp(p, 0, 0.9);
 }
 
@@ -77,7 +80,7 @@ export function partnersThisTurn(game) {
     // A path can make someone turn up more, and favor one facility (path.partnerBias → { chance, stat, weight }).
     const bias = game.path.partnerBias?.(game, id) || null;
     if (rng.next() < (bias?.chance ?? (offGrounds ? 0.35 : 0.55))) {
-      const f = bias?.stat && rng.next() < (bias.weight ?? 0.6) ? bias.stat : rng.pick(STAT_IDS);
+      const f = bias?.stat && rng.next() < (bias.weight ?? 0.6) ? bias.stat : rng.pick(game.content.statIds);
       (out[f] ||= []).push(id);
     }
   }
@@ -98,8 +101,14 @@ function trainPreview(game, stat, partners) {
   const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus));
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
+  let energy = T.energy[stat];
+  // A disc's modular traits (engine/traitparts.js): per-stat gain and energy cost.
+  if (game.content.traitParts) {
+    for (const k of Object.keys(gains)) { const f = traitFactor(game, 'statGain', k); if (f !== 1) gains[k] = gains[k].map((x) => Math.round(x * f)); }
+    energy = Math.round(energy * traitFactor(game, 'trainEnergy'));
+  }
   const cost = sup === 'solo' && !broke ? T.soloCost : 0;
-  return { stat, name: statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy: T.energy[stat], fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
+  return { stat, name: game.content.statById[stat].name, facility: FACILITY[stat].name, gains, mult, energy, fail: failChance(game), partners: partners || [], levels, partnerBonus: Math.min(0.6, partnerBonus), friendship, cost, rough: broke };
 }
 
 export function hubModel(game) {
@@ -111,7 +120,7 @@ export function hubModel(game) {
   actions.push({
     id: 'train', label: 'Train', desc: 'Train your main stats.',
     locked: injured, reason: injured ? `Injured (${s.injury.name})` : null,
-    options: STAT_IDS.map((k) => trainPreview(game, k, partners[k])),
+    options: game.content.statIds.map((k) => trainPreview(game, k, partners[k])),
   });
   actions.push({ id: 'rest', label: 'Rest', desc: 'Restores energy, lowers stress.' });
   const socialList = Object.entries(s.bonds)
@@ -196,9 +205,11 @@ export async function performAction(game, io, sel, runRace) {
         eff.mood = -1;
         text = 'Halfway through, your legs stop listening. Fuck.';
         if (s.m.energy < 25 && rng.next() < 0.4) eff.injury = { name: rng.pick(['Pulled hamstring', 'Shin splints', 'Twisted ankle', 'Strained calf']), turns: rng.int(2, 4) };
-        // Path mechanics (e.g. fracture for Lüft): { m: {...} } merged into this turn's effects.
+        // Path mechanics (canon: Fracture for Lüft): a `trainFail` hook's { m } and the `trainFail`
+        // rules' `m` are summed into this turn's effects.
         const extra = game.path.hooks?.trainFail?.(game, { injured: !!eff.injury });
         if (extra?.m) for (const [k, v] of Object.entries(extra.m)) eff.m[k] = (eff.m[k] || 0) + v;
+        foldMeters(eff.m, ruleEffects(game, 'trainFail', {}, { injured: !!eff.injury, stat: sel.stat }));
       } else {
         for (const [k, [lo, hi]] of Object.entries(pv.gains)) eff.stats[k] = rng.int(lo, hi);
         eff.m.energy = -pv.energy;
@@ -266,7 +277,7 @@ export async function performAction(game, io, sel, runRace) {
         // A scene can cancel the usual gain (you went looking for her and didn't find her).
         if (s.flags._noSocialGain) { delete s.flags._noSocialGain; return; }
         const lines = applyEffects(eff, game.ctx());
-        await io.notify(lines.map((l) => l.text).join(' · '));
+        if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
       } else {
         await vignette(game, io, `TIME WITH ${game.content.cast[id].short || game.name(id).toUpperCase()}`, pickChatter(game, id), eff);
       }
@@ -302,7 +313,8 @@ export async function performAction(game, io, sel, runRace) {
       return;
     }
     case 'work': {
-      const pay = s.time.phase === 'program' ? rng.int(25, 40) * 1000 : rng.int(40, 70) * 1000;
+      let pay = s.time.phase === 'program' ? rng.int(25, 40) * 1000 : rng.int(40, 70) * 1000;
+      if (game.content.traitParts) pay = Math.round(pay * traitFactor(game, 'workPay') / 100) * 100;
       await vignette(game, io, 'A SHIFT', rng.pick(['Stocking shelves at the konbini, the all-night convenience store, until midnight.', 'Washing dishes behind a ramen counter.', 'Hauling crates of ice and mackerel at the fish market before dawn.']), { m: { money: pay, energy: -15, stress: 5 } });
       if (rng.next() < 0.2) await poolEvent(game, io, 'work');
       return;
@@ -344,7 +356,7 @@ export async function performAction(game, io, sel, runRace) {
 function noiseStress(game, level) {
   const s = game.state;
   if (!level || !s.traits.some((t) => game.content.traits[t]?.race?.noiseSensitivity) || s.traits.some((t) => game.content.traits[t]?.race?.noiseImmune)) return 0;
-  const adapt = (s.m.adaptation ?? 0) / 100;
+  const adapt = adaptLevel(game) / 100;
   const plugs = s.owned?.earplugs ? 0.5 : 1;
   return Math.round(level * 3 * (1 - adapt * 0.85) * plugs);
 }

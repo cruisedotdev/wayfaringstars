@@ -1,0 +1,5764 @@
+{
+ "format": 1,
+ "meta": {
+  "id": "00000000-0000-4000-8000-00000000757a",
+  "title": "Tracen Template",
+  "subtitle": "A career at Tracen",
+  "author": "Soup",
+  "version": "1.0.0",
+  "game": "2.0.0",
+  "access": "open",
+  "blurb": [
+   "A new runner at Tracen Academy, with the exchange cohort, the world’s best, and the whole calendar. Change anything."
+  ]
+ },
+ "record": {
+  "sleeve": "#efede6",
+  "ink": "#111111",
+  "symbol": "☆"
+ },
+ "protagonist": {
+  "id": "hero",
+  "name": "New Runner",
+  "color": "#e8e8e8",
+  "house": "none",
+  "age": 16,
+  "start": {
+   "m": {
+    "money": 20000
+   },
+   "bonds": {},
+   "flags": {}
+  }
+ },
+ "cast": {
+  "konig": {
+   "name": "Zugzwang König",
+   "short": "KÖNIG",
+   "color": "#ffd27a",
+   "bio": "Heiress of Königsstätten Bayern, later its Head of Estate. At 186 centimeters she’s the tallest runner in any field, steel-soled boots and all. She takes the lead out of the gate and keeps it. Chess, coffee she roasts herself, a fan on all night, and not one word, ever, about how she feels.",
+   "tier": "major",
+   "house": "konigsstatten",
+   "voice": {
+    "type": "square",
+    "f": 175,
+    "jit": 0.01,
+    "len": 0.05,
+    "gap": 0.08,
+    "vol": 0.05,
+    "filter": {
+     "type": "lowpass",
+     "f": 900
+    }
+   },
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 975,
+     "stamina": 970,
+     "strength": 960,
+     "willpower": 990,
+     "intelligence": 965,
+     "charisma": 900
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "C",
+     "sprint": "D",
+     "mile": "B",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "front",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "circuit": {
+     "2002": "JP",
+     "2003": "JP",
+     "2004": "JP",
+     "default": "EU"
+    },
+    "schedule": {
+     "2002": [
+      "takarazuka-kinen",
+      "kikuka-sho",
+      "japan-cup",
+      "arima-kinen"
+     ],
+     "2003": [
+      "sankei-osaka-hai",
+      "tenno-sho-spring",
+      "takarazuka-kinen",
+      "tenno-sho-autumn",
+      "japan-cup",
+      "arima-kinen"
+     ],
+     "2004": [
+      "tenno-sho-spring",
+      "takarazuka-kinen",
+      "tenno-sho-autumn",
+      "japan-cup",
+      "arima-kinen"
+     ],
+     "2005": [
+      "king-george-vi-and-queen-elizabeth-stakes",
+      "grosser-preis-von-baden",
+      "konigsstatten-kronungsrennen",
+      "prix-de-larc-de-triomphe"
+     ],
+     "auto": 0.7
+    },
+    "star": {
+     "rank": 1,
+     "floor": 1500
+    }
+   },
+   "life": {
+    "social": 0.6,
+    "train": 3,
+    "rest": 0.8,
+    "out": 0.2,
+    "reach": {
+     "expr": "bond >= 50 ? min(0.45, 0.08 + (bond - 50) / 120) : 0.02"
+    },
+    "mailRate": {
+     "expr": "bond >= 40 ? 0.05 + (bond - 40) / 400 : 0.01"
+    },
+    "partners": {
+     "caviar": 3,
+     "manowar": 0.6,
+     "flight": 0.4
+    },
+    "decline": {},
+    "peek": "Summon"
+   },
+   "notice": {
+    "race": 0.12
+   },
+   "gifts": {
+    "love": [
+     "chess"
+    ],
+    "like": [
+     "tea",
+     "chocolate"
+    ],
+    "dislike": [
+     "newest",
+     "flowers"
+    ],
+    "special": {
+     "chess": "luft.gift.konig.chess"
+    }
+   }
+  },
+  "khan": {
+   "name": "Agnes Khan",
+   "short": "KHAN",
+   "color": "#f5b8d0",
+   "bio": "The loudest girl in Dormitory B. Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them, or for you, and says so. Eejee, a spirit only she can feel, talks to her every day, and she answers out loud. Has an adjective for everything and uses all of them on you. Doesn’t care much about winning. Cares a lot about you winning.",
+   "tier": "major",
+   "house": "agnes",
+   "voice": {
+    "type": "sawtooth",
+    "f": 690,
+    "jit": 0.22,
+    "len": 0.035,
+    "gap": 0.048,
+    "vol": 0.035,
+    "filter": {
+     "type": "lowpass",
+     "f": 3200
+    }
+   },
+   "racer": {
+    "cy": 1,
+    "peak": {
+     "speed": 790,
+     "stamina": 760,
+     "strength": 720,
+     "willpower": 760,
+     "intelligence": 820,
+     "charisma": 640
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "C",
+     "mile": "A",
+     "medium": "A",
+     "long": "B"
+    },
+    "style": "deep",
+    "traits": [
+     "zealot"
+    ],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "sapporo-nisai-stakes",
+      "asahi-hai-futurity-stakes"
+     ],
+     "2003": [
+      "yayoi-sho",
+      "satsuki-sho",
+      "tokyo-yushun",
+      "kobe-shimbun-hai",
+      "kikuka-sho"
+     ],
+     "2004": [
+      "sankei-osaka-hai",
+      "tenno-sho-autumn"
+     ],
+     "auto": 0.15
+    }
+   },
+   "life": {
+    "social": 2,
+    "train": 1.2,
+    "rest": 0.6,
+    "out": 0.8,
+    "reach": {
+     "expr": "met ? min(0.5, 0.15 + bond / 250) : 0"
+    },
+    "mailRate": {
+     "expr": "met ? 0.06 + bond / 650 : 0"
+    },
+    "partners": {
+     "flora": 4,
+     "flight": 3,
+     "caviar": 1.5,
+     "manowar": 1,
+     "konig": 0.5
+    },
+    "decline": {
+     "rivalry": {
+      "khan": 1
+     }
+    },
+    "rivalryTemper": 0.5,
+    "peek": "Socialize"
+   },
+   "notice": {
+    "room": 0.6,
+    "machine": 0.25,
+    "race": 0.25
+   },
+   "gifts": {
+    "love": [
+     "incense",
+     "mandarins"
+    ],
+    "like": [
+     "chocolate",
+     "tea"
+    ],
+    "dislike": [
+     "flowers"
+    ]
+   }
+  },
+  "caviar": {
+   "name": "Black Caviar",
+   "short": "CAVIAR",
+   "color": "#c5b8ff",
+   "bio": "König’s roommate, from Hunter Victorium in Australia. Unbeaten, shy, friendly to everyone, and sorry for everything. Grew up on a farm in Victoria, with Filipino family on her mum’s side and Ethiopian on her dad’s. Calls her parents at nine every night without fail. Being famous frightens her worse than the dark does, and she sleeps with a lamp on.",
+   "tier": "major",
+   "house": "hunter_victorium",
+   "voice": {
+    "type": "sine",
+    "f": 610,
+    "jit": 0.04,
+    "len": 0.05,
+    "gap": 0.075,
+    "vol": 0.05,
+    "vib": {
+     "rate": 9,
+     "depth": 14
+    }
+   },
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 910,
+     "stamina": 560,
+     "strength": 870,
+     "willpower": 700,
+     "intelligence": 720,
+     "charisma": 640
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "C",
+     "sprint": "S",
+     "mile": "B",
+     "medium": "E",
+     "long": "G"
+    },
+    "style": "stalker",
+    "traits": [
+     "reluctant"
+    ],
+    "circuit": {
+     "2002": "JP",
+     "2003": "JP",
+     "2004": "JP",
+     "default": "OC"
+    },
+    "schedule": {
+     "2002": [
+      "centaur-stakes",
+      "sprinters-stakes",
+      "cbc-sho"
+     ],
+     "2003": [
+      "takamatsunomiya-kinen",
+      "yasuda-kinen",
+      "sprinters-stakes",
+      "mile-championship"
+     ],
+     "2004": [
+      "takamatsunomiya-kinen",
+      "sprinters-stakes"
+     ],
+     "auto": 0.2
+    },
+    "retireAfter": 2004
+   },
+   "life": {
+    "social": 1.6,
+    "train": 2,
+    "rest": 1,
+    "out": 0.5,
+    "reach": {
+     "expr": "met ? min(0.5, 0.12 + bond / 240) : 0"
+    },
+    "mailRate": {
+     "expr": "met ? 0.08 + bond / 500 : 0"
+    },
+    "partners": {
+     "konig": 3,
+     "flora": 2,
+     "khan": 1,
+     "flight": 1,
+     "manowar": 0.8
+    },
+    "decline": {
+     "bond": {
+      "caviar": -1
+     }
+    },
+    "peek": "Socialize"
+   },
+   "notice": {
+    "machine": 0.08
+   },
+   "gifts": {
+    "love": [
+     "phonecard"
+    ],
+    "like": [
+     "chocolate",
+     "mandarins",
+     "flowers"
+    ],
+    "dislike": []
+   }
+  },
+  "manowar": {
+   "name": "Man O’ War",
+   "short": "MAN O’ WAR",
+   "color": "#ff9f8a",
+   "bio": "Three American G1s, and the biggest mouth at Tracen. Riddle’s Faraway sent her, and she runs the middle table of the cafeteria. Picks up new hobbies and new people every week, and drops both the second they get boring.",
+   "tier": "major",
+   "house": "riddle",
+   "voice": {
+    "type": "square",
+    "f": 430,
+    "jit": 0.16,
+    "len": 0.04,
+    "gap": 0.05,
+    "vol": 0.035,
+    "bend": 1.35
+   },
+   "racer": {
+    "cy": 3,
+    "peak": {
+     "speed": 960,
+     "stamina": 890,
+     "strength": 955,
+     "willpower": 930,
+     "intelligence": 870,
+     "charisma": 970
+    },
+    "apt": {
+     "turf": "B",
+     "dirt": "A",
+     "sprint": "C",
+     "mile": "A",
+     "medium": "A",
+     "long": "C"
+    },
+    "style": "front",
+    "traits": [
+     "showboat"
+    ],
+    "circuit": {
+     "2002": "JP",
+     "2003": "JP",
+     "2004": "JP",
+     "default": "US"
+    },
+    "schedule": {
+     "2002": [
+      "takarazuka-kinen",
+      "mainichi-okan",
+      "japan-cup-dirt",
+      "arima-kinen"
+     ],
+     "2003": [
+      "february-stakes",
+      "sankei-osaka-hai",
+      "yasuda-kinen",
+      "tenno-sho-autumn",
+      "japan-cup-dirt"
+     ],
+     "2004": [
+      "yasuda-kinen",
+      "takarazuka-kinen",
+      "tenno-sho-autumn",
+      "japan-cup"
+     ],
+     "auto": 0.7
+    },
+    "star": {
+     "rank": 3,
+     "floor": 1340
+    }
+   },
+   "life": {
+    "social": 3,
+    "train": 1.5,
+    "rest": 0.3,
+    "out": 2,
+    "reach": {
+     "expr": "met ? min(0.35, 0.14 + bond / 400) : 0"
+    },
+    "mailRate": {
+     "expr": "met ? 0.08 : 0"
+    },
+    "partners": {
+     "caviar": 2,
+     "khan": 1,
+     "konig": 1.5,
+     "flight": 1,
+     "flora": 0.5
+    },
+    "decline": {},
+    "peek": "Hang out"
+   },
+   "notice": {
+    "bar": 0.12
+   },
+   "gifts": {
+    "love": [
+     "newest"
+    ],
+    "like": [
+     "chocolate",
+     "flowers"
+    ],
+    "dislike": [
+     "tea",
+     "seeds"
+    ],
+    "repeatBored": true
+   }
+  },
+  "flight": {
+   "name": "Agnes Flight",
+   "short": "FLIGHT",
+   "color": "#a8f0e8",
+   "bio": "Agnes blood, and the inventor of the family. Half her dorm room is an aircraft workshop. Tells you she’s the smartest person in the room, then spends a week scared she’s pushed you away.",
+   "tier": "major",
+   "house": "agnes",
+   "voice": {
+    "type": "square",
+    "f": 900,
+    "jit": 0.08,
+    "len": 0.025,
+    "gap": 0.045,
+    "vol": 0.075,
+    "filter": {
+     "type": "bandpass",
+     "f": 1500,
+     "q": 2
+    }
+   },
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 790,
+     "stamina": 810,
+     "strength": 740,
+     "willpower": 690,
+     "intelligence": 800,
+     "charisma": 560
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "E",
+     "mile": "C",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "closer",
+    "traits": [
+     "tinkerer"
+    ],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "satsuki-sho",
+      "tokyo-yushun",
+      "kikuka-sho"
+     ],
+     "2003": [
+      "tenno-sho-spring",
+      "takarazuka-kinen",
+      "japan-cup",
+      "arima-kinen"
+     ],
+     "auto": 0.3
+    }
+   },
+   "life": {
+    "social": 1.2,
+    "train": 2,
+    "rest": 0.7,
+    "out": 0.3,
+    "reach": {
+     "expr": "met ? min(0.6, 0.25 + bond / 200) : 0"
+    },
+    "mailRate": {
+     "expr": "met ? 0.05 + bond / 900 : 0"
+    },
+    "hesitate": {
+     "expr": "max(0.15, 0.7 - bond / 120)"
+    },
+    "partners": {
+     "khan": 2,
+     "flora": 3,
+     "caviar": 0.8
+    },
+    "decline": {
+     "bond": {
+      "flight": -3
+     }
+    },
+    "peek": "Socialize"
+   },
+   "gifts": {
+    "love": [
+     "parts"
+    ],
+    "like": [
+     "newest",
+     "chocolate"
+    ],
+    "dislike": [
+     "flowers",
+     "incense"
+    ]
+   }
+  },
+  "flora": {
+   "name": "Agnes Flora",
+   "short": "FLORA",
+   "color": "#f3dca4",
+   "bio": "The eldest Agnes at Tracen, and everybody’s big sister whether they asked for one or not. Keeps the greenhouse behind Dormitory B, up at three in the morning with the moonflowers, and blends perfumes in little brown bottles. Every birthday in the dorm gets one of her bouquets. Even Khan lowers her voice for her.",
+   "tier": "major",
+   "house": "agnes",
+   "voice": {
+    "type": "sine",
+    "f": 400,
+    "jit": 0.03,
+    "len": 0.07,
+    "gap": 0.09,
+    "vol": 0.06
+   },
+   "racer": {
+    "cy": 4,
+    "peak": {
+     "speed": 760,
+     "stamina": 740,
+     "strength": 700,
+     "willpower": 780,
+     "intelligence": 760,
+     "charisma": 820
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "C",
+     "mile": "A",
+     "medium": "A",
+     "long": "C"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "nakayama-himba-stakes",
+      "fuchu-himba-stakes",
+      "queen-elizabeth-ii-commemorative-cup"
+     ],
+     "2003": [
+      "hanshin-himba-stakes"
+     ],
+     "auto": 0.1
+    },
+    "retireAfter": 2003
+   },
+   "life": {
+    "social": 2,
+    "train": 1.2,
+    "rest": 1,
+    "out": 0.4,
+    "reach": {
+     "expr": "met ? min(0.5, 0.15 + bond / 260 + (stress >= 60 ? 0.15 : 0)) : 0"
+    },
+    "mailRate": {
+     "expr": "met ? 0.06 + bond / 600 : 0"
+    },
+    "partners": {
+     "khan": 4,
+     "flight": 3,
+     "caviar": 2
+    },
+    "decline": {},
+    "peek": "Check on"
+   },
+   "notice": {
+    "machine": 0.15
+   },
+   "gifts": {
+    "love": [
+     "seeds"
+    ],
+    "like": [
+     "tea",
+     "chocolate"
+    ],
+    "dislike": [
+     "flowers"
+    ]
+   }
+  },
+  "venus": {
+   "name": "Venus Paques",
+   "short": "VENUS",
+   "color": "#e6c7f2",
+   "bio": "Royal Stables of Versailles, and the happiest runner in Europe. Has won most of the continent’s big races and still runs over to thank the starter after every single one, beaming. She can go stride for stride with König, which almost nobody alive can, and has asked her more than once to take her on as a student. Her joy is exactly why König can’t stand her.",
+   "tier": "minor",
+   "house": "versailles",
+   "noSocial": true,
+   "voice": {
+    "type": "sine",
+    "f": 660,
+    "jit": 0.1,
+    "len": 0.05,
+    "gap": 0.06,
+    "vol": 0.05,
+    "bend": 1.2
+   },
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 970,
+     "stamina": 960,
+     "strength": 950,
+     "willpower": 975,
+     "intelligence": 955,
+     "charisma": 960
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "E",
+     "mile": "B",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "closer",
+    "traits": [],
+    "circuit": {
+     "default": "EU"
+    },
+    "schedule": {
+     "2002": [
+      "prix-du-jockey-club",
+      "king-george-vi-and-queen-elizabeth-stakes",
+      "prix-de-larc-de-triomphe"
+     ],
+     "2003": [
+      "coronation-cup",
+      "king-george-vi-and-queen-elizabeth-stakes",
+      "prix-de-larc-de-triomphe",
+      "japan-cup"
+     ],
+     "2004": [
+      "prince-of-waless-stakes",
+      "king-george-vi-and-queen-elizabeth-stakes",
+      "prix-de-larc-de-triomphe",
+      "japan-cup"
+     ],
+     "2005": [
+      "king-george-vi-and-queen-elizabeth-stakes",
+      "grosser-preis-von-baden",
+      "konigsstatten-kronungsrennen",
+      "prix-de-larc-de-triomphe"
+     ],
+     "auto": 0.7
+    },
+    "star": {
+     "rank": 2,
+     "floor": 1420
+    }
+   }
+  },
+  "opera": {
+   "name": "T.M. Opera O",
+   "short": "OPERA O",
+   "color": "#f0d9a0",
+   "bio": "The Late Era, still racing, but only about once a year now. Her private academy has yet to debut a single runner.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 6,
+    "peak": {
+     "speed": 945,
+     "stamina": 965,
+     "strength": 935,
+     "willpower": 960,
+     "intelligence": 930,
+     "charisma": 950
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "E",
+     "mile": "C",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "stalker",
+    "traits": [
+     "showboat"
+    ],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "tenno-sho-spring"
+     ],
+     "2003": [
+      "arima-kinen"
+     ],
+     "2004": [
+      "takarazuka-kinen"
+     ],
+     "auto": 0.3
+    },
+    "star": {
+     "rank": 4,
+     "floor": 1260
+    }
+   }
+  },
+  "khrome": {
+   "name": "Kentu Khrome",
+   "short": "KHROME",
+   "color": "#e0dc9a",
+   "bio": "Claiborne Farm’s exchange student, sent over by the great American house. Happiest on dirt.",
+   "tier": "minor",
+   "house": "claiborne",
+   "noSocial": true,
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 810,
+     "stamina": 780,
+     "strength": 820,
+     "willpower": 740,
+     "intelligence": 700,
+     "charisma": 760
+    },
+    "apt": {
+     "turf": "B",
+     "dirt": "A",
+     "sprint": "D",
+     "mile": "A",
+     "medium": "A",
+     "long": "C"
+    },
+    "style": "front",
+    "traits": [],
+    "circuit": {
+     "2002": "JP",
+     "2003": "JP",
+     "2004": "JP",
+     "default": "US"
+    },
+    "schedule": {
+     "2002": [
+      "unicorn-stakes",
+      "japan-cup-dirt"
+     ],
+     "2003": [
+      "february-stakes",
+      "yasuda-kinen",
+      "japan-cup-dirt"
+     ],
+     "auto": 0.35
+    }
+   }
+  },
+  "providence": {
+   "name": "Strike Providence",
+   "short": "PROVIDENCE",
+   "color": "#b0d0ff",
+   "bio": "Godolphin’s exchange student, from England, in the house’s royal blue.",
+   "tier": "minor",
+   "house": "godolphin",
+   "noSocial": true,
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 950,
+     "stamina": 860,
+     "strength": 940,
+     "willpower": 900,
+     "intelligence": 920,
+     "charisma": 860
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "B",
+     "mile": "A",
+     "medium": "B",
+     "long": "D"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "2002": "JP",
+     "2003": "JP",
+     "2004": "JP",
+     "default": "EU"
+    },
+    "schedule": {
+     "2002": [
+      "nhk-mile-cup",
+      "mile-championship"
+     ],
+     "2003": [
+      "yasuda-kinen",
+      "mile-championship"
+     ],
+     "auto": 0.6
+    },
+    "star": {
+     "rank": 5,
+     "floor": 1180
+    }
+   }
+  },
+  "spiesskonig": {
+   "name": "Spießkönig",
+   "short": "SPIEßKÖNIG",
+   "color": "#8fb3ff",
+   "bio": "Head of Estate of Königsstätten Bayern. Zugzwang’s mother by blood and by oath. Strict but kind. She’ll tell you she’s proud of you and send you out for another lap.",
+   "tier": "minor",
+   "house": "konigsstatten",
+   "noSocial": true,
+   "voice": {
+    "type": "square",
+    "f": 200,
+    "jit": 0.02,
+    "len": 0.06,
+    "gap": 0.09,
+    "vol": 0.035,
+    "filter": {
+     "type": "lowpass",
+     "f": 700
+    }
+   }
+  },
+  "zwischenzug": {
+   "name": "Zwischenzug König",
+   "short": "ZWISCHENZUG",
+   "color": "#9aa8c7",
+   "bio": "Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR), the house’s own school, which everybody just calls the Institute. Spießkönig’s mother, and still a knight on the house list.",
+   "tier": "minor",
+   "house": "konigsstatten",
+   "noSocial": true,
+   "voice": {
+    "type": "square",
+    "f": 140,
+    "jit": 0.01,
+    "len": 0.07,
+    "gap": 0.11,
+    "vol": 0.035,
+    "filter": {
+     "type": "lowpass",
+     "f": 600
+    }
+   }
+  },
+  "leon": {
+   "name": "Leon Weber",
+   "short": "WEBER",
+   "color": "#b9b9b9",
+   "bio": "Spießkönig’s husband. Father of two daughters, only one of them by his wife.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "kris": {
+   "name": "Symboli Kris S",
+   "short": "KRIS S",
+   "color": "#9fb6e0",
+   "bio": "Born overseas, raced in Japan. Says almost nothing. “Victory is my mission.”",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 880,
+     "stamina": 900,
+     "strength": 870,
+     "willpower": 890,
+     "intelligence": 860,
+     "charisma": 760
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "E",
+     "mile": "C",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "tokyo-yushun",
+      "tenno-sho-autumn",
+      "arima-kinen"
+     ],
+     "2003": [
+      "takarazuka-kinen",
+      "tenno-sho-autumn",
+      "japan-cup",
+      "arima-kinen"
+     ]
+    },
+    "retireAfter": 2003
+   }
+  },
+  "gimlet": {
+   "name": "Tanino Gimlet",
+   "short": "GIMLET",
+   "color": "#c9d98a",
+   "bio": "Strong, cool, and hard on the rails. The 2002 Derby winner.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 870,
+     "stamina": 850,
+     "strength": 880,
+     "willpower": 840,
+     "intelligence": 800,
+     "charisma": 780
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "D",
+     "sprint": "D",
+     "mile": "A",
+     "medium": "A",
+     "long": "C"
+    },
+    "style": "closer",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2002": [
+      "satsuki-sho",
+      "tokyo-yushun"
+     ]
+    },
+    "retireAfter": 2002
+   }
+  },
+  "universe": {
+   "name": "Neo Universe",
+   "short": "NEO",
+   "color": "#c8b8f0",
+   "bio": "Talks about the universe and “the other side.” Refers to herself as Neo. Won the 2003 Satsuki Shō and Derby.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 1,
+    "peak": {
+     "speed": 870,
+     "stamina": 860,
+     "strength": 850,
+     "willpower": 850,
+     "intelligence": 840,
+     "charisma": 800
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "E",
+     "mile": "B",
+     "medium": "A",
+     "long": "B"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2003": [
+      "satsuki-sho",
+      "tokyo-yushun",
+      "kikuka-sho",
+      "japan-cup"
+     ]
+    },
+    "retireAfter": 2003
+   }
+  },
+  "stillinlove": {
+   "name": "Still in Love",
+   "short": "STILL",
+   "color": "#f2c4d6",
+   "bio": "Quiet and sensible, with a weakness for sweets. The 2003 Triple Tiara.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 1,
+    "peak": {
+     "speed": 860,
+     "stamina": 820,
+     "strength": 820,
+     "willpower": 830,
+     "intelligence": 840,
+     "charisma": 790
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "D",
+     "mile": "A",
+     "medium": "A",
+     "long": "C"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2003": [
+      "oka-sho",
+      "yushun-himba",
+      "shuka-sho"
+     ],
+     "2004": [
+      "queen-elizabeth-ii-commemorative-cup"
+     ]
+    },
+    "retireAfter": 2004
+   }
+  },
+  "robroy": {
+   "name": "Zenno Rob Roy",
+   "short": "ROB ROY",
+   "color": "#b9d4c2",
+   "bio": "The library committee’s bookworm, who wants to be the hero of a story. The 2004 autumn triple.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 1,
+    "peak": {
+     "speed": 875,
+     "stamina": 890,
+     "strength": 850,
+     "willpower": 880,
+     "intelligence": 860,
+     "charisma": 770
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "E",
+     "mile": "C",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "JP"
+    },
+    "schedule": {
+     "2003": [
+      "tokyo-yushun",
+      "kikuka-sho",
+      "arima-kinen"
+     ],
+     "2004": [
+      "tenno-sho-autumn",
+      "japan-cup",
+      "arima-kinen"
+     ],
+     "auto": 0.3
+    },
+    "retireAfter": 2005
+   }
+  },
+  "orfevre": {
+   "name": "Orfevre",
+   "short": "ORFEVRE",
+   "color": "#e8c36a",
+   "bio": "Japan’s runner in France, and Dream Journey’s younger sister. Domineering, regal, and twice second in the Arc to Venus Paques.",
+   "tier": "minor",
+   "house": "tracen",
+   "noSocial": true,
+   "racer": {
+    "cy": 2,
+    "peak": {
+     "speed": 900,
+     "stamina": 905,
+     "strength": 890,
+     "willpower": 880,
+     "intelligence": 840,
+     "charisma": 820
+    },
+    "apt": {
+     "turf": "A",
+     "dirt": "E",
+     "sprint": "E",
+     "mile": "C",
+     "medium": "A",
+     "long": "A"
+    },
+    "style": "stalker",
+    "traits": [],
+    "circuit": {
+     "default": "EU"
+    },
+    "schedule": {
+     "2002": [
+      "prix-de-larc-de-triomphe"
+     ],
+     "2003": [
+      "prix-de-larc-de-triomphe"
+     ],
+     "auto": 0.35
+    }
+   }
+  },
+  "teio": {
+   "name": "Tokai Teio",
+   "short": "TEIO",
+   "color": "#7fb3ff",
+   "bio": "President of the Tracen student council, older than any student at the academy. Co-wrote the Star Exchange Program.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "jungle": {
+   "name": "Jungle Pocket",
+   "short": "POCKET",
+   "color": "#d9b27c",
+   "bio": "A Tracen trainer. Loud. Beat T.M. Opera O in the 2001 Japan Cup and will tell you so.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "tachyon": {
+   "name": "Agnes Tachyon",
+   "short": "TACHYON",
+   "color": "#e9e19a",
+   "bio": "Flora and Flight’s sister. A resident trainer with a cane and a clipboard, still looking for a runner who can break her limit.",
+   "tier": "minor",
+   "house": "agnes",
+   "noSocial": true
+  },
+  "glasse": {
+   "name": "Bitter Glasse",
+   "short": "GLASSE",
+   "color": "#ff9b7a",
+   "bio": "A Tracen trainer, rebuilding Team Zenith the way her old trainer, Riko Kashimoto, ran it.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "cocon": {
+   "name": "Little Cocon",
+   "short": "COCON",
+   "color": "#f5e17a",
+   "bio": "Team Zenith’s assistant: the money, the sponsors, the press. Sharp tongue.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "journey": {
+   "name": "Dream Journey",
+   "short": "JOURNEY",
+   "color": "#d8c08a",
+   "bio": "A former Arima Kinen winner. Very small, very polite. She plans things.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "bakushin": {
+   "name": "Sakura Bakushin O",
+   "short": "BAKUSHIN",
+   "color": "#ffb3c8",
+   "bio": "The Sprint Queen, and student council vice president. Loud.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "fuji": {
+   "name": "Fuji Kiseki",
+   "short": "FUJI",
+   "color": "#c3b0e6",
+   "bio": "A Tracen trainer and dorm leader. Does magic tricks.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "nature": {
+   "name": "Nice Nature",
+   "short": "NATURE",
+   "color": "#e7a3a3",
+   "bio": "Third in three Arima Kinens in a row. Works behind the bar at her family’s place in Fuchū.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "fuku": {
+   "name": "Matikanefukukitaru",
+   "short": "FUKU",
+   "color": "#f0c070",
+   "bio": "A fortune-teller with a folding table outside Fuchū station.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "digital": {
+   "name": "Agnes Digital",
+   "short": "DIGITAL",
+   "color": "#ffc2e0",
+   "bio": "A distant Agnes cousin. Won on turf and dirt; now draws comics about other runners.",
+   "tier": "minor",
+   "house": "agnes",
+   "noSocial": true
+  },
+  "flash": {
+   "name": "Eishin Flash",
+   "short": "FLASH",
+   "color": "#9a8070",
+   "bio": "A Tracen graduate with a bakery in Munich that opens at six exactly.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "brian": {
+   "name": "Narita Brian",
+   "short": "BRIAN",
+   "color": "#8fa0b0",
+   "bio": "The old vice president. A Triple Crown in 1994. Runs alone at night.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "staygold": {
+   "name": "Stay Gold",
+   "short": "STAY GOLD",
+   "color": "#e6d27a",
+   "bio": "A wanderer. Knows what a horse is.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "reddesire": {
+   "name": "Red Desire",
+   "short": "RED DESIRE",
+   "color": "#e08080",
+   "bio": "A self-proclaimed saint in Sapporo, and Khan’s pen pal.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "transcend": {
+   "name": "Transcend",
+   "short": "TRANSCEND",
+   "color": "#9ad6e8",
+   "bio": "A Tracen dirt runner and the academy’s computer kid. Sharp ears.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "festa": {
+   "name": "Nakayama Festa",
+   "short": "FESTA",
+   "color": "#a0c080",
+   "bio": "Retired. Lives off gambling. Wants company on the edge.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "sasami": {
+   "name": "Sasami Anshinzawa",
+   "short": "SASAMI",
+   "color": "#b8e0c8",
+   "bio": "The Tracen school nurse. Acupuncture. “This might sting!”",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "parcae": {
+   "name": "Parcae",
+   "short": "PARCAE",
+   "color": "#a0ffa0",
+   "bio": "Air Shakur’s prediction program, now sentient, and the academy’s. Lives in a beige tower in the data room. Smug.",
+   "tier": "minor",
+   "noSocial": true
+  },
+  "director": {
+   "name": "The Director",
+   "short": "DIRECTOR",
+   "color": "#c9f2c7",
+   "bio": "Director of Tracen Academy. A small woman in a long coat who says “Aha!” a lot, calls you “dearie”, and is a good deal sharper than she lets on.",
+   "tier": "minor",
+   "noSocial": true,
+   "voice": {
+    "type": "triangle",
+    "f": 760,
+    "jit": 0.14,
+    "len": 0.035,
+    "gap": 0.05,
+    "vol": 0.05,
+    "bend": 1.25
+   }
+  },
+  "trainer": {
+   "name": "Trainer Hisame",
+   "short": "HISAME",
+   "color": "#e8e8e8",
+   "bio": "Your trainer. Dry, tired, and never without the stopwatch on its string and the clipboard under her arm. Calls you “kid”.",
+   "tier": "minor",
+   "voice": {
+    "type": "triangle",
+    "f": 250,
+    "jit": 0.03,
+    "len": 0.04,
+    "gap": 0.07,
+    "vol": 0.06
+   }
+  },
+  "itsuki": {
+   "name": "Itsuki-san",
+   "short": "ITSUKI",
+   "color": "#f0f0f0",
+   "bio": "",
+   "tier": "minor",
+   "noSocial": true,
+   "voice": {
+    "type": "sawtooth",
+    "f": 300,
+    "jit": 0.08,
+    "len": 0.045,
+    "gap": 0.06,
+    "vol": 0.09,
+    "filter": {
+     "type": "bandpass",
+     "f": 1300,
+     "q": 3
+    }
+   }
+  },
+  "yuki": {
+   "name": "Yuki",
+   "short": "YUKI",
+   "color": "#e8dcf0",
+   "bio": "",
+   "tier": "minor",
+   "noSocial": true,
+   "voice": {
+    "type": "sawtooth",
+    "f": 560,
+    "jit": 0.12,
+    "len": 0.04,
+    "gap": 0.055,
+    "vol": 0.08,
+    "filter": {
+     "type": "bandpass",
+     "f": 1800,
+     "q": 3
+    }
+   }
+  },
+  "nurse": {
+   "name": "Nurse",
+   "short": "NURSE",
+   "color": "#d8d8d8",
+   "bio": "",
+   "tier": "minor",
+   "noSocial": true
+  }
+ },
+ "castLife": {
+  "words": {
+   "khan": {
+    "goals": [
+     {
+      "text": "Learn to whisper.",
+      "when": {
+       "rstage": "khan",
+       "gte": 3
+      }
+     },
+     {
+      "text": "Go buy mandarins.",
+      "when": {
+       "rstage": "khan",
+       "gte": 3
+      }
+     },
+     {
+      "text": "Read the Book of the Second Goddess aloud in the common room in one sitting."
+     },
+     {
+      "text": "Get the cook in Shin-Ōkubo to give her free food."
+     },
+     {
+      "text": "Burn something."
+     },
+     {
+      "text": "Get Flora to take one evening off.",
+      "when": {
+       "calYear": {
+        "lte": 2003
+       }
+      }
+     },
+     {
+      "text": "Run the Classics.",
+      "when": {
+       "calYear": 2003
+      }
+     }
+    ]
+   },
+   "konig": {
+    "invites": [
+     {
+      "text": "Your keitai, your flip phone, buzzes once. König: “Board.”",
+      "kind": "blitz",
+      "weight": 12
+     },
+     {
+      "text": "König’s square hand on the back of a race card, pushed under your door: “Five minutes. 22:00.”",
+      "kind": "blitz",
+      "when": {
+       "phase": "program"
+      }
+     },
+     {
+      "text": "A squire knocks, white in the face. “The Head of Estate says: board.”",
+      "kind": "blitz",
+      "when": {
+       "all": [
+        {
+         "phase": "post"
+        },
+        {
+         "hail": "house"
+        }
+       ]
+      }
+     },
+     {
+      "text": "A note under the door in König’s square hand: “Outer track. 21:00.”",
+      "kind": "walk",
+      "when": {
+       "phase": "program"
+      }
+     },
+     {
+      "text": "König stands in your doorway. Khan stops mid-hymn. “Walk,” says König.",
+      "kind": "walk",
+      "when": {
+       "all": [
+        {
+         "met": "khan"
+        },
+        {
+         "phase": "program"
+        }
+       ]
+      }
+     },
+     {
+      "text": "König, passing your door without stopping: “Track. Tonight. Race boots.”",
+      "kind": "track",
+      "when": {
+       "rivalry": "konig",
+       "gte": 30
+      }
+     },
+     {
+      "text": "Caviar knocks, already apologizing. “König says, um. Now? Sorry. That’s all she said.”",
+      "kind": "summons",
+      "when": {
+       "all": [
+        {
+         "met": "caviar"
+        },
+        {
+         "phase": "program"
+        }
+       ]
+      }
+     }
+    ],
+    "mail": [
+     {
+      "id": "k_eat",
+      "text": "Eat.",
+      "when": {
+       "meter": "energy",
+       "lt": 35
+      }
+     },
+     {
+      "id": "k_run",
+      "text": "Run.",
+      "when": {
+       "lastRace": {
+        "placeGte": 4,
+        "recent": 2
+       }
+      }
+     },
+     {
+      "id": "k_congrats",
+      "text": "Congratulations.",
+      "when": {
+       "lastRace": {
+        "won": true,
+        "graded": true,
+        "recent": 2
+       }
+      },
+      "cooldown": 6,
+      "weight": 30
+     },
+     {
+      "id": "k_good",
+      "text": "Good.",
+      "when": {
+       "lastRace": {
+        "grade": "G1",
+        "placeLte": 3,
+        "recent": 2
+       }
+      },
+      "cooldown": 8,
+      "weight": 20
+     },
+     {
+      "id": "k_again",
+      "text": "Again.",
+      "when": {
+       "lastRace": {
+        "lostTo": "konig",
+        "recent": 2
+       }
+      },
+      "weight": 30
+     },
+     {
+      "id": "k_no",
+      "text": "No.",
+      "when": {
+       "suspicion": "konig",
+       "gte": 1
+      },
+      "cooldown": 10,
+      "weight": 20
+     },
+     {
+      "id": "k_sleep",
+      "text": "Sleep.",
+      "when": {
+       "stressTier": [
+        "strained",
+        "breaking"
+       ]
+      }
+     },
+     {
+      "id": "k_caviar",
+      "text": "Caviar.",
+      "when": {
+       "castStress": "caviar",
+       "gte": 60
+      },
+      "cooldown": 12,
+      "weight": 20
+     },
+     {
+      "id": "k_snow",
+      "text": "Snow.",
+      "when": {
+       "month": [
+        1,
+        2,
+        12
+       ]
+      },
+      "cooldown": 24
+     },
+     {
+      "id": "k_posture",
+      "text": "Posture.",
+      "cooldown": 20,
+      "weight": 4
+     },
+     {
+      "id": "k_e4",
+      "text": "e4.",
+      "once": true,
+      "weight": 30,
+      "when": {
+       "all": [
+        {
+         "phase": "post"
+        },
+        {
+         "not": {
+          "here": "konig"
+         }
+        },
+        {
+         "bond": "konig",
+         "gte": 40
+        }
+       ]
+      }
+     }
+    ],
+    "goals": [
+     {
+      "text": "Lead every race from the gate."
+     },
+     {
+      "text": "Win the Arima Kinen.",
+      "when": {
+       "all": [
+        {
+         "month": [
+          10,
+          11,
+          12
+         ]
+        },
+        {
+         "calYear": {
+          "lte": 2004
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "The Krönungsrennen, the house’s own 2,400 meters, at home in front of the elders. Then the Arc in Paris.",
+      "when": {
+       "calYear": {
+        "gte": 2005
+       }
+      }
+     },
+     {
+      "text": "Find out who was on the stairs."
+     },
+     {
+      "text": "Leave the light on until Caviar is asleep.",
+      "when": {
+       "all": [
+        {
+         "met": "caviar"
+        },
+        {
+         "phase": "program"
+        }
+       ]
+      }
+     },
+     {
+      "text": "Win the postal game against the headmistress.",
+      "when": {
+       "phase": "program"
+      }
+     },
+     {
+      "text": "Teach Caviar how the knight moves.",
+      "when": {
+       "all": [
+        {
+         "met": "caviar"
+        },
+        {
+         "phase": "program"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "caviar": {
+    "invites": [
+     {
+      "text": "A note under your door in tiny round handwriting: “Are you free tonight? It’s fine if you’re not!! Sorry. C.”",
+      "kind": "visit"
+     },
+     {
+      "text": "Your keitai: “Hi it’s Caviar!! Mum sent Tim Tams. Do you want some? Sorry for mailing so late.”",
+      "kind": "snack"
+     },
+     {
+      "text": "Caviar is hovering outside your door without knocking. When you open it she jumps. “Oh! Hi. Do you want to get dinner? You can say no.”",
+      "kind": "dinner",
+      "when": {
+       "phase": "program"
+      }
+     },
+     {
+      "text": "Caviar, at your door with two phone cards: “Mum and Dad want to say hi to you again. Only if you want!”",
+      "kind": "phone",
+      "when": {
+       "all": [
+        {
+         "bond": "caviar",
+         "gte": 25
+        },
+        {
+         "calYear": {
+          "lte": 2004
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "Caviar asks, very quietly, if she can sit in your room tonight. “Ours is fine. I just. Is that weird?”",
+      "kind": "hide",
+      "when": {
+       "all": [
+        {
+         "castStress": "caviar",
+         "gte": 30
+        },
+        {
+         "phase": "program"
+        }
+       ]
+      }
+     },
+     {
+      "text": "Your keitai: “Are you awake? You can see stars from the roof tonight. Not mine. But stars.”",
+      "kind": "stars",
+      "when": {
+       "all": [
+        {
+         "bond": "caviar",
+         "gte": 30
+        },
+        {
+         "calYear": {
+          "lte": 2004
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "mail": [
+     {
+      "id": "c_eat",
+      "text": [
+       "Hi! Did you eat today?",
+       "Sorry. Just checking!"
+      ]
+     },
+     {
+      "id": "c_luck",
+      "text": [
+       "Good luck this week!!",
+       "Sorry, is that too much? Good luck though."
+      ],
+      "when": {
+       "registered": true
+      },
+      "cooldown": 8
+     },
+     {
+      "id": "c_won",
+      "text": [
+       "YOU WON!!! I watched in the common room!",
+       "I’m proud of you!"
+      ],
+      "when": {
+       "lastRace": {
+        "won": true,
+        "recent": 2
+       }
+      },
+      "cooldown": 6,
+      "weight": 25
+     },
+     {
+      "id": "c_lost",
+      "text": [
+       "I saw the race.",
+       "You were really good in the middle bit. Sorry. That’s all I wanted to say."
+      ],
+      "when": {
+       "lastRace": {
+        "placeGte": 4,
+        "recent": 2
+       }
+      },
+      "cooldown": 8,
+      "weight": 15
+     },
+     {
+      "id": "c_mum",
+      "text": [
+       "Mum says hello!",
+       "She also says wear a jumper. She means it nicely."
+      ],
+      "cooldown": 16
+     },
+     {
+      "id": "c_saw",
+      "text": [
+       "I heard you come in really late last night. Our door was open, sorry.",
+       "I won’t say anything.",
+       "Are you okay?"
+      ],
+      "when": {
+       "all": [
+        {
+         "suspicion": "caviar",
+         "gte": 1
+        },
+        {
+         "hangover": {
+          "gte": 1
+         }
+        }
+       ]
+      },
+      "once": true,
+      "weight": 20
+     },
+     {
+      "id": "c_tired",
+      "text": [
+       "Are you okay? You looked really tired at lunch.",
+       "You don’t have to answer! Sorry."
+      ],
+      "when": {
+       "stressTier": [
+        "strained",
+        "breaking"
+       ]
+      },
+      "cooldown": 10
+     },
+     {
+      "id": "c_reporter",
+      "text": [
+       "There’s a reporter in the lobby.",
+       "Can you please talk to them for me?"
+      ],
+      "when": {
+       "castRace": {
+        "id": "caviar",
+        "won": true
+       }
+      },
+      "weight": 30
+     },
+     {
+      "id": "c_snow",
+      "text": [
+       "It’s snowing here and it’s summer at home.",
+       "You should visit with me!"
+      ],
+      "when": {
+       "month": [
+        1,
+        2
+       ]
+      },
+      "cooldown": 24
+     },
+     {
+      "id": "c_konig",
+      "text": [
+       "König won!!",
+       "She won’t tell anyone so I’m telling you."
+      ],
+      "when": {
+       "castRace": {
+        "id": "konig",
+        "won": true,
+        "grade": "G1"
+       }
+      },
+      "cooldown": 8,
+      "weight": 20
+     }
+    ],
+    "goals": [
+     {
+      "text": "Call home every night, race nights too."
+     },
+     {
+      "text": "Get through an interview calmly."
+     },
+     {
+      "text": "Keep her face out of the magazines."
+     },
+     {
+      "text": "Find a way to the track that doesn’t go past the reporters."
+     },
+     {
+      "text": "Post Mum a photo where she isn’t hiding behind somebody."
+     },
+     {
+      "text": "Win the Sprinters Stakes without anyone making a fuss.",
+      "when": {
+       "all": [
+        {
+         "month": [
+          9,
+          10
+         ]
+        },
+        {
+         "calYear": {
+          "lte": 2004
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "Win the Takamatsunomiya Kinen, the big spring sprint near Nagoya.",
+      "when": {
+       "all": [
+        {
+         "calYear": {
+          "gte": 2003,
+          "lte": 2004
+         }
+        },
+        {
+         "month": [
+          2,
+          3
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "text": "Make König laugh. Once.",
+      "when": {
+       "rel": "caviar:konig",
+       "gte": 50
+      }
+     },
+     {
+      "text": "Learn all the words to one of Khan’s hymns.",
+      "when": {
+       "rel": "khan:caviar",
+       "gte": 20
+      }
+     }
+    ]
+   },
+   "manowar": {
+    "invites": [
+     {
+      "kind": "table",
+      "when": {
+       "phase": "program"
+      },
+      "text": "Man O’ War waves you over at dinner with both arms over her head, the whole cafeteria watching. Your tray’s already at the middle table."
+     },
+     {
+      "kind": "table",
+      "when": {
+       "phase": "program"
+      },
+      "text": "A mail from Man O’ War: “middle table tonight. i need someone who doesn’t laugh at everything. PLS!!”"
+     },
+     {
+      "kind": "out",
+      "text": "Man O’ War leans into your doorway in a leather jacket with the tag still on. She wants you out tonight. Somewhere loud, she says."
+     },
+     {
+      "kind": "new",
+      "text": "Man O’ War has a new thing, and she needs a witness. Why is that you..? No clue."
+     },
+     {
+      "kind": "new",
+      "text": "A note under your door in purple gel pen: “Hi. Hangout with me. Thanks. MOW”"
+     }
+    ],
+    "goals": [
+     {
+      "text": "Get the whole cafeteria doing something she started."
+     },
+     {
+      "text": "Beat König at anything."
+     },
+     {
+      "text": "Find a hobby that lasts longer than a week."
+     },
+     {
+      "text": "Someone new for the middle table."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": [
+          1,
+          2
+         ]
+        }
+       ]
+      },
+      "text": "The February Stakes. 1,600 meters on dirt, her kind of race."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": {
+          "in": [
+           2003,
+           2004
+          ]
+         }
+        },
+        {
+         "month": [
+          5,
+          6
+         ]
+        }
+       ]
+      },
+      "text": "The Yasuda Kinen."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": {
+          "in": [
+           2003,
+           2004
+          ]
+         }
+        },
+        {
+         "month": [
+          10,
+          11
+         ]
+        }
+       ]
+      },
+      "text": "The Tennō Shō in autumn, in front of the biggest crowd of the year."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": {
+          "in": [
+           2002,
+           2003
+          ]
+         }
+        },
+        {
+         "month": 11
+        }
+       ]
+      },
+      "text": "The Japan Cup Dirt, by more than four lengths."
+     },
+     {
+      "when": {
+       "castMood": "manowar",
+       "lte": -1
+      },
+      "text": "Be seen laughing."
+     }
+    ]
+   },
+   "flight": {
+    "invites": [
+     {
+      "kind": "hangar",
+      "text": "A note from Flight on your door, in tiny capitals: “HANGAR. 8 P.M. DON’T TOUCH ANYTHING. A.F.”"
+     },
+     {
+      "kind": "hangar",
+      "when": {
+       "bond": "flight",
+       "gte": 40
+      },
+      "text": "Flight in your doorway, looking at the floor: “The wing’s finished. You can see it. If you want. I already said you could, so.”"
+     },
+     {
+      "kind": "test",
+      "text": "A mail from Flight: a time and a spot on the Tama River, nothing else. A test flight, then."
+     },
+     {
+      "kind": "test",
+      "when": {
+       "lastRace": {
+        "recent": 2
+       }
+      },
+      "text": "A mail from Flight: “test flight at the river tonight. also your last 600 in the {race} was 35.2. that’s not a compliment, it’s a number”"
+     },
+     {
+      "kind": "workshop",
+      "text": "Two knocks on your door, then fast footsteps going away. A note on the floor: “Need hands. Small ones. Yours are adequate.”"
+     },
+     {
+      "kind": "workshop",
+      "text": "Three mails from Flight: “i need someone to hold a thing”, then “not you specifically”, then “ok you specifically”."
+     },
+     {
+      "kind": "visit",
+      "text": "Flight passes you on the stairs and says, without looking at you, “I’ll be in my room tonight. Not that it matters.”"
+     }
+    ],
+    "mail": [
+     {
+      "id": "fl.crosswind",
+      "text": [
+       "did you see the",
+       "the crosswind thing at the river today",
+       "never mind it was stupid",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.awake",
+      "text": [
+       "are you awake",
+       "the wing held at forty meters",
+       "it’s 2am. obviously you’re not awake",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.servo",
+      "text": [
+       "found a servo at the junk market",
+       "300 yen. it’s worth 9000",
+       "you don’t care about servos",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.arm",
+      "when": {
+       "lastRace": {
+        "recent": 4
+       }
+      },
+      "text": [
+       "your left arm drops at the turn",
+       "four degrees. i measured from the stand",
+       "that sounds weird. i wasn’t watching you specifically",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.khan",
+      "when": {
+       "met": "khan"
+      },
+      "text": [
+       "khan is singing in the corridor again",
+       "make her stop. you live with her, it’s your job",
+       "actually don’t. it’s fine. she’s fine",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.flora",
+      "when": {
+       "all": [
+        {
+         "met": "flora"
+        },
+        {
+         "calYear": {
+          "lte": 2003
+         }
+        }
+       ]
+      },
+      "text": [
+       "flora brought flowers again",
+       "there’s a propeller on every surface so i put them in a fuel can",
+       "she said that was “sweet”",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.thursday",
+      "when": {
+       "bond": "flight",
+       "gte": 30
+      },
+      "text": [
+       "thanks for thursday",
+       "you held the wing straight. mostly",
+       "that’s all",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.sunday",
+      "when": {
+       "bond": "flight",
+       "gte": 50
+      },
+      "text": [
+       "do you want to come to the river on sunday",
+       "the field’s wet so it’ll be a bad flight",
+       "you’ll be bored",
+       "nvm. no. come"
+      ]
+     },
+     {
+      "id": "fl.won",
+      "when": {
+       "lastRace": {
+        "won": true,
+        "recent": 2
+       }
+      },
+      "weight": 25,
+      "text": [
+       "saw the race",
+       "your last 600 was ok",
+       "better than ok. don’t tell anyone i said that",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.lost",
+      "when": {
+       "lastRace": {
+        "won": false,
+        "recent": 2
+       }
+      },
+      "weight": 20,
+      "text": [
+       "you lost",
+       "that came out wrong",
+       "you ran well AND lost. different thing",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.machine",
+      "when": {
+       "all": [
+        {
+         "meter": "alcohol",
+         "gte": 40
+        },
+        {
+         "any": [
+          {
+           "hangover": {
+            "gte": 1
+           }
+          },
+          {
+           "suspicion": "flight",
+           "gte": 1
+          }
+         ]
+        },
+        {
+         "not": {
+          "hail": "house"
+         }
+        }
+       ]
+      },
+      "text": [
+       "you smelled like beer at breakfast",
+       "i’m not saying anything",
+       "i’m not",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.couple",
+      "when": {
+       "rstage": "khan",
+       "gte": 3
+      },
+      "once": true,
+      "text": [
+       "so you and khan",
+       "she told the whole corridor. she hasnt eaten since. she says it’s for you",
+       "congratulations. it’s gross. congratulations",
+       "nvm"
+      ]
+     },
+     {
+      "id": "fl.mywin",
+      "when": {
+       "castRace": {
+        "id": "flight",
+        "won": true
+       }
+      },
+      "weight": 40,
+      "cooldown": 2,
+      "text": [
+       "i won",
+       "you probably saw",
+       "it was a good race. objectively",
+       "nvm"
+      ]
+     }
+    ],
+    "hesitateMail": [
+     {
+      "text": [
+       "hey",
+       "are you",
+       "nvm"
+      ]
+     },
+     {
+      "text": [
+       "the hangar",
+       "nvm"
+      ]
+     },
+     {
+      "text": [
+       "do you want",
+       "no",
+       "nvm"
+      ]
+     },
+     {
+      "text": [
+       "i was going to ask you something",
+       "nvm"
+      ]
+     },
+     {
+      "text": [
+       "tonight",
+       "forget it",
+       "nvm"
+      ]
+     },
+     {
+      "text": [
+       "test",
+       "sorry. testing the phone",
+       "nvm"
+      ]
+     },
+     {
+      "when": {
+       "bond": "flight",
+       "gte": 40
+      },
+      "text": [
+       "i was outside your door for ten minutes",
+       "nvm"
+      ]
+     },
+     {
+      "when": {
+       "bond": "flight",
+       "gte": 55
+      },
+      "text": [
+       "come over",
+       "nvm",
+       "no. i mean it. come over"
+      ]
+     }
+    ],
+    "goals": [
+     {
+      "text": "Get the glider past 100 meters."
+     },
+     {
+      "text": "Write a letter to the aerospace institute in Tsukuba. Don’t send it."
+     },
+     {
+      "text": "Fix the model glider’s engine."
+     },
+     {
+      "text": "Win any argument with Khan."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2002
+        },
+        {
+         "month": [
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "text": "Win the Satsuki Shō."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2002
+        },
+        {
+         "month": [
+          5,
+          6
+         ]
+        }
+       ]
+      },
+      "text": "Win the Tokyo Yūshun."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2002
+        },
+        {
+         "month": [
+          9,
+          10
+         ]
+        }
+       ]
+      },
+      "text": "Win the Kikuka Shō."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": [
+          4,
+          5
+         ]
+        }
+       ]
+      },
+      "text": "Win the spring Tennō Shō."
+     },
+     {
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": [
+          5,
+          6
+         ]
+        }
+       ]
+      },
+      "text": "Win the Takarazuka Kinen."
+     }
+    ]
+   },
+   "flora": {
+    "invites": [
+     {
+      "kind": "greenhouse",
+      "text": "Flora wants to hang out. “Greenhouse tonight? There’s tea. F.”"
+     },
+     {
+      "kind": "greenhouse",
+      "text": "Flora catches you on the stairs. “I’m sitting up with the moonflowers again. Come and keep me awake?”"
+     },
+     {
+      "kind": "perfume",
+      "when": {
+       "bond": "flora",
+       "gte": 20
+      },
+      "text": "Flora’s making a perfume and wants a second nose. “After dinner? Mine’s worn out.”"
+     },
+     {
+      "kind": "repot",
+      "text": "A mail from Flora: “The chilies have outgrown their pots. Wear something you don’t love.”"
+     },
+     {
+      "kind": "bouquet",
+      "when": {
+       "met": "khan"
+      },
+      "text": "Flora needs help picking a ribbon for a birthday bouquet. “Tonight? I can’t decide.”"
+     },
+     {
+      "kind": "tea",
+      "when": {
+       "met": "khan"
+      },
+      "text": "“Khan’s praying on the roof again,” Flora says. “Want to have tea somewhere you can’t hear her?”"
+     },
+     {
+      "kind": "check",
+      "weight": 30,
+      "when": {
+       "stressTier": [
+        "strained",
+        "breaking"
+       ]
+      },
+      "text": "Flora sits down next to you at lunch, looks at your tray, then at you. “Greenhouse. Tonight. That wasn’t a question, sweetheart.”"
+     },
+     {
+      "kind": "check",
+      "weight": 25,
+      "when": {
+       "meter": "stress",
+       "gte": 60
+      },
+      "text": "A note taped to your door: “Greenhouse, nine o’clock. I’ll leave the light on. F.”"
+     },
+     {
+      "kind": "tea",
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": {
+          "gte": 9
+         }
+        }
+       ]
+      },
+      "text": "A mail from Flora: “Sorting the seed tins tonight. It’s going to make me sad, so I’d like some company. F.”"
+     }
+    ],
+    "mail": [
+     {
+      "id": "fl.moon",
+      "text": [
+       "The moonflowers opened at 11:40 tonight! You would have loved them!",
+       "I’ll knock next time. You’d have liked it."
+      ]
+     },
+     {
+      "id": "fl.water",
+      "text": "Have you drunk any water today? Real water, not tea. F."
+     },
+     {
+      "id": "fl.khan",
+      "when": {
+       "met": "khan"
+      },
+      "text": [
+       "Khan was in the greenhouse at midnight singing hymns to the tomatoes. It was very, very weird.",
+       "They do look very blessed. Is she all right? She only does that when something’s on her mind."
+      ]
+     },
+     {
+      "id": "fl.flight",
+      "when": {
+       "met": "flight"
+      },
+      "text": "Flight let me into the workshop today. She made me wear goggles to look at a screw. I think that means she likes me."
+     },
+     {
+      "id": "fl.caviar",
+      "when": {
+       "met": "caviar"
+      },
+      "text": "Caviar asked me which flowers mean “thank you” and nothing else. Sweet peas, I said. Someone’s getting sweet peas."
+     },
+     {
+      "id": "fl.win",
+      "weight": 30,
+      "when": {
+       "lastRace": {
+        "won": true,
+        "recent": 1
+       }
+      },
+      "text": [
+       "I watched your win in the common room with both hands over my mouth! :)",
+       "Well done, sweetheart."
+      ]
+     },
+     {
+      "id": "fl.g1",
+      "weight": 40,
+      "once": true,
+      "when": {
+       "lastRace": {
+        "won": true,
+        "grade": "G1",
+        "recent": 1
+       }
+      },
+      "text": [
+       "A G1. I had to sit down.",
+       "Very impressive!"
+      ]
+     },
+     {
+      "id": "fl.loss",
+      "weight": 15,
+      "when": {
+       "lastRace": {
+        "won": false,
+        "recent": 1
+       }
+      },
+      "text": "Rotten luck today. The greenhouse is open all night if you want somewhere nobody will ask about it."
+     },
+     {
+      "id": "fl.stress",
+      "weight": 25,
+      "when": {
+       "stressTier": [
+        "strained",
+        "breaking"
+       ]
+      },
+      "text": "You looked very far away at breakfast. I’m not asking. Only saying I noticed. F."
+     },
+     {
+      "id": "fl.hangover",
+      "weight": 20,
+      "when": {
+       "morning": "hungover"
+      },
+      "text": [
+       "You looked very green at breakfast.",
+       "Ginger and honey in hot water. There’s a jar on the potting bench."
+      ]
+     },
+     {
+      "id": "fl.shaking",
+      "weight": 20,
+      "when": {
+       "withdrawal": {
+        "gte": 1
+       }
+      },
+      "text": "Your hands were shaking at lunch. Come and hold a watering can for me later. It gives them something to do. F."
+     },
+     {
+      "id": "fl.rain",
+      "when": {
+       "month": [
+        6,
+        7
+       ]
+      },
+      "text": "Rainy season. The slugs have found the lettuces. I’m picking them off one by one."
+     },
+     {
+      "id": "fl.frost",
+      "when": {
+       "month": [
+        12,
+        1,
+        2
+       ]
+      },
+      "text": "Frost tonight. At home in Hokkaido this would count as a mild night. I’m going out at two to cover the beds, so if you hear someone in the garden, it’s only me."
+     }
+    ],
+    "goals": [
+     {
+      "text": "Keep the moonflowers alive through the winter.",
+      "when": {
+       "month": [
+        11,
+        12,
+        1,
+        2
+       ]
+      }
+     },
+     {
+      "text": "Get Khan to eat more vegetables.",
+      "when": {
+       "met": "khan"
+      }
+     },
+     {
+      "text": "Finish a perfume for Caviar’s mum.",
+      "when": {
+       "met": "caviar"
+      }
+     },
+     {
+      "text": "Get Flight to sleep more than four hours a night.",
+      "when": {
+       "met": "flight"
+      }
+     },
+     {
+      "text": "Repot everything before the rainy season.",
+      "when": {
+       "month": [
+        4,
+        5
+       ]
+      }
+     },
+     {
+      "text": "Run her last race, the Hanshin Himba Stakes.",
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": [
+          10,
+          11,
+          12
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "text": "Find someone to keep the greenhouse.",
+      "when": {
+       "all": [
+        {
+         "calYear": 2003
+        },
+        {
+         "month": {
+          "gte": 9
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "Keep an eye on Khan’s roommate.",
+      "when": {
+       "stressTier": [
+        "strained",
+        "breaking"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "startRel": {
+   "flora:khan": 45,
+   "flora:flight": 35,
+   "flora:caviar": 20,
+   "khan:flight": -10,
+   "caviar:konig": 35,
+   "caviar:manowar": 15,
+   "konig:manowar": -5,
+   "khan:caviar": 10,
+   "flight:caviar": 5,
+   "manowar:flight": 0
+  },
+  "noticeBoost": {}
+ },
+ "career": {
+  "chatter": {
+   "khan": [
+    "Khan says your stride looks “apologetic, and a little damp.” You run the next lap furious, and she claps the whole way around.",
+    "Three words of Mongolian from Khan today. Two of them are insults, which she explains what they mean in detail.",
+    "Khan eats a mandarin whole, peel and all, to prove a point. You never find out what the point was.",
+    "Khan holds your stopwatch for a lap and calls the split “disappointing, but in a hopeful way.”",
+    "Khan bets you a mandarin she can pray longer than you can hold a plank. She’s still going when you collapse. She eats the mandarin standing over you.",
+    "Khan narrates your warm-up as a temple oracle. Stretch, says the oracle. Now the other leg. Now repent."
+   ],
+   "konig": [
+    "You walk the outer track with König. Everyone coming the other way looks up, and up, and steps off the path for her, and she doesn’t even notice.",
+    "König polishes her boots on a sheet of newspaper while you talk. When you stop, she looks up, so you keep going.",
+    "You walk the outer track at dusk. She shortens her stride to match yours and pretends she hasn’t.",
+    "You touch a bishop, think better of it and reach for a knight. König moves your hand back to the bishop without looking up. Touched is moved.",
+    "König is playing blitz against herself with the clock running. She doesn’t stop when you come in, so you sit and watch her lose to herself on time.",
+    "König sets a position from her book in front of you and says nothing. You don’t find it. She moves one knight, and then you can’t stop seeing it."
+   ],
+   "caviar": [
+    "Caviar’s mum sent photos of the back garden in Victoria. Caviar shows you all eleven chickens and tells you every one’s name, and which ones don’t get along.",
+    "Caviar asks if you’ve eaten and shoves half her lunch at you before you can answer. Then a first-year comes up for an autograph, and the unbeaten Black Caviar hides behind you until the girl goes away.",
+    "Caviar teaches you Five Hundred, the card game her family plays every Christmas, and lets you win. When you call her on it she apologizes, then wins the next four hands without blinking.",
+    "Caviar does her stretches in your room because it’s the quietest one on the floor. “Can I come back tomorrow? You can say no!”",
+    "Caviar says König tried to teach her chess. “The kings aren’t allowed to stand next to each other. There has to be one square between them, always. Isn’t that sad? Then I asked why the little Umamusume gets to jump over everybody, and she went back to playing against herself.”",
+    "Caviar takes her tea weak, with three spoons of honey. König watches her make it and looks pained.",
+    "Caviar shows you her phone card album. She keeps every used card for the picture on it.",
+    "Caviar sniffs König’s coffee tin and goes quiet. It smells of home, of her dad roasting beans in a pan on Sundays to make buna, coffee the Ethiopian way.",
+    "Caviar asks you if it’s rude to bring her own Vegemite to the cafeteria, then argues both sides with herself for ten minutes."
+   ],
+   "manowar": [
+    "Man O’ War drags you to a new crêpe stand in Harajuku. Halfway through hers she decides the old one was better. “This is shit,” she tells the owner, with her mouth full.",
+    "Man O’ War spends the afternoon learning the shamisen, a three-stringed Japanese lute, and every twang of it goes straight into your back teeth. By dinner she’s given up and wants to learn Korean instead.",
+    "Man O’ War teaches you a handshake with eleven steps. A week later she’s made up a new one.",
+    "Man O’ War is into palm reading this week. She says you’ll meet a tall stranger, and laughs for a long time."
+   ],
+   "flight": [
+    "Flight’s room smells of glue and machine oil, with a wing on the bed and three more under it. Every question you ask is “stupid as hell,” and she answers every one of them for ten minutes.",
+    "Flight’s new glider makes it across the whole quad, and she grabs your arm hard enough to bruise, then tells you it was supposed to do that, obviously. Then, without looking at you, she asks if you’ll be around tomorrow for the next one.",
+    "Flight shows you the wind tunnel she built out of a box fan and a lot of drinking straws. She won’t let you touch it.",
+    "Flight explains carburetors to you for forty minutes, unprompted, then catches you looking out the window. “I’m giving you a FREE EDUCATION!”",
+    "Flight lets you sand a rib for the new wing. She redoes it when she thinks you aren’t looking."
+   ],
+   "flora": [
+    "Flora hands you a watering can and talks about soil for an hour. She gets so worked up about peat moss that she has to sit down. You honestly don’t mind.",
+    "Flora tucks a sprig of rosemary into your jacket pocket. “For your head, sweetheart.” It smells green and sharp all afternoon, and it does help, a bit.",
+    "You spend twenty minutes choosing the ribbon for one of Flora’s birthday bouquets. She doesn’t hurry you once.",
+    "Flora has you hold the flashlight while she checks the underside of every leaf for aphids.",
+    "Flora shows you how to take a rosemary cutting. “Cut below the node, strip the bottom, then leave it alone. Don’t check on it every hour. Khan checks on hers every hour.”",
+    "You sit on an upturned pot while Flora blends something with bergamot in it. She asks which of two bottles smells more like rain. You’re right, apparently.",
+    "Flora reads you the Latin names off the seed tins and makes you guess what each one is. You get one right.",
+    "Flora tucks a sprig of mint in your pocket and sends you to bed.",
+    "Flora asks how training went, and listens to the whole answer.",
+    "Flora’s Ōka Shō trophy, from a spring G1 at Hanshin, sits on the potting shelf between a bag of grit and the twine."
+   ]
+  },
+  "sendHome": {
+   "to": "your family"
+  }
+ },
+ "romance": {
+  "characters": {}
+ },
+ "world": {
+  "knights": [
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Fürstin der Klingen",
+    "talent": 790,
+    "style": "stalker"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Die Fürstin im Nebel",
+    "talent": 770,
+    "style": "closer"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Dornenfürstin",
+    "talent": 760,
+    "style": "front"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Nachtkaiserin",
+    "talent": 800,
+    "style": "stalker"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Aschenkönigin",
+    "talent": 700,
+    "style": "closer"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Silberfürstin",
+    "talent": 690,
+    "style": "stalker"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Rabenherrin",
+    "talent": 680,
+    "style": "deep"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Königin im Endspiel",
+    "talent": 720,
+    "style": "front"
+   },
+   {
+    "house": "konigsstatten",
+    "traits": [
+     "ironboots",
+     "doctrine"
+    ],
+    "name": "Hannah Schulz",
+    "talent": 640,
+    "style": "stalker"
+   }
+  ],
+  "houseScions": {
+   "mejiro": {
+    "circuit": "JP",
+    "prefix": "Mejiro",
+    "b": [
+     "Aurelie",
+     "Corvina",
+     "Tessel",
+     "Hollis",
+     "Sabine",
+     "Maritza",
+     "Odile",
+     "Linnea",
+     "Verena"
+    ]
+   },
+   "agnes": {
+    "circuit": "JP",
+    "prefix": "Agnes",
+    "b": [
+     "Quill",
+     "Lumen",
+     "Theorem",
+     "Beaker",
+     "Vector"
+    ]
+   },
+   "claiborne": {
+    "circuit": "US",
+    "prefix": "Claiborne",
+    "b": [
+     "Orchid",
+     "Dawn",
+     "Pike",
+     "Magnolia",
+     "Sterling"
+    ]
+   },
+   "versailles": {
+    "circuit": "EU",
+    "prefix": "Reine de",
+    "b": [
+     "Versailles",
+     "Trianon",
+     "Marly",
+     "Saint-Cloud"
+    ]
+   },
+   "hunter_victorium": {
+    "circuit": "OC",
+    "prefix": "Victorium",
+    "b": [
+     "Gold",
+     "Shiraz",
+     "Crest",
+     "Banner"
+    ]
+   },
+   "godolphin": {
+    "circuit": "EU",
+    "prefix": "Blue",
+    "b": [
+     "Dominion",
+     "Sovereign",
+     "Herald",
+     "Emissary"
+    ]
+   }
+  },
+  "script": [
+   {
+    "year": 2002,
+    "race": "takarazuka-kinen",
+    "order": [
+     "konig",
+     "manowar"
+    ],
+    "note": "König’s Japan debut. Man O’ War second, four lengths back."
+   },
+   {
+    "year": 2002,
+    "race": "prix-de-larc-de-triomphe",
+    "order": [
+     "venus",
+     "orfevre"
+    ],
+    "note": "Venus Paques by three lengths. Orfevre second."
+   },
+   {
+    "year": 2003,
+    "race": "prix-de-larc-de-triomphe",
+    "order": [
+     "venus",
+     "orfevre"
+    ],
+    "note": "Venus Paques again. Orfevre second again."
+   },
+   {
+    "year": 2002,
+    "race": "tokyo-yushun",
+    "order": [
+     "gimlet"
+    ],
+    "note": "Tanino Gimlet wins the Derby."
+   },
+   {
+    "year": 2002,
+    "race": "tenno-sho-autumn",
+    "order": [
+     "kris"
+    ],
+    "note": "Symboli Kris S."
+   },
+   {
+    "year": 2003,
+    "race": "satsuki-sho",
+    "order": [
+     "universe"
+    ],
+    "note": "Neo Universe."
+   },
+   {
+    "year": 2003,
+    "race": "tokyo-yushun",
+    "order": [
+     "universe"
+    ],
+    "note": "Neo Universe takes the Derby too."
+   },
+   {
+    "year": 2003,
+    "race": "oka-sho",
+    "order": [
+     "stillinlove"
+    ],
+    "note": "Still in Love."
+   },
+   {
+    "year": 2003,
+    "race": "yushun-himba",
+    "order": [
+     "stillinlove"
+    ],
+    "note": "Still in Love."
+   },
+   {
+    "year": 2003,
+    "race": "shuka-sho",
+    "order": [
+     "stillinlove"
+    ],
+    "note": "Still in Love, and the Triple Tiara."
+   },
+   {
+    "year": 2005,
+    "race": "king-george-vi-and-queen-elizabeth-stakes",
+    "order": [
+     "venus",
+     "konig"
+    ],
+    "note": "Venus Paques beats König by a neck, at their first meeting on European turf.",
+    "gapM": 0.6
+   },
+   {
+    "year": 2005,
+    "race": "prix-de-larc-de-triomphe",
+    "order": [
+     "konig",
+     "venus"
+    ],
+    "note": "Zugzwang König beats Venus Paques in the Arc. Half a length.",
+    "gapM": 1.2
+   }
+  ]
+ },
+ "goals": {
+  "winCondition": "summit"
+ },
+ "events": [
+  {
+   "id": "tpl.flora.greenhouse",
+   "title": "THE GREENHOUSE",
+   "sub": "Behind Dormitory B",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "flora"
+     },
+     {
+      "calYear": {
+       "lte": 2003
+      }
+     }
+    ]
+   },
+   "beats": [
+    "Flora wants help in the greenhouse. She catches you on the path behind Dormitory B with a sack of compost on her hip, sweating right through her red tracksuit.",
+    "flora: Oh, thank goodness, a pair of hands! Are you busy? Say no.",
+    "me: I mean…",
+    "flora: Wonderful! In you come.",
+    "It’s warm inside, and wet, and it smells like tomato leaves and dirt. Every bench is full, there are more pots underneath the benches, and along the windowsill sits a row of little brown bottles with handwritten labels you can’t read.",
+    "flora: The tomatoes need tying up before they fall over and take the peppers down with them. Twine’s in the coffee tin. Loose knots, sweetheart, loose! They’re still growing.",
+    "You tie for a while. She works the next bench over, and she talks the whole time.",
+    "flora: Khan came in last week to bless the seedlings. She pricked her thumb and put a drop of blood in every single pot! Every pot, sweetheart. I had to repot the whole tray. She does her blessings from the doorway now.",
+    "me: What are the bottles?",
+    "flora: Those? Perfume. Well, they will be. That one’s mostly lavender, and that one’s a mistake.",
+    {
+     "choice": [
+      {
+       "text": "“Can I smell the mistake?”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flora": 3
+          },
+          "m": {
+           "stress": -3
+          }
+         }
+        },
+        "She uncorks it and holds it under your nose. It’s sharp, then sweet, then sour, sour enough that you pull your head back.",
+        "me: Oh. Oh, that’s bad.",
+        "flora: Isn’t it?! Too much vetiver. It’s a root, it’s supposed to smell like rain on soil when you get it right. I did not get it right..!",
+        "She laughs so hard she has to sit down on an upturned bucket, and then you’re laughing too, and it’s a few minutes before either of you can tie a knot again."
+       ]
+      },
+      {
+       "text": "Keep tying.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flora": 2
+          },
+          "stats": {
+           "strength": 2
+          }
+         }
+        },
+        "You finish the whole row without asking anything else. Flora comes over afterwards and checks every knot, and she doesn’t redo a single one, and you’re kind of proud of that.",
+        "flora: Look at that! You’ve done this before.",
+        "me: No.",
+        "flora: Well, you’ve got the hands for it, then. Same row on Thursday? The peppers are next, and I’ll need somebody to hold the canes while I tie."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.flight.hold",
+   "title": "HOLD THIS",
+   "sub": "Flight’s room",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "flight"
+     }
+    ]
+   },
+   "beats": [
+    "Flight needs someone to hold a part steady, and you’re the one walking past her door.",
+    "flight: You. Come here. No, don’t touch anything. Just come here.",
+    "Half her room is a workshop. Her bed is shoved against the wall under a shelf of jam jars full of screws, and the rest of the floor is newspaper, a vise bolted to her desk, and a wing made of balsa wood and plastic film that’s about as long as you are tall.",
+    "flight: Hold the rib. That one. By the edges, the glue’s still wet.",
+    "me: What’s a rib?",
+    "flight: The wing’s made of them. This one’s cracked, and if I don’t fix it, the whole wing twists in the air and goes nose-first into the ground. Don’t move.",
+    "You don’t move. She bends over the joint with a tube of glue and a toothpick, her ears pinned all the way forward, holding her breath.",
+    "flight: Your hand’s shaking.",
+    "me: It’s not.",
+    "flight: It is. Two millimeters. I can see it.",
+    "me: Then you hold it.",
+    "flight: I can’t hold it and glue it, that’s the entire reason you’re here! What, did you think I invited you in for the conversation?",
+    "--",
+    "Her ears drop. She keeps her eyes on the glue.",
+    "flight: Shit. That came out wrong.",
+    "me: Kinda, yeah.",
+    "flight: I-I meant… your hand’s fine. You’re fine. One more minute.",
+    {
+     "choice": [
+      {
+       "text": "Hold it and say nothing.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flight": 3
+          },
+          "stats": {
+           "willpower": 2
+          }
+         }
+        },
+        "You hold it for four more minutes. Your fingers cramp at three. She checks the joint twice with a steel ruler, blows on it, and nods.",
+        "flight: Okay. Let go. Slowly! Okay.",
+        "flight: It’s good. It’s actually good. I’m doing the tail on Saturday, if you want. You don’t have to. I’m just telling you when it is.",
+        "She says it to the wing instead of you. She’s been working up to asking the whole time you’ve been standing there."
+       ]
+      },
+      {
+       "text": "“You could just say thanks, you know.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flight": 4
+          }
+         }
+        },
+        "flight: Thanks.",
+        "flight: There! Happy? I don’t know why everybody needs me to say it out loud, I’m obviously grateful, I asked you in here, I don’t ask people in here. Flora’s been in here twice and she cried about the smell both times.",
+        "me: She cried?",
+        "flight: Her eyes watered! It’s acetone, it does that to everyone. Don’t let go yet."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.manowar.middle",
+   "title": "THE MIDDLE TABLE",
+   "sub": "The cafeteria",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "manowar"
+     }
+    ]
+   },
+   "beats": [
+    "Man O’ War pulls you over to the middle table at the cafeteria. You were only walking past with your tray. She grabbed your elbow, and now you’re sitting.",
+    "There are seven girls at the table, and every one of them turns to look at you.",
+    "manowar: Okay! Everybody, this is {first}. {first}, everybody. Don’t bother learning their names, half of them won’t be here next month.",
+    "Two of them laugh. The girl next to you slides her tray over to make room, and doesn’t look at you.",
+    "manowar: So. Question. Very important, be honest. Is this flashy, or is this tacky?",
+    "She sticks her foot out from under the table. Her sneaker has gold laces, and somebody has glued gold glitter all the way around the sole.",
+    "me: …It’s a lot.",
+    "manowar: A lot good or a lot bad?",
+    "me: I don’t know, dude. It’s a shoe.",
+    "manowar: It’s not a shoe, it’s a statement! Okay, fine, ask me why. Ask me why I did it.",
+    "me: Why’d you do it?",
+    "manowar: Because everybody here wears the same red tracksuit every single day! I was up in the stands on Tuesday watching a heat and I couldn’t tell who was who. So now when I win, everyone sees gold going past. Flashy! That’s the reason, it’s a great reason, and somebody at this table says it’s tacky, but somebody at this table wears socks with sandals, so who gives a shit?",
+    "The girl at the end of the table goes red and looks down into her soup.",
+    {
+     "choice": [
+      {
+       "text": "“It’s flashy.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "manowar": 3
+          }
+         }
+        },
+        "manowar: THANK you! See? She gets it. You get it! You’re sitting here tomorrow. Same seat.",
+        "She’s turned to somebody else before you can answer, but she leaves her hand on your shoulder while she talks, and it stays there until lunch is over."
+       ]
+      },
+      {
+       "text": "“It’s tacky.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "manowar": 2
+          },
+          "m": {
+           "stress": 2
+          }
+         }
+        },
+        "The whole table goes quiet.",
+        "manowar: Wow.",
+        "manowar: Wow! Okay! Honest! I like that. Nobody here’s honest, they say “cute” about everything, I could come in wearing a trash bag and they’d say cute. You’re gonna say it to my face every time, right? Promise me.",
+        "me: Sure..?",
+        "She puts her foot up on the bench, glitter and all, so the rest of the cafeteria can get a good look."
+       ]
+      },
+      {
+       "text": "Eat and let her talk.",
+       "then": [
+        {
+         "do": {
+          "m": {
+           "energy": 3
+          }
+         }
+        },
+        "You eat. She talks about the shoes, then about a Korean drama she’s watching without subtitles so she can learn the language, then about the shoes again. Nobody asks you anything else.",
+        "By the time your tray’s empty she’s forgotten you’re there, and you’re kind of relieved."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.konig.chess",
+   "title": "WHITE TO PLAY",
+   "sub": "The common room",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "konig"
+     }
+    ]
+   },
+   "beats": [
+    "König is playing chess alone in the common room. It’s past nine. Somebody’s left the TV on with the sound off, and she has her back to it, at the low table in the corner, folded up small for someone 186 centimeters tall, with her knees nearly up at her chin.",
+    "There’s a book open beside the board. She moves a piece for white, thinks for a while, then moves one for black.",
+    "me: Who’s winning?",
+    "konig: Black.",
+    "me: Aren’t you both?",
+    "konig: Yes.",
+    "me: Why aren’t you playing in your room?",
+    "konig: Caviar’s asleep. The pieces click. She wakes up and apologizes to me. For waking up.",
+    "She still hasn’t looked up. You’re about to leave when she pushes the white pieces an inch toward the empty chair.",
+    "konig: Sit, if you’re staying. You’re blocking the lamp.",
+    {
+     "choice": [
+      {
+       "text": "Sit down and play white.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "konig": 3
+          },
+          "stats": {
+           "intelligence": 2
+          }
+         }
+        },
+        "She resets the board without asking if you know how. It takes her eleven moves to take your queen, and you don’t notice it’s gone until five moves after that.",
+        "konig: You brought your queen out early. Everyone does it. It’s stupid.",
+        "me: Wow. Thanks.",
+        "konig: I did it too, when I was small. Mother took my queen on the ninth move, every Sunday, for a year, until I stopped.",
+        "konig: Again. Pawns first."
+       ]
+      },
+      {
+       "text": "“I don’t really play.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "konig": 2
+          }
+         }
+        },
+        "konig: Then watch.",
+        "You sit and watch. She plays both sides for half an hour and doesn’t say a word, and you don’t either. When it’s over she tips the black king over with one finger, which means black lost.",
+        "me: I thought black was winning.",
+        "konig: It was. White always makes the same mistake on move twenty-two. I make it. Tonight I didn’t.",
+        "konig: Same time tomorrow. If you want.",
+        "It’s the most she’s said to you all week."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.caviar.mum",
+   "title": "MUM",
+   "sub": "The cafeteria, dinner",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "caviar"
+     }
+    ]
+   },
+   "beats": [
+    "Caviar’s mum calls in the middle of dinner. Caviar always calls home at nine, so when her keitai starts buzzing on the table at half past six, she nearly knocks her curry over grabbing it.",
+    "caviar: Mum? Is everything okay? Is it Dad?",
+    "caviar: Oh. Oh, okay. No, I’m just eating. No, you’re not interrupting! Sorry. I’m with a friend.",
+    "--",
+    "caviar: Yes, a real one, Mum.",
+    "Her tail is going back and forth against the bench. She covers the phone with her hand and leans across the table to you.",
+    "caviar: Sorry. She wants to say hello. You don’t have to! She’s just… she gets really excited that I have people here. Sorry. You can say no, honestly.",
+    {
+     "choice": [
+      {
+       "text": "Take the phone.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "caviar": 4
+          },
+          "m": {
+           "stress": -2
+          }
+         }
+        },
+        "me: Hello..?",
+        "The voice on the other end is loud, and warm, and talking before you’ve finished the word.",
+        "“Hello, darling! Are you the friend? Is she eating? She tells me she’s eating, she always tells me, and then she comes home at Christmas looking like a little stick! You make sure. And you come to Victoria in the holidays, all right? There’s room. There’s always room. Her aunties have been sleeping on our couch for twenty years.”",
+        "me: Um. Yes. She’s eating. She’s got curry right now.",
+        "“Good! Good girl. Put her back on, darling, I’ve got to tell her about the chickens.”",
+        "You hand it back. Caviar puts her face in her other hand. She’s smiling so hard she can’t look at you.",
+        "caviar: Sorry. Sorry, she does that to everyone, she did it to the postman. Mum? What about the chickens?"
+       ]
+      },
+      {
+       "text": "“Tell her I said hi.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "caviar": 2
+          }
+         }
+        },
+        "caviar: She says hi, Mum. Yes. Yes, she’s nice. M-Mum! She can hear you!",
+        "She takes the phone out past the cafeteria doors. You can see her through the glass, nodding and nodding, one finger in her other ear.",
+        "She’s back twenty minutes later with red eyes, and her curry’s gone cold.",
+        "caviar: Sorry I left you. I’m fine! It’s stupid. When she calls at nine I’m ready, you know? I’ve got the whole day saved up to tell her. And when she calls early I haven’t got anything ready, I just hear her voice, and I miss the kitchen. And the dog. And Dad’s awful radio. Sorry. I’m fine.",
+        "You sit with her until they start turning the lights off at the far end of the cafeteria."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.khan.prayer",
+   "title": "THE NIGHT BEFORE",
+   "sub": "The Dormitory B corridor",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "khan"
+     }
+    ]
+   },
+   "beats": [
+    "Khan is praying out loud in the hallway, the night before a race day. It’s ten o’clock. She’s kneeling on the floor outside her door with her rosary wrapped twice around her hand, and she is not being quiet about it.",
+    "khan: …and to the Second Goddess, who gave us legs, I give back my legs! Tomorrow they’re yours. Use them! Use them well!",
+    "A door down the corridor opens. A girl in pajamas yells at her to shut up, and slams it again.",
+    "khan: She doesn’t mean it. Goddesses, she doesn’t mean it, she has an exam.",
+    "Khan’s eyes are still shut, but she hears you anyway.",
+    "khan: You! Little shadow in the corridor! Are you running tomorrow?",
+    {
+     "choice": [
+      {
+       "text": "“Yeah. I’m running.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "khan": 3
+          },
+          "m": {
+           "stress": -3
+          }
+         }
+        },
+        "khan: I knew it! Eejee’s been pacing up and down all evening, they always pace when somebody near me is racing. Kneel! Kneel down, right here next to me.",
+        "You kneel next to her on the cold floorboards. She grabs your hand and wraps the end of the rosary around it too, so you’re stuck.",
+        "khan: Goddesses, this one is new to you, and stubborn, and a heathen, probably! But she has good knees and she’s kneeling next to me, so she counts! Keep her legs straight tomorrow. Keep everybody’s elbows off her. And if anyone shoves her at the turn, break their ankle. A small break. Nothing permanent, I’m not greedy.",
+        "me: Khan, what the hell.",
+        "khan: A small one! I said small! Eejee, tell her it’s a reasonable request.",
+        "She turns her head to the empty air on her other side, and listens, and nods.",
+        "khan: They say it’s reasonable. Now say amen, cutie.",
+        "me: …Amen.",
+        "khan: Louder! They’re very old, they don’t hear well!"
+       ]
+      },
+      {
+       "text": "“No. Just you.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "khan": 2
+          },
+          "m": {
+           "stress": -2
+          }
+         }
+        },
+        "khan: Then pray for me! Somebody should. I’ve been out here since eight and my knees have gone completely dead.",
+        "me: I don’t really pray.",
+        "khan: Then sit! Sit and be a witness. A heathen witness still counts, it’s in the rules.",
+        "You sit against the wall. She goes on for another twenty minutes, about the track, and then for a long time about a crow on the fence that morning that she’s certain was a sign. You don’t follow half of it, but she means every word so much that you can’t bring yourself to get up and go.",
+        "khan: I’d bleed on this floor for a good race tomorrow, you know. I’ve done it before! A little cut, right here, on the thumb. The goddesses like to know you’re serious.",
+        "me: Please don’t bleed in the hallway.",
+        "khan: Then stay until I’m done, and I won’t need to! Closer. You’re cold, I can feel it from here.",
+        "You stay until she’s done. It’s nearly eleven."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.konig_caviar.library",
+   "title": "THE FREE SEAT",
+   "sub": "The library",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "konig"
+     },
+     {
+      "met": "caviar"
+     }
+    ]
+   },
+   "beats": [
+    "König and Caviar are studying in the library, and there’s a free seat at their table. Every other table is full. It’s exam week, and somebody by the window is eating instant noodles where they’re not allowed to.",
+    "Caviar sees you first and waves, small, so the librarian won’t notice.",
+    "caviar: (whispering) Sit! Sit, sit. Sorry. Do you want to sit?",
+    "König doesn’t look up. She has a history textbook open, and she’s writing notes in very small, very straight capitals, with her chair pushed back far enough to fit her legs under the table.",
+    "me: (whispering) What are you guys doing?",
+    "caviar: Japanese history. The test’s on Friday, and I know nothing. I know the Tokugawa were there. That’s it. I just know they were there.",
+    "konig: Tokugawa Ieyasu. Sekigahara, 1600. Write it down.",
+    "caviar: I wrote it down! I wrote it down three times, it keeps falling out of my head!",
+    "konig: Then write it a fourth time.",
+    "Caviar’s pencil snaps. Before she can even say sorry, König slides another one across the table without looking up. It’s already sharpened. König only ever uses one pencil. She sharpened a second one before they sat down, in case Caviar broke hers. Caviar says thank you and doesn’t notice. It’s kind of sweet.",
+    {
+     "choice": [
+      {
+       "text": "Help Caviar with the dates.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "caviar": 3
+          },
+          "stats": {
+           "intelligence": 2
+          }
+         }
+        },
+        "You quiz her off König’s notes. She gets Sekigahara right on the fourth try and claps once, very loudly, and the librarian looks over.",
+        "caviar: Sorry! Sorry.",
+        "konig: You’ll get it on Friday.",
+        "caviar: Do you think so?",
+        "konig: Yes. You remember everything else. You remember every one of the chickens’ names.",
+        "caviar: That’s different! The chickens have faces!",
+        "König thinks about that. Then she draws a little face next to Tokugawa Ieyasu in the margin of her notes, a grumpy one with a mustache, and pushes the page across to her without a word.",
+        "Caviar laughs so hard she has to put her head down on the table. The librarian comes over and tells all three of you to keep it down."
+       ]
+      },
+      {
+       "text": "Sit down and do your own work.",
+       "then": [
+        {
+         "do": {
+          "stats": {
+           "intelligence": 3
+          },
+          "m": {
+           "stress": -2
+          }
+         }
+        },
+        "For an hour the only sounds are pages, König’s pencil, and Caviar sighing at her textbook every few minutes.",
+        "Then Caviar falls asleep on her arms. König takes off her tracksuit jacket and puts it over Caviar’s shoulders and goes on reading, and her ears have gone a bit pink at the tips.",
+        "konig: (to you, very quietly) Don’t wake her. She was up at five.",
+        "me: How do you know?",
+        "konig: I was up at five. Read your book."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.flight_flora.window",
+   "title": "THE WINDOW",
+   "sub": "The greenhouse",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "met": "flight"
+     },
+     {
+      "met": "flora"
+     },
+     {
+      "calYear": {
+       "lte": 2003
+      }
+     }
+    ]
+   },
+   "beats": [
+    "Flight took a window out of Flora’s greenhouse for a part, and Flora has found out. You can hear them from the path.",
+    "There’s a square hole in the side wall where a pane used to be, and the cold is coming straight in. Flora stands in front of it with her hands on her hips. Flight stands behind her with the pane under her arm, already marked up in grease pencil where she’s going to cut it.",
+    "flora: It’s freezing tonight, Flight! The peppers are going to die!",
+    "flight: They’re peppers. They’re from Mexico. They can take it.",
+    "flora: They’re from the garden center in Fuchū, and they cannot take it!",
+    "flight: I needed a flat piece of glass exactly that size, and it was exactly that size! What was I supposed to do, buy one?",
+    "flora: Yes! Yes, sweetheart, that’s what people do!",
+    "Then Flora sees you on the path.",
+    "flora: Oh, good, a witness. Tell her. Tell her you don’t take windows out of other people’s greenhouses.",
+    "flight: Don’t tell me anything. It’s not even her greenhouse, it belongs to the school.",
+    "flora: I built half of it! I built the shelves, I put in the hose, and I’ve been out here at three in the morning every night since I got here, so that makes it mine! You don’t even like plants. You said they were boring. You said it to my face, at New Year’s, in front of Mom.",
+    "flight: They ARE boring! They don’t do anything!",
+    "flora: They grow, Flight! That’s what they do!",
+    "flora: And I’m not even mad about the glass. I am, I’m mad about the glass, but you could have asked me. You never ask me anything! You just take things, and then you hide in your room for a week because you think I’m angry, and I’m not angry, I’m cold, and so are my peppers!",
+    "Flight’s tail goes still. She holds the glass a little tighter.",
+    "flight: …I was going to put it back. After, when the part was done. I measured it. I wasn’t going to break it.",
+    {
+     "choice": [
+      {
+       "text": "“Just give her the window back, Flight.”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flora": 3
+          },
+          "m": {
+           "stress": -2
+          }
+         }
+        },
+        "flight: Fine. FINE. Everyone’s against me, as usual.",
+        "She holds the pane up to the hole. It fits. Flora tapes it in with the green garden tape from her pocket while Flight holds it steady and glares at the peppers.",
+        "flight: I’ll find another one. From somewhere nobody’s growing anything.",
+        "flora: Thank you, sweetheart.",
+        "flight: Don’t call me that in front of people.",
+        "She keeps holding the glass until the tape’s on all four sides, though."
+       ]
+      },
+      {
+       "text": "“Can’t you just put plastic over the hole?”",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "flight": 3,
+           "flora": 1
+          }
+         }
+        },
+        "flight: …Yes. Yes! Polythene sheet! I’ve got a whole roll under my bed. It insulates nearly as well as one pane of glass, it’s lighter, and Flora can’t break it with the hose.",
+        "flora: I’ve never broken anything with the hose.",
+        "flight: You broke the shed window.",
+        "flora: That was a ball! Some first-year’s ball!",
+        "Flight is already running back to the dorm for the plastic. Flora watches her go and rubs her arms against the cold, and lets out a long breath through her nose.",
+        "flora: She’ll do it properly, too. She always does everything properly. I just wish she’d ask me first, for once."
+       ]
+      },
+      {
+       "text": "Stay out of it.",
+       "then": [
+        {
+         "do": {
+          "m": {
+           "stress": 2
+          }
+         }
+        },
+        "You stay out of it. It goes on for another ten minutes, through the peppers and New Year’s and a hair dryer Flight borrowed when she was twelve and never gave back, until Flora starts laughing in the middle of a sentence and can’t stop.",
+        "flora: Oh, goddesses. Give me the glass.",
+        "flight: No.",
+        "flora: Give me the glass, and I’ll buy you a new piece on Saturday. A proper one, cut to your size.",
+        "Flight thinks about it for a while, then hands it over."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.director.corridor",
+   "title": "AHA!",
+   "sub": "The main building",
+   "trigger": "turn",
+   "once": true,
+   "chance": 1,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "careerYear": 1
+     },
+     {
+      "turn": {
+       "lte": 1
+      }
+     }
+    ]
+   },
+   "beats": [
+    "The Director stops you in the corridor in your first week. She comes around the corner fast with an armful of folders, a small woman in a long coat, and nearly walks straight into you.",
+    "director: Aha! Oh! Sorry, sorry, dearie. I wasn’t looking. I never look. Tazuna says I’ll walk straight into the pond one day.",
+    "She shifts the folders onto one hip and looks you over, ears to shoes.",
+    "director: You’re one of my new ones! Don’t tell me. Don’t tell me..! {first}?",
+    "me: Yeah. How’d you know?",
+    "director: I read every file! Every single one, some of them twice, because I fall asleep. How are you finding it? Be honest. Nobody is ever honest with me, they think I’ll have them expelled, and I’ve only done that twice, and both times they deserved it!",
+    {
+     "choice": [
+      {
+       "text": "“It’s good. It’s a lot.”",
+       "then": [
+        {
+         "do": {
+          "m": {
+           "stress": -3
+          }
+         }
+        },
+        "director: A lot! Yes! It’s supposed to be a lot. The first week is always the worst, dearie. Everyone cries at least once, usually in the laundry room, because it’s warm in there. If you cry, cry in the laundry room. Nobody will bother you, and I’ll know where to look.",
+        "me: I’m not gonna cry.",
+        "director: Of course not! Haha! Now. Which way is the records office? I’ve been walking in circles since lunch."
+       ]
+      },
+      {
+       "text": "“Honestly? I don’t know anyone.”",
+       "then": [
+        {
+         "do": {
+          "m": {
+           "stress": -4
+          },
+          "stats": {
+           "charisma": 2
+          }
+         }
+        },
+        "director: Oh, dearie. Nobody knows anyone in the first week! That’s what the first week is for.",
+        "director: Here’s what you do. At dinner, sit at a table where somebody’s already sitting. Not an empty one! Sit down, say your name, and ask her where she’s from. Half of them are just as frightened as you, and the other half will talk your ear off, and either way you’ll know somebody by Friday. It’s the most effectual trick I know.",
+        "me: That’s it?",
+        "director: That’s it! I never said it was clever. Now shoo, I’m late for something. I’m sure I am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl.trainer.lap",
+   "title": "ONE LAP",
+   "sub": "The outer track",
+   "trigger": "turn",
+   "once": true,
+   "chance": 0.2,
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    "Your trainer times one lap and says nothing about it.",
+    "It’s seven in the morning, and the outer track is still wet. She’s standing at the rail by the finish post with her stopwatch on its string and her clipboard under her arm, and she hasn’t said a thing since you got here except “One lap, kid. Go.”",
+    "You run it. You go too hard down the back straight, and by the last 200 meters you’ve got nothing left, your thighs are burning and every breath scrapes on the way down.",
+    "She clicks the watch as you go past the post. She looks at it. She writes something on the clipboard.",
+    "me: …Well?",
+    "trainer: Well what?",
+    "me: How was it?",
+    "trainer: It was a lap.",
+    "She writes something else. You try to read it upside down, and she tips the clipboard away from you.",
+    "me: Good or bad?",
+    "trainer: Go get some water, kid.",
+    {
+     "choice": [
+      {
+       "text": "Go get some water.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "trainer": 2
+          },
+          "stats": {
+           "stamina": 2
+          }
+         }
+        },
+        "You get some water. When you come back she’s crouched by the rail, retying her shoe, and the clipboard is lying on the ground face up. The last line has your name, a time, and next to it, very small, a plus sign.",
+        "You don’t know what a plus sign means, exactly. It isn’t a minus, though, and you’ll take it."
+       ]
+      },
+      {
+       "text": "Push her for an answer.",
+       "then": [
+        {
+         "do": {
+          "bond": {
+           "trainer": 2
+          },
+          "stats": {
+           "willpower": 2
+          },
+          "m": {
+           "stress": 2
+          }
+         }
+        },
+        "me: Come on. Just tell me.",
+        "trainer: If I tell you it was good, you’ll run it the same way tomorrow. If I tell you it was bad, you’ll sulk all through breakfast and run it worse. So I’m not telling you. You went out too fast. That’s all you get.",
+        "me: Seriously?",
+        "trainer: Seriously. Seven tomorrow. Bring your own water, I’m not your mother."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tracen.khan.eejee",
+   "once": true,
+   "pool": "social:khan",
+   "priority": 2,
+   "title": "EEJEE",
+   "sub": "Three in the morning",
+   "beats": [
+    "You wake at three. The room is quiet, and Khan is never quiet.",
+    "She’s kneeling at the shelf with her eyes open, rocking a little.",
+    "khan: (in a whisper, not to you) Yes. Yes, I hear you. She’s frightened, I know.",
+    "player: Khan?",
+    "khan: Eejee’s here.",
+    "You look around the room anyway, and she laughs under her breath.",
+    "khan: Not like that. They carry the goddesses’ word, and they come in like weather. I feel them, and I say what they say.",
+    "khan: And they say you’re afraid of winning. Because if you win, you won’t have anything left to be angry about.",
+    {
+     "choice": [
+      {
+       "text": "“Tell Eejee to go to hell.”",
+       "do": {
+        "rivalry": {
+         "khan": 8
+        },
+        "stats": {
+         "willpower": 6
+        }
+       },
+       "then": [
+        "She blinks, and she’s just Khan again, grinning in the dark.",
+        "khan: Oh, they loved that.",
+        "Great."
+       ]
+      },
+      {
+       "text": "“What does it feel like?”",
+       "do": {
+        "bond": {
+         "khan": 5
+        },
+        "stats": {
+         "intelligence": 4
+        }
+       },
+       "then": [
+        "khan: What, to be with Eejee?",
+        "khan: Like having a stream of wind on you at all time, if the wind loved you.",
+        "player: It’s three in the morning, Khan."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tracen.khan.why",
+   "once": true,
+   "pool": "social:khan",
+   "priority": 4,
+   "when": {
+    "any": [
+     {
+      "bond": "khan",
+      "gte": 35
+     },
+     {
+      "rivalry": "khan",
+      "gte": 35
+     }
+    ]
+   },
+   "title": "THE JOB",
+   "sub": "The Dormitory B roof",
+   "beats": [
+    "You find Khan on the Dormitory B roof, praying at the city louder than the traffic. You wait by the door with a finger in one ear.",
+    "player: Why do you even do it? You barely race. You don’t care if you win.",
+    "khan: The goddesses don’t need me to win! They need the girls next to me to win.",
+    "khan: Most runners never find out how fast they are. So I break them, and spill their ichor, and extract all the vitality and potential from their veins, and they run away from me as fast as they can.",
+    "khan: There were four before you. Three of them won G1s. None of them talk to me anymore!",
+    "player: Doesn’t that bother you?",
+    "khan: The goddesses say it shouldn’t.",
+    "That isn’t an answer. It bothers her, you can tell, because she won’t look at you.",
+    "khan: For the record, my little thistle, I want you furious. I never want you hurt. And if anyone else hurts you, I’ll break their bones and bloodlet them for sacrifice.",
+    "player: Ah. That’s… really weird.",
+    "player: Can we go in? It’s freezing.",
+    {
+     "do": {
+      "bond": {
+       "khan": 6
+      },
+      "rivalry": {
+       "khan": 3
+      },
+      "stats": {
+       "intelligence": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.khan.signs",
+   "once": true,
+   "pool": "social:khan",
+   "priority": 5,
+   "when": {
+    "trait": "silence"
+   },
+   "title": "HANDS",
+   "beats": [
+    "Khan sits in front of you with a library book on her knees and slowly makes a shape with her hands. Then another.",
+    "It takes you a week to work out she’s learned sign language so she can keep preaching at you.",
+    "It takes her another week to sign the prayers faster than you can look away. She did it so you wouldn’t be alone in the quiet. She’d have burst her own eardrums to join you, she says, but the goddesses said no.",
+    "player: You’re so annoying.",
+    "She signs back, slow, tongue between her teeth, “You can’t ignore me anymore.”",
+    {
+     "do": {
+      "flags": {
+       "signLanguage": true
+      },
+      "stats": {
+       "charisma": 10,
+       "intelligence": 6
+      },
+      "bond": {
+       "khan": 6
+      },
+      "rivalry": {
+       "khan": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.bottle",
+   "once": true,
+   "pool": "social:flora",
+   "priority": 4,
+   "when": {
+    "meter": "alcohol",
+    "gte": 30
+   },
+   "title": "THE BOTTLE IN THE BIN",
+   "beats": [
+    "Flora finds the bottle in the greenhouse bin, under the compost. She holds it up for a long time without saying anything.",
+    "player: It’s not mine.",
+    "flora: Sweetheart. My uncle used to hide them better than that.",
+    "flora: I’m not going to lecture you. My mom tried that with him for ten years, and it never worked once. But I’m out here at three every morning. Come and sit. There’ll be chamomile. You don’t have to talk. Just come.",
+    {
+     "do": {
+      "bond": {
+       "flora": 8
+      },
+      "m": {
+       "alcohol": -8,
+       "stress": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.khan.date.aquarium",
+   "pool": "date:aquarium",
+   "title": "THE BIG TANK",
+   "sub": "{date}",
+   "card": false,
+   "beats": [
+    "The aquarium in Shinagawa is blue and dim, and everybody murmurs.",
+    "Khan doesn’t murmur. She puts both hands flat on the glass of the big tank and tells a sand tiger shark, out loud, that he’s magnificent.",
+    "The shark swims past without turning its eye.",
+    "khan: Rude! Did you see that? So disrespectable! I was complimenting him, the toothy little–",
+    "player: It’s a shark, dude. It doesn’t speak Japanese.",
+    "khan: Then I’ll say it in Mongolian! He’s getting his compliment whether he wants it or not.",
+    "In the jellyfish room she finally goes quiet, chin in her hands, watching them pulse so long you nudge her with your knee.",
+    "khan: No brains at all, and look how happy they are! Ask the goddesses to make me one of these next time. No races. Just floating."
+   ]
+  },
+  {
+   "id": "tracen.khan.inv.food",
+   "pool": "invite:khan:food",
+   "cooldown": 4,
+   "title": "BUUZ",
+   "sub": "Tonight",
+   "card": false,
+   "beats": [
+    {
+     "random": [
+      [
+       "Khan’s back from Shin-Ōkubo, Tokyo’s Koreatown, with a bag of buuz, Mongolian dumplings full of mutton, onion and hot broth.",
+       "You don’t listen, and your first one squirts boiling broth down your chin.",
+       "player: Ow! Fuck!",
+       "khan: Bite a little hole first! Then drink the soup, then eat. A Mongolian child does it at two years old, half asleep! Stupid, really!",
+       "She hands you a tissue, very sweetly, and while you’re mopping off your chin she eats two of yours.",
+       "khan: Tuition. Lessons aren’t free, my dear. Now do it properly, I’m watching."
+      ],
+      [
+       "Khan’s back from the Mongolian place in Shin-Ōkubo with a bag of buuz, mutton dumplings with hot broth inside, twenty-four minus the five she ate on the train.",
+       "khan: The cook sent extra! He says the German girl is too skinny.",
+       "player: Tell him thanks, I guess.",
+       "khan: I told him you’d say something rude! Say something rude, I promised. Don’t make me a liar in front of a cook.",
+       "You eat till your stomach hurts, with her watching every bite.",
+       "khan: More! Where I grew up, if your guest can still stand after dinner, you’ve insulted her. Eat, cutie."
+      ]
+     ]
+    },
+    {
+     "do": {
+      "m": {
+       "energy": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.khan.inv.tv",
+   "pool": "invite:khan:tv",
+   "cooldown": 6,
+   "title": "THE TAPES",
+   "sub": "Tonight",
+   "card": false,
+   "beats": [
+    "Khan’s taped the weekend’s races off the common-room TV, and she plays them for you with the sound off so she can do the commentary herself.",
+    "khan: And there goes the favorite! A mournful little potato of a runner, carrying the hopes of a nation that should know better. Look at her elbows! The goddesses weep.",
+    "player: She won, Khan.",
+    "khan: She won, yeah, whatever!",
+    {
+     "if": {
+      "lastRace": {
+       "recent": 2
+      }
+     },
+     "then": [
+      "She taped your race too. She fast-forwards to the last 200 meters and makes you watch it four times, pausing on your face every time."
+     ]
+    },
+    {
+     "do": {
+      "stats": {
+       "intelligence": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.caviar.eve.anzac",
+   "pool": "evening:caviar",
+   "once": true,
+   "priority": 1,
+   "when": {
+    "phase": "program"
+   },
+   "title": "GOLDEN SYRUP",
+   "sub": "The dorm kitchen",
+   "card": false,
+   "beats": [
+    "Caviar’s baking in the dorm kitchen: Anzac biscuits, from her mum’s recipe on the back of a race card.",
+    "~ Anzac biscuits are Australian oat cookies, made with golden syrup.",
+    "caviar: They were for soldiers. Now they’re for whoever’s around! And they have to be chewy. Flora says crunchy. I still like her. She’s just wrong.",
+    "player: Okay..?",
+    "She gives you three, still too hot to hold.",
+    {
+     "if": {
+      "any": [
+       {
+        "hangover": {
+         "gte": 1
+        }
+       },
+       {
+        "meter": "alcohol",
+        "gte": 50
+       }
+      ]
+     },
+     "then": [
+      "She leans in with a fourth and stops halfway. Her nose wrinkles, only slightly.",
+      "caviar: Oh. You’ve been... Never mind. Sorry.",
+      "player: Been what?",
+      {
+       "do": {
+        "suspicion": {
+         "caviar": 1
+        }
+       },
+       "silent": true
+      }
+     ]
+    },
+    "caviar: Take some to Khan! I put six on König’s desk. She said no thank you, and three are gone already, and she knows I count them!",
+    {
+     "do": {
+      "m": {
+       "energy": 4,
+       "stress": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.caviar.eve.letter",
+   "pool": "evening:caviar",
+   "once": true,
+   "priority": 1,
+   "title": "BALLARAT",
+   "sub": "Caviar’s desk",
+   "card": false,
+   "beats": [
+    "Caviar got fan mail from home. It’s open on her desk, and she’s sitting as far away from it as she can.",
+    "caviar: It’s from a girl in Ballarat. She’s nine. She’s got my picture on her wall, and she says goodnight to it.",
+    "caviar: What if I lose? I don’t want to be on anybody’s wall! I want to be on Mum’s fridge. That’s the only wall.",
+    {
+     "prompt": "What do you do?",
+     "choice": [
+      {
+       "text": "Help her write back.",
+       "check": {
+        "stat": "charisma",
+        "dc": 300
+       },
+       "pass": [
+        "Between you, you write a page about the chickens and how much the gates scare her. There’s nothing in it about winning.",
+        "caviar: She’ll think I’m boring.",
+        "player: She’s nine, dude. She’ll want the chickens’ names.",
+        "caviar: Should I do drawings? I’m doing drawings.",
+        {
+         "do": {
+          "bond": {
+           "caviar": 4
+          },
+          "stats": {
+           "charisma": 4
+          },
+          "castStress": {
+           "caviar": -10
+          }
+         }
+        }
+       ],
+       "fail": [
+        "Every draft sounds fake. Caviar tears up the fourth and puts the letter in a drawer.",
+        {
+         "do": {
+          "bond": {
+           "caviar": 2
+          }
+         }
+        }
+       ]
+      },
+      {
+       "text": "“You don’t have to answer it.”",
+       "kind": true,
+       "do": {
+        "bond": {
+         "caviar": 2
+        }
+       },
+       "then": [
+        "caviar: Really?",
+        "player: Really. She’s nine. She’ll forget she sent it.",
+        "caviar: She won’t. I wouldn’t have.",
+        "She puts it in the drawer. By the time you’re at the door she’s taken it out again and is looking for a pen."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tracen.caviar.inv.timtam",
+   "pool": "invite:caviar:snack",
+   "once": true,
+   "title": "TIM TAMS",
+   "sub": "Caviar’s room",
+   "card": false,
+   "beats": [
+    "Caviar’s mum sent Tim Tams, and Caviar has the packet and two mugs of Milo ready on her desk.",
+    "~ Tim Tams are Australian chocolate biscuits. Milo is a chocolate malt drink.",
+    "caviar: You bite off both ends. Then you use it as a straw and suck the Milo up through it. Then you have to eat it really fast, or–",
+    "It collapses all over your chin. Caviar laughs so hard she snorts, then apologizes for snorting.",
+    "player: It’s up my nose, dude.",
+    "caviar: Do another one! I’m getting Khan!",
+    {
+     "do": {
+      "m": {
+       "stress": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.caviar.inv.stars",
+   "pool": "invite:caviar:stars",
+   "once": true,
+   "when": {
+    "calYear": {
+     "lte": 2004
+    }
+   },
+   "title": "THE WRONG SKY",
+   "sub": "The dorm roof",
+   "card": false,
+   "beats": [
+    "Caviar wants to look at the stars. She’s brought a blanket up to the roof of Dormitory B.",
+    "caviar: The Southern Cross is down there, under the horizon. You can’t see it from Japan.",
+    "~ The Southern Cross is the constellation on Australia’s flag.",
+    "She points at the roof tiles, roughly toward Australia.",
+    "player: That’s the roof, dude.",
+    "caviar: I know! Mum and Dad can see it right now. Probably. If it’s clear.",
+    {
+     "prompt": "She keeps pointing.",
+     "choice": [
+      {
+       "text": "Point at the roof too.",
+       "do": {
+        "bond": {
+         "caviar": 3
+        }
+       },
+       "then": [
+        "The two of you sit pointing at the tiles until your arms ache, and you can tell from her face it’s the nicest thing anyone’s done for her in Japan."
+       ]
+      },
+      {
+       "text": "Ask what it looks like.",
+       "do": {
+        "bond": {
+         "caviar": 2
+        },
+        "m": {
+         "stress": -2
+        }
+       },
+       "then": [
+        "caviar: Four big stars and a little one. It’s a bit crooked. Give me your hand.",
+        "She draws it on your palm with one finger, then forgets where the little star goes and has to start again."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tracen.mow.inv.fringe",
+   "pool": "invite:manowar:fringe",
+   "once": true,
+   "title": "10:52 P.M.",
+   "card": false,
+   "beats": [
+    "Man O’ War opens her door holding kitchen scissors. She’s cut her own bangs over the sink, and they slope down hard to the left.",
+    "manowar: Be honest. No. Don’t. Be honest..!",
+    {
+     "choice": [
+      {
+       "text": "“It’s crooked.”",
+       "do": {
+        "bond": {
+         "manowar": 4
+        },
+        "rivalry": {
+         "manowar": 2
+        }
+       },
+       "then": [
+        "She screams into a pillow, a real scream, muffled down to nothing, and comes up laughing.",
+        "manowar: Fix it. You have steady hands. You’re German!",
+        "player: That’s not a thing.",
+        "manowar: It’s totally a thing! Fix it!",
+        "You fix it. Now it’s crooked the other way, and shorter."
+       ]
+      },
+      {
+       "text": "“It looks great.”",
+       "kind": true,
+       "do": {
+        "bond": {
+         "manowar": 1
+        },
+        "add": {
+         "mowBored": 1
+        }
+       },
+       "then": [
+        "manowar: Liar. You’re sweet. Liar."
+       ]
+      },
+      {
+       "text": "“Everyone will have one by Friday.”",
+       "check": {
+        "stat": "charisma",
+        "dc": 260
+       },
+       "pass": [
+        "She looks in the mirror again, differently.",
+        "By Friday three girls at the middle table have crooked bangs.",
+        {
+         "do": {
+          "bond": {
+           "manowar": 5
+          },
+          "flags": {
+           "mowBored": 0
+          }
+         }
+        }
+       ],
+       "fail": [
+        "manowar: Ugh. Then I have to grow it out. That takes MONTHS!",
+        {
+         "do": {
+          "bond": {
+           "manowar": 1
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": {
+      "flags": {
+       "mowNews": 0
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.mow.eve.monday",
+   "pool": "evening:manowar",
+   "once": false,
+   "cooldown": 8,
+   "priority": 1,
+   "when": {
+    "any": [
+     {
+      "morning": "hungover"
+     },
+     {
+      "hangover": {
+       "gte": 1
+      }
+     }
+    ]
+   },
+   "title": "LIKE A MONDAY",
+   "card": false,
+   "beats": [
+    "Man O’ War looks at you one second longer than usual.",
+    "manowar: Rough night? You look like a rag.",
+    {
+     "choice": [
+      {
+       "text": "Blame Khan’s drum.",
+       "check": {
+        "stat": "charisma",
+        "dc": 250
+       },
+       "pass": [
+        "manowar: Ugh, the drum. Poor baby! I’d kill her. I’d literally kill her.",
+        "She buys it, and spends the rest of the evening telling you your roommate is a danger to public health."
+       ],
+       "fail": [
+        "manowar: The drum. Sure. Totally.",
+        "She doesn’t push. But she’ll remember it, because she never forgets anything that might be interesting later.",
+        {
+         "do": {
+          "suspicion": {
+           "manowar": 1
+          }
+         }
+        }
+       ]
+      },
+      {
+       "text": "Tell her the truth.",
+       "do": {
+        "bond": {
+         "manowar": 4
+        },
+        "suspicion": {
+         "manowar": 1
+        }
+       },
+       "then": [
+        "player: I drank.",
+        "manowar: Like a fun night or a bad night?",
+        "player: The normal kind.",
+        "She doesn’t laugh. She talks about fencing for an hour, and for once she doesn’t make you talk back, and you know it’s on purpose."
+       ]
+      }
+     ]
+    },
+    {
+     "do": {
+      "flags": {
+       "mowNews": 0
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.mow.gift.repeat",
+   "pool": "gift:manowar:repeat",
+   "once": false,
+   "cooldown": 2,
+   "title": "AGAIN",
+   "card": false,
+   "beats": [
+    "manowar: I have this.",
+    "player: Oh. Shit.",
+    "manowar: You literally already gave me this. Do you even remember what you give people?",
+    "It goes in the box by her door without being unwrapped.",
+    {
+     "do": {
+      "add": {
+       "mowBored": 1
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.flight.inv.hangar",
+   "pool": "invite:flight:hangar",
+   "once": false,
+   "cooldown": 4,
+   "title": "THE HANGAR",
+   "sub": "An equipment shed behind the dirt track",
+   "card": false,
+   "beats": [
+    "Flight’s “hangar” is an equipment shed behind the dirt track that nobody’s used since the eighties. She has a key.",
+    "Inside, on two trestles, there’s a wing, a real one, nearly as long as the shed.",
+    "flight: It’s a hang glider. Mostly. I changed some things.",
+    "flight: Otto Lilienthal flew two thousand of these in the 1890s. Then one stalled and he broke his neck. He was German. You should know that.",
+    "player: Cool. Very reassuring.",
+    "flight: It carries sixty kilos. I weigh fifty-one. That’s nine kilos of margin! It’s fine!",
+    {
+     "choice": [
+      {
+       "text": "“Is that legal?”",
+       "do": {
+        "bond": {
+         "flight": 3
+        },
+        "stats": {
+         "intelligence": 3
+        }
+       },
+       "then": [
+        "flight: Why does everybody ask that? Nobody asked the Wright brothers if it was legal!",
+        "--",
+        "player: Somebody probably did.",
+        "flight: It’s not illegal. Probably. Nobody’s checked! Hand me that wrench."
+       ]
+      },
+      {
+       "text": "Hold the leading edge while she checks the fabric.",
+       "do": {
+        "bond": {
+         "flight": 5
+        },
+        "stats": {
+         "strength": 3
+        }
+       },
+       "then": [
+        "The leading edge is the front of the wing. You hold it for two hours, and she tells you every single time you move it a centimeter.",
+        "When she’s done she says “adequate,” and goes pink. From her, that’s a real compliment."
+       ]
+      },
+      {
+       "text": "“You’re going to fly that yourself?”",
+       "do": {
+        "bond": {
+         "flight": 2
+        },
+        "rivalry": {
+         "flight": 3
+        }
+       },
+       "then": [
+        "flight: Who else would I trust with it? You?",
+        "She looks at you for a second, actually thinking about it.",
+        "flight: No. Absolutely not. Hold this."
+       ]
+      }
+     ]
+    },
+    {
+     "do": {
+      "castStress": {
+       "flight": -5
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.flight.inv.denied",
+   "pool": "invite:flight",
+   "once": false,
+   "cooldown": 6,
+   "title": "I DIDN’T ASK",
+   "card": false,
+   "beats": [
+    "You knock. Flight opens the door four centimeters.",
+    "flight: What?",
+    "player: You said you’d be in your room.",
+    "flight: I didn’t ask you over. I mentioned it. Different thing.",
+    "She leaves the door open and goes back to her bench. After a minute she hooks the second stool with her foot and pushes it toward you.",
+    {
+     "if": {
+      "bond": "flight",
+      "gte": 40
+     },
+     "then": [
+      "There’s a cushion on it now, a flat green one that’s definitely Flora’s. It wasn’t there last time, which means she put it there for you."
+     ]
+    },
+    {
+     "do": {
+      "bond": {
+       "flight": 2
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.eve.strained",
+   "pool": "evening:flora",
+   "priority": 4,
+   "cooldown": 8,
+   "when": {
+    "stressTier": [
+     "strained",
+     "breaking"
+    ]
+   },
+   "title": "THE DECK CHAIR",
+   "sub": "The greenhouse",
+   "beats": [
+    "Flora takes one look at you and snaps open the old deck chair between the tomato plants. You feel the snap in your back teeth.",
+    "player: I’m fine.",
+    "flora: Sit. No, lie back, I’m not asking. You’re the color of my compost.",
+    "She drops a blanket over your knees and goes back to her potting.",
+    {
+     "random": [
+      [
+       "The tomato plants smell strong in the dark. You count the drips in the pipes and lose count past thirty."
+      ],
+      [
+       "flora: (very softly, to the plants) There. Now everybody’s been watered.",
+       "She means you too. You keep your eyes shut so she won’t be embarrassed."
+      ]
+     ]
+    },
+    "You wake an hour later. She hasn’t left the bench, and she’s tucked the blanket back in around your feet.",
+    "flora: Better? Good. Bed. Your actual bed.",
+    {
+     "do": {
+      "m": {
+       "stress": -8,
+       "energy": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.eve.future",
+   "pool": "evening:flora",
+   "once": true,
+   "priority": 5,
+   "when": {
+    "all": [
+     {
+      "calYear": 2003
+     },
+     {
+      "month": {
+       "gte": 9
+      }
+     },
+     {
+      "month": {
+       "lte": 11
+      }
+     }
+    ]
+   },
+   "title": "TWO HUNDRED AND ELEVEN",
+   "sub": "The greenhouse · autumn",
+   "beats": [
+    "Flora’s counting pots under her breath and writing each row’s total on the back of her hand in ballpoint. By now her hand is mostly numbers.",
+    "player: What are you counting them for?",
+    "flora: So I know how many to give away. I’m not racing next year. I meant to tell you properly, with tea, and here I am telling you with a pot in my hand!",
+    "player: Wait. What?",
+    "flora: The Hanshin Himba in December, and that’s me done. I’ve known since spring. I wanted one more summer out here first.",
+    "player: Since spring? You didn’t say anything.",
+    "flora: I kept meaning to! I’m glad. I am! I just didn’t want it to be true yet.",
+    "She puts the pot down and looks along the benches.",
+    "flora: I scraped into this place by two marks, you know. I ran my first season in Mom’s old racing boots, with a bracket on the right one that never held, so after every race I’d be shoving greasy metal back into the sole. And I won the Ōka Shō in them..! I still don’t quite believe that one.",
+    "~ Both are races at Hanshin, near Osaka: the Ōka Shō is a 1,600-meter G1 every April for Classic-year runners, the Hanshin Himba Stakes a G2 in late December.",
+    "flora: I don’t mind if nobody remembers the races. I want the little ones to say it was me, though. Flight and Khan. That they watched me and thought, well, if Flora can, hell, so can I.",
+    "flora: That’s all. That, and a greenhouse.",
+    "player: So where will you go?",
+    "flora: My aunt’s, in Chiba. She grows for the flower markets. Forty greenhouses! And a dog who steals tomatoes.",
+    {
+     "choice": [
+      {
+       "text": "“You’ll be good at it.”",
+       "kind": true,
+       "do": {
+        "bond": {
+         "flora": 4
+        }
+       },
+       "then": [
+        "flora: I will, won’t I? I’ll be very good.",
+        "She writes another number on her hand, smiling at it."
+       ]
+      },
+      {
+       "text": "“Who’s going to sit up with the moonflowers?”",
+       "do": {
+        "bond": {
+         "flora": 3
+        },
+        "m": {
+         "stress": 3
+        }
+       },
+       "then": [
+        "flora: I’ve been trying to work that out all summer.",
+        "She looks at you over the pots, and you can tell she means you, and you don’t know yet if you want her to say it."
+       ]
+      },
+      {
+       "text": "Say nothing. Help her count.",
+       "do": {
+        "m": {
+         "stress": 4
+        }
+       },
+       "then": [
+        "You count to two hundred and eleven with her. For the last forty neither of you says the numbers out loud, because she’s crying a little, and all you know how to do is keep counting."
+       ]
+      }
+     ]
+    },
+    {
+     "do": {
+      "flags": {
+       "floraToldRetire": true
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.eve.repot",
+   "pool": "evening:flora",
+   "priority": 0,
+   "cooldown": 5,
+   "title": "REPOTTING",
+   "sub": "The potting bench",
+   "beats": [
+    {
+     "random": [
+      [
+       "Flora tips a chili out of its pot and shows you how the roots have gone around and around the inside.",
+       "flora: Poor thing. It’s been stuck in there since spring..!",
+       "You tease the roots apart with your thumbs and settle it into something bigger, and Flora tells it it’s very brave."
+      ],
+      [
+       "Forty pots of compost while Flora talks about soil. Loam, grit, leaf mold.",
+       "player: It’s dirt, Flora.",
+       "flora: It is NOT dirt! That leaf mold took me two years to make, hon..!",
+       "Somewhere around pot twenty your hands stop shaking and start working."
+      ],
+      [
+       "flora: Gently! You’re squashing it. Hold it by a leaf, not the stem.",
+       "player: What’s the difference?",
+       "flora: It can grow another leaf. It can’t grow another stem..!",
+       "You hold it by a leaf. It goes in straight the first time."
+      ]
+     ]
+    },
+    {
+     "do": {
+      "stats": {
+       "stamina": 3
+      },
+      "m": {
+       "stress": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.eve.night",
+   "pool": "evening:flora",
+   "priority": 0,
+   "cooldown": 6,
+   "title": "THE GREENHOUSE",
+   "sub": "After dark",
+   "beats": [
+    {
+     "random": [
+      [
+       "Flora’s reading a seed catalog by flashlight and turning down corners. She turns down nearly every corner.",
+       "flora: Look at this one. Black Krim! A tomato so dark it’s nearly black. Isn’t that a wonderful name?",
+       "player: It sounds like a band, dude."
+      ],
+      [
+       "Flora has you mist the ferns.",
+       "flora: You’re drowning them! Two squirts each, from further back.",
+       "You do two squirts each. The spray bottle is the loudest thing in the room, and you could stay in here all night."
+      ],
+      [
+       "You sort seeds into envelopes while Flora writes the labels in round, careful handwriting. You do a few. Yours are a mess.",
+       "player: I’ll redo them.",
+       "flora: Leave them! Now you’ll know which ones are yours."
+      ],
+      [
+       "flora: Smell this.",
+       "A leaf crushed under your nose. Lemon first, then something like pepper.",
+       "flora: Lemon verbena! For when Khan’s been at the incense. Take a sprig."
+      ],
+      [
+       "The roof vent is propped open with a pencil, even though it’s getting cold.",
+       "flora: For the bees. In my first year I kept a window box and left the window open all spring so they could get in, and the dorm mother nearly had a fit..! They come in here now instead.",
+       "player: Don’t you get stung?",
+       "flora: Never once! They’re busy. They’re not interested in us."
+      ]
+     ]
+    },
+    {
+     "do": {
+      "m": {
+       "stress": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.inv.check",
+   "pool": "invite:flora:check",
+   "priority": 1,
+   "cooldown": 6,
+   "title": "CHECKING ON YOU",
+   "sub": "The greenhouse · 21:00",
+   "beats": [
+    "The greenhouse light’s on, and a second mug of mint tea is already poured on the bench.",
+    "flora: You came. Good. Sit down before you fall down.",
+    {
+     "random": [
+      [
+       "flora: You’ve looked worn out all week, hon. Don’t think I haven’t noticed.",
+       "player: I’m fine, Flora.",
+       "flora: Mm-hm. Drink your tea."
+      ],
+      [
+       "flora: I’m not going to ask what’s wrong. I’m going to give you a job, you’ll do it badly, and you’ll feel better.",
+       "She has you sort the cracked pots from the whole ones. You do it very badly, and you feel better anyway."
+      ],
+      [
+       "flora: Khan says you aren’t sleeping. She told me quietly, which she’s never done once in her life, so I knew it was serious.",
+       "player: She’s exaggerating.",
+       "flora: She’s worried. So am I."
+      ]
+     ]
+    },
+    {
+     "if": {
+      "stressTier": "breaking"
+     },
+     "then": [
+      "Halfway down the mug your hands start to shake. Flora takes it off you before it spills and holds your hands in hers until they stop."
+     ]
+    },
+    {
+     "do": {
+      "m": {
+       "stress": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tracen.flora.gift.seeds",
+   "pool": "gift:flora:seeds",
+   "once": true,
+   "title": "BROWN PAPER",
+   "sub": "The greenhouse",
+   "beats": [
+    "Flora tips the seeds into her palm and turns them over with one finger.",
+    "flora: Where did you find these? No, let me guess. Kichijōji! The shop with the cat asleep in the window.",
+    "player: …How’d you know?",
+    "flora: Everybody’s first seeds come from there.",
+    "flora: We’re planting them now. Don’t argue. You can’t give someone seeds and not see them go in.",
+    "She has you press each one into the compost with your little finger, one knuckle deep.",
+    "flora: There. Now they’re half yours, so you have to come and check on them every week.",
+    {
+     "do": {
+      "flags": {
+       "floraSeeds": true
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.teio.honey",
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "lastRace": {
+       "won": false,
+       "recent": 1
+      }
+     }
+    ]
+   },
+   "title": "THE VENDING MACHINE",
+   "sub": "By the gym",
+   "beats": [
+    "The vending machine by the gym sells a honey lemon drink that’s always sold out. Tokai Teio buys the last two.",
+    "teio: Here. You looked like you lost.",
+    "player: I did lose.",
+    "teio: Yeah, I watched. Drink it. Honey fixes like, forty percent of things.",
+    {
+     "do": {
+      "m": {
+       "stress": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.teio.arima",
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "calYear": 2003
+     },
+     {
+      "month": 12
+     },
+     {
+      "any": [
+       {
+        "phase": "program"
+       },
+       {
+        "all": [
+         {
+          "phase": "post"
+         },
+         {
+          "hail": "tracen"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "title": "THE COMMON ROOM",
+   "sub": "Ten years ago this week",
+   "beats": [
+    "The TV in the common room is showing the 1993 Arima Kinen. Ten years ago this week, Tokai Teio came back from a year off with a broken leg and won it.",
+    "Teio is on the back row with her arms crossed, telling the first-years what happens next. Then she stops talking for the last 200 meters.",
+    "~ “Are you crying, President?”",
+    "teio: No!"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.teio.steps",
+   "when": {
+    "all": [
+     {
+      "phase": "post"
+     },
+     {
+      "calYear": 2005
+     },
+     {
+      "month": [
+       3,
+       4,
+       5
+      ]
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Tracen",
+   "beats": [
+    "~ TRACEN STUDENT COUNCIL: TOKAI TEIO STEPS DOWN",
+    "She leaves the post to Kitasan Black, a third-year who once got Teio’s autograph on a festival fan and still has it.",
+    "Asked what she’ll do now, Teio said: “Sleep!”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.jungle.fuji",
+   "when": {
+    "phase": "program"
+   },
+   "title": "THE TRACK RAIL",
+   "sub": "Overheard",
+   "beats": [
+    "~ “Watch. Watch Pocket when Fuji goes by.”",
+    "Fuji Kiseki walks past the rail and waves. Jungle Pocket straightens up, waves back with her whole arm, and says “Good afternoon!” like a first-year.",
+    "~ “Every time.”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.zenith.back",
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "calYear": 2002
+     }
+    ]
+   },
+   "title": "THE INDOOR TRACK",
+   "sub": "Overheard",
+   "beats": [
+    "Somebody has screwed a new sign onto the old storeroom by the indoor track: TEAM ZENITH.",
+    "~ “Zenith? That was Kashimoto’s team. They never even trained together.”",
+    "~ “Bitter Glasse was on it. Now she’s the trainer.”",
+    "~ “Oh, goddesses. She’s going to make everyone cry.”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.zenith.calls",
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "calYear": 2003
+     },
+     {
+      "seen": "canon.zenith.back"
+     }
+    ]
+   },
+   "title": "THE CAFETERIA",
+   "sub": "Overheard",
+   "beats": [
+    "~ “Cocon got Zenith a shoe sponsor. She called like, forty companies off the office phone.”",
+    "~ “Forty?”",
+    "~ “Thirty-nine said no. She called one of them back and yelled at him.”",
+    "~ “Yeesh.”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.zenith.eat",
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "seen": "canon.zenith.back"
+     }
+    ]
+   },
+   "title": "THE CAFETERIA",
+   "sub": "Team Zenith’s table",
+   "beats": [
+    "Little Cocon, Team Zenith’s assistant, has sponsor forms spread over her tray instead of lunch. Her trainer, Bitter Glasse, sits down across from her.",
+    "glasse: Coco’. Eat your rice.",
+    "cocon: Not hungry. I have the sponsor forms.",
+    "glasse: You had one granola bar at six. I saw, Coco’! Eat.",
+    "Glasse’s chopsticks wander over to Cocon’s tray and take a piece of her karaage.",
+    "cocon: Are you eating my lunch while you tell me to eat my lunch?",
+    "glasse: I’m helping!"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.journey.raid",
+   "when": {
+    "phase": [
+     "program",
+     "post"
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "City news",
+   "beats": [
+    "~ POLICE SEARCH SHINJUKU TRAVEL AGENCY",
+    "Officers spent nine hours at the offices of Journey Travel on Tuesday. No one was charged.",
+    "The agency’s director, Dream Journey, a former Arima Kinen winner, thanked the officers for their thoroughness and gave no other comment publicly."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.director.fan",
+   "when": {
+    "phase": "program"
+   },
+   "title": "ASSEMBLY",
+   "sub": "The great hall",
+   "beats": [
+    {
+     "random": [
+      [
+       "The Director snaps open her paper fan at assembly. One word, brushed on in black: PERSEVERE."
+      ],
+      [
+       "The Director snaps open her paper fan at assembly. One word, brushed on in black: RECOVER."
+      ],
+      [
+       "The Director snaps open her paper fan at assembly. One word, brushed on in black: BRAVO."
+      ],
+      [
+       "The Director snaps open her paper fan at assembly. One word, brushed on in black: BUDGET."
+      ]
+     ]
+    },
+    "director: Aha! Good morning! That’s the word today. Take it with you!"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.director.cat",
+   "when": {
+    "phase": "program"
+   },
+   "title": "THE DIRECTOR’S OFFICE",
+   "sub": "A form to sign",
+   "beats": [
+    "You’re sent up to the Director’s office to sign a form.",
+    "There’s a white cat asleep on the Director’s hat, up on the coat stand.",
+    "player: Is that your cat?",
+    "director: Heavens, no! It’s the academy’s cat, dearie. It just likes my hat."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.tazuna.heels",
+   "when": {
+    "phase": "program"
+   },
+   "title": "THE CAFETERIA",
+   "sub": "Overheard",
+   "beats": [
+    "~ “A first-year tried to run off after lights out. Tazuna caught her at the gate.”",
+    "~ “In the car?”",
+    "~ “On foot. In her work shoes. She wasn’t even breathing hard.”",
+    "~ “…Was Tazuna a runner?”",
+    "~ “Nobody knows.”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.opera.doto",
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": 2002
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Academies",
+   "beats": [
+    "~ OPERA O ACADEMY NAMES HEAD INSTRUCTOR",
+    "Meisho Doto, who finished second to T.M. Opera O five times, will run the academy’s training. She told the paper she was “not worthy” four times in a short interview."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.farm.decade",
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": 2004
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "The weekend supplement",
+   "beats": [
+    "~ “THE BEST OF THE DECADE?” WE ASKED THE GREATS",
+    "Daiwa Scarlet named herself. Asked again, she named Vodka, then took it back, then named herself.",
+    "Vodka named Daiwa Scarlet, and then would not answer anything else."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.gentildonna.chess",
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": {
+       "gte": 2004
+      }
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Other sports",
+   "beats": [
+    "~ GENTILDONNA LOSES AT CHESS, IS DELIGHTED",
+    "She lost in the fourth round of the Tokyo Open to a seventy-one-year-old retired postman. She said it was the best afternoon she’d had in years, and that she’s staying in chess."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.venus.purse",
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "calYear": [
+       2002,
+       2003
+      ]
+     },
+     {
+      "month": [
+       10,
+       11
+      ]
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Abroad",
+   "beats": [
+    "~ VENUS PAQUES GIVES ARC PURSE TO HOSPITAL",
+    "The children’s hospital in Versailles announced the gift. Venus Paques had not mentioned it. Asked about it, she said she forgot, and then asked the reporter how her day was."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.rudolf.budget",
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "calYear": 2002
+     }
+    ]
+   },
+   "title": "THE COMMON ROOM",
+   "sub": "The evening news",
+   "beats": [
+    "The news has Symboli Rudolf at a URA press conference, defending the Star Exchange Program’s budget.",
+    "~ “It will pay off in the long run. Two thousand four hundred meters, at least.”",
+    "Nobody in the room laughs. Air Groove, next to her, puts her face in her hands."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.groove.worked",
+   "when": {
+    "all": [
+     {
+      "phase": "post"
+     },
+     {
+      "calYear": {
+       "gte": 2005
+      }
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "URA",
+   "beats": [
+    "In a short statement, the URA’s auditor said the Star Exchange Program had “met its targets.” Asked to say more, Air Groove said: “It worked. I said I would say so. I have.”"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.shakur.album",
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": 2003
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Music",
+   "beats": [
+    "Air Shakur’s first album, TRIPLE, went in at number four on the charts this week. The single that won’t leave the konbini radio is track two.",
+    "Track nine is called “TDC”, an homage to one of her childhood friends."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.creek",
+   "when": {
+    "phase": [
+     "program",
+     "post"
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Where are they now",
+   "beats": [
+    "Super Creek, winner of the Kikuka Shō and two Tennō Shō, teaches the three-year-olds at a nursery school in Kyoto. The parents say the children won’t go home! She has won multiple caregiving awards, and has released a book on parenting, grossing sales nationwide."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.ticket",
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "month": 6
+     },
+     {
+      "not": {
+       "hail": "house"
+      }
+     }
+    ]
+   },
+   "title": "JAPAN RACING LIVE",
+   "sub": "Derby day",
+   "beats": [
+    "The common-room TV has the Derby on. The camera cuts to the crowd before the start.",
+    "yuki: And there’s Winning Ticket in the crowd! The 1993 Derby winner! She’s crying!",
+    "itsuki: She cries every year, Yuki.",
+    "yuki: Every year!"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.brian",
+   "when": {
+    "all": [
+     {
+      "any": [
+       {
+        "phase": "program"
+       },
+       {
+        "all": [
+         {
+          "phase": "post"
+         },
+         {
+          "hail": "tracen"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "stressTier": {
+       "in": [
+        "frayed",
+        "strained",
+        "breaking"
+       ]
+      }
+     }
+    ]
+   },
+   "title": "THE OUTER TRACK",
+   "sub": "After midnight",
+   "beats": [
+    "You can’t sleep, so you walk the grounds.",
+    "Someone is running on the outer track in the dark. No lights. Just footsteps, very even.",
+    "She pulls up at the rail near you. Narita Brian. The old Vice President. The Triple Crown girl from the trophy cabinet. She doesn’t have the Tracen uniform, but by the looks of it, the keys dangling out her pants seem to indicate she still has the privilege of full access, and maybe more.",
+    "brian: You too?",
+    "player: Yeah.",
+    "She nods and goes back out. You stay and count her laps until you lose track.",
+    {
+     "do": {
+      "m": {
+       "stress": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.elcondor",
+   "when": {
+    "phase": [
+     "program",
+     "post"
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Abroad",
+   "beats": [
+    "El Condor Pasa, second in the 1999 Arc, made her debut as a masked wrestler in Mexico City under the name El Condor Pasa. Grass Wonder has marked herself as a high donator to her traveling expenses, and other financial needs."
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.urara.paper",
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": 2003
+     },
+     {
+      "month": [
+       6,
+       7,
+       8,
+       9
+      ]
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Kōchi",
+   "beats": [
+    "~ 80 RACES, 0 WINS, AND SHE’S SMILING",
+    "Haru Urara runs at Kōchi, on the island of Shikoku. She has never won. She says she’ll win the next one! Yay!"
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.urara.hundred",
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": "program"
+     },
+     {
+      "calYear": 2004
+     },
+     {
+      "month": 3
+     },
+     {
+      "met": "caviar"
+     },
+     {
+      "here": "caviar"
+     }
+    ]
+   },
+   "title": "THE COMMON ROOM",
+   "sub": "Kōchi, on TV",
+   "beats": [
+    "The common-room TV has Haru Urara’s hundredth race, from Kōchi. Thirteen thousand people came to watch her lose.",
+    "She loses. She waves to all of them.",
+    "caviar: They love her so much.",
+    "caviar: She’s never won anything, and they love her. That’s… that’s nice. That’s really nice.",
+    {
+     "do": {
+      "bond": {
+       "caviar": 3
+      },
+      "castStress": {
+       "caviar": -10
+      }
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "pool": "canon",
+   "once": true,
+   "card": false,
+   "id": "canon.orfevre.arc",
+   "priority": 1,
+   "when": {
+    "all": [
+     {
+      "phase": [
+       "program",
+       "post"
+      ]
+     },
+     {
+      "calYear": 2003
+     },
+     {
+      "month": [
+       10,
+       11
+      ]
+     }
+    ]
+   },
+   "title": "THE RACING PAPER",
+   "sub": "Abroad",
+   "beats": [
+    "Orfevre, Japan’s runner in France, was second in the Arc for the second year running. Venus Paques ran back to hug her after the line. Orfevre shoved her away."
+   ]
+  }
+ ],
+ "endings": [
+  {
+   "id": "tpl.end.summit",
+   "title": "WORLD No.1",
+   "tier": "BEST",
+   "priority": 100,
+   "hint": "She reaches World No.1.",
+   "when": {
+    "flag": "summitEnd"
+   },
+   "beats": [
+    "The board goes up at the end of the month, and your name is at the top of it.",
+    "Nobody anywhere is above you, and you still read it three times.",
+    "The trainer finds you in the hallway after. She doesn’t say anything at first.",
+    "trainer: Kid.",
+    "--",
+    "trainer: …Good. That’s good.",
+    "~ She clicks her stopwatch once, out of habit. She’s proud of you, really."
+   ]
+  },
+  {
+   "id": "tpl.end.retired",
+   "title": "THE LAST RACE",
+   "tier": "GOOD",
+   "priority": 0,
+   "hint": "She retires (the fallback ending).",
+   "beats": [
+    "You run your last race and you don’t know it’s the last one until a week later.",
+    "You clean out your locker. It takes ten minutes.",
+    "~ Somebody else will have it in April.",
+    "You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend. You kind of want to go tell her."
+   ]
+  }
+ ]
+}

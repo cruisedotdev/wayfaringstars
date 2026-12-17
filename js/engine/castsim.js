@@ -1,8 +1,7 @@
 // The living cast. Every turn each character picks an action of her own (train, rest, see someone,
 // go out). When she picks the player, the player gets an invitation for tonight's evening; when she
 // picks someone else, their relationship moves. She also sends keitai mail, has a current goal,
-// and can hit a crisis of her own. Profiles: content/cast_ai.js; words: path.castLife.
-import { CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from '../content/cast_ai.js';
+// and can hit a crisis of her own. Profiles: game.content.castAI (canon: content/cast_ai.js); words: path.castLife.
 import { evalCond, presence, retireYear, castIs } from './conditions.js';
 import { addMail, addInvite, addPeek } from './inbox.js';
 import { recapNote } from './life.js';
@@ -13,7 +12,7 @@ const MAX_INVITES = 2;
 
 // Profile + the path's words, merged (arrays concatenate, objects merge one level down).
 export function castAI(game, id) {
-  const base = CAST_AI[id];
+  const base = game.content.castAI[id];
   if (!base) return null;
   const extra = game.path.castLife?.[id];
   if (!extra) return base;
@@ -45,8 +44,8 @@ export function initCast(game) {
   const s = game.state;
   if (s.flags._castInit) return;
   s.flags._castInit = true;
-  for (const id of Object.keys(CAST_AI)) castState(game, id);
-  for (const [pair, v] of Object.entries(START_REL)) {
+  for (const id of Object.keys(game.content.castAI)) castState(game, id);
+  for (const [pair, v] of Object.entries(game.content.startRel)) {
     const [a, b] = pair.split(':');
     castState(game, a).rel[b] ??= v;
     castState(game, b).rel[a] ??= v;
@@ -56,7 +55,7 @@ export function initCast(game) {
 // Who's around to act this turn: in Japan, not retired, and at the academy if she's a student.
 export function castRoster(game) {
   const s = game.state;
-  return Object.keys(CAST_AI).filter((id) => {
+  return Object.keys(game.content.castAI).filter((id) => {
     if (id === s.speaker || !game.content.cast[id]) return false;
     if (castIs(game, id, 'loner')) return false;
     const npc = s.world?.npcs[id];
@@ -76,15 +75,15 @@ export function castRoster(game) {
 function rivalryConf(game) {
   return game.content.config.rivalry || {};
 }
-function temper(id) {
-  return CAST_AI[id]?.rivalryTemper ?? 1;
+function temper(game, id) {
+  return game.content.castAI[id]?.rivalryTemper ?? 1;
 }
 
 // Multiplier on how often she asks for you: 1 below `reachFrom`, down to `reachFloor`.
 export function rivalryReachMult(game, id, b = game.bond(id)) {
   const R = rivalryConf(game);
   if (!R.reachSpan) return 1;
-  const over = Math.max(0, (b.rivalry || 0) - R.reachFrom) * temper(id);
+  const over = Math.max(0, (b.rivalry || 0) - R.reachFrom) * temper(game, id);
   const m = Math.max(R.reachFloor ?? 0, 1 - over / R.reachSpan);
   return (b.rstage ?? 0) >= 3 ? Math.max(0.6, m) : m;
 }
@@ -97,7 +96,7 @@ export function refuseChance(game, id) {
   const R = rivalryConf(game);
   const b = game.bond(id);
   if (!R.refuseSpan || (b.rstage ?? 0) >= 3) return 0;
-  const over = Math.max(0, (b.rivalry || 0) - R.refuseFrom) * temper(id);
+  const over = Math.max(0, (b.rivalry || 0) - R.refuseFrom) * temper(game, id);
   if (!over) return 0;
   const base = Math.min(R.refuseCap ?? 1, over / R.refuseSpan);
   const ease = Math.max(0.2, Math.min(1, 1.2 - (b.bond || 0) / (R.refuseBondEase || 80)));
@@ -184,13 +183,13 @@ export function simulateCast(game) {
           c.rel[tgt] = clamp((c.rel[tgt] || 0) + gain, -100, 100);
           const t = castState(game, tgt);
           t.rel[id] = clamp((t.rel[id] || 0) + gain, -100, 100);
-          const lines = ai.lines?.see?.[tgt] || ai.lines?.see?._ || CAST_SEE_DEFAULT;
+          const lines = ai.lines?.see?.[tgt] || ai.lines?.see?._ || game.content.castSeeDefault;
           const l = pickLine(game, lines, ctx);
           if (l && rng.next() < 0.5) recapNote(game, fill(typeof l === 'string' ? l : l.text, game, id, tgt), 'cast');
         }
       }
     } else if (rng.next() < 0.15) {
-      const l = pickLine(game, ai.lines?.[act] || CAST_ACT_DEFAULT[act], ctx);
+      const l = pickLine(game, ai.lines?.[act] || game.content.castActDefault[act], ctx);
       if (l) recapNote(game, fill(typeof l === 'string' ? l : l.text, game, id), 'cast');
     }
     // Mail.
@@ -237,7 +236,7 @@ export function castRaceResults(game, results) {
   const s = game.state;
   s.lastCastResults = results;
   for (const r of results) {
-    if (!CAST_AI[r.id]) continue;
+    if (!game.content.castAI[r.id]) continue;
     const c = castState(game, r.id);
     if (r.place === 1) { c.mood = clamp(c.mood + 1, -2, 2); c.stress = clamp(c.stress - 10, 0, 100); recapNote(game, `${short(game, r.id)} won the ${r.race}.`, 'cast'); }
     else if (r.grade === 'G1' && r.place >= 6) { c.mood = clamp(c.mood - 1, -2, 2); c.stress = clamp(c.stress + 15, 0, 100); recapNote(game, `${short(game, r.id)} finished ${r.place}th in the ${r.race}.`, 'cast'); }

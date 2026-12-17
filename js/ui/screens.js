@@ -2,6 +2,7 @@
 import { h, clear, win, btn, modal, confirmBox, alertBox, toast } from './dom.js';
 import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings } from './store.js';
 import { recordWall } from './recordwall.js';
+import { isDiscPath, discIdOf, getDisc, listDiscs, importDiscFile, deleteDisc, discEntry, worldForDisc } from './shelf.js';
 
 // ── title: a drifting glyph nebula, white on black ──
 // Density levels, each with a few glyph variants so the cloud has texture (picked per cell, stable).
@@ -36,11 +37,12 @@ export function titleScreen(app) {
     btn('LOAD', () => loadScreen(app), { cls: 'pixel' }),
     btn('IMPORT', () => importScreen(app), { cls: 'pixel' }),
     btn('CODEX', () => app.openCodex(), { cls: 'pixel' }),
+    btn('EDITOR', () => { location.href = 'editor.html'; }, { cls: 'pixel' }),
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v1.0 · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -129,8 +131,16 @@ function launchMeteor(layer) {
 }
 
 // ── path select: the record wall (recordwall.js) ──
-export function pathSelect(app) {
-  recordWall(app, { back: () => titleScreen(app), pickSlot });
+export async function pathSelect(app) {
+  const discs = [];
+  for (const r of await listDiscs()) {
+    try {
+      const world = await worldForDisc(app, r.id);
+      const entry = discEntry(r);
+      discs.push({ entry, record: world.records[entry.id] });
+    } catch (e) { console.warn(`Disc ${r.disc?.meta?.title} doesn't compile:`, e); }
+  }
+  recordWall(app, { back: () => titleScreen(app), pickSlot, discs });
 }
 
 export async function pickSlot(app, title) {
@@ -142,7 +152,7 @@ export async function pickSlot(app, title) {
       return h('button.btn.opt', { type: 'button', onclick: async () => {
         if (m && !(await confirmBox('OVERWRITE', `Slot ${n} holds ${m.name} (${m.label}). Overwrite it?`, 'Overwrite'))) return;
         close(n);
-      } }, h('span.o1', `SLOT ${n}`), h('span.oR.dim', m ? new Date(m.updated).toLocaleDateString() : 'empty'), h('span.o2', m ? `${m.name} · ${m.label}${m.ended ? ' · ENDED' : ''}` : '—'));
+      } }, h('span.o1', `SLOT ${n}`), h('span.oR.dim', m ? new Date(m.updated).toLocaleDateString() : 'empty'), h('span.o2', m ? `${m.name}${m.disc ? ` (${m.disc})` : ''} · ${m.label}${m.ended ? ' · ENDED' : ''}` : '—'));
     })),
     h('div.actions', btn('Cancel', () => close(null))),
   ]));
@@ -159,46 +169,111 @@ export function loadScreen(app) {
     h('div.stack', Array.from({ length: SLOTS }, (_, i) => i + 1).map((n) => {
       const m = meta[n];
       return win(`SLOT ${n}`, m ? [
-        h('div.row', h('span.grow', h('b', m.name), h('span.dim', ` · ${m.label}${m.ended ? ' · ENDED' : ''}`)), h('span.dim', new Date(m.updated).toLocaleString())),
+        h('div.row', h('span.grow', h('b', m.name), h('span.dim', `${m.disc ? ` · ${m.disc}` : ''} · ${m.label}${m.ended ? ' · ENDED' : ''}`)), h('span.dim', new Date(m.updated).toLocaleString())),
         h('div.row', { style: { marginTop: '8px', justifyContent: 'flex-end' } },
-          btn('Delete', async () => { if (await confirmBox('DELETE', `Delete slot ${n} (${m.name})? This cannot be undone.`, 'Delete')) { deleteSlot(n); loadScreen(app); } }, { cls: 'small' }),
+          btn('Delete', async () => { if (await confirmBox('DELETE', `Delete slot ${n} (${m.name})? This cannot be undone.`, 'Delete')) { await deleteSlot(n); loadScreen(app); } }, { cls: 'small' }),
           m.ended ? null : btn('LOAD', () => app.continueSlot(n), { cls: 'on' })),
       ] : h('span.dim', 'Empty.'));
     }))));
 }
 
-// ── import ──
-async function importScreen(app) {
+// ── import: two tabs, Saves (codes and .wfs files into a slot) and Discs (the shelf) ──
+export async function importScreen(app, tab = 'saves') {
+  const stage = document.getElementById('stage');
+  clear(stage);
+  const body = h('div.stack');
+  const tabs = h('div.tabs', [['saves', 'SAVES'], ['discs', 'DISCS']].map(([id, label]) => btn(label, () => importScreen(app, id), { cls: `small${id === tab ? ' on' : ''}` })));
+  stage.append(h('div.page',
+    h('div.row', btn('← BACK', () => titleScreen(app), { cls: 'small' })),
+    h('h2', 'IMPORT'), tabs, body));
+  if (tab === 'saves') body.append(importSavesPanel(app));
+  else body.append(await discsPanel(app));
+}
+
+function importSavesPanel(app) {
   const ta = h('textarea', { placeholder: 'Paste a WS1:… export code here' });
   const file = h('input', { type: 'file', accept: '.wfs,.txt', onchange: async (e) => { const f = e.target.files[0]; if (f) ta.value = await f.text(); } });
-  const code = await modal((close) => win('IMPORT', [
+  const go = async () => {
+    if (!ta.value.trim()) return;
+    let state;
+    try {
+      state = await unpack(ta.value);
+      if (!state || !state.pathId || !state.time) throw new Error('Not a Wayfaring Stars save.');
+      if (isDiscPath(state.pathId)) {
+        const rec = await getDisc(discIdOf(state.pathId));
+        const d = state.disc || {};
+        if (!rec) throw new Error(`This save needs the disc ${d.title || '(unknown)'}${d.author ? ` by ${d.author}` : ''}. Import the disc first (the DISCS tab), then the save.`);
+      } else if (!app.content.paths[state.pathId]) throw new Error(`This save is for a path this build doesn’t have (${state.pathId}).`);
+    } catch (e) {
+      await alertBox('IMPORT FAILED', e.message);
+      return;
+    }
+    const slot = await pickSlot(app, `Import ${state.name} into which slot?`);
+    if (!slot) return;
+    await app.importState(state, slot);
+  };
+  return win('SAVE', [
     h('p.dim', 'Paste an export code, or choose a .wfs file.'),
     ta, h('div', { style: { marginTop: '8px' } }, file),
-    h('div.actions', btn('Cancel', () => close(null)), btn('Import', () => close(ta.value), { cls: 'on' })),
-  ]));
-  if (!code) return;
-  let state;
-  try {
-    state = await unpack(code);
-    if (!state || !state.pathId || !state.time) throw new Error('Not a Wayfaring Stars save.');
-    if (!app.content.paths[state.pathId]) throw new Error(`This save is for a path this build doesn’t have (${state.pathId}).`);
-  } catch (e) {
-    await alertBox('IMPORT FAILED', e.message);
-    return;
-  }
-  const slot = await pickSlot(app, `Import ${state.name} into which slot?`);
-  if (!slot) return;
-  await app.importState(state, slot);
+    h('div.actions', btn('Import', go, { cls: 'on' })),
+  ]);
+}
+
+const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+async function discsPanel(app) {
+  const discs = await listDiscs();
+  const file = h('input', { type: 'file', accept: '.wayfarer,.zip', onchange: async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const res = await importDiscFile(new Uint8Array(await f.arrayBuffer()), app.content, {
+        confirmOlder: (prev, disc) => confirmBox('OLDER VERSION', `The shelf has version ${prev.disc.meta.version} of ${prev.disc.meta.title}. Replace it with the older version ${disc.meta.version}?`, 'Replace'),
+      });
+      if (!res) return;
+      const m = res.record.disc.meta;
+      toast(res.replaced ? `${m.title} updated: ${res.replaced} → ${m.version}.` : `${m.title} is on the shelf.`);
+    } catch (err) {
+      await alertBox('IMPORT FAILED', err.message);
+    }
+    importScreen(app, 'discs');
+  } });
+  const rows = discs.map((r) => {
+    const m = r.disc.meta || {};
+    const slots = Object.values(slotMeta()).filter((s) => s.pathId === `disc:${m.id}`).length;
+    return win(m.title || 'UNTITLED', [
+      h('div.row', h('span.grow', h('b', r.disc.protagonist?.name || ''), h('span.dim', ` · by ${m.author || 'unknown'} · version ${m.version || '?'}`)),
+        h('span.dim', `${kb(r.size || 0)} · ${m.access === 'play-only' ? 'play-only' : 'open'}`)),
+      m.subtitle ? h('div.dim', m.subtitle) : null,
+      h('div.row', { style: { marginTop: '8px', justifyContent: 'flex-end' } },
+        m.access === 'play-only' ? null : btn('Open in editor', () => { location.href = `editor.html#disc=${encodeURIComponent(m.id)}`; }, { cls: 'small' }),
+        btn('Delete', async () => {
+          const extra = slots ? ` ${slots} save slot(s) use it and won’t load until it’s imported again.` : '';
+          if (await confirmBox('DELETE DISC', `Delete ${m.title} from the shelf?${extra}`, 'Delete')) { await deleteDisc(r.id); importScreen(app, 'discs'); }
+        }, { cls: 'small' })),
+    ]);
+  });
+  return h('div.stack',
+    win('ADD A DISC', [
+      h('p.dim', 'Choose a .wayfarer file. A newer version of a disc you have replaces it; your saves move to it.'),
+      file,
+    ]),
+    rows.length ? rows : h('p.dim', 'No discs yet.'));
 }
 
 // ── codex ──
-export function codexScreen(app) {
+export async function codexScreen(app) {
   const C = app.content;
   const seen = codex();
+  // Canon paths, then a section per disc on the shelf (its endings and the author's hints).
+  const paths = C.pathList.filter((p) => !p.sealed).map((p) => C.paths[p.id]);
+  for (const r of await listDiscs()) {
+    const e = discEntry(r);
+    paths.push({ id: e.id, name: `${e.name} · ${e.discTitle}`, endings: e.endings });
+  }
   return modal((close) => win('CODEX · ENDINGS', [
-    C.pathList.filter((p) => !p.sealed).map((p) => {
-      const full = C.paths[p.id];
-      const got = seen[p.id] || {};
+    paths.map((full) => {
+      const got = seen[full.id] || {};
       return h('div', h('h3.pixel', { style: { fontWeight: 'normal', fontSize: '26px', margin: '8px 0 4px' } }, `${full.name} · ${Object.keys(got).length}/${full.endings.length}`),
         h('div.codex-grid', full.endings.map((e) => {
           const g = got[e.id];
@@ -246,6 +321,18 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.0', notes: [
+    'THE EDITOR UPDATE!!! Make your own career in the editor (EDITOR on the title screen) and share it as a .wayfarer file.',
+    'Discs go on the record wall next to Luft. Play other people\'s careers!',
+    'Characters, scenes, endings, races, traits, shop items, rules, all of it. Code too, if you\'re crazy.',
+    'Added the Tracen Template. It\'s Tracen without Luft, so you can start your own career from it.',
+    'Make your own traits, with templates like Insomniac and Pumped Up.',
+    'Test mode and a bot that plays your disc 20 times, so you can see what the hell your disc actually does.',
+    'IMPORT has a SAVES and a DISCS tab now.',
+    'When a disc gets updated, your saves move to the new version.',
+    '10 save slots instead of 3.',
+    'Each disc gets its own codex.',
+  ] },
   { version: '1.0', notes: [
     'Finished all content for Luft. Have fun with that!',
     '2 new endings for Luft',

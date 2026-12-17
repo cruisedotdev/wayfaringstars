@@ -1,7 +1,6 @@
 // The NPC world: ~550 racers across five circuits, plus the named cast. Every turn the world
 // runs its own graded races (quick-sim) so the leaderboard moves whether or not you race.
 import { SeededRNG } from './rng.js';
-import { APT, STAT_IDS } from '../content/stats.js';
 import { agesOk, classRaces } from './races.js';
 import { clamp } from './util.js';
 import { retireYear, castIs } from './conditions.js';
@@ -58,10 +57,10 @@ export function initWorld(game) {
   }
   // The named cast.
   addCastNpcs(s, game.content);
-  // Königsstätten knights.
+  // Named world racers outside the cast (canon: the Königsstätten knights). They retire late.
   for (const k of game.content.knights) {
     const npc = makeNpc(game, rng, 'EU', rng.int(3, 5), k.talent);
-    npc.n = k.name; npc.h = 'konigsstatten'; npc.st = k.style; npc.tr = ['ironboots', 'doctrine']; npc.knight = true;
+    npc.n = k.name; npc.h = k.house; npc.st = k.style; npc.tr = [...(k.traits || [])]; npc.knight = true;
     addNpc(game, npc);
   }
   prewarm(game, rng);
@@ -119,7 +118,7 @@ function makeNpc(game, rng, circuit, cy, talentOverride) {
   const S = SPECIALTY[spec];
   const tal = talentOverride ?? clamp(Math.round(rng.normal(565, 100)), 320, 840);
   const shape = {};
-  for (const k of STAT_IDS) shape[k] = +(S.shape[k] * (1 + rng.normal(0, 0.05))).toFixed(3);
+  for (const k of game.content.statIds) shape[k] = +(S.shape[k] * (1 + rng.normal(0, 0.05))).toFixed(3);
   const turf = rng.next() < pool.turf;
   const { name, house } = nameFor(game, rng, circuit);
   return {
@@ -138,8 +137,8 @@ function prewarm(game, rng) {
   const w = game.state.world;
   for (const npc of Object.values(w.npcs)) {
     if (npc.cy < 2) continue;
-    const sc = npcScore(npc, 'medium', 'turf', npc.cy - 0.5);
-    const best = Math.max(sc, npcScore(npc, 'mile', npc.apt.turf === 'A' ? 'turf' : 'dirt', npc.cy - 0.5));
+    const sc = npcScore(game, npc, 'medium', 'turf', npc.cy - 0.5);
+    const best = Math.max(sc, npcScore(game, npc, 'mile', npc.apt.turf === 'A' ? 'turf' : 'dirt', npc.cy - 0.5));
     const pts = Math.max(0, Math.round(((best - 430) / 2.2) * rng.range(0.4, 1.4)));
     if (pts > 0) npc.pts.push([-6, pts]);
   }
@@ -157,11 +156,13 @@ function starForm(game, cyFloat) {
   return 1 + Math.min(0.03, 0.008 * Math.max(0, game.state.time.year - 2005));
 }
 
-export function npcStats(npc, cyFloat, game) {
-  const c = game && starOf(game, npc) ? starForm(game, cyFloat) : curve(cyFloat);
+// `star: false` skips the top five's form (field scoring has always used the plain curve).
+export function npcStats(npc, cyFloat, game, { star = true } = {}) {
+  const c = star && starOf(game, npc) ? starForm(game, cyFloat) : curve(cyFloat);
   const out = {};
-  if (npc.peak) for (const k of STAT_IDS) out[k] = Math.round(npc.peak[k] * c);
-  else for (const k of STAT_IDS) out[k] = Math.round(npc.tal * npc.sh[k] * c);
+  const ids = game.content.statIds;
+  if (npc.peak) for (const k of ids) out[k] = Math.round(npc.peak[k] * c);
+  else for (const k of ids) out[k] = Math.round(npc.tal * npc.sh[k] * c);
   return out;
 }
 
@@ -169,15 +170,16 @@ export function cyNow(game, npc) {
   return npc.cy + game.state.time.turn / 24;
 }
 
-export function scoreStats(stats, apt, distCat, surface) {
+export function scoreStats(game, stats, apt, distCat, surface) {
   const w = W[distCat];
+  const APT = game.content.apt;
   let sc = 0;
   for (const k in w) sc += w[k] * stats[k];
   return sc * (APT[apt[surface]] ?? 0.8) * (APT[apt[distCat]] ?? 0.8);
 }
 
-function npcScore(npc, distCat, surface, cyFloat) {
-  return scoreStats(npcStats(npc, cyFloat), npc.apt, distCat, surface);
+function npcScore(game, npc, distCat, surface, cyFloat) {
+  return scoreStats(game, npcStats(npc, cyFloat, game, { star: false }), npc.apt, distCat, surface);
 }
 
 export function rollingPoints(list, now, window) {
@@ -199,14 +201,14 @@ function castWantsRace(game, npc, race) {
   if (want != null) return want;
   // Auto-schedule after scripted years: enter fitting G1s on their circuit.
   if (race.grade !== 'G1' || !sch.auto) return false;
-  const fit = (APT[npc.apt[race.surface]] ?? 0) * (APT[npc.apt[race.distCat]] ?? 0);
+  const fit = (game.content.apt[npc.apt[race.surface]] ?? 0) * (game.content.apt[npc.apt[race.distCat]] ?? 0);
   if (fit < 0.95) return false;
   return new SeededRNG(`auto-${game.state.seed}-${npc.id}-${year}-${race.id}`).next() < sch.auto;
 }
 
 function starTravels(game, npc, race) {
   if (!starOf(game, npc) || race.grade !== 'G1' || !race.marquee || game.state.time.year < 2005) return false;
-  const fit = (APT[npc.apt[race.surface]] ?? 0) * (APT[npc.apt[race.distCat]] ?? 0);
+  const fit = (game.content.apt[npc.apt[race.surface]] ?? 0) * (game.content.apt[npc.apt[race.distCat]] ?? 0);
   if (fit < 0.95) return false;
   return new SeededRNG(`travel-${game.state.seed}-${npc.id}-${game.state.time.year}-${race.id}`).next() < 0.35;
 }
@@ -249,7 +251,7 @@ export function fieldFor(game, race, excludeIds = []) {
     return agesOk(race.ages, n.cy);
   };
   const pool = all.filter((n) => !n.cast && cyMatch(n) && (n.c === race.circuit || (race.intl && n.tal > 740 && rng.next() < 0.08)));
-  const scored = pool.map((n) => ({ n, sc: npcScore(n, race.distCat, race.surface, cyNow(game, n)) }))
+  const scored = pool.map((n) => ({ n, sc: npcScore(game, n, race.distCat, race.surface, cyNow(game, n)) }))
     .sort((a, b) => b.sc - a.sc);
   let [lo, hi] = WINDOW[race.grade] || [0.3, 0.9];
   // Age-restricted G2/G3s: the very best save themselves for the G1s (juniors for December, classics for the Derby/Oaks/St Leger).
@@ -280,7 +282,7 @@ export function runnerFromNpc(game, npc) {
 // ───────────────────────── odds (betting & paddock) ─────────────────────────
 
 export function oddsFor(game, race, runners) {
-  const scores = runners.map((r) => scoreStats(r.stats, r.apt, race.distCat, race.surface));
+  const scores = runners.map((r) => scoreStats(game, r.stats, r.apt, race.distCat, race.surface));
   const tau = 14;
   const max = Math.max(...scores);
   const ex = scores.map((sc) => Math.exp((sc - max) / tau));
@@ -296,7 +298,7 @@ export function oddsFor(game, race, runners) {
 export function quickResult(game, race, runners, rngKey) {
   const rng = new SeededRNG(rngKey);
   const perf = runners.map((r) => {
-    let sc = scoreStats(r.stats, r.apt, race.distCat, race.surface);
+    let sc = scoreStats(game, r.stats, r.apt, race.distCat, race.surface);
     if (race.grade === 'G1') {
       const big = r.traits.includes('showboat') ? 0.012 : r.traits.includes('reluctant') ? -0.006 : 0;
       sc *= 1 + big;

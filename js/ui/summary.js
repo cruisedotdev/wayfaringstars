@@ -1,12 +1,12 @@
 // Career summary block — used by post-stage reviews and the ending screen.
 import { h, win } from './dom.js';
-import { STATS, grade } from '../content/stats.js';
+import { grade } from '../engine/tables.js';
 import { fmtMoney } from '../engine/util.js';
 
 export function careerSummaryView(game, sm) {
   const tiers = game.content.config.tiers;
   const houseName = (id) => game.content.houses[id]?.name || '—';
-  const hail = { house: houseName(game.state.house), tracen: 'Tracen Academy', free: 'No one (free racer)', solo: 'Solo-taught' }[sm.hail] || (sm.status === 'solo' ? 'Solo-taught' : '—');
+  const hail = sm.hailName || { house: houseName(game.state.house), tracen: 'Tracen Academy', free: 'No one (free racer)', solo: 'Solo-taught' }[sm.hail] || (sm.status === 'solo' ? 'Solo-taught' : '—');
   return h('div', { style: { textAlign: 'left' } },
     win('RECORD', [
       h('div.kv',
@@ -19,7 +19,7 @@ export function careerSummaryView(game, sm) {
       sm.bigWins.length ? h('div', { style: { marginTop: '8px' } }, h('span.dim', 'G1 victories: '), sm.bigWins.join(' · ')) : null,
     ]),
     win('FINAL STATS', h('div.row', { style: { flexWrap: 'wrap', gap: '14px' } },
-      STATS.map((st) => h('span', h('span.dim', st.short + ' '), h('span.pixel', { style: { fontSize: '22px' } }, grade(sm.stats[st.id])), ` ${Math.round(sm.stats[st.id])}`)))),
+      game.content.stats.map((st) => h('span', h('span.dim', st.short + ' '), h('span.pixel', { style: { fontSize: '22px' } }, grade(game.content, sm.stats[st.id])), ` ${Math.round(sm.stats[st.id])}`)))),
     sm.bonds.length ? win('BONDS', h('div.row', { style: { flexWrap: 'wrap', gap: '6px 16px' } },
       sm.bonds.filter((b) => !game.content.cast[b.id]?.noSocial).map((b) => h('span', b.name, h('span.dim', ` ♦${Math.round(b.bond)}`), b.rivalry >= 20 ? h('span.down', ` ⚔${Math.round(b.rivalry)}`) : null, b.romance ? h('span.up', ' ♥') : null)))) : null,
   );

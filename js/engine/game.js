@@ -1,11 +1,11 @@
 // Game: owns the save state + content, and the small accessors everything else uses.
+import { traitFactor } from './traitparts.js';
 import { StateRNG } from './rng.js';
-import { CORE_METERS, STAT_IDS } from '../content/stats.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
-import { hasTrait } from './conditions.js';
 
-export const SAVE_VERSION = 2;
+// 3: saves can belong to a disc (state.disc: { id, version, title, author }; pathId 'disc:<uuid>').
+export const SAVE_VERSION = 3;
 
 // Fields added after a save format was first shipped. upgradeState() fills any that are missing, so
 // older saves load into newer builds (idempotent: safe to run on every load).
@@ -35,9 +35,33 @@ export function upgradeState(state, content) {
     if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
     if (b.dates === undefined) b.dates = 0;
   }
+  if (content.disc) upgradeForDisc(state, content);
   addCastNpcs(state, content);
   state.v = SAVE_VERSION;
   return state;
+}
+
+// A save loads on the newest version of its disc (PLAN §4.6). What the new version no longer has is
+// dropped, new bars start at their start values (above), and every bar is clamped to its range.
+// Seen ids that vanished stay: harmless. Returns what it changed, for the load notice.
+export function upgradeForDisc(state, content) {
+  const changed = [];
+  const p = content.paths[state.pathId];
+  const qn = state.queue.length;
+  state.queue = state.queue.filter((q) => content.eventIndex[typeof q === 'string' ? q : q.id]);
+  if (state.queue.length !== qn) changed.push(`${qn - state.queue.length} queued scene(s) dropped`);
+  if (state.pendingEnding && !content.eventIndex[state.pendingEnding]) { state.pendingEnding = null; changed.push('pending ending dropped'); }
+  for (const id of Object.keys(state.bonds || {})) if (!content.cast[id]) { delete state.bonds[id]; changed.push(`${id} is gone`); }
+  for (const id of Object.keys(state.cast || {})) if (!content.cast[id]) delete state.cast[id];
+  state.invites = (state.invites || []).filter((i) => !i.from || content.cast[i.from]);
+  for (const [k, d] of Object.entries({ ...content.coreMeters, ...(p?.meters || {}) })) {
+    if (state.m[k] === undefined) continue;
+    const v = Math.min(d.max ?? Infinity, Math.max(d.min ?? -Infinity, state.m[k]));
+    if (v !== state.m[k]) state.m[k] = v;
+  }
+  state.traits = state.traits.filter((t) => content.traits[t]);
+  if (p?.disc) state.disc = { ...p.disc };
+  return changed;
 }
 
 export class Game {
@@ -74,6 +98,10 @@ export class Game {
       world: null,
       ...freshExtras(),
     };
+    // A disc can relabel the years (calendar.startYear): the engine keeps its own years, the
+    // player sees these (dateShort, dateLabel, calYear conditions, `year` in expressions).
+    if (content.config.yearOffset) state.yearOffset = content.config.yearOffset;
+    if (p.disc) state.disc = { ...p.disc };
     const g = new Game(content, state);
     for (const [id, b] of Object.entries(p.start.bonds || {})) Object.assign(g.bond(id), b);
     initWorld(g);
@@ -94,7 +122,7 @@ export class Game {
   }
 
   meterDef(k) {
-    return CORE_METERS[k] || this.path.meters?.[k] || null;
+    return this.content.coreMeters[k] || this.path.meters?.[k] || null;
   }
 
   bond(id) {
@@ -122,43 +150,60 @@ export class Game {
     if (k === 'standing' && this.state.m[k] < before) this.state.flags._standingHitAt = this.state.absTurn;
   }
 
-  // Traits that bend meter gains: Depressed doubles stress and blunts relief; Numb halves stress
-  // and stops self-worth rising. A bad stretch blunts relief too. Self-worth gains also shrink as
-  // it climbs. Used by addMeter and effects.js.
+  // The traits in force: her own, plus whatever they count as (traits.js `as`), each once.
+  activeTraits() {
+    const own = this.state.traits || [];
+    const out = [];
+    for (const t of own) {
+      if (!out.includes(t)) out.push(t);
+      for (const a of this.content.traits?.[t]?.as || []) if (!out.includes(a)) out.push(a);
+    }
+    return out;
+  }
+
+  // Trait modifiers (traits.js `mods`) bend meter changes: `gain[meter]` multiplies rises,
+  // `relief[meter]` multiplies drops. Canon: Depressed doubles stress, Numb halves it and stops
+  // Self-worth rising. A bad stretch blunts stress relief too. A meter's own `gainCurve`
+  // (path.meters) shrinks rises as it climbs. Stress rises are always whole numbers. Used by
+  // addMeter and effects.js.
   scaleGain(k, v) {
-    const t = (this.state.traits || []).concat(hasTrait(this, 'numb') ? ['numb'] : []);
-    if (k === 'stress' && v < 0) {
-      const S = this.content.config.stress || {};
+    const mods = this.activeTraits().map((t) => this.content.traits?.[t]?.mods).filter(Boolean);
+    if (v < 0) {
       let f = 1;
-      if (t.includes('depressed')) f *= S.depressedRelief ?? 1;
-      if (this.inStretch()) f *= S.stretchRelief ?? 1;
+      for (const m of mods) if (m.relief?.[k] != null) f *= m.relief[k];
+      if (k === 'stress' && this.inStretch()) f *= this.content.config.stress?.stretchRelief ?? 1;
+      if (this.content.traitParts) f *= traitFactor(this, 'meterDrop', k);
       return f === 1 ? v : Math.round(v * f);
     }
     if (!(v > 0)) return v;
-    if (k === 'stress') {
-      if (t.includes('depressed')) v *= 2;
-      if (t.includes('numb')) v *= 0.5;
-      return Math.round(v);
-    }
-    if (k === 'worth') {
-      if (t.includes('numb')) return 0;
-      return Math.round(v * Math.max(0.2, 1 - (this.state.m.worth ?? 0) / 100));
-    }
-    return v;
+    let f = 1;
+    let touched = k === 'stress';
+    for (const m of mods) if (m.gain?.[k] != null) { f *= m.gain[k]; touched = true; }
+    if (this.content.traitParts) { const tf = traitFactor(this, 'meterRise', k); if (tf !== 1) { f *= tf; touched = true; } }
+    if (f === 0) return 0;
+    v *= f;
+    const curve = this.meterDef(k)?.gainCurve;
+    if (curve) { v *= Math.max(curve.floor ?? 0, 1 - (this.state.m[k] ?? 0) / (curve.per ?? 100)); touched = true; }
+    return touched ? Math.round(v) : v;
   }
 
-  // Positive bond changes grow slowly (config.bondGain), and are halved again while Numb.
-  // Tyrannical (traits.js `bondMult`, `bondExempt`) cuts them harder, for everyone but the exempt.
+  // Positive bond changes grow slowly (config.bondGain). Trait modifiers cut them further
+  // (`mods.bondGain`; canon: Numb halves them, Tyrannical quarters them with no floor of 1), except
+  // toward anyone a held trait exempts (`bondExempt`; canon: Tyrannical exempts Zange).
   scaleBond(v, id) {
     if (!(v > 0)) return v;
     let f = this.content.config.bondGain ?? 1;
     const exempt = (this.state.traits || []).some((t) => this.content.traits?.[t]?.bondExempt?.includes(id));
-    if (hasTrait(this, 'numb') && !exempt) f /= 2;
     let floor = 1;
-    for (const t of this.state.traits || []) {
-      const T = this.content.traits?.[t];
-      if (T?.bondMult != null && !(T.bondExempt || []).includes(id)) { f *= T.bondMult; floor = 0; }
+    if (!exempt) {
+      for (const t of this.activeTraits()) {
+        const m = this.content.traits?.[t]?.mods;
+        if (m?.bondGain == null) continue;
+        f *= m.bondGain;
+        if (m.bondNoFloor) floor = 0;
+      }
     }
+    if (!exempt && this.content.traitParts) f *= traitFactor(this, 'bondGain');
     // A path can freeze a bond outright (path.bondFrozen → true: no gains at all).
     if (id && this.path?.bondFrozen?.(this, id)) return 0;
     return Math.max(floor, Math.round(v * f));
@@ -214,12 +259,12 @@ export class Game {
     const t = this.state.time;
     if (t.phase === 'pre') return 'PROLOGUE';
     const m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][Math.floor(t.turn / 2)];
-    return `${t.turn % 2 ? 'L' : 'E'}·${m} ${t.year}`;
+    return `${t.turn % 2 ? 'L' : 'E'}·${m} ${t.year + (this.state.yearOffset || 0)}`;
   }
 
   markSeen(id) { this.state.seen[id] = (this.state.seen[id] || 0) + 1; }
 
-  totalStats() { return STAT_IDS.reduce((a, k) => a + this.state.stats[k], 0); }
+  totalStats() { return this.content.statIds.reduce((a, k) => a + this.state.stats[k], 0); }
 
   snapshot() { return deepClone(this.state); }
 }

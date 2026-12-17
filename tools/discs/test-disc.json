@@ -1,0 +1,526 @@
+{
+  "format": 1,
+  "meta": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "title": "Test Disc",
+    "subtitle": "Two Rooms",
+    "author": "Wayfaring Stars",
+    "version": "1.0.0",
+    "access": "open",
+    "blurb": [
+      "A small disc for testing the disc format: two characters, a few scenes, one bar, one rule, two endings."
+    ],
+    "dossier": [
+      [
+        "House",
+        "None"
+      ],
+      [
+        "Endings",
+        "2"
+      ]
+    ]
+  },
+  "record": {
+    "symbol": "◎",
+    "sleeve": "#efede6",
+    "ink": "#111111"
+  },
+  "protagonist": {
+    "id": "nora",
+    "name": "Nora Vale",
+    "short": "NORA",
+    "color": "#cfe8cf",
+    "age": 16,
+    "nationality": "Irish",
+    "bio": "A transfer student from Kildare with one good season behind her.",
+    "start": {
+      "stats": {
+        "speed": 280,
+        "stamina": 280,
+        "strength": 260,
+        "willpower": 250,
+        "intelligence": 260,
+        "charisma": 220
+      },
+      "style": "front",
+      "m": {
+        "money": 30000,
+        "nerve": 40
+      },
+      "traits": [
+        "insomniac",
+        "pumped"
+      ]
+    }
+  },
+  "opening": {
+    "prologue": [
+      "test.pro.1"
+    ],
+    "creator": {
+      "on": true,
+      "intro": [
+        "Before the gates open, a few things about you."
+      ],
+      "styles": [
+        "front",
+        "stalker",
+        "closer"
+      ],
+      "traits": [],
+      "points": 2,
+      "step": 20
+    }
+  },
+  "meters": {
+    "nerve": {
+      "name": "Nerve",
+      "display": "bar",
+      "min": 0,
+      "max": 100,
+      "desc": "How steady she is at the gate."
+    }
+  },
+  "cast": {
+    "ines": {
+      "name": "Ines Rook",
+      "short": "INES",
+      "color": "#f0c8a0",
+      "tier": "major",
+      "bio": "Your roommate. Up at five, asleep by nine, and never late for anything.",
+      "racer": {
+        "cy": 1,
+        "peak": {
+          "speed": 760,
+          "stamina": 740,
+          "strength": 700,
+          "willpower": 720,
+          "intelligence": 700,
+          "charisma": 600
+        },
+        "apt": {
+          "turf": "A",
+          "dirt": "C",
+          "sprint": "C",
+          "mile": "A",
+          "medium": "B",
+          "long": "C"
+        },
+        "style": "stalker",
+        "circuit": {
+          "default": "JP"
+        },
+        "schedule": {
+          "auto": 0.2
+        }
+      },
+      "life": {
+        "social": 2,
+        "train": 1.5,
+        "rest": 0.5,
+        "out": 0.5,
+        "reach": {
+          "expr": "met ? min(0.7, 0.3 + bond / 200) : 0"
+        },
+        "mailRate": {
+          "expr": "met ? 0.06 + bond / 800 : 0"
+        }
+      },
+      "gifts": {
+        "love": [
+          "tea"
+        ],
+        "like": [],
+        "dislike": []
+      },
+      "voice": {
+        "type": "sine",
+        "f": 520,
+        "jit": 0.06
+      }
+    },
+    "hale": {
+      "name": "Coach Hale",
+      "short": "HALE",
+      "color": "#b8c8e0",
+      "tier": "minor",
+      "bio": "The Program's track coach. Keeps a stopwatch in each pocket."
+    }
+  },
+  "events": [
+    {
+      "id": "test.pro.1",
+      "title": "KILDARE",
+      "sub": "The last morning at home",
+      "beats": [
+        "The bag has been packed since Tuesday.",
+        "Your mother drives you to Dublin airport and talks about the weather the whole way.",
+        {
+          "say": "player",
+          "text": "I’ll call when I land."
+        },
+        {
+          "do": {
+            "m": {
+              "nerve": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.y1.arrival",
+      "title": "ROOM 9",
+      "sub": "Tracen Academy · Dormitory",
+      "at": {
+        "programYear": 1,
+        "turn": 0
+      },
+      "beats": [
+        "The other bed is already made, with the corners tucked under.",
+        "ines: You’re Vale. I’m Rook. Lights out at nine.",
+        {
+          "choice": [
+            {
+              "text": "Fine by me.",
+              "do": {
+                "bond": {
+                  "ines": 5
+                }
+              },
+              "then": [
+                "ines: Good."
+              ]
+            },
+            {
+              "text": "Nine is early.",
+              "do": {
+                "rivalry": {
+                  "ines": 5
+                }
+              },
+              "then": [
+                "ines: Then be quiet at nine."
+              ]
+            }
+          ]
+        },
+        {
+          "do": {
+            "meet": "ines"
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.y1.coach",
+      "title": "THE TRACK",
+      "sub": "First session",
+      "at": {
+        "programYear": 1,
+        "turn": 2
+      },
+      "beats": [
+        "hale: Again. And this time keep your head still.",
+        {
+          "check": {
+            "stat": "willpower",
+            "dc": 300
+          },
+          "pass": [
+            "You keep it still the whole lap.",
+            {
+              "do": {
+                "m": {
+                  "nerve": 8
+                }
+              }
+            }
+          ],
+          "fail": [
+            "Your head comes up at the bend, like it always does.",
+            {
+              "do": {
+                "m": {
+                  "nerve": -5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test.nerve.low",
+      "title": "THE GATE",
+      "trigger": "turn",
+      "when": {
+        "meter": "nerve",
+        "lt": 20
+      },
+      "once": true,
+      "beats": [
+        "You can’t get into the starting gate at practice. Your legs won’t go in.",
+        "ines: Breathe out first. Then walk.",
+        {
+          "do": {
+            "m": {
+              "nerve": 10
+            },
+            "bond": {
+              "ines": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "test.social.ines",
+      "pool": "social:ines",
+      "title": "ROOM 9",
+      "beats": [
+        "Ines is ironing a shirt that doesn’t need it.",
+        "ines: Sit. You can watch."
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "test.end.steady",
+      "title": "STEADY",
+      "tier": "GOOD",
+      "priority": 10,
+      "hint": "Retire with Nerve 70 or higher.",
+      "when": {
+        "meter": "nerve",
+        "gte": 70
+      },
+      "beats": [
+        "She raced until she didn’t want to, and she never missed the gate again.",
+        {
+          "card": "ENDING · STEADY"
+        }
+      ]
+    },
+    {
+      "id": "test.end.home",
+      "title": "HOME",
+      "tier": "PLAIN",
+      "priority": 0,
+      "beats": [
+        "She went back to Kildare and rode out the young ones every morning.",
+        {
+          "card": "ENDING · HOME"
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "program": {
+      "rules": {
+        "1": {
+          "items": [
+            {
+              "label": "Win any race",
+              "ok": "wins >= 1"
+            },
+            {
+              "label": "Finish top 3 in a graded race, or win one",
+              "ok": "gradedWins >= 1 || g1Top3 >= 1"
+            }
+          ]
+        },
+        "default": {
+          "items": [
+            {
+              "label": "Win a graded race",
+              "ok": "gradedWins >= 1"
+            }
+          ]
+        }
+      }
+    },
+    "winCondition": "summit",
+    "objectives": [
+      {
+        "id": "first_win",
+        "label": "Win a race",
+        "when": {
+          "wins": {
+            "gte": 1
+          }
+        },
+        "reward": {
+          "m": {
+            "money": 5000
+          }
+        }
+      }
+    ]
+  },
+  "logic": [
+    {
+      "id": "nerve.win",
+      "trigger": "raceResult",
+      "when": {
+        "expr": "won"
+      },
+      "do": {
+        "m": {
+          "nerve": 4
+        }
+      },
+      "quiet": true
+    },
+    {
+      "id": "nerve.loss",
+      "trigger": "raceResult",
+      "when": {
+        "expr": "!won && place > 5"
+      },
+      "do": {
+        "m": {
+          "nerve": -3
+        }
+      },
+      "quiet": true
+    }
+  ],
+  "academies": {
+    "kildare": {
+      "name": "Kildare Academy",
+      "short": "Kildare",
+      "place": "Kildare, Ireland",
+      "attend": true,
+      "faction": {
+        "on": true,
+        "colors": "grey & green",
+        "motto": "Hold the line.",
+        "country": "IE",
+        "tier": 2,
+        "ancestors": [
+          {
+            "id": "kil_founder",
+            "name": "Maeve Kildare",
+            "note": "Founder.",
+            "factors": {
+              "stamina": 2,
+              "willpower": 1
+            }
+          }
+        ]
+      }
+    },
+    "rook": {
+      "name": "Rook Stables",
+      "short": "Rook",
+      "hail": {
+        "on": true,
+        "like": "house",
+        "hint": "Ines’s family yard. Europe covered."
+      }
+    }
+  },
+  "romance": {
+    "couples": [
+      {
+        "a": "ines",
+        "b": "hale",
+        "chance": 0.5
+      }
+    ]
+  },
+  "advanced": [
+    {
+      "id": "team.setup",
+      "name": "Team: window and button",
+      "trigger": "init",
+      "code": "wfs.data.team ||= { name: 'Team Vale', points: 0 };\nwfs.ui.statusWindow({ id: 'team', title: 'TEAM', render: () => `${wfs.data.team.name}\\nPoints: ${wfs.data.team.points}` });\nwfs.ui.hubButton({ id: 'team.rally', label: 'Team talk', desc: 'Team points +1. Free.', onClick: (w) => { w.data.team.points += 1; } });"
+    },
+    {
+      "id": "team.points",
+      "name": "Team: points from races",
+      "trigger": "raceResult",
+      "code": "if (wfs.vars.place <= 3) wfs.data.team.points += 4 - wfs.vars.place;"
+    },
+    {
+      "id": "broken",
+      "name": "Broken on purpose",
+      "trigger": "yearEnd",
+      "code": "throw new Error('boom (test)');"
+    }
+  ],
+  "traits": {
+    "insomniac": {
+      "name": "Insomniac",
+      "kind": "curse",
+      "parts": [
+        {
+          "kind": "when",
+          "on": "turnStart",
+          "chance": 30,
+          "do": {
+            "m": {
+              "energy": -15
+            }
+          },
+          "cue": "You were up until four again."
+        },
+        {
+          "kind": "mod",
+          "what": "meterRise",
+          "target": "energy",
+          "dir": "lower",
+          "pct": 20
+        }
+      ]
+    },
+    "pumped": {
+      "name": "Pumped Up",
+      "kind": "gift",
+      "parts": [
+        {
+          "kind": "mod",
+          "what": "statGain",
+          "target": "*",
+          "dir": "raise",
+          "pct": 10,
+          "while": {
+            "meter": "stress",
+            "lt": 40
+          }
+        },
+        {
+          "kind": "when",
+          "on": "raceResult",
+          "if": {
+            "expr": "won"
+          },
+          "do": {
+            "m": {
+              "energy": 10
+            }
+          },
+          "cue": "Still buzzing from the win."
+        },
+        {
+          "kind": "when",
+          "on": "action:rest",
+          "chance": 50,
+          "do": {
+            "m": {
+              "stress": -3
+            }
+          },
+          "cue": "You shadowbox in your room for a while."
+        }
+      ]
+    }
+  },
+  "shop": {
+    "remove": [
+      "earplugs"
+    ]
+  }
+}

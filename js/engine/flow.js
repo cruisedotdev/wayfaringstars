@@ -2,7 +2,7 @@
 // drives the browser and the headless simulator (tools/sim.mjs).
 //
 // io contract (all async):
-//   sceneStart(meta) sceneEnd(meta) line(l) art(a) card(c) effects(lines) check(c) choose({prompt, options}) → index
+//   sceneStart(meta) sceneEnd(meta) line(l) card(c) effects(lines) check(c) choose({prompt, options}) → index
 //   notify(text)  checkpoint()  hub(model) → selection  evening(model) → selection  recap(model)
 //   raceStart(view, paddock)  raceDecision(view, options) → tacticId  racePhase(view, lines, {part})  raceResult(result, summary)
 //   qte(spec) → { t } (ms into the wave) | { level } | { timeout: true }   (see engine/qte.js)
@@ -11,6 +11,8 @@
 // A career turn: turn start (money, morning, withdrawal, dread, the cast's own turns, events,
 // cravings) → hub (free actions, then one day action) → evening → turn end (world, bets, vices,
 // debt, diary, month-end recap, year end).
+import { setupComponents, runComponents } from './components.js';
+import { traitFactor } from './traitparts.js';
 import { playEvent, fmt } from './scenes.js';
 import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
 import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
@@ -30,9 +32,13 @@ import { romanceTick } from './romance.js';
 import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
 import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
+import { reaction } from './blocks.js';
+import { fireRules, watchRules } from './rules.js';
 
 export async function runGame(game, io) {
   const s = game.state;
+  // A disc's advanced components: compiled once per load, then their 'init' (engine/components.js).
+  if (setupComponents(game)) await runComponents(game, io, 'init');
   let guard = 0;
   while (!s.pendingEnding && s.time.phase !== 'ended' && guard++ < 5000) {
     if (s.time.phase === 'pre') await prologueTurn(game, io);
@@ -43,11 +49,13 @@ export async function runGame(game, io) {
 
 async function prologueTurn(game, io) {
   const s = game.state;
-  const ids = game.path.prologue;
+  const ids = game.path.prologue || [];
   await io.checkpoint();
-  const ev = eventById(game, ids[s.time.pre]);
-  await playEvent(game, io, ev, { prologue: s.time.pre + 1, prologueTotal: ids.length });
-  s.time.pre += 1;
+  if (s.time.pre < ids.length) {
+    const ev = eventById(game, ids[s.time.pre]);
+    await playEvent(game, io, ev, { prologue: s.time.pre + 1, prologueTotal: ids.length });
+    s.time.pre += 1;
+  }
   if (s.time.pre >= ids.length) {
     s.time.phase = 'program';
     s.time.step = 'start';
@@ -107,6 +115,8 @@ async function careerTurn(game, io) {
       const p = hijackChance(game, sel);
       const took = p > 0 && game.rng.next() < p ? await hijack(game, io, sel, applyEffects) : false;
       if (!took) await performAction(game, io, sel, (race, opts) => runRace(game, io, race, opts));
+      // The action moment (rules on `action:<id>`, e.g. modular traits). Canon has none.
+      if (!took && !s.pendingEnding) await fireRules(game, io, `action:${sel.action}`, {}, { action: sel.action, stat: sel.stat || null });
       break;
     }
     if (s.flags.retiredEarly) { s.pendingEnding = resolveEnding(game); return; }
@@ -169,6 +179,9 @@ async function beginTurn(game, io) {
     const lines = applyEffects(game.path.hooks.turnStart(game), game.ctx());
     if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
   }
+  await fireRules(game, io, 'turnStart');
+  await watchRules(game, io);
+  if (s.pendingEnding) return;
   // A letter back from home, a couple of turns after sending money.
   if (s.flags.homeReplyAt && s.flags.homeReplyAt <= s.absTurn) {
     s.flags.homeReplyAt = 0;
@@ -255,6 +268,7 @@ function raceDayStats(game) {
   if (s.raceDrink) { for (const k of ['speed', 'intelligence', 'strength']) mult(k, 0.95); noise *= 0.4; labels.push('a drink'); }
   if (s.owned?.shoes) { mult('speed', 1.025); mult('strength', 1.015); }
   if (s.owned?.earplugs) noise *= 0.88;
+  if (game.content.traitParts) for (const k of Object.keys(st)) { const f = traitFactor(game, 'raceStat', k); if (f !== 1) mult(k, f); }
   if (s.raceMods) {
     for (const [k, v] of Object.entries(s.raceMods.stats || {})) mult(k, v);
     noise *= s.raceMods.noise ?? 1;
@@ -276,7 +290,7 @@ export async function runRace(game, io, race, opts = {}) {
     await io.check({ label: 'Willpower', chance: odds, success: ok });
     if (!ok) {
       await io.line({ text: 'Your legs won’t take you in. You just stand there, shaking, until two attendants walk you off the track.', style: 'narr' });
-      await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...(game.meterDef('worth') ? { worth: -3 } : {}) } }, game.ctx()));
+      await io.effects(applyEffects({ m: { standing: -3, stress: 5, ...reaction(game, 'gateRefusal') } }, game.ctx()));
       await io.sceneEnd({});
       game.log(`Wouldn’t go into the gate for the ${race.name}.`);
       s.ranRaceId = race.id; // already paid for it in standing; no second penalty as a scratch
@@ -289,6 +303,7 @@ export async function runRace(game, io, race, opts = {}) {
   const cost = travelCost(game, race);
   if (cost) game.addMeter('money', -cost);
   s.ranRaceId = race.id;
+  await fireRules(game, io, 'raceBefore', { race }, { raceId: race.id, grade: race.grade });
   const size = { G1: 16, G2: 14, G3: 14 }[race.grade] || (race.kind === 'debut' ? 10 : 12);
   const ids = fieldFor(game, race).slice(0, size - 1);
   // A path can break into this race (path.raceInterrupt → { event, at, runner }): `runner` joins the
@@ -372,6 +387,15 @@ export async function runRace(game, io, race, opts = {}) {
     const order = [...rest, ...(dq ? [{ ...dq, behindM: tail + 50, marginM: 50, dq: true }] : []), { ...me, behindM: tail + 60, marginM: 60, dnf: true }].map((r, i) => ({ ...r, place: i + 1 }));
     result = { ...result, order, dnf: true };
   }
+  // Test mode (editor): the next race result forced to a place. Never set outside a test.
+  if (game.testForce?.place && !dnf) {
+    const want = Math.max(1, Math.min(result.order.length, game.testForce.place));
+    game.testForce = null;
+    const me = result.order.find((r) => r.isPlayer);
+    const rest = result.order.filter((r) => !r.isPlayer);
+    rest.splice(want - 1, 0, me);
+    result = { ...result, order: rest.map((r, i) => ({ ...r, place: i + 1, behindM: i === 0 ? 0 : (r.behindM || i * 0.5) })) };
+  }
   const summary = applyRaceResult(game, race, result, tactics);
   if (dnf) summary.rec.dnf = true;
   s.lastPlayerRun = race.generated ? null : { raceId: race.id, result: result.order.map((r) => ({ id: r.isPlayer ? 'player' : r.id, name: r.name, place: r.place, gapM: r.behindM })) };
@@ -384,7 +408,12 @@ export async function runRace(game, io, race, opts = {}) {
     game.log(`${race.name}: did not finish.`);
     await io.notify(['Did not finish.', ...summary.lines.map((l) => l.text)].join(' · '));
   } else await io.raceResult(result, summary);
-  await recklessAftermath(game, io, tactics);
+  await tacticAftermath(game, io, tactics);
+  {
+    const r = summary.rec;
+    await fireRules(game, io, 'raceResult', { race, lastRace: r }, { raceId: race.id, grade: race.grade, place: r.place, won: r.place === 1, field: r.field, dnf: !!dnf });
+    if (s.pendingEnding) return;
+  }
   // Broken off mid-race: the story already said what happened; no papers, no scalps.
   if (dnf) return;
   // First time beating one of the world's top five: her scene (trigger 'scalp', gated on the
@@ -478,6 +507,7 @@ async function endTurn(game, io) {
     if (!climbs.some((c) => c.summit)) {
       const ev = triggered(game, 'rankmark', { mark: best }, 1)[0];
       if (ev) await playEvent(game, io, ev, { mark: best });
+      await fireRules(game, io, 'rankMark', { mark: best }, { mark: best });
     }
   }
   for (const c of climbs) {
@@ -485,7 +515,9 @@ async function endTurn(game, io) {
     const ev = triggered(game, c.summit ? 'summit' : 'tier', { climb: c }, 1)[0];
     if (ev) await playEvent(game, io, ev, { climb: c });
     // World No.1 is the end of the road: the game closes on it.
-    if (c.summit) {
+    if (c.summit) await fireRules(game, io, 'summit');
+    // (A disc can keep going past it: goals.winCondition 'none' → config.world.summitEnds false.)
+    if (c.summit && game.content.config.world?.summitEnds !== false) {
       s.flags.summitEnd = true;
       if (!s.pendingEnding) s.pendingEnding = resolveEnding(game);
       return;
@@ -501,13 +533,19 @@ async function endTurn(game, io) {
     if (s.time.turn % 2 === 1 && W.trickle) applyEffects({ roofs: { all: W.trickle } }, game.ctx());
   }
   if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
+  await fireRules(game, io, 'turnEnd');
+  await watchRules(game, io);
   for (const n of viceTurnEnd(game)) await io.notify(n);
   const short = sweepDebt(game);
   if (short) await io.notify(short);
   writeDiary(game, fmt);
   s.invites = [];
   if (s.pendingEnding) return;
-  // Month end: the recap.
+  // Month end: rules, then the recap.
+  if (s.time.turn % 2 === 1) {
+    await fireRules(game, io, 'monthEnd');
+    if (s.pendingEnding) return;
+  }
   if (s.time.turn % 2 === 1 && io.recap) {
     const m = recapModel(game);
     if (m) await io.recap(m);
@@ -527,6 +565,8 @@ async function yearEnd(game, io) {
   const s = game.state;
   const cfg = game.content.config;
   for (const ev of triggered(game, 'year_end', {}, 2)) { await playEvent(game, io, ev); if (s.pendingEnding) return; }
+  await fireRules(game, io, 'yearEnd');
+  if (s.pendingEnding) return;
   if (s.time.phase === 'program') {
     const rev = programReview(game);
     s.career.reviews.push({ year: rev.year, pass: rev.pass, items: rev.items });
@@ -537,11 +577,13 @@ async function yearEnd(game, io) {
       s.flags.expelled = true;
       const ev = triggered(game, 'expelled', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
+      await fireRules(game, io, 'expelled');
     } else if (rev.year >= cfg.programYears) {
       s.career.status = 'graduate';
       const ev = triggered(game, 'graduation', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
-      if (!s.career.hail) await hailChoice(game, io);
+      await fireRules(game, io, 'graduation');
+      if (!s.career.hail) { await hailChoice(game, io); await fireRules(game, io, 'hail', {}, { hail: s.career.hail }); }
       s.time.phase = 'post';
     } else {
       s.time.programYear += 1;
@@ -552,6 +594,7 @@ async function yearEnd(game, io) {
     if (idx === 1) {
       const ev = triggered(game, 'retire', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);
+      await fireRules(game, io, 'retire');
       s.pendingEnding = resolveEnding(game);
       return;
     }
@@ -560,16 +603,22 @@ async function yearEnd(game, io) {
   if (lines.length) await io.notify(`NEW YEAR ${s.time.year}: ${lines.map((l) => l.text).join(' · ')}`);
 }
 
-// Numb Lüft's reckless tactics cost something after the line: the stewards, or her legs.
-async function recklessAftermath(game, io, tactics) {
+// Tactics with a cost after the line (content/tactics.js `after`; canon: the reckless moves bring
+// the stewards, or cost her legs). Checked in catalogue order, each tactic once.
+async function tacticAftermath(game, io, tactics) {
   const lines = [];
-  if (tactics.includes('barge') && game.rng.next() < 0.45) {
-    lines.push('Stewards’ inquiry: you went through them.', ...applyEffects({ m: { standing: -8, honor: -3 } }, game.ctx()).map((l) => l.text));
-  }
-  if (tactics.includes('redline')) {
-    const eff = { m: { energy: -15 } };
-    if (game.rng.next() < 0.3) eff.injury = { name: 'Torn hamstring', turns: 3 };
-    lines.push(...applyEffects(eff, game.ctx()).map((l) => l.text));
+  const done = new Set();
+  for (const seg of Object.values(game.content.tactics)) {
+    for (const t of seg) {
+      const a = t.after;
+      if (!a || done.has(t.id) || !tactics.includes(t.id)) continue;
+      done.add(t.id);
+      if (a.chance != null && !(game.rng.next() < a.chance)) continue;
+      const eff = { m: { ...(a.m || {}), ...(a.reaction ? reaction(game, a.reaction) : {}) } };
+      if (a.injury && game.rng.next() < a.injury.chance) eff.injury = { name: a.injury.name, turns: a.injury.turns };
+      if (a.note) lines.push(a.note);
+      lines.push(...applyEffects(eff, game.ctx()).map((l) => l.text));
+    }
   }
   if (lines.length) await io.notify(lines.join(' · '));
 }
@@ -582,7 +631,12 @@ async function hailChoice(game, io) {
     { id: 'house', text: `Hail ${house?.name || 'your old bloodline'} and run under your family’s name again.`, hint: 'House inheritance · stipend · European travel covered' },
     { id: 'tracen', text: 'Hail Tracen and make the academy your bloodline.', hint: 'Eclipse’s inheritance · stipend · best training · all travel covered' },
   ];
+  // A disc's own school (path.school, from its academies) stands where Tracen does.
+  const school = game.path.school;
+  if (school) base[1] = { id: 'tracen', text: school.hailText || `Hail ${school.short || school.name} and make the academy your bloodline.`, hint: school.hailHint || 'The school’s inheritance · stipend · best training · all travel covered', tag: `${school.short || school.name} Alumna`, name: school.name };
   const extra = (game.path.hailOptions || []).filter((o) => !o.if || evalCond(o.if, ctx));
+  // No house to go back to (a disc protagonist with house 'none'): no house option.
+  if (!house || s.house === 'none') base.splice(0, 1);
   const opts = [...base.filter((b) => !(game.path.hailOptions || []).some((o) => o.replaces === b.id && (!o.if || evalCond(o.if, ctx)))), ...extra];
   await io.sceneStart({ id: 'sys.hail', title: 'THE HAILING', sub: 'Graduation · WS Program', card: true, kind: 'system' });
   await io.line({ text: 'The three years are over. Now comes the hailing. This is important. You stand up in front of everyone and say, out loud, whose name you’ll run under from now on.', style: 'narr' });
@@ -595,6 +649,9 @@ async function hailChoice(game, io) {
   }) });
   const pick = opts[idx];
   s.career.hail = pick.hail || pick.id;
+  // Names to show for it (a disc's school or academy); canon has none.
+  if (pick.tag) s.career.hailTag = pick.tag;
+  if (pick.name) s.career.hailName = pick.name;
   game.path.onHail?.(game, s.career.hail);
   // Running under a name again: the house or the academy vouches for you.
   const hs = (game.path.hailStanding || game.content.config.standing?.hail || {})[s.career.hail];

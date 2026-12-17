@@ -1,7 +1,7 @@
-// Persistence: settings, save slots (gzip+base64 when the browser supports it), export codes, codex.
+// Persistence: settings, save slots (IndexedDB; gzip+base64 codes), export codes, codex.
 import { sfx } from './sfx.js';
+import { openDB, storageError } from './db.js';
 const NS = 'wfs.';
-export const SLOTS = 3;
 
 // ── settings ──
 const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true };
@@ -51,48 +51,96 @@ export async function unpack(str) {
 }
 
 // ── slots ──
-export function slotMeta() {
-  try { return JSON.parse(localStorage.getItem(NS + 'slots') || '{}'); } catch { return {}; }
+// Ten slots in IndexedDB (ui/db.js), shared by canon and discs. slotMeta() is synchronous: the
+// metadata is cached in memory by initStore() at boot and kept current by every write.
+// v1.x kept three slots in localStorage (wfs.save.N + wfs.slots). The first v2.0 boot copies them
+// into slots 1–3 and leaves the old keys until each copied save has loaded once.
+export const SLOTS = 10;
+let DB = null;
+let META = {};
+const LS_SLOTS = () => { try { return JSON.parse(localStorage.getItem(NS + 'slots') || '{}'); } catch { return {}; } };
+
+export async function initStore() {
+  DB = await openDB();
+  if (!DB.persistent) { META = LS_SLOTS(); return; }
+  const mig = await DB.get('kv', 'lsMigrated');
+  if (!mig) {
+    const old = LS_SLOTS();
+    const moved = [];
+    for (let n = 1; n <= 3; n++) {
+      const data = localStorage.getItem(NS + 'save.' + n);
+      if (!data || !old[n]) continue;
+      try {
+        const state = await unpack(data);
+        await DB.put('saves', { slot: n, state, meta: old[n] });
+        moved.push(n);
+      } catch (e) { console.warn(`Couldn't move save slot ${n}:`, e); }
+    }
+    await DB.put('kv', { key: 'lsMigrated', value: { at: Date.now(), pending: moved } });
+  }
+  META = {};
+  for (const r of await DB.all('saves')) META[r.slot] = r.meta;
 }
-function setSlotMeta(m) { localStorage.setItem(NS + 'slots', JSON.stringify(m)); }
+
+export function slotMeta() { return META; }
 
 export async function writeSlot(slot, state, meta) {
-  const data = await pack(state);
-  try {
-    localStorage.setItem(NS + 'save.' + slot, data);
-  } catch (e) {
-    throw new Error('Browser storage is full. Export your save or delete a slot. (' + e.message + ')');
+  const m = { ...meta, updated: Date.now() };
+  if (!DB?.persistent) {
+    const data = await pack(state);
+    try { localStorage.setItem(NS + 'save.' + slot, data); } catch (e) { throw storageError(e); }
+    m.size = data.length;
+    META[slot] = m;
+    localStorage.setItem(NS + 'slots', JSON.stringify(META));
+    return;
   }
-  const all = slotMeta();
-  all[slot] = { ...meta, updated: Date.now(), size: data.length };
-  setSlotMeta(all);
+  await DB.put('saves', { slot: Number(slot), state, meta: m });
+  META[slot] = m;
 }
 
 export async function readSlot(slot) {
-  const data = localStorage.getItem(NS + 'save.' + slot);
-  if (!data) return null;
-  return unpack(data);
+  if (!DB?.persistent) {
+    const data = localStorage.getItem(NS + 'save.' + slot);
+    return data ? unpack(data) : null;
+  }
+  const r = await DB.get('saves', Number(slot));
+  if (!r) return null;
+  // A save copied from localStorage has now loaded once: the old copy can go.
+  const mig = await DB.get('kv', 'lsMigrated');
+  if (mig?.value?.pending?.includes(Number(slot))) {
+    localStorage.removeItem(NS + 'save.' + slot);
+    mig.value.pending = mig.value.pending.filter((n) => n !== Number(slot));
+    const old = LS_SLOTS();
+    delete old[slot];
+    localStorage.setItem(NS + 'slots', JSON.stringify(old));
+    await DB.put('kv', mig);
+  }
+  return r.state;
 }
 
-export function deleteSlot(slot) {
-  localStorage.removeItem(NS + 'save.' + slot);
-  const all = slotMeta();
-  delete all[slot];
-  setSlotMeta(all);
+export async function deleteSlot(slot) {
+  if (!DB?.persistent) {
+    localStorage.removeItem(NS + 'save.' + slot);
+    delete META[slot];
+    localStorage.setItem(NS + 'slots', JSON.stringify(META));
+    return;
+  }
+  await DB.del('saves', Number(slot));
+  delete META[slot];
 }
 
 export function firstFreeSlot() {
-  const m = slotMeta();
-  for (let i = 1; i <= SLOTS; i++) if (!m[i]) return i;
+  for (let i = 1; i <= SLOTS; i++) if (!META[i]) return i;
   return null;
 }
 
 export function lastSlot() {
-  const m = slotMeta();
   let best = null;
-  for (const [k, v] of Object.entries(m)) if (!v.ended && (!best || v.updated > m[best].updated)) best = k;
+  for (const [k, v] of Object.entries(META)) if (!v.ended && (!best || v.updated > META[best].updated)) best = k;
   return best;
 }
+
+export function getDB() { return DB; }
 
 export async function exportCode(state) { return 'WS1:' + (await pack(state)).replace(/^Z:/, ''); }
 

@@ -2,8 +2,9 @@
 //
 // The theme is the one belonging to the highest world-ranked runner in the field who has one (the
 // themes are the records' songs, content/records.js). Never the player's own character's: hers plays
-// at the end of the run, on the ending screen. The Königsstätten Krönungsrennen always plays König's,
-// whether she runs or not (unless the player is König). It fades in when the race screen opens and
+// at the end of the run, on the ending screen. A race with a `theme` (a cast id) always plays that
+// character's song, whether she runs or not, unless the player is her (canon: the Königsstätten
+// Krönungsrennen plays König's). It fades in when the race screen opens and
 // fades out as the result comes up (or a scene breaks in, or the game is left).
 //
 // The visualizer fills the back of the screen: thin dark-grey bars, low to high frequencies left to
@@ -14,7 +15,6 @@ import { music } from './music.js';
 import { sfx } from './sfx.js';
 import { standings } from '../engine/world.js';
 
-const CORONATION = 'konigsstatten-kronungsrennen';
 const FFT = 2048;
 const F_LO = 35;
 const F_HI = 14000;
@@ -31,7 +31,7 @@ export function raceTheme(game, race, paddock) {
   const song = {};
   for (const r of Object.values(game.content.records || {})) if (r.cast && r.song) song[r.cast] = r.song;
   const me = game.state.speaker || game.path.speaker;
-  if (race.id === CORONATION && me !== 'konig') return song.konig || null;
+  if (race.theme && me !== race.theme) return song[race.theme] || null;
   const runners = paddock.filter((p) => !p.isPlayer && p.cast && p.id !== me && song[p.id]);
   if (!runners.length) return null;
   const rank = {};

@@ -25,7 +25,8 @@ const HEARS = { notTrait: 'silence' };
 
 // Morning states: rolled at the start of every turn. The first match by priority wins.
 //   when / chance: conditions (see conditions.js; `hangover`, `withdrawal`, `slept` are handy here)
-//   mods: { energy, stress, worth, train (gain mult), fail (+fail chance), race: { stats, noise } }
+//   mods: { energy, stress, train (gain mult), fail (+fail chance), race: { stats, noise } }; any other
+//   key that names a meter moves that meter (canon: worth)
 //   text: lines (strings, or { when, text } variants); one is picked. Variants that match win most
 //   of the time, so sound lines are variants (gated on hearing) with a deaf one beside them.
 export const MORNINGS = [

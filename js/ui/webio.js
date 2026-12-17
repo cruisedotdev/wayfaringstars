@@ -92,7 +92,17 @@ export class WebIO {
     });
   }
 
+  // A disc component's box (engine/components.js wfs.ui.modal): resolves with the button's index.
+  componentModal(spec = {}) {
+    const buttons = [].concat(spec.buttons || ['OK']);
+    return modal((close) => win(spec.title || 'DISC', [
+      ...String(spec.text || '').split('\n').map((t) => h('p', t)),
+      h('div.actions', buttons.map((b, i) => btn(String(b), () => close(i), { cls: i === buttons.length - 1 ? 'on' : '' }))),
+    ]), { dismissable: false });
+  }
+
   async showSave() {
+    if (this.app.test) { toast('Test runs aren’t saved.', 'info'); return; }
     const s = this.game.state;
     const code = await exportCode(s);
     const meta = slotMeta()[this.app.slot];
@@ -171,8 +181,7 @@ export class WebIO {
     const isStory = meta.card && meta.kind !== 'action';
     if (isStory && this.skipBtn && !this.settings.skipSeen) { this.skip = false; this.skipBtn.classList.remove('on'); }
     if (isStory) {
-      const art = meta.art ? this.game.content.art[meta.art] : null;
-      const tc = h('div.titlecard', art ? h('pre', art.replace(/^\n/, '')) : null, h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
+      const tc = h('div.titlecard', h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
       st.append(tc);
       if (!this.skip) sfx.play('card');
       await this.waitAdvance('BEGIN', !this.skip);
@@ -238,12 +247,6 @@ export class WebIO {
     await this.waitAdvance();
   }
 
-  async art(a) {
-    const st = this.ensureStory();
-    st.append(h('div.art-block', h('pre', String(a.text).replace(/^\n/, '')), a.caption ? h('div.cap', a.caption) : null));
-    this.scrollDown();
-    this.dirty = true;
-  }
 
   async card(c) {
     const st = this.ensureStory();
@@ -341,8 +344,9 @@ export class WebIO {
     this.renderTopbar();
     const s = this.game.state;
     for (const n of s.notices.splice(0)) toast(n.text, n.kind);
+    if (this.app.test) return; // test runs never save
     try {
-      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
+      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, disc: s.disc?.title || null, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
     } catch (e) {
       toast(`Autosave failed: ${e.message}`, 'big');
     }
@@ -353,7 +357,9 @@ export class WebIO {
     this.story = null;
     this.renderTopbar();
     return new Promise((resolve) => {
-      renderHub(this, model, resolve);
+      // Kept for test mode (ui/testmode.js), which can act at the hub from outside.
+      this.atHub = { model, resolve: (v) => { this.atHub = null; resolve(v); } };
+      renderHub(this, model, this.atHub.resolve);
     });
   }
 

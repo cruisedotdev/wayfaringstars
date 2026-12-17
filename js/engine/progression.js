@@ -1,10 +1,10 @@
 // Career progression: race rewards, year reviews, aging, inheritance, leaderboard climbing, endings.
-import { STAT_IDS, statById } from '../content/stats.js';
 import { applyEffects } from './effects.js';
 import { evalCond, castIs } from './conditions.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
+import { num, evalExpr } from './expr.js';
 
 // ───────────────────────── races ─────────────────────────
 
@@ -104,7 +104,9 @@ export function programReview(game) {
   const rules = game.content.config.programRules;
   const rule = rules[s.time.programYear] || rules.default;
   const y = yearSummary(game);
-  const items = rule.check(y);
+  // Canon writes the check as code; a disc as data: items [{ label, ok: 'expression' }] reading the
+  // year summary (wins, gradedWins, minorGradedWins, g1Wins, g1Top3, starts).
+  const items = rule.check ? rule.check(y) : (rule.items || []).map((it) => ({ label: it.label, ok: !!evalExpr(it.ok, game.ctx({ vars: y })) }));
   const pass = items.every((i) => i.ok);
   return { year: s.time.programYear, lines: rule.lines, items, pass, summary: y };
 }
@@ -135,11 +137,11 @@ export function rollYear(game) {
   if (eff) lines.push(...applyEffects(eff, game.ctx()));
   if (eff && eff.roofs.all < 0) {
     // past the peak: stats above their ceiling erode
-    for (const k of STAT_IDS) {
+    for (const k of game.content.statIds) {
       if (s.stats[k] > s.roofs[k]) {
         const loss = Math.ceil((s.stats[k] - s.roofs[k]) / 2);
         s.stats[k] -= loss;
-        lines.push({ text: `−${loss} ${statById[k].name} (age)`, tone: 'down' });
+        lines.push({ text: `−${loss} ${game.content.statById[k].name} (age)`, tone: 'down' });
       }
     }
   }
@@ -152,14 +154,20 @@ export function inheritanceSources(game) {
   const s = game.state;
   const p = game.path;
   if (s.time.phase === 'post' && s.career.hail) {
-    if (s.career.hail === 'tracen') return [{ id: 'eclipse', strength: 1 }];
+    if (s.career.hail === 'tracen') return [{ id: game.path.school?.inherit || 'eclipse', strength: 1 }];
     if (s.career.hail === 'house') {
       const h = game.content.houses[s.house];
       return (h?.ancestors || []).map((a) => ({ id: a.id, strength: 0.45 }));
     }
     return [];
   }
-  return p.inheritance ? p.inheritance.sources(game) : [];
+  // path.inheritance.sources: canon code (a function), or data: [{ id, when, strength }] where
+  // strength is a number or { expr }.
+  const src = p.inheritance?.sources;
+  if (!src) return [];
+  if (typeof src === 'function') return src(game);
+  const ctx = game.ctx();
+  return src.filter((x) => evalCond(x.when, ctx)).map((x) => ({ id: x.id, strength: num(x.strength ?? 1, ctx) }));
 }
 
 export function inheritanceEffects(game, sources) {
@@ -264,6 +272,7 @@ export function careerSummary(game) {
     money: s.m.money,
     renown: s.m.renown,
     hail: s.career.hail,
+    ...(s.career.hailName ? { hailName: s.career.hailName } : {}),
     status: s.career.status,
     stats: { ...s.stats },
     bonds: Object.entries(s.bonds).filter(([, b]) => b.met).map(([id, b]) => ({ id, name: game.name(id), ...b })),

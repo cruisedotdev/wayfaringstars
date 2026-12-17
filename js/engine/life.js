@@ -1,8 +1,6 @@
 // Day-to-day systems that sit around the turn: morning states, lingering stress, stress tiers,
 // stat milestones, full-screen cards, the month-end recap, the diary and the inner voice.
 import { evalCond, stressTierOf } from './conditions.js';
-import { MORNINGS, MILESTONES } from '../content/life.js';
-import { STAT_IDS, statById } from '../content/stats.js';
 import { addDiary } from './inbox.js';
 import { turnDate } from './calendar.js';
 import { fmtMoney } from './util.js';
@@ -23,10 +21,12 @@ function pickText(game, list, ctx) {
   return t == null ? '' : typeof t === 'string' ? t : t.text;
 }
 
+const MORNING_KEYS = new Set(['energy', 'stress', 'train', 'fail', 'race']);
+
 export function rollMorning(game) {
   const s = game.state;
   const ctx = game.ctx();
-  const list = [...(game.path.mornings || []), ...MORNINGS]
+  const list = [...(game.path.mornings || []), ...game.content.mornings]
     .filter((m) => !m.path || m.path === s.pathId)
     .sort((a, b) => (b.priority || 0) - (a.priority || 0));
   let pick = null;
@@ -37,13 +37,14 @@ export function rollMorning(game) {
     pick = m;
     break;
   }
-  pick ||= MORNINGS[MORNINGS.length - 1];
+  pick ||= game.content.mornings[game.content.mornings.length - 1];
   const mods = (typeof pick.mods === 'function' ? pick.mods(game) : pick.mods) || {};
   const text = pickText(game, pick.text, ctx);
   s.morning = { id: pick.id, label: pick.label, text, mods };
   if (mods.energy) game.addMeter('energy', mods.energy);
   if (mods.stress) game.addMeter('stress', mods.stress);
-  if (mods.worth && game.meterDef('worth')) game.addMeter('worth', mods.worth);
+  // Any other key that names a meter moves it (canon: Self-worth).
+  for (const [k, v] of Object.entries(mods)) if (!MORNING_KEYS.has(k) && v && typeof v === 'number' && game.meterDef(k)) game.addMeter(k, v);
   s.sleptEarly = false;
   return s.morning;
 }
@@ -72,7 +73,7 @@ export function lingerTick(game) {
 export function checkMilestones(game) {
   const s = game.state;
   const hit = [];
-  for (const m of [...MILESTONES, ...(game.path.milestones || [])]) {
+  for (const m of [...game.content.milestones, ...(game.path.milestones || [])]) {
     if (s.flags[`ms_${m.id}`]) continue;
     if ((s.stats[m.stat] ?? 0) < m.gte) continue;
     s.flags[`ms_${m.id}`] = true;
@@ -125,7 +126,7 @@ export function recapModel(game) {
   const r = s.recap;
   if (!r) return null;
   const now = snap(game);
-  const stats = STAT_IDS.map((k) => ({ id: k, name: statById[k].name, short: statById[k].short, from: r.from.stats[k], to: now.stats[k] }))
+  const stats = game.content.statIds.map((k) => ({ id: k, name: game.content.statById[k].name, short: game.content.statById[k].short, from: r.from.stats[k], to: now.stats[k] }))
     .filter((x) => x.from !== x.to);
   const meterKeys = ['energy', 'stress', 'renown', 'standing', ...Object.keys(game.path.meters || {}).filter((k) => game.path.meters[k].display !== 'hidden')];
   const meters = meterKeys.map((k) => ({ id: k, label: game.meterDef(k)?.label || k, from: Math.round(r.from.m[k] ?? 0), to: Math.round(now.m[k] ?? 0) }))

@@ -5,6 +5,7 @@
 // lowers alcohol on its own: it comes down through dry turns, resisting, help, and the quitting arc.
 import { withdrawalStage } from './conditions.js';
 import { checkChance, presence, retireYear } from './conditions.js';
+import { reaction } from './blocks.js';
 
 export function onDrink(game, amount) {
   const s = game.state;
@@ -77,7 +78,9 @@ export function noticeRolls(game, where, extraIds = []) {
     const b = s.bonds[id];
     if (!b?.met || !game.content.cast[id] || goneAway(game, id) || !presence(game, id).here) continue;
     let p = typeof p0 === 'function' ? p0(game) : p0;
-    if (id === 'khan' && (b.rstage ?? 0) >= 3) p = Math.min(0.95, p * 1.5);
+    // A partner notices more (world.noticeBoost: { castId: { rstage, mult, max } }).
+    const nb = game.content.noticeBoost?.[id];
+    if (nb && (b.rstage ?? 0) >= nb.rstage) p = Math.min(nb.max ?? 0.95, p * nb.mult);
     if (rng.next() < p) out.push(id);
   }
   for (const id of extraIds) if (!out.includes(id) && s.bonds[id]?.met && !goneAway(game, id) && presence(game, id).here && rng.next() < 0.35) out.push(id);
@@ -162,7 +165,7 @@ export async function raceDayDrink(game, io, race, applyEffects) {
     const seen = noticeRolls(game, 'race');
     if (seen.length) {
       lines.push(...suspect(game, seen, 2));
-      lines.push(...applyEffects({ m: { standing: -2, ...(game.meterDef('honor') ? { honor: -4 } : {}) } }, game.ctx()));
+      lines.push(...applyEffects({ m: { standing: -2, ...reaction(game, 'raceDrinkSeen') } }, game.ctx()));
       game.log(`Seen drinking before the ${race.name}.`);
     }
     await io.effects(lines);

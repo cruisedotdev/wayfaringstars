@@ -1,9 +1,10 @@
 // Money: stipend and rent, the Program's prize cut, debt and its interest, the shop, gifts and
 // money sent home. Free actions (shop, send home, repay) never use the turn.
-import { ITEMS, NEWEST, GIFT_PREFS, GIFT_BOND, GIFT_LINES_DEFAULT, SEND_HOME } from '../content/shop.js';
 import { evalCond } from './conditions.js';
 import { SeededRNG } from './rng.js';
 import { fmtMoney } from './util.js';
+import { reaction } from './blocks.js';
+import { applyEffects } from './effects.js';
 
 export function support(game) {
   const s = game.state;
@@ -64,24 +65,25 @@ export function prizeShare(game) {
 export function newestOf(game) {
   const s = game.state;
   const rng = new SeededRNG(`newest-${s.seed}-${s.time.year}-${Math.floor(s.time.turn / 2)}`);
-  return NEWEST[Math.floor(rng.next() * NEWEST.length)];
+  return game.content.newest[Math.floor(rng.next() * game.content.newest.length)];
 }
 
 // Item definition for an id, including rotating 'newest:<key>' items.
 export function itemDef(game, id) {
   if (String(id).startsWith('newest:')) {
     const k = id.slice(7);
-    const n = NEWEST.find((x) => x.id === k);
-    return { ...ITEMS.newest, id, base: 'newest', name: n?.name || 'Something new' };
+    const n = game.content.newest.find((x) => x.id === k);
+    return { ...game.content.items.newest, id, base: 'newest', name: n?.name || 'Something new' };
   }
-  return ITEMS[id] ? { ...ITEMS[id], id, base: id } : null;
+  return game.content.items[id] ? { ...game.content.items[id], id, base: id } : null;
 }
 
 export function shopModel(game) {
   const s = game.state;
   const ctx = game.ctx();
   const rows = [];
-  for (const [id, it] of Object.entries(ITEMS)) {
+  for (const [id, it] of Object.entries(game.content.items)) {
+    if (it.offSale) continue;   // a disc took it off sale (disc/compile.js shop.remove)
     if (it.req && !evalCond(it.req, ctx)) continue;
     if (it.kind === 'upgrade' && s.owned[id]) { rows.push({ id, ...it, owned: true }); continue; }
     if (it.rotating) {
@@ -91,7 +93,7 @@ export function shopModel(game) {
     }
     rows.push({ id, ...it, afford: s.m.money >= it.price, have: s.inv[id] || 0 });
   }
-  const home = game.path.sendHome ? SEND_HOME.map((o) => ({ ...o, afford: s.m.money >= o.amount })) : [];
+  const home = game.path.sendHome ? game.content.sendHome.map((o) => ({ ...o, afford: s.m.money >= o.amount })) : [];
   return { rows, home, sendHomeTo: game.path.sendHome?.to, debt: s.m.debt || 0, money: s.m.money, inv: Object.entries(s.inv).map(([id, n]) => ({ id, n, name: itemDef(game, id)?.name || id })) };
 }
 
@@ -111,13 +113,15 @@ export function buy(game, id) {
       if (s.injury) { s.injury.turns -= 1; if (s.injury.turns <= 0) { s.injury = null; lines.push({ text: 'Injury healed', tone: 'up' }); } }
     }
   } else { s.inv[id] = (s.inv[id] || 0) + 1; lines.push({ text: `+ ${it.name}`, tone: 'info' }); }
+  // A disc's items can carry effects of their own (canon's don't).
+  if (it.effects) lines.push(...applyEffects(it.effects, game.ctx()));
   game.log(`Bought: ${it.name} (${fmtMoney(it.price)}).`);
   return lines;
 }
 
 export function sendHome(game, idx) {
   const s = game.state;
-  const o = SEND_HOME[idx];
+  const o = game.content.sendHome[idx];
   if (!o || s.m.money < o.amount || !game.path.sendHome) return [];
   const key = `${s.time.year}-${Math.floor(s.time.turn / 2)}`;
   const already = s.sentHome[key] || 0;
@@ -131,7 +135,8 @@ export function sendHome(game, idx) {
   const st = already ? Math.round(o.stress / 2) : o.stress;
   game.addMeter('stress', st);
   if (st) lines.push({ text: `Stress ${st}`, tone: 'up' });
-  if (game.meterDef('worth') && !already) game.addMeter('worth', o.worth);
+  // Path meters the row moves (canon: Self-worth), on the first send each month.
+  if (!already) for (const [k, d] of Object.entries(o.m || {})) if (game.meterDef(k)) game.addMeter(k, d);
   if (!s.flags.homeReplyAt || s.flags.homeReplyAt < s.absTurn) s.flags.homeReplyAt = s.absTurn + 2;
   game.log(`Sent ${fmtMoney(o.amount)} to ${game.path.sendHome.to}.`);
   return lines;
@@ -141,7 +146,7 @@ export function sendHome(game, idx) {
 
 export function giftTier(game, castId, itemId) {
   const s = game.state;
-  const prefs = GIFT_PREFS[castId] || {};
+  const prefs = game.content.giftPrefs[castId] || {};
   const base = itemDef(game, itemId)?.base || itemId;
   if (prefs.repeatBored && (s.giftLog[castId] || []).includes(itemId)) return 'repeat';
   if ((prefs.love || []).includes(base)) return 'love';
@@ -150,9 +155,9 @@ export function giftTier(game, castId, itemId) {
   return 'neutral';
 }
 
-export function giftSpecial(castId, itemId) {
+export function giftSpecial(game, castId, itemId) {
   const base = String(itemId).split(':')[0];
-  return GIFT_PREFS[castId]?.special?.[base] || null;
+  return game.content.giftPrefs[castId]?.special?.[base] || null;
 }
 
 // Effects + a reaction line for a plain (non-special) gift.
@@ -163,13 +168,13 @@ export function giftOutcome(game, castId, itemId) {
   if (over) return over;
   const tier = giftTier(game, castId, itemId);
   const gl = game.path.giftLines || game.content.giftLines;
-  const lines = gl?.[castId]?.[tier] || GIFT_LINES_DEFAULT[tier];
+  const lines = gl?.[castId]?.[tier] || game.content.giftLinesDefault[tier];
   const base = itemDef(game, itemId)?.base || itemId;
   // Item-specific lines win: giftLines[cast].items[base] = [...]
   const specific = gl?.[castId]?.items?.[base];
   const pool = specific?.length ? specific : lines;
   const text = pool[Math.floor(game.rng.next() * pool.length)].replace(/\{who\}/g, game.name(castId));
-  return { tier, text, eff: { bond: { [castId]: GIFT_BOND[tier] ?? 2 }, inv: { [itemId]: -1 }, ...(tier === 'love' && game.meterDef('worth') ? { m: { worth: 1 } } : {}) } };
+  return { tier, text, eff: { bond: { [castId]: game.content.giftBond[tier] ?? 2 }, inv: { [itemId]: -1 }, ...(tier === 'love' && Object.keys(reaction(game, 'giftLoved')).length ? { m: reaction(game, 'giftLoved') } : {}) } };
 }
 
 export function logGift(game, castId, itemId) {

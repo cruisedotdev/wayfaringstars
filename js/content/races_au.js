@@ -13,12 +13,12 @@ export const AU_RACES = [
     note: 'AU race. The exchange students against Tracen’s own, and the Program’s big day of the year.',
   },
   {
-    id: 'eclipse-memorial', name: 'Eclipse Memorial', grade: 'G1', month: 10, half: 'early',
+    id: 'eclipse-memorial', marquee: true, name: 'Eclipse Memorial', grade: 'G1', month: 10, half: 'early',
     course: 'Tokyo', surface: 'turf', distance: 2400, ages: '3yo+', au: true,
     note: 'AU race. Honors Tracen’s founder. “Eclipse first, the rest nowhere.”',
   },
   {
-    id: 'konigsstatten-kronungsrennen', name: 'Königsstätten Krönungsrennen', grade: 'G1', month: 9, half: 'late',
+    id: 'konigsstatten-kronungsrennen', marquee: true, theme: 'konig', name: 'Königsstätten Krönungsrennen', grade: 'G1', month: 9, half: 'late',
     country: 'Germany', course: 'Galopprennbahn Königsstätten', surface: 'turf', distance: 2400, ages: '3yo+', intl: true, au: true,
     note: 'AU race. The Coronation Race, run on the house track Königsstätten funded in 1966.',
   },

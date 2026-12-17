@@ -1,177 +1,20 @@
 // Static checks for authored content. Run: node tools/check-content.mjs
 // Errors (exit 1): unknown condition keys, unknown speakers/cast/traits/events/races, bad goto labels.
 // Warnings: flags that are read but never visibly written, unknown beat keys.
+// The checks themselves live in js/disc/check.js (the editor runs them on discs too).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildContent } from '../js/content/index.js';
-import { Game } from '../js/engine/game.js';
-import { evalCond } from '../js/engine/conditions.js';
+import { checkWorld } from '../js/disc/check.js';
 
-const content = buildContent();
-const errors = [];
-const warnings = [];
-const err = (where, msg) => errors.push(`${where}: ${msg}`);
-const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
-
-const cast = content.cast;
-const allEvents = [...content.events, ...Object.values(content.paths).flatMap((p) => p.endings || [])];
-const eventIds = new Set(allEvents.map((e) => e.id));
-const raceIds = new Set(Object.keys(content.calendar.byId));
-const traitIds = new Set(Object.keys(content.traits));
-const flagsRead = new Map();
-
-// A real game per path gives evalCond a realistic ctx.
-const games = Object.fromEntries(Object.keys(content.paths).map((id) => [id, Game.create(content, id, 1)]));
-const anyGame = Object.values(games)[0];
-
-function checkCond(cond, where, game = anyGame) {
-  if (cond == null || typeof cond === 'function') return;
-  if (Array.isArray(cond)) { cond.forEach((c) => checkCond(c, where, game)); return; }
-  if (typeof cond !== 'object') { err(where, `condition is a ${typeof cond}`); return; }
-  try { evalCond(cond, game.ctx()); } catch (e) { err(where, `condition throws: ${e.message}`); }
-  for (const [k, v] of Object.entries(cond)) {
-    if (k === 'all' || k === 'any') checkCond(v, where, game);
-    if (k === 'not') checkCond(v, where, game);
-    if (k === 'flag' || k === 'notFlag') { const name = typeof v === 'string' ? v : v?.name ?? v; if (typeof name === 'string') flagsRead.set(name, where); }
-    if (['bond', 'rivalry', 'met', 'romance', 'rstage', 'suspicion', 'lied', 'castStress', 'castMood', 'target', 'castRace', 'here'].includes(k)) { const id = typeof v === 'string' ? v : v?.id; if (id && !cast[id]) err(where, `${k}: unknown cast "${id}"`); }
-    if (k === 'rel') { const ids = String(typeof v === 'string' ? v : v?.pair ?? v?.id ?? '').split(':'); if (ids.length !== 2 || !ids.every((x) => cast[x])) err(where, `rel: bad pair "${JSON.stringify(v)}" (want 'a:b')`); }
-    if ((k === 'owned' || k === 'has') && !content.items[typeof v === 'string' ? v : v?.id]) err(where, `${k}: unknown item "${JSON.stringify(v)}"`);
-    if ((k === 'trait' || k === 'notTrait') && !traitIds.has(v)) err(where, `${k}: unknown trait "${v}"`);
-    if ((k === 'seen' || k === 'notSeen') && !eventIds.has(v)) warn(where, `${k}: unknown event "${v}"`);
-    if (k === 'raceId' && ![].concat(v).every((r) => raceIds.has(r))) err(where, `raceId: unknown race ${v}`);
-  }
-}
-
-const EFFECT_KEYS = new Set(['stats', 'roofs', 'm', 'mood', 'flags', 'add', 'meet', 'bond', 'rivalry', 'romance', 'rstage', 'suspicion', 'lied', 'rel', 'castMood', 'castStress', 'linger', 'raceMod', 'inv', 'own', 'card', 'mail', 'invite', 'peek', 'diary', 'traits', 'apt', 'style', 'injury', 'heal', 'queue', 'log', 'note', 'ending', 'fn', 'lose']);
-const meterIds = new Set(Object.keys(anyGame.state.m));
-
-function checkEffects(eff, where) {
-  if (!eff || typeof eff === 'function') return;
-  if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where)); return; }
-  for (const k of Object.keys(eff)) if (!EFFECT_KEYS.has(k)) err(where, `unknown effect key "${k}"`);
-  for (const k of Object.keys(eff.m || {})) if (!meterIds.has(k)) err(where, `m: unknown meter "${k}"`);
-  for (const key of ['rstage', 'suspicion', 'castMood', 'castStress']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
-  for (const id of [].concat(eff.lied || [])) if (!cast[id]) err(where, `lied: unknown cast "${id}"`);
-  for (const pair of Object.keys(eff.rel || {})) if (!pair.split(':').every((x) => cast[x]) || pair.split(':').length !== 2) err(where, `rel: bad pair "${pair}"`);
-  for (const id of [...Object.keys(eff.inv || {}), ...[].concat(eff.own || [])]) if (!content.items[id] && !String(id).startsWith('newest:')) err(where, `item: unknown item "${id}"`);
-  for (const m of [].concat(eff.mail || [])) if (!cast[m.from]) err(where, `mail: unknown sender "${m.from}"`);
-  for (const iv of [].concat(eff.invite || [])) if (!cast[iv.from]) err(where, `invite: unknown sender "${iv.from}"`);
-  for (const id of [].concat(eff.meet || [])) if (!cast[id]) err(where, `meet: unknown cast "${id}"`);
-  for (const key of ['bond', 'rivalry', 'romance']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
-  if (eff.traits) for (const t of [...[].concat(eff.traits.add || []), ...[].concat(eff.traits.remove || [])]) if (!traitIds.has(t)) err(where, `traits: unknown trait "${t}"`);
-  for (const q of [].concat(eff.queue || [])) { const id = typeof q === 'string' ? q : q.id; if (!eventIds.has(id)) err(where, `queue: unknown event "${id}"`); }
-  if (eff.ending && !eventIds.has(eff.ending)) err(where, `ending: unknown ending "${eff.ending}"`);
-}
-
-const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'art', 'caption', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt']);
-const CHOICE_KEYS = new Set(['text', 'hint', 'req', 'if', 'do', 'then', 'check', 'pass', 'fail', 'lockText', 'kind', 'goto', 'end', 'hide', 'echo', 'say']);
-
-function checkBeats(beats, where, labels, game) {
-  if (beats == null || typeof beats === 'function') return;
-  if (Array.isArray(beats)) { beats.forEach((b) => checkBeats(b, where, labels, game)); return; }
-  if (typeof beats === 'string') {
-    // `!! caption` is a noise quicktime event: a short calm caption over the wave, not a shout.
-    if (beats.startsWith('!! ')) {
-      const cap = beats.slice(3);
-      const letters = cap.replace(/[^A-Za-z]/g, '');
-      if (letters && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.5) warn(where, `noise caption is shouting (quicktime captions are calm narration): "${cap}"`);
-      if (cap.length > 110) warn(where, `noise caption over 110 characters: "${cap}"`);
-    }
-    const m = /^([a-z_0-9]+): /.exec(beats);
-    if (m && m[1] !== 'player' && m[1] !== 'me' && !cast[m[1]]) warn(where, `"${m[1]}:" looks like a speaker but isn't in the cast (shown as narration)`);
-    return;
-  }
-  if (typeof beats !== 'object') return;
-  for (const k of Object.keys(beats)) if (!BEAT_KEYS.has(k)) warn(where, `unknown beat key "${k}"`);
-  if (beats.goto && !labels.has(beats.goto)) err(where, `goto "${beats.goto}" has no matching label at the top level`);
-  if (beats.say && beats.say !== 'player' && !cast[beats.say]) err(where, `say: unknown speaker "${beats.say}"`);
-  if (beats.art && !content.art[beats.art] && !String(beats.art).includes('\n')) warn(where, `art "${beats.art}" isn't in ART (shown as literal text)`);
-  if (typeof beats.text === 'string' && beats.text.startsWith('!! ')) warn(where, '`text:` doesn’t parse `!!`; use { if: …, then: [\'!! caption\'] }');
-  if (beats.when) checkCond(beats.when, where, game);
-  if (beats.if) checkCond(beats.if, where, game);
-  if (beats.do) checkEffects(beats.do, where);
-  if (beats.check) { const c = beats.check; if (c.stat && !content.stats.statById?.[c.stat] && !['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'].includes(c.stat)) err(where, `check: unknown stat ${c.stat}`); if (c.bond && !cast[c.bond]) err(where, `check: unknown cast ${c.bond}`); }
-  for (const k of ['then', 'else', 'pass', 'fail']) checkBeats(beats[k], where, labels, game);
-  if (beats.random) beats.random.forEach((b) => checkBeats(b, where, labels, game));
-  if (beats.choice) {
-    beats.choice.forEach((o, i) => {
-      const w = `${where} › choice ${i + 1}`;
-      if (!o.text) err(w, 'choice without text');
-      for (const k of Object.keys(o)) if (!CHOICE_KEYS.has(k)) warn(w, `unknown choice key "${k}"`);
-      checkCond(o.req, w, game); checkCond(o.if, w, game);
-      checkEffects(o.do, w);
-      if (o.check) checkBeats({ check: o.check }, w, labels, game);
-      for (const k of ['then', 'pass', 'fail']) checkBeats(o[k], w, labels, game);
-    });
-  }
-}
-
-{
-  const seen = new Map();
-  for (const ev of allEvents) { if (seen.has(ev.id)) err(ev.id, 'duplicate event id'); seen.set(ev.id, true); }
-}
-const POOL_CAST = /^(social|invite|evening|gift|intro|call):([a-z_]+)/;
-for (const ev of allEvents) {
-  const where = ev.id;
-  if (ev.pool) { const m = POOL_CAST.exec(ev.pool); if (m && !['home', 'trouble'].includes(m[2]) && !cast[m[2]]) err(where, `pool "${ev.pool}": unknown cast "${m[2]}"`); }
-  const game = games[ev.path] || anyGame;
-  checkCond(ev.when, `${where} › when`, game);
-  if (ev.at && ev.at.turn != null && (ev.at.turn < 0 || ev.at.turn > 23)) err(where, `at.turn ${ev.at.turn} out of range`);
-  const beats = typeof ev.beats === 'function' ? null : ev.beats;
-  const labels = new Set((beats || []).filter((b) => b && typeof b === 'object' && b.label).map((b) => b.label));
-  checkBeats(beats, where, labels, game);
-}
-
-for (const [pid, p] of Object.entries(content.paths)) {
-  for (const id of p.prologue || []) if (!eventIds.has(id)) err(`${pid}.prologue`, `unknown event ${id}`);
-  for (const [id, g] of Object.entries(p.socialGate || {})) { if (!cast[id]) err(`${pid}.socialGate`, `unknown cast ${id}`); checkCond(g.req, `${pid}.socialGate.${id}`, games[pid]); }
-  if (p.relocation) {
-    checkCond(p.relocation.when, `${pid}.relocation`, games[pid]);
-    for (const [id, w] of Object.entries(p.relocation.with || {})) { if (!cast[id]) err(`${pid}.relocation`, `unknown cast ${id}`); if (w !== true) checkCond(w, `${pid}.relocation.with.${id}`, games[pid]); }
-  }
-  for (const h of p.hailOptions || []) { checkCond(h.req, `${pid}.hailOptions.${h.id}`, games[pid]); checkCond(h.if, `${pid}.hailOptions.${h.id}`, games[pid]); }
-  for (const a of p.actions || []) checkCond(a.req, `${pid}.actions.${a.id}`, games[pid]);
-  if (!(p.endings || []).some((e) => !e.when)) warn(pid, 'no fallback ending (one without `when`)');
-  // Depth-pass data.
-  const g = games[pid];
-  for (const [id, cl] of Object.entries(p.castLife || {})) {
-    if (!cast[id]) err(`${pid}.castLife`, `unknown cast ${id}`);
-    for (const k of ['invites', 'mail', 'hesitateMail', 'goals']) for (const [i, x] of (cl[k] || []).entries()) if (x && typeof x === 'object') { checkCond(x.when, `${pid}.castLife.${id}.${k}[${i}]`, g); if (!x.text) err(`${pid}.castLife.${id}.${k}[${i}]`, 'missing text'); }
-    for (const [other, lines] of Object.entries(cl.lines?.see || {})) { if (other !== '_' && !cast[other]) err(`${pid}.castLife.${id}.lines.see`, `unknown cast ${other}`); for (const x of lines) if (x && typeof x === 'object') checkCond(x.when, `${pid}.castLife.${id}.lines.see.${other}`, g); }
-  }
-  for (const [id, gl] of Object.entries(p.giftLines || {})) { if (!cast[id]) err(`${pid}.giftLines`, `unknown cast ${id}`); for (const it of Object.keys(gl.items || {})) if (!content.items[it]) err(`${pid}.giftLines.${id}`, `unknown item ${it}`); }
-  for (const [id, lines] of Object.entries(p.chatter || {})) { if (!cast[id]) err(`${pid}.chatter`, `unknown cast ${id}`); for (const [i, x] of lines.entries()) if (x && typeof x === 'object') { checkCond(x.when, `${pid}.chatter.${id}[${i}]`, g); if (!x.text) err(`${pid}.chatter.${id}[${i}]`, 'missing text'); } }
-  for (const cr of p.crises || []) { const w = `${pid}.crises.${cr.id}`; if (!cast[cr.cast]) err(w, `unknown cast ${cr.cast}`); checkCond(cr.when, w, g); checkCond(cr.need, w, g); for (const e of [cr.event, cr.missed]) if (e && !eventIds.has(e)) err(w, `unknown event ${e}`); }
-  for (const d of p.diary || []) { if (!d.id) err(`${pid}.diary`, 'entry without id'); checkCond(d.when, `${pid}.diary.${d.id}`, g); }
-  for (const [i, l] of (p.innerVoice?.lines || []).entries()) { checkCond(l.when, `${pid}.voice[${i}]`, g); for (const a of l.after || []) if (!cast[a]) err(`${pid}.voice[${i}]`, `after: unknown cast ${a}`); }
-  for (const d of p.dates || []) { checkCond(d.when, `${pid}.dates.${d.id}`, g); for (const id of Object.keys(d.taste || {})) if (!cast[id]) err(`${pid}.dates.${d.id}`, `unknown cast ${id}`); }
-  for (const [id, r] of Object.entries(p.romances || {})) { if (!cast[id]) err(`${pid}.romances`, `unknown cast ${id}`); for (const e of [r.yes, r.no]) if (e && !eventIds.has(e)) err(`${pid}.romances.${id}`, `unknown event ${e}`); checkCond(r.ready, `${pid}.romances.${id}`, g); }
-  for (const m of p.mornings || []) checkCond(m.when, `${pid}.mornings.${m.id}`, g);
-  if (!cast[p.speaker]) err(pid, `speaker ${p.speaker} not in cast`);
-}
-
-for (const [id, c] of Object.entries(cast)) {
-  const sched = c.racer?.schedule || {};
-  for (const [yr, list] of Object.entries(sched)) if (Array.isArray(list)) for (const r of list) if (!raceIds.has(r)) err(`cast.${id}.schedule.${yr}`, `unknown race id "${r}"`);
-}
-for (const ws of content.worldScript) { if (!raceIds.has(ws.race)) err('WORLD_SCRIPT', `unknown race ${ws.race}`); for (const id of ws.order) if (!cast[id]) err('WORLD_SCRIPT', `unknown cast ${id}`); }
-
-// Flags read somewhere but never written anywhere in the content source (heuristic).
 const src = [];
 const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) src.push(readFileSync(p, 'utf8')); } };
 walk(new URL('../js/content', import.meta.url).pathname);
 walk(new URL('../js/engine', import.meta.url).pathname);
-const all = src.join('\n');
-for (const [flag, where] of flagsRead) {
-  // Engine flags set by template (s.flags[`scalp_${id}`]) count as written for their prefix.
-  const prefix = flag.match(/^([a-z]+_)/)?.[1];
-  const written = new RegExp(`add\\.${flag}\\s*=|flags\\.${flag}\\s*=|flags:\\s*\\{[^}]*\\b${flag}\\s*:|add:\\s*\\{[^}]*\\b${flag}\\s*:|flags\\[['"]${flag}['"]\\]`).test(all)
-    || (prefix && all.includes(`flags[\`${prefix}\${`));
-  if (!written) warn(where, `flag "${flag}" is read but never visibly set`);
-}
 
-console.log(`Checked ${allEvents.length} events, ${Object.keys(cast).length} cast, ${raceIds.size} races, ${Object.keys(content.paths).length} path(s).`);
-for (const w of warnings) console.log(`  warn  ${w}`);
-for (const e of errors) console.log(`  ERROR ${e}`);
+const { errors, warnings, counts } = checkWorld(buildContent(), { source: src.join('\n') });
+console.log(`Checked ${counts.events} events, ${counts.cast} cast, ${counts.races} races, ${counts.paths} path(s).`);
+for (const w of warnings) console.log(`  warn  ${w.where}: ${w.msg}`);
+for (const e of errors) console.log(`  ERROR ${e.where}: ${e.msg}`);
 console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s).` : `\nOK — ${warnings.length} warning(s).`);
 process.exitCode = errors.length ? 1 : 0;

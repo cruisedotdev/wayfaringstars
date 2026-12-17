@@ -1,18 +1,19 @@
 // Content registry: assembles every data module into the single object the engine reads.
 // To add a new character path: create js/content/paths/<id>/index.js and register it in PATHS below.
 import { CONFIG } from './config.js';
-import { STATS, STYLES } from './stats.js';
+import { STATS, STAT_IDS, statById, STYLES, GRADE_BANDS, STANDING_BANDS, APT, APT_KEYS, DIST_NAMES, MOODS, CORE_METERS } from './stats.js';
+import { ROMANCE_STAGES, MORNINGS, MILESTONES, EVENING_TEXT } from './life.js';
 import { HOUSES, ancestorById } from './houses.js';
 import { TRAITS } from './traits.js';
 import { CAST, KNIGHTS, WORLD_SCRIPT, CHATTER } from './cast.js';
 import { NAME_PARTS, HOUSE_SCIONS } from './names.js';
 import { JRA_RACES, INTL_RACES } from './races_real.js';
 import { AU_RACES } from './races_au.js';
-import { ART } from './art.js';
 import { RECORDS } from './records.js';
 import { COMMON_EVENTS } from './events_common.js';
-import { ITEMS } from './shop.js';
-import { NOTICE_TABLE } from './cast_ai.js';
+import { TACTICS } from './tactics.js';
+import { ITEMS, NEWEST, GIFT_PREFS, GIFT_BOND, GIFT_LINES_DEFAULT, SEND_HOME } from './shop.js';
+import { NOTICE_TABLE, NOTICE_BOOST, CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from './cast_ai.js';
 import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
@@ -48,24 +49,52 @@ export function buildContent() {
   }
   return {
     config: CONFIG,
+    // Stats, grades, aptitudes, styles, moods, meters (content/stats.js).
     stats: STATS,
+    statIds: STAT_IDS,
+    statById,
+    gradeBands: GRADE_BANDS,
+    standingBands: STANDING_BANDS,
+    apt: APT,
+    aptKeys: APT_KEYS,
+    distNames: DIST_NAMES,
+    moods: MOODS,
+    coreMeters: CORE_METERS,
     styles: STYLES,
+    tactics: TACTICS,
+    // Day-to-day tables (content/life.js).
+    romanceStages: ROMANCE_STAGES,
+    mornings: MORNINGS,
+    milestones: MILESTONES,
+    eveningText: EVENING_TEXT,
     houses: HOUSES,
     ancestor: ancestorById,
     traits: TRAITS,
     cast: CAST,
-    knights: KNIGHTS,
+    // Named world racers outside the cast (canon: the Königsstätten knights): house and traits default.
+    knights: KNIGHTS.map((k) => ({ house: 'konigsstatten', traits: ['ironboots', 'doctrine'], ...k })),
     worldScript: WORLD_SCRIPT,
     nameParts: NAME_PARTS,
     houseScions: HOUSE_SCIONS,
     calendar,
-    art: ART,
     records: RECORDS,
     events: events.filter((e) => !e.ending),
     eventIndex,
     paths,
     pathList: PATHS,
+    // Shop and gifts (content/shop.js).
     items: ITEMS,
+    newest: NEWEST,
+    giftPrefs: GIFT_PREFS,
+    giftBond: GIFT_BOND,
+    giftLinesDefault: GIFT_LINES_DEFAULT,
+    sendHome: SEND_HOME,
+    // The living cast's profiles (content/cast_ai.js).
+    castAI: CAST_AI,
+    startRel: START_REL,
+    castSeeDefault: CAST_SEE_DEFAULT,
+    castActDefault: CAST_ACT_DEFAULT,
     noticeTable: NOTICE_TABLE,
+    noticeBoost: NOTICE_BOOST,
   };
 }

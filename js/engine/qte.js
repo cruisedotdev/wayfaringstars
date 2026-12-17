@@ -16,9 +16,10 @@ import { applyEffects } from './effects.js';
 import { SeededRNG } from './rng.js';
 
 const DEFAULTS = {
+  trait: null, meter: null, doneFlag: 'adapted', goodAt: null, firstNote: '',
   firstMs: 12000, ms: 6000, window: 4, min: 1, max: 2, raceMinNoise: 2, barMs: 30, ahead: 240, behind: 100,
   perfect: 0.06, quiet: 0.33, loud: 0.66,
-  effects: { perfect: { adaptation: 3 }, quiet: null, loud: { stress: 2 }, peak: { stress: 4, adaptation: -2 } },
+  effects: { perfect: null, quiet: null, loud: { stress: 2 }, peak: { stress: 4 } },
   race: { perfect: 0, quiet: 0.5, loud: 1, peak: 1.35 },
 };
 
@@ -29,16 +30,28 @@ export function qteConfig(game) {
   return { ...DEFAULTS, ...c, effects: { ...DEFAULTS.effects, ...(c.effects || {}) }, race: { ...DEFAULTS.race, ...(c.race || {}) } };
 }
 
-// She hears it at all: hyperacusis, and not deafened.
+// She has the affliction (config.qte.trait; canon: hyperacusis), deaf or not.
+export function afflicted(game) {
+  const t = qteConfig(game).trait;
+  return !!t && game.state.traits.includes(t);
+}
+
+// The meter the affliction trains (config.qte.meter; canon: adaptation), 0 without one.
+export function adaptLevel(game) {
+  const k = qteConfig(game).meter;
+  return (k && game.state.m[k]) ?? 0;
+}
+
+// She hears it at all: afflicted, and not deafened.
 export function hearsNoise(game) {
   const s = game.state;
   const tr = game.content.traits;
-  return s.traits.includes('hyperacusis') && !s.traits.some((t) => tr[t]?.race?.noiseImmune);
+  return afflicted(game) && !s.traits.some((t) => tr[t]?.race?.noiseImmune);
 }
 
 // Quicktime events are still on: she hears it and hasn't adapted yet.
 export function qteOn(game) {
-  return hearsNoise(game) && !game.state.flags.adapted;
+  return hearsNoise(game) && !game.state.flags[qteConfig(game).doneFlag];
 }
 
 // The two-month window this turn falls in, and how many quicktime events it has had.
@@ -119,7 +132,7 @@ export async function noiseQte(game, io, caption, { where = 'scene', ctx = null 
   const ms = first ? cfg.firstMs : cfg.ms;
   s.qteN = (s.qteN || 0) + 1;
   const wave = {
-    bars: makeWave(`qte-${s.seed}-${s.absTurn}-${s.qteN}`, ms, s.m.adaptation ?? 0, cfg),
+    bars: makeWave(`qte-${s.seed}-${s.absTurn}-${s.qteN}`, ms, adaptLevel(game), cfg),
     behind: cfg.behind, ahead: cfg.ahead, barMs: cfg.barMs,
   };
   const res = await io.qte?.({ caption, ms, wave, first, where, id: ctx?.event?.id || where, cut: { perfect: cfg.perfect, quiet: cfg.quiet, loud: cfg.loud } });
@@ -137,8 +150,8 @@ export async function noiseQte(game, io, caption, { where = 'scene', ctx = null 
   tally[tier] += 1;
   const eff = cfg.effects[tier];
   if (eff && Object.keys(eff).length) await io.effects(applyEffects({ m: eff }, ctx || game.ctx()));
-  if (first) {
-    await io.line({ text: `Quicktime events from now on last ${Math.round(cfg.ms / 1000)} seconds instead of ${Math.round(cfg.firstMs / 1000)}. They only stop if you find a way to deal with your hyperacusis.`, style: 'sys' });
+  if (first && cfg.firstNote) {
+    await io.line({ text: cfg.firstNote.replace('{ms}', Math.round(cfg.ms / 1000)).replace('{firstMs}', Math.round(cfg.firstMs / 1000)), style: 'sys' });
   }
   return tier;
 }
@@ -153,6 +166,6 @@ export async function noiseBeat(game, io, caption, ctx) {
     await noiseQte(game, io, caption, { ctx });
     return game.state.pendingEnding && !ctx.event?.isEnding ? { end: true } : null;
   }
-  await io.line({ text: caption, style: game.state.flags.adapted ? 'dim' : 'narr' });
+  await io.line({ text: caption, style: game.state.flags[qteConfig(game).doneFlag] ? 'dim' : 'narr' });
   return null;
 }

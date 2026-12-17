@@ -9,7 +9,12 @@
     "check": "node tools/check-content.mjs",
     "endings": "node tools/endings.mjs",
     "sim": "node tools/sim.mjs 20",
-    "test": "node tools/check-content.mjs && node tools/endings.mjs && node tools/sim.mjs 6"
+    "test": "node tools/check-content.mjs && node tools/endings.mjs && node tools/sim.mjs 6",
+    "golden": "node tools/golden.mjs",
+    "golden:update": "node tools/golden.mjs --update",
+    "template": "node tools/build-template.mjs",
+    "template:docx": "node tools/template-docx.mjs build",
+    "template:import": "node tools/template-docx.mjs import && node tools/build-template.mjs"
   },
   "license": "BSD-3-Clause"
 }

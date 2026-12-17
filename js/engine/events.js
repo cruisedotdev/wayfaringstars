@@ -7,7 +7,7 @@
 //   once:    fire at most once (default: true for `at`/`trigger`, false for `pool`)
 //   cooldown: turns before it can fire again;  priority: higher first;  weight: pool weight;  chance: roll gate
 //   path:    restrict to a path id
-import { evalCond } from './conditions.js';
+import { evalCond, explainCond } from './conditions.js';
 import { compare } from './conditions.js';
 
 export function eventById(game, id) {
@@ -89,4 +89,30 @@ export function fromPool(game, poolNames, extra = {}) {
 function dedupe(list) {
   const seen = new Set();
   return list.filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+}
+
+// Why an event would or wouldn't play now (the editor's test mode): each gate, passed or not.
+// Read-only; random chances are reported, not rolled.
+export function explainEvent(game, ev) {
+  const s = game.state;
+  const ctx = game.ctx();
+  const out = [];
+  const row = (ok, text) => out.push({ ok, text });
+  if (ev.path && ev.path !== s.pathId) row(false, 'Belongs to another career');
+  if (ev.ending) row(false, 'An ending: plays only when the career ends');
+  if (ev.at) row(atMatches(ev.at, s), `Date: ${JSON.stringify(ev.at)} (now: ${s.time.phase}, year ${s.time.year}, turn ${s.time.turn})`);
+  else if (ev.trigger) row(null, `Plays at the moment "${ev.trigger}"`);
+  else if (ev.pool) row(null, `Plays from the action "${ev.pool}"`);
+  else row(null, 'Only when called (prologue, queue, a rule)');
+  const once = ev.once ?? !ev.pool;
+  if (once) row(!s.seen[ev.id], s.seen[ev.id] ? 'Once only, and already seen' : 'Once only, not seen yet');
+  if (ev.cooldown) { const until = s.cooldown[ev.id] ?? -1; row(until <= s.absTurn, until > s.absTurn ? `Cooling down for ${until - s.absTurn} more turn(s)` : 'Not cooling down'); }
+  if (ev.chance) row(null, `Random chance ${Math.round(ev.chance * 100)}%`);
+  if (ev.when) {
+    const ex = explainCond(ev.when, ctx);
+    row(ex.ok, `Condition ${ex.ok ? 'holds' : 'fails'}`);
+    const walk = (parts, depth) => { for (const p of parts || []) { out.push({ ok: p.ok, text: `${'  '.repeat(depth + 1)}${p.text}`, sub: true }); walk(p.parts, depth + 1); } };
+    walk(ex.parts, 0);
+  }
+  return out;
 }

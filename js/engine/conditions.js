@@ -14,8 +14,8 @@
 //   { seen: 'luft.y1.arrival' }  { notSeen: 'x' }  { chance: 0.3 }
 //   before/after a race: { raceKind: 'debut' } { raceGrade: ['G1','G2'] } { raceId: 'arima-kinen' } { marquee: true } { inField: 'konig' }
 //   { all: [...] }  { any: [...] }  { not: {...} }  { fn: (ctx) => boolean }
-import { statById } from '../content/stats.js';
-import { ROMANCE_STAGES } from '../content/life.js';
+
+import { evalExpr } from './expr.js';
 
 const OPS = ['gte', 'gt', 'lte', 'lt', 'eq', 'ne', 'in'];
 
@@ -44,6 +44,163 @@ function opsOf(c) {
 
 const KEYED = new Set(['stat', 'roof', 'meter', 'bond', 'rivalry', 'rstage', 'suspicion', 'castStress', 'castMood', 'rel']);
 
+// Condition registry: key → (val, cond, ctx, game, state) → boolean. evalCond walks a condition's
+// keys in order and stops at the first false (so `chance` only rolls if everything before it held).
+// Labels, groups and typed params for pickers and the checker: CONDITION_INFO below.
+export const CONDITIONS = {
+  all: (val, cond, ctx, g, s) => val.every((c) => evalCond(c, ctx)),
+  any: (val, cond, ctx, g, s) => val.some((c) => evalCond(c, ctx)),
+  not: (val, cond, ctx, g, s) => !evalCond(val, ctx),
+  fn: (val, cond, ctx, g, s) => !!val(ctx),
+  stat: (val, cond, ctx, g, s) => compare(s.stats[val] ?? 0, opsOf(cond)),
+  roof: (val, cond, ctx, g, s) => compare(s.roofs[val] ?? 0, opsOf(cond)),
+  meter: (val, cond, ctx, g, s) => compare(s.m[val] ?? 0, opsOf(cond)),
+  flag: (val, cond, ctx, g, s) => hasOps(cond) ? compare(s.flags[val] ?? 0, opsOf(cond)) : !!s.flags[val],
+  notFlag: (val, cond, ctx, g, s) => !s.flags[val],
+  bond: (val, cond, ctx, g, s) => compare(g.bond(val).bond, opsOf(cond)),
+  rivalry: (val, cond, ctx, g, s) => compare(g.bond(val).rivalry, opsOf(cond)),
+  met: (val, cond, ctx, g, s) => !!g.bond(val).met,
+  romance: (val, cond, ctx, g, s) => { const b = g.bond(val); return !!b.romance || (b.rstage ?? 0) >= 3; },
+  rstage: (val, cond, ctx, g, s) => compare(g.bond(val).rstage ?? 0, opsOf(cond)),
+  suspicion: (val, cond, ctx, g, s) => compare(s.suspicion?.[val] ?? 0, opsOf(cond)),
+  lied: (val, cond, ctx, g, s) => !!s.lied?.[val],
+  rel: (val, cond, ctx, g, s) => compare(castRel(s, val), opsOf(cond)),
+  castStress: (val, cond, ctx, g, s) => compare(s.cast?.[val]?.stress ?? 0, opsOf(cond)),
+  castMood: (val, cond, ctx, g, s) => compare(s.cast?.[val]?.mood ?? 0, opsOf(cond)),
+  castRace: (val, cond, ctx, g, s) => matchCastRace(val, s),
+  owned: (val, cond, ctx, g, s) => !!s.owned?.[val],
+  has: (val, cond, ctx, g, s) => hasOps(cond) ? compare(s.inv?.[val] ?? 0, opsOf(cond)) : (s.inv?.[val] ?? 0) > 0,
+  dry: (val, cond, ctx, g, s) => compare(s.vice?.dry ?? 0, val),
+  withdrawal: (val, cond, ctx, g, s) => compare(withdrawalStage(s), val),
+  hangover: (val, cond, ctx, g, s) => compare(s.hangover ?? 0, val),
+  drank: (val, cond, ctx, g, s) => !!s.vice?.drankToday === !!val,
+  here: (val, cond, ctx, g, s) => presence(g, val).here,
+  slept: (val, cond, ctx, g, s) => val === 'early' ? !!s.sleptEarly : !s.sleptEarly,
+  morning: (val, cond, ctx, g, s) => compare(s.morning?.id ?? null, Array.isArray(val) ? { in: val } : { eq: val }),
+  stressTier: (val, cond, ctx, g, s) => compare(stressTierOf(g), Array.isArray(val) ? { in: val } : { eq: val }),
+  registered: (val, cond, ctx, g, s) => val === true ? (s.career.entries || []).length > 0 : (s.career.entries || []).some((e) => e.raceId === val),
+  target: (val, cond, ctx, g, s) => ctx.target === val,
+  inviteKind: (val, cond, ctx, g, s) => compare(ctx.invite?.kind, Array.isArray(val) ? { in: val } : { eq: val }),
+  datePlace: (val, cond, ctx, g, s) => compare(ctx.date?.id, Array.isArray(val) ? { in: val } : { eq: val }),
+  gift: (val, cond, ctx, g, s) => compare(ctx.gift?.id, Array.isArray(val) ? { in: val } : { eq: val }),
+  giftTier: (val, cond, ctx, g, s) => compare(ctx.gift?.tier, Array.isArray(val) ? { in: val } : { eq: val }),
+  trait: (val, cond, ctx, g, s) => hasTrait(g, val),
+  notTrait: (val, cond, ctx, g, s) => !hasTrait(g, val),
+  phase: (val, cond, ctx, g, s) => compare(s.time.phase, Array.isArray(val) ? { in: val } : { eq: val }),
+  programYear: (val, cond, ctx, g, s) => s.time.phase === 'program' && compare(s.time.programYear, val),
+  careerYear: (val, cond, ctx, g, s) => compare(s.time.careerYear, val),
+  // Calendar years are the ones the player sees (a disc can relabel them: state.yearOffset).
+  calYear: (val, cond, ctx, g, s) => compare(s.time.year + (s.yearOffset || 0), val),
+  turn: (val, cond, ctx, g, s) => compare(s.time.turn, val),
+  month: (val, cond, ctx, g, s) => compare(Math.floor(s.time.turn / 2) + 1, val),
+  half: (val, cond, ctx, g, s) => (s.time.turn % 2 === 0 ? 'early' : 'late') === val,
+  status: (val, cond, ctx, g, s) => compare(s.career.status, Array.isArray(val) ? { in: val } : { eq: val }),
+  hail: (val, cond, ctx, g, s) => compare(s.career.hail, Array.isArray(val) ? { in: val } : { eq: val }),
+  injured: (val, cond, ctx, g, s) => !!s.injury === !!val,
+  money: (val, cond, ctx, g, s) => compare(s.m.money, val),
+  house: (val, cond, ctx, g, s) => s.house === val,
+  wins: (val, cond, ctx, g, s) => compare(g.countWins(val, cond.scope), opsOf(cond)),
+  rank: (val, cond, ctx, g, s) => compare(s.career.rank?.[val] ?? 9999, opsOf(cond)),
+  peakRank: (val, cond, ctx, g, s) => compare(s.career.peak?.[val] ?? 9999, opsOf(cond)),
+  tier: (val, cond, ctx, g, s) => compare(s.career.tier, val),
+  lastRace: (val, cond, ctx, g, s) => matchLastRace(val, ctx),
+  seen: (val, cond, ctx, g, s) => !!s.seen[val],
+  notSeen: (val, cond, ctx, g, s) => !s.seen[val],
+  chance: (val, cond, ctx, g, s) => g.rng.next() < val,
+  age: (val, cond, ctx, g, s) => compare(s.age, val),
+  raceKind: (val, cond, ctx, g, s) => ctx.race?.kind === val,
+  raceGrade: (val, cond, ctx, g, s) => compare(ctx.race?.grade, Array.isArray(val) ? { in: val } : { eq: val }),
+  raceId: (val, cond, ctx, g, s) => ctx.race?.id === val,
+  marquee: (val, cond, ctx, g, s) => !!ctx.race?.marquee === !!val,
+  inField: (val, cond, ctx, g, s) => !!ctx.fieldIds?.includes(val),
+  path: (val, cond, ctx, g, s) => s.pathId === val,
+  stretch: (val, cond, ctx, g, s) => g.inStretch() === !!val,
+  mark: (val, cond, ctx, g, s) => compare(ctx.mark, Array.isArray(val) ? { in: val } : { eq: val }),
+  camp: (val, cond, ctx, g, s) => ctx.camp === val,
+  expr: (val, cond, ctx) => !!evalExpr(val, ctx),
+};
+
+// What each condition key is, for the editor's pickers, the checker and "why didn't it fire?".
+//   value: the type of the key's own value (cast, stat, meter, flag, trait, event, race, item, cond,
+//          conds, number, bool, text, pair 'a:b', oneOf (a word or a list of words), cmp (a number or
+//          { gte, lte… }), spec (an object, see the example), fn (canon only), expr (expression text))
+//   ops:   true when it reads gte/gt/lte/lt/eq/ne/in beside the key ('optional' when it works without)
+//   words: the allowed words for oneOf values, where the list is fixed
+//   describe(val, cond, game, opText) → the requirement as players see it on a locked choice (null
+//          hides it: flags, chance and the like stay secret)
+const say = (f) => f;
+export const CONDITION_INFO = {
+  all: { group: 'Logic', label: 'All of', value: 'conds', describe: say((v, c, game) => joinParts(v.map((x) => describeCond(x, game)), ' & ')) },
+  any: { group: 'Logic', label: 'Any of', value: 'conds', describe: say((v, c, game) => joinParts(v.map((x) => describeCond(x, game)), ' or ')) },
+  not: { group: 'Logic', label: 'Not', value: 'cond' },
+  fn: { group: 'Logic', label: 'Code (canon only)', value: 'fn' },
+  expr: { group: 'Logic', label: 'Expression is true', value: 'expr' },
+  chance: { group: 'Logic', label: 'Random chance', value: 'number' },
+  stat: { group: 'Stats', label: 'Stat', value: 'stat', ops: true, describe: say((v, c, game, op) => `${game.content.statById[v]?.name ?? v} ${op(c)}`) },
+  roof: { group: 'Stats', label: 'Stat ceiling', value: 'stat', ops: true },
+  meter: { group: 'Meters', label: 'Meter', value: 'meter', ops: true, describe: say((v, c, game, op) => `${game.meterDef(v)?.label ?? v} ${op(c)}`) },
+  money: { group: 'Meters', label: 'Money', value: 'cmp', describe: say((v, c, game, op) => `Money ${op(v)}`) },
+  stretch: { group: 'Meters', label: 'In a bad stretch', value: 'bool' },
+  stressTier: { group: 'Meters', label: 'Stress tier', value: 'oneOf', words: ['steady', 'frayed', 'strained', 'breaking'] },
+  flag: { group: 'Flags', label: 'Flag is set', value: 'flag', ops: 'optional' },
+  notFlag: { group: 'Flags', label: 'Flag is not set', value: 'flag' },
+  seen: { group: 'Flags', label: 'Event seen', value: 'event' },
+  notSeen: { group: 'Flags', label: 'Event not seen', value: 'event' },
+  trait: { group: 'Traits', label: 'Has trait', value: 'trait', describe: say((v, c, game) => `Trait: ${game.content.traits[v]?.name ?? v}`) },
+  notTrait: { group: 'Traits', label: 'Lacks trait', value: 'trait', describe: say((v, c, game) => `Not: ${game.content.traits[v]?.name ?? v}`) },
+  bond: { group: 'People', label: 'Bond with', value: 'cast', ops: true, describe: say((v, c, game, op) => `Bond: ${game.name(v)} ${op(c)}`) },
+  rivalry: { group: 'People', label: 'Rivalry with', value: 'cast', ops: true, describe: say((v, c, game, op) => `Rivalry: ${game.name(v)} ${op(c)}`) },
+  met: { group: 'People', label: 'Has met', value: 'cast', describe: say((v, c, game) => `Know ${game.name(v)}`) },
+  romance: { group: 'People', label: 'Together with', value: 'cast', describe: say((v, c, game) => `Together with ${game.name(v)}`) },
+  rstage: { group: 'People', label: 'Romance stage with', value: 'cast', ops: true, describe: say((v, c, game) => { const st = game.content.romanceStages[c.gte ?? c.gt ?? c.eq ?? 0]; return `${game.name(v)}: ${st?.name || 'closer'}`; }) },
+  suspicion: { group: 'People', label: 'Suspicion (drinking) of', value: 'cast', ops: true },
+  lied: { group: 'People', label: 'Lied to', value: 'cast' },
+  rel: { group: 'People', label: 'Relationship between two', value: 'pair', ops: true },
+  castStress: { group: 'People', label: 'Their stress', value: 'cast', ops: true },
+  castMood: { group: 'People', label: 'Their mood', value: 'cast', ops: true },
+  castRace: { group: 'People', label: 'Their last race', value: 'spec', example: { id: 'caviar', won: true, grade: 'G1', placeGte: 4 } },
+  here: { group: 'People', label: 'Is around', value: 'cast' },
+  target: { group: 'People', label: 'This scene is about', value: 'cast' },
+  owned: { group: 'Items', label: 'Owns', value: 'item', describe: say((v, c, game) => `Own: ${game.content.items?.[v]?.name ?? v}`) },
+  has: { group: 'Items', label: 'Carries', value: 'item', ops: 'optional', describe: say((v, c, game) => `Carry: ${game.content.items?.[v]?.name ?? v}`) },
+  dry: { group: 'Vices', label: 'Turns without a drink', value: 'cmp' },
+  withdrawal: { group: 'Vices', label: 'Withdrawal stage', value: 'cmp' },
+  hangover: { group: 'Vices', label: 'Hangover', value: 'cmp' },
+  drank: { group: 'Vices', label: 'Drank today', value: 'bool' },
+  slept: { group: 'Day', label: 'Slept', value: 'oneOf', words: ['early', 'late'] },
+  morning: { group: 'Day', label: 'This morning was', value: 'oneOf' },
+  inviteKind: { group: 'Day', label: 'Invitation kind', value: 'oneOf' },
+  datePlace: { group: 'Day', label: 'Date place', value: 'oneOf' },
+  gift: { group: 'Day', label: 'Gift given', value: 'oneOf' },
+  giftTier: { group: 'Day', label: 'Gift went down as', value: 'oneOf', words: ['love', 'like', 'neutral', 'dislike', 'repeat'] },
+  camp: { group: 'Day', label: 'Training camp', value: 'text' },
+  phase: { group: 'Time', label: 'Phase', value: 'oneOf', words: ['pre', 'program', 'post', 'ended'] },
+  programYear: { group: 'Time', label: 'Program year', value: 'cmp' },
+  careerYear: { group: 'Time', label: 'Career year', value: 'cmp' },
+  calYear: { group: 'Time', label: 'Calendar year', value: 'cmp' },
+  turn: { group: 'Time', label: 'Turn of the year (0–23)', value: 'cmp' },
+  month: { group: 'Time', label: 'Month', value: 'cmp' },
+  half: { group: 'Time', label: 'Half of the month', value: 'oneOf', words: ['early', 'late'] },
+  age: { group: 'Time', label: 'Age', value: 'cmp' },
+  status: { group: 'Career', label: 'Career status', value: 'oneOf', words: ['program', 'graduate', 'solo', 'expelled', 'retired'], describe: say((v) => `status: ${v}`) },
+  hail: { group: 'Career', label: 'Hailed', value: 'oneOf', words: ['tracen', 'house', 'free', 'solo'], describe: say((v) => `hail: ${v}`) },
+  house: { group: 'Career', label: 'House', value: 'text' },
+  path: { group: 'Career', label: 'Career', value: 'text' },
+  injured: { group: 'Career', label: 'Injured', value: 'bool', describe: say((v) => (v ? 'Injured' : 'Not injured')) },
+  registered: { group: 'Career', label: 'Entered in', value: 'race' },
+  wins: { group: 'Career', label: 'Wins', value: 'oneOf', words: ['any', 'graded', 'minor', 'G1', 'G2', 'G3'], ops: true, describe: say((v, c, game, op) => `${v} wins ${op(c)}`) },
+  rank: { group: 'Career', label: 'Rank', value: 'oneOf', ops: true, describe: say((v, c, game, op) => `${v} rank ${op(c)}`) },
+  peakRank: { group: 'Career', label: 'Best rank', value: 'oneOf', ops: true },
+  tier: { group: 'Career', label: 'Ranking tier reached', value: 'cmp' },
+  lastRace: { group: 'Races', label: 'Last race', value: 'spec', example: { won: true, grade: 'G1', placeLte: 3, with: 'konig', beat: 'konig', lostTo: 'konig', race: 'arima-kinen', recent: 2, intl: true, graded: true } },
+  raceKind: { group: 'Races', label: 'This race is a', value: 'text' },
+  raceGrade: { group: 'Races', label: 'This race grade', value: 'oneOf', words: ['G1', 'G2', 'G3', 'OP', 'allowance', 'maiden', 'debut'] },
+  raceId: { group: 'Races', label: 'This race', value: 'race' },
+  marquee: { group: 'Races', label: 'A marquee race', value: 'bool' },
+  inField: { group: 'Races', label: 'Running in this race', value: 'cast' },
+  mark: { group: 'Races', label: 'Ranking mark', value: 'oneOf' },
+};
+
 export function evalCond(cond, ctx) {
   if (cond == null) return true;
   if (typeof cond === 'function') return !!cond(ctx);
@@ -58,82 +215,52 @@ export function evalCond(cond, ctx) {
       if (!evalCond({ [key]: val.id, ...opsOf(val) }, ctx)) return false;
       continue;
     }
-    let ok = true;
-    switch (key) {
-      case 'all': ok = val.every((c) => evalCond(c, ctx)); break;
-      case 'any': ok = val.some((c) => evalCond(c, ctx)); break;
-      case 'not': ok = !evalCond(val, ctx); break;
-      case 'fn': ok = !!val(ctx); break;
-      case 'stat': ok = compare(s.stats[val] ?? 0, opsOf(cond)); break;
-      case 'roof': ok = compare(s.roofs[val] ?? 0, opsOf(cond)); break;
-      case 'meter': ok = compare(s.m[val] ?? 0, opsOf(cond)); break;
-      case 'flag': ok = hasOps(cond) ? compare(s.flags[val] ?? 0, opsOf(cond)) : !!s.flags[val]; break;
-      case 'notFlag': ok = !s.flags[val]; break;
-      case 'bond': ok = compare(g.bond(val).bond, opsOf(cond)); break;
-      case 'rivalry': ok = compare(g.bond(val).rivalry, opsOf(cond)); break;
-      case 'met': ok = !!g.bond(val).met; break;
-      case 'romance': { const b = g.bond(val); ok = !!b.romance || (b.rstage ?? 0) >= 3; break; }
-      case 'rstage': ok = compare(g.bond(val).rstage ?? 0, opsOf(cond)); break;
-      case 'suspicion': ok = compare(s.suspicion?.[val] ?? 0, opsOf(cond)); break;
-      case 'lied': ok = !!s.lied?.[val]; break;
-      case 'rel': ok = compare(castRel(s, val), opsOf(cond)); break;
-      case 'castStress': ok = compare(s.cast?.[val]?.stress ?? 0, opsOf(cond)); break;
-      case 'castMood': ok = compare(s.cast?.[val]?.mood ?? 0, opsOf(cond)); break;
-      case 'castRace': ok = matchCastRace(val, s); break;
-      case 'owned': ok = !!s.owned?.[val]; break;
-      case 'has': ok = hasOps(cond) ? compare(s.inv?.[val] ?? 0, opsOf(cond)) : (s.inv?.[val] ?? 0) > 0; break;
-      case 'dry': ok = compare(s.vice?.dry ?? 0, val); break;
-      case 'withdrawal': ok = compare(withdrawalStage(s), val); break;
-      case 'hangover': ok = compare(s.hangover ?? 0, val); break;
-      case 'drank': ok = !!s.vice?.drankToday === !!val; break;
-      case 'here': ok = presence(g, val).here; break;
-      case 'slept': ok = val === 'early' ? !!s.sleptEarly : !s.sleptEarly; break;
-      case 'morning': ok = compare(s.morning?.id ?? null, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'stressTier': ok = compare(stressTierOf(g), Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'registered': ok = val === true ? (s.career.entries || []).length > 0 : (s.career.entries || []).some((e) => e.raceId === val); break;
-      case 'target': ok = ctx.target === val; break;
-      case 'inviteKind': ok = compare(ctx.invite?.kind, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'datePlace': ok = compare(ctx.date?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'gift': ok = compare(ctx.gift?.id, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'giftTier': ok = compare(ctx.gift?.tier, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'trait': ok = hasTrait(g, val); break;
-      case 'notTrait': ok = !hasTrait(g, val); break;
-      case 'phase': ok = compare(s.time.phase, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'programYear': ok = s.time.phase === 'program' && compare(s.time.programYear, val); break;
-      case 'careerYear': ok = compare(s.time.careerYear, val); break;
-      case 'calYear': ok = compare(s.time.year, val); break;
-      case 'turn': ok = compare(s.time.turn, val); break;
-      case 'month': ok = compare(Math.floor(s.time.turn / 2) + 1, val); break;
-      case 'half': ok = (s.time.turn % 2 === 0 ? 'early' : 'late') === val; break;
-      case 'status': ok = compare(s.career.status, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'hail': ok = compare(s.career.hail, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'injured': ok = !!s.injury === !!val; break;
-      case 'money': ok = compare(s.m.money, val); break;
-      case 'house': ok = s.house === val; break;
-      case 'wins': ok = compare(g.countWins(val, cond.scope), opsOf(cond)); break;
-      case 'rank': ok = compare(s.career.rank?.[val] ?? 9999, opsOf(cond)); break;
-      case 'peakRank': ok = compare(s.career.peak?.[val] ?? 9999, opsOf(cond)); break;
-      case 'tier': ok = compare(s.career.tier, val); break;
-      case 'lastRace': ok = matchLastRace(val, ctx); break;
-      case 'seen': ok = !!s.seen[val]; break;
-      case 'notSeen': ok = !s.seen[val]; break;
-      case 'chance': ok = g.rng.next() < val; break;
-      case 'age': ok = compare(s.age, val); break;
-      case 'raceKind': ok = ctx.race?.kind === val; break;
-      case 'raceGrade': ok = compare(ctx.race?.grade, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'raceId': ok = ctx.race?.id === val; break;
-      case 'marquee': ok = !!ctx.race?.marquee === !!val; break;
-      case 'inField': ok = !!ctx.fieldIds?.includes(val); break;
-      case 'path': ok = s.pathId === val; break;
-      case 'stretch': ok = g.inStretch() === !!val; break;
-      case 'mark': ok = compare(ctx.mark, Array.isArray(val) ? { in: val } : { eq: val }); break;
-      case 'camp': ok = ctx.camp === val; break;
-      default:
-        throw new Error(`Unknown condition key "${key}"`);
-    }
-    if (!ok) return false;
+    const def = CONDITIONS[key];
+    if (!def) throw new Error(`Unknown condition key "${key}"`);
+    if (!def(val, cond, ctx, g, s)) return false;
   }
   return true;
+}
+
+// "Why didn't it fire?": every part of a condition, each marked pass or fail, without stopping at
+// the first failure. `chance` isn't rolled (it would move the RNG): it shows as 'random'.
+// Returns { ok, parts: [{ key, ok: true | false | 'random', text, parts? }] }.
+export function explainCond(cond, ctx) {
+  const game = ctx.game;
+  if (cond == null) return { ok: true, parts: [] };
+  if (typeof cond === 'function') return { ok: !!cond(ctx), parts: [{ key: 'fn', ok: !!cond(ctx), text: 'Code' }] };
+  if (Array.isArray(cond)) return explainCond({ all: cond }, ctx);
+  const parts = [];
+  for (const key of Object.keys(cond)) {
+    if (OPS.includes(key) || key === 'scope') continue;
+    const val = cond[key];
+    const info = CONDITION_INFO[key];
+    const opsText = explainOps(cond);
+    const text = info?.describe?.(val, cond, game, explainOps) || `${info?.label ?? key}: ${typeof val === 'object' ? JSON.stringify(val) : val}${opsText ? ` ${opsText}` : ''}`;
+    if (key === 'chance') { parts.push({ key, ok: 'random', text: `Random chance ${Math.round(val * 100)}%` }); continue; }
+    if (key === 'all' || key === 'any' || key === 'not') {
+      const subs = [].concat(val).map((c) => explainCond(c, ctx));
+      const ok = key === 'all' ? subs.every((x) => x.ok !== false) : key === 'any' ? subs.some((x) => x.ok !== false) : !(subs[0]?.ok);
+      parts.push({ key, ok, text: info.label, parts: subs.flatMap((x) => x.parts) });
+      continue;
+    }
+    let ok;
+    try { ok = evalCond({ [key]: val, ...opsOf(cond) }, ctx); } catch (e) { ok = false; }
+    parts.push({ key, ok, text });
+  }
+  return { ok: parts.every((p) => p.ok !== false), parts };
+}
+
+function explainOps(c) {
+  const out = [];
+  if ('gte' in c) out.push(`${c.gte}+`);
+  if ('gt' in c) out.push(`>${c.gt}`);
+  if ('lte' in c) out.push(`≤${c.lte}`);
+  if ('lt' in c) out.push(`<${c.lt}`);
+  if ('eq' in c) out.push(`= ${c.eq}`);
+  if ('ne' in c) out.push(`≠ ${c.ne}`);
+  if ('in' in c) out.push(`in ${c.in.join(', ')}`);
+  return out.join(' ');
 }
 
 // Cast-to-cast relationship, symmetric: 'khan:flight'.
@@ -199,28 +326,9 @@ export function describeCond(cond, game) {
     return '';
   };
   for (const key of Object.keys(cond)) {
-    const val = cond[key];
-    switch (key) {
-      case 'all': parts.push(joinParts(val.map((c) => describeCond(c, game)), ' & ')); break;
-      case 'any': parts.push(joinParts(val.map((c) => describeCond(c, game)), ' or ')); break;
-      case 'stat': parts.push(`${statById[val]?.name ?? val} ${opText(cond)}`); break;
-      case 'meter': parts.push(`${game.meterDef(val)?.label ?? val} ${opText(cond)}`); break;
-      case 'bond': parts.push(`Bond: ${game.name(val)} ${opText(cond)}`); break;
-      case 'rivalry': parts.push(`Rivalry: ${game.name(val)} ${opText(cond)}`); break;
-      case 'met': parts.push(`Know ${game.name(val)}`); break;
-      case 'romance': parts.push(`Together with ${game.name(val)}`); break;
-      case 'rstage': { const st = ROMANCE_STAGES[cond.gte ?? cond.gt ?? cond.eq ?? 0]; parts.push(`${game.name(val)}: ${st?.name || 'closer'}`); break; }
-      case 'owned': parts.push(`Own: ${game.content.items?.[val]?.name ?? val}`); break;
-      case 'has': parts.push(`Carry: ${game.content.items?.[val]?.name ?? val}`); break;
-      case 'trait': parts.push(`Trait: ${game.content.traits[val]?.name ?? val}`); break;
-      case 'notTrait': parts.push(`Not: ${game.content.traits[val]?.name ?? val}`); break;
-      case 'money': parts.push(`Money ${opText(val)}`); break;
-      case 'wins': parts.push(`${val} wins ${opText(cond)}`); break;
-      case 'rank': parts.push(`${val} rank ${opText(cond)}`); break;
-      case 'injured': parts.push(val ? 'Injured' : 'Not injured'); break;
-      case 'status': case 'hail': parts.push(`${key}: ${val}`); break;
-      default: break; // flags, chance, fn, seen… stay hidden
-    }
+    // Keys without a describe (flags, chance, fn, seen…) stay hidden.
+    const d = CONDITION_INFO[key]?.describe;
+    if (d) parts.push(d(cond[key], cond, game, opText));
   }
   return joinParts(parts, ' & ');
 }

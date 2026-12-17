@@ -1,7 +1,6 @@
 // Race catalogue: real graded races + AU races + generated class races (debut/maiden/1-win/OP),
 // and the player's entry eligibility.
 import { SeededRNG } from './rng.js';
-import { distCat } from '../content/stats.js';
 import { turnOf } from './calendar.js';
 import { needsEntry, entryFor, lateFee } from './entries.js';
 
@@ -10,12 +9,6 @@ const COUNTRY_CIRCUIT = {
   UK: 'EU', France: 'EU', Ireland: 'EU', Germany: 'EU',
   USA: 'US', Australia: 'OC', UAE: 'AS', 'Hong Kong': 'AS', Singapore: 'AS',
 };
-const MARQUEE = new Set([
-  'tokyo-yushun', 'arima-kinen', 'japan-cup', 'tenno-sho-spring', 'tenno-sho-autumn', 'takarazuka-kinen',
-  'satsuki-sho', 'kikuka-sho', 'oka-sho', 'yushun-himba', 'eclipse-memorial',
-  'prix-de-larc-de-triomphe', 'king-george-vi-and-queen-elizabeth-stakes', 'dubai-world-cup', 'melbourne-cup',
-  'breeders-cup-classic', 'kentucky-derby', 'epsom-derby', 'konigsstatten-kronungsrennen',
-]);
 const NOISE = { debut: 1, maiden: 1, allowance: 1, OP: 1.5, G3: 2, G2: 2.5, G1: 3 };
 
 // Which courses hold meetings in which month (approximate JRA rotation), for generated races.
@@ -28,6 +21,14 @@ const MEETS = {
 const OP_NAMES = ['Lantern', 'Kingfisher', 'Ashen Moon', 'Hazel', 'Ferryman', 'Whitecap', 'Cicada', 'Harvest Moon', 'Paper Crane',
   'Snowmelt', 'Ginkgo', 'Lighthouse', 'Wisteria', 'Night Heron', 'First Frost', 'Tidewater', 'Cormorant', 'Bellflower'];
 
+// Distance category from metres. Race roles hang off these four, so they stay engine-side.
+export function distCat(distance) {
+  if (distance <= 1400) return 'sprint';
+  if (distance <= 1800) return 'mile';
+  if (distance <= 2400) return 'medium';
+  return 'long';
+}
+
 export function prepareRace(r) {
   const intl = !!(r.intl || r.country);
   return {
@@ -38,8 +39,9 @@ export function prepareRace(r) {
     turn: turnOf(r.month, r.half),
     circuit: intl ? (COUNTRY_CIRCUIT[r.country] || 'EU') : 'JP',
     region: intl ? null : (KANTO.includes(r.course) ? 'kanto' : 'kansai'),
-    noise: MARQUEE.has(r.id) ? 4 : NOISE[r.grade],
-    marquee: MARQUEE.has(r.id),
+    // Race data flags: `marquee` (the biggest crowds), `theme` (a cast id whose song always plays).
+    noise: r.marquee ? 4 : NOISE[r.grade],
+    marquee: !!r.marquee,
   };
 }
 
