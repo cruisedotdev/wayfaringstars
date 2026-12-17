@@ -9,7 +9,7 @@ import { MOD_WHAT } from '../engine/traitparts.js';
 let cache = null;
 async function load() {
   if (cache) return cache;
-  const r = await fetch(new URL('../../docs/editor/MANUAL.md', import.meta.url));
+  const r = await fetch(new URL('../../docs/editor/MANUAL.md', import.meta.url), { cache: 'no-cache' });
   cache = r.ok ? await r.text() : `# Editor manual\n\nCouldn't load docs/editor/MANUAL.md (${r.status}).`;
   return cache;
 }
@@ -79,7 +79,7 @@ function reference() {
   const groups = (info) => Object.entries(byGroup(info)).map(([g, rows]) => [h('h4', g), table(rows)]);
   return [
     h('h3', { id: 'man-reference' }, 'Reference'),
-    h('p', 'Generated from the game. Keys as they appear in conditions and effects (JSON and Script).'),
+    h('p', 'These lists come from the game itself. The keys are what you write in conditions and effects, in JSON or Script.'),
     h('h3', { id: 'man-ref-conditions' }, 'Conditions'), ...groups(CONDITION_INFO).flat(),
     h('h3', { id: 'man-ref-effects' }, 'Effects'), ...groups(EFFECT_INFO).flat(),
     h('h3', { id: 'man-ref-moments' }, 'Moments (rules, traits, components)'),

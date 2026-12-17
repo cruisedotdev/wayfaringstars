@@ -1,14 +1,16 @@
 # Advanced components
 
-Code that runs with a disc's game, for what forms and rules can't do. **Stuck? Ask Soup!**
+Code that runs with a disc's game, for things the forms and rules can't do. Stuck? Ask Soup!
 
 A component is `{ id, name, trigger, code, off }` in the disc's `advanced` list (the editor's
 Advanced section). `trigger` is:
 
-- `init`: every time a game on the disc starts **or loads**. Set up windows and buttons here.
+- `init`: every time a game on the disc starts or loads. Set up windows and buttons here.
 - a rule moment (`turnStart`, `turnEnd`, `monthEnd`, `yearEnd`, `raceBefore`, `raceResult`,
-  `trainFail`, `hail`, `graduation`, `expelled`, `retire`, `rankMark`, `summit`).
-- `manual`: never on its own (a button's `onClick` is its own code).
+  `trainFail`, `hail`, `graduation`, `expelled`, `retire`, `rankMark`, `summit`), or an action
+  moment after she acts (`action:train`, `action:rest`, `action:social`, `action:outing`,
+  `action:work`, `action:clinic`, `action:race`).
+- `manual`: never runs on its own. (A button's `onClick` is its own code.)
 
 `code` is the body of an async function. It gets one argument, `wfs`:
 
@@ -29,10 +31,10 @@ Advanced section). `trigger` is:
 
 Calling `hubButton`/`statusWindow`/`statPanel` again with the same `id` replaces it.
 
-**Errors** are caught. The player sees `Component "<name>" failed and is off for this save: …`,
-the component stays off for that save (`state.componentsOff`), and the game carries on. Crash
-reports list the components that failed. The headless bot (`node tools/disc.mjs play`, the
-editor's SIMULATE) runs components too; `wfs.ui.modal` answers 0 there.
+Errors get caught. The player sees `Component "<name>" failed and is off for this save: …`, the
+component stays off for that save (`state.componentsOff`), and the game carries on. Crash reports
+list the components that failed. The headless bot (`node tools/disc.mjs play`, and the editor's
+SIMULATE) runs components too, and there `wfs.ui.modal` always answers 0.
 
 ## Example: a team system
 

@@ -252,7 +252,7 @@ export function scriptToBeats(text) {
     if ((m = /^\[do(!?) (.*)\]$/.exec(s))) {
       try { const o = { do: litWhole(m[2]) }; if (m[1]) o.silent = true; return o; } catch (e) { err(r, `Effects: ${e.message}`); return undefined; }
     }
-    if (s.startsWith('[')) { err(r, 'Unknown [command]. Use [art], [card], [do], [label], [goto] or [end]; start the line with \\ for text in brackets.'); return undefined; }
+    if (s.startsWith('[')) { err(r, 'Unknown [command]. Use [card], [do], [label], [goto] or [end]; start the line with \\ for text in brackets.'); return undefined; }
     if ((m = /^if (.+):$/.exec(s))) {
       const o = { if: cond(r, m[1]), then: sub(d) };
       if (next(d, 'else:')) { i++; o.else = sub(d); }

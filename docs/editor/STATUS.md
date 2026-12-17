@@ -321,8 +321,11 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
     each. Khan's bio lost a clever closer. TEMPLATE_DRAFTS.docx rebuilt (you hadn't edited it).
   - Trait cues: "grey" and a counted gag fixed.
   - Changelog 2.0: rewritten closer to your 1.0 notes, with a line for custom traits.
-  - Manual, Disc guide, help and editor labels: American spelling (color, gray, meters), plainer
-    opener and closer lines, the guide updated for Traits and the Manual.
+  - Manual, Disc guide, help and editor labels: the first pass only fixed spelling and two lines.
+    Redone in full after you asked: MANUAL.md, DISC_GUIDE.md and every HELP box rewritten as plain
+    sentences (no bold labels, no semicolons, no noun-list sections), ADVANCED.md's prose fixed and
+    its moment list brought up to date. The Manual tab now fetches with no-cache, so an old copy
+    can't stick, and the Script tab's error message no longer mentions [art].
 
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
