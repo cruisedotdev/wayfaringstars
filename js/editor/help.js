@@ -10,7 +10,7 @@ export const HELP = {
   protagonist: [
     'Who the player is. Her name is fixed: players can’t rename her.',
     'Start: her stats, ceilings, aptitudes, style, traits, bars, money, bonds and flags on day one.',
-    'Empty fields use the game’s defaults (shown greyed in the boxes).',
+    'Empty fields use the game’s defaults (shown grayed in the boxes).',
   ],
   cast: [
     'Major characters live: they take turns, socialize, invite, write, notice, and can be romanced.',
@@ -22,7 +22,7 @@ export const HELP = {
     'Templates add a ready one. The game’s traits can be copied to change them. Older blocks (race modifiers, multipliers, counts as) are folded at the bottom.',
   ],
   meters: ['Bars of your own, like Nerve. Range, how it shows (bar, band or hidden), drift per turn, what happens at thresholds, knock-on effects on other bars.'],
-  config: ['The game’s numbers. Grey values are the game’s; type to change one for this disc only.'],
+  config: ['The game’s numbers. Gray values are the game’s; type to change one for this disc only.'],
   stats: ['Rename and retune the six stats. Each keeps its race role (Speed is still top speed). Grade bands and training gains are here too.'],
   opening: ['Prologue chapters play in order before enrollment. None: the game starts at enrollment.', 'The character creator lets the player pick a style, a trait and some stat points.'],
   events: [
@@ -33,7 +33,7 @@ export const HELP = {
   endings: ['Checked when the career ends, highest priority first. The first whose condition holds is hers. One with no condition is the fallback; you need at least one.'],
   calendar: ['Start year relabels every year the player sees. Add your own races; untick a game race to drop it.'],
   world: ['The final win (World No.1, or none), the everyday scenes, the top five, the tier names, knights and scripted results.'],
-  academies: ['An academy can replace Tracen as her school, be a hailing option at graduation, and be a faction with colours and ancestors. Empty: Tracen.'],
+  academies: ['An academy can replace Tracen as her school, be a hailing option at graduation, and be a faction with colors and ancestors. Empty: Tracen.'],
   houses: ['Houses and their ancestors. Stars per stat are what she inherits. Inheritance sources decide who she inherits from, how strongly, and when.'],
   goals: ['Program goals per year (miss one and she’s expelled), career objectives shown in the hub, and the final win.'],
   romance: ['Stage names, who can be romanced and when Make a move works, NPC couples, and date places. A romanceable character needs a yes and a no scene.'],

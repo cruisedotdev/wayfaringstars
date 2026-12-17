@@ -1,4 +1,4 @@
-// The Advanced section (PLAN §4.8, §5.2): code components. A monospace box (no syntax colours yet),
+// The Advanced section (PLAN §4.8, §5.2): code components. A monospace box (no syntax colors yet),
 // a syntax check as you type, the API on the side, and the note that's always there.
 import { h, btn, confirmBox } from '../ui/dom.js';
 import { field, text, select, check, group, grid, getIn } from './forms.js';

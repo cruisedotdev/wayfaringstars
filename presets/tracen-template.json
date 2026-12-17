@@ -158,7 +158,7 @@
    "name": "Agnes Khan",
    "short": "KHAN",
    "color": "#f5b8d0",
-   "bio": "The loudest girl in Dormitory B. Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them, or for you, and says so. Eejee, a spirit only she can feel, talks to her every day, and she answers out loud. Has an adjective for everything and uses all of them on you. Doesn’t care if she wins. She’d rather annoy you until you do.",
+   "bio": "The loudest girl in Dormitory B. Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them, or for you, and says so. Eejee, a spirit only she can feel, talks to her every day, and she answers out loud. Has an adjective for everything and uses all of them on you. Doesn’t care much about winning. Cares a lot about you winning.",
    "tier": "major",
    "house": "agnes",
    "voice": {
@@ -3215,7 +3215,7 @@
     "It’s warm inside, and wet, and it smells like tomato leaves and dirt. Every bench is full, there are more pots underneath the benches, and along the windowsill sits a row of little brown bottles with handwritten labels you can’t read.",
     "flora: The tomatoes need tying up before they fall over and take the peppers down with them. Twine’s in the coffee tin. Loose knots, sweetheart, loose! They’re still growing.",
     "You tie for a while. She works the next bench over, and she talks the whole time.",
-    "flora: Khan came in last week and blessed the cucumbers. Stood right there with her rosary and sang at them, the whole song, every verse. Two of them were dead by Friday! I’m not saying it’s connected. I’m just saying she does her blessings from the doorway now.",
+    "flora: Khan came in last week to bless the seedlings. She pricked her thumb and put a drop of blood in every single pot! Every pot, sweetheart. I had to repot the whole tray. She does her blessings from the doorway now.",
     "me: What are the bottles?",
     "flora: Those? Perfume. Well, they will be. That one’s mostly lavender, and that one’s a mistake.",
     {
@@ -3319,7 +3319,7 @@
         "You hold it for four more minutes. Your fingers cramp at three. She checks the joint twice with a steel ruler, blows on it, and nods.",
         "flight: Okay. Let go. Slowly! Okay.",
         "flight: It’s good. It’s actually good. I’m doing the tail on Saturday, if you want. You don’t have to. I’m just telling you when it is.",
-        "She says it to the wing, not to you, but you can tell she’s been working up to it the whole time you’ve been standing there."
+        "She says it to the wing instead of you. She’s been working up to asking the whole time you’ve been standing there."
        ]
       },
       {
@@ -3500,7 +3500,7 @@
         "me: I thought black was winning.",
         "konig: It was. White always makes the same mistake on move twenty-two. I make it. Tonight I didn’t.",
         "konig: Same time tomorrow. If you want.",
-        "It’s the most she’s said to you all week, and she looks annoyed with herself for saying it."
+        "It’s the most she’s said to you all week."
        ]
       }
      ]
@@ -3556,7 +3556,7 @@
         "“Hello, darling! Are you the friend? Is she eating? She tells me she’s eating, she always tells me, and then she comes home at Christmas looking like a little stick! You make sure. And you come to Victoria in the holidays, all right? There’s room. There’s always room. Her aunties have been sleeping on our couch for twenty years.”",
         "me: Um. Yes. She’s eating. She’s got curry right now.",
         "“Good! Good girl. Put her back on, darling, I’ve got to tell her about the chickens.”",
-        "You hand it back. Caviar’s ears have gone flat, and she’s smiling so hard she can’t look at you.",
+        "You hand it back. Caviar puts her face in her other hand. She’s smiling so hard she can’t look at you.",
         "caviar: Sorry. Sorry, she does that to everyone, she did it to the postman. Mum? What about the chickens?"
        ]
       },
@@ -3696,7 +3696,7 @@
     "konig: Tokugawa Ieyasu. Sekigahara, 1600. Write it down.",
     "caviar: I wrote it down! I wrote it down three times, it keeps falling out of my head!",
     "konig: Then write it a fourth time.",
-    "Caviar’s pencil snaps. Before she can even say sorry, König slides another one across the table without looking up. It’s already sharpened. König only ever uses one pencil. She brought the second one for Caviar and sharpened it before they sat down, and Caviar says thank you and has no idea.",
+    "Caviar’s pencil snaps. Before she can even say sorry, König slides another one across the table without looking up. It’s already sharpened. König only ever uses one pencil. She sharpened a second one before they sat down, in case Caviar broke hers. Caviar says thank you and doesn’t notice. It’s kind of sweet.",
     {
      "choice": [
       {
@@ -3719,7 +3719,7 @@
         "konig: Yes. You remember everything else. You remember every one of the chickens’ names.",
         "caviar: That’s different! The chickens have faces!",
         "König thinks about that. Then she draws a little face next to Tokugawa Ieyasu in the margin of her notes, a grumpy one with a mustache, and pushes the page across to her without a word.",
-        "Caviar laughs so hard she has to put her head down on the table, and this time the librarian comes over."
+        "Caviar laughs so hard she has to put her head down on the table. The librarian comes over and tells all three of you to keep it down."
        ]
       },
       {
@@ -3790,7 +3790,7 @@
     "flight: They ARE boring! They don’t do anything!",
     "flora: They grow, Flight! That’s what they do!",
     "flora: And I’m not even mad about the glass. I am, I’m mad about the glass, but you could have asked me. You never ask me anything! You just take things, and then you hide in your room for a week because you think I’m angry, and I’m not angry, I’m cold, and so are my peppers!",
-    "Flight’s ears go flat. She holds the glass a little tighter.",
+    "Flight’s tail goes still. She holds the glass a little tighter.",
     "flight: …I was going to put it back. After, when the part was done. I measured it. I wasn’t going to break it.",
     {
      "choice": [
@@ -5740,11 +5740,11 @@
    "beats": [
     "The board goes up at the end of the month, and your name is at the top of it.",
     "Nobody anywhere is above you, and you still read it three times.",
-    "The trainer finds you in the hallway after. She doesn't say anything at first.",
+    "The trainer finds you in the hallway after. She doesn’t say anything at first.",
     "trainer: Kid.",
     "--",
-    "trainer: ...Good. That's good.",
-    "~ She clicks her stopwatch once, out of habit, and doesn't look at it."
+    "trainer: …Good. That’s good.",
+    "~ She clicks her stopwatch once, out of habit. She’s proud of you, really."
    ]
   },
   {
@@ -5754,10 +5754,10 @@
    "priority": 0,
    "hint": "She retires (the fallback ending).",
    "beats": [
-    "You run your last race and you don't know it's the last one until a week later.",
+    "You run your last race and you don’t know it’s the last one until a week later.",
     "You clean out your locker. It takes ten minutes.",
     "~ Somebody else will have it in April.",
-    "You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend."
+    "You walk out past the track. The first-years are doing laps, and one of them is going way too fast for the first bend. You kind of want to go tell her."
    ]
   }
  ]

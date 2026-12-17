@@ -11,8 +11,8 @@ The editor runs in the browser, on a desktop. Open it with **EDITOR** on the tit
 **NEW DISC** offers two starts:
 
 - **Tracen Template**: the game's Tracen and world without Lüft. The exchange cohort (Khan, König,
-  Caviar, Man O' War, Flight, Flora) are living characters, the world's best race, the whole
-  calendar is there, and canon cameos turn up. It asks for a title, your name, her name, her seat
+  Caviar, Man O' War, Flight, Flora) are living characters, the world's best race and the whole
+  calendar are there, and canon cameos turn up. It asks for a title, your name, her name, her seat
   (WS Program or a regular student), her roommate and her house. All of it can be changed later.
 - **Blank**: nothing but the game's rules. You add everyone.
 
@@ -21,21 +21,23 @@ somewhere safe now and then, because clearing your browser data clears your proj
 
 ## 2. The parts
 
-The sidebar lists every section. Each has a **HELP** box at the top. In order of what you'll
-likely need:
+The sidebar lists every section in folding groups. Each has a **HELP** box at the top, and
+**Manual** (under Protagonist) has all of it on one page. In order of what you'll likely need:
 
-1. **Disc**: title, author, version, the blurb on the wall, the sleeve's colours and symbol, a theme MP3.
+1. **Disc**: title, author, version, the blurb on the wall, the sleeve's colors and symbol, a theme MP3.
 2. **Protagonist**: her name (fixed for players), where she starts.
 3. **Characters**: *major* characters live (they take turns, socialize, invite you out, write,
-   notice when you drink, can be romanced); *minor* ones speak and can race. **Library** copies
+   notice things, can be romanced); *minor* ones speak and can race. **Library** copies
    any of the game's characters in (profile and racing only).
 4. **Events**: the scenes. See section 3.
-5. **Endings**: at least one. The first whose condition holds is hers; one with no condition is the
+5. **Traits**: sentences like "lowers her Speed gains from training by 20%" or "when she rests,
+   30% of the time, Energy −10". Start from a template (Insomniac, Pumped Up…) if you like.
+6. **Endings**: at least one. The first whose condition holds is hers; one with no condition is the
    fallback.
-6. **Goals**: the Program's yearly goals, career objectives, and the final win.
-7. Everything else when you want it: **Calendar & races**, **World**, **Academies** (replace
+7. **Goals**: the Program's yearly goals, career objectives, and the final win.
+8. Everything else when you want it: **Calendar & races**, **World**, **Academies** (replace
    Tracen), **Houses & inheritance**, **Romance**, **Shop & gifts**, **Hub actions**, **Bars**
-   (meters of your own), **Traits**, **Stats**, **Rules** (the game's numbers), **Logic** (rules
+   (meters of your own), **Stats**, **Rules** (the game's numbers), **Logic** (rules
    without code), **Audio & voices**, **Advanced** (code).
 
 ## 3. Scenes

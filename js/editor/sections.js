@@ -89,7 +89,7 @@ const protagonistSection = {
       group('WHO', grid([
         field('Name', text(ed, [...P, 'name']), 'Fixed. Players can’t rename her.'),
         field('Short name', text(ed, [...P, 'short'], { mono: true }), 'Speaker tag in scenes. Defaults to the name in capitals.'),
-        field('Colour', color(ed, [...P, 'color'], '#e8e8e8')),
+        field('Color', color(ed, [...P, 'color'], '#e8e8e8')),
         field('Age', num(ed, [...P, 'age'], { min: 10, max: 40, placeholder: 16 })),
         field('Nationality', text(ed, [...P, 'nationality'])),
         field('House', select(ed, [...P, 'house'], houseOpts(ed), { empty: 'none' })),
@@ -158,7 +158,7 @@ const charactersSection = {
       group('PROFILE', [grid([
         field('Name', text(ed, [...C, 'name'])),
         field('Short name', text(ed, [...C, 'short'], { mono: true }), 'Speaker tag. Defaults to the name in capitals.'),
-        field('Colour', color(ed, [...C, 'color'], '#dddddd')),
+        field('Color', color(ed, [...C, 'color'], '#dddddd')),
         field('Tier', select(ed, [...C, 'tier'], [['minor', 'Minor (speaker)'], ['major', 'Major (living cast)']], { empty: false })),
         field('House', select(ed, [...C, 'house'], houseOpts(ed), { empty: 'none' })),
         field('Theme', select(ed, [...C, 'theme'], Object.keys(ed.assets).filter((p) => p.endsWith('.mp3')).map((p) => [p, p.replace(/^assets\//, '')]), { empty: 'none' }), 'Joins the race-music rule.'),

@@ -15,7 +15,7 @@ export const TRAIT_TEMPLATES = [
     when('turnStart', { m: { energy: 8 } }, 'You’re up before the alarm.', { chance: 20 }),
   ] },
   { id: 'night_owl', name: 'Night Owl', kind: 'quirk', parts: [
-    when('action:rest', { m: { energy: -5 }, stats: { intelligence: 3 } }, 'You read until the sky goes grey.', { chance: 40 }),
+    when('action:rest', { m: { energy: -5 }, stats: { intelligence: 3 } }, 'You read until it gets light out.', { chance: 40 }),
   ] },
   { id: 'iron_lungs', name: 'Iron Lungs', kind: 'gift', parts: [
     mod('statGain', 'stamina', 'raise', 20),
@@ -29,7 +29,7 @@ export const TRAIT_TEMPLATES = [
   ] },
   { id: 'worrier', name: 'Worrier', kind: 'curse', parts: [
     mod('meterRise', 'stress', 'raise', 30),
-    when('raceBefore', { m: { stress: 5 } }, 'You check your laces four times.', { chance: 50 }),
+    when('raceBefore', { m: { stress: 5 } }, 'You keep checking your laces.', { chance: 50 }),
   ] },
   { id: 'stage_fright', name: 'Stage Fright', kind: 'curse', parts: [
     mod('raceStat', 'intelligence', 'lower', 8),

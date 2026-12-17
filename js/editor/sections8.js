@@ -65,13 +65,13 @@ const calendarSection = {
       group('YOUR RACES', table(ed, ['calendar', 'add'], [
         col('id', 'Id', tx({ mono: true })), col('name', 'Name', tx()), col('grade', 'Grade', sl(GRADES, { empty: false })),
         col('month', 'Month', sl(MONTHS.map((m, i) => [i + 1, m]), { empty: false, number: true })), col('half', 'Half', sl([['early', 'early'], ['late', 'late']], { empty: false })),
-        col('course', 'Course', tx()), col('distance', 'Metres', nm({ min: 1000, max: 4000, step: 100 })), col('surface', 'Surface', sl([['turf', 'turf'], ['dirt', 'dirt']], { empty: false })),
+        col('course', 'Course', tx()), col('distance', 'Meters', nm({ min: 1000, max: 4000, step: 100 })), col('surface', 'Surface', sl([['turf', 'turf'], ['dirt', 'dirt']], { empty: false })),
         col('country', 'Country', tx({ placeholder: 'JP' })), col('marquee', 'Marquee', (e, p) => check(e, p, '')),
       ], { make: () => ({ id: `race${(ed.disc.calendar?.add || []).length + 1}`, name: 'New Stakes', grade: 'G3', month: 6, half: 'early', course: '', distance: 2000, surface: 'turf' }), addLabel: 'Add race', rerender: ed.rerender })),
       group(`THE GAME’S RACES (${base.length})`, [
         h('p.fh', 'Untick a race to drop it from this disc. Type in a cell to change it here only.'),
         h('div.tbl', h('table',
-          h('thead', h('tr', h('th', 'On'), h('th', 'Date'), h('th', 'Name'), h('th', 'Grade'), h('th', 'Course'), h('th', 'Metres'))),
+          h('thead', h('tr', h('th', 'On'), h('th', 'Date'), h('th', 'Name'), h('th', 'Grade'), h('th', 'Course'), h('th', 'Meters'))),
           h('tbody', base.map((r) => h(`tr${removed.has(r.id) ? '.off' : ''}`,
             h('td', h('input', { type: 'checkbox', checked: !removed.has(r.id) || null, onchange: (e) => toggle(r.id, e.target.checked) })),
             h('td.dim', `${r.half} ${MONTHS[r.month - 1].slice(0, 3)}`),
@@ -150,9 +150,9 @@ const academiesSection = {
         effects(ed, [...A, 'hail', 'do'], 'On hailing')] : null,
       ]),
       group('FACTION', [
-        h('div', check(ed, [...A, 'faction', 'on'], 'A house-like faction (colours, motto, ancestors)')),
+        h('div', check(ed, [...A, 'faction', 'on'], 'A house-like faction (colors, motto, ancestors)')),
         a.faction?.on ? [grid([
-          field('Colours', text(ed, [...A, 'faction', 'colors'], { placeholder: 'green & white' })),
+          field('Colors', text(ed, [...A, 'faction', 'colors'], { placeholder: 'green & white' })),
           field('Motto', text(ed, [...A, 'faction', 'motto'])),
           field('Country', text(ed, [...A, 'faction', 'country'], { placeholder: 'JP' })),
           field('Tier', num(ed, [...A, 'faction', 'tier'], { min: 1, max: 4, placeholder: 2 })),
@@ -187,7 +187,7 @@ const housesSection = {
       group('HOUSE', [grid([
         field('Name', text(ed, [...H, 'name'])), field('Short name', text(ed, [...H, 'short'])),
         field('Country', text(ed, [...H, 'country'], { placeholder: 'JP' })), field('Tier', num(ed, [...H, 'tier'], { min: 1, max: 4 })),
-        field('Colours', text(ed, [...H, 'colors'])), field('Motto', text(ed, [...H, 'motto'])),
+        field('Colors', text(ed, [...H, 'colors'])), field('Motto', text(ed, [...H, 'motto'])),
       ], 3), field('Description', text(ed, [...H, 'desc'], { area: true, rows: 4 }))]),
       group('ANCESTORS', ancestorsTable(ed, [...H, 'ancestors']), { note: 'Stars per stat (0–3) are what she inherits.' }));
   },

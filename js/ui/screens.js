@@ -322,9 +322,10 @@ function aboutScreen(app) {
 // What changed, newest first.
 const CHANGELOG = [
   { version: '2.0', notes: [
-    'Discs! Make your own career in the editor (EDITOR on the title screen) and share it as a .wayfarer file.',
-    'Discs sit on the record wall next to Luft. IMPORT handles saves and discs now.',
-    'The Tracen Template: Tracen without Luft, to start a disc from.',
+    'Discs!! Make your own career in the editor (EDITOR on the title screen) and share it as a .wayfarer file.',
+    'Discs go on the record wall next to Luft. IMPORT takes saves and discs now.',
+    'Added the Tracen Template, which is Tracen without Luft, to make your disc from.',
+    'Make your own traits too. There are templates, like Insomniac and Pumped Up.',
     '10 save slots instead of 3.',
     'Each disc gets its own codex.',
   ] },

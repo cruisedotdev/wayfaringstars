@@ -1,5 +1,5 @@
 // The canon library (PLAN §5.4): browse the game's characters and scenes read-only, and copy one
-// into the disc. Characters come over as profile + racing only (name, bio, colour, voice, racer
+// into the disc. Characters come over as profile + racing only (name, bio, color, voice, racer
 // stats and schedule; none of their story lines). Scenes come over as editable drafts, with notes
 // on what needs work: code the editor can't show, the canon protagonist, speakers the disc lacks.
 import { h, btn, toast } from '../ui/dom.js';

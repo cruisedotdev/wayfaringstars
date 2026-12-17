@@ -308,6 +308,22 @@ Golden: unchanged at every step. Checker knows every new field (typos are errors
 - **Shop**: the game's items have a Sold box (Sell none / Sell all). Off-sale items stay defined
   so scenes can still give them (`shop.remove`).
 
+### Round 3 (Dec 16): art removed, humanizer pass
+- Text art is gone from the game and the editor: `js/content/art.js`, the art beat and title-card
+  art, the Art section, the Art block and `[art]` script line, the disc field, CSS and docs. Canon
+  never used it, so golden is unchanged.
+- Humanizer pass against the writing study, on everything written for 2.0 (canon text not touched;
+  it already went through the rewrite pipeline with your DOCX edits on top):
+  - Template scenes: Khan blessing the cucumbers became a drop of her blood in every seedling pot
+    (the wacky-premise complaint, 17.2, and her vile side, 17.6); ear-flattening reactions rotated
+    (14.4); wry narrator tails cut or turned into a plain feeling ("It's kind of sweet."); a
+    callback ending replaced. Endings: "…" not "...", curly apostrophes, a plain feeling line in
+    each. Khan's bio lost a clever closer. TEMPLATE_DRAFTS.docx rebuilt (you hadn't edited it).
+  - Trait cues: "grey" and a counted gag fixed.
+  - Changelog 2.0: rewritten closer to your 1.0 notes, with a line for custom traits.
+  - Manual, Disc guide, help and editor labels: American spelling (color, gray, meters), plainer
+    opener and closer lines, the guide updated for Traits and the Manual.
+
 ## My own calls
 - §9 Pass 0: golden is **exact** (every field, every checkpoint). `Math.random` is seeded per golden
   game so Lüft's `pick()` text repeats.

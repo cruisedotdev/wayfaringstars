@@ -1,7 +1,7 @@
 # Editor manual
 
-Everything the editor does, in one page. The **Reference** at the bottom (conditions, effects,
-moments) is generated from the game itself, so it's always current. Ctrl+F finds things.
+This is everything the editor does, on one page. The Reference at the bottom (conditions,
+effects, moments) comes from the game itself, so it's always up to date. Ctrl+F to find things.
 
 ## The disc
 
@@ -31,7 +31,7 @@ Keys: Ctrl+Z undo, Ctrl+Y (or Ctrl+Shift+Z) redo, Ctrl+S save now. It saves as y
 PROJECTS lists your projects. NEW DISC starts from the **Tracen Template** (Tracen and the world
 without Lüft; a wizard asks her name, seat, roommate and house) or **Blank**. OPEN takes a
 `.wayfarer` (if it's open, not play-only) or a backup. **BACKUP** saves the whole project as a
-file. Projects live in the browser: clearing site data deletes them. Back up.
+file. Projects live in the browser, so clearing site data deletes them. Back them up now and then.
 
 Ids: everything has an id (`ines`, `ines.first_meeting`). Scenes and conditions use ids, so
 renaming a name is free, but changing an id means changing what points at it. The editor makes ids
@@ -39,21 +39,21 @@ from names when you create things.
 
 ## Disc
 
-Title, author, version, the blurb, the sleeve (colours, symbol), the theme MP3, and access:
+Title, author, version, the blurb, the sleeve (colors, symbol), the theme MP3, and access:
 **Open** (anyone can open it in the editor) or **Play-only**. Raise the version each time you
 share a new copy: players' saves move to the newest version they import.
 
 ## Protagonist
 
-Her name (players can't change it), age, style, house, speaker colour, and where she starts:
+Her name (players can't change it), age, style, house, speaker color, and where she starts:
 stats, ceilings, aptitudes, traits, bars, money, bonds, flags. Empty boxes use the game's numbers
-(shown grey).
+(shown gray).
 
 ## Characters
 
 **Major** characters live: they take turns, socialize, invite her out, write, notice things,
 can be romanced, race. **Minor** characters speak in scenes and can race if you tick it. Each has a
-name, colour, voice, bio, racing profile (stats, style, aptitudes, traits, house), presence (when
+name, color, voice, bio, racing profile (stats, style, aptitudes, traits, house), presence (when
 she's around), and what they say in passing. The Library copies any game character in.
 
 "Her words" (JSON) holds per-character invites, mail, monthly goals, recap lines and starting
@@ -88,7 +88,7 @@ Conditions read them (`meter`), effects change them (`m`).
 
 ## Rules and Stats
 
-**Rules** is the game's numbers (training gains, costs, stress, Program years…): grey is the
+**Rules** is the game's numbers (training gains, costs, stress, Program years…): gray is the
 game's, type to change it for this disc. **Stats** renames and retunes the six stats (each keeps
 its race role: Speed is still top speed), grade bands, training gains.
 
@@ -156,7 +156,7 @@ codex) and a scene.
 ## Calendar & races
 
 Start year (relabels every year the player sees). Add races (name, grade, month and half,
-course, metres, surface, country, marquee); untick a game race to drop it.
+course, meters, surface, country, marquee); untick a game race to drop it.
 
 ## World
 
@@ -166,7 +166,7 @@ knights, scripted results (who wins what, when).
 ## Academies
 
 An academy can replace Tracen as her school, be a hailing option at graduation (with a condition
-and effects), and be a faction with colours and ancestors.
+and effects), and be a faction with colors and ancestors.
 
 ## Houses & inheritance
 
