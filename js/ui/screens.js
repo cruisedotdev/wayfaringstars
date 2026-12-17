@@ -42,7 +42,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0.1'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -321,6 +321,10 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.0.1', notes: [
+    'fixed hyperacusis on custom NPCs not allowing export compilation',
+    'fixed hyperacusis on custom protagonists crashing after first QTE',
+  ] },
   { version: '2.0', notes: [
     'THE EDITOR UPDATE!!! Make your own career in the editor (EDITOR on the title screen) and share it as a .wayfarer file.',
     'Discs go on the record wall next to Luft. Play other people\'s careers!',
