@@ -130,11 +130,13 @@ export function validateDisc(disc, base) {
     errors.push(...r.errors.filter(mine));
     warnings.push(...r.warnings.filter(mine));
   } catch (e) { errors.push({ where: 'check', msg: `the checker crashed: ${e.message}` }); }
-  // The quicktime affliction needs its meter if the disc can give the trait.
+  // The quicktime affliction trains its meter. Without that bar the noise events still play, but
+  // nothing trains (qte.js skips the missing bar). On an NPC the trait needs no bar at all.
   const q = world.config.qte || {};
   const src = JSON.stringify(disc);
   if (q.trait && q.meter && src.includes(`"${q.trait}"`) && !world.paths[discPathId(disc)].meters[q.meter]) {
-    errors.push({ where: 'meters', msg: `the "${q.trait}" trait trains the "${q.meter}" bar (config.qte): add a "${q.meter}" bar, or point config.qte.meter at one of yours` });
+    const name = world.traits[q.trait]?.name || q.trait;
+    warnings.push({ where: 'meters', msg: `${name} trains the ${q.meter[0].toUpperCase()}${q.meter.slice(1)} bar. Add a bar with the id "${q.meter}", or point config.qte.meter at one of your bars. (Only matters if the protagonist can get ${name}. On an NPC it's fine.)` });
   }
   warnings.push(...reachWarnings(disc, world));
   // A romanceable major character needs her yes and no scenes (Make a move plays one of them).

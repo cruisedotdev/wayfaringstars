@@ -148,8 +148,10 @@ export async function noiseQte(game, io, caption, { where = 'scene', ctx = null 
   const tally = (s.qte ||= { n: 0, perfect: 0, quiet: 0, loud: 0, peak: 0 });
   tally.n += 1;
   tally[tier] += 1;
-  const eff = cfg.effects[tier];
-  if (eff && Object.keys(eff).length) await io.effects(applyEffects({ m: eff }, ctx || game.ctx()));
+  // Only bars this world has: a disc can give the trait without the bar it trains (the checker
+  // warns), and the rest of the effect still applies.
+  const eff = Object.fromEntries(Object.entries(cfg.effects[tier] || {}).filter(([k]) => game.meterDef(k)));
+  if (Object.keys(eff).length) await io.effects(applyEffects({ m: eff }, ctx || game.ctx()));
   if (first && cfg.firstNote) {
     await io.line({ text: cfg.firstNote.replace('{ms}', Math.round(cfg.ms / 1000)).replace('{firstMs}', Math.round(cfg.firstMs / 1000)), style: 'sys' });
   }
