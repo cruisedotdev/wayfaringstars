@@ -122,7 +122,6 @@ textarea.script { width: 100%; font: 13px/1.45 var(--mono); tab-size: 2; white-s
 .pv-line.s-noise { color: var(--warn); }
 .pv-pause { color: var(--faint); }
 .pv-card { border: 1px solid var(--line); padding: 8px; text-align: center; font-family: var(--pixel); font-size: 20px; }
-.pv-art { white-space: pre; font-size: 11px; line-height: 1.1; }
 .pv-fx .chip { display: inline-block; border: 1px solid var(--faint); padding: 0 6px; margin: 0 4px 2px 0; font-size: 12px; }
 .pv-check { color: var(--dim); font-size: 13px; }
 .pv-choice { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }

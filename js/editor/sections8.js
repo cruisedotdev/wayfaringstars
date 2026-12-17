@@ -1,5 +1,5 @@
 // The editor's pass-8 sections (PLAN §5.2): calendar & races, world, academies, houses &
-// inheritance, goals, romance, shop & dates, hub actions, logic, art, audio & voices.
+// inheritance, goals, romance, shop & dates, hub actions, logic, audio & voices.
 import { h, btn, confirmBox } from '../ui/dom.js';
 import { field, text, num, lines, select, check, color, multi, numOrExpr, json, table, group, grid, getIn } from './forms.js';
 import { condBuilder, effectBuilder } from './builders.js';
@@ -382,37 +382,6 @@ const logicSection = {
   },
 };
 
-// ───────────────────────── Art ─────────────────────────
-const artSection = {
-  id: 'art', label: 'Art',
-  list: (ed) => Object.keys(ed.disc.art || {}).map((k) => ({ id: k, label: k })),
-  render(ed, id) {
-    if (!id) {
-      return h('div.stack', h('p.fh', 'Text art blocks, shown by an [art name] beat. Monospace, no images.'),
-        h('div.row', btn('New art', async () => {
-          const name = await ed.ask('NEW ART', 'Name');
-          if (!name) return;
-          const k = slugId(name, new Set(Object.keys({ ...ed.base.art, ...(ed.disc.art || {}) })));
-          ed.set(['art', k], '  .-.\n (o o)\n  |-|', { structural: true });
-          ed.go('art', k);
-        }, { cls: 'on' })),
-        group('THE GAME’S ART', h('div.cards', Object.keys(ed.base.art).map((k) => h('span.card.ro', k)))));
-    }
-    const P = ['art', id];
-    if (ed.get(P) == null) return h('p.fh', 'Not found.');
-    const ta = h('textarea.mono.artc', { rows: 18, spellcheck: 'false', wrap: 'off' });
-    ta.value = ed.get(P);
-    const size = h('span.fh');
-    const ruler = h('div.ruler.mono', '····|····'.repeat(10).slice(0, 90));
-    const upd = () => { const l = ta.value.split('\n'); size.textContent = `${Math.max(...l.map((x) => x.length))} × ${l.length}`; };
-    ta.addEventListener('input', () => { ed.set(P, ta.value); upd(); });
-    upd();
-    return h('div.stack',
-      h('div.row', h('span.grow.dim', `[art ${id}]`), size, btn('Delete', async () => { if (await confirmBox('DELETE', `Delete the art ${id}?`, 'Delete')) { ed.set(P, undefined, { structural: true }); ed.go('art'); } }, { cls: 'small' })),
-      h('div.artbox', ruler, ta));
-  },
-};
-
 // ───────────────────────── Audio & voices ─────────────────────────
 const VOICE_DEFAULT = { type: 'triangle', f: 400, jit: 0.05, len: 0.045, gap: 0.065, vol: 0.05 };
 const voicesSection = {
@@ -442,4 +411,4 @@ const voicesSection = {
   },
 };
 
-export const PASS8_SECTIONS = [calendarSection, worldSection, academiesSection, housesSection, goalsSection, romanceSection, shopSection, actionsSection, logicSection, artSection, voicesSection];
+export const PASS8_SECTIONS = [calendarSection, worldSection, academiesSection, housesSection, goalsSection, romanceSection, shopSection, actionsSection, logicSection, voicesSection];

@@ -52,7 +52,6 @@ class GoldenIO extends BotIO {
   async sceneStart(m) { this.log('scene', [m.id, m.title, m.kind]); return super.sceneStart(m); }
   async sceneEnd(m) { this.log('sceneEnd', m?.id); return super.sceneEnd(m); }
   async line(l) { this.log('line', l); return super.line(l); }
-  async art(a) { this.log('art', a); return super.art(a); }
   async card(c) { this.log('card', c); return super.card(c); }
   async effects(l) { this.log('fx', l); return super.effects(l); }
   async check(c) { this.log('check', c); return super.check(c); }

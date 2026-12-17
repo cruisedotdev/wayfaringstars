@@ -186,7 +186,7 @@ const SIDE_GROUPS = [
   ['Traits', ['traits']],
   ['Story', ['opening', 'events', 'endings', 'goals']],
   ['World', ['calendar', 'world', 'academies', 'houses']],
-  ['Systems', ['meters', 'stats', 'config', 'shop', 'actions', 'logic', 'art']],
+  ['Systems', ['meters', 'stats', 'config', 'shop', 'actions', 'logic']],
   ['Code & JSON', ['advanced', 'castLife', 'career']],
   ['Tools', ['library', 'testPresets']],
 ];

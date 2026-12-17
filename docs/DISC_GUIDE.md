@@ -36,7 +36,7 @@ likely need:
 7. Everything else when you want it: **Calendar & races**, **World**, **Academies** (replace
    Tracen), **Houses & inheritance**, **Romance**, **Shop & gifts**, **Hub actions**, **Bars**
    (meters of your own), **Traits**, **Stats**, **Rules** (the game's numbers), **Logic** (rules
-   without code), **Art**, **Audio & voices**, **Advanced** (code).
+   without code), **Audio & voices**, **Advanced** (code).
 
 ## 3. Scenes
 

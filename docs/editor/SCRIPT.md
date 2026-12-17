@@ -23,7 +23,6 @@ me: A line from the protagonist.
 Commands are in square brackets:
 
 ```
-[art stairs]                 [art stairs | a caption]
 [card ENDING · STEADY]       [card BIG TITLE | a subtitle]
 [do { bond: { khan: 5 }, m: { stress: -4 } }]      effects, shown as chips
 [do! { flags: { met: true } }]                     effects, no chips

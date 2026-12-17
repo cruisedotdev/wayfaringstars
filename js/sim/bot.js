@@ -36,7 +36,6 @@ export class BotIO {
   }
   async sceneEnd() {}
   async line() {}
-  async art() {}
   async card() {}
   async effects() {}
   async check() {}

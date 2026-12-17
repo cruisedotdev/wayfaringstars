@@ -72,7 +72,7 @@ export function checkWorld(content, { source = '' } = {}) {
     if (eff.ending && !eventIds.has(eff.ending)) err(where, `ending: unknown ending "${eff.ending}"`);
   }
 
-  const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'art', 'caption', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt']);
+  const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt']);
   const CHOICE_KEYS = new Set(['text', 'hint', 'req', 'if', 'do', 'then', 'check', 'pass', 'fail', 'lockText', 'kind', 'goto', 'end', 'hide', 'echo', 'say']);
 
   function checkBeats(beats, where, labels, game) {
@@ -94,7 +94,6 @@ export function checkWorld(content, { source = '' } = {}) {
     for (const k of Object.keys(beats)) if (!BEAT_KEYS.has(k)) warn(where, `unknown beat key "${k}"`);
     if (beats.goto && !labels.has(beats.goto)) err(where, `goto "${beats.goto}" has no matching label at the top level`);
     if (beats.say && beats.say !== 'player' && !cast[beats.say]) err(where, `say: unknown speaker "${beats.say}"`);
-    if (beats.art && !content.art[beats.art] && !String(beats.art).includes('\n')) warn(where, `art "${beats.art}" isn't in ART (shown as literal text)`);
     if (typeof beats.text === 'string' && beats.text.startsWith('!! ')) warn(where, '`text:` doesn’t parse `!!`; use { if: …, then: [\'!! caption\'] }');
     if (beats.when) checkCond(beats.when, where, game);
     if (beats.if) checkCond(beats.if, where, game);

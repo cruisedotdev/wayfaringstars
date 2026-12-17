@@ -14,7 +14,7 @@ export const GAME_VERSION = '2.0.0';
 export const SECTIONS = [
   'meta', 'record', 'protagonist', 'opening', 'config', 'stats', 'calendar', 'world', 'academies',
   'houses', 'inheritance', 'traits', 'meters', 'cast', 'castLife', 'romance', 'events', 'endings',
-  'goals', 'actions', 'shop', 'dates', 'gifts', 'art', 'voices', 'career', 'logic', 'advanced',
+  'goals', 'actions', 'shop', 'dates', 'gifts', 'voices', 'career', 'logic', 'advanced',
   'testPresets',
 ];
 

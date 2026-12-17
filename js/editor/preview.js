@@ -62,7 +62,6 @@ export function previewPanel(ed, getEvent) {
         if (l.style === 'pause') { say('pause', '—'); return; }
         say(`line.s-${l.style || 'narr'}`, l.speaker ? h('b', { style: { color: l.speaker.color } }, `${l.speaker.short}: `) : null, l.text);
       },
-      async art(a) { say('art', a.text); },
       async card(c) { say('card', c.title, c.sub ? h('div.dim', c.sub) : null); },
       async effects(list) { say('fx', list.map((x) => h('span.chip', x.text ?? String(x)))); },
       async check(c) { say('check', `${c.label} check, ${Math.round(c.chance * 100)}%: ${c.success ? 'passed' : 'failed'}`); },

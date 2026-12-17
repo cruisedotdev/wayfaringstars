@@ -109,7 +109,7 @@ An event is a scene plus when it plays:
 Settings: **Only if** (a condition), **Once**, priority, chance, a card (title shown first).
 
 The scene is **blocks**: line, dialogue, choice, if/else, effects, check (a stat roll), random,
-card, art, label/goto/end. Drag ⠿ to move a block anywhere, into or out of branches. **Script**
+card, label/goto/end. Drag ⠿ to move a block anywhere, into or out of branches. **Script**
 is the same scene as text (both stay in sync):
 
 ```
@@ -119,7 +119,7 @@ Plain narration.
 --                     (a pause / new page)
 ines: A line by id.    me: the protagonist.
 [do { bond: { ines: 4 }, m: { stress: -3 } }]
-[art name]   [card TITLE | subtitle]   [label x] [goto x] [end]
+[card TITLE | subtitle]   [label x] [goto x] [end]
 if { bond: 'ines', gte: 20 }:
   ines: You again.
 else:
@@ -201,11 +201,10 @@ Rules without code: **when** (a moment, or a watch like "a bar crosses 50"), **i
 **do** (effects, a note, queue or play a scene), once, cooldown. Moments pass names to expressions
 (a race result has `place`, `won`, `grade`…).
 
-## Art and audio
+## Audio & voices
 
-**Art**: text pictures, shown by `[art name]`. Keep under about 60 columns.
-**Audio & voices**: per speaker, the ticks they make when talking (sound, pitch, wobble, pace,
-volume; ▶ plays it) and an MP3 theme for her races.
+Per speaker, the ticks they make when talking (sound, pitch, wobble, pace, volume; ▶ plays it),
+and an MP3 theme for her races.
 
 ## Advanced
 

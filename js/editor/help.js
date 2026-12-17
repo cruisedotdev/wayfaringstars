@@ -40,7 +40,6 @@ export const HELP = {
   shop: ['Items for sale (gifts, upgrades, services), who likes which gift, and sending money home.'],
   actions: ['Extra buttons in the hub next to Train and Rest. Each costs the turn and applies its effects, or plays a scene from its pool.'],
   logic: ['Rules: when something happens, if a condition holds, do something. A trigger is a moment (a race ends) or a watch (a bar crosses 50).'],
-  art: ['Text art, shown by an [art name] beat. Monospace; keep it under about 60 columns.'],
   voices: ['The ticks each speaker makes when she talks: sound, pitch, wobble, pace, volume. ▶ plays it. Themes are MP3s that play in her races.'],
   advanced: ['Code that runs with the game. Full access. Errors switch the component off for that save and show its name. See docs/editor/ADVANCED.md.'],
   library: ['The game’s characters and scenes, read-only. Copy one in to edit it; the copy is yours. Copied scenes come with notes on what needs a look.'],

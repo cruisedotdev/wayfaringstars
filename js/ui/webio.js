@@ -181,8 +181,7 @@ export class WebIO {
     const isStory = meta.card && meta.kind !== 'action';
     if (isStory && this.skipBtn && !this.settings.skipSeen) { this.skip = false; this.skipBtn.classList.remove('on'); }
     if (isStory) {
-      const art = meta.art ? this.game.content.art[meta.art] : null;
-      const tc = h('div.titlecard', art ? h('pre', art.replace(/^\n/, '')) : null, h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
+      const tc = h('div.titlecard', h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
       st.append(tc);
       if (!this.skip) sfx.play('card');
       await this.waitAdvance('BEGIN', !this.skip);
@@ -248,12 +247,6 @@ export class WebIO {
     await this.waitAdvance();
   }
 
-  async art(a) {
-    const st = this.ensureStory();
-    st.append(h('div.art-block', h('pre', String(a.text).replace(/^\n/, '')), a.caption ? h('div.cap', a.caption) : null));
-    this.scrollDown();
-    this.dirty = true;
-  }
 
   async card(c) {
     const st = this.ensureStory();

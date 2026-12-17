@@ -267,7 +267,6 @@ export function compileDisc(disc0, base, opts = {}) {
     knights: (disc.world?.knights || []).map((k) => ({ house: 'none', traits: [], ...k })),
     worldScript: disc.world?.script || [],
     calendar: compileCalendar(disc, base, cast),
-    art: { ...base.art, ...(disc.art || {}) },
     voices: compileVoices(disc, pid),
     records: discRecords(disc, pid, cast, assetUrl),
     events: all.filter((e) => !e.ending),

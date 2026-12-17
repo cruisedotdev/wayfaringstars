@@ -19,7 +19,7 @@ export async function playEvent(game, io, event, extra = {}) {
   game.markSeen(event.id);
   if (event.cooldown) game.state.cooldown[event.id] = game.state.absTurn + event.cooldown;
   const beats = typeof event.beats === 'function' ? event.beats(ctx) : event.beats;
-  await io.sceneStart({ id: event.id, title: fmt(event.title || '', ctx), sub: fmt(event.sub || '', ctx), card: event.card !== false, art: event.art, kind: event.kind || 'story' });
+  await io.sceneStart({ id: event.id, title: fmt(event.title || '', ctx), sub: fmt(event.sub || '', ctx), card: event.card !== false, kind: event.kind || 'story' });
   let i = 0;
   const top = beats || [];
   let guard = 0;
@@ -69,7 +69,6 @@ async function runBeat(game, io, beat, ctx) {
     const sp = beat.say ? game.speaker(beat.say === 'player' ? game.state.speaker : beat.say) : null;
     await io.line({ speaker: sp, text: fmt(beat.text, ctx), style: beat.style || (sp ? 'say' : 'narr') });
   }
-  if (beat.art) await io.art({ text: game.content.art[beat.art] || beat.art, caption: beat.caption });
   if (beat.card) await io.card({ title: fmt(beat.card, ctx), sub: fmt(beat.sub || '', ctx) });
   if (beat.do) {
     const summary = applyEffects(beat.do, ctx);

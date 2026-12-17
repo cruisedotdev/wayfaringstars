@@ -1,4 +1,4 @@
-/* WAYFARING STARS — white-on-black terminal. Thin rules, windows with title tabs, glyph art. */
+/* WAYFARING STARS — white-on-black terminal. Thin rules, windows with title tabs. */
 @font-face {
   font-family: 'VT323';
   src: url('../assets/fonts/VT323-Regular.ttf') format('truetype');
@@ -93,7 +93,7 @@ body.crt #frame::after {
 .tag.hi { border-color: var(--line); color: var(--hi); }
 .tag.bad { border-color: var(--down); color: var(--down); }
 .tag.good { border-color: var(--up); color: var(--up); }
-pre, .art { font-family: var(--mono); white-space: pre; line-height: 1.15; margin: 0; overflow-x: auto; }
+pre { font-family: var(--mono); white-space: pre; line-height: 1.15; margin: 0; overflow-x: auto; }
 
 /* windows */
 .win {
@@ -195,8 +195,6 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .qte.t-loud .qte-res { color: var(--warn); }
 .qte.t-peak .qte-res { color: var(--down); }
 .story .ln.sys { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
-.story .art-block { margin: 0.4em auto 1.2em; color: var(--fg); font-size: 14px; display: table; }
-.story .art-block .cap { color: var(--dim); font-size: 13px; text-align: center; margin-top: 4px; }
 .story .card { text-align: center; margin: 1.6em 0 1.8em; animation: lnIn .6s; }
 .story .card .ct { font-family: var(--pixel); font-size: clamp(36px, 6vw, 64px); line-height: 1; color: var(--hi); letter-spacing: 3px; }
 .story .card .cs { color: var(--dim); margin-top: 8px; font-size: 0.9em; }
@@ -206,7 +204,6 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .story .titlecard { min-height: 52vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: lnIn 1s; }
 .story .titlecard .tt { font-family: var(--pixel); font-size: clamp(44px, 9vw, 104px); line-height: 0.9; color: var(--hi); letter-spacing: 4px; }
 .story .titlecard .ts { color: var(--dim); margin-top: 14px; font-size: 16px; }
-.story .titlecard pre { margin-bottom: 26px; font-size: 13px; }
 .story .fx { display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: flex-end; margin: -0.3em 0 1em; font-size: 13px; animation: lnIn .3s; }
 .story .fx span { border: 1px solid var(--faint); padding: 0 6px; }
 .story .fx span.up { border-color: #567a50; }

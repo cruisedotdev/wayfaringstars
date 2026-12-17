@@ -164,9 +164,6 @@ pool`). `effects` numbers can be `{ expr }`.
 `items` (added to canon's), `sendHome` (rows), `remove` (canon item ids taken off sale; still
 defined, so scenes can give them).
 
-### `art`
-Text art by key.
-
 ### `career`
 Path-level blocks the engine reads (canon names): `reactions`, `callHome`, `sendHome`,
 `hailOptions`, `hailStanding`, `innerVoice`, `mornings`, `eveningText`, `milestones`, `diary`,

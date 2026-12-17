@@ -2,7 +2,7 @@
 // drives the browser and the headless simulator (tools/sim.mjs).
 //
 // io contract (all async):
-//   sceneStart(meta) sceneEnd(meta) line(l) art(a) card(c) effects(lines) check(c) choose({prompt, options}) → index
+//   sceneStart(meta) sceneEnd(meta) line(l) card(c) effects(lines) check(c) choose({prompt, options}) → index
 //   notify(text)  checkpoint()  hub(model) → selection  evening(model) → selection  recap(model)
 //   raceStart(view, paddock)  raceDecision(view, options) → tacticId  racePhase(view, lines, {part})  raceResult(result, summary)
 //   qte(spec) → { t } (ms into the wave) | { level } | { timeout: true }   (see engine/qte.js)

@@ -107,7 +107,6 @@ function form(b) {
   if (only(b, ['label']) && typeof b.label === 'string' && /^[\w.-]+$/.test(b.label)) return 'label';
   if (only(b, ['goto']) && typeof b.goto === 'string' && /^[\w.-]+$/.test(b.goto)) return 'goto';
   if (only(b, ['end']) && b.end === true) return 'end';
-  if (only(b, ['art', 'caption']) && typeof b.art === 'string' && /^\S+$/.test(b.art) && !b.art.includes(']') && (b.caption == null || (typeof b.caption === 'string' && !b.caption.includes(']') && !b.caption.includes('\n')))) return 'art';
   if (only(b, ['card', 'sub']) && typeof b.card === 'string' && !/[|\]\n]/.test(b.card) && b.card.trim() === b.card && b.card && (b.sub == null || (typeof b.sub === 'string' && !/[\]\n]/.test(b.sub)))) return 'card';
   if (only(b, ['do', 'silent']) && b.do && typeof b.do === 'object' && (b.silent === undefined || b.silent === true)) return 'do';
   if (only(b, ['if', 'then', 'else']) && b.if != null && typeof b.if === 'object') return 'if';
@@ -175,7 +174,6 @@ function write(beats, depth, out) {
     if (f === 'label') out.push(`${pad}[label ${b.label}]`);
     else if (f === 'goto') out.push(`${pad}[goto ${b.goto}]`);
     else if (f === 'end') out.push(`${pad}[end]`);
-    else if (f === 'art') out.push(`${pad}[art ${b.art}${b.caption != null ? ` | ${b.caption}` : ''}]`);
     else if (f === 'card') out.push(`${pad}[card ${b.card}${b.sub != null ? ` | ${b.sub}` : ''}]`);
     else if (f === 'do') out.push(`${pad}[do${b.silent ? '!' : ''} ${lit(b.do)}]`);
     else if (f === 'if') {
@@ -250,7 +248,6 @@ export function scriptToBeats(text) {
     let m;
     if ((m = /^\[(label|goto) ([\w.-]+)\]$/.exec(s))) return { [m[1]]: m[2] };
     if (s === '[end]') return { end: true };
-    if ((m = /^\[art (\S+?)(?: \| ([^\]]*))?\]$/.exec(s))) return m[2] != null ? { art: m[1], caption: m[2] } : { art: m[1] };
     if ((m = /^\[card ([^|\]]+?)(?: \| ([^\]]*))?\]$/.exec(s))) return m[2] != null ? { card: m[1], sub: m[2] } : { card: m[1] };
     if ((m = /^\[do(!?) (.*)\]$/.exec(s))) {
       try { const o = { do: litWhole(m[2]) }; if (m[1]) o.silent = true; return o; } catch (e) { err(r, `Effects: ${e.message}`); return undefined; }

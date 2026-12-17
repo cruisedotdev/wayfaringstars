@@ -36,7 +36,6 @@ function blockKind(b) {
   if (only('label') && b.label != null) return 'label';
   if (only('goto') && b.goto != null) return 'goto';
   if (only('end') && b.end) return 'end';
-  if (only('art', 'caption') && b.art != null) return 'art';
   if (only('card', 'sub') && b.card != null) return 'card';
   if (only('do', 'silent') && b.do) return 'do';
   if (only('if', 'then', 'else') && b.if) return 'if';
@@ -56,12 +55,11 @@ const NEW = {
   check: () => ({ check: { stat: 'willpower', dc: 300 }, pass: [], fail: [] }),
   random: () => ({ random: [[], []] }),
   card: () => ({ card: 'TITLE' }),
-  art: () => ({ art: '' }),
   label: () => ({ label: 'here' }),
   goto: () => ({ goto: 'here' }),
   end: () => ({ end: true }),
 };
-const ADD_MENU = [['line', 'Line'], ['dialogue', 'Dialogue'], ['pause', 'Pause'], ['choice', 'Choice'], ['if', 'If'], ['do', 'Effects'], ['check', 'Check'], ['random', 'Random'], ['card', 'Card'], ['art', 'Art'], ['label', 'Label'], ['goto', 'Go to'], ['end', 'End']];
+const ADD_MENU = [['line', 'Line'], ['dialogue', 'Dialogue'], ['pause', 'Pause'], ['choice', 'Choice'], ['if', 'If'], ['do', 'Effects'], ['check', 'Check'], ['random', 'Random'], ['card', 'Card'], ['label', 'Label'], ['goto', 'Go to'], ['end', 'End']];
 
 let dragFrom = null;   // the path (in the disc) of the beat being dragged
 
@@ -186,7 +184,7 @@ export function beatEditor(ed, path) {
 
   function kindLabel(kind, b) {
     if (kind === 'line') return { narr: 'Line', dim: 'Quiet line', noise: 'Noise', say: 'Dialogue' }[readLine(b, speakers).kind];
-    return { pause: 'Pause', label: 'Label', goto: 'Go to', end: 'End', art: 'Art', card: 'Card', do: 'Effects', if: 'If', random: 'Random', check: 'Check', choice: 'Choice', raw: 'Other' }[kind];
+    return { pause: 'Pause', label: 'Label', goto: 'Go to', end: 'End', card: 'Card', do: 'Effects', if: 'If', random: 'Random', check: 'Check', choice: 'Choice', raw: 'Other' }[kind];
   }
 
   function branch(title, p) {
@@ -216,7 +214,6 @@ export function beatEditor(ed, path) {
       case 'label': return h('div.bk-row', h('input.mono', { type: 'text', value: b.label, oninput: (e) => put({ label: e.target.value }) }), h('span.fh', 'A place to jump to (top level only).'));
       case 'goto': return h('div.bk-row', h('input.mono', { type: 'text', value: b.goto, oninput: (e) => put({ goto: e.target.value }) }), h('span.fh', 'Jumps to the label with this name.'));
       case 'end': return h('span.fh', 'Ends the scene here.');
-      case 'art': return h('div.bk-row', h('select', { onchange: (e) => put({ ...b, art: e.target.value }) }, h('option', { value: '' }, '— art —'), Object.keys({ ...ed.base.art, ...(ed.disc.art || {}) }).map((k) => h('option', { value: k, selected: k === b.art || null }, k))), h('input', { type: 'text', placeholder: 'caption', value: b.caption ?? '', oninput: (e) => put(e.target.value ? { ...b, caption: e.target.value } : { art: b.art }) }));
       case 'card': return h('div.bk-row', h('input', { type: 'text', placeholder: 'TITLE', value: b.card, oninput: (e) => { b = { ...b, card: e.target.value }; put(b); } }), h('input', { type: 'text', placeholder: 'subtitle', value: b.sub ?? '', oninput: (e) => { b = { ...b, sub: e.target.value || undefined }; if (!b.sub) delete b.sub; put(b); } }));
       case 'do': return h('div', effectBuilder(ed, b.do, (eff) => { b = { ...b, do: eff || {} }; put(b); }), h('label.chk', h('input', { type: 'checkbox', checked: b.silent || null, onchange: (e) => { b = { ...b }; if (e.target.checked) b.silent = true; else delete b.silent; put(b); } }), h('span', 'Don’t show the changes')));
       case 'if': return h('div',

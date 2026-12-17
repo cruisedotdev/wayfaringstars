@@ -9,7 +9,6 @@ import { CAST, KNIGHTS, WORLD_SCRIPT, CHATTER } from './cast.js';
 import { NAME_PARTS, HOUSE_SCIONS } from './names.js';
 import { JRA_RACES, INTL_RACES } from './races_real.js';
 import { AU_RACES } from './races_au.js';
-import { ART } from './art.js';
 import { RECORDS } from './records.js';
 import { COMMON_EVENTS } from './events_common.js';
 import { TACTICS } from './tactics.js';
@@ -78,7 +77,6 @@ export function buildContent() {
     nameParts: NAME_PARTS,
     houseScions: HOUSE_SCIONS,
     calendar,
-    art: ART,
     records: RECORDS,
     events: events.filter((e) => !e.ending),
     eventIndex,
