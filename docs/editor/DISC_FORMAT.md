@@ -148,13 +148,23 @@ at the hailing (stipend and travel like that kind; shown as "<short> Racer"). `f
 motto, country, tier, desc, ancestors }`: compiled into a house with the academy's id.
 
 ### `goals`
-`program.rules`: `{ 1: { items: [{ label, ok }] }, default: { … } }` where `ok` is an expression over
-the year's `starts, wins, gradedWins, minorGradedWins, g1Wins, g1Top3`. `program.years` (Program
-length). With a `default`, the disc's rules are the whole set (canon's year-1 goals no longer apply);
+`program.rules`: `{ 1: { items: [{ label, ok, race, place, due }] }, default: { … } }` where `ok` is
+an expression over the year's `starts, wins, gradedWins, minorGradedWins, g1Wins, g1Top3`. With
+`race` (any race id, the disc's own included) the goal also needs her to finish that race that year
+in `place` or better (default 1, a win); `label` can then be left out ("Win the …", "Top 3 in the …").
+`due` is the turn of the year it's judged on, 0 (Early January) to 23 (Late December, the default):
+a goal missed at its turn expels her on the spot, and one met by then stays met. A year can have any
+number of goals. `program.years` (Program length). With a `default`, the disc's rules are the whole set (canon's year-1 goals no longer apply);
 without one, the disc's years replace canon's one by one. An empty `items` list means no goals that year. `winCondition`: `summit` (World No.1 ends the game, the default) or `none`.
-`objectives`: `[{ id, label, desc, hidden, when, reward, ending }]`, shown in the hub. Compiled to a
-`turnEnd` rule `objective.<id>` (once) that sets flag `objective.<id>`, applies `reward` (effects)
-and, with `ending`, ends the career.
+`objectives`: `[{ id, label, desc, hidden, when, race, place, reward, ending, due, failEnding }]`,
+shown in the hub. Compiled to a `turnEnd` rule `objective.<id>` (once) that sets flag
+`objective.<id>`, applies `reward` (effects) and, with `ending`, ends the career. `race` and `place`
+add `{ raceResult: race, lte: place }` to `when` (her best finish in that race, any year). `due`
+(`{ year: career year, turn: 0–23 }`) is a deadline: not met by the end of that turn, it fails, sets
+flag `objective.<id>.failed` and, with `failEnding`, ends the career.
+
+The condition `{ raceResult: '<race id>', lte: 3 }` (best finish in that race; `scope: 'year'` for
+this career year only; without a comparison, "she ran it") works anywhere conditions do.
 
 ### `actions`
 Extra hub actions (canon `path.actions` shape: `id, label, title, desc, req, hide, text, effects,

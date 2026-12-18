@@ -46,6 +46,7 @@ export function checkWorld(content, { source = '' } = {}) {
       if ((k === 'trait' || k === 'notTrait') && !traitIds.has(v)) err(where, `${k}: unknown trait "${v}"`);
       if ((k === 'seen' || k === 'notSeen') && !eventIds.has(v)) warn(where, `${k}: unknown event "${v}"`);
       if (k === 'raceId' && ![].concat(v).every((r) => raceIds.has(r))) err(where, `raceId: unknown race ${v}`);
+      if (k === 'raceResult' && !raceIds.has(v)) err(where, `raceResult: unknown race ${v}`);
       if (k === 'expr') checkExpr(v, where);
     }
   }
@@ -265,5 +266,6 @@ export function checkWorld(content, { source = '' } = {}) {
     if (!written && !ENGINE_FLAGS.has(flag)) warn(where, `flag "${flag}" is read but never visibly set`);
   }
 
+  for (const [k, r] of Object.entries(content.config.programRules || {})) for (const [i, it] of (r.items || []).entries()) if (it.race && !raceIds.has(it.race)) err(`goals.program.rules.${k}[${i}]`, `unknown race "${it.race}"`);
   return { errors, warnings, counts: { events: allEvents.length, cast: Object.keys(cast).length, races: raceIds.size, paths: Object.keys(content.paths).length } };
 }

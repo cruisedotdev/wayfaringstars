@@ -10,6 +10,7 @@
 //   { status: 'solo' }  { hail: 'house' }  { injured: true }  { money: { gte: 5000 } }
 //   { wins: 'G1', gte: 1 }  { wins: 'graded', gte: 2, scope: 'year' }
 //   { rank: 'world', lte: 3 }  { peakRank: 'world', lte: 10 }
+//   { raceResult: 'arima-kinen', lte: 1 } (won it)  { raceResult: 'x', lte: 3, scope: 'year' }  { raceResult: 'x' } (ran it)
 //   { lastRace: { won: true } }  { lastRace: { grade: 'G1', placeLte: 3 } }  { lastRace: { with: 'konig', beat: 'konig' } }
 //   { seen: 'luft.y1.arrival' }  { notSeen: 'x' }  { chance: 0.3 }
 //   before/after a race: { raceKind: 'debut' } { raceGrade: ['G1','G2'] } { raceId: 'arima-kinen' } { marquee: true } { inField: 'konig' }
@@ -99,11 +100,16 @@ export const CONDITIONS = {
   injured: (val, cond, ctx, g, s) => !!s.injury === !!val,
   money: (val, cond, ctx, g, s) => compare(s.m.money, val),
   house: (val, cond, ctx, g, s) => s.house === val,
-  wins: (val, cond, ctx, g, s) => compare(g.countWins(val, cond.scope), opsOf(cond)),
+  // (Old editor discs wrote { wins: { gte: 1 } }: any wins, the comparison inside.)
+  wins: (val, cond, ctx, g, s) => (val && typeof val === 'object' && !Array.isArray(val)
+    ? compare(g.countWins('any', val.scope ?? cond.scope), opsOf(val))
+    : compare(g.countWins(val, cond.scope), opsOf(cond))),
   rank: (val, cond, ctx, g, s) => compare(s.career.rank?.[val] ?? 9999, opsOf(cond)),
   peakRank: (val, cond, ctx, g, s) => compare(s.career.peak?.[val] ?? 9999, opsOf(cond)),
   tier: (val, cond, ctx, g, s) => compare(s.career.tier, val),
   lastRace: (val, cond, ctx, g, s) => matchLastRace(val, ctx),
+  // Her best finish in a race (any year, or scope: 'year' for this career year); 99 if she never ran it.
+  raceResult: (val, cond, ctx, g, s) => { const p = bestPlace(s.career.races, val, cond.scope === 'year' ? s.time.careerYear : null); return hasOps(cond) ? compare(p, opsOf(cond)) : p < 99; },
   seen: (val, cond, ctx, g, s) => !!s.seen[val],
   notSeen: (val, cond, ctx, g, s) => !s.seen[val],
   chance: (val, cond, ctx, g, s) => g.rng.next() < val,
@@ -192,6 +198,7 @@ export const CONDITION_INFO = {
   rank: { group: 'Career', label: 'Rank', value: 'oneOf', ops: true, describe: say((v, c, game, op) => `${v} rank ${op(c)}`) },
   peakRank: { group: 'Career', label: 'Best rank', value: 'oneOf', ops: true },
   tier: { group: 'Career', label: 'Ranking tier reached', value: 'cmp' },
+  raceResult: { group: 'Races', label: 'Best finish in race', value: 'race', ops: 'optional', describe: say((v, c, game) => raceGoalLabel(game?.content?.calendar?.byId?.[v]?.name || v, c.lte ?? (c.lt != null ? c.lt - 1 : null))) },
   lastRace: { group: 'Races', label: 'Last race', value: 'spec', example: { won: true, grade: 'G1', placeLte: 3, with: 'konig', beat: 'konig', lostTo: 'konig', race: 'arima-kinen', recent: 2, intl: true, graded: true } },
   raceKind: { group: 'Races', label: 'This race is a', value: 'text' },
   raceGrade: { group: 'Races', label: 'This race grade', value: 'oneOf', words: ['G1', 'G2', 'G3', 'OP', 'allowance', 'maiden', 'debut'] },
@@ -200,6 +207,18 @@ export const CONDITION_INFO = {
   inField: { group: 'Races', label: 'Running in this race', value: 'cast' },
   mark: { group: 'Races', label: 'Ranking mark', value: 'oneOf' },
 };
+
+// Best place she took in a race (99: never ran it), optionally within one career year.
+export function bestPlace(races, raceId, cy = null) {
+  let best = 99;
+  for (const r of races || []) if (r.raceId === raceId && (cy == null || r.cy === cy) && r.place < best) best = r.place;
+  return best;
+}
+// "Win the Arima Kinen" / "Top 3 in the Arima Kinen" / "Run the Arima Kinen".
+export function raceGoalLabel(name, place) {
+  if (!place) return `Run the ${name}`;
+  return place <= 1 ? `Win the ${name}` : `Top ${place} in the ${name}`;
+}
 
 export function evalCond(cond, ctx) {
   if (cond == null) return true;

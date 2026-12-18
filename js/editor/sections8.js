@@ -2,7 +2,7 @@
 // inheritance, goals, romance, shop & dates, hub actions, logic, audio & voices.
 import { h, btn, confirmBox } from '../ui/dom.js';
 import { field, text, num, lines, select, check, color, multi, numOrExpr, json, table, group, grid, getIn } from './forms.js';
-import { condBuilder, effectBuilder } from './builders.js';
+import { condBuilder, effectBuilder, raceOpts } from './builders.js';
 import { addNamed, removeNamed, statOpts, styleOpts, houseOpts, traitOpts, castOpts } from './sections.js';
 import { TRIGGERS, WATCHES } from '../engine/rules.js';
 import { slugId } from '../disc/format.js';
@@ -13,6 +13,8 @@ const GRADES = [['G1', 'G1'], ['G2', 'G2'], ['G3', 'G3'], ['OP', 'Open'], ['Pre-
 const eventOpts = (ed) => [...(ed.disc.events || [])].map((e) => [e.id, e.title ? `${e.id} · ${e.title}` : e.id]);
 const endingOpts = (ed) => (ed.disc.endings || []).map((e) => [e.id, e.title || e.id]);
 const majorOpts = (ed) => Object.entries(ed.disc.cast || {}).filter(([, c]) => c.tier === 'major').map(([id, c]) => [id, c.name || id]);
+// The turns of a year, for goal deadlines: [0, 'Early January'] … [23, 'Late December'].
+const TURN_OPTS = MONTHS.flatMap((m, i) => [[i * 2, `Early ${m}`], [i * 2 + 1, `Late ${m}`]]);
 const itemOpts = (ed) => Object.entries({ ...ed.base.items, ...(ed.disc.shop?.items || {}) }).map(([id, it]) => [id, it.name || id]);
 const cond = (ed, path, label, help) => h('div.f', h('span.fl', label), condBuilder(ed, ed.get(path), (c) => ed.set(path, c)), help ? h('span.fh', help) : null);
 const effects = (ed, path, label, help) => h('div.f', h('span.fl', label), effectBuilder(ed, ed.get(path), (e) => ed.set(path, e)), help ? h('span.fh', help) : null);
@@ -202,16 +204,20 @@ const goalsSection = {
     if (id) return objectiveForm(ed, id);
     const years = ed.disc.goals?.program?.years ?? ed.base.config.programYears;
     const yr = (k, label) => group(label, table(ed, ['goals', 'program', 'rules', k, 'items'], [
-      col('label', 'Goal (shown)', tx()), col('ok', `Met when (${VARS})`, tx({ mono: true })),
+      col('label', 'Goal (shown)', tx({ placeholder: 'from the race' })),
+      col('race', 'Race', sl(raceOpts, { empty: '(none)' })),
+      col('place', 'Place', nm({ min: 1, max: 18, placeholder: 1 })),
+      col('ok', 'And when', tx({ mono: true, placeholder: '(nothing else)' })),
+      col('due', 'Due', sl(TURN_OPTS, { empty: 'Late December' })),
     ], { make: () => ({ label: '', ok: 'starts >= 3' }), addLabel: 'Add goal', rerender: ed.rerender }));
     return h('div.stack',
-      group('THE PROGRAM', [grid([field('Years', num(ed, ['goals', 'program', 'years'], { min: 1, max: 6, placeholder: ed.base.config.programYears }), 'Reviewed every late December. Miss a goal and she’s out.')], 3)]),
+      group('THE PROGRAM', [grid([field('Years', num(ed, ['goals', 'program', 'years'], { min: 1, max: 20, placeholder: ed.base.config.programYears }), 'Every goal is judged on its Due turn (Late December when empty). Miss one and she’s out.')], 3)]),
       ...Array.from({ length: years }, (_, i) => yr(String(i + 1), `YEAR ${i + 1}`)),
       yr('default', 'ANY OTHER YEAR'),
-      h('p.fh', 'Empty everywhere: the game’s goals. Goals under Any other year replace the game’s for every year you leave empty.'),
+      h('p.fh', `Empty everywhere: the game’s goals. Goals under Any other year replace the game’s for every year you leave empty. A goal with a race is met when she finishes that race (yours or the game’s) that year in that place or better; 1 is a win. And when reads the year: ${VARS}. Add as many goals to a year as you like.`),
       group('CAREER OBJECTIVES', [
-        h('p.fh', 'Shown in the hub. When one is met it’s ticked, its reward applies, and it can end the career.'),
-        h('div.row', btn('New objective', () => addToArray(ed, ['goals', 'objectives'], 'goals', 'objective', (label, oid) => ({ id: oid, label, when: { wins: { gte: 1 } } })), { cls: 'on' })),
+        h('p.fh', 'Shown in the hub. When one is met it’s ticked, its reward applies, and it can end the career. Give one a deadline and it fails if it isn’t met by then.'),
+        h('div.row', btn('New objective', () => addToArray(ed, ['goals', 'objectives'], 'goals', 'objective', (label, oid) => ({ id: oid, label, when: { wins: 'any', gte: 1 } })), { cls: 'on' })),
       ]));
   },
 };
@@ -222,9 +228,16 @@ function objectiveForm(ed, id) {
   return h('div.stack',
     h('div.row', h('span.grow.dim', `id: ${id}`), btn('Delete', () => removeFromArray(ed, ['goals', 'objectives'], 'goals', i, 'objective'), { cls: 'small' })),
     group('OBJECTIVE', [grid([field('Shown as', text(ed, [...O, 'label'])), field('Tooltip', text(ed, [...O, 'desc'])), field('Hidden', h('div', check(ed, [...O, 'hidden'], 'Hidden until done')))], 3),
-      cond(ed, [...O, 'when'], 'Done when', 'Checked at the end of every turn.'),
+      grid([field('Race', select(ed, [...O, 'race'], raceOpts(ed), { empty: '(none)' }), 'Met when she finishes this race (any year) in…'),
+        field('Place or better', num(ed, [...O, 'place'], { min: 1, max: 18, placeholder: 1 }), '1 is a win.')], 3),
+      cond(ed, [...O, 'when'], 'Done when', 'Checked at the end of every turn. With a race too, both must hold.'),
       effects(ed, [...O, 'reward'], 'Reward'),
-      field('Ends the career with', select(ed, [...O, 'ending'], endingOpts(ed), { empty: '(doesn’t end it)' }))]));
+      field('Ends the career with', select(ed, [...O, 'ending'], endingOpts(ed), { empty: '(doesn’t end it)' }))]),
+    group('DEADLINE', [grid([
+      field('Career year', num(ed, [...O, 'due', 'year'], { min: 1, max: 20, placeholder: 1 })),
+      field('By the end of', select(ed, [...O, 'due', 'turn'], TURN_OPTS, { empty: '(no deadline)' })),
+      field('Missed: ends the career with', select(ed, [...O, 'failEnding'], endingOpts(ed), { empty: '(doesn’t end it)' })),
+    ], 3)], { note: 'Not met by the end of that turn, it’s crossed out and the flag objective.<id>.failed is set. Your scenes can check it.' }));
 }
 
 // ───────────────────────── Romance ─────────────────────────

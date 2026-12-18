@@ -193,8 +193,14 @@ Inheritance sources set who she inherits from, how strongly, and when.
 ## Goals
 
 The Program's goals for each year. If she misses one, she's expelled. Discs where she's a regular
-student have none. Career objectives show in the hub, get checked at the end of every turn, and give
-a reward and maybe an ending. The final win is here too.
+student have none. A year can have as many goals as you want. A goal can be a race, yours or the
+game's: pick it and the place she has to finish in (1 is a win). Each goal has a Due turn. Late
+December is the default, but it can be any half-month, and she's expelled the moment she misses one.
+
+Career objectives show in the hub, get checked at the end of every turn, and give a reward and maybe
+an ending. They can be a race too. Give one a deadline (a career year and a turn) and it gets
+crossed out if she misses it. The flag `objective.<id>.failed` is set, and it can end the career.
+The final win is here too.
 
 ## Romance
 

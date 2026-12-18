@@ -13,6 +13,7 @@
 // the knights and the scripted world results.
 import { migrateDisc, DiscError } from './format.js';
 import { buildCalendar } from '../engine/races.js';
+import { turnDate } from '../engine/calendar.js';
 import { num } from '../engine/expr.js';
 import { partSentence, traitNames } from '../engine/traitparts.js';
 import { describeCond } from '../engine/conditions.js';
@@ -216,7 +217,10 @@ export function compileDisc(disc0, base, opts = {}) {
     dates: disc.dates || romance.dates || [],
     romances: romance.characters || {},
     rules: [...(disc.logic || []), ...coupleRules(romance.couples), ...objectiveRules(disc.goals?.objectives), ...traitRules(disc.traits)],
-    objectives: (disc.goals?.objectives || []).filter((o) => o.id && o.label).map((o) => ({ id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden })),
+    objectives: (disc.goals?.objectives || []).filter((o) => o.id && o.label).map((o) => {
+      const due = objectiveDue(o);
+      return { id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden, ...(due ? { dueLabel: `${turnDate(due.turn).label}, year ${due.year}` } : {}) };
+    }),
     school: acad.school,
     components: (disc.advanced || []).filter((c) => c && c.code),
     castLife: disc.castLife?.words || {},
@@ -343,13 +347,43 @@ function traitRules(traits = {}) {
   return out;
 }
 
+// An objective is met when its `when` holds and, with a `race`, she finished that race in `place`
+// or better (1, the default: won it). With `due` ({ year: career year, turn: 0–23 }) it has a
+// deadline: not met by the end of that turn, it fails (flag `objective.<id>.failed`) and may end
+// the career with `failEnding`.
+export function objectiveCond(o) {
+  const parts = [];
+  if (o.when && !(typeof o.when === 'object' && !Array.isArray(o.when) && !Object.keys(o.when).length)) parts.push(o.when);
+  if (o.race) parts.push({ raceResult: o.race, lte: Math.max(1, Number(o.place) || 1) });
+  return parts.length ? parts : null;
+}
+function objectiveDue(o) {
+  const d = o.due;
+  if (!d || d.turn == null || d.turn === '') return null;
+  const turn = Math.max(0, Math.min(23, Number(d.turn)));
+  const year = Math.max(1, Number(d.year) || 1);
+  return { year, turn };
+}
 function objectiveRules(objs) {
-  return (objs || []).filter((o) => o?.id && o.when).map((o) => ({
-    id: `objective.${o.id}`, trigger: 'turnEnd', once: true,
-    when: o.when,
-    do: { ...(o.reward || {}), flags: { ...(o.reward?.flags || {}), [`objective.${o.id}`]: true }, ...(o.ending ? { ending: o.ending } : {}) },
-    note: `Objective done: ${o.label || o.id}.`,
-  }));
+  const out = [];
+  for (const o of objs || []) {
+    const cond = o?.id ? objectiveCond(o) : null;
+    if (!cond) continue;
+    const due = objectiveDue(o);
+    out.push({
+      id: `objective.${o.id}`, trigger: 'turnEnd', once: true,
+      when: { all: [...(due ? [{ notFlag: `objective.${o.id}.failed` }] : []), ...cond] },
+      do: { ...(o.reward || {}), flags: { ...(o.reward?.flags || {}), [`objective.${o.id}`]: true }, ...(o.ending ? { ending: o.ending } : {}) },
+      note: `Objective done: ${o.label || o.id}.`,
+    });
+    if (due) out.push({
+      id: `objective.${o.id}.due`, trigger: 'turnEnd', once: true,
+      when: { all: [{ notFlag: `objective.${o.id}` }, { any: [{ careerYear: { gt: due.year } }, { all: [{ careerYear: due.year }, { turn: { gte: due.turn } }] }] }] },
+      do: { flags: { [`objective.${o.id}.failed`]: true }, ...(o.failEnding ? { ending: o.failEnding } : {}) },
+      note: `Objective missed: ${o.label || o.id}.`,
+    });
+  }
+  return out;
 }
 
 // The optional character-creator step (PLAN §5.2 Opening): a generated prologue scene where the

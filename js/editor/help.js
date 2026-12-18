@@ -35,7 +35,7 @@ export const HELP = {
   world: ['The final win (World No.1, or none), the everyday scenes, the top five, the tier names, knights and scripted results.'],
   academies: ['An academy can replace Tracen as her school, be a hailing option at graduation, and be a faction with colors and ancestors. With none, it’s Tracen.'],
   houses: ['Houses and their ancestors. The stars per stat are what she inherits. Inheritance sources set who she inherits from, how strongly, and when.'],
-  goals: ['Program goals per year (miss one and she’s expelled), career objectives shown in the hub, and the final win.'],
+  goals: ['Program goals per year, as many as you like: races (yours too) or conditions, each due on any turn (miss one and she’s expelled). Career objectives shown in the hub, with optional deadlines. And the final win.'],
   romance: ['Stage names, who can be romanced, when Make a move works, NPC couples and date places. A romanceable character needs a yes scene and a no scene.'],
   shop: ['Your items (gifts, upgrades, services), who likes which gift, and sending money home.', 'Untick Sold on a game item to take it off sale. Scenes can still give it.'],
   actions: ['Extra buttons in the hub, next to Train and Rest. Each costs the turn, then applies its effects or plays a scene from its pool.'],

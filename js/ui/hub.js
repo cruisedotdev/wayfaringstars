@@ -191,7 +191,9 @@ function objectivesWindow(game) {
   if (!list.length) return null;
   return win('OBJECTIVES', h('ul.goal', list.map((o) => {
     const done = !!game.state.flags[`objective.${o.id}`];
-    return h('li', { title: o.desc || '' }, h(`span.${done ? 'up' : 'dim'}`, done ? '[✓] ' : '[ ] '), o.label);
+    const failed = !done && !!game.state.flags[`objective.${o.id}.failed`];
+    return h('li', { title: o.desc || '' }, h(`span.${done ? 'up' : failed ? 'down' : 'dim'}`, done ? '[✓] ' : failed ? '[✗] ' : '[ ] '), o.label,
+      o.dueLabel && !done && !failed ? h('span.dim', ` · by ${o.dueLabel}`) : null);
   })));
 }
 
@@ -199,9 +201,10 @@ function goalWindow(game) {
   const s = game.state;
   if (s.time.phase === 'program') {
     const rev = programReview(game);
-    return win('PROGRAM GOAL', [
+    return win(rev.items.length > 1 ? 'PROGRAM GOALS' : 'PROGRAM GOAL', [
       h('div.dim', `Year ${s.time.programYear} of ${game.content.config.programYears} · reviewed Late December`),
-      h('ul.goal', rev.items.map((it) => h('li', h(`span.${it.ok ? 'up' : 'dim'}`, it.ok ? '[✓] ' : '[ ] '), it.label))),
+      h('ul.goal', rev.items.map((it) => h('li', h(`span.${it.ok ? 'up' : 'dim'}`, it.ok ? '[✓] ' : '[ ] '), it.label,
+        it.dueLabel && !it.locked ? h('span.dim', ` · by ${it.dueLabel}`) : null))),
       h('div.dim', { style: { fontSize: '12px', marginTop: '6px' } }, `This year: ${rev.summary.starts} starts · ${rev.summary.wins} wins · ${rev.summary.gradedWins} graded`),
     ]);
   }

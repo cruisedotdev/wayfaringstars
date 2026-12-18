@@ -409,7 +409,7 @@ export class WebIO {
       const page = h('div.review');
       if (m.kind === 'program') {
         page.append(
-          h('div.center.dim.pixel', { style: { fontSize: '22px' } }, `WS PROGRAM · YEAR ${m.year} REVIEW`),
+          h('div.center.dim.pixel', { style: { fontSize: '22px' } }, m.due ? `WS PROGRAM · YEAR ${m.year} · ${m.due.toUpperCase()} DEADLINE` : `WS PROGRAM · YEAR ${m.year} REVIEW`),
           h(`div.verdict.${m.pass ? 'pass' : 'fail'}`, m.pass ? 'CONTINUE' : 'EXPELLED'),
           win('REQUIREMENTS', h('ul.checklist', m.items.map((it) => h('li', h(`span.${it.ok ? 'up' : 'down'}`, it.ok ? '[✓] ' : '[✗] '), it.label)))),
           win('THE YEAR', h('div.kv',
@@ -418,7 +418,7 @@ export class WebIO {
             h('span.k', 'Graded wins'), h('span', `${m.summary.gradedWins} (G1 ${m.summary.g1Wins})`),
             h('span.k', 'G1 top-3'), h('span', m.summary.g1Top3))),
           h('p.dim.center', m.pass
-            ? (m.year >= 3 ? 'You’ve finished the Program. What happens next is up to you.' : 'The board signs off without looking up. You have another year.')
+            ? (m.final ? 'You’ve finished the Program. What happens next is up to you.' : 'The board signs off without looking up. You have another year.')
             : 'The board says it’s sorry. Your seat goes to someone else. The tracks are still open to anyone who can pay the entry fee.'),
           h('div.center', btn('CONTINUE', () => resolve(0), { cls: 'pixel on' })),
         );

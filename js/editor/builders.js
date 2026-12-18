@@ -10,6 +10,15 @@ const OPS = [['gte', '≥'], ['gt', '>'], ['lte', '≤'], ['lt', '<'], ['eq', '=
 const OP_KEYS = OPS.map(([k]) => k);
 
 // What the pickers offer, from the disc and the game.
+// The disc's races: the game's (minus the ones it removes, renamed where it edits them), then its own.
+export function raceOpts(ed) {
+  const C = ed.disc.calendar || {};
+  const removed = new Set(C.remove || []);
+  const game = Object.values(ed.base.calendar.byId).filter((r) => !removed.has(r.id)).map((r) => [r.id, C.edit?.[r.id]?.name || r.name]);
+  const own = (C.add || []).filter((r) => r?.id).map((r) => [r.id, `${r.name || r.id} (yours)`]);
+  return [...own, ...game];
+}
+
 export function pickLists(ed) {
   const cast = { ...Object.fromEntries(Object.entries(ed.disc.cast || {}).map(([id, c]) => [id, c.name || id])) };
   return {
@@ -20,7 +29,7 @@ export function pickLists(ed) {
     item: Object.entries({ ...ed.base.items, ...(ed.disc.shop?.items || {}) }).map(([id, it]) => [id, it.name || id]),
     event: [...(ed.disc.events || []), ...(ed.disc.endings || [])].map((e) => [e.id, e.title ? `${e.id} · ${e.title}` : e.id]),
     ending: (ed.disc.endings || []).map((e) => [e.id, e.title || e.id]),
-    race: Object.values(ed.base.calendar.byId).map((r) => [r.id, r.name]),
+    race: raceOpts(ed),
     style: Object.entries(ed.base.styles).map(([id, s]) => [id, s.name || id]),
     flag: flagNames(ed).map((f) => [f, f]),
   };

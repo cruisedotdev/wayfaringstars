@@ -1,6 +1,7 @@
 // Career progression: race rewards, year reviews, aging, inheritance, leaderboard climbing, endings.
 import { applyEffects } from './effects.js';
-import { evalCond, castIs } from './conditions.js';
+import { evalCond, castIs, bestPlace, raceGoalLabel } from './conditions.js';
+import { turnDate } from './calendar.js';
 import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
@@ -101,14 +102,59 @@ export function yearSummary(game, cy = game.state.time.careerYear) {
 
 export function programReview(game) {
   const s = game.state;
-  const rules = game.content.config.programRules;
+  const cfg = game.content.config;
+  const rules = cfg.programRules;
   const rule = rules[s.time.programYear] || rules.default;
   const y = yearSummary(game);
-  // Canon writes the check as code; a disc as data: items [{ label, ok: 'expression' }] reading the
-  // year summary (wins, gradedWins, minorGradedWins, g1Wins, g1Top3, starts).
-  const items = rule.check ? rule.check(y) : (rule.items || []).map((it) => ({ label: it.label, ok: !!evalExpr(it.ok, game.ctx({ vars: y })) }));
+  // Canon writes the check as code; a disc as data: items [{ label, ok, race, place, due }] (see
+  // programGoal below).
+  const items = rule.check ? rule.check(y) : (rule.items || []).map((it, i) => programGoal(game, it, i, y));
   const pass = items.every((i) => i.ok);
-  return { year: s.time.programYear, lines: rule.lines, items, pass, summary: y };
+  return { year: s.time.programYear, lines: rule.lines, items, pass, summary: y, final: s.time.programYear >= cfg.programYears };
+}
+
+// One data goal of the Program year: met when its expression (`ok`, over the year summary: wins,
+// gradedWins, minorGradedWins, g1Wins, g1Top3, starts) holds AND, with a `race`, she finished that
+// race this year in `place` or better (1, the default: won it). `due` is the turn of the year (0–23)
+// it's judged on; without one, Late December. Once its turn has passed the verdict is kept
+// (career.goalLocks), so a goal met by its deadline stays met.
+export function programGoal(game, it, i, y = yearSummary(game)) {
+  const s = game.state;
+  const last = game.content.config.turnsPerYear - 1;
+  const due = it.due != null && it.due !== '' ? Math.max(0, Math.min(last, Number(it.due))) : last;
+  const race = it.race ? game.content.calendar.byId[it.race] : null;
+  const place = it.race ? Math.max(1, Number(it.place) || 1) : null;
+  const lock = s.career.goalLocks?.[`${s.time.careerYear}.${i}`];
+  let ok;
+  if (lock != null) ok = lock;
+  else {
+    const exprOk = it.ok == null || String(it.ok).trim() === '' ? true : !!evalExpr(it.ok, game.ctx({ vars: y }));
+    const raceOk = it.race ? bestPlace(y.races, it.race) <= place : true;
+    ok = exprOk && raceOk;
+  }
+  const label = it.label || (it.race ? raceGoalLabel(race?.name || it.race, place) : String(it.ok || 'Goal'));
+  return { label, ok, due, dueLabel: due < last ? turnDate(due).label : null, locked: lock != null, index: i };
+}
+
+// The data goals due at the end of this turn (before Late December), judged and locked. → the
+// judged items ({ label, ok, … }), or [] when none fall due.
+export function judgeDueGoals(game) {
+  const s = game.state;
+  if (s.time.phase !== 'program') return [];
+  const rules = game.content.config.programRules;
+  const rule = rules[s.time.programYear] || rules.default;
+  if (!rule || rule.check) return [];
+  const last = game.content.config.turnsPerYear - 1;
+  if (s.time.turn >= last) return [];
+  const y = yearSummary(game);
+  const out = [];
+  (rule.items || []).forEach((it, i) => {
+    const g = programGoal(game, it, i, y);
+    if (g.locked || g.due !== s.time.turn) return;
+    (s.career.goalLocks ||= {})[`${s.time.careerYear}.${i}`] = g.ok;
+    out.push(g);
+  });
+  return out;
 }
 
 // ───────────────────────── new year / aging ─────────────────────────

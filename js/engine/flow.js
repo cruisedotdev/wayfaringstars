@@ -18,7 +18,7 @@ import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
 import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
 import { RaceSim } from './racesim.js';
 import { fieldFor, runnerFromNpc, simulateWorldTurn } from './world.js';
-import { applyRaceResult, programReview, rollYear, inheritanceSources, inheritanceEffects, updateRanks, resolveEnding, careerSummary } from './progression.js';
+import { applyRaceResult, programReview, judgeDueGoals, rollYear, inheritanceSources, inheritanceEffects, updateRanks, resolveEnding, careerSummary } from './progression.js';
 import { applyEffects } from './effects.js';
 import { evalCond, checkChance, stressTierOf } from './conditions.js';
 import { eligibility, travelCost } from './races.js';
@@ -550,6 +550,8 @@ async function endTurn(game, io) {
     const m = recapModel(game);
     if (m) await io.recap(m);
   }
+  // Program goals with a deadline before Late December are judged as their turn ends.
+  if (await dueGoals(game, io)) { if (s.pendingEnding) return; }
   if (s.time.turn === game.content.config.turnsPerYear - 1) {
     await yearEnd(game, io);
     if (s.pendingEnding) return;
@@ -559,6 +561,33 @@ async function endTurn(game, io) {
   s.absTurn += 1;
   s.time.step = 'start';
   await io.checkpoint();
+}
+
+// Out of the Program: she races on alone.
+async function expel(game, io) {
+  const s = game.state;
+  s.career.status = 'solo';
+  s.time.phase = 'post';
+  s.flags.expelled = true;
+  const ev = triggered(game, 'expelled', {}, 1)[0];
+  if (ev) await playEvent(game, io, ev);
+  await fireRules(game, io, 'expelled');
+}
+
+// Goals due this turn (goals.program items with `due`): a met one is noted; a missed one is a
+// review on the spot, and she's out. → true if she was expelled.
+async function dueGoals(game, io) {
+  const s = game.state;
+  const due = judgeDueGoals(game);
+  if (!due.length) return false;
+  for (const g of due.filter((x) => x.ok)) await io.notify(`PROGRAM GOAL MET: ${g.label}`);
+  const missed = due.filter((x) => !x.ok);
+  if (!missed.length) return false;
+  const rev = programReview(game);
+  s.career.reviews.push({ year: rev.year, pass: false, items: due, due: due[0].dueLabel });
+  await io.review({ ...rev, kind: 'program', items: due, pass: false, due: due[0].dueLabel });
+  await expel(game, io);
+  return true;
 }
 
 async function yearEnd(game, io) {
@@ -572,12 +601,7 @@ async function yearEnd(game, io) {
     s.career.reviews.push({ year: rev.year, pass: rev.pass, items: rev.items });
     await io.review({ ...rev, kind: 'program' });
     if (!rev.pass) {
-      s.career.status = 'solo';
-      s.time.phase = 'post';
-      s.flags.expelled = true;
-      const ev = triggered(game, 'expelled', {}, 1)[0];
-      if (ev) await playEvent(game, io, ev);
-      await fireRules(game, io, 'expelled');
+      await expel(game, io);
     } else if (rev.year >= cfg.programYears) {
       s.career.status = 'graduate';
       const ev = triggered(game, 'graduation', {}, 1)[0];

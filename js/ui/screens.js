@@ -42,7 +42,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0.1'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0.2'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -321,6 +321,12 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.0.2', notes: [
+    'custom races can now be goals: pick any race (your own too) and the place she needs, for Program goals or career objectives',
+    'goals can be due at any point in the year instead of only Late December; objectives can get a deadline (and an ending if she misses it)',
+    'as many goals as needed: any number per year, and up to 20 Program years',
+    'fixed new objectives in the editor counting as done on the first turn',
+  ] },
   { version: '2.0.1', notes: [
     'fixed hyperacusis on custom NPCs not allowing export compilation',
     'fixed hyperacusis on custom protagonists crashing after first QTE',

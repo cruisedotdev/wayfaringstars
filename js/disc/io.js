@@ -79,12 +79,19 @@ function structure(disc) {
     if (k !== 'default' && !(Number(k) >= 1)) err(`goals.program.rules.${k}`, 'keys are Program years (1, 2, 3) or "default"');
     if (!Array.isArray(r.items)) { err(`goals.program.rules.${k}`, 'needs items: [{ label, ok }] (an empty list: no goals that year)'); continue; }
     for (const it of r.items) {
-      if (!it.label) err(`goals.program.rules.${k}`, 'an item has no label');
+      if (!it.label && !it.race) err(`goals.program.rules.${k}`, 'an item has no label (or race to name it after)');
+      if (it.due != null && !(Number(it.due) >= 0 && Number(it.due) <= 23)) err(`goals.program.rules.${k}`, `due is a turn of the year, 0 (Early January) to 23 (Late December), not "${it.due}"`);
+      if (it.place != null && !(Number(it.place) >= 1)) err(`goals.program.rules.${k}`, `place is 1 or more, not "${it.place}"`);
+      if (it.ok == null || String(it.ok).trim() === '') { if (!it.race) warn(`goals.program.rules.${k}`, `"${it.label}" has no race and no condition: it's always met`); continue; }
       try {
         compileExpr(String(it.ok));
         for (const n of exprNames(String(it.ok))) if (!n.includes('.') && !YEAR_NAMES.has(n)) warn(`goals.program.rules.${k}`, `"${n}" in "${it.ok}" isn't one of ${[...YEAR_NAMES].join(', ')}`);
       } catch (e) { err(`goals.program.rules.${k}`, `"${it.ok}": ${e.message}`); }
     }
+  }
+  for (const o of disc.goals?.objectives || []) {
+    if (o?.due && o.due.turn != null && !(Number(o.due.turn) >= 0 && Number(o.due.turn) <= 23)) err(`goals.objectives.${o.id}`, 'due.turn is 0 (Early January) to 23 (Late December)');
+    if (o?.failEnding && !(disc.endings || []).some((e) => e.id === o.failEnding)) err(`goals.objectives.${o.id}`, `failEnding: no ending "${o.failEnding}"`);
   }
   if (disc.goals?.winCondition && !['summit', 'none'].includes(disc.goals.winCondition)) err('goals', 'winCondition is "summit" (World No.1 ends the game) or "none"');
   if (!(disc.endings || []).length) warn('endings', 'no endings: retiring plays the generic ending');
