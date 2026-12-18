@@ -52,13 +52,19 @@ export function checkWorld(content, { source = '' } = {}) {
   }
 
   const EFFECT_KEYS = new Set(EFFECTS.map((e) => e.key));
-  const meterIds = new Set(Object.keys(anyGame.state.m));
+  // Meters each path has (its own plus the core ones). An event that belongs to no path plays in
+  // every career, so it may only touch the meters they all share.
+  const metersOf = new Map(Object.values(games).map((g) => [g, new Set(Object.keys(g.state.m))]));
+  const shared = new Set([...metersOf.get(anyGame)].filter((k) => [...metersOf.values()].every((set) => set.has(k))));
+  // Expressions may name any meter some career has.
+  const meterIds = new Set([...metersOf.values()].flatMap((set) => [...set]));
 
-  function checkEffects(eff, where) {
+  function checkEffects(eff, where, game = null) {
     if (!eff || typeof eff === 'function') return;
-    if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where)); return; }
+    if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where, game)); return; }
+    const okMeters = game ? metersOf.get(game) : shared;
     for (const k of Object.keys(eff)) if (!EFFECT_KEYS.has(k)) err(where, `unknown effect key "${k}"`);
-    for (const k of Object.keys(eff.m || {})) if (!meterIds.has(k)) err(where, `m: unknown meter "${k}"`);
+    for (const k of Object.keys(eff.m || {})) if (!okMeters.has(k)) err(where, `m: unknown meter "${k}"${game ? '' : ' (an event shared by every career can only use the meters they all have)'}`);
     for (const key of ['stats', 'roofs', 'm', 'bond', 'rivalry', 'add']) for (const v of Object.values(eff[key] || {})) if (isExpr(v)) checkExpr(v.expr, where);
     for (const key of ['rstage', 'suspicion', 'castMood', 'castStress']) if (eff[key] && typeof eff[key] === 'object') for (const id of Object.keys(eff[key])) if (!cast[id]) err(where, `${key}: unknown cast "${id}"`);
     for (const id of [].concat(eff.lied || [])) if (!cast[id]) err(where, `lied: unknown cast "${id}"`);
@@ -98,7 +104,7 @@ export function checkWorld(content, { source = '' } = {}) {
     if (typeof beats.text === 'string' && beats.text.startsWith('!! ')) warn(where, '`text:` doesn’t parse `!!`; use { if: …, then: [\'!! caption\'] }');
     if (beats.when) checkCond(beats.when, where, game);
     if (beats.if) checkCond(beats.if, where, game);
-    if (beats.do) checkEffects(beats.do, where);
+    if (beats.do) checkEffects(beats.do, where, pathless ? null : game);
     if (beats.check) { const c = beats.check; if (c.stat && !content.stats.statById?.[c.stat] && !['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'].includes(c.stat)) err(where, `check: unknown stat ${c.stat}`); if (c.bond && !cast[c.bond]) err(where, `check: unknown cast ${c.bond}`); }
     for (const k of ['then', 'else', 'pass', 'fail']) checkBeats(beats[k], where, labels, game);
     if (beats.random) beats.random.forEach((b) => checkBeats(b, where, labels, game));
@@ -108,7 +114,7 @@ export function checkWorld(content, { source = '' } = {}) {
         if (!o.text) err(w, 'choice without text');
         for (const k of Object.keys(o)) if (!CHOICE_KEYS.has(k)) warn(w, `unknown choice key "${k}"`);
         checkCond(o.req, w, game); checkCond(o.if, w, game);
-        checkEffects(o.do, w);
+        checkEffects(o.do, w, pathless ? null : game);
         if (o.check) checkBeats({ check: o.check }, w, labels, game);
         for (const k of ['then', 'pass', 'fail']) checkBeats(o[k], w, labels, game);
       });
@@ -119,11 +125,13 @@ export function checkWorld(content, { source = '' } = {}) {
     const seen = new Map();
     for (const ev of allEvents) { if (seen.has(ev.id)) err(ev.id, 'duplicate event id'); seen.set(ev.id, true); }
   }
+  let pathless = false; // the event being checked plays in every career (its effects: shared meters only)
   const POOL_CAST = /^(social|invite|evening|gift|intro|call):([a-z_]+)/;
   for (const ev of allEvents) {
     const where = ev.id;
     if (ev.pool) { const m = POOL_CAST.exec(ev.pool); if (m && !['home', 'trouble'].includes(m[2]) && !cast[m[2]]) err(where, `pool "${ev.pool}": unknown cast "${m[2]}"`); }
     const game = games[ev.path] || anyGame;
+    pathless = !ev.path;
     checkCond(ev.when, `${where} › when`, game);
     if (ev.at && ev.at.turn != null && (ev.at.turn < 0 || ev.at.turn > 23)) err(where, `at.turn ${ev.at.turn} out of range`);
     const beats = typeof ev.beats === 'function' ? null : ev.beats;
@@ -186,8 +194,8 @@ export function checkWorld(content, { source = '' } = {}) {
       ids.add(r.id);
       if (typeof r.trigger === 'string') { if (!TRIGGERS[r.trigger]) err(where, `unknown trigger "${r.trigger}"`); }
       else if (!r.trigger || !WATCHES.some((k) => k in r.trigger)) err(where, `trigger: want a moment or a watch (${WATCHES.join(', ')})`);
-      checkCond(r.when, where);
-      checkEffects(r.do, where);
+      checkCond(r.when, where, games[p.id]);
+      checkEffects(r.do, where, games[p.id]);
       for (const id of [r.play, r.queue].filter(Boolean)) if (!eventIds.has(typeof id === 'string' ? id : id.id)) err(where, `unknown event "${id}"`);
     }
     for (const src of Array.isArray(p.inheritance?.sources) ? p.inheritance.sources : []) {
@@ -196,7 +204,7 @@ export function checkWorld(content, { source = '' } = {}) {
       checkCond(src.when, where);
       if (isExpr(src.strength)) checkExpr(src.strength.expr, where);
     }
-    for (const a of p.actions || []) if (a.effects && typeof a.effects === 'object') checkEffects(a.effects, `path ${p.id} action ${a.id}`);
+    for (const a of p.actions || []) if (a.effects && typeof a.effects === 'object') checkEffects(a.effects, `path ${p.id} action ${a.id}`, games[p.id]);
   }
 
   // The generic blocks (PLAN §4.2): trait mods/unlocks, tactics, reactions, the quicktime affliction.

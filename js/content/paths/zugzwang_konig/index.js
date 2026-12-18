@@ -1,0 +1,351 @@
+// PATH: Zugzwang König — "The New Age King of Europe" (v2.1.2; docs/konig/PLAN.md).
+// Heiress of Königsstätten Bayern, World No.1 from the first day, Seat 1 of the Star Exchange
+// Program. The racing is the easy part. The career is the committee: eight houses that have to be
+// kept on side (committee.js), a mother who dies in her second year, a sister who was pushed down
+// the stairs, the girl who did it, and the war it can all turn into.
+//
+// The machinery is in mech.js and committee.js; the words in the other files of this folder.
+import * as C from './committee.js';
+import * as M from './mech.js';
+import { PROLOGUE } from './prologue.js';
+import { ENDINGS } from './endings.js';
+import { warMapText } from './warmap.js';
+import year1 from './year1.js';
+import mother from './mother.js';
+import houses, { BUSINESS } from './houses_text.js';
+import luft from './luft.js';
+import zange from './zange.js';
+import romance from './romance.js';
+import cohort from './cohort.js';
+import life from './life.js';
+import war from './war.js';
+import post from './post.js';
+import { fmtMoney } from '../../../engine/util.js';
+import { SeededRNG } from '../../../engine/rng.js';
+
+// The House Business scene (mech.js businessBeats), built from the live state when it plays.
+const BUSINESS_EVENT = {
+  id: 'konig.business', title: 'HOUSE BUSINESS', sub: 'Königsstätten Bayern', card: false,
+  beats: [(ctx) => M.businessBeats(ctx.game, BUSINESS)],
+};
+
+const PARTS = [year1, mother, houses, luft, zange, romance, cohort, life, war, post];
+const all = (key) => PARTS.flatMap((p) => p[key] || []);
+// castLife / giftLines / chatter: per character, arrays concatenated.
+function mergeById(key) {
+  const out = {};
+  for (const p of PARTS) {
+    for (const [id, v] of Object.entries(p[key] || {})) {
+      if (Array.isArray(v)) { out[id] = [...(out[id] || []), ...v]; continue; }
+      const o = (out[id] ||= {});
+      for (const [k, x] of Object.entries(v)) {
+        if (Array.isArray(x)) o[k] = [...(o[k] || []), ...x];
+        else if (x && typeof x === 'object') o[k] = mergeLines(o[k], x);
+        else o[k] = x;
+      }
+    }
+  }
+  return out;
+}
+function mergeLines(a = {}, b) {
+  const o = { ...a };
+  for (const [k, x] of Object.entries(b)) o[k] = Array.isArray(x) ? [...(o[k] || []), ...x] : (x && typeof x === 'object' ? mergeLines(o[k], x) : x);
+  return o;
+}
+const firstOf = (key) => PARTS.find((p) => p[key])?.[key];
+
+// Her 2001: the junior year in Germany before the Program (so she's debuted, with wins).
+const Y2001 = (turn, raceId, name, grade, distance, surface = 'turf') => ({ abs: turn - 24, cy: 1, year: 2001, turn, phase: 'pre', raceId, name, grade, intl: true, course: 'Germany', distance, surface, place: 1, field: 10, cast: {}, scalps: [], newScalps: [] });
+
+// Venus comes to Japan for most of the big races while König is there (PLAN §1, 107).
+const VENUS_JP = ['takarazuka-kinen', 'tenno-sho-autumn', 'japan-cup', 'arima-kinen', 'tenno-sho-spring', 'eclipse-memorial'];
+
+export default {
+  id: 'zugzwang_konig',
+  name: 'Zugzwang König',
+  title: 'The New Age King of Europe',
+  speaker: 'konig',
+  house: 'konigsstatten',
+  age: 17,
+  nationality: 'German',
+  warning: 'This path depicts grief, family abuse, violence, alcohol and gambling, political violence and war, and has strong language.',
+  blurb: [
+    'Zugzwang König is the heiress of Königsstätten Bayern, the strictest racing house in Europe, and the fastest runner in the world.',
+    'Nine houses run Königsstätten, and hers is the one at the top. The other eight have to be kept happy, all of them, all the time, and one day soon that’s going to be her job.',
+    'Win everything. Keep the houses. Find out who pushed your sister.',
+  ],
+  dossier: [
+    ['House', 'Königsstätten Bayern (heiress)'],
+    ['Standing', 'World No.1'],
+    ['Inheritance', 'Blood of König Brecher'],
+    ['Strengths', 'Medium–Long, Turf'],
+    ['Burden', 'The committee'],
+    ['Endings', String(ENDINGS.length)],
+  ],
+
+  start: {
+    careerYear: 2,
+    stats: { speed: 735, stamina: 725, strength: 720, willpower: 760, intelligence: 715, charisma: 580 },
+    roofs: { speed: 900, stamina: 900, strength: 890, willpower: 920, intelligence: 890, charisma: 820 },
+    apt: { turf: 'A', dirt: 'C', sprint: 'D', mile: 'B', medium: 'A', long: 'A' },
+    style: 'front',
+    traits: ['ironboots', 'doctrine'],
+    m: { money: 1200000, standing: 60, renown: 6500 },
+    bonds: {
+      linder: { met: true, bond: 50, rivalry: 0 },
+      luft: { met: true, bond: 45, rivalry: 10 },
+      venus: { met: true, bond: 5, rivalry: 30 },
+    },
+    flags: { worldNo1: true },
+    career: {
+      debuted: true, tier: 3, marks: [50, 20, 10, 5, 3, 2],
+      races: [
+        Y2001(16, 'konigsstatten-junior-trial', 'Königsstätten Junior Trial', 'OP', 1600),
+        Y2001(19, 'preis-des-winterfavoriten', 'Preis des Winterfavoriten', 'G3', 1600),
+        Y2001(21, 'konigsstatten-herbstpreis', 'Königsstätten Herbstpreis', 'OP', 2000),
+      ],
+    },
+  },
+  // Easy to train (PLAN §1, 17), and House Linder, pleased, makes it easier.
+  trainMult: (game) => 1.15 * (C.boon(game, 'linder') ? 1.1 : 1),
+  // She's already No.1: a standing floor like her NPC self's, dented by big losses.
+  playerStar: { floor: 1500 },
+  noProgramReview: true,
+  noRetire: true,
+  hideVices: true,
+  drinkOptionAt: 0,
+  hideActions: ['work'],
+  scopedChatter: true,
+
+  // Her career's version of the shared cast (engine/game.js contentFor).
+  content: {
+    cast: {
+      // Lüft races in the world here: Seat 7, rising (PLAN §1, 108).
+      luft: {
+        racer: {
+          cy2002: 1,
+          peak: { speed: 905, stamina: 900, strength: 870, willpower: 880, intelligence: 900, charisma: 700 },
+          apt: { turf: 'A', dirt: 'D', sprint: 'D', mile: 'B', medium: 'A', long: 'B' },
+          style: 'stalker', traits: [],
+          circuit: { default: 'JP' },
+          schedule: {
+            2002: ['asahi-hai-futurity-stakes'],
+            2003: ['yayoi-sho', 'satsuki-sho', 'kyoto-shimbun-hai', 'kobe-shimbun-hai', 'kikuka-sho'],
+            2004: ['sankei-osaka-hai', 'takarazuka-kinen', 'sapporo-kinen', 'tenno-sho-autumn', 'queen-elizabeth-ii-commemorative-cup', 'arima-kinen'],
+            auto: 0.35,
+          },
+        },
+      },
+      venus: { noSocial: false },
+      zange: { loner: { unless: { flag: 'zWithKonig' } } },
+    },
+    castAI: {
+      luft: {
+        social: 1, train: 2.5, rest: 0.8, out: 1,
+        reach: (game, b) => (b.met && b.bond >= 45 && !game.state.flags.luftShutOut ? Math.min(0.4, 0.1 + (b.bond - 45) / 150) : 0),
+        partners: { khan: 3, flora: 1.5, flight: 1, linder: 0.5 },
+        mailRate: (game, b) => (b.bond >= 50 ? 0.04 + (b.bond - 50) / 500 : 0),
+        decline: { bond: { luft: -1 } },
+        peek: 'Socialize',
+      },
+      venus: {
+        social: 0.4, train: 2, rest: 0.5, out: 0.5,
+        reach: () => 0,
+        partners: {},
+        mailRate: (game, b) => (b.bond >= 30 ? 0.05 + b.bond / 800 : 0.01),
+        decline: {},
+        peek: 'Writes',
+      },
+    },
+    // Who catches König drinking (engine/vice.js), by where.
+    noticeTable: {
+      room: { caviar: 0.6 },
+      machine: { caviar: 0.15, manowar: 0.12, linder: 0.05 },
+      bar: { manowar: 0.15, linder: 0.06 },
+      race: { linder: 0.4, caviar: 0.2 },
+      hungover: {},
+    },
+    startRel: { 'khan:luft': 10, 'flora:luft': 25, 'caviar:luft': 5, 'luft:manowar': 0 },
+    // The world's fixed results, rewritten for her career: Lüft's two big days.
+    worldScript: (base) => [
+      ...base.filter((x) => !x.order.includes('konig')),
+      { year: 2003, race: 'kyoto-shimbun-hai', order: ['luft'], note: 'Eureka Lüft, Seat 7, wins her first graded race.' },
+      { year: 2004, race: 'queen-elizabeth-ii-commemorative-cup', order: ['luft'], note: 'Eureka Lüft’s first G1.' },
+    ],
+  },
+  castTravels(game, id, race) {
+    const s = game.state;
+    if (id !== 'venus' || s.time.year > 2004 || !VENUS_JP.includes(race.id)) return false;
+    return new SeededRNG(`venus-jp-${s.seed}-${s.time.year}-${race.id}`).next() < 0.75;
+  },
+  castWantsRace(game, id, race) {
+    const f = game.state.flags;
+    if (id === 'luft' && game.state.time.year >= 2005) {
+      if (race.id === 'konigsstatten-kronungsrennen') return f.luftEnd === 'crown' || f.luftEnd === 'home';
+      if (f.luftHail === 'house') return ['grosser-preis-von-baden', 'bayerisches-zuchtrennen', 'king-george-vi-and-queen-elizabeth-stakes'].includes(race.id);
+    }
+    // Zange races when König sends her: now and then, in the big races on her circuit.
+    if (id === 'zange') return !!(f.zWithKonig && f.zSentRacing && ['G1', 'G2'].includes(race.grade) && new SeededRNG(`zr-${game.state.seed}-${game.state.time.year}-${race.id}`).next() < 0.3);
+    return null;
+  },
+  circuitFor(game, id) {
+    const f = game.state.flags;
+    const y = game.state.time.year;
+    if (id === 'luft' && y >= 2005 && f.luftHail === 'house') return 'EU';
+    if (id === 'khan' && y >= 2005 && f.khanWithLuft === 'house') return 'EU';
+    if (id === 'caviar' && y >= 2005 && f.partner === 'caviar') return 'EU';
+    if (id === 'zange') return game.state.time.phase === 'post' ? 'EU' : 'JP';
+    return null;
+  },
+  retireYear(game, id) {
+    if (id === 'caviar' && game.state.flags.partner === 'caviar') return null;
+    return undefined;
+  },
+  goneAfterRetire: ['flora', 'caviar'],
+
+  meters: {
+    honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 60, desc: 'Your name in the house. Under 50 the houses are harder to please; under 30, much harder.' },
+    worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 82, onDrop: { pressure: 2 }, gainCurve: { per: 100, floor: 0.2 },
+      bands: [[0, 'Hollow'], [15, 'Low'], [30, 'Shaky'], [45, 'Steady'], [60, 'Sure'], [75, 'Proud']],
+      desc: 'High, for now. Under 30, wins don’t raise it. Each point lost adds 2 Pressure.' },
+    pressure: { label: 'Pressure', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Rises with losses, missed house races, failed training, Stress 60+ and lost Self-worth. Falls with wins and Stress under 30.' },
+    treasury: { label: 'Treasury', min: -500, max: 99999, display: 'value', unit: '€', k: true, start: 600, show: { flag: 'head' }, danger: true, desc: 'The House Treasury, in thousands of euros. The houses’ dues come in monthly; projects, the war and Zange go out.' },
+    front: { label: 'Front', min: 0, max: 100, display: 'bar', start: 50, show: { flag: 'warOn' }, desc: '0 is a French victory, 100 a German one.' },
+    ...C.houseMeters(),
+  },
+  // Low Honor: the houses are harder to please.
+  gainScale(game, k) {
+    if (!k.startsWith('h') || !C.HOUSES.some((h) => h.meter === k)) return 1;
+    const hon = game.state.m.honor ?? 60;
+    return hon < 30 ? 0.7 : hon < 50 ? 0.85 : 1;
+  },
+
+  // Blood: the house's ancestors, as strong as House Geriat (the archives) lets them be.
+  inheritance: {
+    sources: (game) => {
+      const g = game.state.m.hGeriat ?? 35;
+      const st = Math.round((0.3 + g / 250) * 100) / 100;
+      return ['konig_brecher', 'konig_der_herzen', 'zwischenzug', 'spiesskonig'].map((id) => ({ id, strength: st }));
+    },
+  },
+
+  rules: [
+    // Pressure (Lüft's Fracture, renamed; PLAN §1, 35).
+    { id: 'konig.pressure.heal', trigger: 'turnEnd', quiet: true, when: { all: [{ meter: 'pressure', gt: 0 }, { meter: 'pressure', lt: 100 }, { meter: 'stress', lt: 30 }] }, do: { m: { pressure: -1 } } },
+    { id: 'konig.pressure.breaking', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 80 }, do: { m: { pressure: 3 } } },
+    { id: 'konig.pressure.strained', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 60, lt: 80 }, do: { m: { pressure: 1 } } },
+    { id: 'konig.pressure.trainFail', trigger: 'trainFail', do: { m: { pressure: { expr: 'injured ? 9 : 5' } } } },
+    // Lüft at graduation (read before the hailing).
+    { id: 'konig.luft.verdict', trigger: 'yearEnd', quiet: true, when: { all: [{ phase: 'program' }, { programYear: 3 }] }, do: { fn: (ctx) => { M.luftVerdict(ctx.game); } } },
+    // The year's minimum.
+    { id: 'konig.yearMin', trigger: 'yearEnd', quiet: true, do: { fn: (ctx) => { M.yearEndCheck(ctx.game); } } },
+    // Anything that ends the career, last thing every turn.
+    { id: 'konig.endChecks', trigger: 'turnEnd', quiet: true, do: { fn: (ctx) => { M.endChecks(ctx.game); } } },
+  ],
+
+  hooks: {
+    raceResult: M.raceResult,
+    turnStart: M.turnStart,
+    turnEnd: M.turnEnd,
+    afterAction: M.afterAction,
+  },
+
+  // What the houses give her on race day (PLAN §1, 30).
+  raceDayMods(game) {
+    const stats = {};
+    const labels = [];
+    if (C.boon(game, 'muller')) { stats.speed = 1.02; labels.push('Müller’s notes on the field'); }
+    if (C.boon(game, 'asche')) { stats.intelligence = 1.03; }
+    if (C.sour(game, 'auzmuerzer')) { stats.stamina = 0.98; labels.push('a bad hotel bed'); }
+    return labels.length || Object.keys(stats).length ? { stats, labels } : null;
+  },
+  // Europe during the Program, if House Auzmuerzer will book it (PLAN §1, 56).
+  intlInProgram: (game, race) => race.circuit === 'EU' && (game.state.m.hAuz ?? 0) >= 40 && !(C.atWar(game) && C.isFrench(race.id)),
+  intlReason: (game, race) => (race.circuit !== 'EU' ? 'Only Europe during the Program' : 'House Auzmuerzer won’t book it (40%)'),
+  travelCost(game, race) {
+    const s = game.state;
+    if (C.atWar(game) && C.isFrench(race.id)) return 99999999;
+    if (s.time.phase === 'program') return (s.m.hAuz ?? 0) >= 70 ? 0 : 400000;
+    return null;
+  },
+  raceLock(game, race) {
+    const f = game.state.flags;
+    if (f.funeralAway) return 'Home in Bavaria for the funeral';
+    if (C.atWar(game) && C.isFrench(race.id)) return 'France is at war with you';
+    return null;
+  },
+
+  // The hub (PLAN §1, 104): COMMITTEE from the first day, the war map once there's a war.
+  panelsTitle: 'KÖNIGSSTÄTTEN',
+  panels: [
+    { id: 'committee', label: 'Committee', desc: 'Every house, the average, the rating.', when: { not: { phase: 'pre' } }, title: 'THE COMMITTEE', render: C.committeeText },
+    { id: 'war', label: 'War Map', desc: 'The front. Fund the army.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapText,
+      actions: (game) => (C.atWar(game) ? [
+        { label: 'Fund from the treasury (€100k)', run: (g) => M.fundWar(g, 'treasury') },
+        { label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => M.fundWar(g, 'personal') },
+      ] : []) },
+  ],
+  statusLines: (game) => (game.state.time.phase === 'pre' ? [] : [['Committee', `${C.average(game).toFixed(1)}% avg · ${C.rating(game)}/10`, C.yearMinimum(game) != null && C.average(game) < C.yearMinimum(game) ? 'down' : null]]),
+  goal: C.goalPanel,
+
+  // Seat 1 hails the house: she is the house (PLAN §1, 48).
+  hailForced: () => ({ hail: 'house', reason: 'You are the house.' }),
+  hailOptions: [
+    { id: 'house', replaces: 'house', hail: 'house', text: 'Hail Königsstätten Bayern. Go home and take the crown.', hint: 'Head of Estate · the committee in person · Europe' },
+  ],
+  hailStanding: { house: 10 },
+
+  // After the Program she's home: Bavaria, the Institute, the committee across the table.
+  relocation: {
+    when: { phase: 'post' },
+    with: {
+      linder: true,
+      luft: { flag: 'luftHail', eq: 'house' },
+      zange: { flag: 'zWithKonig' },
+      caviar: { flag: 'partner', eq: 'caviar' },
+      venus: { flag: 'venusVisit' },
+      khan: { flag: 'khanWithLuft', eq: 'house' },
+    },
+    reason: 'In Japan.',
+    drinkLabels: { machine: 'A bottle from the cellar', bar: 'The Gasthaus in the village' },
+    drinkTitles: { machine: 'THE CELLAR', room: 'LIGHTS OFF', bar: 'THE GASTHAUS' },
+    eveningText: firstOf('relocationText') || {},
+  },
+  socialGate: {
+    luft: { req: { notFlag: 'luftShutOut' }, reason: 'Lüft won’t open the door.' },
+    venus: { req: { flag: 'venusVisit' }, reason: 'In France. You see her on race days.' },
+    zange: { req: { flag: 'zWithKonig' }, reason: 'You don’t know where she is.' },
+    flora: { req: { calYear: { lte: 2003 } }, reason: 'Moved to Chiba.' },
+  },
+
+  // A disc of her own life: evenings, mail, the people around her.
+  romances: {},
+  dates: all('dates'),
+  mornings: firstOf('mornings'),
+  eveningText: firstOf('eveningText'),
+  sendHome: { to: 'the staff fund at the Institute' },
+  callHome: { label: 'Call Bavaria', desc: 'Call home. Lowers stress.', cost: 2500, title: 'BAVARIA, LONG DISTANCE' },
+  reactions: {
+    gateRefusal: { worth: -3 },
+    inquiry: { honor: -3 },
+    raceDrinkSeen: { honor: -5 },
+    giftLoved: { worth: 1 },
+    dateLoved: { worth: 1 },
+    callHome: { stress: -2 },
+  },
+  castLife: mergeById('castLife'),
+  giftLines: mergeById('giftLines'),
+  chatter: mergeById('chatter'),
+  crises: all('crises'),
+  diary: all('diary'),
+  refusals: firstOf('refusals'),
+
+  prologue: PROLOGUE.map((e) => e.id),
+  events: [...PROLOGUE, BUSINESS_EVENT, ...all('events')],
+  endings: ENDINGS,
+  // House Business (PLAN §1, 29): an action that is only a scene.
+  actions: [
+    { id: 'business', label: 'House Business', title: 'HOUSE BUSINESS', desc: 'Pick one house and see to it. Costs the day.', req: { not: { phase: 'pre' } }, event: 'konig.business' },
+  ],
+  businessText: BUSINESS,
+};

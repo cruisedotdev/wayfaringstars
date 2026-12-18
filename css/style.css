@@ -450,6 +450,9 @@ body.calm .dentry.shaky .dt { animation: none; }
 .recap-line { font-size: 0.85em; padding: 2px 0; }
 .recap-stats { display: flex; flex-wrap: wrap; gap: 2px; }
 .modal:has(.recap) { max-width: 900px; }
+/* path panels (König: COMMITTEE, the war map): plain monospace text */
+.modal:has(.panel-text) { max-width: 940px; }
+pre.panel-text { font: 12px/1.35 var(--mono); white-space: pre; overflow-x: auto; margin: 0; color: var(--fg); }
 /* cards: romance stage / milestone fill the stage */
 .story .card.romance, .story .card.milestone { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
 .story .card .ck { font-family: var(--pixel); color: var(--dim); letter-spacing: 6px; font-size: 20px; margin-bottom: 10px; }

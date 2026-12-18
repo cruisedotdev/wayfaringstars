@@ -1,5 +1,5 @@
 // The turn hub: STATUS / CONDITION / GOAL · STATS / ACTIONS · CALENDAR / RANKING / BONDS / LOG.
-import { h, clear, win, bar, btn, confirmBox } from './dom.js';
+import { h, clear, win, bar, btn, confirmBox, modal, toast } from './dom.js';
 import { grade, viceLevel, standingLabel } from '../engine/tables.js';
 import { standings, fieldFor } from '../engine/world.js';
 import { qteConfig, afflicted } from '../engine/qte.js';
@@ -8,7 +8,7 @@ import { programReview } from '../engine/progression.js';
 import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
 import { stageName } from '../engine/romance.js';
-import { stressTierOf, withdrawalStage } from '../engine/conditions.js';
+import { stressTierOf, withdrawalStage, evalCond } from '../engine/conditions.js';
 import { difficultyOf, noRoofs } from '../engine/difficulty.js';
 import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './life.js';
 
@@ -48,10 +48,14 @@ export function renderHub(io, model, resolve) {
   const cond = [];
   for (const [k, def] of Object.entries(game.path.meters || {})) {
     if (def.display === 'hidden') continue;
+    if (def.show && !evalCond(def.show, game.ctx())) continue;
     if (def.display === 'band') { cond.push(bandRow(def, s.m[k] ?? 0)); continue; }
+    // A plain number (König's House Treasury): `unit` before it, `k` for thousands.
+    if (def.display === 'value') { const v = Math.round(s.m[k] ?? 0); cond.push(h('div.meter-row', { title: def.desc || null }, h('span.dim', def.label), h('span', { class: def.danger && v < 0 ? 'down' : '' }, `${def.unit || ''}${def.k ? `${v.toLocaleString()}k` : v.toLocaleString()}`))); continue; }
     cond.push(meterRow(def.label, s.m[k] ?? 0, def.max ?? 100, def.danger && (s.m[k] ?? 0) >= 60 ? 'danger' : (k === qteConfig(game).meter && qteConfig(game).goodAt != null && s.m[k] >= qteConfig(game).goodAt ? 'good' : ''), def.desc));
   }
-  const vices = Object.entries(game.content.coreMeters).filter(([, d]) => d.vice).map(([k, d]) => {
+  // path.hideVices: a habit only shows once she's tried it (flag `tried_<meter>`, set by the path).
+  const vices = Object.entries(game.content.coreMeters).filter(([k, d]) => d.vice && (!game.path.hideVices || s.flags[`tried_${k}`])).map(([k, d]) => {
     const v = s.m[k] || 0;
     return h('span', { class: `tag${v >= 50 ? ' bad' : v >= 25 ? ' hi' : ''}`, title: `${d.label} habit, shown as a level. The higher it is, the more cravings.` }, `${d.label}: ${viceLevel(d, v)}`);
   });
@@ -59,8 +63,11 @@ export function renderHub(io, model, resolve) {
     const T = game.content.traits[t];
     return h('span.tag.hi', { title: T?.desc || '' }, T?.name || t);
   });
+  // path.statusLines(game) → [[label, text, cls?]]: short lines under the meters (König: the committee).
+  const pathLines = (game.path.statusLines?.(game) || []).map(([k, v, cls]) => h('div.meter-row', h('span.dim', k), h('span', { class: cls || null }, v)));
   const condition = win('CONDITION', [
     ...cond,
+    ...pathLines,
     h('div', { style: { marginTop: '8px' } }, vices),
     traits.length ? h('div', traits) : null,
     s.injury ? h('div', h('span.tag.bad', `INJURED · ${s.injury.name} · ${s.injury.turns} turn${s.injury.turns === 1 ? '' : 's'}`)) : null,
@@ -77,6 +84,14 @@ export function renderHub(io, model, resolve) {
   const compWin = (w) => { let body; try { body = w.render ? w.render(game) : ''; } catch (e) { body = `(${e.message})`; } return win(w.title || 'DISC', typeof body === 'string' ? h('div', { style: { whiteSpace: 'pre-wrap' } }, body) : body); };
   const extraStatus = (cui?.statusWindows || []).map(compWin);
   const extraStats = (cui?.statPanels || []).map(compWin);
+  // path.panels: [{ id, label, desc, when, title, render(game) → text }]: buttons that open a window of
+  // plain monospace text (König: COMMITTEE, the war map). Free: they don't spend the turn.
+  const panels = (game.path.panels || []).filter((p) => !p.when || evalCond(p.when, game.ctx()));
+  const pathButtons = panels.length ? win(game.path.panelsTitle || 'HOUSE', h('div.actions-grid', panels.map((p) => h('button.btn', { type: 'button', title: p.desc || null, onclick: () => modal((close) => win(typeof p.title === 'function' ? p.title(game) : p.title || p.label.toUpperCase(), [
+    h('pre.panel-text', p.render(game)),
+    // A panel's own buttons (p.actions(game) → [{ label, run(game) → message }]; König: FUND).
+    h('div.actions', ...(p.actions?.(game) || []).map((a) => btn(a.label, () => { const msg = a.run(game); if (msg) toast(msg); close(); rerender(); })), btn('Close', () => close())),
+  ], { cls: 'wide' })) }, h('span.al', p.label), h('span.ad', p.desc || ''))))) : null;
   const discButtons = cui?.hubButtons?.length ? win('DISC', h('div.actions-grid', cui.hubButtons.map((b) => h('button.btn', { type: 'button', title: b.desc || null, onclick: async () => { await b.run({}); rerender(); } }, h('span.al', b.label || 'Button'), h('span.ad', b.desc || ''))))) : null;
   const morning = morningWindow(game);
 
@@ -147,7 +162,7 @@ export function renderHub(io, model, resolve) {
 
   stage.append(h('div.hub',
     h('div.col.c1', status, morning, condition, goal, objectives, ...extraStatus),
-    h('div.col.c2', statsWin, ...extraStats, actions, discButtons),
+    h('div.col.c2', statsWin, ...extraStats, actions, pathButtons, discButtons),
     h('div.col.c3', peekStack(game), calendar, ranking, bonds, log)));
 }
 
@@ -203,6 +218,14 @@ function objectivesWindow(game) {
 
 function goalWindow(game) {
   const s = game.state;
+  // path.goal(game) → { title, sub, items: [{ label, ok, failed, note }], foot }: the path's own goal
+  // window (König: the houses' races this year and the committee's line). null falls through.
+  const pg = game.path.goal?.(game);
+  if (pg) return win(pg.title, [
+    pg.sub ? h('div.dim', pg.sub) : null,
+    h('ul.goal', pg.items.map((it) => h('li', h(`span.${it.ok ? 'up' : it.failed ? 'down' : 'dim'}`, it.ok ? '[✓] ' : it.failed ? '[✗] ' : '[ ] '), it.label, it.note ? h('span.dim', ` · ${it.note}`) : null))),
+    pg.foot ? h('div.dim', { style: { fontSize: '12px', marginTop: '6px' } }, pg.foot) : null,
+  ]);
   if (s.time.phase === 'program') {
     const rev = programReview(game);
     return win(rev.items.length > 1 ? 'PROGRAM GOALS' : 'PROGRAM GOAL', [

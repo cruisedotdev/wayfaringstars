@@ -18,11 +18,12 @@ import { DIFFICULTY } from './difficulty.js';
 import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
+import zugzwangKonig from './paths/zugzwang_konig/index.js';
 
 // Playable paths, in menu order. `sealed` paths show in the menu as "coming later".
 export const PATHS = [
   eurekaLuft,
-  { id: 'zugzwang_konig', name: 'Zugzwang König', title: 'The New Age King of Europe', sealed: true, house: 'konigsstatten' },
+  zugzwangKonig,
   { id: 'man_o_war', name: 'Man O’ War', title: 'Hydrogen Bomb', sealed: true, house: 'riddle' },
   { id: 'agnes_flight', name: 'Agnes Flight', title: 'Supersonic', sealed: true, house: 'agnes' },
   { id: 'black_caviar', name: 'Black Caviar', title: 'Iridescent Pearl', sealed: true, house: 'hunter_victorium' },
@@ -32,7 +33,8 @@ export const PATHS = [
 export function buildContent() {
   for (const [id, lines] of Object.entries(CHATTER)) if (CAST[id]) CAST[id].chatter = lines.slice();
   // Paths can add idle lines (wins that echo, romance stages…); conditional ones are { when, text }.
-  for (const p of PATHS) for (const [id, lines] of Object.entries(p.chatter || {})) if (CAST[id]) CAST[id].chatter = [...(CAST[id].chatter || []), ...lines];
+  // (A path with scopedChatter keeps its lines to its own career: engine/game.js contentFor.)
+  for (const p of PATHS) if (!p.scopedChatter) for (const [id, lines] of Object.entries(p.chatter || {})) if (CAST[id]) CAST[id].chatter = [...(CAST[id].chatter || []), ...lines];
   const calendar = buildCalendar([...JRA_RACES, ...AU_RACES, ...INTL_RACES]);
   const paths = Object.fromEntries(PATHS.filter((p) => !p.sealed).map((p) => [p.id, p]));
   // Cast-level social gates apply on every path unless the path overrides that character.

@@ -7,7 +7,7 @@ import { racesThisTurn, eligibility } from './races.js';
 import { fieldFor, runnerFromNpc, oddsFor } from './world.js';
 import { adaptLevel } from './qte.js';
 import { ruleEffects, foldMeters } from './rules.js';
-import { fromPool } from './events.js';
+import { fromPool, eventById } from './events.js';
 import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
 import { morningTrainMult, morningFail } from './life.js';
@@ -100,7 +100,7 @@ function trainPreview(game, stat, partners) {
   const partnerBonus = levels.reduce((a, l) => a + l.train, 0);
   const friendship = levels.some((l) => l.friendship);
   // Difficulty (content/difficulty.js) and the path's own pace (path.trainMult; König trains easily).
-  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus)) * (difficultyOf(game).train ?? 1) * (game.path.trainMult ?? 1);
+  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus)) * (difficultyOf(game).train ?? 1) * (typeof game.path.trainMult === 'function' ? game.path.trainMult(game) : game.path.trainMult ?? 1);
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
   let energy = T.energy[stat];
@@ -155,7 +155,9 @@ export function hubModel(game) {
     if (a.hide && !ok) continue;
     actions.push({ id: `path:${a.id}`, label: a.label, desc: a.desc, locked: !ok, reason: ok ? null : describeCond(a.req, game) });
   }
-  if (s.time.phase === 'post') actions.push({ id: 'retire', label: 'Retire', desc: 'Stop racing for good. This ends the game.' });
+  if (s.time.phase === 'post' && !game.path.noRetire) actions.push({ id: 'retire', label: 'Retire', desc: 'Stop racing for good. This ends the game.' });
+  // path.hideActions: day actions this career doesn't have (König doesn't work shifts).
+  if (game.path.hideActions) for (const id of game.path.hideActions) { const i = actions.findIndex((x) => x.id === id); if (i >= 0) actions.splice(i, 1); }
   const betRaces = s.bet ? [] : game.content.calendar.byTurn[s.time.turn].filter((r) => r.grade !== 'G3' || r.marquee);
   const entries = s.time.phase === 'pre' ? [] : upcomingEntries(game);
   const shop = shopModel(game);
@@ -346,7 +348,9 @@ export async function performAction(game, io, sel, runRace) {
       if (sel.action.startsWith('path:')) {
         const a = game.path.actions.find((x) => `path:${x.id}` === sel.action);
         const eff = typeof a.effects === 'function' ? a.effects(game) : a.effects;
-        await vignette(game, io, a.title || a.label.toUpperCase(), typeof a.text === 'function' ? a.text(game) : a.text, eff);
+        // An action can be only a scene (a.event: an event id; König's House Business).
+        if (a.text || eff) await vignette(game, io, a.title || a.label.toUpperCase(), typeof a.text === 'function' ? a.text(game) : a.text, eff);
+        if (a.event) await playEvent(game, io, eventById(game, a.event));
         if (a.pool) await poolEvent(game, io, a.pool);
         return;
       }

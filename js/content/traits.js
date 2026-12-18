@@ -50,6 +50,13 @@ export const TRAITS = {
     desc: 'Zange goes where you go. Your Willpower ceiling is gone, and the field can feel her behind you: better intimidation.',
     race: { intimidate: 0.2 },
   },
+  // König's career: a few months after her mother's death (paths/zugzwang_konig/mech.js griefUntil).
+  grieving: {
+    name: 'Grieving',
+    kind: 'scar',
+    desc: 'Your mother is dead. Stress hits you half again as hard, and nothing you do makes you think any better of yourself.',
+    mods: { gain: { stress: 1.5, worth: 0 } },
+  },
   silence: {
     name: 'Silence',
     kind: 'scar',

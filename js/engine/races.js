@@ -125,6 +125,9 @@ export function effectiveRenown(game) {
 
 export function travelCost(game, race) {
   if (!race.intl) return 0;
+  // path.travelCost(game, race) → a number (¥) or null to fall through (König: the house books it).
+  const own = game.path.travelCost?.(game, race);
+  if (own != null) return own;
   const hail = game.state.career.hail;
   if (hail === 'tracen') return 0;
   if (hail === 'house' && race.circuit === 'EU') return 0;
@@ -140,7 +143,11 @@ export function eligibility(game, race, opts = {}) {
   const E = game.content.config.eligibility;
   const wins = game.countWins('any');
   if (s.injury && !opts.forEntry) return { ok: false, reason: `Injured (${s.injury.name})` };
-  if (race.intl && s.time.phase !== 'post' && !opts.forEntry) return { ok: false, reason: 'International races open after the Program' };
+  // path.intlInProgram(game, race) → true lets her fly out during the Program (König, with House Auzmuerzer).
+  if (race.intl && s.time.phase !== 'post' && !opts.forEntry && !game.path.intlInProgram?.(game, race)) return { ok: false, reason: game.path.intlReason?.(game, race) || 'International races open after the Program' };
+  // path.raceLock(game, race) → a reason she can't run anything now (König: home for the funeral).
+  const lock = !opts.forEntry && game.path.raceLock?.(game, race);
+  if (lock) return { ok: false, reason: lock };
   if (race.kind === 'debut') return s.career.debuted ? { ok: false, reason: 'Already debuted' } : { ok: true };
   if (race.kind === 'maiden') {
     if (!s.career.debuted) return { ok: false, reason: 'Debut first' };

@@ -67,13 +67,36 @@ export function upgradeForDisc(state, content) {
   return changed;
 }
 
+// A path can change parts of the shared content for its own career (path.content: { cast, castAI,
+// noticeTable, … }: each entry shallow-merged over the shared one, or a function of it; canon: König's career makes Lüft a
+// racer and Venus someone you can see). path.scopedChatter: the cast's idle lines come only from
+// this path's `chatter` (the shared ones are written for Lüft). Built once per path and content.
+function contentFor(content, path) {
+  if (!path || (!path.content && !path.scopedChatter)) return content;
+  if (path._content?.base === content) return path._content.c;
+  const c = { ...content };
+  for (const [key, over] of Object.entries(path.content || {})) {
+    // A function builds the whole entry from the shared one (arrays: worldScript).
+    if (typeof over === 'function') { c[key] = over(content[key]); continue; }
+    c[key] = { ...(content[key] || {}) };
+    for (const [id, v] of Object.entries(over)) c[key][id] = v && typeof v === 'object' && !Array.isArray(v) && typeof c[key][id] === 'object' ? { ...c[key][id], ...v } : v;
+  }
+  if (path.scopedChatter) {
+    c.cast = { ...c.cast };
+    for (const id of Object.keys(c.cast)) if (c.cast[id].chatter || path.chatter?.[id]) c.cast[id] = { ...c.cast[id], chatter: (path.chatter?.[id] || []).slice() };
+  }
+  Object.defineProperty(path, '_content', { value: { base: content, c }, configurable: true, writable: true, enumerable: false });
+  return c;
+}
+
 export class Game {
   constructor(content, state) {
-    this.content = content;
-    this.state = state;
-    this.rng = new StateRNG(state);
     this.path = content.paths[state.pathId];
     if (!this.path) throw new Error(`Unknown path ${state.pathId}`);
+    this.content = contentFor(content, this.path);
+    content = this.content;
+    this.state = state;
+    this.rng = new StateRNG(state);
     upgradeState(state, content);
   }
 
@@ -95,8 +118,10 @@ export class Game {
       m: meters,
       flags: { ...(p.start.flags || {}) },
       bonds: {},
-      time: { phase: 'pre', pre: 0, year: content.config.startYear, turn: 0, careerYear: 1, programYear: 1, step: 'start' },
-      career: { status: 'program', hail: null, races: [], debuted: false, tier: 0, rank: {}, peak: {}, pts: [], reviews: [], startStats: { ...p.start.stats } },
+      // path.start.careerYear: a protagonist already racing before 2002 (König: her Classic year).
+      time: { phase: 'pre', pre: 0, year: content.config.startYear, turn: 0, careerYear: p.start.careerYear ?? 1, programYear: 1, step: 'start' },
+      // path.start.career: her record so far ({ debuted, tier, races: [...] }, canon: König's 2001).
+      career: { status: 'program', hail: null, races: [...(p.start.career?.races || []).map((r) => ({ ...r }))], debuted: !!p.start.career?.debuted, tier: p.start.career?.tier ?? 0, rank: {}, peak: {}, pts: [], reviews: [], startStats: { ...p.start.stats }, ...(p.start.career?.marks ? { marks: [...p.start.career.marks] } : {}) },
       injury: null, bet: null, log: [], seen: {}, cooldown: {}, queue: [], absTurn: 0,
       pendingEnding: null, ending: null, notices: [],
       difficulty: content.difficulty?.[opts.difficulty] ? opts.difficulty : 'standard',
@@ -187,6 +212,9 @@ export class Game {
     // Easy difficulty: stress builds slower.
     if (k === 'stress') { const d = difficultyOf(this).stressGain ?? 1; if (d !== 1) f *= d; }
     for (const m of mods) if (m.gain?.[k] != null) { f *= m.gain[k]; touched = true; }
+    // path.gainScale(game, meter) → × on rises (König: low Honor makes the houses harder to please).
+    const pg = this.path.gainScale?.(this, k);
+    if (pg != null && pg !== 1) { f *= pg; touched = true; }
     if (this.content.traitParts) { const tf = traitFactor(this, 'meterRise', k); if (tf !== 1) { f *= tf; touched = true; } }
     if (f === 0) return 0;
     v *= f;

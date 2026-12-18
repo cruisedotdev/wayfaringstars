@@ -117,6 +117,11 @@ async function careerTurn(game, io) {
       if (!took) await performAction(game, io, sel, (race, opts) => runRace(game, io, race, opts));
       // The action moment (rules on `action:<id>`, e.g. modular traits). Canon has none.
       if (!took && !s.pendingEnding) await fireRules(game, io, `action:${sel.action}`, {}, { action: sel.action, stat: sel.stat || null });
+      // path.hooks.afterAction(game, sel) → effects, shown as a note (König: the houses watch who she spends her days with).
+      if (!took && !s.pendingEnding && game.path.hooks?.afterAction) {
+        const lines = applyEffects(game.path.hooks.afterAction(game, sel) || {}, game.ctx());
+        if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+      }
       break;
     }
     if (s.flags.retiredEarly) { s.pendingEnding = resolveEnding(game); return; }
@@ -269,6 +274,13 @@ function raceDayStats(game) {
   if (s.owned?.shoes) { mult('speed', 1.025); mult('strength', 1.015); }
   if (s.owned?.earplugs) noise *= 0.88;
   if (game.content.traitParts) for (const k of Object.keys(st)) { const f = traitFactor(game, 'raceStat', k); if (f !== 1) mult(k, f); }
+  // path.raceDayMods(game, race) → { stats: { k: × }, noise, labels } (König: what the houses give her).
+  const pm = game.path.raceDayMods?.(game);
+  if (pm) {
+    for (const [k, v] of Object.entries(pm.stats || {})) mult(k, v);
+    if (pm.noise) noise *= pm.noise;
+    labels.push(...(pm.labels || []));
+  }
   if (s.raceMods) {
     for (const [k, v] of Object.entries(s.raceMods.stats || {})) mult(k, v);
     noise *= s.raceMods.noise ?? 1;
@@ -578,6 +590,7 @@ async function expel(game, io) {
 // review on the spot, and she's out. → true if she was expelled.
 async function dueGoals(game, io) {
   const s = game.state;
+  if (game.path.noProgramReview) return false;
   const due = judgeDueGoals(game);
   if (!due.length) return false;
   for (const g of due.filter((x) => x.ok)) await io.notify(`PROGRAM GOAL MET: ${g.label}`);
@@ -597,9 +610,10 @@ async function yearEnd(game, io) {
   await fireRules(game, io, 'yearEnd');
   if (s.pendingEnding) return;
   if (s.time.phase === 'program') {
-    const rev = programReview(game);
+    // path.noProgramReview: nobody reviews her (canon: König, Seat 1; the house can't be expelled).
+    const rev = game.path.noProgramReview ? { year: s.time.programYear, pass: true, items: [] } : programReview(game);
     s.career.reviews.push({ year: rev.year, pass: rev.pass, items: rev.items });
-    await io.review({ ...rev, kind: 'program' });
+    if (!game.path.noProgramReview) await io.review({ ...rev, kind: 'program' });
     if (!rev.pass) {
       await expel(game, io);
     } else if (rev.year >= cfg.programYears) {
@@ -614,7 +628,8 @@ async function yearEnd(game, io) {
     }
   } else if (s.time.phase === 'post') {
     const forced = s.age + 1 >= cfg.aging.forcedRetireAge;
-    const idx = forced ? 1 : await io.review({ kind: 'post', year: s.time.careerYear, summary: careerSummary(game), forced });
+    // path.noRetire: the career only ends through its endings (canon: König can't walk away).
+    const idx = game.path.noRetire && !forced ? 0 : forced ? 1 : await io.review({ kind: 'post', year: s.time.careerYear, summary: careerSummary(game), forced });
     if (idx === 1) {
       const ev = triggered(game, 'retire', {}, 1)[0];
       if (ev) await playEvent(game, io, ev);

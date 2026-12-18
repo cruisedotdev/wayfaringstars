@@ -68,7 +68,8 @@ export function eveningModel(game) {
   const temptation = s.m.alcohol >= 40 || s.vice?.dry > 0 && s.m.alcohol >= 60;
   // Drinking is only on the menu once it's a habit (alcohol level 1, Thirsty, or worse). Sober
   // Lüft doesn't think of it.
-  if (s.m.alcohol >= (game.content.config.drinkOptionAt ?? 20)) opts.push({
+  // (path.drinkOptionAt: König's career has it from day one.)
+  if (s.m.alcohol >= (game.path.drinkOptionAt ?? game.content.config.drinkOptionAt ?? 20)) opts.push({
     id: 'drink', label: 'Drink', temptation,
     desc: s.m.alcohol >= 60 && s.vice?.dry > 0 ? 'Ends withdrawal. Takes the edge off.' : 'Takes the edge off.',
     where: [

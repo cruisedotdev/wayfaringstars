@@ -244,6 +244,8 @@ export function fieldFor(game, race, excludeIds = []) {
     if (!n.cast || !agesOk(race.ages, n.cy)) continue;
     if (n.c === race.circuit && castWantsRace(game, n, race)) chosen.push(n.id);
     else if (starTravels(game, n, race)) chosen.push(n.id);
+    // A path can send someone abroad for a race (path.castTravels; König's career: Venus to Japan).
+    else if (game.path.castTravels?.(game, n.id, race)) chosen.push(n.id);
   }
   // Pool of regular NPCs.
   const cyMatch = (n) => {
@@ -278,7 +280,6 @@ export function runnerFromNpc(game, npc) {
   let stats = npcStats(npc, cyNow(game, npc), game);
   // Difficulty (content/difficulty.js): every rival is scaled the same, so it only changes how they
   // measure up against you; world races between NPCs come out the same.
-  // Form (driftMonth) tilts her results for a while; difficulty scales every rival the same.
   const f = rivalFactor(game) * (npc.f ?? 1);
   if (f !== 1) stats = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Math.round(v * f)]));
   return {

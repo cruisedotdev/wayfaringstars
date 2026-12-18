@@ -197,6 +197,16 @@ export const CAST = {
     name: 'Zwischenzug König', short: 'ZWISCHENZUG', color: '#9aa8c7', house: 'konigsstatten', noSocial: true,
     bio: 'Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR), the house’s own school, which everybody just calls the Institute. Spießkönig’s mother, and still a knight on the house list.',
   },
+  // The committee: the heads of the eight other houses of Königsstätten (König's career,
+  // paths/zugzwang_konig/committee.js). Rename them here and every scene follows.
+  heinrich: { name: 'Heinrich Beowulf', short: 'BEOWULF', color: '#a7b0a0', house: 'konigsstatten', noSocial: true, bio: 'Head of House Beowulf: security, the knights and the guard. Owns the satellite school nobody names.' },
+  margarethe: { name: 'Margarethe Fritz', short: 'FRITZ', color: '#c9b6a6', house: 'konigsstatten', noSocial: true, bio: 'Head of House Fritz: politics and the press. Knows every editor in Munich by their first name.' },
+  anselm: { name: 'Anselm Linder', short: 'A. LINDER', color: '#cfc6b3', house: 'konigsstatten', noSocial: true, bio: 'Head of House Linder, the training house. Moka’s father.' },
+  konrad: { name: 'Konrad Müller', short: 'MÜLLER', color: '#b3bfcf', house: 'konigsstatten', noSocial: true, bio: 'Head of House Müller, the race theorists. Keeps the debuffing codex up to date.' },
+  ilse: { name: 'Ilse Asche', short: 'ASCHE', color: '#bdbdbd', house: 'konigsstatten', noSocial: true, bio: 'Head of House Asche: the school, the doctors, the books.' },
+  walburga: { name: 'Walburga Schulz', short: 'SCHULZ', color: '#d6c7b0', house: 'konigsstatten', noSocial: true, bio: 'Head of House Schulz, which runs the kitchens, the stables and the staff. Hannah Schulz’s mother.' },
+  ottokar: { name: 'Ottokar Auzmuerzer', short: 'AUZMUERZER', color: '#b9c4b0', house: 'konigsstatten', noSocial: true, bio: 'Head of House Auzmuerzer: the cars, the planes, the trunks, and every uniform in the Institute.' },
+  hedwig: { name: 'Hedwig Geriat', short: 'GERIAT', color: '#a99f95', house: 'konigsstatten', noSocial: true, bio: 'Head of House Geriat, keepers of the archives and the codex. Very old, very polite, and certain about blood.' },
   leon: { name: 'Leon Weber', short: 'WEBER', color: '#b9b9b9', noSocial: true, bio: 'Spießkönig’s husband. Father of two daughters, only one of them by his wife.' },
   linder: {
     name: 'Moka Linder', short: 'LINDER', color: '#d9d2c3',
@@ -330,6 +340,14 @@ export const CAST = {
   whisper1: { name: 'A squire', short: 'SQUIRE', color: '#9a9a9a', noSocial: true },
   whisper2: { name: 'Another squire', short: 'SQUIRE', color: '#8a8a8a', noSocial: true },
   announcer: { name: 'Announcer', short: 'PA', color: '#ffffff', noSocial: true },
+  // (König's career: the house, the committee room, the war.)
+  knight: { name: 'An old knight', short: 'KNIGHT', color: '#a8a8a8', noSocial: true },
+  guard: { name: 'A guard', short: 'GUARD', color: '#9c9c9c', noSocial: true },
+  secretary: { name: 'The committee secretary', short: 'SECRETARY', color: '#b4b4b4', noSocial: true },
+  negotiator: { name: 'The French negotiator', short: 'NEGOTIATOR', color: '#c4c0d8', noSocial: true },
+  officer: { name: 'An officer', short: 'OFFICER', color: '#a4aca0', noSocial: true },
+  minister: { name: 'A minister', short: 'MINISTER', color: '#b8b4a8', noSocial: true },
+  judge: { name: 'The presiding judge', short: 'JUDGE', color: '#c8c8c8', noSocial: true },
   itsuki: { name: 'Itsuki-san', short: 'ITSUKI', color: '#f0f0f0', noSocial: true },   // Japan Racing Live
   yuki: { name: 'Yuki', short: 'YUKI', color: '#e8dcf0', noSocial: true },
   nurse: { name: 'Nurse', short: 'NURSE', color: '#d8d8d8', noSocial: true },
