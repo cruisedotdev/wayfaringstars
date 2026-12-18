@@ -182,8 +182,8 @@ export default {
         '--',
         'The houses’ fax comes on the second day, four pages again.',
         housesAsk,
-        '~ At the bottom, in Mother’s hand: “Three again. Win them. I’m proud of you. Sleep. S.”',
-        'You read the last line twice. It’s nearly the same thing she wrote last year, and it’s still nice to read.',
+        '~ At the bottom, in Mother’s hand: “Three again. Win them. Sleep. S.”',
+        'You read the last line twice. It’s nearly the same thing she wrote last year.',
       ],
     },
 

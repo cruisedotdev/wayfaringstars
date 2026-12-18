@@ -33,6 +33,9 @@ const ARC = 'prix-de-larc-de-triomphe';
 const BADEN = 'grosser-preis-von-baden';
 const KRONE = 'konigsstatten-kronungsrennen';
 const BIG = [KG, ARC, BADEN, KRONE];
+// Venus runs the Arc every year and wins it, unless König did (she can run it from Japan).
+const wonArc = (ctx, y) => ctx.game.state.career.races.some((r) => r.raceId === ARC && r.year === y && r.place === 1);
+const venusArc = (ctx) => [2002, 2003, 2004].find((y) => !wonArc(ctx, y));
 
 // ── race results, in words ──
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth',
@@ -87,7 +90,7 @@ const HOUSE = [
     title: 'HEAD OF ESTATE', sub: 'The Institute · your mother’s study',
     beats: [
       'The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone. It’s the Königsstätten Akademi, the house’s school, and everyone in the house just calls it the Institute. You’ve heard those bells every morning of your life, except for three years in Japan.',
-      'You’re up at ten past four, the same as always. After the yard you go up to your mother’s study.',
+      'You’re up before the bells, the same as always. After the yard you go up to your mother’s study.',
       'Since the fax at 03:12 you’ve run the house from a dorm room in Tokyo, by phone and by fax, with Caviar asleep in the other bed. Now you run it from her desk, where all of them can see your face.',
       'There are eight folders on it, one from every house on the committee, squared up in a row. A ninth on top, from the committee secretary, lists what’s in the other eight.',
       'You sit down in her chair. It’s too low for you. She was a head shorter.',
@@ -169,7 +172,7 @@ const HOUSE = [
       'margarethe: Nothing is required. Some things are wise.',
       'player: What if I don’t say anything?',
       'margarethe: Then he writes what he likes.',
-      'player: A quote seems stupid. I’m not telling him how I race. That’d be stupid.',
+      'player: A quote seems stupid. I’m not telling him how I race.',
       { prompt: 'She waits, pencil up.', choice: [
         { text: 'Give him his twenty minutes.', do: { m: { hFritz: 4, stress: 3 }, stats: { charisma: 2 } },
           then: ['You give him twenty minutes and four sentences. He prints all four of them in a box, in bold, next to a photograph of you in the yard.', 'Margarethe calls it a triumph. She sends the clipping to every house on the committee.'] },
@@ -214,15 +217,17 @@ const HOUSE = [
       'Konrad Müller has had every race Venus Paques has run since 2002 put on tape, and he’s brought all of them up to the chess room on a trolley.',
       'House Müller keeps the debuffing codex: how a König takes a field apart from the front. Where to sit, when to go, and how to make the girl behind you stop believing she can.',
       'konrad: Thirty-one races. I’ve drawn every one.',
-      'He unrolls a diagram across board twenty: the Arc of 2002, every runner a little circle with an arrow, and Venus a red circle that doesn’t move until the very end.',
+      (ctx) => [venusArc(ctx)
+        ? `He unrolls a diagram across board twenty: the Arc of ${venusArc(ctx)}, every runner a little circle with an arrow, and Venus a red circle that doesn’t move until the very end.`
+        : 'He unrolls a diagram across board twenty: the King George of 2004, every runner a little circle with an arrow, and Venus a red circle that doesn’t move until the very end.'],
       'konrad: Here. And here. Look. She doesn’t look at you. Not once, in thirty-one races. The Gaze needs somebody looking back. She never looks back.',
       'player: She’s looking at the stand. She waves.',
       'konrad: Yes. It’s very irritating. It isn’t in the codex.',
       { prompt: 'Thirty-one tapes.', choice: [
         { text: 'Watch all thirty-one.', do: { stats: { intelligence: 6 }, m: { stress: 4, hMuller: 4 } },
           then: ['It takes you three nights. On the third you fall asleep in the chair with the fan going and the tape still running, and Konrad writes “committed” in his notes. Somebody tells you.'] },
-        { text: 'Watch the Arc of 2002. Just that one.', do: { stats: { intelligence: 3 }, m: { hMuller: 2 } },
-          then: ['You watch her win the Arc by three lengths, the year you went to Japan. You watch it four times. She waves every time.'] },
+        { text: 'Watch the one on the board. Just that one.', do: { stats: { intelligence: 3 }, m: { hMuller: 2 } },
+          then: ['You watch her win it by three lengths. You watch it four times. She waves every time.'] },
         { text: '“I know how she runs.”', do: { m: { hMuller: -2, worth: 1 } },
           then: ['konrad: Of course, Head of Estate. I’ll leave the trolley.', 'He leaves the trolley.'] },
       ] },
@@ -447,7 +452,7 @@ const HEAD_LINE = {
     : ['anselm: The trainers want the new surface on the training track. I’ve asked for eleven years. I’m tired of asking.']),
   muller: () => ['konrad: The codex needs a new edition. Six years of races since the last one. Printing, binding, a translator for the French chapters. I’ve costed it to the pfennig. To the cent. I keep doing that.'],
   asche: () => ['ilse: My doctors are owed eleven months of equipment. I have the list. It’s alphabetical.'],
-  schulz: () => ['walburga: My people haven’t had a raise since your grandmother sat in that chair. You know it. I know you know it.'],
+  schulz: () => ['walburga: My people have had one raise since your grandmother sat in that chair, and your mother gave it to them. I’d like the next one from you.'],
   auzmuerzer: () => ['ottokar: The new uniforms. You said spring. It is spring. It has been spring for nineteen days.'],
   geriat: () => ['hedwig: The archive roof leaks over the oldest registers, Head of Estate. Brecher’s own hand. I put the buckets under it myself. At my age.'],
 };
@@ -544,8 +549,8 @@ const RACES = [
     when: { all: [POST, PEACE, { raceId: KG }, { inField: 'venus' }] },
     title: 'NEWBURY', sub: 'The King George',
     beats: [
-      { if: { calYear: 2005 }, then: ['They run the King George at Newbury this year, while Ascot is rebuilt. It’s England’s big summer race, 2,400 meters on grass, and the first time you and Venus Paques have met on European turf.'] },
-      'You raced her in Japan. Every time, before and after, she asked you to teach her.',
+      { if: { calYear: 2005 }, then: ['They run the King George at Newbury this year, while Ascot is rebuilt. It’s England’s big summer race, 2,400 meters on grass.'] },
+      'You’ve raced her in Germany and in Japan. Every time, before and after, she asked you to teach her.',
       'In the paddock she finds you in about four seconds.',
       { if: { flag: 'partner', eq: 'venus' },
         then: [

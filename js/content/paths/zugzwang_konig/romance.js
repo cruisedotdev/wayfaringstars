@@ -122,7 +122,7 @@ const CAV_2002 = [
     when: { all: [PROG, CAV, HOME, { seen: 'konig.cav.fan' }, { notFlag: 'cavFanLearned' }, { bond: 'caviar', gte: 30 }, since('cavFanAt', 6)] },
     title: 'FAN ON', sub: 'Room 216 · after midnight',
     beats: [
-      'You get back to 216 after midnight. The house kept you on the phone in the Director’s office until the session in Bavaria rose.',
+      'You get back to 216 after midnight. The committee kept you on the speakerphone in Linder’s office until the session in Bavaria rose.',
       'The room is cold, and loud. The fan is on, pointed at your bed, the way you leave it, except it’s on three. You never use three.',
       'Caviar is asleep in her beanie, a scarf, and a ski jacket three sizes too big, with the blanket up to her ears. Her lamp is on. There’s a note on your pillow in round handwriting.',
       '~ “Fan ON!! I put it on the most one so it’s extra. I asked Mum to post Dad’s old ski jacket. I’m fine now. Sorry it took me so long. C.”',
@@ -159,7 +159,7 @@ const CAV_2002 = [
     title: 'NINE O’CLOCK', sub: 'Dorm B · the lobby payphone',
     beats: [
       'The house wants the payphone at nine on Thursdays, and so does Caviar.',
-      'Mother’s secretary rings the payphone in the Dorm B lobby at nine every Thursday, lunchtime in Bavaria, so you can tell the house what you think before Mother decides. Caviar calls her parents from the same phone at nine every night. It’s ten or eleven at night in Victoria, depending on the season, and they wait up for it.',
+      'Mother’s secretary rings the payphone in the Dorm B lobby at nine every Thursday, lunchtime in Bavaria, with the week’s house business. Caviar calls her parents from the same phone at nine every night. It’s ten or eleven at night in Victoria, depending on the season, and they wait up for it.',
       'Tonight is Thursday. You come down at five to nine, and she’s already in the booth with the door open and a stack of phone cards on the shelf.',
       'caviar: …and then the girl from Kyushu said… Mum? Mum, König’s here. Mum says hi. She says hi!',
       'player: Hello.',
@@ -264,7 +264,7 @@ const CAV_2003 = [
   {
     id: 'konig.cav.flu', trigger: 'turn', group: 'cavLife', priority: 16, chance: 0.4,
     when: { all: [PROG, CAV, HOME, NOT_VEN, { calYear: 2003 }, { turn: { lte: 4 } }, { bond: 'caviar', gte: 20 }] },
-    title: 'FLU', sub: 'Room 216 · quarter to six',
+    title: 'FLU', sub: 'Room 216 · before training',
     beats: [
       'Caviar has the flu, and she’s trying to get up for training anyway.',
       'She’s on the edge of her bed with her boots in her hands and her face gray. She’s been sick twice since midnight. You know because you were awake for both.',
@@ -273,7 +273,7 @@ const CAV_2003 = [
       'caviar: How do you know that?',
       'player: I took it at two. You were asleep.',
       'caviar: You what?',
-      { prompt: 'Your slot on the track starts at six.', choice: [
+      { prompt: 'You’re due on the track.', choice: [
         { text: 'Pursue', do: { lose: 'day', bond: { caviar: 6 }, castStress: { caviar: -10 } },
           then: [
             'You take her boots off her, one and then the other, and put her back into bed.',
@@ -286,7 +286,7 @@ const CAV_2003 = [
         { text: 'Waver', do: { bond: { caviar: 2 }, add: { cavWaver: 1 } },
           then: [
             'You take her boots off her, put her back into bed, and tell the dorm mother on your way out.',
-            'You come back from the track at eight. There’s an empty mug on her desk from the Milo you left her. She’s asleep with the lamp on in broad daylight.',
+            'You come back from the track two hours later. There’s an empty mug on her desk from the Milo you left her. She’s asleep with the lamp on in broad daylight.',
           ] },
       ] },
     ],
@@ -810,7 +810,7 @@ const CAV_POOLS = [
       { random: [
         ['Caviar wants to hold your hand while you do the house’s papers.', 'So you sign them left-handed, all of them, for an hour, rather than let go. House Asche faxes the next morning to ask whether you’ve hurt your right hand.'],
         ['Caviar falls asleep on your bed while you read, with her head in your lap and her lamp on across the room.', 'You read the same chess book for two hours and turn a page about every twenty minutes, because turning it moves your knee.'],
-        ['Caviar pushes the two desks together so she can do her homework next to you.', 'They don’t fit. The window side of the room is now blocked. Neither of you says anything about it, and they stay like that until June.'],
+        ['Caviar pushes the two desks together so she can do her homework next to you.', 'They don’t fit. The window side of the room is now blocked. Neither of you says anything about it, and they stay like that until you both pack in December.'],
       ] },
       { do: { m: { stress: -3 } } },
     ],
@@ -924,7 +924,7 @@ const CAV_POST = [
         { text: 'Put her hands in your pockets.', do: { bond: { caviar: 4 }, m: { stress: -4 } },
           then: ['You take her hands, which are freezing, and put them in your coat pockets with yours, and walk her across the yard like that.', 'It’s a stupid way to walk. You both nearly fall on the ice twice. Two squires coming the other way see the Head of Estate walking backward across the yard with the Australian in her pockets, and remember they have somewhere else to be.'] },
         { text: 'Take her into Munich for a coat.', do: { bond: { caviar: 3 }, m: { money: -90000 } },
-          then: ['You take her to the shop in Munich where the house has bought its coats for a hundred years. The tailor looks at her jacket, then at you, then measures her without a word.', 'The coat is sapphire. She didn’t pick it, and she doesn’t know why the tailor looks so pleased with himself.'] },
+          then: ['You take her to the shop in Munich where the house has bought its coats for fifty years. The tailor looks at her jacket, then at you, then measures her without a word.', 'The coat is sapphire. She didn’t pick it, and she doesn’t know why the tailor looks so pleased with himself.'] },
       ] },
     ],
   },
@@ -1833,7 +1833,7 @@ const DIARY = [
   { id: 'kr.roof', priority: 8, once: true, tone: 'warm', when: { all: [WITH_CAV, { seen: 'konig.cav.confession' }] }, text: 'Roof. Two kings, one square. Illegal. Yes.' },
   { id: 'kr.held', priority: 7, once: true, tone: 'dark', when: { flag: 'cavHeld' }, text: 'Put the king back. Legal position.' },
   { id: 'kr.venus', priority: 8, once: true, tone: 'warm', when: WITH_VEN, text: 'Venus. Said yes. Accent terrible.' },
-  { id: 'kr.trunk', priority: 7, once: true, tone: 'dark', when: { flag: 'caviarGoodbye' }, text: 'Caviar landed in Melbourne. Her father telephoned the Institute to say so.' },
+  { id: 'kr.trunk', priority: 7, once: true, tone: 'dark', when: { flag: 'caviarGoodbye' }, text: 'Caviar packed. Gave her the chess set.' },
   { id: 'kr.photo.cav', priority: 6, once: true, tone: 'flat', when: { all: [WITH_CAV, { flag: 'photo', eq: 'ran' }] }, text: 'Page two. Doorway, two days.' },
   { id: 'kr.photo.ven', priority: 6, once: true, tone: 'flat', when: { all: [WITH_VEN, { flag: 'photo', eq: 'ran' }] }, text: 'Front page in Paris. Geriat called twice.' },
   { id: 'kr.photo.buried', priority: 6, once: true, tone: 'flat', when: { flag: 'photo', eq: 'buried' }, text: 'Bought the photograph. Sixty thousand. Fritz is owed one.' },

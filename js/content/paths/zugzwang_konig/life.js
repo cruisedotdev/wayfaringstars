@@ -159,7 +159,7 @@ const REFUSALS = {
   flight: [['Flight opens the workshop door, says “not now,” and shuts it.'], ['flight: I’m busy. I’m actually busy. Go away.']],
   flora: [['Flora is in the greenhouse with the door shut. She waves at you through the glass and shakes her head.']],
   venus: [['venus: König! I am sorry, not tonight. I cannot. Tomorrow, maybe? No?', 'She’s already closing the door.'], ['Venus’s hotel says she’s asleep. It’s seven in the evening.']],
-  linder: [['linder: Not tonight, Heiress. You have the track at six. Go to bed.']],
+  linder: [['linder: Not tonight, Heiress. You have the track in the morning. Go to bed.']],
   zange: [['Zange stands in her doorway with her hands behind her back and looks at the floor.', 'zange: I am… not good today. Sorry. Sorry, König.']],
   _: [['{target} doesn’t want to see you tonight.']],
 };
@@ -283,7 +283,7 @@ const DRINK = [
         'He looks at your height and your hair, and then at the TV over the bar, where they’re showing your last race. He doesn’t say anything.',
         'It tastes bitter and wrong. You finish it.',
       ], else: [
-        'The Gasthaus in the village has a table by the stove that nobody sits at, because it’s been the house’s table for a hundred years.',
+        'The Gasthaus in the village has a table by the stove that nobody sits at, because it’s been the house’s table for fifty years.',
         'The landlord has known you since you were four. He brings you a beer without asking, and doesn’t say anything about it, and you know he’ll say something to somebody.',
         'You drink it anyway. All of it.',
       ] },
@@ -334,11 +334,11 @@ const CRAVE = [
       { choice: [
         { text: 'One bet. A small one.', do: { m: { gambling: 6, money: -20000 } },
           then: [{ random: [
-            ['It comes in. ¥50,000. You had it right, and you knew you would.', { do: { m: { money: 50000, gambling: 6 } } }],
+            ['It comes in at five to two. You had it right, and you knew you would.', { do: { m: { money: 50000, gambling: 6 } } }],
             ['It loses by a head.', { do: { m: { stress: 8 } } }],
           ] }] },
         { text: 'Work out the odds, and don’t bet.', check: { stat: 'willpower', dc: 280 },
-          pass: ['You work out every race on the card and don’t put a yen on any of them. You’d have lost on four.', { do: { m: { gambling: -8 }, stats: { willpower: 5 } } }],
+          pass: ['You work out every race on the card and don’t bet on any of them. You’d have lost on four.', { do: { m: { gambling: -8 }, stats: { willpower: 5 } } }],
           fail: ['You work them out. Then you want to know if you were right, and there’s only one way to find out.', { do: { m: { stress: 6, gambling: 2 } } }] },
       ] },
     ],
@@ -425,7 +425,7 @@ const OUTINGS = [
     beats: [
       { random: [
         ['You walk down to the lake at Starnberg and along the shore until the path runs out. A man is fishing off the jetty. He doesn’t catch anything, and neither of you talks.'],
-        ['The Institute chess room is empty on a weekday afternoon: forty boards on the second floor, all set up. You sit at board twenty, over the Z you carved under it when you were eight, and play both sides until it gets dark.', { do: { stats: { intelligence: 4 } } }],
+        ['The Institute chess room is empty on a weekday afternoon: forty boards on the second floor, all set up. You sit at board twenty, by the Z you carved in its corner when you were nine, and play both sides until it gets dark.', { do: { stats: { intelligence: 4 } } }],
         ['You run the lanes behind the estate, the long loop past the village and back, the one you ran every morning at fourteen. The steel soles are loud on the road.', { do: { stats: { stamina: 4 } } }],
       ] },
     ],

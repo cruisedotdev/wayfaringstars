@@ -852,7 +852,9 @@ const CANON = [
     ],
   }),
   canon({
-    id: 'konig.canon.venus.purse', priority: 1, when: { all: [TRACEN, { calYear: [2002, 2003] }, { month: [10, 11] }] }, title: PAPER, sub: 'Abroad',
+    id: 'konig.canon.venus.purse', priority: 1, title: PAPER, sub: 'Abroad',
+    // Only in a year Venus won the Arc, which is any year König didn't.
+    when: { all: [TRACEN, { calYear: [2002, 2003] }, { month: [10, 11] }, { fn: (ctx) => !ctx.game.state.career.races.some((r) => r.raceId === 'prix-de-larc-de-triomphe' && r.year === ctx.game.state.time.year && r.place === 1) }] },
     beats: [
       '~ VENUS PAQUES GIVES ARC PURSE TO HOSPITAL',
       'The children’s hospital in Versailles announced the gift. Venus Paques had not mentioned it. Asked about it, she said she forgot, and then asked the reporter how her day was.',

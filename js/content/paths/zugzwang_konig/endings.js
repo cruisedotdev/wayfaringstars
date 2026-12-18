@@ -47,7 +47,7 @@ export const ENDINGS = [
       { if: KHAN_HOUSE, then: ['Agnes Khan is the only person in the stand still on her feet. She’s screaming a hymn at the top of her lungs with both arms in the air, crying her eyes out.'] },
       '--',
       'You leave the same night.',
-      'You pack one bag: your boots, the fan, the pocket chess set. Not the trophies. They’re the house’s, and the house is hers now.',
+      'You pack one bag: your boots, the fan, a chess set. Not the trophies. They’re the house’s, and the house is hers now.',
       'There’s a car at the gate at midnight with the engine running. It’s the same gate the car took your sister out of, years ago, the day the house sent her away.',
       { if: CAVIAR, then: ['Caviar is already in the back seat with her suitcase on her knees. She doesn’t ask where you’re going. She holds your hand across the seat all the way to the autobahn.'] },
       { if: VENUS, then: ['You drive west. At four in the morning you ring Versailles from a gas station near the border, and Venus picks up on the first ring. She doesn’t ask either. She just tells you which road.'] },

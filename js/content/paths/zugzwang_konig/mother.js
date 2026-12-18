@@ -92,7 +92,7 @@ const CALLS_ALIVE = [
     ...CALL, id: 'konig.mother.call.win', once: false, cooldown: 8, priority: 2,
     when: { all: [ALIVE, PROG, { lastRace: { won: true, graded: true, recent: 2 } }] },
     beats: [
-      'Mother watched it on the satellite feed in the old hall, with half the committee standing behind her chair.',
+      'Mother watched it on the satellite feed in the long room, with half the committee standing behind her chair.',
       'spiesskonig: You went at the 600.',
       'player: I won.',
       'spiesskonig: You went at the 600, and the 500 would have won it by another length. You know that. I know you know it, because you’ve gone quiet.',
@@ -161,7 +161,7 @@ const CALLS_ALIVE = [
           ] },
         ],
         [
-          'spiesskonig: Hedwig wants the whole register read out at New Year’s. Every name since 1919, the way her mother did it. It takes four hours. What do you say?',
+          'spiesskonig: Hedwig wants the whole register read out at New Year’s. Every name since 1948, the way her mother did it. It takes four hours. What do you say?',
           { prompt: 'The register.', choice: [
             { text: '“Read it.”', hint: 'Geriat up. Schulz down a little.', do: hm({ geriat: 2, schulz: -1 }),
               then: ['spiesskonig: Then Walburga’s girls keep the soup hot for four hours. I’ll tell Hedwig it was you. She’ll be nice to you for a week.'] },
@@ -343,7 +343,7 @@ const CALLS_AFTER = [
       'zwischenzug: You’re calling Bavaria at the house’s expense to tell me nothing.',
       'player: Yes.',
       'The line hisses. She doesn’t hang up.',
-      'zwischenzug: Your mother called me every Sunday at six for thirty years. She hardly ever had anything to say either.',
+      'zwischenzug: Your mother came up to this study every Sunday at six for thirty years. She hardly ever had anything to say either.',
       'zwischenzug: Your move is in the post. Goodnight, Zugzwang.',
       { do: { m: { stress: -2 } } },
     ],
@@ -518,7 +518,7 @@ const DEATH = [
         then: [
           'Ten minutes later there’s another knock, softer than the Director’s. Only one person in this building knocks like that, because she can’t stand the sound of knocking.',
           'You open the door. You’ve been sitting in your uniform for four hours.',
-          'Your sister is in the corridor in her pajamas, with her earplugs in her hand. The Director told her at midnight, in 214, and said you’d want to be left alone. She’s been sitting on her bed for three hours, listening for your door.',
+          'Your sister is in the corridor in her pajamas, with her earplugs in her hand. The Director told her at eleven, in 214, while Linder was at your door, and said you’d want to be left alone. She’s been sitting on her bed for four hours, listening for your door.',
           'luft: Hey. Koni’. Can I…',
           { prompt: 'Your sister is at the door.', choice: [
             { text: 'Let her in.', do: { bond: { luft: 12 }, m: { stress: -4 } },
@@ -586,7 +586,7 @@ const AUGUST = [
           then: [
             'You write it once, with no crossings-out, the way a document should be written.',
             '~ “The oath of Spießkönig ends with Spießkönig. Zugzwang König, Head of Estate.”',
-            'You press the small house seal into the wax, and slide it under the door of 214 on your way to the car. You don’t knock.',
+            'You sign it in your own hand, and slide it under the door of 214 on your way to the car. You don’t knock.',
           ] },
       ] },
     ],
@@ -692,9 +692,9 @@ const AUGUST = [
     // Not one of the Thursdays (houses_text.js has those): the one sitting that seats a new Head.
     id: 'konig.mother.succession', at: { calYear: 2003, turn: 15 }, priority: 90,
     when: DEAD,
-    title: 'THE SUCCESSION', sub: 'The old hall · Late August 2003',
+    title: 'THE SUCCESSION', sub: 'The long room · Late August 2003',
     beats: [
-      'The codex gives a new Head three weeks after the funeral to take the chair in person. The committee sits for it on a Saturday, in the old hall. It’s the only sitting of the year that isn’t on a Thursday.',
+      'The codex gives a new Head three weeks after the funeral to take the chair in person. The committee sits for it on a Saturday, in the long room. It’s the only sitting of the year that isn’t on a Thursday.',
       'Eight heads down the long table, in black. The secretary at his little desk. At the end of the table, the chair.',
       'Your grandmother is at the window with the register on her knees. She doesn’t look up when you come in.',
       'secretary: The committee of Königsstätten Bayern, sitting for the succession. The Head of Estate will take the chair.',
@@ -717,7 +717,7 @@ const AUGUST = [
           then: [
             'player: Nobody holds it. It comes to Japan. Ottokar, you’ve worked out the courier.',
             'ottokar: Eleven hours. Twelve on a Sunday. There and back, every single time. Goddesses.',
-            'hedwig: The seal has never left Bavaria, dear. Not even in the war.',
+            'hedwig: The seal has never left Bavaria, dear. Not once since 1948.',
             'player: It has now.',
           ] },
       ] },
@@ -750,7 +750,7 @@ const AUGUST = [
           'secretary: Noted.',
         ],
         else: [
-          'hedwig: And thank you for the squire’s oath, dear. On house paper, with the seal. Your mother never could have managed it. She was very sentimental about that girl.',
+          'hedwig: And thank you for the squire’s oath, dear. On house paper, in your own hand. Your mother never could have managed it. She was very sentimental about that girl.',
           'You don’t answer her.',
         ] },
       'Afterwards the heads go out one at a time. Hedwig Geriat stops by your chair to pat your hand, the way she did the day they sent Eureka away.',
@@ -780,7 +780,7 @@ const AFTER = [
         else: ['leon: Yes. Sorry. I moved to Munich. A flat, two rooms. The house was too big, after.'] },
       'leon: I’ve been looking at flights. I could come out for a race, in the autumn. I wouldn’t get in the way. I’d sit in the stand.',
       'player: Why?',
-      'leon: Because she always watched. Every race, on the satellite, in the old hall. Now nobody from home is watching, and I thought somebody should be. That’s all. That’s all it is.',
+      'leon: Because she always watched. Every race, on the satellite, in the long room. Now nobody from home is watching, and I thought somebody should be. That’s all. That’s all it is.',
       { prompt: 'Your father wants to come to Japan.', choice: [
         { text: '“No.”', do: { bond: { leon: 1 }, m: { stress: 1 } },
           then: [
@@ -959,12 +959,12 @@ const AFTER = [
                 { do: hm({ beowulf: -6 }, { m: { honor: -4, worth: -3, pressure: 2 } }) },
               ] },
           ] },
-        { text: 'Face them. Call them into the old hall.', hint: 'Charisma check: Beowulf, Geriat and Honor up, or Beowulf and Honor down.',
+        { text: 'Face them. Call them into the long room.', hint: 'Charisma check: Beowulf, Geriat and Honor up, or Beowulf and Honor down.',
           do: { flags: { knights: 'faced' } },
           then: [
             { if: PROG,
-              then: ['You call them into the old hall on Thursday, all eleven, and put yourself on the speakerphone at the end of the long table, from Linder’s office.'],
-              else: ['You call them into the old hall on Thursday, all eleven, and they stand down the long table in their coats.'] },
+              then: ['You call them into the long room on Thursday, all eleven, and put yourself on the speakerphone at the end of the long table, from Linder’s office.'],
+              else: ['You call them into the long room on Thursday, all eleven, and they stand down the long table in their coats.'] },
             'knight: Head of Estate. We’re listening.',
             { check: { stat: 'charisma', dc: 640 },
               pass: [
@@ -994,10 +994,10 @@ const AFTER = [
       'The secretary faxes it to you with a cover note. The treasury can pay it. If it does, there won’t be much left in it for the rest of the year.',
       'By the evening four more faxes have come in.',
       'ottokar: A collector in Zürich has asked about König Brecher’s cup four times since 1990. He would give a hundred and sixty for it. That covers the bill, with ten over. I only mention it.',
-      'hedwig: The Brecher cup has stood in the trophy room since 1921, dear. I’m sure nobody would dream of it.',
+      'hedwig: The Brecher cup has stood in the trophy room since 1948, dear. I’m sure nobody would dream of it.',
       'heinrich: Cut House Asche. Books don’t win races.',
       'walburga: Whatever you do, don’t take it out of the kitchens.',
-      '~ König Brecher founded the house in 1919. His cup was the first race it ever won.',
+      '~ König Brecher founded the house in 1948. His cup was the first race it ever won.',
       { prompt: '€150,000, due in thirty days.', choice: [
         { text: 'Pay it from the treasury.', hint: 'Treasury −€150k. Auzmuerzer, Fritz down.', do: hm({ auzmuerzer: -3, fritz: -2 }, { m: { treasury: -150 } }),
           then: [

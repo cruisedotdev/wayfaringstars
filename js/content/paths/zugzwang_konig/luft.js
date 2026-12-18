@@ -72,7 +72,7 @@ const ARRIVAL = [
         'player: You said you’d burn the house down.',
         'luft: So? I still might.',
         'luft: I didn’t come here for you, by the way. In case you thought that.',
-        { prompt: 'Your sister, after ten months.', choice: [
+        { prompt: 'Your sister, after six months.', choice: [
           { text: '“No. You came to race me.”', do: { rivalry: { luft: 6 } },
             then: [
               'luft: …Yeah. Maybe.',
@@ -97,7 +97,7 @@ const ARRIVAL = [
         'luft: Ibaraki was fine, Koni’.',
         { if: { flag: 'hearing', eq: 'shout' }, then: [
           'luft: I’m going to earn it back. All of it. The name, the yard, everything they took.',
-          { prompt: 'Your sister, after ten months.', choice: [
+          { prompt: 'Your sister, after six months.', choice: [
             { text: '“Then earn it.”', do: { bond: { luft: 6 } },
               then: ['Your hand comes up an inch toward her arm. Then you remember the corridor is full of people, and you put it back.'] },
             { text: '“You don’t have to earn anything from me.”', do: { bond: { luft: 8 } },
@@ -107,7 +107,7 @@ const ARRIVAL = [
           ] },
         ], else: [
           'luft: Did you ever find out who pushed me?',
-          { prompt: 'Your sister, after ten months.', choice: [
+          { prompt: 'Your sister, after six months.', choice: [
             { text: '“Not yet. I haven’t stopped looking.”', do: { bond: { luft: 5 } },
               then: ['Your tail cracks once against the wall, angry, and not at her. She sees it.', 'luft: Okay.'] },
             { text: '“Leave that to me.”', do: { rivalry: { luft: 4 } },
@@ -371,7 +371,7 @@ const SOCIAL = [
           then: [
             'You pull the chain out from under your shirt. Mother’s ring is on it, because it doesn’t fit your finger yet.',
             'Lüft holds it in her palm without picking it up.',
-            'luft: It’s so big. Her hands weren’t big.',
+            'luft: It’s so small. I forgot her hands were that small.',
             'player: It doesn’t fit me either.',
           ] },
         { text: '“It’s done. Leave it.”', do: { rivalry: { luft: 4 } },
@@ -681,7 +681,7 @@ const INVITES = [
             then: ['luft: I know it was. I wanted you to say something anyway.'] },
           { text: 'Tell her about the ribbon.', do: { bond: { luft: 7 } },
             then: [
-              'player: The ribbon you left on my pillow. I wore it. On my wrist, under the cuff, for two months.',
+              'player: The ribbon you left on my pillow. I slept with it round my wrist. Two months.',
               'luft: …You did not.',
               'player: Nobody saw.',
               'She doesn’t say anything for a while. She looks at the river.',
@@ -793,7 +793,7 @@ const RACES = [
     beats: [
       (ctx) => {
         const r = luftResult(ctx, (x) => x.place === 1);
-        if (r?.raceId === 'kyoto-shimbun-hai') return ['Lüft won the Kyoto Shimbun Hai at the weekend: 2,200 meters at Kyoto, a G2, the trial her year runs before the autumn classics. Her first graded win.'];
+        if (r?.raceId === 'kyoto-shimbun-hai') return ['Lüft won the Kyoto Shimbun Hai at the weekend: 2,200 meters at Kyoto, a G2, the trial her year runs before the Derby. Her first graded win.'];
         return [r ? `Lüft won the ${r.race} at the weekend, a ${r.grade}. Her first graded win.` : 'Lüft won a graded race at the weekend. Her first.'];
       },
       'You watched it on the common-room television, standing at the back. She came off the far turn third and went through a gap on the rail that you didn’t see until she was in it.',
@@ -1614,7 +1614,7 @@ const BAVARIA = [
       'luft: It still is, by the way. I never fixed it.',
       { choice: [
         { text: 'Sit down next to her.', do: { bond: { luft: 4 }, m: { stress: -3 } },
-          then: ['You sit. The grass is wet and you don’t care. The lights-out bell goes across the yard, and she puts her earplugs back in, and you both stay.'] },
+          then: ['You sit. The grass is wet and you don’t care. The clock in the hall strikes nine across the yard, and she puts her earplugs back in, and you both stay.'] },
         { text: '“Fix it. She’d want it fixed.”', do: { bond: { luft: 2 }, rivalry: { luft: 2 } },
           then: ['luft: Goddesses, you sound like her.', 'player: Somebody has to.'] },
       ] },
@@ -1670,7 +1670,7 @@ const BAVARIA = [
     id: 'konig.luft.b.rival', pool: 'social:luft', once: true, priority: 5, when: CHALLENGER,
     title: 'THE DRILLS', sub: 'The yard · 04:10', card: false,
     beats: [
-      'You find Lüft in the yard before the bells, running the house drills the way Mother taught you both: the Gaze, the Pace, the Stride, every stride the same length as the last.',
+      'You find Lüft in the yard before the bells, running the house drills the way Mother taught you both: the Gaze, the Pace, the Form, every stride the same length as the last.',
       'She doesn’t stop when she sees you.',
       'luft: You’re early.',
       'player: I’m always early.',

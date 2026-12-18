@@ -140,14 +140,14 @@ export const PROLOGUE = [
 
   // ───────────────────────── III ─────────────────────────
   {
-    id: 'konig.pro.3', title: 'III. THE COMMITTEE', sub: 'The old hall · a Thursday in March',
+    id: 'konig.pro.3', title: 'III. THE COMMITTEE', sub: 'The long room · a Thursday in July',
     beats: [
       'Your sister has raced four times since the hospital, and she’s lost all four.',
       'She can hear the starter breathing now. When the gates bang open the horn above them goes straight through her head, and she’s a full second late every time. Fourth. Sixth. Ninth. Ninth.',
       'The codex, the house’s book of law, says a squire who can’t complete her squireship is released from the house. So on Thursday the committee meets about her.',
       '--',
-      'Königsstätten Bayern is nine houses and the Institute. House König, yours, is the head of it. The other eight each run one part of the place, and their heads sit on the committee, around one long table in the old hall, every Thursday. The squires call them the elders.',
-      'The Heiress gets a chair at that table once Mother thinks she’s old enough to keep quiet in it. This winter, Mother decided you were. This is your first time.',
+      'Königsstätten Bayern is nine houses and the Institute. House König, yours, is the head of it. The other eight each run one part of the place, and their heads sit on the committee, around one oak table in the long room, every Thursday. The squires call them the elders.',
+      'The Heiress gets a chair at that table once Mother thinks she’s old enough to keep quiet in it. This spring, Mother decided you were. This is your first time.',
       'Your chair is lower than the others, at Mother’s right. You put your pocket chess set down by your elbow. Nobody tells you not to.',
       'Your grandmother, Zwischenzug König, is headmistress of the Institute, and she isn’t on the committee. She sits by the window anyway, with the house register open on her knees, and every one of them looks at her before they sit down.',
       '--',
@@ -178,7 +178,7 @@ export const PROLOGUE = [
       'Anselm Linder, of House Linder, the trainers, came up the stairs one at a time because of his knees. His son Moka trains squires on the yard. He’s standing against the wall behind his father’s chair, holding his papers, and his face shows nothing at all.',
       'anselm: My son had her on the yard from when she could walk. He says she’s the best squire the house has had, after the Heiress.',
       'anselm: I don’t argue with him about running. I’m too tired.',
-      'anselm: Suspend it. One year. It’s going to snow, by the way. My knees say so.',
+      'anselm: Suspend it. One year. It’s going to rain, by the way. My knees say so.',
       'Hedwig Geriat, of House Geriat, keeps the archives, and the codex itself. She’s the oldest person in the room, and so polite that it takes you a moment to work out what she means.',
       'hedwig: Forgive an old woman. The codex was written for the daughters of this house, and it has always been very clear about whose daughters those are.',
       'hedwig: The girl has family, after all. Her mother’s people, in Japan. Nobody at this table is sending her out into the street.',
@@ -298,15 +298,15 @@ export const PROLOGUE = [
       ] },
       { if: SILENT, then: [
         'She doesn’t say anything. Neither do you. She walks past you down the corridor, and you let her.',
-        'That night there’s a sapphire ribbon on your pillow: the Duchess’s ribbon, the only thing the title ever came with. She must have come up while you were at dinner.',
-        'You sleep with it tied around your wrist. You keep doing that for over two months, and you never tell anybody.',
+        'The next night, after the car has gone, there’s a sapphire ribbon on your pillow: the Duchess’s ribbon, the only thing the title ever came with. She must have left it there before dawn.',
+        'You sleep with it tied around your wrist. You keep doing that for over two months.',
       ] },
       '--',
       'On your way up to bed you pass the headmistress’s study. The door is open, and your grandmother is standing at the house register on its lectern, with a ruler and a red pen.',
       '~ The register is the book with every squire the house has ever sworn in.',
       'She rules one line, dead straight, and writes something small in the margin. She doesn’t look up. You don’t stop walking.',
       '--',
-      'In the morning there’s a car at the front gate with Eureka’s bag already in it. Mother is standing beside it in her coat.',
+      'On Saturday morning there’s a car at the front gate with Eureka’s bag already in it. Mother is standing beside it in her coat.',
       { prompt: 'The bells went an hour ago.', choice: [
         { text: 'Watch from your window.', do: { stats: { intelligence: 6, willpower: 4 } },
           then: [
@@ -315,7 +315,7 @@ export const PROLOGUE = [
           ] },
         { text: 'Run the yard in your stockings.', do: { stats: { stamina: 8, speed: 4 }, m: { hGeriat: -1 } },
           then: [
-            'You pull your boots off at the yard gate and run the length of the yard in your stockings, on the frost, back and forth, so she can hear you from the car without it hurting.',
+            'You pull your boots off at the yard gate and run the length of the yard in your stockings, on the cobbles, back and forth, so she can hear you from the car without it hurting.',
             'You don’t know if she hears it. Your feet go numb on the second length. You keep going until the car’s gone.',
             'Hedwig Geriat hears about the stockings by lunch. You don’t care.',
           ] },
@@ -335,7 +335,7 @@ export const PROLOGUE = [
   {
     id: 'konig.pro.5', title: 'V. THE INVITATION', sub: 'Autumn 2001 · a letter from Japan',
     beats: [
-      'You run your first races for the house that autumn: the junior trial on the house track in September, a G3 in October, and a 2,000 in November. You win all three from the front, and nobody gets close in any of them.',
+      'You race for the house that autumn: a G3 in October and a 2,000 in November. You win both from the front, and nobody gets close in either.',
       'The racing papers start writing about you. Margarethe Fritz sends Mother every clipping, with the good parts underlined.',
       'In November a letter comes from Japan.',
       'It’s from Tracen Academy, in Fuchū, on the west side of Tokyo, the biggest racing school in Japan. Next year it starts something called the Star Exchange Program: twelve runners from abroad, three years each, racing in Japan for the academy. They want the Heiress of Königsstätten in Seat 1.',

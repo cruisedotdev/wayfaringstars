@@ -287,9 +287,9 @@ const OPEN = { not: { flag: 'inquiry', eq: 'closed' } };
 const at = (...c) => ({ all: [SESSION, ...c] });
 const session = (id, priority, o) => ({ id: `konig.session.${id}`, trigger: 'turn', group: 'session', priority, ...o });
 const routine = (id, o) => ({ id: `konig.session.${id}`, trigger: 'turn', group: 'session', priority: 20, once: false, cooldown: 8, card: false, ...o });
-// House Linder's head: Anselm, until Moka takes his father's chair in January 2005.
-const LH = (anselm, moka) => ({ if: { calYear: { gte: 2005 } }, then: [`linder: ${moka}`], else: [`anselm: ${anselm}`] });
-const linderHead = (game) => (game.state.time.year >= 2005 ? 'linder' : 'anselm');
+// House Linder's head: Anselm, until Moka takes his father's chair (post.js konig.post.linder sets mokaHead).
+const LH = (anselm, moka) => ({ if: { flag: 'mokaHead' }, then: [`linder: ${moka}`], else: [`anselm: ${anselm}`] });
+const linderHead = (game) => (game.state.flags.mokaHead ? 'linder' : 'anselm');
 const hv = (game, h) => Math.round(game.state.m[h.meter] ?? 0);
 const WORDS = ['Nobody', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const listText = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
@@ -990,7 +990,7 @@ const TABLE_SESSIONS = [
       'margarethe: A French channel with a great deal of money, Hedwig.',
       'ottokar: A French crew is three vans and a truck, permit me, and they want the car park from the Wednesday. The Japanese are two people and a satellite dish. I like the Japanese.',
       'walburga: Whoever comes, my people feed them. Just tell me how many.',
-      'linder: House Linder has no view on the cameras. The track will be ready. That is all.',
+      LH('House Linder has no view on the cameras. The track will be ready. That is all.', 'House Linder has no view on the cameras. The track will be ready. That is all.'),
       { prompt: 'Who gets the race?', choice: [
         { text: 'The French.', hint: 'Treasury up a lot. Fritz up. Geriat down.', do: { m: { treasury: 90, hFritz: 4, hGeriat: -4 } },
           then: ['player: The French. If they want to watch me win at home, they can pay for it.', 'margarethe: Lovely.', 'hedwig: I’ll sit with my back to the vans.'] },
@@ -1227,7 +1227,7 @@ const SABOTAGE = [
     ] },
   ]),
   SAB('linder', 'House Linder', [
-    { if: { calYear: { gte: 2005 } }, then: [
+    { if: { flag: 'mokaHead' }, then: [
       'House Linder pulls its trainers off your mornings for a week. Moka comes alone at dawn, with the stopwatch.',
       'linder: My house is unhappy. The other trainers will not come this week. I will.',
       'player: Is that allowed?',
@@ -1337,7 +1337,7 @@ const MARKS = [
     '~ House Fritz is pleased (70%+). It sends money every other month: to you before you’re Head, to the treasury after.',
   ]),
   MARK('linder', 'high', 'House Linder', 'hLinder', [
-    { if: { calYear: { gte: 2005 } }, then: [
+    { if: { flag: 'mokaHead' }, then: [
       'linder: House Linder is pleased with you. I am telling you that as its head.',
       'linder: As your trainer, I would say…',
       'He stops, and checks his stopwatch, which isn’t running.',
@@ -1407,7 +1407,7 @@ const MARKS = [
     HOSTILE('House Fritz'),
   ]),
   MARK('linder', 'low', 'House Linder', 'hLinder', [
-    { if: { calYear: { gte: 2005 } }, then: [
+    { if: { flag: 'mokaHead' }, then: [
       'linder: My house is unhappy with you. I am still your trainer, and on the track that does not change. Off it, I cannot promise you anything.',
     ], else: [
       'Anselm Linder calls. He sounds tired.',
@@ -1538,7 +1538,7 @@ const VOTE = {
         }] },
       { text: 'Have House Linder work the minor houses.', req: { meter: 'hLinder', gte: 50 }, lockText: 'House Linder isn’t with you.', hint: 'Müller, Asche, Schulz and Auzmuerzer up.',
         do: { m: { hMuller: 4, hAsche: 4, hSchulz: 4, hAuz: 4 } },
-        then: [{ if: { calYear: { gte: 2005 } },
+        then: [{ if: { flag: 'mokaHead' },
           then: ['Moka spends three days with the minor houses, one at a time. He doesn’t tell you what he says to them.'],
           else: ['Anselm Linder spends three days on the phone to the minor houses. He doesn’t tell you what he says to them.'] }] },
       { text: 'Give Beowulf what it wants.', hint: 'Beowulf up a lot. Schulz, Asche down.', do: { m: { hBeowulf: 12, hSchulz: -4, hAsche: -3 } },
