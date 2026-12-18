@@ -19,6 +19,7 @@
 import { SeededRNG } from '../../../engine/rng.js';
 import { resolveEnding } from '../../../engine/progression.js';
 import { fmtMoney } from '../../../engine/util.js';
+import { evalCond } from '../../../engine/conditions.js';
 import * as C from './committee.js';
 
 const ABS = (year, turn) => (year - 2002) * 24 + turn;
@@ -45,9 +46,12 @@ export function turnEnd(game) {
   // The houses' races run this turn.
   for (const r of C.judgeGoals(game)) {
     eff.m[C.meterOf(r.goal.house)] = (eff.m[C.meterOf(r.goal.house)] || 0) + r.delta;
-    eff.m.pressure = (eff.m.pressure || 0) + (r.delta < 0 ? (r.delta <= -15 ? 6 : 3) : -3);
+    eff.m.pressure = (eff.m.pressure || 0) + (r.delta < 0 ? (r.delta <= -15 ? 10 : 5) : -4);
     game.notice(`${r.text} ${C.HOUSE_BY_ID[r.goal.house].short} ${r.delta > 0 ? '+' : ''}${r.delta}.`, r.delta > 0 ? 'good' : 'bad');
   }
+  // Pressure creeps (PLAN §4, 121): the chair, the war, and every house that's unhappy with her.
+  const creep = C.pressureCreep(game);
+  if (creep) eff.m.pressure = (eff.m.pressure || 0) + creep;
   // Decay.
   for (const [k, v] of Object.entries(C.decay(game))) eff.m[k] = (eff.m[k] || 0) + v;
   // The treasury, monthly.
@@ -66,21 +70,30 @@ export function endChecks(game) {
   const f = s.flags;
   if (s.time.phase === 'pre' || s.pendingEnding) return;
   C.remember(game);
-  if ((s.m.pressure ?? 0) >= 100) return endCareer(game, C.atWar(game) ? 'war' : 'fail', 'pressure');
-  if ((s.m.alcohol ?? 0) >= 90) return endCareer(game, C.atWar(game) ? 'war' : 'fail', 'alcohol');
+  // (At war, or after it while the aftermath plays: the war's ending.)
+  const war = C.atWar(game) || !!f.warEnd;
+  if ((s.m.pressure ?? 0) >= 100) return endCareer(game, war ? 'war' : 'fail', 'pressure');
+  if ((s.m.alcohol ?? 0) >= 90) return endCareer(game, war ? 'war' : 'fail', 'alcohol');
+  // The war's over: the aftermath plays out first (war_world.js konig.war.after.*, the last one sets
+  // warAfterDone), eight turns at most. Nothing else ends it in between.
+  if (f.warEnd) {
+    if (f.warAfterDone || s.absTurn - (f.warEndAbs ?? s.absTurn) >= AFTER_MAX) return endCareer(game, 'war');
+    return;
+  }
   if (f.voteLost) return endCareer(game, 'fail', 'vote');
   if (f.crownLost) return endCareer(game, 'crown');
-  if (f.warEnd) return endCareer(game, 'war');
   // After the coronation, a 90 average ends it at once. (Not at war: the war decides.)
   if (f.crowned && !C.atWar(game) && C.average(game) >= C.NINETY) return endCareer(game, 'ninety');
   // The deadline holds even if she was never crowned (a recall that skipped it, a scene that didn't play).
   if (!C.atWar(game) && s.absTurn >= DEADLINE_ABS) return endCareer(game, C.average(game) >= C.NINETY ? 'ninety' : 'fail', 'deadline');
 }
 
-// Late December (rule 'yearEnd'): the year's minimum.
+const AFTER_MAX = 8;
+
+// Late December (rule 'yearEnd'): the year's minimum. (Not once the war's over: its ending waits.)
 export function yearEndCheck(game) {
   const s = game.state;
-  if (s.pendingEnding) return;
+  if (s.pendingEnding || s.flags.warEnd) return;
   const min = C.yearMinimum(game);
   if (min == null) return;
   if (C.average(game) < min) {
@@ -119,6 +132,12 @@ export function turnStart(game) {
     if (front >= 100) eff.flags.warEnd = 'german';
     else if (front <= 0) eff.flags.warEnd = 'french';
   }
+  if (eff.flags.warEnd) eff.flags.warEndAbs = s.absTurn;
+  // The wire, every turn at war (war_world.js ticker; PLAN §4, 127): one line in THIS MORNING.
+  if (C.atWar(game) && !eff.flags.warEnd) {
+    const line = tickerLine(game);
+    if (line) s.turnNotes.push(`WIRE · ${line}`);
+  }
   // January: the houses name their races.
   if (s.time.turn === 0 && s.time.phase !== 'pre') {
     const text = C.pickGoals(game);
@@ -127,6 +146,27 @@ export function turnStart(game) {
   // …and enter her for them.
   if (s.time.phase !== 'pre') for (const n of C.enterGoals(game)) game.notice(n, 'bad');
   return eff;
+}
+
+// One line off the wire: one the player hasn't seen, that fits the month (path.warTicker: { id, text,
+// when?, last?: 'german' | 'stalemate' | 'french', months?: [lo, hi] }).
+function tickerLine(game) {
+  const s = game.state;
+  const f = s.flags;
+  const list = game.path.warTicker || [];
+  if (!list.length) return null;
+  const k = (s.kp ||= { goals: [], last: {}, touch: {} });
+  const seen = (k.ticker ||= []);
+  const month = Math.max(0, Math.ceil((s.absTurn - (f.warStartAbs ?? s.absTurn)) / 2));
+  const ctx = game.ctx();
+  const ok = list.filter((t) => !seen.includes(t.id)
+    && (!t.last || t.last === (f.warMonth || f.warLast))
+    && (!t.months || (month >= t.months[0] && month <= (t.months[1] ?? 99)))
+    && (!t.when || evalCond(t.when, ctx)));
+  if (!ok.length) return null;
+  const t = ok[Math.floor(new SeededRNG(`wire-${s.seed}-${s.absTurn}`).next() * ok.length)];
+  seen.push(t.id);
+  return typeof t.text === 'function' ? t.text(game) : t.text;
 }
 
 // ── race results ──
@@ -140,7 +180,7 @@ export function raceResult(game, rec) {
     eff.m.honor = { G1: 3, G2: 2, G3: 1 }[rec.grade] || 0;
     // Wins land less the more of them she expects. Under 30, not at all.
     if (s.m.worth >= 30) eff.m.worth = rec.grade === 'G1' ? 1 : 0;
-    if (s.flags.head) eff.m.treasury = { G1: 60, G2: 25, G3: 15 }[rec.grade] || 5;
+    if (s.flags.head) eff.m.treasury = { G1: 30, G2: 12, G3: 8 }[rec.grade] || 3;
     // Man O' War hears about the big ones (cohort.js resets it once she's said something).
     if (rec.grade === 'G1') eff.add.mowNews = 1;
   } else {
@@ -168,14 +208,16 @@ export function raceResult(game, rec) {
 // ── who she spends her days with (engine afterAction) ──
 export function afterAction(game, sel) {
   const d = C.companyTaste(game, sel);
-  if (!Object.keys(d).length) return null;
+  // What eases Pressure (PLAN §4, 121): a day off, somewhere quiet, the people who love her.
+  const ease = C.pressureEase(game, sel);
+  if (!Object.keys(d).length) return ease ? { m: { pressure: -ease } } : null;
   // Training only counts for Linder once a month.
   if (d.linder && sel.action === 'train') {
     if (game.state.flags._linderTrainAt != null && game.state.absTurn - game.state.flags._linderTrainAt < 2) delete d.linder;
     else game.state.flags._linderTrainAt = game.state.absTurn;
   }
-  if (!Object.keys(d).length) return null;
-  return { m: Object.fromEntries(Object.entries(d).map(([id, v]) => [C.meterOf(id), v])) };
+  if (!Object.keys(d).length) return ease ? { m: { pressure: -ease } } : null;
+  return { m: { ...Object.fromEntries(Object.entries(d).map(([id, v]) => [C.meterOf(id), v])), ...(ease ? { pressure: -ease } : {}) } };
 }
 
 // ── the graduation verdict on Lüft (PLAN §1, 49) ──
@@ -209,29 +251,42 @@ export function businessBeats(game, BUSINESS) {
   if ((s.bonds.linder?.bond ?? 0) >= 30 && !f.linderGone) envoys.push({ id: 'linder', v: 3, text: 'Send Linder.' });
   if ((s.bonds.luft?.bond ?? 0) >= 60 && (s.time.phase === 'post' ? f.luftHail === 'house' : true)) envoys.push({ id: 'luft', v: 4, text: 'Send Lüft.' });
   if (f.zWithKonig) envoys.push({ id: 'zange', v: 5, text: 'Send Zange.' });
+  // High Pressure: the houses can tell (×0.75 at 50+, ×0.5 at 75+). Its rival loses a little.
+  const ps = C.pressureScale(game);
   const houseOpts = C.HOUSES.map((h) => {
     const v = Math.round(s.m[h.meter] ?? 0);
     const lines = BUSINESS[h.id] || {};
     const sub = [];
-    const tag = (who) => (who === 'zange' && h.id !== 'beowulf' ? { [h.meter]: scale(2), hBeowulf: 1 } : who === 'luft' && (h.id === 'geriat' || h.id === 'beowulf') ? { [h.meter]: -2 } : null);
+    // Seen to lately: half (PLAN §4, 115).
+    const worn = C.wornOut(game, h.id);
+    const g = (n) => (n <= 0 ? n : Math.max(1, Math.round(n * ps * (worn ? 0.5 : 1))));
+    const rival = C.RIVAL[h.id];
+    // (Halved while her mother runs the house.)
+    const rc = half ? Math.ceil(C.RIVAL_COST / 2) : C.RIVAL_COST;
+    const rm = rival ? { [C.meterOf(rival)]: -rc } : {};
+    const note = (how) => ({ fn: (ctx) => { C.businessNote(ctx.game, h.id, how); return []; } });
+    const tag = (who) => (who === 'zange' && h.id !== 'beowulf' ? { [h.meter]: g(scale(2)), hBeowulf: 1 } : who === 'luft' && (h.id === 'geriat' || h.id === 'beowulf') ? { [h.meter]: -2 } : null);
     // Going yourself isn't halved: a call from the heiress counts. In person, after the Program, more.
-    sub.push({ text: 'Go yourself.', do: { m: { [h.meter]: s.time.phase === 'post' ? 8 : 6, energy: -10, stress: 3 } },
+    sub.push({ text: 'Go yourself.', do: { m: { [h.meter]: g(s.time.phase === 'post' ? 9 : 7), ...rm, energy: -10, stress: 3 }, ...note('go') },
       then: [pick(lines.visit) || `You spend the day at ${h.name}.`] });
     for (const e of envoys) {
-      const m = tag(e.id) || { [h.meter]: scale(e.v) };
-      sub.push({ text: e.text, do: { m, bond: e.id === 'zange' ? {} : { [e.id]: 1 } },
+      const t = tag(e.id);
+      const m = t ? { ...t, ...(t[h.meter] > 0 ? rm : {}) } : { [h.meter]: g(scale(e.v)), ...rm };
+      sub.push({ text: e.text, do: { m, bond: e.id === 'zange' ? {} : { [e.id]: 1 }, ...note('envoy') },
         then: [pick(lines[`envoy_${e.id}`]) || pick(lines.envoy) || `${game.name(e.id)} goes to ${h.name} for you.`] });
     }
     if (f.head) {
-      const cost = 80;
+      // Dearer every time in a year: the houses learn what she'll pay.
+      const cost = Math.round(80 * (1 + 0.25 * C.paidThisYear(game)) / 5) * 5;
       sub.push({ text: `Pay for something they want. (Treasury −€${cost}k)`, req: { meter: 'treasury', gte: cost }, lockText: 'The treasury can’t cover it.',
-        do: { m: { [h.meter]: 9, treasury: -cost } }, then: [pick(lines.pay) || `The money goes to ${h.name}.`] });
+        do: { m: { [h.meter]: g(9), ...rm, treasury: -cost }, ...note('pay') }, then: [pick(lines.pay) || `The money goes to ${h.name}.`] });
     } else {
       const cost = 60000;
       sub.push({ text: `Send a gift from your own money. (${fmtMoney(cost)})`, req: { money: { gte: cost } }, lockText: 'You can’t afford it.',
-        do: { m: { [h.meter]: 2, money: -cost } }, then: [pick(lines.gift) || `You send ${h.name} a gift with a card in your own hand.`] });
+        do: { m: { [h.meter]: g(2), ...rm, money: -cost }, ...note('gift') }, then: [pick(lines.gift) || `You send ${h.name} a gift with a card in your own hand.`] });
     }
-    return { text: `${h.name} · ${v}%`, hint: h.domain, then: [
+    const hint = [h.domain, worn ? 'Seen to lately: half.' : null, rival ? `${C.HOUSE_BY_ID[rival].short} −${rc}.` : null, ps < 1 ? 'Pressure: they can tell.' : null].filter(Boolean).join(' ');
+    return { text: `${h.name} · ${v}%`, hint, then: [
       pick(lines.arrive) || `${h.name}.`,
       { prompt: 'How?', choice: sub },
     ] };

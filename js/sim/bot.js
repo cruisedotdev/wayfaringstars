@@ -36,6 +36,18 @@ export class BotIO {
     for (let i = 0, k = this.o.random ? 1 : this.o.strong ? 4 : 2; i < k; i++) best = Math.min(best, wave.bars[wave.behind + Math.floor(this.r() * slices)]);
     return { level: Math.max(0.1, best) };
   }
+  // A player at the heartbeat (engine/heart.js): misses a beat now and then, more as it speeds up
+  // and the meter climbs. --strong misses less; --random misses a lot.
+  async heart(spec) {
+    if (this.o.noqte) return undefined;
+    const lv = (this.g.state.m.pressure ?? 0) / 100;
+    const p = this.o.random ? 0.3 : this.o.strong ? 0.02 + lv * 0.04 : 0.05 + lv * 0.08;
+    let misses = 0;
+    spec.beats.forEach((b, i) => { if (this.r() < p * (0.5 + i / spec.beats.length)) misses++; });
+    (this.stats.heart ||= { n: 0, misses: 0 }).n++;
+    this.stats.heart.misses += misses;
+    return { misses };
+  }
   async sceneEnd() {}
   async line() {}
   async card() {}
@@ -53,7 +65,8 @@ export class BotIO {
     const open = options.map((o, i) => ({ o, i })).filter((x) => !x.o.locked);
     if (this.o.random) return open[Math.floor(this.r() * open.length)].i;
     // König's House Business: see to the unhappiest house, and pay when the treasury can.
-    if (this.konig && prompt === 'Which house?') return open.map((x) => ({ ...x, v: Number((/· (\d+)%/.exec(x.o.text) || [])[1] ?? 100) })).sort((a, b) => a.v - b.v)[0].i;
+    // (Not one seen to lately: it gives half.)
+    if (this.konig && prompt === 'Which house?') return open.map((x) => ({ ...x, v: Number((/· (\d+)%/.exec(x.o.text) || [])[1] ?? 100) + (/Seen to lately/.test(x.o.hint || '') ? 15 : 0) })).sort((a, b) => a.v - b.v)[0].i;
     if (this.konig && prompt === 'How?') {
       const pay = open.find((x) => /^Pay for/.test(x.o.text) && (this.g.state.m.treasury ?? 0) > 250);
       const self = open.find((x) => /^Go yourself/.test(x.o.text));
@@ -199,14 +212,17 @@ export class BotIO {
     if (s.m.energy < 40) return { action: 'rest' };
     // Pressure builds on stress: keep stress down first.
     if (s.m.stress >= (this.o.strong ? 45 : 55) || (s.m.pressure ?? 0) >= 60 && s.m.stress >= 30) return { action: 'outing', dest: 'quiet' };
+    // High Pressure costs races and the room: a quiet day every other turn brings it down.
+    if ((s.m.pressure ?? 0) >= (this.o.strong ? 45 : 55) && s.absTurn % 2 === 0) return { action: 'outing', dest: 'quiet' };
     const meters = Object.keys(path.meters || {}).filter((k) => /^h[A-Z]/.test(k));
     const avg = meters.reduce((a, k) => a + (s.m[k] ?? 0), 0) / Math.max(1, meters.length);
-    const target = s.time.phase === 'program' ? ({ 2002: 50, 2003: 55, 2004: 65 }[s.time.year] ?? 50) + 4 : 92;
+    const target = s.time.phase === 'program' ? ({ 2002: 55, 2003: 62, 2004: 72 }[s.time.year] ?? 55) + 4 : 92;
     const biz = model.actions.find((a) => a.id === 'path:business' && !a.locked);
     const g1 = s.absTurn - this.stats.lastRaceTurn >= 2 ? this.pickRace(ok.filter((o) => o.race.grade === 'G1').map((o) => o.race)) : null;
     // House Business every other turn at most (training matters too), unless the minimum is close.
     const min = target - 4;
-    const rested = s.absTurn - (this.lastBiz ?? -9) >= (avg < min ? 2 : 3);
+    // (--strong, like a player who's behind: every day it's short, every other day otherwise.)
+    const rested = s.absTurn - (this.lastBiz ?? -9) >= (this.o.strong ? (avg < min ? 1 : 2) : (avg < min ? 2 : 3));
     const go = () => { this.lastBiz = s.absTurn; return { action: 'path:business' }; };
     if (biz && avg < min && (rested || s.time.turn >= 18)) return go();
     if (g1 && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: g1 }; }

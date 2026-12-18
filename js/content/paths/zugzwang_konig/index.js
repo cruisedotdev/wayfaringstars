@@ -9,7 +9,7 @@ import * as C from './committee.js';
 import * as M from './mech.js';
 import { PROLOGUE } from './prologue.js';
 import { ENDINGS } from './endings.js';
-import { warMapText } from './warmap.js';
+import { warMapView } from './warmap.js';
 import year1 from './year1.js';
 import mother from './mother.js';
 import houses, { BUSINESS } from './houses_text.js';
@@ -20,6 +20,8 @@ import cohort from './cohort.js';
 import life from './life.js';
 import war from './war.js';
 import post from './post.js';
+import venusCalls from './venus_calls.js';
+import warWorld from './war_world.js';
 import { fmtMoney } from '../../../engine/util.js';
 import { SeededRNG } from '../../../engine/rng.js';
 
@@ -29,7 +31,7 @@ const BUSINESS_EVENT = {
   beats: [(ctx) => M.businessBeats(ctx.game, BUSINESS)],
 };
 
-const PARTS = [year1, mother, houses, luft, zange, romance, cohort, life, war, post];
+const PARTS = [year1, mother, houses, luft, zange, romance, cohort, life, war, post, venusCalls, warWorld];
 const all = (key) => PARTS.flatMap((p) => p[key] || []);
 // castLife / giftLines / chatter: per character, arrays concatenated.
 function mergeById(key) {
@@ -106,8 +108,24 @@ export default {
       ],
     },
   },
-  // Easy to train (PLAN §1, 17), and House Linder, pleased, makes it easier.
-  trainMult: (game) => 1.15 * (C.boon(game, 'linder') ? 1.1 : 1),
+  // Trains like anyone (PLAN §4, 115; it was ×1.15), and House Linder, pleased, makes it easier.
+  trainMult: (game) => (C.boon(game, 'linder') ? 1.1 : 1),
+  // Stronger fields in her races (PLAN §4, 115), × on top of the difficulty's rivals: they catch
+  // up with her year by year.
+  rivalScale: (game) => ({ 2002: 1, 2003: 1.02, 2004: 1.03 }[game.state.time.year] ?? 1.04),
+  // The heartbeat (engine/heart.js; PLAN §4, 124–126).
+  heart: {
+    meter: 'pressure', miss: { pressure: 2, stress: 2 }, missCap: 6, clean: { pressure: -1, stress: -1 },
+    window: 4, max: 1, thresholds: [50, 75], highAt: 60, highChance: 0.15,
+    raceBefore: (game, race) => race.grade === 'G1' || C.goalsThisYear(game).some((g) => g.race === race.id && !g.status),
+    captions: { race: 'You can hear your heart over the crowd.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
+  },
+  // Pressure makes the room harder (PLAN §4, 122): Charisma and Intelligence checks.
+  checkPenalty(game, c) {
+    if (c.stat !== 'charisma' && c.stat !== 'intelligence') return null;
+    const p = game.state.m.pressure ?? 0;
+    return p >= 75 ? { pen: 90, why: 'pressure' } : p >= 50 ? { pen: 45, why: 'pressure' } : null;
+  },
   // She's already No.1: a standing floor like her NPC self's, dented by big losses.
   playerStar: { floor: 1500 },
   noProgramReview: true,
@@ -224,7 +242,7 @@ export default {
     worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 82, onDrop: { pressure: 2 }, gainCurve: { per: 100, floor: 0.2 },
       bands: [[0, 'Hollow'], [15, 'Low'], [30, 'Shaky'], [45, 'Steady'], [60, 'Sure'], [75, 'Proud']],
       desc: 'High, for now. Under 30, wins don’t raise it. Each point lost adds 2 Pressure.' },
-    pressure: { label: 'Pressure', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Rises with losses, missed house races, failed training, Stress 60+ and lost Self-worth. Falls with wins and Stress under 30.' },
+    pressure: { label: 'Pressure', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Builds every turn from unhappy houses and the chair, and hits hard on losses, lost motions and bad sessions. 50+: races and the room go worse; 75+: much worse. Eases with wins, rest, quiet, the people you love, and calm.' },
     treasury: { label: 'Treasury', min: -500, max: 99999, display: 'value', unit: '€', k: true, start: 600, show: { flag: 'head' }, danger: true, desc: 'The House Treasury, in thousands of euros. The houses’ dues come in monthly; projects, the war and Zange go out.' },
     front: { label: 'Front', min: 0, max: 100, display: 'bar', start: 50, show: { flag: 'warOn' }, desc: '0 is a French victory, 100 a German one.' },
     ...C.houseMeters(),
@@ -246,11 +264,15 @@ export default {
   },
 
   rules: [
-    // Pressure (Lüft's Fracture, renamed; PLAN §1, 35).
-    { id: 'konig.pressure.heal', trigger: 'turnEnd', quiet: true, when: { all: [{ meter: 'pressure', gt: 0 }, { meter: 'pressure', lt: 100 }, { meter: 'stress', lt: 30 }] }, do: { m: { pressure: -1 } } },
+    // Pressure (Lüft's Fracture, renamed; PLAN §1, 35; the creep is mech.js turnEnd, PLAN §4, 121).
+    // It only eases on its own when she's calm.
+    { id: 'konig.pressure.heal', trigger: 'turnEnd', quiet: true, when: { all: [{ meter: 'pressure', gt: 0 }, { meter: 'pressure', lt: 100 }, { meter: 'stress', lt: 20 }] }, do: { m: { pressure: -1 } } },
     { id: 'konig.pressure.breaking', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 80 }, do: { m: { pressure: 3 } } },
     { id: 'konig.pressure.strained', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 60, lt: 80 }, do: { m: { pressure: 1 } } },
     { id: 'konig.pressure.trainFail', trigger: 'trainFail', do: { m: { pressure: { expr: 'injured ? 9 : 5' } } } },
+    // The spikes (PLAN §4, 121): the worst days of the career land on Pressure, after the scene.
+    ...[['konig.mother.death', 12], ['konig.zange.attack', 8], ['konig.mother.coronation', 6], ['konig.war.strasbourg', 15], ['konig.war.recall', 8], ['konig.zange.admit', 8]]
+      .map(([ev, n]) => ({ id: `konig.pressure.spike.${ev.split('.').slice(1).join('.')}`, trigger: 'turnEnd', once: true, quiet: true, when: { seen: ev }, do: { m: { pressure: n } } })),
     // Lüft at graduation (read before the hailing).
     { id: 'konig.luft.verdict', trigger: 'yearEnd', quiet: true, when: { all: [{ phase: 'program' }, { programYear: 3 }] }, do: { fn: (ctx) => { M.luftVerdict(ctx.game); } } },
     // …and the scene for it, after the graduation (luft.js konig.luft.verdict).
@@ -275,6 +297,13 @@ export default {
     if (C.boon(game, 'muller')) { stats.speed = 1.02; labels.push('Müller’s notes on the field'); }
     if (C.boon(game, 'asche')) { stats.intelligence = 1.03; }
     if (C.sour(game, 'auzmuerzer')) { stats.stamina = 0.98; labels.push('a bad hotel bed'); }
+    // Pressure (PLAN §4, 122): 50+ worse, 75+ much worse.
+    const p = game.state.m.pressure ?? 0;
+    if (p >= 50) {
+      const k = p >= 75 ? 0.92 : 0.96;
+      for (const id of game.content.statIds) stats[id] = (stats[id] ?? 1) * k;
+      labels.push(p >= 75 ? 'Pressure: you can’t think' : 'Pressure');
+    }
     return labels.length || Object.keys(stats).length ? { stats, labels } : null;
   },
   // Europe during the Program, if House Auzmuerzer will book it (PLAN §1, 56).
@@ -298,8 +327,8 @@ export default {
   // The hub (PLAN §1, 104): COMMITTEE from the first day, the war map once there's a war.
   panelsTitle: 'KÖNIGSSTÄTTEN',
   panels: [
-    { id: 'committee', label: 'Committee', desc: 'Every house, the average, the rating.', when: { not: { phase: 'pre' } }, title: 'THE COMMITTEE', render: C.committeeText },
-    { id: 'war', label: 'War Map', desc: 'The front. Fund the army.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapText,
+    { id: 'committee', label: 'Committee', desc: 'Every house, the average, the rating.', when: { not: { phase: 'pre' } }, title: 'THE COMMITTEE', render: C.committeeView },
+    { id: 'war', label: 'War Map', desc: 'The front. Fund the army.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapView,
       actions: (game) => (C.atWar(game) ? [
         { label: 'Fund from the treasury (€100k)', run: (g) => M.fundWar(g, 'treasury') },
         { label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => M.fundWar(g, 'personal') },
@@ -335,7 +364,9 @@ export default {
   },
   socialGate: {
     luft: { req: { notFlag: 'luftShutOut' }, reason: 'Lüft won’t open the door.' },
-    venus: { req: { flag: 'venusVisit' }, reason: 'In France. You see her on race days.' },
+    // In person on a visit; otherwise, once they've met at a race, a call (venus_calls.js).
+    venus: { req: { flag: 'venusVisit' }, reason: 'In France. You see her on race days.',
+      call: { all: [{ seen: 'konig.venus.race.first' }, { notFlag: 'sic_venus' }, { notFlag: 'venusLeft' }, { notFlag: 'warStage' }] } },
     zange: { req: { flag: 'zWithKonig' }, reason: 'You don’t know where she is.' },
     flora: { req: { calYear: { lte: 2003 } }, reason: 'Moved to Chiba.' },
   },
@@ -371,4 +402,6 @@ export default {
     { id: 'business', label: 'House Business', title: 'HOUSE BUSINESS', desc: 'Pick one house and see to it. Costs the day.', req: { not: { phase: 'pre' } }, event: 'konig.business' },
   ],
   businessText: BUSINESS,
+  // The wire at war (war_world.js; mech.js tickerLine).
+  warTicker: warWorld.ticker || [],
 };

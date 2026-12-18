@@ -158,7 +158,13 @@ const REFUSALS = {
   khan: [['Khan is praying with her door open. She holds up one finger without turning around, and keeps it up until you leave.']],
   flight: [['Flight opens the workshop door, says “not now,” and shuts it.'], ['flight: I’m busy. I’m actually busy. Go away.']],
   flora: [['Flora is in the greenhouse with the door shut. She waves at you through the glass and shakes her head.']],
-  venus: [['venus: König! I am sorry, not tonight. I cannot. Tomorrow, maybe? No?', 'She’s already closing the door.'], ['Venus’s hotel says she’s asleep. It’s seven in the evening.']],
+  // In person on a visit; otherwise it's the phone (venus_calls.js).
+  venus: [
+    [{ if: { here: 'venus' }, then: ['venus: König! I am sorry, not tonight. I cannot. Tomorrow, maybe? No?', 'She’s already closing the door.'],
+      else: ['venus: König! I am sorry, not tonight. I cannot. Tomorrow, maybe? No?', 'She hangs up before you can say anything.'] }],
+    [{ if: { here: 'venus' }, then: ['Venus’s hotel says she’s asleep. It’s seven in the evening.'],
+      else: ['The stables office says she’s out on the training ground. They’ll tell her you called.'] }],
+  ],
   linder: [['linder: Not tonight, Heiress. You have the track in the morning. Go to bed.']],
   zange: [['Zange stands in her doorway with her hands behind her back and looks at the floor.', 'zange: I am… not good today. Sorry. Sorry, König.']],
   _: [['{target} doesn’t want to see you tonight.']],

@@ -451,3 +451,224 @@ export function warMapText(game) {
   }
   return out.map((l) => l.trimEnd()).join('\n');
 }
+
+// ── the map, drawn (hub panel blocks; ui/hub.js panelBody) ──
+// The same borders, rivers, cities and front as the text map, on a canvas: France blue-grey,
+// Germany sapphire, occupied ground striped in the holder's colour, the front in red (PLAN §4, 113).
+// Under the map, the front strip, west to east like the map. Runs only in the browser.
+const COLS = {
+  sea: '#000', far: '#111', farLine: '#2a2a2a', near: '#1b1b1b', nearLine: '#4a4a4a',
+  fr: '#566373', de: '#27457e', frLine: '#9aa6b4', deLine: '#8fa6d6', border: '#cfcfcf',
+  river: '#3f6685', front: '#c4473b', city: '#e8e8e8', label: '#cfcfcf', dim: '#8c8c8c', home: '#ffe2a0',
+};
+const VIEW = { lon0: -4.9, lon1: 15.4, lat0: 54.4, lat1: 42.9 };
+const KX = Math.cos((48.5 * Math.PI) / 180);
+const ASPECT = (VIEW.lat0 - VIEW.lat1) / ((VIEW.lon1 - VIEW.lon0) * KX);
+const FRONT_COL = (front) => (front > 50 ? COLS.de : front < 50 ? COLS.fr : COLS.dim);
+
+export function drawWarMap(game) {
+  const s = game.state;
+  const f = s.flags;
+  const front = Math.max(0, Math.min(100, s.m.front ?? 50));
+  const p = (front - 50) / 50;
+  const last = f.warMonth || f.warLast;
+  return (g, Wc, Hc) => {
+    const strip = 64;
+    const mapH = Hc - strip;
+    const mapW = Math.min(Wc, mapH / ASPECT);
+    const ox = Math.round((Wc - mapW) / 2);
+    const sc = mapW / ((VIEW.lon1 - VIEW.lon0) * KX);
+    const X = (lon) => ox + (lon - VIEW.lon0) * KX * sc;
+    const Y = (lat) => (VIEW.lat0 - lat) * sc;
+    const path = (pts, close = true) => { g.beginPath(); pts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat)))); if (close) g.closePath(); };
+    g.fillStyle = COLS.sea;
+    g.fillRect(0, 0, Wc, Hc);
+    g.save();
+    g.beginPath(); g.rect(ox, 0, mapW, mapH); g.clip();
+    // Neighbours, faint.
+    for (const c of COUNTRIES) {
+      if (c.kind === 'war') continue;
+      path(c.poly);
+      g.fillStyle = c.kind === 'near' ? COLS.near : COLS.far;
+      g.fill();
+      g.strokeStyle = c.kind === 'near' ? COLS.nearLine : COLS.farLine;
+      g.lineWidth = 1;
+      g.stroke();
+    }
+    // France and Germany, their own colours.
+    const fr = COUNTRIES.filter((c) => c.id === 'FR');
+    const de = COUNTRIES.find((c) => c.id === 'DE');
+    for (const c of fr) { path(c.poly); g.fillStyle = COLS.fr; g.fill(); }
+    path(de.poly); g.fillStyle = COLS.de; g.fill();
+    // The line, as points, north to south.
+    // (Drawn only: north of the Saar the French line bends out to the Belgian border, so it doesn't
+    // run up the Dutch one.)
+    const lineAt = (lat) => (p > 0 ? germanLine(lat, p) + wobble(lat, Math.min(1, p * 4))
+      : frenchLine(lat, -p) + wobble(lat + 0.4, Math.min(1, -p * 4)) - Math.max(0, lat - 50.0) * 3);
+    const linePts = [];
+    for (let lat = 52.5; lat >= 44.5; lat -= 0.04) linePts.push([lineAt(lat), lat]);
+    // The occupied side of the line: east of it in France (German-held), west of it in Germany.
+    const occupied = () => {
+      g.beginPath();
+      linePts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
+      const far = p > 0 ? VIEW.lon1 + 5 : VIEW.lon0 - 5;
+      g.lineTo(X(far), Y(linePts.at(-1)[1]));
+      g.lineTo(X(far), Y(linePts[0][1]));
+      g.closePath();
+    };
+    const hatch = (col) => {
+      g.strokeStyle = col;
+      g.lineWidth = 2;
+      g.globalAlpha = 0.9;
+      for (let x = -mapH; x < Wc + mapH; x += 9) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (p > 0 ? mapH : -mapH), mapH); g.stroke(); }
+      g.globalAlpha = 1;
+    };
+    if (p !== 0) {
+      g.save();
+      if (p > 0) { for (const c of fr) path(c.poly); } else path(de.poly);
+      g.clip();
+      occupied();
+      g.clip();
+      g.fillStyle = p > 0 ? COLS.de : COLS.fr;
+      g.globalAlpha = 0.55;
+      g.fillRect(0, 0, Wc, mapH);
+      g.globalAlpha = 1;
+      hatch(p > 0 ? COLS.de : COLS.fr);
+      g.restore();
+    }
+    // Rivers, on land only.
+    g.save();
+    for (const c of COUNTRIES) path(c.poly);
+    g.clip();
+    g.strokeStyle = COLS.river;
+    g.lineWidth = 1.2;
+    for (const rv of RIVERS) { path(rv.pts, false); g.stroke(); }
+    g.restore();
+    // Borders of the two at war.
+    g.lineWidth = 1.2;
+    for (const c of fr) { path(c.poly); g.strokeStyle = COLS.frLine; g.stroke(); }
+    path(de.poly); g.strokeStyle = COLS.deLine; g.stroke();
+    // The front: the line where it runs inside the occupied country, and the old border where it
+    // still holds.
+    const red = () => { g.strokeStyle = COLS.front; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; };
+    if (p !== 0) {
+      g.save();
+      if (p > 0) { for (const c of fr) path(c.poly); } else path(de.poly);
+      g.clip();
+      red();
+      path(linePts, false);
+      g.stroke();
+      g.restore();
+    }
+    g.save();
+    if (p !== 0) {
+      // Everywhere but the occupied side.
+      g.beginPath();
+      g.rect(-10, -10, Wc + 20, mapH + 20);
+      linePts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
+      const far = p > 0 ? VIEW.lon1 + 5 : VIEW.lon0 - 5;
+      g.lineTo(X(far), Y(linePts.at(-1)[1]));
+      g.lineTo(X(far), Y(linePts[0][1]));
+      g.closePath();
+      g.clip('evenodd');
+    }
+    red();
+    path(FR_DE, false);
+    g.stroke();
+    g.restore();
+    // Last month's push: an arrow across the line, in the colour of whoever moved it.
+    if (last === 'german' || last === 'french') {
+      const lat = 48.9;
+      const x0 = p === 0 ? 7.6 : Math.min(lineAt(lat), 8.0);
+      const dir = last === 'german' ? -1 : 1;
+      const ax = X(x0 + dir * 0.2);
+      const ay = Y(lat);
+      const len = 46 * dir;
+      g.strokeStyle = last === 'german' ? COLS.deLine : COLS.frLine;
+      g.fillStyle = g.strokeStyle;
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(ax - len * 0.2, ay); g.lineTo(ax + len, ay); g.stroke();
+      g.beginPath(); g.moveTo(ax + len + dir * 10, ay); g.lineTo(ax + len, ay - 7); g.lineTo(ax + len, ay + 7); g.closePath(); g.fill();
+    }
+    // Cities. Every dot, then the names that fit: beside the dot on its side, else the other side,
+    // else none (the Institute and the capitals go first).
+    g.font = '11px "DejaVu Sans Mono", Menlo, monospace';
+    g.textBaseline = 'middle';
+    const taken = [];
+    const clash = (r) => taken.some((t) => r.x < t.x + t.w && r.x + r.w > t.x && r.y < t.y + t.h && r.y + r.h > t.y);
+    for (const c of CITIES) {
+      const x = X(c.lon);
+      const y = Y(c.lat);
+      if (x < ox || x > ox + mapW || y < 0 || y > mapH) continue;
+      taken.push({ x: x - 3, y: y - 3, w: 6, h: 6 });
+    }
+    const KEY = ['Strasbourg', 'Brussels', 'Geneva', 'Paris', 'Berlin', 'Munich', 'Reims', 'Metz'];
+    const rank = (c) => (c.kind === 'home' ? 0 : KEY.includes(c.name) ? 1 : c.kind === 'cap' ? 2 : 3);
+    const order = [...CITIES].sort((a, b) => rank(a) - rank(b));
+    for (const c of order) {
+      const x = X(c.lon);
+      const y = Y(c.lat);
+      if (x < ox || x > ox + mapW || y < 0 || y > mapH) continue;
+      g.fillStyle = c.kind === 'home' ? COLS.home : COLS.city;
+      g.beginPath();
+      if (c.kind === 'cap') { g.moveTo(x, y - 4); g.lineTo(x + 4, y); g.lineTo(x, y + 4); g.lineTo(x - 4, y); g.closePath(); g.fill(); }
+      else if (c.kind === 'home') { g.arc(x, y, 4, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = COLS.home; g.stroke(); g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill(); }
+      else { g.arc(x, y, 2.3, 0, Math.PI * 2); g.fill(); }
+      const w = g.measureText(c.name).width;
+      const at = (side) => ({ x: side === 'l' ? x - 7 - w : x + 7, y: y - 7, w, h: 14 });
+      const side = [c.side, c.side === 'l' ? 'r' : 'l'].find((sd) => !clash(at(sd)));
+      if (!side) continue;
+      taken.push(at(side));
+      g.fillStyle = c.kind === 'home' ? COLS.home : c.kind === 'cap' ? COLS.city : COLS.label;
+      g.textAlign = side === 'l' ? 'right' : 'left';
+      g.fillText(c.name, x + (side === 'l' ? -7 : 7), y);
+    }
+    g.restore();
+    // The legend, top left over the North Sea.
+    const lg = [[COLS.de, 'German-held'], [COLS.fr, 'French-held'], [null, 'occupied (striped)'], [COLS.front, 'the front']];
+    g.textAlign = 'left';
+    lg.forEach(([col, text], i) => {
+      const y = 16 + i * 17;
+      if (col === COLS.front) { g.fillStyle = col; g.fillRect(ox + 12, y - 1.5, 14, 3); }
+      else if (col) { g.fillStyle = col; g.fillRect(ox + 12, y - 5, 14, 10); }
+      else { g.strokeStyle = COLS.dim; g.lineWidth = 1.5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(ox + 12 + k * 5, y + 5); g.lineTo(ox + 17 + k * 5, y - 5); g.stroke(); } }
+      g.fillStyle = COLS.label;
+      g.fillText(text, ox + 34, y);
+    });
+    // The front strip: Reims on the left, Munich on the right, like the map.
+    const sx = ox + 70;
+    const sw = mapW - 140;
+    const sy = mapH + 20;
+    const at = sx + ((100 - front) / 100) * sw;
+    g.fillStyle = COLS.de; g.fillRect(at, sy, sx + sw - at, 12);
+    g.fillStyle = COLS.fr; g.fillRect(sx, sy, at - sx, 12);
+    g.strokeStyle = COLS.nearLine; g.lineWidth = 1; g.strokeRect(sx + 0.5, sy + 0.5, sw, 12);
+    g.fillStyle = COLS.front; g.fillRect(at - 1.5, sy - 5, 3, 22);
+    const tick = (fv, name) => { if (fv == null) return; const x = sx + ((100 - fv) / 100) * sw; g.fillStyle = COLS.dim; g.fillRect(x, sy + 13, 1, 5); g.textAlign = 'center'; g.fillText(name, x, sy + 30); };
+    const lm = (list, n) => list.find((l) => l.name === n)?.at;
+    tick(100, 'Reims'); tick(lm(LANDMARKS.german, 'Metz'), 'Metz'); tick(50, 'the Rhine'); tick(lm(LANDMARKS.french, 'Stuttgart'), 'Stuttgart'); tick(0, 'Munich');
+    g.textAlign = 'right'; g.fillStyle = COLS.label; g.fillText('GERMAN', sx - 10, sy + 6);
+    g.textAlign = 'left'; g.fillText('FRENCH', sx + sw + 10, sy + 6);
+  };
+}
+
+export function warMapView(game) {
+  const s = game.state;
+  const f = s.flags;
+  const front = Math.max(0, Math.min(100, s.m.front ?? 50));
+  const months = f.warStartAbs != null ? Math.max(1, Math.ceil((s.absTurn - f.warStartAbs) / 2)) : 1;
+  const n = f.warFunds || 0;
+  const ago = f.warFundedAt != null ? s.absTurn - f.warFundedAt : null;
+  const blocks = [{ canvas: drawWarMap(game), height: 640, alt: `War map. Front ${Math.round(front)} of 100. ${frontNews(front)}` }];
+  if (f.warEnd) {
+    blocks.push({ head: 'THE WAR IS OVER', sub: `${months} month${months === 1 ? '' : 's'} · ${n} payment${n === 1 ? '' : 's'} toward it` });
+    blocks.push({ text: f.warEnd === 'german' ? 'Germany has won it.' : f.warEnd === 'french' ? 'France has won it.' : 'There will be talks in Brussels.' });
+  } else {
+    blocks.push({ head: `MONTH ${months}`, sub: `Front ${Math.round(front)} / 100 · it ends at Reims (100) or Munich (0)` });
+    blocks.push({ text: frontNews(front) });
+    blocks.push(ago != null && ago <= 4
+      ? { text: `Funded: signed ${ago === 0 ? 'this turn' : `${ago} turn${ago === 1 ? '' : 's'} ago`}. ${n} payment${n === 1 ? '' : 's'} so far. The months lean German, and House Beowulf holds.`, tone: 'up' }
+      : { text: `No funding in the last two months (${n} payment${n === 1 ? '' : 's'} so far). The months lean French, and House Beowulf slips.`, tone: 'down' });
+  }
+  return { blocks };
+}

@@ -527,6 +527,7 @@ const DEADLINE = [
       return [
         'It’s two in the morning, and you’re at your mother’s desk with a sheet of graph paper, one column for every house, working out where every point is going to come from.',
         `The average stands at ${avg.toFixed(1)}%. Late June is three weeks off.`,
+        '<3 Your heart is going fast. You haven’t moved in an hour.',
         ...who,
         short > 0
           ? `player: ${short.toFixed(1)} points short. Eight houses. Three weeks.`

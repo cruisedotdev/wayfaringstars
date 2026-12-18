@@ -540,6 +540,7 @@ const CAV_2004 = [
       'She picks up both kings and puts them down on the same square.',
       '--',
       'You look at the board, and then at her. She’s gone red to the tips of her ears, and she doesn’t take them back.',
+      '<3 You can hear your heart.',
       { prompt: 'Two kings on one square. It isn’t a legal position.', choice: [
         { text: 'Pursue', do: TOGETHER_CAV,
           then: [
@@ -640,6 +641,7 @@ const CAV_2004 = [
       ], else: [{ if: { rstage: 'caviar', gte: 2 }, then: [
         'caviar: I’ll write heaps. Every week. You don’t have to write back, I know you hate it. You can write one word. Sorry. I’m doing the thing where I talk.',
         'Your board has been open on the desk all evening. Two kings, one square apart, and nothing else on it.',
+        '<3 Your heart is going too fast.',
         { prompt: 'Her flight is in three days.', choice: [
           { text: 'Pursue', do: [...TOGETHER_CAV, { flags: { cavHails: true } }],
             then: [
@@ -1272,6 +1274,7 @@ const VENUS = [
       'venus: Okay. I go. Next time, Paris? You come for the Arc? You won’t. Okay! Next time in Tokyo, then.',
       'She leans in for la bise, and stops halfway, because she remembers.',
       'venus: Ah. Sorry. I forget you don’t like it.',
+      '<3 Your heart is going hard.',
       { prompt: 'She’s stopped a hand’s width from your face.', choice: [
         { text: 'Pursue', do: TOGETHER_VEN,
           then: [
@@ -1449,7 +1452,8 @@ const VENUS = [
   },
   {
     id: 'konig.venus.soc.run', pool: 'social:venus', cooldown: 4, card: false,
-    when: BAV_VEN,
+    // In person only (a visit); on the phone it's venus_calls.js.
+    when: { all: [BAV_VEN, { here: 'venus' }] },
     title: 'HALF PAST FOUR',
     beats: [
       'Venus wants to train with you, at half past four, in the yard.',

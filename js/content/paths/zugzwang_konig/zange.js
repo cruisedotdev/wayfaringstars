@@ -87,6 +87,7 @@ function orderChoice(g, id) {
       : { flags: { zTarget: id }, queue: { id: 'konig.zange.hit', in: 1 } },
     then: [
       'zange: Yes, Head of Estate.',
+      '<3 You can feel your heart in your neck.',
       'She doesn’t ask why. She takes the white silks out of the bottom of her bag, folded small, and sits down on the floor to polish her boots.',
     ],
   };
@@ -137,6 +138,7 @@ const ATTACK = {
     'yuki: She’s down! Eureka Lüft is down on the far turn!',
     'itsuki: That was the runner on her outside. Yuki, that wasn’t a stumble.',
     'There are 600 meters left, and nobody is near you. You can win the Star Exchange Cup by as far as you like.',
+    '<3 Your heart is beating out of time with your stride.',
     { prompt: 'Your sister is on the grass behind you.', choice: [
       { text: 'Keep running.', hint: 'You win it.', then: [
         'You keep running.',
@@ -375,6 +377,7 @@ const ADMIT = {
       'zange: …You know.',
       'player: Answer the question.',
       'zange: Is me. The east stairs. Forty-one. Is me who push.',
+      '<3 Your heart is going so hard it hurts.',
       ...(steel ? [
         'zange: They give me squire boots, so if somebody hear, they think is a squire. After, I go down to the landing, and out the door there.',
         'zange: I hear somebody come from up. Big steps. Fast.',
@@ -664,6 +667,7 @@ const REHAB_CHAIN = [
         ] },
       ] },
       'secretary: The motion: that the satellite school be closed, and its keys given to House Schulz. Houses in favor?',
+      '<3 Your heart is pounding while they vote.',
       'One by one they say it. Linder. Müller. Asche. Schulz, loudest. Auzmuerzer, after checking something. Fritz.',
       'secretary: Geriat?',
       'hedwig: Geriat abstains, dear.',

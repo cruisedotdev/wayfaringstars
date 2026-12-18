@@ -1201,6 +1201,7 @@ const ZANGE = [
           then: ['You’re walking back from the konbini with Zange, who is eating an egg sandwich, when Lüft comes out of 214 with her towel over her shoulder.'],
           else: ['You’re crossing the Institute yard with Zange, who is eating an apple from the kitchens, when Lüft comes out of the boot room with her towel over her shoulder.'] }] },
       'Lüft stops dead. The towel drops.',
+      '<3 Your heart starts to hammer.',
       'luft: That’s her.',
       'You know what Lüft is seeing: the girl in white from the Star Exchange Cup, the one who put her into the rail, next to you.',
       'zange: Duchess.',
@@ -1329,6 +1330,7 @@ const VERDICT = {
       'When the Director gets to seat seven, she’s already smiling.',
       'director: Eureka Lüft! You came in through the flowerbed, dearie, and you’re leaving by the front door.',
       'Lüft stands up. She has her earplugs in for the band.',
+      '<3 Your heart is loud while you wait for her to say it.',
       { if: { flag: 'luftEnd', eq: 'canon' }, then: [
         'luft: No one.',
         'luft: I run for me.',
