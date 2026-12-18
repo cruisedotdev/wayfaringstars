@@ -149,6 +149,8 @@ Calls Claude made where nothing above settles it (Soup can overrule any):
   war is already the ending. (mech.js `endChecks`: the war check runs first.)
 - **House goals**: won +8, placed 2nd–3rd ("near") −5, missed −15 (the −15 is Soup's). Three a year,
   picked each January from the season's G1s; none in the funeral month (2003, turns 13–15).
+  The houses know the form book: picks lean toward G1s she can win that year (her score against
+  the field's best), with an occasional one she can't; in 2006 only races before the deadline.
 - **Boons and sours**: a house at 70+ gives its boon (Linder training ×1.1, Schulz −1 stress a
   turn, Fritz money every month, Müller and Asche race-day edges, Beowulf cuts sabotage from 20% to
   8%); under 25 it sours (it can sabotage her; Auzmuerzer's bad hotels cost stamina on race day).

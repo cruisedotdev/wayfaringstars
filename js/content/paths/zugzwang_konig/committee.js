@@ -17,6 +17,7 @@
 import { SeededRNG } from '../../../engine/rng.js';
 import { agesOk } from '../../../engine/races.js';
 import { difficultyId } from '../../../engine/difficulty.js';
+import { fieldFor, runnerFromNpc, scoreStats } from '../../../engine/world.js';
 
 export const HOUSES = [
   { id: 'beowulf', meter: 'hBeowulf', name: 'House Beowulf', short: 'Beowulf', head: 'heinrich', major: true, start: 30,
@@ -149,6 +150,8 @@ function goalRaces(game, year) {
     // Home for the funeral: nothing in Late July or August 2003.
     if (year === 2003 && r.turn >= 13 && r.turn <= 15) return false;
     if (war && isFrench(r.id)) return false;
+    // The deadline year: only what runs before Late June counts (unless the war has replaced it).
+    if (!war && year === DEADLINE.year && r.turn > DEADLINE.turn) return false;
     if (post) return r.circuit === 'EU';
     return r.circuit === 'JP' && !r.intl;
   });
@@ -162,12 +165,28 @@ export function pickGoals(game) {
   if (k.goalsYear === year) return null;
   k.goalsYear = year;
   const rng = new SeededRNG(`konig-goals-${s.seed}-${year}`);
-  const races = rng.shuffle(goalRaces(game, year));
+  // The houses know the form book: mostly races she can win this year, now and then one she can't.
+  // Weight by her score (grown a little toward the race date) against the field's best today.
+  const weight = (r) => {
+    let top = 0;
+    try {
+      for (const id of fieldFor(game, r)) {
+        const x = runnerFromNpc(game, s.world.npcs[id]);
+        top = Math.max(top, scoreStats(game, x.stats, x.apt, r.distCat, r.surface));
+      }
+    } catch (e) { return 1; }
+    const mine = scoreStats(game, s.stats, s.apt, r.distCat, r.surface) * (1 + 0.1 * Math.max(0, r.turn - s.time.turn) / 24);
+    const ratio = top ? mine / top : 1.2;
+    return Math.max(0.15, Math.min(3, (ratio - 0.85) * 10));
+  };
+  const pool = goalRaces(game, year).map((r) => ({ r, w: weight(r) }));
   const houses = rng.shuffle([...HOUSE_IDS]);
   const picked = [];
-  for (const r of races) {
-    if (picked.length >= 3) break;
-    if (picked.some((p) => p.turn === r.turn)) continue;
+  while (picked.length < 3) {
+    const open = pool.filter((x) => !picked.some((p) => p.turn === x.r.turn || p.race === x.r.id));
+    if (!open.length) break;
+    let t = rng.next() * open.reduce((a, x) => a + x.w, 0);
+    const { r } = open.find((x) => (t -= x.w) <= 0) || open[open.length - 1];
     picked.push({ year, house: houses[picked.length], race: r.id, name: r.name, turn: r.turn, status: null });
   }
   picked.sort((a, b) => a.turn - b.turn);
