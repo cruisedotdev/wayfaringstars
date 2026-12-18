@@ -149,7 +149,8 @@ export class BotIO {
     if (this.konig) { const k = this.konigHub(model); if (k) return k; }
     const entered = !race.locked && race.options.find((o) => o.elig.ok && s.career.entries.some((e) => e.raceId === o.race.id && e.year === s.time.year));
     if (entered && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: entered.race }; }
-    if (!race.locked && s.absTurn - this.stats.lastRaceTurn >= 2 && s.m.energy >= 45) {
+    // (König races her houses' races and G1s only: konigHub. The rest of her days are training.)
+    if (!this.konig && !race.locked && s.absTurn - this.stats.lastRaceTurn >= 2 && s.m.energy >= 45) {
       const best = this.pickRace(race.options.filter((o) => o.elig.ok).map((o) => o.race));
       if (best) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: best }; }
       const late = race.options.filter((o) => !o.elig.ok && o.elig.late && s.m.money > (o.elig.fee || 0) + 200000).map((o) => o.race);
@@ -210,7 +211,7 @@ export class BotIO {
     const g1 = s.absTurn - this.stats.lastRaceTurn >= 2 ? this.pickRace(ok.filter((o) => o.race.grade === 'G1').map((o) => o.race)) : null;
     // House Business every other turn at most (training matters too), unless the minimum is close.
     const min = target - 4;
-    const rested = s.absTurn - (this.lastBiz ?? -9) >= 2;
+    const rested = s.absTurn - (this.lastBiz ?? -9) >= (avg < min ? 2 : 3);
     const go = () => { this.lastBiz = s.absTurn; return { action: 'path:business' }; };
     if (biz && avg < min && (rested || s.time.turn >= 18)) return go();
     if (g1 && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: g1 }; }

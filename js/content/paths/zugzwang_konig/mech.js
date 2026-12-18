@@ -23,7 +23,6 @@ import * as C from './committee.js';
 
 const ABS = (year, turn) => (year - 2002) * 24 + turn;
 export const DEADLINE_ABS = ABS(C.DEADLINE.year, C.DEADLINE.turn);
-export const WAR_MONTHS = 18;
 
 // ── ending the career ──
 export function endCareer(game, by, why = null) {
@@ -114,8 +113,7 @@ export function turnStart(game) {
   else if (wm) {
     const front = Math.max(0, Math.min(100, (s.m.front ?? 50) + wm.delta));
     eff.m = { front: wm.delta };
-    if (wm.final) eff.flags.warEnd = wm.kind;
-    else if (front >= 100) eff.flags.warEnd = 'german';
+    if (front >= 100) eff.flags.warEnd = 'german';
     else if (front <= 0) eff.flags.warEnd = 'french';
   }
   // January: the houses name their races.
@@ -294,8 +292,7 @@ export function warMonth(game) {
   if (f.venusSaved && s.absTurn - f.warStartAbs >= 14) return { kind: 'peace' };
   const rng = new SeededRNG(`war-${s.seed}-${s.absTurn}`);
   const funded = f.warFundedAt != null && s.absTurn - f.warFundedAt <= 4;
-  // A war lasts a year and a half at most: then whoever holds more of the map has won it.
-  if (s.absTurn - f.warStartAbs >= WAR_MONTHS * 2) return { kind: (s.m.front ?? 50) >= 50 ? 'german' : 'french', delta: 0, final: true };
+  // No cap (PLAN §1, 82): it ends when the front reaches either end, however long that takes.
   // Funded, she usually wins it in a bit over a year; unfunded, she usually loses it.
   const [g, st] = funded ? [0.5, 0.25] : [0.25, 0.35];
   const r = rng.next();
