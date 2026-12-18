@@ -155,8 +155,15 @@ Calls Claude made where nothing above settles it (Soup can overrule any):
 - **Treasury** (thousands of €, only once she's Head): +30 + 4 × rating a month; the leash −25,
   the war −20 a month; FUND costs €100k (or ¥3,000,000 of her own).
 - **Venus left at Strasbourg** dies (retired in the sim); saved, she lives and can still be a partner.
-- **Decay**: before she's Head, −1 every 4 turns; as Head −1 a month, −1 more if she hasn't
-  touched that house in 8 turns, −1 more at war.
+- **Decay**: before she's Head, −1 every 4 turns, only for a house nobody has seen to in 8 turns
+  (her mother runs the rest); as Head −1 every two months for all, −1 a month more for a house
+  untouched in 8 turns, −1 a month more at war. Easy halves it.
+- **House Business**: going yourself is +6 (+8 in person after the Program); envoys are halved
+  before she's Head; paying is +9 for €80k from the treasury once she's Head.
+- **Balance target** (Soup: 90 "very hard, up to 4 years"): the sim bot, which picks session
+  choices at random, passes 2002 in most runs, usually stalls a few points short of 2004's 65, and
+  reached ~81–94 by June 2006 in the runs that survived. A player who picks session choices for the
+  houses and spends the treasury should clear the minimums and have a real shot at 90.
 - **The vote** can only be called while she's Head, the rating is 3 or lower, not at war, and not
   within 12 turns of the last one.
   Each house votes for her at 45% or more; five against and she's out (houses_text.js `FOR_AT`).

@@ -146,8 +146,7 @@ export class BotIO {
     if (s.injury) return { action: s.m.money > 20000 || s.time.phase === 'program' ? 'clinic' : 'rest' };
     // Race if a winnable race is available and we haven't raced in the last turn.
     const race = act('race');
-    const goalRace = this.konig && !race.locked && race.options.find((o) => o.elig.ok && (s.kp?.goals || []).some((g) => g.year === s.time.year && !g.status && g.race === o.race.id));
-    if (goalRace) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: goalRace.race }; }
+    if (this.konig) { const k = this.konigHub(model); if (k) return k; }
     const entered = !race.locked && race.options.find((o) => o.elig.ok && s.career.entries.some((e) => e.raceId === o.race.id && e.year === s.time.year));
     if (entered && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: entered.race }; }
     if (!race.locked && s.absTurn - this.stats.lastRaceTurn >= 2 && s.m.energy >= 45) {
@@ -158,7 +157,6 @@ export class BotIO {
       if (lb) { this.stats.lastRaceTurn = s.absTurn; this.stats.late++; return { action: 'race', race: lb, late: true }; }
     }
     if (s.m.energy < 45) return { action: 'rest' };
-    if (this.konig) { const k = this.konigHub(model); if (k) return k; }
     if (s.m.stress > (this.o.strong ? 55 : 65)) return { action: 'outing', dest: 'quiet' };
     const therapy = model.actions.find((a) => a.id === 'path:therapy');
     if (therapy && !therapy.locked && this.r() < 0.15) return { action: 'path:therapy' };
@@ -188,8 +186,8 @@ export class BotIO {
     }
     return { action: 'train', stat: bestStat };
   }
-  // König: fund the war monthly when the treasury allows (the War Map's button), and spend days on
-  // House Business when the committee is slipping.
+  // König: the houses' races first, then winnable G1s, then House Business when the committee is
+  // behind where it needs to be; fund the war monthly when the treasury allows (the War Map's button).
   konigHub(model) {
     const s = this.g.state;
     const path = this.g.path;
@@ -198,14 +196,25 @@ export class BotIO {
       const a = (war.actions?.(this.g) || [])[0];
       if (a) { const msg = a.run(this.g); if (this.o.verbose) console.log(`  · ${msg}`); }
     }
-    const biz = model.actions.find((a) => a.id === 'path:business' && !a.locked);
-    if (!biz) return null;
-    const m = s.m;
+    const race = model.actions.find((a) => a.id === 'race');
+    const ok = race && !race.locked ? race.options.filter((o) => o.elig.ok) : [];
+    const goal = ok.find((o) => (s.kp?.goals || []).some((g) => g.year === s.time.year && !g.status && g.race === o.race.id));
+    if (goal && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: goal.race }; }
+    if (s.m.energy < 40) return { action: 'rest' };
+    // Pressure builds on stress: keep stress down first.
+    if (s.m.stress >= (this.o.strong ? 45 : 55) || (s.m.pressure ?? 0) >= 60 && s.m.stress >= 30) return { action: 'outing', dest: 'quiet' };
     const meters = Object.keys(path.meters || {}).filter((k) => /^h[A-Z]/.test(k));
-    const avg = meters.reduce((a, k) => a + (m[k] ?? 0), 0) / Math.max(1, meters.length);
-    const min = s.time.phase === 'program' ? { 2002: 50, 2003: 55, 2004: 65 }[s.time.year] ?? 50 : 90;
-    const p = avg < min + 3 ? 0.75 : avg < min + 10 ? 0.45 : 0.2;
-    if (this.r() < (this.o.strong ? Math.min(0.9, p + 0.15) : p)) return { action: 'path:business' };
+    const avg = meters.reduce((a, k) => a + (s.m[k] ?? 0), 0) / Math.max(1, meters.length);
+    const target = s.time.phase === 'program' ? ({ 2002: 50, 2003: 55, 2004: 65 }[s.time.year] ?? 50) + 4 : 92;
+    const biz = model.actions.find((a) => a.id === 'path:business' && !a.locked);
+    const g1 = s.absTurn - this.stats.lastRaceTurn >= 2 ? this.pickRace(ok.filter((o) => o.race.grade === 'G1').map((o) => o.race)) : null;
+    // House Business every other turn at most (training matters too), unless the minimum is close.
+    const min = target - 4;
+    const rested = s.absTurn - (this.lastBiz ?? -9) >= 2;
+    const go = () => { this.lastBiz = s.absTurn; return { action: 'path:business' }; };
+    if (biz && avg < min && (rested || s.time.turn >= 18)) return go();
+    if (g1 && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: g1 }; }
+    if (biz && rested && (avg < target || this.r() < 0.25)) return go();
     return null;
   }
   expand(a) {

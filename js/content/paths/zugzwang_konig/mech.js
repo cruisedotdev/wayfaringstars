@@ -211,7 +211,8 @@ export function businessBeats(game, BUSINESS) {
     const lines = BUSINESS[h.id] || {};
     const sub = [];
     const tag = (who) => (who === 'zange' && h.id !== 'beowulf' ? { [h.meter]: scale(2), hBeowulf: 1 } : who === 'luft' && (h.id === 'geriat' || h.id === 'beowulf') ? { [h.meter]: -2 } : null);
-    sub.push({ text: 'Go yourself.', do: { m: { [h.meter]: scale(6), energy: -10, stress: 3 } },
+    // Going yourself isn't halved: a call from the heiress counts. In person, after the Program, more.
+    sub.push({ text: 'Go yourself.', do: { m: { [h.meter]: s.time.phase === 'post' ? 8 : 6, energy: -10, stress: 3 } },
       then: [pick(lines.visit) || `You spend the day at ${h.name}.`] });
     for (const e of envoys) {
       const m = tag(e.id) || { [h.meter]: scale(e.v) };

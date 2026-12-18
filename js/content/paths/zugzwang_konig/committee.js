@@ -5,8 +5,9 @@
 //   rating   0–10: a minor house gives 1 point at 50+, a major one (Beowulf, Fritz) 2 points at 65+.
 //   average  of the eight. At Late December it must be at least the year's minimum (50 / 55 / 65),
 //            or the run ends. After the Program the goal is a 90 average, by Late June 2006.
-//   decay    while Spießkönig lives, −1 a house every two months; once König is Head, −1 a month,
-//            and one more for a house nobody has done anything for in four months.
+//   decay    while Spießkönig lives, −1 every two months, only for a house nobody has done anything
+//            for in four months. Once König is Head: −1 every two months for all, −1 a month more for
+//            the neglected ones, −1 a month more at war. Easy halves it.
 //   goals    every January three houses each name a G1 she can run this year. Win it: +8. Second or
 //            third: −5. Anything else, or not running it: −15.
 //   tastes   race results move the houses that care about them (raceTaste), and so does who she
@@ -15,6 +16,7 @@
 // Mechanics only. The words (sessions, house business, sabotage, the vote) are in houses_text.js.
 import { SeededRNG } from '../../../engine/rng.js';
 import { agesOk } from '../../../engine/races.js';
+import { difficultyId } from '../../../engine/difficulty.js';
 
 export const HOUSES = [
   { id: 'beowulf', meter: 'hBeowulf', name: 'House Beowulf', short: 'Beowulf', head: 'heinrich', major: true, start: 30,
@@ -209,15 +211,20 @@ export function decay(game) {
   const war = atWar(game);
   const funded = war && s.flags.warFundedAt != null && s.absTurn - s.flags.warFundedAt <= 4;
   const leashPaid = s.flags.zRoute === 'leash' && !s.flags.leashUnpaid;
+  const untouched = (h) => s.absTurn - (k.touch[h.id] ?? -99) > 8;
+  // Easy: the houses forget her half as fast.
+  if (difficultyId(game) === 'easy' && s.absTurn % 8 >= 4) return eff;
   if (!s.flags.head) {
-    if (s.absTurn % 4 === 3) for (const h of HOUSES) eff[h.meter] = -1;
+    // Her mother runs them: only the houses nobody has seen to in a while slip.
+    if (s.absTurn % 4 === 3) for (const h of HOUSES) if (untouched(h)) eff[h.meter] = -1;
   } else if (s.time.turn % 2 === 1) {
     for (const h of HOUSES) {
-      let v = -1;
-      if (s.absTurn - (k.touch[h.id] ?? -99) > 8) v -= 1;
+      // Every other month for all of them; every month for the neglected; more at war.
+      let v = s.time.turn % 4 === 1 ? -1 : 0;
+      if (untouched(h)) v -= 1;
       if (war) v -= 1;
       if (h.id === 'beowulf' && (funded || leashPaid)) v = leashPaid ? 1 : 0;
-      eff[h.meter] = v;
+      if (v) eff[h.meter] = v;
     }
   }
   return eff;

@@ -25,7 +25,10 @@ const OUT = new URL('../presets/tracen-template.json', import.meta.url);
 const T = (f) => new URL(`../docs/editor/template/${f}`, import.meta.url);
 
 const COHORT = ['khan', 'konig', 'caviar', 'manowar', 'flight', 'flora'];
-const LEFT_OUT = new Set(['luft', 'zange', 'linder', 'grandmother', 'grandfather', 'audiologist', 'voice', 'whisper1', 'whisper2']);
+const LEFT_OUT = new Set(['luft', 'zange', 'linder', 'grandmother', 'grandfather', 'audiologist', 'voice', 'whisper1', 'whisper2',
+  // König's career (2.1.2): the committee heads and the voices of her house and her war.
+  'heinrich', 'margarethe', 'anselm', 'konrad', 'ilse', 'walburga', 'ottokar', 'hedwig',
+  'knight', 'guard', 'secretary', 'negotiator', 'officer', 'minister', 'judge']);
 const ROLES = new Set(['director', 'trainer', 'announcer', 'reporter', 'bartender', 'stranger', 'clerk', 'nurse']);
 // Text that leans on Lüft's story. Matching entries are dropped.
 const HERS = /L[üu]ft|Eureka|Koni'|Cavi'|\bsister\b|Ibaraki|grandm|grandf|grandparents|Zange|Linder|hyperacus|earplug|\bnoise\b|Dr\.? Ono|Bavaria|your pillow|your side of|room 214|stepmother|oath|exile|Duchess|your ears|keep it down|morning prayer|on your desk|windowsill/i;
@@ -120,7 +123,7 @@ function cameos(cast) {
   const known = new Set([...Object.keys(cast), ...ROLES, 'me', 'player']);
   const out = [];
   let dropped = 0;
-  for (const e of base.events.filter((x) => x.path && x.pool && LIFE_POOL.test(x.pool))) {
+  for (const e of base.events.filter((x) => x.path === 'eureka_luft' && x.pool && LIFE_POOL.test(x.pool))) {
     const { path, ...ev } = e;
     const speakers = [...(JSON.stringify(ev.beats || []) || '').matchAll(/"([a-z_0-9]+): /g)].map((m) => m[1]).filter((s) => base.cast[s]);
     const { id, ...body } = ev;
