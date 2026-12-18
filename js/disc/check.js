@@ -58,6 +58,8 @@ export function checkWorld(content, { source = '' } = {}) {
   const shared = new Set([...metersOf.get(anyGame)].filter((k) => [...metersOf.values()].every((set) => set.has(k))));
   // Expressions may name any meter some career has.
   const meterIds = new Set([...metersOf.values()].flatMap((set) => [...set]));
+  // Other names an expression may read (defined before the event loop: conditions use them too).
+  const KNOWN_NAMES = new Set(['year', 'turn', 'month', 'careerYear', 'programYear', 'age', 'absTurn', 'phase', 'status', 'hail', 'house', 'style', 'value', ...Object.values(TRIGGERS).flatMap((t) => t.vars)]);
 
   function checkEffects(eff, where, game = null) {
     if (!eff || typeof eff === 'function') return;
@@ -181,7 +183,6 @@ export function checkWorld(content, { source = '' } = {}) {
   for (const ws of content.worldScript || []) { if (!raceIds.has(ws.race)) err('WORLD_SCRIPT', `unknown race ${ws.race}`); for (const id of ws.order) if (!cast[id]) err('WORLD_SCRIPT', `unknown cast ${id}`); }
 
   // Expressions (engine/expr.js): must compile; names it can't place read as 0, so warn.
-  const KNOWN_NAMES = new Set(['year', 'turn', 'month', 'careerYear', 'programYear', 'age', 'absTurn', 'phase', 'status', 'hail', 'house', 'style', 'value', ...Object.values(TRIGGERS).flatMap((t) => t.vars)]);
   function checkExpr(src, where) {
     try { compileExpr(src); } catch (e) { err(where, `expression "${src}": ${e.message}`); return; }
     for (const n of exprNames(src)) {

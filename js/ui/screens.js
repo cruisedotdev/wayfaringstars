@@ -345,6 +345,7 @@ const CHANGELOG = [
     'the leaderboard moves on its own now: hot streaks, slumps, injuries and comebacks, with news lines (the top 5 barely move)',
     'the codex marks which difficulties you got each ending on (E / S / D)',
     'König is a year older now (17 in 2002), and Linder remembers right who walked first',
+    'fixed the disc checker crashing on scenes whose condition is an expression',
   ] },
   { version: '2.0.2', notes: [
     'custom races can now be goals: pick any race (your own too) and the place she needs, for Program goals or career objectives',
