@@ -13,6 +13,8 @@ export class BotIO {
     this.rnd = rnd;
     this.stats = { races: 0, wins: 0, yearSnapshots: [], reviews: [], events: {}, choices: 0, lastRaceTurn: -9, evenings: {}, invites: 0, recaps: 0, free: 0, late: 0, maxDebt: 0, maxStress: 0, breaking: 0 };
     this.freeTurn = -1; this.freeCount = 0;
+    // König's career has a committee to keep (paths/zugzwang_konig); Lüft's bot is unchanged.
+    this.konig = game.path.id === 'zugzwang_konig';
   }
   r() { return this.rnd(); }
   async sceneStart(m) {
@@ -46,10 +48,17 @@ export class BotIO {
     const s = this.g.state;
     if (s.time.phase !== 'pre' && s.time.phase !== 'ended' && qteOn(this.g) && (s.time.turn + 1) % 4 === 0 && s.time.step === 'evening') (this.stats.qteWins ||= new Set()).add(qteWindow(this.g));
   }
-  async choose({ options }) {
+  async choose({ prompt, options }) {
     this.stats.choices++;
     const open = options.map((o, i) => ({ o, i })).filter((x) => !x.o.locked);
     if (this.o.random) return open[Math.floor(this.r() * open.length)].i;
+    // König's House Business: see to the unhappiest house, and pay when the treasury can.
+    if (this.konig && prompt === 'Which house?') return open.map((x) => ({ ...x, v: Number((/· (\d+)%/.exec(x.o.text) || [])[1] ?? 100) })).sort((a, b) => a.v - b.v)[0].i;
+    if (this.konig && prompt === 'How?') {
+      const pay = open.find((x) => /^Pay for/.test(x.o.text) && (this.g.state.m.treasury ?? 0) > 250);
+      const self = open.find((x) => /^Go yourself/.test(x.o.text));
+      return (pay || self || open[0]).i;
+    }
     // Prefer options with good odds, else random.
     let good = open.filter((x) => x.o.odds == null || x.o.odds > 0.5);
     // --strong turns down the bottle when it has any other choice.
@@ -66,6 +75,12 @@ export class BotIO {
     const myScore = (r) => scoreStats(this.g, s.stats, s.apt, r.distCat, r.surface);
     // Enter any open G1/G2 that looks winnable (a player planning ahead), up to 3 in hand.
     const held = s.career.entries.length;
+    // König: the houses' races first (s.kp.goals, paths/zugzwang_konig/committee.js).
+    if (this.konig) {
+      const want = new Set((s.kp?.goals || []).filter((g) => g.year === s.time.year && !g.status).map((g) => g.race));
+      const e = (model.entries || []).find((x) => want.has(x.race.id) && !x.entered && x.open && !x.block && x.elig?.ok && x.year === s.time.year);
+      if (e) return go({ op: 'register', raceId: e.race.id, year: e.year });
+    }
     if (held < 3) {
       const cands = (model.entries || []).filter((e) => !e.entered && e.open && !e.block && e.elig?.ok && !(this.skipEntry ||= new Set()).has(`${e.race.id}-${e.year}`));
       for (const e of cands) {
@@ -131,6 +146,8 @@ export class BotIO {
     if (s.injury) return { action: s.m.money > 20000 || s.time.phase === 'program' ? 'clinic' : 'rest' };
     // Race if a winnable race is available and we haven't raced in the last turn.
     const race = act('race');
+    const goalRace = this.konig && !race.locked && race.options.find((o) => o.elig.ok && (s.kp?.goals || []).some((g) => g.year === s.time.year && !g.status && g.race === o.race.id));
+    if (goalRace) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: goalRace.race }; }
     const entered = !race.locked && race.options.find((o) => o.elig.ok && s.career.entries.some((e) => e.raceId === o.race.id && e.year === s.time.year));
     if (entered && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: entered.race }; }
     if (!race.locked && s.absTurn - this.stats.lastRaceTurn >= 2 && s.m.energy >= 45) {
@@ -141,6 +158,7 @@ export class BotIO {
       if (lb) { this.stats.lastRaceTurn = s.absTurn; this.stats.late++; return { action: 'race', race: lb, late: true }; }
     }
     if (s.m.energy < 45) return { action: 'rest' };
+    if (this.konig) { const k = this.konigHub(model); if (k) return k; }
     if (s.m.stress > (this.o.strong ? 55 : 65)) return { action: 'outing', dest: 'quiet' };
     const therapy = model.actions.find((a) => a.id === 'path:therapy');
     if (therapy && !therapy.locked && this.r() < 0.15) return { action: 'path:therapy' };
@@ -169,6 +187,26 @@ export class BotIO {
       if (sc > bestScore) { bestScore = sc; bestStat = o.stat; }
     }
     return { action: 'train', stat: bestStat };
+  }
+  // König: fund the war monthly when the treasury allows (the War Map's button), and spend days on
+  // House Business when the committee is slipping.
+  konigHub(model) {
+    const s = this.g.state;
+    const path = this.g.path;
+    const war = path.panels?.find((p) => p.id === 'war');
+    if (s.flags.warOn && !s.flags.warEnd && war && s.flags.warFundedAt !== s.absTurn && s.time.turn % 2 === 0 && (s.m.treasury ?? 0) >= 150) {
+      const a = (war.actions?.(this.g) || [])[0];
+      if (a) { const msg = a.run(this.g); if (this.o.verbose) console.log(`  · ${msg}`); }
+    }
+    const biz = model.actions.find((a) => a.id === 'path:business' && !a.locked);
+    if (!biz) return null;
+    const m = s.m;
+    const meters = Object.keys(path.meters || {}).filter((k) => /^h[A-Z]/.test(k));
+    const avg = meters.reduce((a, k) => a + (m[k] ?? 0), 0) / Math.max(1, meters.length);
+    const min = s.time.phase === 'program' ? { 2002: 50, 2003: 55, 2004: 65 }[s.time.year] ?? 50 : 90;
+    const p = avg < min + 3 ? 0.75 : avg < min + 10 ? 0.45 : 0.2;
+    if (this.r() < (this.o.strong ? Math.min(0.9, p + 0.15) : p)) return { action: 'path:business' };
+    return null;
   }
   expand(a) {
     switch (a.id) {

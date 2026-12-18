@@ -116,6 +116,8 @@ export default {
   drinkOptionAt: 0,
   hideActions: ['work'],
   scopedChatter: true,
+  // Shared events written for Lüft's life (her ears, Hisame, the stairs from below); discs keep them.
+  skipShared: ['out.shrine', 'out.library', 'out.arcade', 'train.trainer', 'rest.nightmare'],
 
   // Her career's version of the shared cast (engine/game.js contentFor).
   content: {
@@ -124,14 +126,16 @@ export default {
       luft: {
         racer: {
           cy2002: 1,
-          peak: { speed: 905, stamina: 900, strength: 870, willpower: 880, intelligence: 900, charisma: 700 },
+          peak: { speed: 945, stamina: 935, strength: 900, willpower: 920, intelligence: 935, charisma: 720 },
           apt: { turf: 'A', dirt: 'D', sprint: 'D', mile: 'B', medium: 'A', long: 'B' },
           style: 'stalker', traits: [],
           circuit: { default: 'JP' },
           schedule: {
-            2002: ['asahi-hai-futurity-stakes'],
+            // Late starter: no graded race in 2002; graded wins in 2003 (the attack costs her autumn);
+            // a G1 and the world's top 30 by the end of 2004.
+            2002: ['tokyo-sports-hai-nisai-stakes'],
             2003: ['yayoi-sho', 'satsuki-sho', 'kyoto-shimbun-hai', 'kobe-shimbun-hai', 'kikuka-sho'],
-            2004: ['sankei-osaka-hai', 'takarazuka-kinen', 'sapporo-kinen', 'tenno-sho-autumn', 'queen-elizabeth-ii-commemorative-cup', 'arima-kinen'],
+            2004: ['kyoto-kinen', 'sankei-osaka-hai', 'meguro-kinen', 'takarazuka-kinen', 'sapporo-kinen', 'mainichi-okan', 'tenno-sho-autumn', 'arima-kinen'],
             auto: 0.35,
           },
         },
@@ -147,6 +151,11 @@ export default {
         mailRate: (game, b) => (b.bond >= 50 ? 0.04 + (b.bond - 50) / 500 : 0),
         decline: { bond: { luft: -1 } },
         peek: 'Socialize',
+      },
+      // Man O' War: König wins nearly every week, so news alone can't keep her at the door.
+      manowar: {
+        reach: (game) => { const f = game.state.flags; return f.mowDropped ? 0 : f.mowFriend ? 0.3 : (f.mowNews || 0) >= 1 ? 0.3 : 0.14; },
+        mailRate: (game) => { const f = game.state.flags; return f.mowDropped ? 0.02 : 0.04 + (f.mowFriend ? 0.05 : 0) + ((f.mowNews || 0) >= 1 ? 0.06 : 0); },
       },
       venus: {
         social: 0.4, train: 2, rest: 0.5, out: 0.5,
@@ -237,6 +246,8 @@ export default {
     { id: 'konig.pressure.trainFail', trigger: 'trainFail', do: { m: { pressure: { expr: 'injured ? 9 : 5' } } } },
     // Lüft at graduation (read before the hailing).
     { id: 'konig.luft.verdict', trigger: 'yearEnd', quiet: true, when: { all: [{ phase: 'program' }, { programYear: 3 }] }, do: { fn: (ctx) => { M.luftVerdict(ctx.game); } } },
+    // …and the scene for it, after the graduation (luft.js konig.luft.verdict).
+    { id: 'konig.luft.verdictScene', trigger: 'graduation', play: 'konig.luft.verdict' },
     // The year's minimum.
     { id: 'konig.yearMin', trigger: 'yearEnd', quiet: true, do: { fn: (ctx) => { M.yearEndCheck(ctx.game); } } },
     // Anything that ends the career, last thing every turn.
@@ -271,6 +282,8 @@ export default {
   raceLock(game, race) {
     const f = game.state.flags;
     if (f.funeralAway) return 'Home in Bavaria for the funeral';
+    // The 2003 Star Exchange Cup is the night of the attack (zange.js konig.zange.attack).
+    if (race.id === 'star-exchange-cup' && game.state.time.year === 2003 && game.state.seen['konig.zange.attack']) return 'Run already';
     if (C.atWar(game) && C.isFrench(race.id)) return 'France is at war with you';
     return null;
   },
@@ -291,7 +304,7 @@ export default {
   // Seat 1 hails the house: she is the house (PLAN §1, 48).
   hailForced: () => ({ hail: 'house', reason: 'You are the house.' }),
   hailOptions: [
-    { id: 'house', replaces: 'house', hail: 'house', text: 'Hail Königsstätten Bayern. Go home and take the crown.', hint: 'Head of Estate · the committee in person · Europe' },
+    { id: 'house', replaces: 'house', hail: 'house', text: 'Hail Königsstätten Bayern. Go home and take the crown.', hint: 'Head of Estate · the committee in person · Europe', then: 'konig.y3.hailed' },
   ],
   hailStanding: { house: 10 },
 
@@ -300,11 +313,12 @@ export default {
     when: { phase: 'post' },
     with: {
       linder: true,
-      luft: { flag: 'luftHail', eq: 'house' },
+      // A war recall brings König home early; the others finish the Program first (end of 2004).
+      luft: { all: [{ flag: 'luftHail', eq: 'house' }, { calYear: { gte: 2005 } }] },
       zange: { flag: 'zWithKonig' },
-      caviar: { flag: 'partner', eq: 'caviar' },
+      caviar: { all: [{ flag: 'partner', eq: 'caviar' }, { calYear: { gte: 2005 } }] },
       venus: { flag: 'venusVisit' },
-      khan: { flag: 'khanWithLuft', eq: 'house' },
+      khan: { all: [{ flag: 'khanWithLuft', eq: 'house' }, { calYear: { gte: 2005 } }] },
     },
     reason: 'In Japan.',
     drinkLabels: { machine: 'A bottle from the cellar', bar: 'The Gasthaus in the village' },
@@ -324,7 +338,8 @@ export default {
   mornings: firstOf('mornings'),
   eveningText: firstOf('eveningText'),
   sendHome: { to: 'the staff fund at the Institute' },
-  callHome: { label: 'Call Bavaria', desc: 'Call home. Lowers stress.', cost: 2500, title: 'BAVARIA, LONG DISTANCE' },
+  // Home is Bavaria during the Program; once she lives there, the far end of the line is Japan (life.js).
+  callHome: { label: (game) => (game.state.time.phase === 'post' ? 'Call Japan' : 'Call Bavaria'), desc: (game) => (game.state.time.phase === 'post' ? 'Call Tracen. Lowers stress.' : 'Call home. Lowers stress.'), cost: 2500, title: (game) => (game.state.time.phase === 'post' ? 'JAPAN, LONG DISTANCE' : 'BAVARIA, LONG DISTANCE') },
   reactions: {
     gateRefusal: { worth: -3 },
     inquiry: { honor: -3 },

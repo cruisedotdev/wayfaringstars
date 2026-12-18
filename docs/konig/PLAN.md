@@ -32,7 +32,7 @@ Read this whole file before any König pass. Don't re-ask §1.
 | 19 | WS review | **None** for König. The Program never expels her; expulsion **can't happen**. |
 | 20 | Seat/room/trainer | **Seat 1**, **Room 216** with Caviar (two doors from Lüft and Khan's 214), trained by **Moka Linder**. |
 | 21 | Hierarchy | **Königsstätten Bayern = the 9 houses + the Akademi.** House König is the head house. **"The elders" in Lüft's story = this committee** of house heads. |
-| 22 | House heads | **Soup will name them.** Until then: placeholder speakers per house (rename in cast.js). |
+| 22 | House heads | ~~Soup will name them.~~ Superseded by 105: Claude names them, except Heinrich Beowulf; Moka takes House Linder after the Program. |
 | 23 | Who ordered the stairs | **Beowulf's head + Geriat's purist elders**, a blood-purity bloc; the order went through Beowulf's satellite school. |
 | 24 | Approval rating | Minor houses: **1 point at 50%+**. Majors (Beowulf, Fritz): **2 points at 65%+, nothing below**. Max 10. |
 | 25 | Year minimums | **Average** appeasement of the other 8 houses at Late December: **50** (2002), **55** (2003), **65** (2004). Miss = bad ending. Then **90 average** to end the game, deadline **1.5 years after the Program** (mid-2006). |
@@ -44,7 +44,7 @@ Read this whole file before any König pass. Don't re-ask §1.
 | 31 | Penalties (low appeasement) | **Sabotage events**, a **no-confidence vote** when the approval rating is very low (≤3), **locked choices**. (Not: extra decay from low houses.) |
 | 32 | Treasury | A separate **House Treasury** meter (house income + her prize share once Head). Personal money for shopping/gifts/dates. Before she's Head: only small personal gifts to houses. |
 | 33 | Time cost | **Nothing forced.** Sessions are free scenes; only House Business costs a day. |
-| 34 | Honor | Kept: **her name in the house** (codex, dignity, scandals). Separate from appeasement; low Honor makes houses harder to please. "Do it yourself" in the war crushes it. |
+| 34 | Honor | Kept: **her name in the house** (codex, dignity, scandals). Separate from appeasement; low Honor makes houses harder to please. ("Do it yourself" in the war: removed, see 77.) |
 | 35 | König's meters | **Self-worth** (starts high, degrades), **Pressure** (= Lüft's Fracture renamed, same mechanics), **vices** (alcohol, gambling at 0; **the vice meters stay hidden until she first drinks/gambles**). No hyperacusis/adaptation, no inner voice. |
 | 36 | Vice entry | **Evening options** (Drink, betting hall) are in the evening menu from day one. |
 | 37 | Pressure 100 | **Straight to The Broken.** |
@@ -143,4 +143,22 @@ Read this whole file before any König pass. Don't re-ask §1.
 
 ## 3. Open questions
 
-(Filled as rounds go.)
+Calls Claude made where nothing above settles it (Soup can overrule any):
+
+- **Pressure or alcohol maxing during the war** ends it as the Penitent's text, not the Broken: the
+  war is already the ending. (mech.js `endChecks`: the war check runs first.)
+- **House goals**: won +8, placed 2nd–3rd ("near") −5, missed −15 (the −15 is Soup's). Three a year,
+  picked each January from the season's G1s; none in the funeral month (2003, turns 13–15).
+- **Boons and sours**: a house at 70+ gives its boon (Linder training ×1.1, Schulz −1 stress a
+  turn, Fritz money every month, Müller and Asche race-day edges, Beowulf cuts sabotage from 20% to
+  8%); under 25 it sours (it can sabotage her; Auzmuerzer's bad hotels cost stamina on race day).
+- **Treasury** (thousands of €, only once she's Head): +30 + 4 × rating a month; the leash −25,
+  the war −20 a month; FUND costs €100k (or ¥3,000,000 of her own).
+- **Venus left at Strasbourg** dies (retired in the sim); saved, she lives and can still be a partner.
+- **Decay**: before she's Head, −1 every 4 turns; as Head −1 a month, −1 more if she hasn't
+  touched that house in 8 turns, −1 more at war.
+- **The vote** can only be called while she's Head, the rating is 3 or lower, not at war, and not
+  within 12 turns of the last one.
+  Each house votes for her at 45% or more; five against and she's out (houses_text.js `FOR_AT`).
+- **House changes** show as chips after a choice (`chip: true` on the hidden house meters), and
+  session choices name who goes up or down in their hints.

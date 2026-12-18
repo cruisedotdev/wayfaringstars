@@ -19,6 +19,8 @@ export function eventById(game, id) {
 function allowed(game, ev, ctx) {
   const s = game.state;
   if (ev.path && ev.path !== s.pathId) return false;
+  // A career can leave out shared events that don't fit it (path.skipShared).
+  if (!ev.path && game.path.skipShared?.includes(ev.id)) return false;
   const once = ev.once ?? !ev.pool;
   if (once && s.seen[ev.id]) return false;
   if (ev.cooldown && (s.cooldown[ev.id] ?? -1) > s.absTurn) return false;
@@ -99,6 +101,7 @@ export function explainEvent(game, ev) {
   const out = [];
   const row = (ok, text) => out.push({ ok, text });
   if (ev.path && ev.path !== s.pathId) row(false, 'Belongs to another career');
+  if (!ev.path && game.path.skipShared?.includes(ev.id)) row(false, 'This career leaves it out');
   if (ev.ending) row(false, 'An ending: plays only when the career ends');
   if (ev.at) row(atMatches(ev.at, s), `Date: ${JSON.stringify(ev.at)} (now: ${s.time.phase}, year ${s.time.year}, turn ${s.time.turn})`);
   else if (ev.trigger) row(null, `Plays at the moment "${ev.trigger}"`);

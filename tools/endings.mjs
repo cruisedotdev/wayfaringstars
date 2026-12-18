@@ -23,6 +23,18 @@ const SCENARIOS = {
     'luft.end.summit': (s) => { s.career.hail = 'tracen'; s.flags.worldNo1 = true; s.career.peak.world = 1; },
     'luft.end.gray': (s) => { s.career.hail = 'tracen'; },
   },
+  // König (paths/zugzwang_konig/mech.js endCareer sets endBy / failWhy, then resolves).
+  zugzwang_konig: {
+    'konig.end.checkmated': (s) => { s.flags.endBy = 'crown'; s.flags.luftEnd = 'crown'; s.flags.crownLost = true; },
+    'konig.end.kaiser': (s) => { s.flags.endBy = 'war'; s.flags.warOn = true; s.flags.warEnd = 'german'; s.flags.venusLeft = true; },
+    'konig.end.forgiven': (s) => { s.flags.endBy = 'war'; s.flags.warOn = true; s.flags.warEnd = 'peace'; s.flags.venusSaved = true; },
+    'konig.end.penitent': (s) => { s.flags.endBy = 'war'; s.flags.warOn = true; s.flags.warEnd = 'french'; s.flags.venusLeft = true; },
+    'konig.end.cruel': (s) => { s.flags.endBy = 'ninety'; s.m.hBeowulf = 96; s.flags.zRoute = 'leash'; s.flags.zWithKonig = true; s.flags.crowned = true; },
+    'konig.end.canon': (s) => { s.flags.endBy = 'ninety'; s.flags.luftEnd = 'canon'; s.flags.luftHail = 'free'; s.flags.zRoute = 'rehab'; s.flags.schoolExposed = true; s.flags.partner = 'caviar'; s.flags.crowned = true; },
+    'konig.end.uniter': (s) => { s.flags.endBy = 'ninety'; s.flags.luftEnd = 'home'; s.flags.luftHail = 'house'; s.flags.crowned = true; },
+    'konig.end.ungovernable': (s) => { s.flags.endBy = 'fail'; s.flags.failWhy = 'deadline'; s.flags.partner = 'venus'; s.career.rank.world = 1; s.flags.crowned = true; },
+    'konig.end.broken': (s) => { s.flags.endBy = 'fail'; s.flags.failWhy = 'alcohol'; s.m.alcohol = 92; },
+  },
 };
 
 function swapSilence(s) { s.traits = s.traits.filter((t) => t !== 'hyperacusis'); s.traits.push('silence'); }
@@ -35,7 +47,7 @@ for (const [pid, endings] of Object.entries(SCENARIOS)) {
   for (const [id, setup] of Object.entries(endings)) {
     const game = Game.create(content, pid, 7);
     const s = game.state;
-    s.traits.push('hyperacusis');
+    if (pid === 'eureka_luft') s.traits.push('hyperacusis');
     s.time.phase = 'post'; s.career.peak = { region: 40, nation: 80, continent: 150, world: 40 };
     setup(s, game);
     const got = resolveEnding(game);

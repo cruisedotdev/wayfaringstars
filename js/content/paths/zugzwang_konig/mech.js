@@ -23,6 +23,7 @@ import * as C from './committee.js';
 
 const ABS = (year, turn) => (year - 2002) * 24 + turn;
 export const DEADLINE_ABS = ABS(C.DEADLINE.year, C.DEADLINE.turn);
+export const WAR_MONTHS = 18;
 
 // ── ending the career ──
 export function endCareer(game, by, why = null) {
@@ -73,7 +74,8 @@ export function endChecks(game) {
   if (f.warEnd) return endCareer(game, 'war');
   // After the coronation, a 90 average ends it at once. (Not at war: the war decides.)
   if (f.crowned && !C.atWar(game) && C.average(game) >= C.NINETY) return endCareer(game, 'ninety');
-  if (f.crowned && !C.atWar(game) && s.absTurn >= DEADLINE_ABS) return endCareer(game, 'fail', 'deadline');
+  // The deadline holds even if she was never crowned (a recall that skipped it, a scene that didn't play).
+  if (!C.atWar(game) && s.absTurn >= DEADLINE_ABS) return endCareer(game, C.average(game) >= C.NINETY ? 'ninety' : 'fail', 'deadline');
 }
 
 // Late December (rule 'yearEnd'): the year's minimum.
@@ -112,7 +114,8 @@ export function turnStart(game) {
   else if (wm) {
     const front = Math.max(0, Math.min(100, (s.m.front ?? 50) + wm.delta));
     eff.m = { front: wm.delta };
-    if (front >= 100) eff.flags.warEnd = 'german';
+    if (wm.final) eff.flags.warEnd = wm.kind;
+    else if (front >= 100) eff.flags.warEnd = 'german';
     else if (front <= 0) eff.flags.warEnd = 'french';
   }
   // January: the houses name their races.
@@ -135,7 +138,8 @@ export function raceResult(game, rec) {
     // Wins land less the more of them she expects. Under 30, not at all.
     if (s.m.worth >= 30) eff.m.worth = rec.grade === 'G1' ? 1 : 0;
     if (s.flags.head) eff.m.treasury = { G1: 60, G2: 25, G3: 15 }[rec.grade] || 5;
-    eff.add.mowNews = 1;
+    // Man O' War hears about the big ones (cohort.js resets it once she's said something).
+    if (rec.grade === 'G1') eff.add.mowNews = 1;
   } else {
     eff.add.lossStreak = 1;
     let p = graded && rec.place >= 4 ? 8 : 4;
@@ -235,8 +239,9 @@ export function businessBeats(game, BUSINESS) {
 }
 
 // ── sessions (bimonthly) and penalties ──
-// Turn start, every other month: the session (pool konig.session). Sabotage: a house under 25 may
-// act against her, about once a season (pool konig.sabotage:<house>); House Beowulf, pleased, keeps
+// Turn start, every other month: the session (flag sessionNow; houses_text.js
+// konig.session.*). Sabotage: a house under 25 may act against her, about once a season (flag
+// sabotage = the house; konig.house.sabotage.<house>); House Beowulf, pleased, keeps
 // most of it off her. The vote: rating ≤3 once she's Head (event konig.vote).
 export const sessionDue = (game) => {
   const s = game.state;
@@ -260,7 +265,7 @@ export const voteDue = (game) => {
 
 // ── the war (PLAN §1, 77–87) ──
 // The front: 0 = French victory, 100 = German victory; 50 at the start. Monthly a roll picks how the
-// month went (pool konig.war:german / :stalemate / :french); funding in the last two months tilts it.
+// month went (flag warMonth = 'german' | 'stalemate' | 'french'; war.js); funding in the last two months tilts it.
 // Venus saved at Strasbourg: peace talks seven months in, always.
 export function warStart(game) {
   const s = game.state;
@@ -275,6 +280,7 @@ export function warStart(game) {
     s.career.status = 'graduate';
     s.time.phase = 'post';
     luftVerdict(game);
+    s.queue.push({ id: 'konig.luft.verdict', at: s.absTurn + 2 });
     s.career.hail = 'house';
     game.path.onHail?.(game, 'house');
   }
@@ -287,10 +293,13 @@ export function warMonth(game) {
   if (f.venusSaved && s.absTurn - f.warStartAbs >= 14) return { kind: 'peace' };
   const rng = new SeededRNG(`war-${s.seed}-${s.absTurn}`);
   const funded = f.warFundedAt != null && s.absTurn - f.warFundedAt <= 4;
-  const [g, st] = funded ? [0.55, 0.3] : [0.25, 0.35];
+  // A war lasts a year and a half at most: then whoever holds more of the map has won it.
+  if (s.absTurn - f.warStartAbs >= WAR_MONTHS * 2) return { kind: (s.m.front ?? 50) >= 50 ? 'german' : 'french', delta: 0, final: true };
+  // Funded, she usually wins it in a bit over a year; unfunded, she usually loses it.
+  const [g, st] = funded ? [0.5, 0.25] : [0.25, 0.35];
   const r = rng.next();
   const kind = r < g ? 'german' : r < g + st ? 'stalemate' : 'french';
-  const delta = kind === 'german' ? rng.int(6, 12) : kind === 'french' ? -rng.int(6, 12) : rng.int(-2, 2);
+  const delta = kind === 'german' ? rng.int(8, 15) : kind === 'french' ? -rng.int(8, 15) : rng.int(-2, 2);
   return { kind, delta };
 }
 export function fundWar(game, source) {

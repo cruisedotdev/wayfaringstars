@@ -151,6 +151,29 @@ Copy `paths/eureka_luft/` and edit `index.js`:
 - `hailOptions` — graduation choices that replace or add to the defaults (house / Tracen).
 - `careerStart.level` — `{ meter: level }`: where a vice meter sits when the Program starts, whatever the prologue did (levels count from 0, so with five levels, 2 = 40–59). The prologue's value picks the spot inside the band.
 
+Optional fields a career can set (all added for König in 2.1.2; Lüft's career uses none of them,
+so a path without them plays as before):
+
+- `content` — per-career overrides of shared data, applied when a game starts (`contentFor` in
+  `engine/game.js`): `{ cast: { luft: {...} }, castAI, noticeTable, startRel }` merge per id;
+  a function (`worldScript: (list) => list`) replaces that table. `scopedChatter: true` uses only
+  this path's `chatter`, not the cast's own idle lines.
+- `start.careerYear` (a career that begins mid-way), `start.career` (`races`, `debuted`, `tier`,
+  `marks`: a record from before the game), `playerStar: { floor }` (world-points floor, like the stars).
+- `noProgramReview` (no year-end review; she always passes), `noRetire` (no retire action, no post
+  review), `hideVices` (a vice meter shows once `flags.tried_<meter>` is set), `drinkOptionAt`
+  (alcohol level for the evening drink option), `hideActions: ['work']`.
+- `trainMult` (number or `(game) => number`), `gainScale(game, meterId)` (multiplies meter gains),
+  `raceDayMods(game)` (stat modifiers on race day), `travelCost(game, race)`,
+  `intlInProgram(game, race)` / `intlReason` (abroad during the Program), `raceLock(game, race)`
+  (a reason string blocks the race), `castTravels(game, npcId, race)`, `castWantsRace`.
+- `hooks.afterAction(game, sel)` — effects after any hub action.
+- Hub: `goal(game)` (replaces the goal window), `statusLines(game)` (extra CONDITION rows),
+  `panels: [{ id, label, text(game), actions(game) }]` (buttons in a window titled `panelsTitle`
+  that open a monospace text panel; each action is `{ label, run(game) → toast text }`).
+  Meters can be `display: 'value'` with `unit`/`k`, and `show: <condition>`.
+- `actions: [{ id, event, ... }]` — an action that is only a scene (plays `event`).
+
 Then register it in `js/content/index.js` (replace its sealed placeholder). Its record on the New Game wall comes from `records.js`; a path with no entry there gets a sleeve with its initial and no music.
 
 ## Depth systems (evening, living cast, money, the voice)

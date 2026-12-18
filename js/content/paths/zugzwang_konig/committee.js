@@ -55,7 +55,7 @@ export const DEADLINE = { year: 2006, turn: 11 }; // Late June 2006
 // Path meters for the eight houses: hidden in CONDITION (the COMMITTEE window shows them).
 export function houseMeters() {
   return Object.fromEntries(HOUSES.map((h) => [h.meter, {
-    label: h.short, min: 0, max: 100, display: 'hidden', start: h.start,
+    label: h.short, min: 0, max: 100, display: 'hidden', chip: true, start: h.start,
     desc: `${h.name}: how pleased the house is with you. ${h.domain}`,
   }]));
 }

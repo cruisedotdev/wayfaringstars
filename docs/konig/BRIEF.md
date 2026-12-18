@@ -284,8 +284,10 @@ Each section lists the scenes it owes. Write enough that a run feels lived in; w
 - Lüft learns about Zange (big scene; differs for rehab and leash; `luftKnowsZange`; bond/rivalry
   move hard). If `zRoute` is `'luft'`, Lüft's side of it: she forgives Zange off-screen, Zange turns
   up around her as a friend.
-- The graduation verdict, one scene per `luftEnd`: canon (she hails no one, stays on her own),
-  crown (she'll come for the crown), home (she follows König to Bavaria), own (her own pick).
+- The graduation verdict: **one event, `konig.luft.verdict`** (already stubbed in `luft.js`; no
+  trigger: a rule plays it right after the graduation, or it's queued after a war recall), branching
+  with `if` on `luftEnd`: canon (she hails no one, stays on her own), crown (she'll come for the
+  crown), home (she follows König to Bavaria), own (her own pick; `luftHail` says where).
 - 2005: the challenge (`luftChallenge`) and the Krönungsrennen (late September 2005,
   `konigsstatten-kronungsrennen`): `crownKept` → she kneels; `crownLost` is the ending's job.
   Lüft at home in Bavaria (`luftHail: 'house'`), or letters from wherever she went.

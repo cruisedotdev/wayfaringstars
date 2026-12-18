@@ -8,7 +8,7 @@ import { beatsToScript } from './script.js';
 import { slugId } from '../disc/format.js';
 import { VOICES } from '../ui/sfx.js';
 
-const CANON_PROTAG = /\b(L[üu]ft|Eureka)\b/;
+const CANON_PROTAG = /\b(L[üu]ft|Eureka|K[öo]nig|Zugzwang)\b/;
 const ROLE_IDS = new Set(['director', 'trainer', 'announcer', 'reporter', 'bartender', 'stranger', 'clerk', 'nurse']);
 
 // ───────────────────────── characters ─────────────────────────
@@ -58,7 +58,8 @@ export function draftOf(ed, ev) {
   const out = clean(rest);
   if (code) notes.push(`${code} piece(s) of code were left out (conditions, text or effects the game computes). Check the scene still makes sense.`);
   const text = JSON.stringify(out);
-  if (CANON_PROTAG.test(text)) notes.push('Mentions Lüft (the canon protagonist).');
+  const named = [/\bL[üu]ft|Eureka\b/.test(text) && 'Lüft', /\bK[öo]nig|Zugzwang\b/.test(text) && 'König'].filter(Boolean);
+  if (CANON_PROTAG.test(text)) notes.push(`Mentions ${named.join(' and ')} (a canon protagonist).`);
   const speakers = new Set();
   JSON.stringify(out).replace(/"([a-z_0-9]+): /g, (m, id) => { speakers.add(id); return m; });
   const missing = [...speakers].filter((s) => !cast.has(s) && ed.base.cast[s]);
@@ -66,7 +67,7 @@ export function draftOf(ed, ev) {
   const flags = new Set();
   text.replace(/"(?:flag|notFlag)":"([^"]+)"/g, (m, f) => { flags.add(f); return m; });
   if (flags.size) notes.push(`Reads flags from the canon story: ${[...flags].slice(0, 8).join(', ')}${flags.size > 8 ? '…' : ''}.`);
-  if (ev.path) notes.push('Written for Lüft’s career: it may lean on her story even where it doesn’t name her.');
+  if (ev.path) notes.push(`Written for ${ed.base.paths?.[ev.path]?.name?.split(' ').pop() || 'a canon'}’s career: it may lean on her story even where it doesn’t name her.`);
   if (out.at || out.trigger || out.pool) notes.push('Kept its timing from canon (date, moment or action): check it under Events.');
   return { event: out, notes };
 }

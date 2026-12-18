@@ -62,7 +62,7 @@ export function checkWorld(content, { source = '' } = {}) {
   function checkEffects(eff, where, game = null) {
     if (!eff || typeof eff === 'function') return;
     if (Array.isArray(eff)) { eff.forEach((e) => checkEffects(e, where, game)); return; }
-    const okMeters = game ? metersOf.get(game) : shared;
+    const okMeters = game ? metersOf.get(game) : (sharedFor || shared);
     for (const k of Object.keys(eff)) if (!EFFECT_KEYS.has(k)) err(where, `unknown effect key "${k}"`);
     for (const k of Object.keys(eff.m || {})) if (!okMeters.has(k)) err(where, `m: unknown meter "${k}"${game ? '' : ' (an event shared by every career can only use the meters they all have)'}`);
     for (const key of ['stats', 'roofs', 'm', 'bond', 'rivalry', 'add']) for (const v of Object.values(eff[key] || {})) if (isExpr(v)) checkExpr(v.expr, where);
@@ -126,12 +126,19 @@ export function checkWorld(content, { source = '' } = {}) {
     for (const ev of allEvents) { if (seen.has(ev.id)) err(ev.id, 'duplicate event id'); seen.set(ev.id, true); }
   }
   let pathless = false; // the event being checked plays in every career (its effects: shared meters only)
+  // …every career that doesn't skip it (path.skipShared), that is.
+  let sharedFor = null;
+  const sharedSkipping = (id) => {
+    const sets = [...metersOf.entries()].filter(([g]) => !g.path.skipShared?.includes(id)).map(([, set]) => set);
+    return sets.length ? new Set([...sets[0]].filter((k) => sets.every((set) => set.has(k)))) : shared;
+  };
   const POOL_CAST = /^(social|invite|evening|gift|intro|call):([a-z_]+)/;
   for (const ev of allEvents) {
     const where = ev.id;
     if (ev.pool) { const m = POOL_CAST.exec(ev.pool); if (m && !['home', 'trouble'].includes(m[2]) && !cast[m[2]]) err(where, `pool "${ev.pool}": unknown cast "${m[2]}"`); }
     const game = games[ev.path] || anyGame;
     pathless = !ev.path;
+    sharedFor = pathless ? sharedSkipping(ev.id) : null;
     checkCond(ev.when, `${where} › when`, game);
     if (ev.at && ev.at.turn != null && (ev.at.turn < 0 || ev.at.turn > 23)) err(where, `at.turn ${ev.at.turn} out of range`);
     const beats = typeof ev.beats === 'function' ? null : ev.beats;

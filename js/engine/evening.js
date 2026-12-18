@@ -82,7 +82,8 @@ export function eveningModel(game) {
     // path.callHome.lockIf / lockReason (canon: Silence, deaf).
     const ch = game.path.callHome;
     const deaf = !!(ch.lockIf && evalCond(ch.lockIf, game.ctx()));
-    opts.push({ id: 'call', label: ch.label || 'Call home', desc: ch.desc || '', cost: ch.cost ?? 1000,
+    const val = (v) => (typeof v === 'function' ? v(game) : v);
+    opts.push({ id: 'call', label: val(ch.label) || 'Call home', desc: val(ch.desc) || '', cost: ch.cost ?? 1000,
       locked: deaf, reason: deaf ? ch.lockReason || 'Locked.' : null });
   }
   if (traitUnlocks(game, 'evening').includes('trouble')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
@@ -324,7 +325,7 @@ async function callHome(game, io) {
     const lines = applyEffects(eff, game.ctx());
     if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
   } else {
-    await vignette(game, io, (c.title || 'CALLING HOME'), text(game, 'call'), eff);
+    await vignette(game, io, ((typeof c.title === 'function' ? c.title(game) : c.title) || 'CALLING HOME'), text(game, 'call'), eff);
   }
 }
 

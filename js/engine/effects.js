@@ -71,7 +71,8 @@ export const EFFECTS = [
         const linkedLines = d < 0 && def.onDrop
           ? applyEffects({ m: Object.fromEntries(Object.entries(def.onDrop).map(([mk, per]) => [mk, Math.round(-d * per)])) }, ctx)
           : [];
-        if (d === 0 || def.display === 'hidden') { out.push(...linkedLines); continue; }
+        // A hidden meter shows no chip, unless it asks for one (chip: true; König's houses).
+        if (d === 0 || (def.display === 'hidden' && !def.chip)) { out.push(...linkedLines); continue; }
         const good = def.invert ? d < 0 : d > 0;
         const tone = (k === 'stress' || def.vice) ? (d > 0 ? 'down' : 'up') : (good ? 'up' : 'down');
         if (def.display === 'money' && k !== 'money') push(`${def.label} ${d > 0 ? '+' : ''}${fmtMoney(d)}`, tone, k);
