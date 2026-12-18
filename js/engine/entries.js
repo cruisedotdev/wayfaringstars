@@ -1,6 +1,9 @@
 // Advance registration for G1s and G2s. Entries close `lead` turns before race day (G1 two months,
 // G2 one). The wait wears on her: every turn she is entered, stress rises as the day gets closer.
 // Missed the deadline? A supplementary (late) entry costs a share of the winner's prize.
+// An assigned entry (`assigned`: who made it; König's house races) was made for her: it goes in
+// whatever the deadline, she can't withdraw, her travel is paid, and on its day it's the only thing
+// she does (actions.js hubModel).
 import { eligibility } from './races.js';
 
 export function needsEntry(race) {
@@ -40,7 +43,7 @@ export function upcomingEntries(game) {
       const el = eligibility(game, race, { cy, forEntry: true });
       const block = entry ? null : entryBlock(game, race, year);
       out.push({
-        race, year, turn, cy, turnsAway: d, entry, entered: !!entry,
+        race, year, turn, cy, turnsAway: d, entry, entered: !!entry, assigned: entry?.assigned || null,
         open: d >= lead, lead, block,
         elig: el,
         fee: lateFee(game, race),
@@ -69,10 +72,36 @@ export function register(game, raceId, year) {
   return true;
 }
 
+// Someone else enters her (`by`, e.g. 'House Beowulf'). Replaces her own entry that weekend, without
+// a penalty: it wasn't her call. → a note when it replaced one, else null.
+export function assign(game, raceId, year, by) {
+  const s = game.state;
+  const race = game.content.calendar.byId[raceId];
+  if (!race) return null;
+  const have = entryFor(game, race, year);
+  if (have) { have.assigned = by; return null; }
+  let note = null;
+  const i = s.career.entries.findIndex((e) => e.year === year && e.turn === race.turn && !e.assigned);
+  if (i >= 0) {
+    const old = s.career.entries.splice(i, 1)[0];
+    note = `${by} entered you for the ${race.name}. Your entry for the ${old.name} that weekend is withdrawn.`;
+    game.log(`Withdrawn from the ${old.name}: ${by} entered you for the ${race.name}.`);
+  }
+  s.career.entries.push({ raceId, year, turn: race.turn, name: race.name, grade: race.grade, at: s.absTurn, assigned: by });
+  game.log(`${by} entered you for the ${race.name} (${race.grade}, ${year}).`);
+  return note;
+}
+
+// The assigned entry on today's card, or null.
+export function assignedToday(game) {
+  const s = game.state;
+  return (s.career.entries || []).find((e) => e.assigned && e.year === s.time.year && e.turn === s.time.turn) || null;
+}
+
 export function withdraw(game, raceId, year) {
   const s = game.state;
   const i = s.career.entries.findIndex((e) => e.raceId === raceId && e.year === year);
-  if (i < 0) return false;
+  if (i < 0 || s.career.entries[i].assigned) return false;
   const e = s.career.entries[i];
   s.career.entries.splice(i, 1);
   const away = (e.year - s.time.year) * 24 + e.turn - s.time.turn;
@@ -110,6 +139,14 @@ export function scratchCheck(game, ranRaceId) {
     const away = (e.year - s.time.year) * 24 + e.turn - s.time.turn;
     if (away > 0) return true;
     if (away === 0 && e.raceId !== ranRaceId) {
+      // An assigned race the career itself closed to her (path.raceLock: König, a race in France at
+      // war) is called off, not scratched.
+      const lock = e.assigned && game.path.raceLock?.(game, game.content.calendar.byId[e.raceId]);
+      if (lock) {
+        notes.push(`Withdrawn from the ${e.name}: ${lock}.`);
+        game.log(`Withdrawn from the ${e.name} (${lock}).`);
+        return false;
+      }
       if (s.injury) {
         notes.push(`Withdrawn from the ${e.name} on medical grounds.`);
         game.log(`Withdrawn from the ${e.name} (injured).`);

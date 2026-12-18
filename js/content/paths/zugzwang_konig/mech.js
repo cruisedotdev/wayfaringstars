@@ -124,6 +124,8 @@ export function turnStart(game) {
     const text = C.pickGoals(game);
     if (text) game.notice(text, 'big');
   }
+  // …and enter her for them.
+  if (s.time.phase !== 'pre') for (const n of C.enterGoals(game)) game.notice(n, 'bad');
   return eff;
 }
 

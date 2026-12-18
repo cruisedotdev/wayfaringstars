@@ -125,6 +125,8 @@ export function effectiveRenown(game) {
 
 export function travelCost(game, race) {
   if (!race.intl) return 0;
+  // Entered by someone else (an assigned entry): they pay the trip.
+  if ((game.state.career.entries || []).some((e) => e.assigned && e.raceId === race.id && e.year === game.state.time.year)) return 0;
   // path.travelCost(game, race) → a number (¥) or null to fall through (König: the house books it).
   const own = game.path.travelCost?.(game, race);
   if (own != null) return own;

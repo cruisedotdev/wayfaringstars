@@ -75,12 +75,7 @@ export class BotIO {
     const myScore = (r) => scoreStats(this.g, s.stats, s.apt, r.distCat, r.surface);
     // Enter any open G1/G2 that looks winnable (a player planning ahead), up to 3 in hand.
     const held = s.career.entries.length;
-    // König: the houses' races first (s.kp.goals, paths/zugzwang_konig/committee.js).
-    if (this.konig) {
-      const want = new Set((s.kp?.goals || []).filter((g) => g.year === s.time.year && !g.status).map((g) => g.race));
-      const e = (model.entries || []).find((x) => want.has(x.race.id) && !x.entered && x.open && !x.block && x.elig?.ok && x.year === s.time.year);
-      if (e) return go({ op: 'register', raceId: e.race.id, year: e.year });
-    }
+    // (König's houses enter her for their races themselves: committee.js enterGoals.)
     if (held < 3) {
       const cands = (model.entries || []).filter((e) => !e.entered && e.open && !e.block && e.elig?.ok && !(this.skipEntry ||= new Set()).has(`${e.race.id}-${e.year}`));
       for (const e of cands) {

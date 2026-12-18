@@ -344,6 +344,8 @@ const CHANGELOG = [
     'Dynamic: rivals start weak and get stronger every year, no stat ceilings, and training gives a lot less',
     'the leaderboard moves on its own now: hot streaks, slumps, injuries and comebacks, with news lines (the top 5 barely move)',
     'the codex marks which difficulties you got each ending on (E / S / D)',
+    'goal warnings: three turns and one turn before a goal is due, if you haven\'t met it yet. Every career, and every disc\'s Program goals and objectives',
+    'the houses enter König for their races themselves, and on race day that\'s all she does',
     'König is a year older now (17 in 2002), and Linder remembers right who walked first',
     'fixed the disc checker crashing on scenes whose condition is an expression',
   ] },

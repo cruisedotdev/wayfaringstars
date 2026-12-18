@@ -18,7 +18,7 @@ import { turnStartEvents, triggered, eventById, fromPool } from './events.js';
 import { hubModel, performAction, placeBet, settleBet, freeAction } from './actions.js';
 import { RaceSim } from './racesim.js';
 import { fieldFor, runnerFromNpc, simulateWorldTurn } from './world.js';
-import { applyRaceResult, programReview, judgeDueGoals, rollYear, inheritanceSources, inheritanceEffects, updateRanks, resolveEnding, careerSummary } from './progression.js';
+import { applyRaceResult, programReview, judgeDueGoals, goalWarnings, rollYear, inheritanceSources, inheritanceEffects, updateRanks, resolveEnding, careerSummary } from './progression.js';
 import { applyEffects } from './effects.js';
 import { evalCond, checkChance, stressTierOf } from './conditions.js';
 import { eligibility, travelCost } from './races.js';
@@ -88,6 +88,9 @@ async function careerTurn(game, io) {
   if (s.time.step === 'start') {
     await beginTurn(game, io);
     if (s.pendingEnding) return;
+    // Goals coming due (3 turns out, then 1): a toast now, and a line in THIS MORNING all turn.
+    s.goalWarns = goalWarnings(game);
+    for (const w of s.goalWarns) game.notice(w, 'big');
     s.time.step = 'hub';
   }
   if (s.time.step !== 'evening') {

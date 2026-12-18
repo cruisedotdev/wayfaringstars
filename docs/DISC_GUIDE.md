@@ -37,7 +37,8 @@ you'll need them:
    the time, Energy −10". You can start from a template, like Insomniac or Pumped Up.
 6. Endings: you need at least one. The first one whose condition holds is hers, and one with no
    condition is the fallback.
-7. Goals: the Program's goals for each year, career objectives, and the final win.
+7. Goals: the Program's goals for each year, career objectives, and the final win. The player gets
+   a warning three turns and one turn before a goal or an objective's deadline, if it isn't met yet.
 8. The rest, when you want them: Calendar & races, World, Academies (to replace Tracen), Houses &
    inheritance, Romance, Shop & gifts, Hub actions, Bars (meters of your own), Stats, Rules (the
    game's numbers), Logic (rules without code), Audio & voices, and Advanced (code).

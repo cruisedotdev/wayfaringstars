@@ -307,6 +307,7 @@ export default {
   ],
   statusLines: (game) => (game.state.time.phase === 'pre' ? [] : [['Committee', `${C.average(game).toFixed(1)}% avg · ${C.rating(game)}/10`, C.yearMinimum(game) != null && C.average(game) < C.yearMinimum(game) ? 'down' : null]]),
   goal: C.goalPanel,
+  deadlines: C.deadlines,
 
   // Seat 1 hails the house: she is the house (PLAN §1, 48).
   hailForced: () => ({ hail: 'house', reason: 'You are the house.' }),

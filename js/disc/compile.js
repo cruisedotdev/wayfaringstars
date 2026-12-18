@@ -219,7 +219,7 @@ export function compileDisc(disc0, base, opts = {}) {
     rules: [...(disc.logic || []), ...coupleRules(romance.couples), ...objectiveRules(disc.goals?.objectives), ...traitRules(disc.traits)],
     objectives: (disc.goals?.objectives || []).filter((o) => o.id && o.label).map((o) => {
       const due = objectiveDue(o);
-      return { id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden, ...(due ? { dueLabel: `${turnDate(due.turn).label}, year ${due.year}` } : {}) };
+      return { id: o.id, label: o.label, desc: o.desc, hidden: !!o.hidden, ...(due ? { due, dueLabel: `${turnDate(due.turn).label}, year ${due.year}` } : {}) };
     }),
     school: acad.school,
     components: (disc.advanced || []).filter((c) => c && c.code),

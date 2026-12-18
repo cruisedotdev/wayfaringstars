@@ -158,6 +158,33 @@ export function judgeDueGoals(game) {
   return out;
 }
 
+// Turn start: goals not met yet, three turns and one turn before they're due. Every career: the
+// Program's goals (canon's and a disc's), a disc's objectives with a deadline, and the path's own
+// (path.deadlines(game) → [{ head, away, label }], `away` in turns; König: the house races, the
+// committee's minimum, the 90 by June 2006). → lines, e.g. 'GOAL DUE IN 3 TURNS: Break your maiden (Late December).'
+export const WARN_AT = [3, 1];
+export function goalWarnings(game) {
+  const s = game.state;
+  const out = [];
+  const add = (head, away, label) => {
+    if (WARN_AT.includes(away)) out.push(`${head} ${away === 1 ? 'NEXT TURN' : `IN ${away} TURNS`}: ${label}`);
+  };
+  const last = game.content.config.turnsPerYear - 1;
+  if (s.time.phase === 'program' && !game.path.noProgramReview) {
+    for (const it of programReview(game).items) {
+      if (it.ok || it.locked) continue;
+      const due = it.due ?? last;
+      add('GOAL DUE', due - s.time.turn, `${it.label} (${turnDate(due).label}).`);
+    }
+  }
+  for (const o of game.path.objectives || []) {
+    if (!o.due || o.hidden || s.flags[`objective.${o.id}`] || s.flags[`objective.${o.id}.failed`]) continue;
+    add('OBJECTIVE DUE', (o.due.year - s.time.careerYear) * game.content.config.turnsPerYear + o.due.turn - s.time.turn, `${o.label} (${o.dueLabel}).`);
+  }
+  for (const d of game.path.deadlines?.(game) || []) add(d.head || 'GOAL DUE', d.away, d.label);
+  return out;
+}
+
 // ───────────────────────── new year / aging ─────────────────────────
 
 export function agingEffects(game) {

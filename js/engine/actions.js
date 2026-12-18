@@ -12,7 +12,7 @@ import { playEvent, fmt } from './scenes.js';
 import { clamp, ordinal, fmtMoney } from './util.js';
 import { morningTrainMult, morningFail } from './life.js';
 import { stressTierOf, presence, retireYear, castIs } from './conditions.js';
-import { upcomingEntries, register, withdraw } from './entries.js';
+import { upcomingEntries, register, withdraw, assignedToday } from './entries.js';
 import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
 import { giveGift } from './evening.js';
 import { suspect } from './vice.js';
@@ -158,6 +158,15 @@ export function hubModel(game) {
   if (s.time.phase === 'post' && !game.path.noRetire) actions.push({ id: 'retire', label: 'Retire', desc: 'Stop racing for good. This ends the game.' });
   // path.hideActions: day actions this career doesn't have (König doesn't work shifts).
   if (game.path.hideActions) for (const id of game.path.hideActions) { const i = actions.findIndex((x) => x.id === id); if (i >= 0) actions.splice(i, 1); }
+  // Race day for a race she was entered for by someone else (König: the house's race): if she can
+  // run it, that's the day. Free actions (entries, money, a bet) stay open.
+  const due = assignedToday(game);
+  const dueOpt = due && races.find((r) => r.race.id === due.raceId);
+  if (dueOpt?.elig.ok) {
+    const why = `Race day: the ${due.name}. ${due.assigned} entered you.`;
+    for (const a of actions) if (a.id !== 'race') { a.locked = true; a.reason = why; }
+    for (const r of races) if (r !== dueOpt) r.elig = { ok: false, reason: `${due.assigned} entered you for the ${due.name}` };
+  }
   const betRaces = s.bet ? [] : game.content.calendar.byTurn[s.time.turn].filter((r) => r.grade !== 'G3' || r.marquee);
   const entries = s.time.phase === 'pre' ? [] : upcomingEntries(game);
   const shop = shopModel(game);

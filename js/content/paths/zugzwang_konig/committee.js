@@ -18,6 +18,8 @@ import { SeededRNG } from '../../../engine/rng.js';
 import { agesOk } from '../../../engine/races.js';
 import { difficultyId } from '../../../engine/difficulty.js';
 import { fieldFor, runnerFromNpc, scoreStats } from '../../../engine/world.js';
+import { assign } from '../../../engine/entries.js';
+import { turnDate } from '../../../engine/calendar.js';
 
 export const HOUSES = [
   { id: 'beowulf', meter: 'hBeowulf', name: 'House Beowulf', short: 'Beowulf', head: 'heinrich', major: true, start: 30,
@@ -192,12 +194,48 @@ export function pickGoals(game) {
   picked.sort((a, b) => a.turn - b.turn);
   k.goals = [...(k.goals || []).filter((g) => g.year >= year - 1), ...picked];
   if (!picked.length) return null;
-  return `THE HOUSES’ RACES FOR ${year}: ${picked.map((g) => `${HOUSE_BY_ID[g.house].short}: the ${g.name}`).join(' · ')}.`;
+  return `THE HOUSES’ RACES FOR ${year}: ${picked.map((g) => `${HOUSE_BY_ID[g.house].short}: the ${g.name}`).join(' · ')}. They’ve entered you for ${picked.length === 1 ? 'it' : `all ${picked.length}`}.`;
 }
 
 export function goalsThisYear(game) {
   const s = game.state;
   return (kp(s).goals || []).filter((g) => g.year === s.time.year);
+}
+
+// Turn start: the house enters her for its races (engine/entries.js assign: no deadline, no
+// withdrawing, and on the day it's all she does). Every turn, so a save from before this has them
+// too. → notes for any entry of hers a house race replaced.
+export function enterGoals(game) {
+  const s = game.state;
+  const out = [];
+  for (const g of goalsThisYear(game)) {
+    if (g.status || g.turn < s.time.turn) continue;
+    // At war, a race in France is called off (raceLock), and nobody holds it against her.
+    if (atWar(game) && isFrench(g.race)) { g.status = 'off'; continue; }
+    const note = assign(game, g.race, g.year, HOUSE_BY_ID[g.house].name);
+    if (note) out.push(note);
+  }
+  return out;
+}
+
+// For the goal warnings (engine/progression.js goalWarnings, path.deadlines): the house races, the
+// year's minimum, the 90 by Late June 2006. Only what isn't met yet.
+export function deadlines(game) {
+  const s = game.state;
+  if (s.time.phase === 'pre' || s.time.phase === 'ended') return [];
+  const out = [];
+  for (const g of goalsThisYear(game)) {
+    if (!g.status) out.push({ head: 'HOUSE RACE', away: g.turn - s.time.turn, label: `the ${g.name}, for ${HOUSE_BY_ID[g.house].name}. You’re entered.` });
+  }
+  const avg = average(game);
+  const min = yearMinimum(game);
+  if (min != null) {
+    if (avg < min) out.push({ head: 'YEAR MINIMUM', away: 23 - s.time.turn, label: `${min}% committee average at Late December. Now ${avg.toFixed(1)}%.` });
+  } else if (!atWar(game) && avg < NINETY) {
+    const away = (DEADLINE.year - s.time.year) * 24 + DEADLINE.turn - s.time.turn;
+    out.push({ head: 'DEADLINE', away, label: `${NINETY}% committee average by Late June ${DEADLINE.year}. Now ${avg.toFixed(1)}%.` });
+  }
+  return out;
 }
 
 // Turn end: the house races run this turn. → [{ goal, delta, text }]
@@ -206,6 +244,7 @@ export function judgeGoals(game) {
   const out = [];
   for (const g of goalsThisYear(game)) {
     if (g.status || g.turn > s.time.turn) continue;
+    if (atWar(game) && isFrench(g.race)) { g.status = 'off'; continue; }
     const run = s.career.races.filter((r) => r.raceId === g.race && r.year === s.time.year).sort((a, b) => a.place - b.place)[0];
     const h = HOUSE_BY_ID[g.house];
     if (run?.place === 1) { g.status = 'won'; out.push({ goal: g, delta: 8, text: `${h.name} asked for the ${g.name}, and you won it.` }); }
@@ -304,8 +343,8 @@ export function committeeText(game) {
     out.push('');
     out.push(`THE HOUSES’ RACES FOR ${s.time.year}`);
     for (const g of goals) {
-      const st = g.status === 'won' ? '[✓]' : g.status ? '[✗]' : '[ ]';
-      out.push(`  ${st} ${pad(HOUSE_BY_ID[g.house].short, 11)} the ${g.name}${g.status === 'near' ? ' (placed)' : ''}`);
+      const st = g.status === 'won' ? '[✓]' : g.status === 'off' ? '[-]' : g.status ? '[✗]' : '[ ]';
+      out.push(`  ${st} ${pad(HOUSE_BY_ID[g.house].short, 11)} the ${g.name}${g.status === 'near' ? ' (placed)' : g.status === 'off' ? ' (called off: the war)' : !g.status ? ' (entered)' : ''}`);
     }
   }
   if (s.flags.head) {
@@ -321,7 +360,8 @@ export function goalPanel(game) {
   if (s.time.phase === 'pre') return null;
   const avg = average(game);
   const min = yearMinimum(game);
-  const items = goalsThisYear(game).map((g) => ({ label: `${HOUSE_BY_ID[g.house].short}: the ${g.name}`, ok: g.status === 'won', failed: g.status === 'near' || g.status === 'missed' }));
+  const items = goalsThisYear(game).map((g) => ({ label: `${HOUSE_BY_ID[g.house].short}: the ${g.name}`, ok: g.status === 'won', failed: g.status === 'near' || g.status === 'missed',
+    note: g.status === 'off' ? 'called off: the war' : !g.status ? `entered · ${turnDate(g.turn).label}` : null }));
   if (atWar(game)) items.push({ label: `Keep the houses afloat: ${WAR_MIN}% average`, ok: avg >= WAR_MIN, note: `now ${avg.toFixed(1)}%` });
   else if (min != null) items.push({ label: `Committee average ${min}%+ at Late December`, ok: avg >= min, note: `now ${avg.toFixed(1)}%` });
   else if (s.flags.crowned) items.push({ label: `Committee average ${NINETY}%`, ok: avg >= NINETY, note: `now ${avg.toFixed(1)}% · by Late June ${DEADLINE.year}` });

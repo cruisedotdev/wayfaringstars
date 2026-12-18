@@ -168,6 +168,14 @@ so a path without them plays as before):
   `intlInProgram(game, race)` / `intlReason` (abroad during the Program), `raceLock(game, race)`
   (a reason string blocks the race), `castTravels(game, npcId, race)`, `castWantsRace`.
 - `hooks.afterAction(game, sel)` — effects after any hub action.
+- `deadlines(game)` → `[{ head, away, label }]`: this career's own deadlines for the goal warnings
+  (engine/progression.js `goalWarnings`: three turns and one turn out, `away` in turns, only what
+  isn't met yet). The Program's goals and a disc's objectives with a deadline are warned for already.
+  König: the house races, the year's minimum, the 90 by June 2006.
+- Assigned entries (engine/entries.js `assign(game, raceId, year, by)`): someone else enters her.
+  No deadline, no withdrawing, travel paid, and a clashing entry of hers is dropped without a
+  penalty. On race day every other day action is locked (free actions stay open), if she can run
+  it. König's houses enter her for their races this way.
 - Hub: `goal(game)` (replaces the goal window), `statusLines(game)` (extra CONDITION rows),
   `panels: [{ id, label, text(game), actions(game) }]` (buttons in a window titled `panelsTitle`
   that open a monospace text panel; each action is `{ label, run(game) → toast text }`).

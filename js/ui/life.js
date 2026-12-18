@@ -201,8 +201,8 @@ export function entriesPanel(game, model, choose) {
     h('p.dim.small', 'Being entered raises stress in the last turns before the race, most on race day. Not running costs standing. After the deadline, entry costs a fee.'),
     h('div.opt-list', list.map((e) => {
       const r = e.race;
-      const status = e.entered ? h('span.up', 'ENTERED') : !e.open ? h('span.dim', 'closed: late entry only') : e.block ? h('span.dim', e.block) : !e.elig.ok ? h('span.down', e.elig.reason) : null;
-      const action = e.entered
+      const status = e.assigned ? h('span.up', `ENTERED BY ${e.assigned.toUpperCase()}`) : e.entered ? h('span.up', 'ENTERED') : !e.open ? h('span.dim', 'closed: late entry only') : e.block ? h('span.dim', e.block) : !e.elig.ok ? h('span.down', e.elig.reason) : null;
+      const action = e.assigned ? null : e.entered
         ? btn('Withdraw', async () => { if (e.open || await confirmBox('WITHDRAW', `Entries have closed. Pulling out of the ${r.name} now will cost you standing.`, 'Withdraw')) choose({ action: 'free', op: 'withdraw', raceId: r.id, year: e.year }); }, { cls: 'small' })
         : btn('Enter', () => choose({ action: 'free', op: 'register', raceId: r.id, year: e.year }), { cls: 'small on', disabled: !e.open || !!e.block || !e.elig.ok });
       return h('div.entry-row',
@@ -239,13 +239,14 @@ export function shopPanel(game, model, choose) {
 export function morningWindow(game) {
   const s = game.state;
   const notes = s.turnNotes || [];
+  const warns = s.goalWarns || [];
   const m = s.morning;
-  if (!m && !notes.length) return null;
+  if (!m && !notes.length && !warns.length) return null;
   const tier = stressTierOf(game);
   return win('THIS MORNING', [
     m ? h('div', h('span', { class: `tag ${['hungover', 'shaking', 'badsleep', 'stairs'].includes(m.id) ? 'bad' : m.id === 'rested' ? 'good' : ''}` }, (m.label || 'Morning').toUpperCase()), tier !== 'steady' ? h('span.tag.bad', tier.toUpperCase()) : null) : null,
     m?.text ? h('p.morning-text', m.text) : null,
-    notes.length ? h('div.notes', notes.map((n) => h('div.note', n))) : null,
+    notes.length || warns.length ? h('div.notes', warns.map((n) => h('div.note.down', n)), notes.map((n) => h('div.note', n))) : null,
   ], { cls: 'morning' });
 }
 
