@@ -171,3 +171,30 @@ Calls Claude made where nothing above settles it (Soup can overrule any):
   Each house votes for her at 45% or more; five against and she's out (houses_text.js `FOR_AT`).
 - **House changes** show as chips after a choice (`chip: true` on the hidden house meters), and
   session choices name who goes up or down in their hints.
+
+## 4. Round two (Soup's answers, 2026-12-18)
+
+Soup played the branch: König's career was too easy on every difficulty (races, the houses, the
+treasury, no hard trade-offs) and not entertaining enough. Answers to the follow-up questions:
+
+| # | Topic | Decision |
+|---|---|---|
+| 109 | Houses screen | Real game bars, not text. **Rows**: one wide row per house (long bar, the 50/65 marks, details on hover). Much roomier. |
+| 110 | War map | Drawn on a canvas with real borders, **muted colors**: France blue-grey, Germany the house's sapphire, a red front line. No text map. |
+| 111 | The war's size | All four: **ceremony at home** (mobilization in the yard, the knights' oath, state funerals, medals, the Institute as headquarters), **diplomacy she attends** (UN Security Council, an EU emergency summit in Brussels, a ceasefire conference in Geneva, each with choices), **the world reacts** (countries take sides, refugee trains, European racing cancelled, a news ticker every turn), **aftermath** (a tribunal at The Hague over Strasbourg, reparations, a treaty signing). |
+| 112 | UN & EU | **Story scenes only**, no new meter. |
+| 113 | Spießkönig | **Warm but brief**: still kind, still pushes, about half as many lines; she stops explaining. |
+| 114 | Too easy because | Winning races, keeping the houses up, money, no hard trade-offs: all four. |
+| 115 | Balance | All four: **houses pull against each other**, **House Business wears off**, **harder racing** (training ×1.0, stronger fields, a missed house race costs more), **higher bars** (minimums ~55 / 62 / 72, faster decay as Head). |
+| 116 | Rival houses | **Four pairs**: Beowulf ↔ Fritz, Geriat ↔ Auzmuerzer, Linder ↔ Asche, Schulz ↔ Müller. Helping one costs its rival a little. |
+| 117 | New feature | **Committee motions.** |
+| 118 | Motions: when | **From the start**: in 2002–03 Mother brings them and König's advice swings a vote or two; once she's Head she proposes them. |
+| 119 | Motions: votes | **Meter + stance**: each motion has houses for and against it by nature; a high meter votes her way anyway; she lobbies before the vote (House Business). 5 of 8 carries. |
+| 120 | Lost motion | **Its cost lands** (the policy she fought goes through) and **Pressure spikes**. |
+| 121 | Pressure | **Steady creep + spikes**: a little every turn from unhappy houses, big hits (10–20) from sessions, Mother, losses. She has to keep working it down. |
+| 122 | High Pressure does | **Worse races** (50+, more at 75+) and a **harder committee** (checks and House Business work worse). |
+| 123 | Venus | Socialize with her once they've raced; **until graduation every visit is a long-distance call**, **plus mail** (letters, postcards between races). |
+| 124 | Skill game | **A heartbeat quicktime**, after the closet minigame in Roblox Doors: the heart beats in pairs, speeds up for a few seconds, stops. Two keys (left beat, right beat). Missing a beat builds Pressure and stress. |
+| 125 | Heartbeat: when | **All four**: committee moments (a motion's vote, the vote of no confidence, a house dressing her down), before big races (house races, G1s), Pressure crossing 50 and 75 (and now and then while high), and written into story scenes. |
+| 126 | Heartbeat: clean run | **Pressure −1, stress −1.** |
+| 127 | Target | A good player reaches a good ending in **about a third** of runs on Standard. |
