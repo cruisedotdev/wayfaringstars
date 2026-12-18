@@ -9,6 +9,7 @@ import { turnDate } from '../engine/calendar.js';
 import { fmtMoney } from '../engine/util.js';
 import { stageName } from '../engine/romance.js';
 import { stressTierOf, withdrawalStage } from '../engine/conditions.js';
+import { difficultyOf, noRoofs } from '../engine/difficulty.js';
 import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './life.js';
 
 const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
@@ -32,6 +33,7 @@ export function renderHub(io, model, resolve) {
       h('span', { title: STANDING_DESC(game), style: { cursor: 'help' } }, `Standing: ${standingLabel(game.content, s.m.standing)} (${s.m.standing > 0 ? '+' : ''}${Math.round(s.m.standing)})`)),
     h('div.kv',
       h('span.k', 'Age'), h('span', s.age),
+      h('span.k', 'Difficulty'), h('span', difficultyOf(game).label),
       h('span.k', 'Style'), h('span', game.content.styles[s.style]?.name || s.style),
       h('span.k', 'Mood'), h('span', { class: s.m.mood > 0 ? 'up' : s.m.mood < 0 ? 'down' : '' }, game.content.moods[String(s.m.mood)]),
       h('span.k', 'Money'), h('span', { class: s.m.money < 0 ? 'down' : '' }, fmtMoney(s.m.money)),
@@ -79,6 +81,8 @@ export function renderHub(io, model, resolve) {
   const morning = morningWindow(game);
 
   // ── column 2 ──
+  // Dynamic difficulty has no ceilings: just the stat.
+  const roofless = noRoofs(game);
   const statsWin = win('STATS', [
     h('div.statgrid', game.content.stats.map((st) => {
       const v = Math.round(s.stats[st.id]);
@@ -86,12 +90,12 @@ export function renderHub(io, model, resolve) {
       return [
         h('span.n', { title: st.desc }, st.short),
         h('span.g', grade(game.content, v)),
-        bar(v / 999, { mark: roof / 999, cls: 'statbar', title: `${st.name}: ${v} / ceiling ${roof}` }),
-        h('span.v', v, h('small', `/${roof}`)),
+        roofless ? bar(v / 999, { cls: 'statbar', title: `${st.name}: ${v}` }) : bar(v / 999, { mark: roof / 999, cls: 'statbar', title: `${st.name}: ${v} / ceiling ${roof}` }),
+        roofless ? h('span.v', v) : h('span.v', v, h('small', `/${roof}`)),
       ];
     })),
     h('div.apts', game.content.aptKeys.map((k) => h('span', k.toUpperCase(), h('b', s.apt[k])))),
-  ], { sub: 'ceiling ▏' });
+  ], roofless ? {} : { sub: 'ceiling ▏' });
 
   const panelBox = h('div.panel');
   const buttons = [];
@@ -430,7 +434,7 @@ function logWindow(io, ui) {
   const fill = () => {
     clear(box);
     if (ui.logTab === 'news') {
-      for (const n of s.world.news.slice(0, 20)) box.append(h('div', h('span.d', `${turnDate(n.turn).short} ${n.year}`), `${n.race}: `, h('span', { class: n.winnerId === 'player' ? 'hi' : n.cast ? 'hi' : null }, n.winner), n.second ? h('span.dim', ` over ${n.second}`) : null));
+      for (const n of s.world.news.slice(0, 20)) box.append(n.drift ? h('div.dim', h('span.d', `${turnDate(n.turn).short} ${n.year}`), n.text) : h('div', h('span.d', `${turnDate(n.turn).short} ${n.year}`), `${n.race}: `, h('span', { class: n.winnerId === 'player' ? 'hi' : n.cast ? 'hi' : null }, n.winner), n.second ? h('span.dim', ` over ${n.second}`) : null));
       if (!s.world.news.length) box.append(h('div.dim', 'No G1s run yet.'));
     } else {
       for (const l of s.log.slice(-24).reverse()) {

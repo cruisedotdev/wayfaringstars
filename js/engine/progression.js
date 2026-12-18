@@ -6,6 +6,7 @@ import { standings, worldNewYear, rollingPoints } from './world.js';
 import { ordinal, fmtMoney } from './util.js';
 import { prizeShare } from './economy.js';
 import { num, evalExpr } from './expr.js';
+import { noRoofs } from './difficulty.js';
 
 // ───────────────────────── races ─────────────────────────
 
@@ -181,7 +182,7 @@ export function rollYear(game) {
   const lines = [];
   const eff = agingEffects(game);
   if (eff) lines.push(...applyEffects(eff, game.ctx()));
-  if (eff && eff.roofs.all < 0) {
+  if (eff && eff.roofs.all < 0 && !noRoofs(game)) {
     // past the peak: stats above their ceiling erode
     for (const k of game.content.statIds) {
       if (s.stats[k] > s.roofs[k]) {

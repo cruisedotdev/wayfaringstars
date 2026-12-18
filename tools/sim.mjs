@@ -1,6 +1,6 @@
 // Headless playtester: plays full games through the real engine with a heuristic bot.
 // Catches crashes and gives a rough balance readout.
-//   node tools/sim.mjs [games=20] [--verbose] [--random] [--seed=N]
+//   node tools/sim.mjs [games=20] [--verbose] [--random] [--seed=N] [--path=id] [--difficulty=easy|standard|dynamic]
 import { buildContent } from '../js/content/index.js';
 import { Game } from '../js/engine/game.js';
 import { runGame } from '../js/engine/flow.js';
@@ -15,13 +15,14 @@ const STRONG = args.includes('--strong');
 const NOQTE = args.includes('--noqte'); // headless quicktime events: no answer, so no effects (A/B)
 const SEED = parseInt((args.find((a) => a.startsWith('--seed=')) || '').split('=')[1] || '0', 10);
 const PATH = (args.find((a) => a.startsWith('--path=')) || '--path=eureka_luft').split('=')[1];
+const DIFF = (args.find((a) => a.startsWith('--difficulty=')) || '--difficulty=standard').split('=')[1];
 
 const content = buildContent();
 const results = [];
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
   const seed = SEED || (1000 + i * 7919);
-  const game = Game.create(content, PATH, seed);
+  const game = Game.create(content, PATH, seed, { difficulty: DIFF });
   const io = new BotIO(game, mulberry(seed ^ 0xabcdef), { verbose: VERBOSE, random: RANDOM, strong: STRONG, noqte: NOQTE });
   try {
     await runGame(game, io);

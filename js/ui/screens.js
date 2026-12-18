@@ -140,8 +140,22 @@ export async function pathSelect(app) {
       discs.push({ entry, record: world.records[entry.id] });
     } catch (e) { console.warn(`Disc ${r.disc?.meta?.title} doesn't compile:`, e); }
   }
-  recordWall(app, { back: () => titleScreen(app), pickSlot, discs });
+  recordWall(app, { back: () => titleScreen(app), pickSlot, pickDifficulty, discs });
 }
+
+// Difficulty (content/difficulty.js), asked once after the slot. Returns its id, or null.
+export async function pickDifficulty(app) {
+  const D = app.content.difficulty || {};
+  const order = ['easy', 'standard', 'dynamic'].filter((k) => D[k]);
+  return modal((close) => win('DIFFICULTY', [
+    h('p.dim', 'You can’t change this later.'),
+    h('div.opt-list', order.map((k) => h('button.btn.opt', { type: 'button', onclick: () => close(k) },
+      h('span.o1', D[k].label.toUpperCase()), h('span.o2', D[k].desc)))),
+    h('div.actions', btn('Cancel', () => close(null))),
+  ]));
+}
+
+const diffTag = (app, m) => (m?.diff && app.content.difficulty?.[m.diff] ? ` · ${app.content.difficulty[m.diff].label}` : '');
 
 export async function pickSlot(app, title) {
   const meta = slotMeta();
@@ -152,7 +166,7 @@ export async function pickSlot(app, title) {
       return h('button.btn.opt', { type: 'button', onclick: async () => {
         if (m && !(await confirmBox('OVERWRITE', `Slot ${n} holds ${m.name} (${m.label}). Overwrite it?`, 'Overwrite'))) return;
         close(n);
-      } }, h('span.o1', `SLOT ${n}`), h('span.oR.dim', m ? new Date(m.updated).toLocaleDateString() : 'empty'), h('span.o2', m ? `${m.name}${m.disc ? ` (${m.disc})` : ''} · ${m.label}${m.ended ? ' · ENDED' : ''}` : '—'));
+      } }, h('span.o1', `SLOT ${n}`), h('span.oR.dim', m ? new Date(m.updated).toLocaleDateString() : 'empty'), h('span.o2', m ? `${m.name}${m.disc ? ` (${m.disc})` : ''}${diffTag(app, m)} · ${m.label}${m.ended ? ' · ENDED' : ''}` : '—'));
     })),
     h('div.actions', btn('Cancel', () => close(null))),
   ]));
@@ -169,7 +183,7 @@ export function loadScreen(app) {
     h('div.stack', Array.from({ length: SLOTS }, (_, i) => i + 1).map((n) => {
       const m = meta[n];
       return win(`SLOT ${n}`, m ? [
-        h('div.row', h('span.grow', h('b', m.name), h('span.dim', `${m.disc ? ` · ${m.disc}` : ''} · ${m.label}${m.ended ? ' · ENDED' : ''}`)), h('span.dim', new Date(m.updated).toLocaleString())),
+        h('div.row', h('span.grow', h('b', m.name), h('span.dim', `${m.disc ? ` · ${m.disc}` : ''}${diffTag(app, m)} · ${m.label}${m.ended ? ' · ENDED' : ''}`)), h('span.dim', new Date(m.updated).toLocaleString())),
         h('div.row', { style: { marginTop: '8px', justifyContent: 'flex-end' } },
           btn('Delete', async () => { if (await confirmBox('DELETE', `Delete slot ${n} (${m.name})? This cannot be undone.`, 'Delete')) { await deleteSlot(n); loadScreen(app); } }, { cls: 'small' }),
           m.ended ? null : btn('LOAD', () => app.continueSlot(n), { cls: 'on' })),
@@ -278,7 +292,9 @@ export async function codexScreen(app) {
         h('div.codex-grid', full.endings.map((e) => {
           const g = got[e.id];
           const hint = e.hint ? h('div.codex-hint', e.hint) : null;
-          return g ? win(e.tier, [h('div.pixel.hi', { style: { fontSize: '22px' } }, e.title), h('div.dim', { style: { fontSize: '12px' } }, `Reached ${g.count}×`), hint])
+          // Which difficulties it's been reached on (E / S / D). Endings found before v2.1.2 count as S.
+          const marks = g ? ['easy', 'standard', 'dynamic'].filter((k) => (g.diffs || ['standard']).includes(k)).map((k) => C.difficulty?.[k]?.short || k[0].toUpperCase()).join(' ') : '';
+          return g ? win(e.tier, [h('div.pixel.hi', { style: { fontSize: '22px' } }, e.title), h('div.dim', { style: { fontSize: '12px' } }, `Reached ${g.count}× · ${marks}`), hint])
             : win('???', [h('div.faint', 'Not yet found.'), hint], { cls: 'locked' });
         })));
     }),

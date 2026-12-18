@@ -152,6 +152,9 @@ export function recordEnding(pathId, endingId, info) {
   const c = codex();
   c[pathId] ||= {};
   const prev = c[pathId][endingId];
-  c[pathId][endingId] = { ...info, count: (prev?.count || 0) + 1, first: prev?.first || Date.now(), last: Date.now() };
+  // diffs: every difficulty this ending has been reached on (entries from before v2.1.2 were Standard).
+  const diffs = [...new Set([...(prev ? prev.diffs || ['standard'] : []), info?.diff || 'standard'])];
+  const { diff, ...rest } = info || {};
+  c[pathId][endingId] = { ...rest, diffs, count: (prev?.count || 0) + 1, first: prev?.first || Date.now(), last: Date.now() };
   localStorage.setItem(NS + 'codex', JSON.stringify(c));
 }

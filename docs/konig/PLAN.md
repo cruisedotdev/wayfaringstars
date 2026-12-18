@@ -1,0 +1,146 @@
+# Zugzwang König's career (v2.1.2): plan
+
+Branch: `zugzwang-konig-career` (from main at v2.0.2). Merges to main as **2.1.2**, all at once.
+Source brief: `Wayfaring Stars Career Outline ZK.pdf` (repo root, untracked).
+
+Read this whole file before any König pass. Don't re-ask §1.
+
+---
+
+## 1. Decisions (Soup's answers)
+
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Review flow | **Game only.** Scenes go straight into the game files; Soup hand-edits them there. No DOCX round. (Keep Soup's edits: memory feedback-user-text-edits.) |
+| 2 | Shipping | **All at once.** Everything stays on the branch, committed in passes, merged as 2.1.2 when the career, difficulty and drift are all done. |
+| 3 | Editor | **Difficulty only** becomes a disc feature. Committee/appeasement and the war map stay König-only. |
+| 4 | Leaderboard drift | **Every career** (Lüft, König, discs). But unless stated otherwise later: **the top 5 barely change, and König is always #1** (drift alone never moves her). Lüft's golden runs get re-recorded with a note. |
+| 5 | Easy | Rivals at **85%** of their stats, training **×1.25**, stress gains **×0.8**. |
+| 6 | Dynamic ramp | Rivals **70%** in Jan 2002 → **100%** at Dec 2004 (end of Program year 3) → **115%** at Dec 2005, then **hold at 115%**. |
+| 7 | Dynamic caps | **No roofs at all** (roof raises from camps/marks/inheritance/new year do nothing). The hard **999** max stays. |
+| 8 | Dynamic training | Training gains **×0.55**. Event, race, camp and inheritance gains are not cut. |
+| 9 | Prompt | Record → save slot → **Easy / Standard / Dynamic** (one plain line each) → prologue. Shown on the save slot and in the hub STATUS window. Can't change mid-save. |
+| 10 | Codex | Found endings show **E / S / D** marks for each difficulty reached. |
+| 11 | Discs | **No author control.** Same three levels and numbers on every disc. (So the difficulty table is not editable in the disc Rules panel.) |
+| 12 | Old saves | Load as **Standard**, silently. |
+| 13 | Drift shape | Monthly **form swings** (hot/cold) for racers outside the top five, plus occasional breakouts, slumps, injuries, comebacks, some as short **news lines**. |
+| 14 | Dynamic drift | **Double** swings and breakout/slump odds, and the **top five (not König) can swap places among themselves a little**. |
+| 15 | Lüft vs #1 | Lüft can still pass König with her own wins and scalps, as now. Drift alone never moves König. |
+| 16 | König's start rank | **World #1 from day one.** No tier ladder; she's on the world board with a standing floor like her NPC self. Losing big races can still cost it. |
+| 17 | König's strength | Start stats **~720** (Soup first said 550–600, then raised it after the balance check), training **×1.15** ("easy to train"). |
+| 18 | Program goals | **Houses set the goals**: each January **three houses each name a race** (a G1 she can enter that year), shown in GOALS. Missing one: that house **−15** appeasement. Doesn't end the run by itself. |
+| 19 | WS review | **None** for König. The Program never expels her; expulsion **can't happen**. |
+| 20 | Seat/room/trainer | **Seat 1**, **Room 216** with Caviar (two doors from Lüft and Khan's 214), trained by **Moka Linder**. |
+| 21 | Hierarchy | **Königsstätten Bayern = the 9 houses + the Akademi.** House König is the head house. **"The elders" in Lüft's story = this committee** of house heads. |
+| 22 | House heads | **Soup will name them.** Until then: placeholder speakers per house (rename in cast.js). |
+| 23 | Who ordered the stairs | **Beowulf's head + Geriat's purist elders**, a blood-purity bloc; the order went through Beowulf's satellite school. |
+| 24 | Approval rating | Minor houses: **1 point at 50%+**. Majors (Beowulf, Fritz): **2 points at 65%+, nothing below**. Max 10. |
+| 25 | Year minimums | **Average** appeasement of the other 8 houses at Late December: **50** (2002), **55** (2003), **65** (2004). Miss = bad ending. Then **90 average** to end the game, deadline **1.5 years after the Program** (mid-2006). |
+| 26 | Start values | **Mixed, average ~45**, each from the house's feelings about König and Lüft (e.g. Beowulf 30, Geriat 35, Fritz 45, Müller 50, Linder 60, Schulz 55…). |
+| 27 | Decay | While Spießkönig lives: **−1 per house every 2 months**. Once König is Head: **−1 per house every month**, more for a house ignored for long. |
+| 28 | What moves appeasement | All four: **race results by house taste**, **who she spends time with**, **committee motions**, **spending money**. |
+| 29 | House business | **Bimonthly committee session** (by phone/fax from Japan, in person in Bavaria) with motions; a **House Business** hub action (costs the day; pick a house); **envoys** (Linder, Lüft if close, Zange if hers). No petitions-by-mail system. |
+| 30 | Boons (high appeasement) | All four: **training/stat perks** (Linder, Müller/Asche, Schulz), **travel & money** (Auzmuerzer, Fritz), **protection** (Beowulf, Geriat inheritance), **story options** unlocked in scenes. |
+| 31 | Penalties (low appeasement) | **Sabotage events**, a **no-confidence vote** when the approval rating is very low (≤3), **locked choices**. (Not: extra decay from low houses.) |
+| 32 | Treasury | A separate **House Treasury** meter (house income + her prize share once Head). Personal money for shopping/gifts/dates. Before she's Head: only small personal gifts to houses. |
+| 33 | Time cost | **Nothing forced.** Sessions are free scenes; only House Business costs a day. |
+| 34 | Honor | Kept: **her name in the house** (codex, dignity, scandals). Separate from appeasement; low Honor makes houses harder to please. "Do it yourself" in the war crushes it. |
+| 35 | König's meters | **Self-worth** (starts high, degrades), **Pressure** (= Lüft's Fracture renamed, same mechanics), **vices** (alcohol, gambling at 0; **the vice meters stay hidden until she first drinks/gambles**). No hyperacusis/adaptation, no inner voice. |
+| 36 | Vice entry | **Evening options** (Drink, betting hall) are in the evening menu from day one. |
+| 37 | Pressure 100 | **Straight to The Broken.** |
+| 38 | Depression | **Grief only**: after her mother dies she's *Grieving* for a few months (stress gains ×1.5, Self-worth can't rise). No Depressed/Numb unless the player drives her there with vices. |
+| 39 | Low-worth locks | **Hidden**: locked choices don't appear at all. |
+| 40 | Prologue | Six chapters: **I.** 04:30 at the Institute (König's morning, squires, Mother) · **II.** The forty-one steps (she finds Lüft at the bottom) · **III.** Her first committee session = **Lüft's exile hearing** · **IV.** The car at the gate · **V.** The WS invitation · **VI.** The farewell ceremony (bittersweet). |
+| 41 | Exile hearing | Lüft is **always exiled**. How König acts (shout, stay silent, side with the codex) sets Lüft's starting bond/rivalry and some houses' starting appeasement. |
+| 42 | The stairs | König **hears the fall from the floor above, sees nothing**: runs down, finds Lüft, a door clicking below, maybe a sound/smell matching Lüft's clue. Swears the oath to find out who. |
+| 43 | Ages | **König is a year older**: 17 in 2002 (Lüft 16). (Conflicts to fix: records.js bio "at 16"; Lüft's "walked eleven days before König".) |
+| 44 | Death | **Keep Lüft's canon** (heart attack at her desk, Late July 2003, 52, Head by fax 03:12) **plus foreshadowing** König can notice earlier (tired voice on the phone, a missed session) that can't save her. |
+| 45 | Aftermath | **Succession session** (houses test her while raw), **the oath choice** (König renews or revokes Lüft's oath herself), **coronation**, and **after graduation, on arrival in Bavaria, a quick early visit to her mother's grave**. She goes home for the funeral (~a month away from racing): **no house-goal races may fall in that month** (Aug 2003). |
+| 46 | Leon | **Small and sore**: calls after the death, wants to help, she keeps him at arm's length; resents that he never fought for either daughter. |
+| 47 | Zwischenzug | **b. ~1928**; 1962 = the year she became Head. **The hard voice**: postal chess, cold notes. Not on the committee, but everyone listens to her. |
+| 48 | Coronation | **Dawn yard ceremony after graduation** (she's Head by fax from 2003, crowned when home). Houses attend or snub it by appeasement. |
+| 49 | Lüft's outcome | Read at graduation (end 2004). **Bond 60+ & rivalry 60+** → Lüft's canon (hails no one, stays on her own). **Rivalry 60+ only** → goes for König's crown. **Bond 60+ & rivalry <60** → follows König home (High Honor). **Neither** → her own pick (her NPC state decides). |
+| 50 | Crown bid | Lüft hails the house and **challenges König at the Krönungsrennen (late Sept 2005) with the crown at stake**. König wins: Lüft kneels. **Lüft wins: she takes the crown, and König's run ends** (a bad ending of its own). |
+| 51 | Lüft's vices | **Background only**: they show in scenes and news; König can't change them. |
+| 52 | Invite home | **No** direct invite. Lüft decides alone. |
+| 53 | Lüft's safety | **Hurt, never killed.** The scripted attack after Mother's death always happens; Lüft survives everything. |
+| 54 | Caviar: when | Bond builds from day one; **together only in year 3 (2004)**. |
+| 55 | Caviar: how | **Scenes, not a button.** Romantic moments happen in scenes as bond grows; choices push or hold back; one late scene is the confession. No Make-a-move. |
+| 56 | Venus: meeting | **Both**: König may enter a few **European G1s during the Program** (Auzmuerzer books travel), and **Venus comes to Japan more**. Each race together is a chance to meet; calls in between. |
+| 57 | Venus: needs | **Bond only** (rivalry can stay low). |
+| 58 | Venus: when | **Together possible in year 3, long distance** (calls, race days). In person only after the Program (she visits Bavaria, König visits Versailles). |
+| 59 | Who | **Caviar or Venus only.** Picking one closes the other. |
+| 60 | Caviar if Venus | **Retires after 2004** with a quiet goodbye where she almost says it; friends by letter. |
+| 61 | Heir | **Only Geriat, quietly**, raises the heir/bloodline now and then. |
+| 62 | Khan × Lüft | **Coin toss per run**; König can push together, keep apart, or break up through scenes, by her bond/rivalry with each. |
+| 63 | Khan follows | If together, Khan follows **wherever Lüft hails** (Bavaria too, annoying every house). |
+| 64 | Cohort | **Lighter** for Khan, Flight, Flora (chatter, a few scenes each, mail; no arcs). **Man O' War gets the full rivalry** (König's main Japanese rival). Most of the career is the politics. |
+| 65 | Canon cameos | **Rewrite every cameo that fits** König; drop the Lüft-only ones (Ibaraki, drinking, hearing). |
+| 66 | The attack | **In König's own race**, shortly after the funeral (autumn 2003): a girl in white rams Lüft right beside König. |
+| 67 | Lüft investigates | If König lets Lüft investigate: **Lüft finds and forgives Zange off-screen**; Zange becomes Lüft's friend (background NPC around Lüft). König never gets her; Beowulf's school stays hidden. |
+| 68 | Admission | Zange admits it. König can **rehab**, **leash**, or **break her** (revenge with her own hands). |
+| 69 | Break her | Brief, non-graphic. **Zange is hospitalised and the press catches a whiff**: Fritz has to bury it (Fritz down), Honor/Self-worth down, Pressure up. Zange is gone from König's story. |
+| 70 | Lüft learns | **Yes, a big scene**: sooner or later Lüft sees Zange with König and knows. Rehab vs leash changes it; bond/rivalry with Lüft move hard. |
+| 71 | Sic | Leash only. **Rivalry 60+** targets, **never Lüft** (the option doesn't appear). Target sidelined 3 years, rivalry locked at max. Beowulf pleased, Fritz has to cover it. |
+| 72 | Rehab chain | **4–6 scenes + a committee vote**: Zange's trust, the Thursday payphone, the school behind the Institute, proof of the order (Beowulf + Geriat purists), then a session where König forces the closure. Beowulf crashes, Geriat drops, König gains Zange. |
+| 73 | Leash cost | **Monthly House Treasury drain** while she keeps Zange; Beowulf gains steadily. Stop paying → Beowulf turns cold. |
+| 74 | Zange lives | **Near König and follows her**: at Tracen via the Director (rooms nearby), in Bavaria at the Institute. Races when sent, trains beside her, can be an envoy. Rehab: learns to be a normal kid (keitai, small scenes). Leash: a cold shadow. |
+| 75 | Zange's voice | **Same speech** (broken German-English, hands behind back, waits for permission), but she **worships König as the house itself, which König hates**. |
+| 76 | School later | If Lüft took Zange, **König can't expose the school** that run. |
+| 77 | War trigger | **An order, like Lüft's sic** (no race needed): König sends **leashed Zange** at Venus. Needs Venus rivalry **70+** and (**Pressure 50+ or stress 80+**). Venus is disabled 3 years. **No "do it yourself" option at all**: it's only ever Zange. So House Beowulf attends the first negotiation. |
+| 78 | War in Japan | If König is still a WS student: **recalled to Bavaria**; the Program ends for her and the post phase starts early, at war. |
+| 79 | City | **Strasbourg**: "The Massacre of Strasbourg". |
+| 80 | Army | **Bundeswehr** throughout (the "Wehrmacht" line becomes the Bundeswehr taking Reims). |
+| 81 | War goals | Year-end goals become **"Keep the Houses afloat": average 40+** at each year end, or the houses collapse → **The Penitent**. The 90% goal and its deadline are gone; the war's end decides the ending. Appeasement decays during the war (Beowulf excepted while funded). |
+| 82 | War length | **No cap.** A front meter (French Victory ↔ German Victory) moves monthly with events and funding; the war ends when it hits either end. RNG can drag it on for years. Saving Venus → **peace 7 months in, guaranteed** (The Forgiven). |
+| 83 | War & Venus romance | **Being with Venus closes the order against her.** |
+| 84 | War funds | **Treasury + personal**: a FUND button on the war map. Funding pushes the front toward Germany and stops Beowulf's decay. |
+| 85 | War racing | **French races off.** German races go on under guard; König can still fly to Japan, England, the US. Race scenes, crowds and commentary turn darker. |
+| 86 | War map | **Dense, HOI-style** text map in a window: France–Germany–Benelux–Switzerland, province shading in glyph densities, unit markers, rivers and cities, a frontline that moves monthly, front meter and FUND underneath. |
+| 87 | War ending lines | Soup's quoted lines go on the Kaiser / Penitent / Forgiven ending cards **verbatim**. |
+| 88 | Ending timing | **Reaching a 90 average ends the game at once** (The Cruel > Canon > The Uniter, first match). **Missing a year minimum, missing the mid-2006 deadline, or Pressure 100** → **The Broken**, or **The Ungovernable** if she's romanced and still #1. The Broken no longer needs her to lose #1 (losing it only darkens the text). |
+| 89 | 90 without Lüft | **The Uniter anyway**; Lüft at her side only changes its text. |
+| 90 | The Cruel | 90 reached + Beowulf **95+** + Zange **leashed** + **no romance at all**. |
+| 91 | Checkmated | Lüft wins the crown at the 2005 Krönungsrennen → König hands over the ring and **leaves Bavaria the same night**. Bad ending **"The Checkmated"**. |
+| 92 | Canon's Moka | Beowulf's duties go to House Linder, run by **Moka Linder personally**. |
+| 93 | Ungovernable | Fires with **Caviar or Venus** as partner; the partner doesn't have to really be #2 (the text says they're the top two). |
+| 94 | Canon & Zange | **Canon needs König to have exposed the school herself** (rehab route). (Soup first said "either way", then chose this when asked how König would know.) |
+| 95 | Big events | Build **Mother's study** (letters showing she fought for Lüft, a page about König she never sent, the clock), **the knights' doubt** (old knights won't follow a 17-year-old; race them at the Galopprennbahn or face them in session), **treasury crisis** (sell an ancestor's trophy, cut a budget, or pay from her winnings), **the photograph** (tabloid catches König with Caviar/Venus; Fritz buries it at a price or she lets it run). Not: Linder recalled, the ring thread, Hannah Schulz's sister, Zwischenzug's last game. |
+| 96 | Habits | **Sleep routine** (fan/routine; a broken fan or Caviar leaving it off costs energy; Caviar learns) and **chess evenings** (with Caviar, Linder, Lüft, by post: small Intelligence, stress relief, bond). Not coffee or wrestling as mechanics. |
+| 97 | Man O' War | **Rival turned friend**: the loud challenger (2nd at the 2002 Takarazuka) who can become König's one real friend outside the house. |
+| 98 | No-confidence | Called when the approval rating is **≤3**. **Losing the vote → The Broken.** |
+| 99 | Addiction | Houses find out once it's bad; Honor/appeasement crash; **alcohol 90+ → The Broken** (its own text). |
+| 100 | Continuity fixes | **Fix both**: König record bio "at 16" → "at 17"; Linder's line in Lüft's career → König walked first, about a year before Lüft. |
+| 101 | "All goals" | = every **year minimum** met + the **90** reached. Missed house races only cost appeasement. |
+| 102 | Small voice | While Mother lives: sessions play, **König advises, Mother decides**; her words move a few houses a little; House Business at **half strength**. Full power after the death. |
+| 103 | Title | **The New Age King of Europe.** |
+| 104 | Committee UI | A **COMMITTEE** hub button **from January 2002**: nine rows (House König + 8) with bars and **exact %**, the average, the 0–10 rating, this year's minimum and the house race goals. |
+| 105 | House heads | **Claude names them**, except: **Heinrich Beowulf** heads Beowulf; **Moka Linder becomes head of House Linder after the Program, replacing his father**. |
+| 106 | Post racing | **Full European season** (King George, Baden, Krönungsrennen, Arc as the backbone, plus anything she enters). |
+| 107 | Venus in Japan | **Most big JP G1s** during the Program (she practically commutes): more meetings, less European dominance. |
+| 108 | Lüft as racer | **Rising**: graded winner in 2003, **one G1 by 2004**, world top 30 by graduation; good enough to threaten König at the 2005 Krönungsrennen. |
+
+---
+
+## 2. Facts the plan rests on (code map, 2026-12-17)
+
+- König is the world's rank-1 star NPC (`cast.js` `star: { rank: 1, floor: 1500 }`). As the player's speaker she is **not** in the world (`world.js addCastNpcs` skips the speaker), so the top five become four, and WORLD_SCRIPT entries with her in them are skipped. König's path needs a player-side floor/standing so she starts and stays #1.
+- `index.js:34` merges every path's `chatter` into the global CAST, so path chatter leaks across careers. Base `CHATTER` is written to Lüft. Must become path-scoped (without changing Lüft's golden).
+- `check.js:32,55` uses the first path's meters for every path (`anyGame`). Must become per path before König's meters exist.
+- `effects.js:60` throws on unknown meters: shared events/traits must never touch König-only meters.
+- Event ids: König uses her own prefix (`konig.*`), never `luft.*` or `canon.*`. Duplicate ids throw at boot and break the editor too.
+- `tools/endings.mjs` SCENARIOS, `tools/golden.mjs` (hardcodes eureka_luft), `tools/sim.mjs` result fields, `tools/smoke.py`, `js/sim/bot.js` (Lüft biases) need a König path.
+- `tools/build-template.mjs` → `presets/tracen-template.json` is checked in; don't regenerate it in this update (or audit the diff). Its cameo filter takes any path's pooled scenes, so König's must be filtered out if it's ever regenerated.
+- Editor library: `library.js:10,70` assume path events are Lüft's; make the note path-aware.
+- `config` deep-merges into every disc: a `config.difficulty` table reaches discs and the editor's Rules panel for free.
+- Version strings: `js/main.js:19`, `js/ui/screens.js:45` fallback, `js/disc/format.js:11` GAME_VERSION, CHANGELOG in screens.js.
+- Spießkönig dies Late July 2003 (`luft.y2.mother`, programYear 2 turn 13), heart attack at her desk, 52. König made Head of Estate by fax at 03:12.
+- No committee or other houses exist in code. "The elders" are an unnamed body meeting Thursdays. Linder is a training house with the contract for four generations. Hannah Schulz is a knight; her sister is a squire on the exchange.
+- `konigOffer` (Direct Invite) is set but never read in Lüft's path.
+- design_outline.txt:171 (old) said "Konig has to continue the bloodline"; the new outline makes Caviar and Venus romanceable.
+
+---
+
+## 3. Open questions
+
+(Filled as rounds go.)

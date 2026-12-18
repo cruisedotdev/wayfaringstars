@@ -1137,9 +1137,9 @@ export const STORY = [
     id: 'luft.linder.walk', once: true, pool: 'social:linder', priority: 2,
     title: 'WHEN YOU LEARNED TO WALK', sub: 'The back straight · after dark',
     beats: [
-      'linder: You walked first. Eleven days before König. She was furious.',
+      'linder: König walked first, a whole year before you. And when you finally did, she was furious.',
       'player: She was mad? About walking?',
-      'linder: Very. She could not talk yet, so she sat down in the middle of the yard and refused to move until you sat down too.',
+      'linder: Very. She had been the only one walking for a year. She sat down in the middle of the yard and refused to move until you sat down too.',
       'linder: Spießkönig laughed until she had to hold on to the fence. That is the only time I ever saw her laugh like that.',
       'He tells it with no expression at all, except the part about the fence, where his voice goes up half a note.',
       'player: I don’t remember any of that.',

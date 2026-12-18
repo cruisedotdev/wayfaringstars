@@ -30,6 +30,7 @@ import { onDrink } from './vice.js';
 import { setStage, stageName } from './romance.js';
 import { addMail, addInvite, addPeek, addDiary } from './inbox.js';
 import { num } from './expr.js';
+import { noRoofs } from './difficulty.js';
 
 // Effect registry, in application order: each entry applies its own key (and checks for it, so the
 // order and guards are exactly the old applyEffects). Labels and typed params: EFFECT_INFO.
@@ -44,7 +45,8 @@ export const EFFECTS = [
     }
   } },
   { key: 'roofs', apply(eff, ctx, g, s, push, out) {
-    if (eff.roofs) {
+    // Dynamic difficulty has no ceilings: roof changes do nothing and say nothing.
+    if (eff.roofs && !noRoofs(g)) {
       const entries = expandAll(g, eff.roofs, ctx);
       const allSame = entries.length === g.content.statIds.length && entries.every(([, v]) => v === entries[0][1]);
       for (const [k, v] of entries) s.roofs[k] = clamp(s.roofs[k] + v, 50, g.content.config.statCap);

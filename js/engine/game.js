@@ -3,6 +3,7 @@ import { traitFactor } from './traitparts.js';
 import { StateRNG } from './rng.js';
 import { clamp, deepClone } from './util.js';
 import { initWorld, addCastNpcs } from './world.js';
+import { difficultyOf, noRoofs } from './difficulty.js';
 
 // 3: saves can belong to a disc (state.disc: { id, version, title, author }; pathId 'disc:<uuid>').
 export const SAVE_VERSION = 3;
@@ -35,6 +36,8 @@ export function upgradeState(state, content) {
     if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
     if (b.dates === undefined) b.dates = 0;
   }
+  // Saves from before v2.1.2 have no difficulty: they play as Standard.
+  state.difficulty ||= 'standard';
   if (content.disc) upgradeForDisc(state, content);
   addCastNpcs(state, content);
   state.v = SAVE_VERSION;
@@ -74,7 +77,8 @@ export class Game {
     upgradeState(state, content);
   }
 
-  static create(content, pathId, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0) {
+  // opts.difficulty: 'easy' | 'standard' | 'dynamic' (content/difficulty.js), fixed for the save.
+  static create(content, pathId, seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, opts = {}) {
     const p = content.paths[pathId];
     const meters = {
       energy: 100, stress: 0, mood: 0, money: 0, debt: 0, renown: 0, standing: 0, alcohol: 0, gambling: 0,
@@ -95,6 +99,7 @@ export class Game {
       career: { status: 'program', hail: null, races: [], debuted: false, tier: 0, rank: {}, peak: {}, pts: [], reviews: [], startStats: { ...p.start.stats } },
       injury: null, bet: null, log: [], seen: {}, cooldown: {}, queue: [], absTurn: 0,
       pendingEnding: null, ending: null, notices: [],
+      difficulty: content.difficulty?.[opts.difficulty] ? opts.difficulty : 'standard',
       world: null,
       ...freshExtras(),
     };
@@ -136,7 +141,8 @@ export class Game {
     const before = s.stats[k];
     const cap = this.content.config.statCap;
     let after = before + v;
-    if (v > 0) after = Math.min(after, Math.max(before, s.roofs[k]), cap);
+    // Dynamic difficulty has no ceilings, only the hard cap.
+    if (v > 0) after = noRoofs(this) ? Math.min(after, cap) : Math.min(after, Math.max(before, s.roofs[k]), cap);
     after = clamp(Math.round(after), 0, cap);
     s.stats[k] = after;
     return after - before;
@@ -178,6 +184,8 @@ export class Game {
     if (!(v > 0)) return v;
     let f = 1;
     let touched = k === 'stress';
+    // Easy difficulty: stress builds slower.
+    if (k === 'stress') { const d = difficultyOf(this).stressGain ?? 1; if (d !== 1) f *= d; }
     for (const m of mods) if (m.gain?.[k] != null) { f *= m.gain[k]; touched = true; }
     if (this.content.traitParts) { const tf = traitFactor(this, 'meterRise', k); if (tf !== 1) { f *= tf; touched = true; } }
     if (f === 0) return 0;

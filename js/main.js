@@ -35,10 +35,10 @@ const app = {
     return worldForDisc(app, discIdOf(pathId));
   },
 
-  async startNew(pathId, slot) {
+  async startNew(pathId, slot, opts = {}) {
     const world = await app.worldFor(pathId);
     if (!world) { await alertBox('MISSING DISC', 'That disc is no longer on the shelf.'); return; }
-    const game = Game.create(world, pathId);
+    const game = Game.create(world, pathId, undefined, { difficulty: opts.difficulty });
     app.slot = slot;
     await app.run(game);
   },
@@ -88,7 +88,7 @@ const app = {
   continueLast() { const s = lastSlot(); if (s) app.continueSlot(s); },
 
   async importState(state, slot) {
-    await writeSlot(slot, state, { pathId: state.pathId, name: state.name, disc: state.disc?.title || null, label: state.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(state)} · ${dateLabel(state)}`, ended: state.time.phase === 'ended' });
+    await writeSlot(slot, state, { pathId: state.pathId, name: state.name, disc: state.disc?.title || null, diff: state.difficulty || 'standard', label: state.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(state)} · ${dateLabel(state)}`, ended: state.time.phase === 'ended' });
     await app.continueSlot(slot);
   },
 

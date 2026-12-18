@@ -17,6 +17,7 @@ import { shopModel, buy, sendHome, repayDebt, giftable } from './economy.js';
 import { giveGift } from './evening.js';
 import { suspect } from './vice.js';
 import { refuseChance, refusalEvent } from './castsim.js';
+import { difficultyOf, noRoofs } from './difficulty.js';
 
 const FACILITY = {
   speed: { name: 'Sprint Track', noise: 1, lines: ['Gate drills, to stop yourself from flinching.', 'Flying 200-meter sprints down the home straight.'] },
@@ -98,7 +99,8 @@ function trainPreview(game, stat, partners) {
   const levels = (partners || []).map((id) => ({ id, ...friendLevel(game, game.bond(id).bond) }));
   const partnerBonus = levels.reduce((a, l) => a + l.train, 0);
   const friendship = levels.some((l) => l.friendship);
-  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus));
+  // Difficulty (content/difficulty.js) and the path's own pace (path.trainMult; König trains easily).
+  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus)) * (difficultyOf(game).train ?? 1) * (game.path.trainMult ?? 1);
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
   let energy = T.energy[stat];
@@ -170,7 +172,7 @@ function campModel(game) {
   const month = Math.floor(s.time.turn / 2) + 1;
   if (month < 6 || month > 8 || s.flags.campYear === s.time.year) return null;
   const options = camps.map((c) => ({ ...c, afford: s.m.money >= c.cost }));
-  return { id: 'camp', label: 'Summer Camp', desc: 'Raises two stat ceilings.', options, locked: !options.some((o) => o.afford), reason: 'You can’t afford a camp' };
+  return { id: 'camp', label: 'Summer Camp', desc: noRoofs(game) ? 'Trains two stats hard.' : 'Raises two stat ceilings.', options, locked: !options.some((o) => o.afford), reason: 'You can’t afford a camp' };
 }
 
 async function vignette(game, io, title, text, eff, kind = 'action') {

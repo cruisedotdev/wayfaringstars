@@ -4,6 +4,7 @@ import { SeededRNG } from './rng.js';
 import { agesOk, classRaces } from './races.js';
 import { clamp } from './util.js';
 import { retireYear, castIs } from './conditions.js';
+import { rivalFactor, difficultyOf } from './difficulty.js';
 
 const CURVE = [0.56, 0.76, 0.9, 0.98, 1.0, 0.97, 0.93, 0.88, 0.83, 0.78, 0.72];
 export function curve(cyFloat) {
@@ -217,6 +218,8 @@ function active(game, npc) {
   if (npc.ret) return false;
   // Sidelined (badly hurt): out of every field and off the board until the year `out`.
   if (npc.out && game.state.time.year < npc.out) return false;
+  // Hurt for a few months by the leaderboard drift (driftMonth).
+  if (npc.hurtT && game.state.world.t < npc.hurtT) return false;
   if (npc.cast) {
     const ra = retireYear(game, npc.id);
     if (ra && game.state.time.year > ra) return false;
@@ -272,9 +275,15 @@ export function fieldFor(game, race, excludeIds = []) {
 
 // Runner objects for the race simulator / quick sim.
 export function runnerFromNpc(game, npc) {
+  let stats = npcStats(npc, cyNow(game, npc), game);
+  // Difficulty (content/difficulty.js): every rival is scaled the same, so it only changes how they
+  // measure up against you; world races between NPCs come out the same.
+  // Form (driftMonth) tilts her results for a while; difficulty scales every rival the same.
+  const f = rivalFactor(game) * (npc.f ?? 1);
+  if (f !== 1) stats = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Math.round(v * f)]));
   return {
     id: npc.id, name: npc.n, house: npc.h, cast: !!npc.cast, knight: !!npc.knight,
-    stats: npcStats(npc, cyNow(game, npc), game), apt: npc.apt, style: npc.st, traits: npc.tr || [],
+    stats, apt: npc.apt, style: npc.st, traits: npc.tr || [],
     color: npc.cast ? game.content.cast[npc.id]?.color : null,
   };
 }
@@ -336,11 +345,71 @@ function award(game, race, result, mult = 1) {
   }
 }
 
+// ───────────────────────── drift ─────────────────────────
+// Once a month every racer outside the world's top five has her form move a little (npc.f, a
+// multiplier on her stats in races), so the board shifts on its own. Now and then something bigger
+// happens to someone near the top: a breakout, a slump, an injury that keeps her out for a few
+// months, and her comeback. Those make a short news line. Difficulty `drift` scales all of it
+// (Dynamic: ×2, and the top five below No.1 wobble a little: world.wobble). Seeded per month, so
+// it never touches the save's own random stream.
+const DRIFT = { swing: 0.018, keep: 0.6, cap: 0.07, event: 0.035, near: 40 };
+
+function driftNews(game, text) {
+  const s = game.state;
+  const w = s.world;
+  w.news = [{ t: w.t, year: s.time.year, turn: s.time.turn, text, drift: true }, ...w.news].slice(0, 40);
+}
+
+export function driftMonth(game) {
+  const s = game.state;
+  const w = s.world;
+  const d = difficultyOf(game).drift ?? 1;
+  if (!(d > 0)) return;
+  const rng = new SeededRNG(`drift-${s.seed}-${w.t}`);
+  const top = new Set(standings(game, 'world').slice(0, DRIFT.near).map((r) => r.id));
+  const cap = DRIFT.cap * d;
+  for (const npc of Object.values(w.npcs)) {
+    if (npc.ret || starOf(game, npc)) continue;
+    // Back from an injury.
+    if (npc.hurtT && w.t >= npc.hurtT) {
+      delete npc.hurtT;
+      npc.f = 1 + cap * 0.4;
+      if (top.has(npc.id) || npc.cast) driftNews(game, `${npc.n} is back from injury.`);
+      continue;
+    }
+    if (npc.hurtT) continue;
+    let f = 1 + ((npc.f ?? 1) - 1) * DRIFT.keep + rng.normal(0, DRIFT.swing * d);
+    const near = top.has(npc.id);
+    if (near && rng.next() < DRIFT.event * d) {
+      const roll = rng.next();
+      if (roll < 0.4) { f = 1 + cap; driftNews(game, `${npc.n} is in the form of her life.`); }
+      else if (roll < 0.8) { f = 1 - cap; driftNews(game, `${npc.n} is in a slump.`); }
+      else {
+        const months = rng.int(2, 5);
+        npc.hurtT = w.t + months * 2;
+        driftNews(game, `${npc.n} is hurt and out for ${months} months.`);
+      }
+    }
+    f = clamp(f, 1 - cap, 1 + cap);
+    npc.f = Math.round(f * 1000) / 1000;
+  }
+  // Dynamic: the top five below No.1 swap places now and then.
+  if (difficultyOf(game).starWobble) {
+    w.wobble ||= {};
+    for (const [id, c] of Object.entries(game.content.cast)) {
+      if (!c.racer?.star || c.racer.star.rank === 1 || !w.npcs[id]) continue;
+      const prev = w.wobble[id] ?? 1;
+      w.wobble[id] = Math.round(clamp(1 + (prev - 1) * 0.7 + rng.normal(0, 0.025), 0.9, 1.1) * 1000) / 1000;
+    }
+  }
+}
+
 // Runs every graded race on this turn's calendar (plus pseudo-races abroad) and awards points.
 // `playerRun` = { race, result } if the player raced a graded race this turn.
 export function simulateWorldTurn(game, playerRun) {
   const s = game.state;
   const w = s.world;
+  if (w.t % 2 === 0) driftMonth(game);
   const news = [];
   const castResults = [];
   const races = game.content.calendar.byTurn[s.time.turn];
@@ -435,9 +504,38 @@ export function starPoints(game, npc, raw) {
   const w = s.world;
   const win = game.content.config.rollingWindow;
   const dent = (w.dents || []).reduce((a, [t, id, v]) => a + (id === npc.id && t > w.t - win ? v : 0), 0);
-  const y = s.time.year;
-  const floor = st.floor * (y < 2005 ? Math.max(0.6, 0.9 - 0.1 * (2004 - y)) : 1 + 0.02 * Math.min(4, y - 2005));
+  let floor = st.floor * floorYear(s.time.year);
+  // Dynamic difficulty: the four below No.1 wobble a little, never past No.1's own floor.
+  const wob = w.wobble?.[npc.id];
+  if (wob && st.rank > 1) floor = Math.min(floor * wob, topFloor(game) * 0.99);
   return Math.max(0, Math.round(Math.max(raw, floor) - dent));
+}
+
+// The standing floor's growth by year (0.7× in 2002 … 1.0× in 2005 … 1.08× from 2009).
+function floorYear(y) {
+  return y < 2005 ? Math.max(0.6, 0.9 - 0.1 * (2004 - y)) : 1 + 0.02 * Math.min(4, y - 2005);
+}
+
+// No.1's floor this year: the rank-1 star's, or the player's own (path.playerStar) when she is No.1.
+function topFloor(game) {
+  const ps = game.path.playerStar;
+  if (ps) return ps.floor * floorYear(game.state.time.year);
+  const one = Object.values(game.content.cast).find((c) => c.racer?.star?.rank === 1);
+  return (one?.racer.star.floor ?? 1500) * floorYear(game.state.time.year);
+}
+
+// The player's own ranking points. A path whose protagonist is already one of the world's names
+// (path.playerStar, canon: König) keeps a standing floor like the stars do, less whatever her
+// losses have dented it this past year (world.playerDents: [t, points]).
+export function playerPoints(game) {
+  const s = game.state;
+  const w = s.world;
+  const win = game.content.config.rollingWindow;
+  const raw = rollingPoints(s.career.pts, w.t, win);
+  const ps = game.path.playerStar;
+  if (!ps) return raw;
+  const dent = (w.playerDents || []).reduce((a, [t, v]) => a + (t > w.t - win ? v : 0), 0);
+  return Math.max(0, Math.round(Math.max(raw, ps.floor * floorYear(s.time.year)) - dent));
 }
 
 export function standings(game, tierId) {
@@ -446,14 +544,20 @@ export function standings(game, tierId) {
   const win = game.content.config.rollingWindow;
   const f = tierFilter(tierId);
   const rows = [];
+  // The world's top five stay the top five (v2.1.2): nobody else's points go past 97% of the
+  // lowest standing floor among the five still racing. Only the player can break in, by her own
+  // results.
+  const floors = Object.values(w.npcs).filter((n) => starOf(game, n) && !n.crippled && active(game, n)).map((n) => starPoints(game, n, 0));
+  const ceil = floors.length ? Math.floor(Math.min(...floors) * 0.97) : Infinity;
   for (const npc of Object.values(w.npcs)) {
     if (!active(game, npc) || !f(npc)) continue;
     if (npc.cast && castIs(game, npc.id, 'unranked')) continue;
-    const pts = starPoints(game, npc, rollingPoints(npc.pts, w.t, win));
+    let pts = starPoints(game, npc, rollingPoints(npc.pts, w.t, win));
+    if (!starOf(game, npc)) pts = Math.min(pts, ceil);
     if (pts <= 0 && !npc.cast) continue;
     rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast, star: starOf(game, npc)?.rank || null });
   }
-  rows.push({ id: 'player', name: s.name, house: s.house, circuit: 'JP', pts: rollingPoints(s.career.pts, w.t, win), player: true });
+  rows.push({ id: 'player', name: s.name, house: s.house, circuit: 'JP', pts: playerPoints(game), player: true });
   rows.sort((a, b) => b.pts - a.pts || (a.player ? -1 : 1));
   rows.forEach((r, i) => (r.rank = i + 1));
   return rows;

@@ -346,7 +346,7 @@ export class WebIO {
     for (const n of s.notices.splice(0)) toast(n.text, n.kind);
     if (this.app.test) return; // test runs never save
     try {
-      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, disc: s.disc?.title || null, label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
+      await writeSlot(this.app.slot, s, { pathId: s.pathId, name: s.name, disc: s.disc?.title || null, diff: s.difficulty || 'standard', label: s.time.phase === 'pre' ? 'Prologue' : `${phaseLabel(s)} · ${dateLabel(s)}`, ended: s.time.phase === 'ended' });
     } catch (e) {
       toast(`Autosave failed: ${e.message}`, 'big');
     }
@@ -441,7 +441,7 @@ export class WebIO {
   async ending(m) {
     this.story = null;
     const s = this.game.state;
-    recordEnding(s.pathId, m.id, { title: m.title, tier: m.tier, name: s.name });
+    recordEnding(s.pathId, m.id, { title: m.title, tier: m.tier, name: s.name, diff: s.difficulty || 'standard' });
     await this.checkpoint();
     if (m.summary?.summit) await summitFinale(this, m.summary);
     clear(this.stage);

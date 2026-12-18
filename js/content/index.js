@@ -14,6 +14,7 @@ import { COMMON_EVENTS } from './events_common.js';
 import { TACTICS } from './tactics.js';
 import { ITEMS, NEWEST, GIFT_PREFS, GIFT_BOND, GIFT_LINES_DEFAULT, SEND_HOME } from './shop.js';
 import { NOTICE_TABLE, NOTICE_BOOST, CAST_AI, START_REL, CAST_SEE_DEFAULT, CAST_ACT_DEFAULT } from './cast_ai.js';
+import { DIFFICULTY } from './difficulty.js';
 import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
@@ -49,6 +50,8 @@ export function buildContent() {
   }
   return {
     config: CONFIG,
+    // Easy / Standard / Dynamic (content/difficulty.js). Discs get the same table, unchanged.
+    difficulty: DIFFICULTY,
     // Stats, grades, aptitudes, styles, moods, meters (content/stats.js).
     stats: STATS,
     statIds: STAT_IDS,

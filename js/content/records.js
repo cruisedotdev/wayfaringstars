@@ -24,7 +24,7 @@ export const RECORDS = {
   },
   zugzwang_konig: {
     cast: 'konig', song: 'assets/soundtracks/ZugzwangKonigTheme.mp3', sym: '♚', ...LOOK,
-    bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. At 186 centimeters she’s the tallest runner in any field. She is the strongest in the world, at 16, but how long can she keep this up? Pressure is mounting, and the king may lose her crown, and everything she wanted to do in life.',
+    bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. At 186 centimeters she’s the tallest runner in any field. She is the strongest in the world, at 17, but how long can she keep this up? Pressure is mounting, and the king may lose her crown, and everything she wanted to do in life.',
   },
   man_o_war: {
     cast: 'manowar', song: 'assets/soundtracks/ManOWarTheme.mp3', sym: '☢︎', ...LOOK,   // hydrogen bomb

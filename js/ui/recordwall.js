@@ -72,7 +72,7 @@ function strengths(apt) {
 
 // `discs`: [{ entry (ui/shelf.js discEntry), record (its compiled sleeve, song as a blob URL) }].
 // They stand after the canon records, past a gap with a thin divider on the same ledge.
-export function recordWall(app, { back, pickSlot, discs = [] }) {
+export function recordWall(app, { back, pickSlot, pickDifficulty, discs = [] }) {
   const stage = document.getElementById('stage');
   clear(stage);
   const C = app.content;
@@ -499,8 +499,10 @@ export function recordWall(app, { back, pickSlot, discs = [] }) {
   async function begin(it) {
     const slot = await pickSlot(app, 'Start in which slot?');
     if (!slot || cur !== it || !root.isConnected) return;
+    const difficulty = pickDifficulty ? await pickDifficulty(app) : 'standard';
+    if (!difficulty || cur !== it || !root.isConnected) return;
     music.fadeOut(1.8);
-    app.startNew(it.p.id, slot);
+    app.startNew(it.p.id, slot, { difficulty });
   }
 
   function leave() {
