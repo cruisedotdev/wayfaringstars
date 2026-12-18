@@ -102,7 +102,7 @@ export default {
         { prompt: 'She’s waiting to find out if she’s in trouble.', choice: [
           { text: 'Tell her the rules of the room.', do: { bond: { caviar: 3 }, stats: { intelligence: 4 } },
             then: [
-              'player: Lights out at midnight. I’m up at four. The fan stays on all night. You can keep the lamp.',
+              'player: Lights out at nine. I’m up at four. The fan stays on all night. You can keep the lamp.',
               'caviar: Four. In the morning? Okay! Yes. Four. Can I ask why?',
               'player: No.',
               'She writes it on the back of her hand in pen, so she won’t forget.',
@@ -110,9 +110,9 @@ export default {
           { text: 'Ask where she’s from.', do: { bond: { caviar: 6 }, stats: { charisma: 4 } },
             then: [
               'She talks for ten minutes without stopping. A farm in Victoria. Her mum and her dad, and eleven chickens, and more aunts and uncles than she can count, Filipino on her mum’s side and Ethiopian on her dad’s, and she misses every single one of them already.',
-              'caviar: I call home at nine. Every night. I can go out in the corridor to do it, I don’t mind–',
-              'player: Call from here.',
-              'caviar: Oh. Okay! Thanks. Sorry. Thanks.',
+              'caviar: I call home at nine. Every night. The payphone’s down in the lobby, so I’ll be in and out, I’m sorry–',
+              'player: Then be quiet when you come back up.',
+              'caviar: Oh. Okay! Quiet. Yes. Sorry. Thanks.',
             ] },
           { text: 'Say nothing and unpack.', do: { bond: { caviar: 2 }, stats: { willpower: 4 } },
             then: [

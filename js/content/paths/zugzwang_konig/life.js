@@ -64,7 +64,7 @@ const MORNINGS = [
   },
   // The fan (PLAN §1, 96): Caviar turns it off in the night, less as she learns.
   {
-    id: 'nofan', label: 'No fan', priority: 35, when: ROOM,
+    id: 'nofan', label: 'No fan', priority: 35, when: { all: [ROOM, { notFlag: 'cavFanLearned' }] },
     chance: (game) => { const b = game.bond('caviar').bond; return b < 30 ? 0.2 : b < 60 ? 0.1 : 0.03; },
     mods: { energy: -10, train: 0.95 },
     text: [

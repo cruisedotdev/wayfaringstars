@@ -121,6 +121,8 @@ export default {
 
   // Her career's version of the shared cast (engine/game.js contentFor).
   content: {
+    // König-voiced romance stage names (romance.js); the shared ones are Lüft's.
+    romanceStages: () => romance.romanceStages,
     cast: {
       // Lüft races in the world here: Seat 7, rising (PLAN §1, 108).
       luft: {
@@ -151,6 +153,11 @@ export default {
         mailRate: (game, b) => (b.bond >= 50 ? 0.04 + (b.bond - 50) / 500 : 0),
         decline: { bond: { luft: -1 } },
         peek: 'Socialize',
+      },
+      // Khan is Lüft's roommate, not König's: a neighbour who comes by once she likes you.
+      khan: {
+        reach: (game, b) => (b.met && b.bond >= 40 ? Math.min(0.35, 0.06 + (b.bond - 40) / 150) : b.met ? 0.03 : 0),
+        mailRate: (game, b) => (b.met && b.bond >= 40 ? 0.03 + (b.bond - 40) / 600 : 0.005),
       },
       // Man O' War: König wins nearly every week, so news alone can't keep her at the door.
       manowar: {
