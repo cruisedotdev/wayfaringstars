@@ -111,8 +111,11 @@ export function turnStart(game) {
   eff.flags.warMonth = wm?.kind || false;
   if (wm?.kind === 'peace') eff.flags.warEnd = 'peace';
   else if (wm) {
-    const front = Math.max(0, Math.min(100, (s.m.front ?? 50) + wm.delta));
-    eff.m = { front: wm.delta };
+    // Venus saved: peace comes seven months in, guaranteed (PLAN §1, 82), so the front can't end
+    // it first; it stalls short of either end.
+    const lo = f.venusSaved ? 5 : 0, hi = f.venusSaved ? 95 : 100;
+    const front = Math.max(lo, Math.min(hi, (s.m.front ?? 50) + wm.delta));
+    eff.m = { front: front - (s.m.front ?? 50) };
     if (front >= 100) eff.flags.warEnd = 'german';
     else if (front <= 0) eff.flags.warEnd = 'french';
   }
