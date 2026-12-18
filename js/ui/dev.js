@@ -26,7 +26,8 @@ export function installDev(app) {
         act('energy 100', () => { s.m.energy = 100; s.m.stress = 0; }),
         act('+¥1M', () => { s.m.money += 1e6; }),
         act('+2000 renown', () => { s.m.renown += 2000; })),
-      h('div', ...Object.keys(g.path.meters || {}).flatMap((k) => [act(`${k} +20`, () => { s.m[k] = Math.min(100, (s.m[k] || 0) + 20); }), act(`${k} −20`, () => { s.m[k] = Math.max(0, (s.m[k] || 0) - 20); })])),
+      // Steps of 20 within the meter's own range (König's treasury runs into the thousands: steps of 100).
+      h('div', ...Object.entries(g.path.meters || {}).flatMap(([k, d]) => { const st = (d.max ?? 100) > 1000 ? 100 : 20; return [act(`${k} +${st}`, () => { s.m[k] = Math.min(d.max ?? 100, (s.m[k] || 0) + st); }), act(`${k} −${st}`, () => { s.m[k] = Math.max(d.min ?? 0, (s.m[k] || 0) - st); })]; })),
       h('div', act('alcohol +20', () => { s.m.alcohol = Math.min(100, s.m.alcohol + 20); }), act('alcohol 0', () => { s.m.alcohol = 0; }), act('gambling +20', () => { s.m.gambling = Math.min(100, s.m.gambling + 20); })),
       h('div', ...Object.keys(s.bonds).filter((id) => g.content.cast[id]?.racer || id === 'trainer').flatMap((id) => [act(`${id} ♦+20`, () => bond(id, 'bond', 20)), act(`${id} ⚔+20`, () => bond(id, 'rivalry', 20))])),
       h('div', act('khan stage +1', () => { const b = g.bond('khan'); b.met = true; b.rstage = Math.min(4, (b.rstage || 0) + 1); b.romance = b.rstage >= 3; }),
