@@ -198,3 +198,37 @@ treasury, no hard trade-offs) and not entertaining enough. Answers to the follow
 | 125 | Heartbeat: when | **All four**: committee moments (a motion's vote, the vote of no confidence, a house dressing her down), before big races (house races, G1s), Pressure crossing 50 and 75 (and now and then while high), and written into story scenes. |
 | 126 | Heartbeat: clean run | **Pressure −1, stress −1.** |
 | 127 | Target | A good player reaches a good ending in **about a third** of runs on Standard. |
+
+### How round two came out (numbers, for the next pass)
+
+- **Heartbeat** (engine/heart.js, ui/heart.js; `<3 caption` lines): 6–11 pairs, the spacing easing from
+  ~1.1 s to ~0.4 s, more and faster as Pressure climbs; hit window ±130 ms (±170 ms the first time).
+  König: each miss Pressure +2 and stress +2 (six misses at most), all clean Pressure −1 and stress −1.
+  Ambient ones (Pressure crossing 50 / 75; 15% a turn above 60; at the gate before a house race or a
+  G1) at most one per two months. Discs get one too (misses stress +2). About 12 written into story
+  scenes, one in every motion's count, one in the vote of no confidence and three sabotage scenes.
+- **Motions** (committee.js `motion` / `back`; 33 in houses_text.js). With a side: under 25% against
+  her; lobbied (House Business in the three turns before) with her; then before she's Head, 60%+ with
+  her, else its nature, else her mother's vote; as Head, 70%+ with her, else its nature, else with her at
+  50%+. Lost: Pressure +6 (+12 as Head), stress +4. Won: Pressure −2 and +1 to every house that voted
+  with her. Pre-Head hints name her mother's lean.
+- **Pressure**: creep per turn (fractional, kp.creep): chair +0.5, war +0.5, each house under 25% +0.5,
+  under 40% +0.25, the average under the year's minimum +0.5. Spikes after the scene: Mother's death
+  +12, the attack +8, the coronation +6, Strasbourg +15, the recall +8, Zange's admission +8; a missed
+  house race +10. It eases on its own only under 20 stress (−1), and with rest (−2), somewhere quiet
+  (−4), town (−2), the night (−1), time with her partner or Lüft (−3; anyone else −1), wins.
+  50+: race stats ×0.96, Charisma and Intelligence checks −45, House Business ×0.75; 75+: ×0.92, −90, ×0.5.
+- **House Business**: going yourself +7 (+9 in person after the Program); its rival −2 (−1 while her
+  mother lives); a house seen to in the last six turns gives half; paying from the treasury costs 25%
+  more each time in a year.
+- **Racing**: training ×1.0 (Linder pleased ×1.1); her fields ×1.00 / 1.02 / 1.03 in 2002–04, ×1.04
+  after; house race won +10, placed −5, missed −20 (and Pressure +10).
+- **Bars**: minimums 55 / 62 / 72. As Head the houses slip faster: every month for a house at 75%+
+  while she chairs from Tracen and 60%+ once she's home, every other month for the rest (and the
+  neglected and the war on top, as before). Treasury income 15 + 3 per rating point a month (was 30 + 4).
+- **Where it landed** (tools: a strong bot that trains to its ceilings, sees to the lowest house most
+  days, and keeps stress and Pressure down; 32 runs, Standard): The Uniter 6, The Cruel 1; out at the
+  2002 minimum 3, broken by Pressure in 2003 (the year Mother dies) 7, out at the 2004 minimum 10,
+  short at the 2006 deadline 5. About 20% for the bot, which plays the committee worse than a person
+  (it picks motion sides at random and never lobbies on purpose). The plain bot: none of 16. Easy: 15 of 16.
+  Dynamic: 3 of 16.
