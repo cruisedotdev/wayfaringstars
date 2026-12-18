@@ -178,6 +178,14 @@ const SOUNDS = {
   lose: () => notes([392, 330, 262], { type: 'triangle', step: 0.16, vol: 0.06, dur: 0.3 }),
 
   // the quicktime event's verdict
+  // The heartbeat quicktime (ui/heart.js): lub (low, longer), dub (a little higher, shorter), a soft
+  // click on a hit, a dull thud on a miss, and the hush when it stops.
+  heartLub: () => { tone({ f: 62, f2: 38, dur: 0.16, vol: 0.2, attack: 0.006 }); noise({ dur: 0.06, vol: 0.03, type: 'lowpass', f: 220, q: 0.7 }); },
+  heartDub: () => { tone({ f: 78, f2: 48, dur: 0.11, vol: 0.15, attack: 0.005 }); noise({ dur: 0.04, vol: 0.02, type: 'lowpass', f: 260, q: 0.7 }); },
+  heartHit: () => tone({ f: 660, dur: 0.05, vol: 0.025 }),
+  heartMiss: () => { tone({ type: 'triangle', f: 110, f2: 70, dur: 0.18, vol: 0.06 }); noise({ dur: 0.12, vol: 0.04, f: 600, q: 0.6 }); },
+  heartClean: () => bell(988, { vol: 0.045, dur: 1.0 }),
+  heartStop: () => tone({ f: 46, f2: 30, dur: 0.5, vol: 0.12, attack: 0.02 }),
   qtePerfect: () => bell(1319, { vol: 0.06, dur: 0.9 }),
   qteQuiet: () => tone({ f: 880, dur: 0.12, vol: 0.05 }),
   qteLoud: () => { noise({ dur: 0.25, vol: 0.12, f: 2600, q: 0.7 }); tone({ type: 'sawtooth', f: 3000, dur: 0.2, vol: 0.02 }); },

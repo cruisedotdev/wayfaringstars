@@ -6,6 +6,7 @@ import { RaceView } from './race.js';
 import { startRaceMusic } from './racemusic.js';
 import { music } from './music.js';
 import { qteWidget } from './qte.js';
+import { heartWidget } from './heart.js';
 import { careerSummaryView } from './summary.js';
 import { summitFinale } from './finale.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
@@ -326,6 +327,22 @@ export class WebIO {
     if (this.race) return this.race.qte(spec);
     const st = this.ensureStory();
     const w = qteWidget(spec, this.stage);
+    st.append(w.el);
+    this.scrollDown();
+    w.start();
+    const out = await w.promise;
+    this.record({ s: 'qte', t: spec.caption, r: w.label, tone: w.tone });
+    this.dirty = true;
+    return out;
+  }
+
+  // The heartbeat quicktime (engine/heart.js). Not during a race (there's no story pane to put it in).
+  async heart(spec) {
+    if (this.race) return undefined;
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    const st = this.ensureStory();
+    const w = heartWidget(spec, this.stage);
     st.append(w.el);
     this.scrollDown();
     w.start();

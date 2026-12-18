@@ -95,6 +95,14 @@ export function checkWorld(content, { source = '' } = {}) {
         if (letters && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.5) warn(where, `noise caption is shouting (quicktime captions are calm narration): "${cap}"`);
         if (cap.length > 110) warn(where, `noise caption over 110 characters: "${cap}"`);
       }
+      // `<3 caption` is the heartbeat quicktime: the same rules.
+      if (beats.startsWith('<3 ')) {
+        const cap = beats.slice(3);
+        const letters = cap.replace(/[^A-Za-z]/g, '');
+        if (!cap.trim()) warn(where, 'heartbeat line with no caption');
+        if (letters && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.5) warn(where, `heartbeat caption is shouting (quicktime captions are calm narration): "${cap}"`);
+        if (cap.length > 110) warn(where, `heartbeat caption over 110 characters: "${cap}"`);
+      }
       const m = /^([a-z_0-9]+): /.exec(beats);
       if (m && m[1] !== 'player' && m[1] !== 'me' && !cast[m[1]]) warn(where, `"${m[1]}:" looks like a speaker but isn't in the cast (shown as narration)`);
       return;

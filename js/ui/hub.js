@@ -14,6 +14,54 @@ import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './
 
 const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
 
+
+// A panel's body: plain text (a <pre>), or { blocks: [...] }, each one of
+//   { head: 'TITLE', sub? }                       a section heading
+//   { text: '…', tone?: 'dim' | 'up' | 'down' }   a line
+//   { rows: [{ label, sub?, value, max?, marks?: [n], tone?: 'up' | 'down', right?, tag?, tagTone? }] }
+//                                                 labelled bars (value of max, 100 by default)
+//   { canvas: (g2d, w, h) => void, height?, alt? } a drawing (2D context, CSS pixels)
+//   { pre: '…' }                                  monospace text
+function panelBody(out) {
+  if (typeof out === 'string') return h('pre.panel-text', out);
+  const blocks = out?.blocks || [];
+  return h('div.panel-blocks', blocks.map((b) => {
+    if (b.head) return h('div.pb-head', b.head, b.sub ? h('span.sub', b.sub) : null);
+    if (b.text != null) return h(`div.pb-text${b.tone ? '.' + b.tone : ''}`, b.text);
+    if (b.pre != null) return h('pre.panel-text', b.pre);
+    if (b.rows) {
+      return h('div.pb-rows', b.rows.map((r) => {
+        const max = r.max ?? 100;
+        const marks = (r.marks || []).map((m) => h('b.mk', { style: { left: `${Math.max(0, Math.min(1, m / max)) * 100}%` } }));
+        const fill = h('i', { style: { width: `${(Math.max(0, Math.min(1, (r.value ?? 0) / max)) * 100).toFixed(1)}%` } });
+        return h(`div.pb-row${r.tone ? '.' + r.tone : ''}`,
+          h('div.pb-label', h('span.pb-name', r.label), r.sub ? h('span.pb-sub', r.sub) : null),
+          h('div.pb-bar', fill, ...marks),
+          h('div.pb-right', r.right ?? '', r.tag ? h(`span.pb-tag${r.tagTone ? '.' + r.tagTone : ''}`, r.tag) : null));
+      }));
+    }
+    if (b.canvas) {
+      const c = h('canvas.pb-canvas', { 'aria-label': b.alt || null, role: b.alt ? 'img' : null });
+      const H = b.height || 360;
+      const draw = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const W = Math.max(280, c.clientWidth || 860);
+        // Fits a short window: never taller than the screen leaves room for.
+        const hh = Math.min(b.aspect ? Math.round(W * b.aspect) : H, Math.max(320, window.innerHeight - 260));
+        c.style.height = `${hh}px`;
+        c.width = Math.round(W * dpr);
+        c.height = Math.round(hh * dpr);
+        const g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        try { b.canvas(g, W, hh); } catch (e) { console.error(e); }
+      };
+      requestAnimationFrame(draw);
+      return c;
+    }
+    return null;
+  }));
+}
+
 export function renderHub(io, model, resolve) {
   const game = io.game;
   const s = game.state;
@@ -84,11 +132,11 @@ export function renderHub(io, model, resolve) {
   const compWin = (w) => { let body; try { body = w.render ? w.render(game) : ''; } catch (e) { body = `(${e.message})`; } return win(w.title || 'DISC', typeof body === 'string' ? h('div', { style: { whiteSpace: 'pre-wrap' } }, body) : body); };
   const extraStatus = (cui?.statusWindows || []).map(compWin);
   const extraStats = (cui?.statPanels || []).map(compWin);
-  // path.panels: [{ id, label, desc, when, title, render(game) → text }]: buttons that open a window of
-  // plain monospace text (König: COMMITTEE, the war map). Free: they don't spend the turn.
+  // path.panels: [{ id, label, desc, when, title, render(game) → text | { blocks } }]: buttons that open
+  // a window (König: COMMITTEE, the war map). Free: they don't spend the turn. See panelBody below.
   const panels = (game.path.panels || []).filter((p) => !p.when || evalCond(p.when, game.ctx()));
   const pathButtons = panels.length ? win(game.path.panelsTitle || 'HOUSE', h('div.actions-grid', panels.map((p) => h('button.btn', { type: 'button', title: p.desc || null, onclick: () => modal((close) => win(typeof p.title === 'function' ? p.title(game) : p.title || p.label.toUpperCase(), [
-    h('pre.panel-text', p.render(game)),
+    panelBody(p.render(game)),
     // A panel's own buttons (p.actions(game) → [{ label, run(game) → message }]; König: FUND).
     h('div.actions', ...(p.actions?.(game) || []).map((a) => btn(a.label, () => { const msg = a.run(game); if (msg) toast(msg); close(); rerender(); })), btn('Close', () => close())),
   ], { cls: 'wide' })) }, h('span.al', p.label), h('span.ad', p.desc || ''))))) : null;
@@ -285,7 +333,7 @@ function socialPanel(game, a, choose) {
     h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
       h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(game, o.rstage)}`) : null),
       h('span.oR', h('span', { title: friendLevel(game, o.bond).name }, `Lv${friendLevel(game, o.bond).lv} ♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
-      h('span.o2', o.locked ? o.reason : [refuseTag(o.refuse), clipWords(game.content.cast[o.id]?.bio || '', 110)])))));
+      h('span.o2', o.locked ? o.reason : [o.call ? h('span.tag', 'BY PHONE') : null, refuseTag(o.refuse), clipWords(game.content.cast[o.id]?.bio || '', 110)])))));
 }
 
 // Shorten to `n` characters at a word boundary.

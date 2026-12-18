@@ -99,6 +99,16 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 - Races: the first noise hit of a graded race (crowd noise ≥ `config.qte.raceMinNoise`) is a quicktime event too when one is due, and its result scales that segment's noise penalty (`config.qte.race`). Every other hit resolves on its own with a commentary line. Captions are `NOISE_LINES` and `BOOT_LINES` in engine/racesim.js.
 - A beat `{ text: '…', style: 'sys' }` is a small grey system note (used for the quicktime notes).
 
+### Heartbeat quicktime events (`<3`)
+
+`'<3 caption'` plays the heartbeat (engine/heart.js, ui/heart.js), after the closet minigame in Roblox Doors. Her heart beats in pairs, lub then dub, faster for a few seconds, then stops. Each beat slides in to the heart from its side: the player presses left (Q, A, ←, or the left half of the box) or right (E, D, →, the right half) as it lands. A beat let past, the wrong side, or a press with no beat near is a miss.
+
+- The career's `path.heart` sets the costs: `{ meter, miss: { …per missed beat }, missCap, clean: { … }, window, max, thresholds, highAt, highChance, raceBefore(game, race), captions }`. König: each miss Pressure +2 and stress +2 (six misses at most), every beat clean Pressure −1 and stress −1; more pairs, and faster, as Pressure climbs. Discs get a plain one: misses stress +2, clean stress −1. A career with no `path.heart` reads the line as quiet narration.
+- Written `<3` lines always play. The ambient ones (König: Pressure crossing 50 and 75, now and then above 60, at the gate before a house race or a G1) keep to `max` per `window` turns.
+- `motion()` (König's committee, committee.js) plays one while the secretary reads the count; don't add another to that scene.
+- Write the caption as calm narration about her body: `'<3 Your heart is going hard.'`, `'<3 You can hear your heart in your ears.'` At most one per scene, and only where it matters: it's a minigame, and it costs the player time. The checker warns on caps and on captions over 110 characters.
+- `<3` only works in a plain string beat, not in `{ text: … }`.
+
 ## Conditions
 
 ```js

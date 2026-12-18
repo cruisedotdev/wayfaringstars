@@ -129,10 +129,13 @@ export function hubModel(game) {
     .filter(([id, b]) => b.met && game.content.cast[id] && id !== s.speaker && !game.content.cast[id].noSocial)
     .map(([id, b]) => {
       const pr = presence(game, id);
-      const away = !pr.here;
       const gate = game.path.socialGate?.[id];
-      const gateOk = !gate || evalCond(gate.req, game.ctx());
-      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color, refuse: refuseChance(game, id),
+      // socialGate.<id>.call: while she's away, a phone call instead (König and Venus; the scenes
+      // are the social:<id> pool's, which check `here`).
+      const call = !pr.here && !!gate?.call && evalCond(gate.call, game.ctx());
+      const away = !pr.here && !call;
+      const gateOk = !gate || call || evalCond(gate.req, game.ctx());
+      return { id, name: game.name(id), bond: b.bond, rivalry: b.rivalry, romance: b.romance, rstage: b.rstage ?? 0, color: game.content.cast[id].color, refuse: refuseChance(game, id), call: call || undefined,
         locked: away || !gateOk, reason: away ? pr.reason : (!gateOk ? (gate.reason || describeCond(gate.req, game) || 'Unavailable') : null) };
     });
   actions.push({ id: 'social', label: 'Socialize', desc: 'Spend the turn with someone.', options: socialList, gifts: giftable(game), locked: !socialList.length, reason: socialList.length ? null : 'You don’t know anyone yet' });
@@ -278,7 +281,9 @@ export async function performAction(game, io, sel, runRace) {
         game.log(`${game.name(id)} wouldn’t see you.`);
         return;
       }
-      if (sel.gift) await giveGift(game, io, id, sel.gift);
+      // On the phone, the gift stays in the bag.
+      if (sel.gift && !presence(game, id).here) await io.notify(`You can’t hand ${game.name(id)} anything over the phone. It stays in your bag.`);
+      else if (sel.gift) await giveGift(game, io, id, sel.gift);
       const ev = fromPool(game, `social:${id}`, { target: id });
       // Time with someone only lowers stress if she trusts them.
       const trusted = game.bond(id).bond >= (game.content.config.stress?.trustBond ?? 40);

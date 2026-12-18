@@ -230,6 +230,9 @@ export function compileDisc(disc0, base, opts = {}) {
     hailOptions: [...(career.hailOptions || []), ...acad.hailOptions],
     ...pick(career, ['reactions', 'callHome', 'sendHome', 'hailStanding', 'innerVoice', 'mornings', 'eveningText',
       'milestones', 'diary', 'crises', 'refusals', 'relocation', 'socialGate', 'goneAfterRetire', 'summitTagline', 'epilogue', 'chatter']),
+    // `<3 caption` lines play the heartbeat quicktime (engine/heart.js): each missed beat stress +2
+    // (six at most), every beat clean stress −1. Only where a scene writes one.
+    heart: { miss: { stress: 2 }, missCap: 6, clean: { stress: -1 } },
   };
   if (path.socialGate === undefined) path.socialGate = Object.fromEntries(Object.entries(cast).filter(([, c]) => c.socialGate).map(([id, c]) => [id, c.socialGate]));
 

@@ -12,7 +12,13 @@ export function difficultyId(game) {
 }
 
 // Enemy racers' stat multiplier right now.
+// × the path's own (path.rivalScale: a number or (game) => number; König's fields are stronger).
 export function rivalFactor(game) {
+  const ps = game.path?.rivalScale;
+  const k = typeof ps === 'function' ? ps(game) : ps ?? 1;
+  return difficultyRivals(game) * k;
+}
+function difficultyRivals(game) {
   const r = difficultyOf(game).rivals ?? 1;
   if (typeof r === 'number') return r;
   const t = game.state.absTurn || 0;

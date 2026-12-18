@@ -32,6 +32,7 @@ import { romanceTick } from './romance.js';
 import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
 import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
+import { heartAmbient, heartRace } from './heart.js';
 import { reaction } from './blocks.js';
 import { fireRules, watchRules } from './rules.js';
 
@@ -190,6 +191,9 @@ async function beginTurn(game, io) {
   await fireRules(game, io, 'turnStart');
   await watchRules(game, io);
   if (s.pendingEnding) return;
+  // The heartbeat (path.heart): the meter crossed a line, or it's high (engine/heart.js).
+  await heartAmbient(game, io);
+  if (s.pendingEnding) return;
   // A letter back from home, a couple of turns after sending money.
   if (s.flags.homeReplyAt && s.flags.homeReplyAt <= s.absTurn) {
     s.flags.homeReplyAt = 0;
@@ -296,6 +300,8 @@ export async function runRace(game, io, race, opts = {}) {
   const s = game.state;
   const el = eligibility(game, race, { late: !!opts.late });
   if (!el.ok) { await io.notify(`Can’t enter: ${el.reason}`); return; }
+  // At the gate, her heart (path.heart.raceBefore; engine/heart.js).
+  await heartRace(game, io, race);
   // At breaking point, she might not make it into the gate at all.
   if (stressTierOf(game) === 'breaking') {
     const odds = checkChance(s.stats.willpower, 420, 70);

@@ -7,7 +7,7 @@ import { getIn } from './forms.js';
 import { condBuilder, effectBuilder, litIn, pickLists } from './builders.js';
 import { beatsToScript, scriptToBeats, normalizeBeats, lit } from './script.js';
 
-const LINE_KINDS = [['narr', 'Narration'], ['dim', 'Quiet'], ['noise', 'Noise (quicktime)'], ['say', 'Dialogue']];
+const LINE_KINDS = [['narr', 'Narration'], ['dim', 'Quiet'], ['noise', 'Noise (quicktime)'], ['heart', 'Heartbeat (quicktime)'], ['say', 'Dialogue']];
 const PLACEHOLDERS = ['{name}', '{first}', '{year}', '{date}', '{race}', '{place}', '{house}', '{trainer}', '{director}'];
 
 // A string beat, split into what the form shows.
@@ -15,6 +15,7 @@ function readLine(s, speakers) {
   if (s === '--') return { kind: 'pause' };
   if (s.startsWith('~ ')) return { kind: 'dim', text: s.slice(2) };
   if (s.startsWith('!! ')) return { kind: 'noise', text: s.slice(3) };
+  if (s.startsWith('<3 ')) return { kind: 'heart', text: s.slice(3) };
   const m = /^([a-z_0-9]+): ([\s\S]*)$/.exec(s);
   if (m && (speakers.has(m[1]) || m[1] === 'me' || m[1] === 'player')) return { kind: 'say', who: m[1], text: m[2] };
   return { kind: 'narr', text: s };
@@ -23,6 +24,7 @@ function writeLine(l) {
   if (l.kind === 'pause') return '--';
   if (l.kind === 'dim') return `~ ${l.text ?? ''}`;
   if (l.kind === 'noise') return `!! ${l.text ?? ''}`;
+  if (l.kind === 'heart') return `<3 ${l.text ?? ''}`;
   if (l.kind === 'say') return `${l.who || 'me'}: ${l.text ?? ''}`;
   return l.text ?? '';
 }
@@ -183,7 +185,7 @@ export function beatEditor(ed, path) {
   }
 
   function kindLabel(kind, b) {
-    if (kind === 'line') return { narr: 'Line', dim: 'Quiet line', noise: 'Noise', say: 'Dialogue' }[readLine(b, speakers).kind];
+    if (kind === 'line') return { narr: 'Line', dim: 'Quiet line', noise: 'Noise', heart: 'Heartbeat', say: 'Dialogue' }[readLine(b, speakers).kind];
     return { pause: 'Pause', label: 'Label', goto: 'Go to', end: 'End', card: 'Card', do: 'Effects', if: 'If', random: 'Random', check: 'Check', choice: 'Choice', raw: 'Other' }[kind];
   }
 

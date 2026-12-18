@@ -5,6 +5,7 @@
 //   "luft: words"   dialogue from a registered speaker id
 //   "~ words"       quiet / dim narration
 //   "!! caption"    noise: a hyperacusis quicktime event, the caption over the wave (engine/qte.js)
+//   "<3 caption"    heartbeat: a quicktime event, the caption over the heart (engine/heart.js; path.heart)
 //   "--"            a breath: an empty beat / divider
 //   anything else   narration
 import { evalCond, describeCond, checkChance, stressTierOf } from './conditions.js';
@@ -12,6 +13,7 @@ import { applyEffects } from './effects.js';
 import { pickVoiceLine } from './life.js';
 import { fmtMoney } from './util.js';
 import { noiseBeat } from './qte.js';
+import { heartBeat } from './heart.js';
 
 export async function playEvent(game, io, event, extra = {}) {
   const ctx = game.ctx({ event, ...extra });
@@ -56,6 +58,7 @@ async function runBeat(game, io, beat, ctx) {
     const l = parseLine(game, fmt(beat, ctx));
     if (l.speaker && voiceGone(game, l.speaker.id, ctx)) return null;
     if (l.style === 'noise') return noiseBeat(game, io, l.text, ctx);
+    if (l.style === 'heart') return heartBeat(game, io, l.text, ctx);
     await io.line(l);
     if (l.speaker) await maybeIntrude(game, io, ctx, l.speaker.id);
     return null;
@@ -126,8 +129,11 @@ function stressPenalty(game, c) {
 function checkValue(game, c) {
   if (c.stat) {
     const pen = stressPenalty(game, c);
+    // path.checkPenalty(game, check) → { pen, why } (König: Pressure makes the room harder).
+    const pp = game.path.checkPenalty?.(game, c) || null;
     const name = game.content.statById[c.stat]?.name ?? c.stat;
-    return { value: game.state.stats[c.stat] - pen, label: pen ? `${name} (${stressTierOf(game)})` : name };
+    const why = [pen ? stressTierOf(game) : null, pp?.pen ? pp.why : null].filter(Boolean);
+    return { value: game.state.stats[c.stat] - pen - (pp?.pen || 0), label: why.length ? `${name} (${why.join(', ')})` : name };
   }
   if (c.meter) return { value: game.state.m[c.meter] ?? 0, label: game.meterDef(c.meter)?.label ?? c.meter };
   if (c.bond) return { value: game.bond(c.bond).bond, label: `Bond (${game.name(c.bond)})` };
@@ -192,6 +198,7 @@ async function runChoice(game, io, beat, ctx) {
 export function parseLine(game, str) {
   if (str === '--') return { text: '', style: 'pause' };
   if (str.startsWith('!! ')) return { text: str.slice(3), style: 'noise' };
+  if (str.startsWith('<3 ')) return { text: str.slice(3), style: 'heart' };
   if (str.startsWith('~ ')) return { text: str.slice(2), style: 'dim' };
   const m = /^([a-z_0-9]+): ([\s\S]*)$/.exec(str);
   if (m) {
