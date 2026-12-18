@@ -173,6 +173,11 @@ so a path without them plays as before):
   that open a monospace text panel; each action is `{ label, run(game) → toast text }`).
   Meters can be `display: 'value'` with `unit`/`k`, and `show: <condition>`.
 - `actions: [{ id, event, ... }]` — an action that is only a scene (plays `event`).
+- `skipShared: [eventIds]` — shared (pathless) events this career leaves out; other careers and
+  discs keep them. The checker then lets those events use meters this career lacks.
+- `callHome.label` / `desc` / `title` may be functions of the game (König: "Call Japan" once she
+  lives in Bavaria).
+- A hidden meter (`display: 'hidden'`) can still show change chips with `chip: true`.
 
 Then register it in `js/content/index.js` (replace its sealed placeholder). Its record on the New Game wall comes from `records.js`; a path with no entry there gets a sleeve with its initial and no music.
 
