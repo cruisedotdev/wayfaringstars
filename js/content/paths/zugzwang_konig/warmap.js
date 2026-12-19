@@ -162,7 +162,8 @@ function heldBy(country, lon, lat, front, noisy = true) {
   if (country === 'DE') {
     if (p >= 0) return 'G';
     const q = -p;
-    const x = frenchLine(lat, q) + (noisy ? wobble(lat + 0.4, Math.min(1, q * 4)) : 0);
+    // North of 50° the line bends back to the Belgian border, so it doesn't run up the Dutch one.
+    const x = frenchLine(lat, q) + (noisy ? wobble(lat + 0.4, Math.min(1, q * 4)) : 0) - Math.max(0, lat - 50.0) * 3;
     return lon < x ? 'F' : 'G';
   }
   return null;
@@ -452,6 +453,39 @@ export function warMapText(game) {
   return out.map((l) => l.trimEnd()).join('\n');
 }
 
+// The ground, cell by cell, for the drawn map: 0 Germany (German-held), 1 France (French-held),
+// 2 France German-held, 3 Germany French-held, 255 anything else. Cells of b px. Browser only.
+function holdings(X, Y, mapW, mapH, ox, front) {
+  if (typeof document === 'undefined') return null;
+  const b = 2;
+  const cols = Math.ceil(mapW / b), rows = Math.ceil(mapH / b);
+  const m = document.createElement('canvas');
+  m.width = cols; m.height = rows;
+  const mg = m.getContext('2d', { willReadFrequently: true });
+  const fill = (id, col) => {
+    mg.beginPath();
+    for (const c of COUNTRIES) if (c.id === id) c.poly.forEach(([lon, lat], i) => { const x = (X(lon) - ox) / b, y = Y(lat) / b; if (i) mg.lineTo(x, y); else mg.moveTo(x, y); });
+    mg.fillStyle = col; mg.fill();
+  };
+  fill('FR', '#f00');
+  fill('DE', '#0f0');
+  const px = mg.getImageData(0, 0, cols, rows).data;
+  const cells = new Uint8Array(cols * rows).fill(255);
+  const span = VIEW.lon1 - VIEW.lon0;
+  for (let r = 0; r < rows; r++) {
+    const lat = VIEW.lat0 - ((r + 0.5) * b) / (mapW / (span * KX)) ;
+    for (let c = 0; c < cols; c++) {
+      const i = (r * cols + c) * 4;
+      const id = px[i] > 127 && px[i] >= px[i + 1] ? 'FR' : px[i + 1] > 127 ? 'DE' : null;
+      if (!id) continue;
+      const lon = VIEW.lon0 + ((c + 0.5) * b) / ((mapW / (span * KX)) * KX);
+      const h = heldBy(id, lon, lat, front);
+      cells[r * cols + c] = id === 'FR' ? (h === 'G' ? 2 : 1) : (h === 'F' ? 3 : 0);
+    }
+  }
+  return { cells, cols, rows, b };
+}
+
 // ── the map, drawn (hub panel blocks; ui/hub.js panelBody) ──
 // The same borders, rivers, cities and front as the text map, on a canvas: France blue-grey,
 // Germany sapphire, occupied ground striped in the holder's colour, the front in red (PLAN §4, 113).
@@ -498,43 +532,34 @@ export function drawWarMap(game) {
     // France and Germany, their own colours.
     const fr = COUNTRIES.filter((c) => c.id === 'FR');
     const de = COUNTRIES.find((c) => c.id === 'DE');
-    for (const c of fr) { path(c.poly); g.fillStyle = COLS.fr; g.fill(); }
-    path(de.poly); g.fillStyle = COLS.de; g.fill();
-    // The line, as points, north to south.
-    // (Drawn only: north of the Saar the French line bends out to the Belgian border, so it doesn't
-    // run up the Dutch one.)
-    const lineAt = (lat) => (p > 0 ? germanLine(lat, p) + wobble(lat, Math.min(1, p * 4))
-      : frenchLine(lat, -p) + wobble(lat + 0.4, Math.min(1, -p * 4)) - Math.max(0, lat - 50.0) * 3);
-    const linePts = [];
-    for (let lat = 52.5; lat >= 44.5; lat -= 0.04) linePts.push([lineAt(lat), lat]);
-    // The occupied side of the line: east of it in France (German-held), west of it in Germany.
-    const occupied = () => {
-      g.beginPath();
-      linePts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
-      const far = p > 0 ? VIEW.lon1 + 5 : VIEW.lon0 - 5;
-      g.lineTo(X(far), Y(linePts.at(-1)[1]));
-      g.lineTo(X(far), Y(linePts[0][1]));
-      g.closePath();
-    };
-    const hatch = (col) => {
-      g.strokeStyle = col;
-      g.lineWidth = 2;
-      g.globalAlpha = 0.9;
-      for (let x = -mapH; x < Wc + mapH; x += 9) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (p > 0 ? mapH : -mapH), mapH); g.stroke(); }
-      g.globalAlpha = 1;
-    };
-    if (p !== 0) {
-      g.save();
-      if (p > 0) { for (const c of fr) path(c.poly); } else path(de.poly);
-      g.clip();
-      occupied();
-      g.clip();
-      g.fillStyle = p > 0 ? COLS.de : COLS.fr;
-      g.globalAlpha = 0.55;
-      g.fillRect(0, 0, Wc, mapH);
-      g.globalAlpha = 1;
-      hatch(p > 0 ? COLS.de : COLS.fr);
-      g.restore();
+    const polys = (list) => { g.beginPath(); for (const c of list) c.poly.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat)))); };
+    polys(fr); g.fillStyle = COLS.fr; g.fill();
+    polys([de]); g.fillStyle = COLS.de; g.fill();
+    // Who holds what, cell by cell (heldBy, the same rule the landmarks use): occupied ground in
+    // the holder's colour, striped, and the front in red wherever German-held ground meets
+    // French-held ground. So the line moves with every point of the front, and where nobody has
+    // advanced it is the old border.
+    const held = holdings(X, Y, mapW, mapH, ox, front);
+    if (held) {
+      const { cells, cols, rows, b } = held;
+      const dpr = g.getTransform ? g.getTransform().a || 1 : 1;
+      const occ = document.createElement('canvas');
+      occ.width = Math.ceil(Wc * dpr); occ.height = Math.ceil(mapH * dpr);
+      const og = occ.getContext('2d');
+      og.setTransform(dpr, 0, 0, dpr, 0, 0);
+      og.fillStyle = '#fff';
+      // (2 = German-held France, 3 = French-held Germany)
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = cells[r * cols + c]; if (v === 2 || v === 3) og.fillRect(ox + c * b, r * b, b + 0.6, b + 0.6); }
+      og.globalCompositeOperation = 'source-in';
+      og.fillStyle = p > 0 ? COLS.de : COLS.fr;
+      og.globalAlpha = 0.6;
+      og.fillRect(0, 0, Wc, mapH);
+      og.globalAlpha = 0.45;
+      og.globalCompositeOperation = 'source-atop';
+      og.strokeStyle = p > 0 ? COLS.deLine : COLS.frLine;
+      og.lineWidth = 2;
+      for (let x = -mapH; x < Wc + mapH; x += 9) { og.beginPath(); og.moveTo(x, 0); og.lineTo(x + (p > 0 ? mapH : -mapH), mapH); og.stroke(); }
+      g.drawImage(occ, 0, 0, Wc, mapH);
     }
     // Rivers, on land only.
     g.save();
@@ -546,40 +571,45 @@ export function drawWarMap(game) {
     g.restore();
     // Borders of the two at war.
     g.lineWidth = 1.2;
-    for (const c of fr) { path(c.poly); g.strokeStyle = COLS.frLine; g.stroke(); }
-    path(de.poly); g.strokeStyle = COLS.deLine; g.stroke();
-    // The front: the line where it runs inside the occupied country, and the old border where it
-    // still holds.
-    const red = () => { g.strokeStyle = COLS.front; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round'; };
-    if (p !== 0) {
-      g.save();
-      if (p > 0) { for (const c of fr) path(c.poly); } else path(de.poly);
-      g.clip();
-      red();
-      path(linePts, false);
-      g.stroke();
-      g.restore();
+    polys(fr); g.strokeStyle = COLS.frLine; g.stroke();
+    polys([de]); g.strokeStyle = COLS.deLine; g.stroke();
+    // The front, over the borders.
+    if (held) {
+      const { cells, cols, rows, b } = held;
+      const side = (v) => (v === 1 || v === 3 ? 'F' : v === 0 || v === 2 ? 'G' : null);
+      g.fillStyle = COLS.front;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const me = side(cells[r * cols + c]);
+        if (!me) continue;
+        let edge = false;
+        for (let dr = -2; dr <= 2 && !edge; dr++) for (let dc = -2; dc <= 2 && !edge; dc++) {
+          if (Math.abs(dr) + Math.abs(dc) > 2) continue;
+          const rr = r + dr, cc = c + dc;
+          if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue;
+          const o = side(cells[rr * cols + cc]);
+          if (o && o !== me) edge = true;
+        }
+        if (edge && me === (p > 0 ? 'F' : 'G')) { g.beginPath(); g.arc(ox + (c + 0.5) * b, (r + 0.5) * b, 1.9, 0, Math.PI * 2); g.fill(); }
+      }
     }
-    g.save();
-    if (p !== 0) {
-      // Everywhere but the occupied side.
-      g.beginPath();
-      g.rect(-10, -10, Wc + 20, mapH + 20);
-      linePts.forEach(([lon, lat], i) => (i ? g.lineTo(X(lon), Y(lat)) : g.moveTo(X(lon), Y(lat))));
-      const far = p > 0 ? VIEW.lon1 + 5 : VIEW.lon0 - 5;
-      g.lineTo(X(far), Y(linePts.at(-1)[1]));
-      g.lineTo(X(far), Y(linePts[0][1]));
-      g.closePath();
-      g.clip('evenodd');
-    }
-    red();
-    path(FR_DE, false);
-    g.stroke();
-    g.restore();
+    // Where the line runs at this latitude (the arrow sits on it).
+    const lineLon = (lat) => {
+      if (!held) return 7.6;
+      const { cells, cols, b } = held;
+      const r = Math.round(Y(lat) / b);
+      let best = null;
+      for (let c = 1; c < cols; c++) {
+        const a = cells[r * cols + c - 1], z = cells[r * cols + c];
+        const sa = a === 1 || a === 3 ? 'F' : a === 0 || a === 2 ? 'G' : null;
+        const sz = z === 1 || z === 3 ? 'F' : z === 0 || z === 2 ? 'G' : null;
+        if (sa && sz && sa !== sz) { best = c; break; }
+      }
+      return best == null ? 7.6 : VIEW.lon0 + (best * b) / (KX * sc);
+    };
     // Last month's push: an arrow across the line, in the colour of whoever moved it.
     if (last === 'german' || last === 'french') {
       const lat = 48.9;
-      const x0 = p === 0 ? 7.6 : Math.min(lineAt(lat), 8.0);
+      const x0 = lineLon(lat);
       const dir = last === 'german' ? -1 : 1;
       const ax = X(x0 + dir * 0.2);
       const ay = Y(lat);
