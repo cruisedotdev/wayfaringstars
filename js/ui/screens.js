@@ -346,7 +346,7 @@ const CHANGELOG = [
     'the codex marks which difficulties you got each ending on (E / S / D)',
     'goal warnings: three turns and one turn before a goal is due, if you haven\'t met it yet. Every career, and every disc\'s Program goals and objectives',
     'the houses enter König for their races themselves, and on race day that\'s all she does',
-    'the heartbeat: a two-key quicktime. Her heart beats in pairs, faster and faster, then stops. Miss a beat and Pressure climbs. Discs can use it too (<3 lines)',
+    'the heartbeat: a two-key quicktime. The two halves of her heart roll in from either side, faster and faster, then stop: press each side as its half lines up with the heart. Miss one and Pressure climbs. Discs can use it too (<3 lines)',
     'committee motions: the houses vote on them, eight of them, five carries it. Lose one you backed and it hurts',
     'Pressure builds on its own now, spikes on the worst days, and makes races and the room go worse at 50 and 75',
     'the houses pull against each other, seeing to the same one twice wears thin, and the minimums are higher. König is harder',

@@ -1,37 +1,55 @@
 // The heartbeat quicktime event (engine/heart.js), after the closet minigame in Roblox Doors. A
-// heart sits in the middle of the box; beats slide in to it, the first of each pair (lub) from the
-// left and the second (dub) from the right, faster and faster for a few seconds, then it stops.
-// Press the side a beat comes from as it reaches the heart: Q, A or ← for the left; E, D or → for
-// the right; or tap that half of the box. A beat let past, the wrong side, or a press with no beat
-// near is a miss. The clock pauses while a modal is open or the tab is hidden.
+// heart sits in the middle of the box. Its two halves are the tides: each beat is one half rolling
+// in from its side, the first of each pair (lub) the left half from the left, the second (dub) the
+// right half from the right, faster and faster for a few seconds, then it stops. Press that side as
+// the half lines up with the heart: Q, A or ← for the left; E, D or → for the right; or tap that half
+// of the box. A beat let past, the wrong side, or a press with no beat near is a miss. The clock
+// pauses while a modal is open or the tab is hidden.
 import { h, modalOpen } from './dom.js';
 import { sfx } from './sfx.js';
 
-const HEIGHT = 120;
-const LEAD = 1300;    // ms a beat takes from the edge to the heart
+const HEIGHT = 132;
+const LEAD = 1400;    // ms a tide takes from the edge to the heart
+const R = 30;         // the heart at rest: half its width
+const LW = 4;         // line width, heart and tides
 const ARM_MS = 300;   // presses this early are the click that advanced the last line
 const COL = { line: '#cfcfcf', dim: '#4a4a4a', ghost: '#1c1c1c', fg: '#e8e8e8', hit: '#d4f2cc', miss: '#ffb3a6', heart: '#ffffff' };
 const LEFT = new Set(['q', 'a', 'arrowleft']);
 const RIGHT = new Set(['e', 'd', 'arrowright']);
 
-// A heart as a path, centered on (x, y), r = half its width.
+// A heart as a path, centered on (x, y), r = half its width. (Vertically centered: the notch at
+// y − 0.6r, the point at y + 0.6r… the lobes reach about y − 0.95r.)
+const Y0 = 0.12;
 function heartPath(g, x, y, r) {
+  y += r * Y0;
   g.beginPath();
   g.moveTo(x, y + r * 0.85);
   g.bezierCurveTo(x - r * 1.25, y + r * 0.05, x - r * 0.95, y - r * 0.95, x, y - r * 0.35);
   g.bezierCurveTo(x + r * 0.95, y - r * 0.95, x + r * 1.25, y + r * 0.05, x, y + r * 0.85);
   g.closePath();
 }
+// One half of it: lane 0 the left half, 1 the right.
+function halfPath(g, x, y, r, lane) {
+  y += r * Y0;
+  g.beginPath();
+  if (lane === 0) {
+    g.moveTo(x, y + r * 0.85);
+    g.bezierCurveTo(x - r * 1.25, y + r * 0.05, x - r * 0.95, y - r * 0.95, x, y - r * 0.35);
+  } else {
+    g.moveTo(x, y - r * 0.35);
+    g.bezierCurveTo(x + r * 0.95, y - r * 0.95, x + r * 1.25, y + r * 0.05, x, y + r * 0.85);
+  }
+}
 
 export function heartWidget(spec, stage) {
   const beats = spec.beats.map((b) => ({ ...b, state: null })); // state: 'hit' | 'miss'
-  const win = spec.win || 130;
+  const win = spec.win || 180;
   const ms = spec.ms;
   const canvas = h('canvas.heart-box', { height: HEIGHT, 'aria-hidden': 'true' });
   const count = h('span.heart-count', `0 / ${beats.length}`);
   const res = h('div.heart-res', { role: 'status' });
   const hint = spec.first
-    ? 'Your heart beats in pairs. Press ← (or Q) as a beat reaches the heart from the left, → (or E) as one comes from the right. Or tap that side. Keep to the beat. Mashing counts against you.'
+    ? 'Your heart beats in pairs. Each half of it rolls in from its side. Press ← (or Q) as the left half lines up with the heart, → (or E) as the right half does. Or tap that side. Mashing counts against you.'
     : '← Q  ·  E →';
   const el = h('div.heart', h('div.heart-cap', spec.caption), canvas, h('div.heart-foot', h('span.heart-keys', hint), count), res);
 
@@ -61,44 +79,62 @@ export function heartWidget(spec, stage) {
   const draw = (now) => {
     const mid = HEIGHT / 2;
     const cx = W / 2;
+    const span = cx - 24;
     g.clearRect(0, 0, W, HEIGHT);
-    // The two lanes, and the hit zone either side of the heart.
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    // The lane, and how far either side of the heart a press still counts.
     g.fillStyle = COL.ghost;
-    g.fillRect(16, mid, W - 32, 1);
-    const zone = Math.max(14, (win / LEAD) * (cx - 40));
-    g.strokeStyle = COL.dim;
-    g.lineWidth = 1;
-    g.strokeRect(Math.round(cx - 34 - zone) + 0.5, mid - 22.5, Math.round(zone), 45);
-    g.strokeRect(Math.round(cx + 34) + 0.5, mid - 22.5, Math.round(zone), 45);
+    g.fillRect(16, mid - 1, W - 32, 2);
+    const zone = (win / LEAD) * span;
+    g.fillStyle = '#141414';
+    g.fillRect(cx - zone, 10, zone * 2, HEIGHT - 20);
     g.fillStyle = COL.dim;
     g.font = '12px "DejaVu Sans Mono", monospace';
     g.textAlign = 'left';
     g.fillText('◂ Q', 16, 18);
     g.textAlign = 'right';
     g.fillText('E ▸', W - 16, 18);
-    // The beats.
+    // Where the halves have to land: the heart at rest, faint.
+    heartPath(g, cx, mid, R);
+    g.lineWidth = LW;
+    g.strokeStyle = COL.ghost;
+    g.stroke();
+    // The tides: each beat, half a heart rolling in with its wake behind it.
     for (const b of beats) {
       const dt = b.t - now;
-      if (dt > LEAD || (b.state && now - b.t > 260)) continue;
-      const k = Math.max(-0.2, dt / LEAD);
-      const span = cx - 40;
-      const x = b.lane === 0 ? cx - 34 - k * span : cx + 34 + k * span;
+      if (dt > LEAD || (b.state && now - b.t > 280)) continue;
+      const k = b.state === 'hit' ? 0 : Math.max(-0.25, dt / LEAD);
+      const dir = b.lane === 0 ? -1 : 1;
+      const x = cx + dir * k * span;
       const col = b.state === 'hit' ? COL.hit : b.state === 'miss' ? COL.miss : COL.fg;
-      g.globalAlpha = b.state ? Math.max(0, 1 - (now - b.t) / 260) : Math.min(1, 1.4 - k);
-      g.fillStyle = col;
-      const bh = b.lane === 0 ? 34 : 26;
-      g.fillRect(Math.round(x) - 2, mid - bh / 2, 4, bh);
+      const fade = b.state ? Math.max(0, 1 - (now - b.t) / 280) : Math.min(1, 1.5 - k);
+      g.strokeStyle = col;
+      if (!b.state) {
+        for (let i = 3; i >= 1; i--) {
+          g.globalAlpha = fade * (0.32 - i * 0.08);
+          halfPath(g, x + dir * i * 13, mid, R, b.lane);
+          g.lineWidth = LW - 0.5;
+          g.stroke();
+        }
+      }
+      g.globalAlpha = fade;
+      halfPath(g, x, mid, b.state === 'hit' ? R + 3 : R, b.lane);
+      g.lineWidth = LW;
+      g.stroke();
     }
     g.globalAlpha = 1;
     // The heart: it jumps on each beat and settles.
     const since = now - pulse;
     const beat = since >= 0 && since < 220 ? 1 - since / 220 : 0;
-    const r = 22 + beat * 7;
+    const r = R + beat * 6;
     heartPath(g, cx, mid, r);
-    g.lineWidth = 2;
+    g.lineWidth = LW;
     g.strokeStyle = flash && now - flash.at < 220 ? (flash.ok ? COL.hit : COL.miss) : COL.line;
+    g.globalAlpha = 0.35 + beat * 0.65;
     g.stroke();
-    if (beat > 0) { g.globalAlpha = beat * 0.55; g.fillStyle = COL.heart; g.fill(); g.globalAlpha = 1; }
+    if (beat > 0) { g.globalAlpha = beat * 0.5; g.fillStyle = COL.heart; g.fill(); }
+    g.globalAlpha = 1;
   };
 
   const finish = () => {
@@ -122,13 +158,17 @@ export function heartWidget(spec, stage) {
   const press = (lane) => {
     if (over || t < ARM_MS || modalOpen()) return;
     const now = t + (last ? Math.min(50, performance.now() - last) : 0);
-    // The nearest open beat in reach, either side.
-    let best = null;
-    for (const b of beats) {
-      if (b.state) continue;
-      const d = Math.abs(b.t - now);
-      if (d <= win && (!best || d < Math.abs(best.t - now))) best = b;
-    }
+    // The nearest open beat in reach on the side pressed; failing that, the other side's (a wrong press).
+    const near = (want) => {
+      let best = null;
+      for (const b of beats) {
+        if (b.state || (want != null && b.lane !== want)) continue;
+        const d = Math.abs(b.t - now);
+        if (d <= win && (!best || d < Math.abs(best.t - now))) best = b;
+      }
+      return best;
+    };
+    const best = near(lane) || near(null);
     if (best && best.lane === lane) { best.state = 'hit'; sfx.play('heartHit'); flash = { ok: true, at: now }; }
     else if (best) { best.state = 'miss'; misses++; sfx.play('heartMiss'); flash = { ok: false, at: now }; }
     else { stray++; sfx.play('heartMiss'); flash = { ok: false, at: now }; }

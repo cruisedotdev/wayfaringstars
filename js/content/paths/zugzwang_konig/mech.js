@@ -72,6 +72,15 @@ export function endChecks(game) {
   C.remember(game);
   // (At war, or after it while the aftermath plays: the war's ending.)
   const war = C.atWar(game) || !!f.warEnd;
+  // The war's first three months carry her: she can't break yet (the order needs Pressure 50+, and
+  // Strasbourg and the recall land on top of it).
+  if (C.atWar(game) && s.absTurn - (f.warStartAbs ?? -99) < WAR_GRACE && (s.m.pressure ?? 0) > 90) s.m.pressure = 90;
+  // A warning at 85, once each time she climbs there.
+  const P = s.m.pressure ?? 0;
+  if (P >= 85 && P < 100 && !f.pWarned) {
+    f.pWarned = true;
+    game.notice(war ? `Pressure ${Math.round(P)}. At 100 you break, and the house loses the war.` : `Pressure ${Math.round(P)}. At 100 you break, and it’s over.`, 'big');
+  } else if (P < 75 && f.pWarned) f.pWarned = false;
   if ((s.m.pressure ?? 0) >= 100) return endCareer(game, war ? 'war' : 'fail', 'pressure');
   if ((s.m.alcohol ?? 0) >= 90) return endCareer(game, war ? 'war' : 'fail', 'alcohol');
   // The war's over: the aftermath plays out first (war_world.js konig.war.after.*, the last one sets
@@ -89,6 +98,14 @@ export function endChecks(game) {
 }
 
 const AFTER_MAX = 8;
+const WAR_GRACE = 6;
+
+// A spike (index.js rules): +n Pressure, but never past 85 from the spike alone.
+export const spike = (n) => (ctx) => {
+  const s = ctx.game.state;
+  const p = s.m.pressure ?? 0;
+  s.m.pressure = Math.max(p, Math.min(85, p + n));
+};
 
 // Late December (rule 'yearEnd'): the year's minimum. (Not once the war's over: its ending waits.)
 export function yearEndCheck(game) {

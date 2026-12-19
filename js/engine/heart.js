@@ -1,7 +1,7 @@
 // The heartbeat quicktime (König's career; docs/konig/PLAN.md §4, 124–126). After the closet
 // minigame in Roblox Doors: her heart beats in pairs, lub then dub, faster for a few seconds, then
-// stops. Each beat slides in from its side to the heart in the middle, and the player presses that
-// side as it lands (left: Q, A, ← or the left half of the box; right: E, D, → or the right half).
+// stops. Each beat is half the heart rolling in from its side to the heart in the middle (the two
+// tides), and the player presses that side as it lines up (left: Q, A, ← or the left half of the box; right: E, D, → or the right half).
 // A missed or wrong beat costs the path's meter (Pressure) and stress; every beat clean takes a
 // little off.
 //
@@ -19,7 +19,7 @@ const DEFAULTS = {
   meter: null, miss: { stress: 2 }, missCap: 6, clean: { stress: -1 }, window: 4, max: 2,
   thresholds: [], highAt: 101, highChance: 0, raceBefore: null,
   captions: { race: 'Your heart is going.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
-  win: 130, firstWin: 170,
+  win: 180, firstWin: 240,
 };
 
 export function heartConfig(game) {
@@ -34,14 +34,14 @@ export function makeBeats(seedKey, level, first = false) {
   const lv = Math.max(0, Math.min(1, level));
   const pairs = 6 + Math.round(lv * 4) + (rng.next() < 0.5 ? 0 : 1);
   const slow = 1150 - lv * 200;
-  const fast = Math.max(380, 560 - lv * 140);
+  const fast = Math.max(420, 600 - lv * 140);
   const beats = [];
   let t = first ? 2400 : 1400;
   for (let i = 0; i < pairs; i++) {
     const k = pairs > 1 ? i / (pairs - 1) : 1;
     // Eases in: slow at first, then it runs away.
     const step = slow + (fast - slow) * (k * k);
-    const gap = Math.max(170, Math.round(step * 0.32));
+    const gap = Math.max(200, Math.round(step * 0.34));
     beats.push({ t: Math.round(t), lane: 0 }, { t: Math.round(t + gap), lane: 1 });
     t += step + (rng.next() - 0.5) * 40;
   }

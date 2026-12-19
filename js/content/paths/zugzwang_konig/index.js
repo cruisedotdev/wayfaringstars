@@ -115,7 +115,7 @@ export default {
   rivalScale: (game) => ({ 2002: 1, 2003: 1.02, 2004: 1.03 }[game.state.time.year] ?? 1.04),
   // The heartbeat (engine/heart.js; PLAN §4, 124–126).
   heart: {
-    meter: 'pressure', miss: { pressure: 2, stress: 2 }, missCap: 6, clean: { pressure: -1, stress: -1 },
+    meter: 'pressure', miss: { pressure: 1, stress: 2 }, missCap: 6, clean: { pressure: -1, stress: -1 },
     window: 4, max: 1, thresholds: [50, 75], highAt: 60, highChance: 0.15,
     raceBefore: (game, race) => race.grade === 'G1' || C.goalsThisYear(game).some((g) => g.race === race.id && !g.status),
     captions: { race: 'You can hear your heart over the crowd.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
@@ -270,9 +270,10 @@ export default {
     { id: 'konig.pressure.breaking', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 80 }, do: { m: { pressure: 3 } } },
     { id: 'konig.pressure.strained', trigger: 'turnEnd', quiet: true, when: { meter: 'stress', gte: 60, lt: 80 }, do: { m: { pressure: 1 } } },
     { id: 'konig.pressure.trainFail', trigger: 'trainFail', do: { m: { pressure: { expr: 'injured ? 9 : 5' } } } },
-    // The spikes (PLAN §4, 121): the worst days of the career land on Pressure, after the scene.
+    // The spikes (PLAN §4, 121): the worst days of the career land on Pressure, after the scene. A
+    // spike alone never takes it past 85 (M.spike): what breaks her is what she does after.
     ...[['konig.mother.death', 12], ['konig.zange.attack', 8], ['konig.mother.coronation', 6], ['konig.war.strasbourg', 15], ['konig.war.recall', 8], ['konig.zange.admit', 8]]
-      .map(([ev, n]) => ({ id: `konig.pressure.spike.${ev.split('.').slice(1).join('.')}`, trigger: 'turnEnd', once: true, quiet: true, when: { seen: ev }, do: { m: { pressure: n } } })),
+      .map(([ev, n]) => ({ id: `konig.pressure.spike.${ev.split('.').slice(1).join('.')}`, trigger: 'turnEnd', once: true, quiet: true, when: { seen: ev }, do: { fn: M.spike(n) } })),
     // Lüft at graduation (read before the hailing).
     { id: 'konig.luft.verdict', trigger: 'yearEnd', quiet: true, when: { all: [{ phase: 'program' }, { programYear: 3 }] }, do: { fn: (ctx) => { M.luftVerdict(ctx.game); } } },
     // …and the scene for it, after the graduation (luft.js konig.luft.verdict).

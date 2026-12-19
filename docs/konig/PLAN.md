@@ -202,8 +202,10 @@ treasury, no hard trade-offs) and not entertaining enough. Answers to the follow
 ### How round two came out (numbers, for the next pass)
 
 - **Heartbeat** (engine/heart.js, ui/heart.js; `<3 caption` lines): 6–11 pairs, the spacing easing from
-  ~1.1 s to ~0.4 s, more and faster as Pressure climbs; hit window ±130 ms (±170 ms the first time).
-  König: each miss Pressure +2 and stress +2 (six misses at most), all clean Pressure −1 and stress −1.
+  ~1.1 s to ~0.45 s, more and faster as Pressure climbs. Soup's second look: each beat is half the heart
+  (the "tides") rolling in from its side onto the heart in the middle, lines 4 px; hit window ±180 ms
+  (±240 ms the first time). König: each miss Pressure +1 and stress +2 (six misses at most), all clean
+  Pressure −1 and stress −1.
   Ambient ones (Pressure crossing 50 / 75; 15% a turn above 60; at the gate before a house race or a
   G1) at most one per two months. Discs get one too (misses stress +2). About 12 written into story
   scenes, one in every motion's count, one in the vote of no confidence and three sabotage scenes.
@@ -214,8 +216,11 @@ treasury, no hard trade-offs) and not entertaining enough. Answers to the follow
   with her. Pre-Head hints name her mother's lean.
 - **Pressure**: creep per turn (fractional, kp.creep): chair +0.5, war +0.5, each house under 25% +0.5,
   under 40% +0.25, the average under the year's minimum +0.5. Spikes after the scene: Mother's death
-  +12, the attack +8, the coronation +6, Strasbourg +15, the recall +8, Zange's admission +8; a missed
-  house race +10. It eases on its own only under 20 stress (−1), and with rest (−2), somewhere quiet
+  +12, the attack +8, the coronation +6, Strasbourg +15, the recall +8, Zange's admission +8 (a spike
+  alone never takes it past 85); a missed house race +10. A warning at 85. In the war's first three
+  months she can't break (Pressure holds at 90): Zange's order needs Pressure 50+, so every war started
+  high, and Strasbourg, the recall and the heartbeats ended it as The Penitent within a few turns
+  (Soup's bug report). It eases on its own only under 20 stress (−1), and with rest (−2), somewhere quiet
   (−4), town (−2), the night (−1), time with her partner or Lüft (−3; anyone else −1), wins.
   50+: race stats ×0.96, Charisma and Intelligence checks −45, House Business ×0.75; 75+: ×0.92, −90, ×0.5.
 - **House Business**: going yourself +7 (+9 in person after the Program); its rival −2 (−1 while her
