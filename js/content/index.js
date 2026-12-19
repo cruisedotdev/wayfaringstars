@@ -74,7 +74,8 @@ export function buildContent() {
     eveningText: EVENING_TEXT,
     houses: HOUSES,
     ancestor: ancestorById,
-    traits: TRAITS,
+    // (+ any path's own traitDefs: König's round-three traits, after the shared ones.)
+    traits: { ...TRAITS, ...Object.assign({}, ...PATHS.map((p) => p.traitDefs || {})) },
     cast: CAST,
     // Named world racers outside the cast (canon: the Königsstätten knights): house and traits default.
     knights: KNIGHTS.map((k) => ({ house: 'konigsstatten', traits: ['ironboots', 'doctrine'], ...k })),

@@ -237,3 +237,31 @@ treasury, no hard trade-offs) and not entertaining enough. Answers to the follow
   short at the 2006 deadline 5. About 20% for the bot, which plays the committee worse than a person
   (it picks motion sides at random and never lobbies on purpose). The plain bot: none of 16. Easy: 15 of 16.
   Dynamic: 3 of 16.
+
+## 5. Round three (Soup's answers, 2026-12-18)
+
+Soup played round two: König's career still felt repetitive and too easy, the politics get boring,
+and "she needs flair". The war snails along and she only watches the front. Answers:
+
+| # | Topic | Decision |
+|---|---|---|
+| 128 | Agents (whole project) | Reading agents run on Sonnet or smaller at high effort or lower; writing agents may run on Opus, xhigh only for very hard tasks. Every writer gets a humanizer + WRITING_STUDY pass. |
+| 129 | War map bug | The front and the borders didn't move (only the arrow did), and the red border erased itself. **Fixed**: the map works out who holds each cell. |
+| 130 | The academy | Stop counting the knights every time ("two hundred squires", steel soles): the number is rarely needed. **Three tiers**: the **knights** (recognized runners of House König), the **squires** (200, chosen from the aspirants, hoping to be knighted), the **aspirants** (a little over a thousand: runners from the other houses who want to race under König's banner, and premier intakes from Germany and Europe). |
+| 131 | Flair: the chess read | Before a G1 or a house race: **a board puzzle** (the field as pieces: gates, running styles, one scouting hint; she picks her opening and which rival to mark) **plus a timed "move"** during the race (one press at the right moment springs the plan). A right read: a race-day boost; a wrong one costs. |
+| 132 | Flair: challengers | Each season one named runner (Venus, Man O' War, Flight, a foreign champion…) goes after her publicly. Their meetings are marked races with stakes: Honor and the houses up when she wins, Pressure when she loses. They come back stronger. |
+| 133 | Flair: duels | A house heir or a knight challenges her to a **Kampfrennen**, a match race for a house's loyalty. One on one, a heartbeat at the gate. Win: a big house gain. Refuse: she loses face. |
+| 134 | Flair: the Institute | **A full INSTITUTE window**: named knights, 200 squires, 1,000+ aspirants. Hold trials (aspirants to squires), knight a squire (a ceremony), set the regime. Her knights race in their own league with results every month. Knights can be sent to the war. |
+| 135 | Flair: leverage | Secrets on the houses (Zange, Müller's tapes, things said in sessions) become cards she spends to swing a motion or stop a sabotage; a house that finds out hits back. |
+| 136 | Flair: streaks and records | An unbeaten streak and course records: a streak gives Honor and eases Pressure; when it breaks, Pressure spikes. |
+| 137 | Flair: press conferences | After big wins and losses, short three-way answers that move the houses and public opinion. Silence is always an option. |
+| 138 | Flair: crises | Now and then a crisis over several turns: a stables fire, a doping accusation against a knight, an heir defecting to France, a threat against her. |
+| 139 | War: council | **Every war month a council**: she picks an operation (push, hold, cut their supply, a raid, a move through the UN/EU), each with a cost and a risk. The front moves on her choice, the funding and the roll. |
+| 140 | War: the knights | She can send knights and squires to the front: they swing the month hard; some don't come back (named, with funerals and house hits). |
+| 141 | War: faster | **A war month every turn**, bigger swings: most wars end in about 6–10 months. |
+| 142 | War: the front | She can go to the front herself (Strasbourg, the Saar, a field hospital): a scene with a heartbeat; a clean run swings next month, it costs energy and Pressure. |
+| 143 | Beowulf's offer | A second way into the war: **House Beowulf at 80%+ and she's Head**: Heinrich Beowulf offers to get Venus out of the way to make her look better. **No rivalry needed**, whether or not she's talked to Zange. Saying yes starts the war, and Venus **can't be saved** at Strasbourg. If she says no he asks again every six months, until she says yes or a war has started. |
+| 144 | Traits | **Grandmaster** (8 motions won: she sees how every house will vote), **Cold Blood** (8 clean heartbeats: slower heartbeats, fewer pairs), **Hollow** (her Numb: 4 turns at Pressure 90+ without breaking: Pressure can't end her, no heartbeats, bonds grow half as fast, wins ease nothing; it can lift later), **Feared** (ruling hard: houses under 25% stop voting against her, House Business gains less), **Beloved of the Institute** (days with the knights, squires and aspirants: a little Honor monthly, the squires come out for her in scenes), **Sleepless** (too many late nights: an extra action some turns, stress never under 25 while she has it). |
+| 145 | The others | Flora, Flight, Khan, Man O' War and the rest with König: **a small arc each**, **race-day lines and mail** (and reactions to the death, the crown, the war), and **parts in the new systems** (challengers, press, crises, the council). |
+| 146 | Heartbeat frequency | The higher her Pressure, the more often the ambient heartbeat comes: **2.2× as often at 80+** than round two, and less often when Pressure is low. |
+| 147 | Heartbeat tutorial | Once, at the start: **the prologue, the first time she walks out in front of the squires as the heir**. |

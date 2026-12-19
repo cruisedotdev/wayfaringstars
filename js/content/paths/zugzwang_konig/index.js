@@ -22,6 +22,8 @@ import war from './war.js';
 import post from './post.js';
 import venusCalls from './venus_calls.js';
 import warWorld from './war_world.js';
+import { FEATURES } from './features/index.js';
+import { applyEffects } from '../../../engine/effects.js';
 import { fmtMoney } from '../../../engine/util.js';
 import { SeededRNG } from '../../../engine/rng.js';
 
@@ -31,7 +33,15 @@ const BUSINESS_EVENT = {
   beats: [(ctx) => M.businessBeats(ctx.game, BUSINESS)],
 };
 
-const PARTS = [year1, mother, houses, luft, zange, romance, cohort, life, war, post, venusCalls, warWorld];
+const PARTS = [year1, mother, houses, luft, zange, romance, cohort, life, war, post, venusCalls, warWorld, ...FEATURES];
+// Round three's feature modules (features/index.js): hooks run before mech.js's own, quietly.
+const featureHook = (name, main) => (game, ...a) => {
+  for (const f of FEATURES) {
+    const e = f.hooks?.[name]?.(game, ...a);
+    if (e) applyEffects(e, game.ctx());
+  }
+  return main ? main(game, ...a) : null;
+};
 const all = (key) => PARTS.flatMap((p) => p[key] || []);
 // castLife / giftLines / chatter: per character, arrays concatenated.
 function mergeById(key) {
@@ -122,9 +132,17 @@ export default {
   },
   // Pressure makes the room harder (PLAN §4, 122): Charisma and Intelligence checks.
   checkPenalty(game, c) {
-    if (c.stat !== 'charisma' && c.stat !== 'intelligence') return null;
+    let pen = 0;
+    const why = [];
+    for (const f of FEATURES) {
+      const r = f.checkPenalty?.(game, c);
+      if (r?.pen) { pen += r.pen; if (r.why) why.push(r.why); }
+    }
     const p = game.state.m.pressure ?? 0;
-    return p >= 75 ? { pen: 90, why: 'pressure' } : p >= 50 ? { pen: 45, why: 'pressure' } : null;
+    if (c.stat === 'charisma' || c.stat === 'intelligence') {
+      if (p >= 75) { pen += 90; why.push('pressure'); } else if (p >= 50) { pen += 45; why.push('pressure'); }
+    }
+    return pen ? { pen, why: why.join(', ') } : null;
   },
   // She's already No.1: a standing floor like her NPC self's, dented by big losses.
   playerStar: { floor: 1500 },
@@ -281,20 +299,27 @@ export default {
     // The year's minimum.
     { id: 'konig.yearMin', trigger: 'yearEnd', quiet: true, do: { fn: (ctx) => { M.yearEndCheck(ctx.game); } } },
     // Anything that ends the career, last thing every turn.
+    ...all('rules'),
     { id: 'konig.endChecks', trigger: 'turnEnd', quiet: true, do: { fn: (ctx) => { M.endChecks(ctx.game); } } },
   ],
 
   hooks: {
-    raceResult: M.raceResult,
-    turnStart: M.turnStart,
-    turnEnd: M.turnEnd,
-    afterAction: M.afterAction,
+    raceResult: featureHook('raceResult', M.raceResult),
+    turnStart: featureHook('turnStart', M.turnStart),
+    turnEnd: featureHook('turnEnd', M.turnEnd),
+    afterAction: featureHook('afterAction', M.afterAction),
   },
 
   // What the houses give her on race day (PLAN §1, 30).
-  raceDayMods(game) {
+  raceDayMods(game, race) {
     const stats = {};
     const labels = [];
+    for (const f of FEATURES) {
+      const r = f.raceDayMods?.(game, race);
+      if (!r) continue;
+      for (const [k, v] of Object.entries(r.stats || {})) stats[k] = (stats[k] ?? 1) * v;
+      labels.push(...(r.labels || []));
+    }
     if (C.boon(game, 'muller')) { stats.speed = 1.02; labels.push('Müller’s notes on the field'); }
     if (C.boon(game, 'asche')) { stats.intelligence = 1.03; }
     if (C.sour(game, 'auzmuerzer')) { stats.stamina = 0.98; labels.push('a bad hotel bed'); }
@@ -334,6 +359,7 @@ export default {
         { label: 'Fund from the treasury (€100k)', run: (g) => M.fundWar(g, 'treasury') },
         { label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => M.fundWar(g, 'personal') },
       ] : []) },
+    ...all('panels'),
   ],
   statusLines: (game) => (game.state.time.phase === 'pre' ? [] : [['Committee', `${C.average(game).toFixed(1)}% avg · ${C.rating(game)}/10`, C.yearMinimum(game) != null && C.average(game) < C.yearMinimum(game) ? 'down' : null]]),
   goal: C.goalPanel,
@@ -375,6 +401,7 @@ export default {
   // A disc of her own life: evenings, mail, the people around her.
   romances: {},
   dates: all('dates'),
+  traitDefs: Object.assign({}, ...FEATURES.map((f) => f.traitDefs || {})),
   mornings: firstOf('mornings'),
   eveningText: firstOf('eveningText'),
   sendHome: { to: 'the staff fund at the Institute' },
@@ -401,6 +428,7 @@ export default {
   // House Business (PLAN §1, 29): an action that is only a scene.
   actions: [
     { id: 'business', label: 'House Business', title: 'HOUSE BUSINESS', desc: 'Pick one house and see to it. Costs the day.', req: { not: { phase: 'pre' } }, event: 'konig.business' },
+    ...all('actions'),
   ],
   businessText: BUSINESS,
   // The wire at war (war_world.js; mech.js tickerLine).

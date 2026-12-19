@@ -268,7 +268,7 @@ async function inheritance(game, io) {
 }
 
 // Stats the player actually brings to the gate today: hangover, a drink, shoes, a prayer.
-function raceDayStats(game) {
+function raceDayStats(game, race = null) {
   const s = game.state;
   const st = { ...s.stats };
   let noise = 1;
@@ -282,7 +282,7 @@ function raceDayStats(game) {
   if (s.owned?.earplugs) noise *= 0.88;
   if (game.content.traitParts) for (const k of Object.keys(st)) { const f = traitFactor(game, 'raceStat', k); if (f !== 1) mult(k, f); }
   // path.raceDayMods(game, race) → { stats: { k: × }, noise, labels } (König: what the houses give her).
-  const pm = game.path.raceDayMods?.(game);
+  const pm = game.path.raceDayMods?.(game, race);
   if (pm) {
     for (const [k, v] of Object.entries(pm.stats || {})) mult(k, v);
     if (pm.noise) noise *= pm.noise;
@@ -350,7 +350,7 @@ export async function runRace(game, io, race, opts = {}) {
   for (const ev of triggered(game, 'race_before', extra, 1)) await playEvent(game, io, ev, extra);
   if (s.pendingEnding) return;
   await raceDayDrink(game, io, race, applyEffects);
-  const day = raceDayStats(game);
+  const day = raceDayStats(game, race);
   const me = {
     id: 'player', name: s.name, isPlayer: true, house: s.house, cast: false,
     stats: day.stats, baseStats: { ...s.stats }, noiseMult: day.noise, raceLabels: day.labels,
