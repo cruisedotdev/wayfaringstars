@@ -9,6 +9,8 @@
 //   raceDayMods(game, race) → { stats: { id: × }, labels: [] }   multiplied in
 //   checkPenalty(game, check) → { pen, why }                      added up
 //   traitDefs        { id: def }   König's traits (js/content/traits.js shape), merged into content
+//   chess            the chess read's config (engine/chess.js; only features/chess.js has one)
+//   extraAction(game) → true: one more action today (Sleepless, features/traits.js)
 import chess from './chess.js';
 import institute from './institute.js';
 import duels from './duels.js';

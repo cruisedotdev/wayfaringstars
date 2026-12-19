@@ -228,7 +228,7 @@ const SOCIAL = [
     title: 'STEEL', sub: 'The corridor · Dormitory B', card: false,
     beats: [
       'You and Lüft are walking back from the cafeteria. The corridors in Dormitory B are stone.',
-      'Every step you take rings off them. You’ve never noticed. You grew up with two hundred pairs of them at 04:30.',
+      'Every step you take rings off them. You’ve never noticed. You grew up with the whole house ringing like this at 04:30.',
       'Lüft notices. Her ears are pinned back, and halfway down the corridor she drops behind you, a stride, then two, so she isn’t right on your heels.',
       'luft: It’s fine. Keep walking.',
       { prompt: 'She’s three steps behind you now.', choice: [
@@ -1444,7 +1444,7 @@ const CROWN = [
       'The Krönungsrennen is the house’s own race: 2,400 meters on the Galopprennbahn, in front of the whole house. This year the crown is on it.',
       'itsuki: Good evening from Bavaria, where Japan Racing Live has been let in for the very first time!',
       'yuki: Itsuki-san, they searched my bag three times!',
-      'The elders sit in black in the front row of the stone stand. Two hundred squires line the rail in their steel boots.',
+      'The elders sit in black in the front row of the stone stand. The squires line the rail below them.',
       'When you walk out, the squires stamp, all at once. It comes up through the turf into your shins.',
       'When Lüft walks out, they stop.',
       'Her ears went flat at the stamping, and in the quiet after it they stay flat.',
@@ -1543,7 +1543,7 @@ const BAVARIA = [
     beats: [
       'Lüft came home on the night train from Munich, with one bag and her earplugs.',
       'You gave her the narrow room over the yard, the one she had as a squire. Nobody has slept in it since she left.',
-      'The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone right under her window.',
+      'The Institute wakes at 04:30 with two bells, and then every steel-soled boot in the house hits the stone right under her window.',
       'At ten past four you’re at the top of the stairs, the way you are every morning. Her door opens at a quarter past. She was awake already. She always did like being up before the bells.',
       { prompt: 'She sees you at the top of the stairs.', choice: [
         { text: 'Nod.', do: { bond: { luft: 4 } },
@@ -1565,7 +1565,7 @@ const BAVARIA = [
     when: { all: [BAV_WARM, { any: [{ all: [{ calYear: 2005 }, { turn: { gte: 4 } }] }, { calYear: { gte: 2006 } }] }] },
     title: 'THE YARD', sub: 'The Institute',
     beats: [
-      'Lüft hasn’t slept properly since she came home. It’s the yard: at 04:30 two hundred pairs of steel boots hit the stone at once, right under her window.',
+      'Lüft hasn’t slept properly since she came home. It’s the yard: at 04:30 the squires’ steel soles hit the stone at once, right under her window.',
       'She doesn’t complain. Linder tells you instead.',
       'linder: She is not sleeping, Head of Estate. I saw her in the boot room at four this morning with her hands over her ears, waiting for it. I thought you should know.',
       { prompt: 'The boots are in the codex. You’re the Head of Estate.', choice: [
@@ -1591,7 +1591,7 @@ const BAVARIA = [
     title: 'THE AGNES', sub: 'The Institute yard',
     beats: [
       'Khan has come to Bavaria with Lüft. On her first morning she prays in the yard at a quarter past four, with her drum.',
-      'The bells haven’t gone yet. Two hundred squires are awake anyway.',
+      'The bells haven’t gone yet. Every squire in the house is awake anyway.',
       'Lüft comes down in her coat and stops her with one hand flat on the drum. Khan stops at once.',
       'khan: Ah. Sorry, my duchess. Your ears. I forgot which house I was in.',
       'By breakfast there are three letters on your desk: House Geriat, House Beowulf, and House Auzmuerzer, who want to know who signed for a crate of incense.',

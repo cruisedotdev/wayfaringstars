@@ -73,8 +73,8 @@ export function endChecks(game) {
   // (At war, or after it while the aftermath plays: the war's ending.)
   const war = C.atWar(game) || !!f.warEnd;
   // The war's first three months carry her: she can't break yet (the order needs Pressure 50+, and
-  // Strasbourg and the recall land on top of it).
-  if (C.atWar(game) && s.absTurn - (f.warStartAbs ?? -99) < WAR_GRACE && (s.m.pressure ?? 0) > 90) s.m.pressure = 90;
+  // Strasbourg and the recall land on top of it). It holds at 85, so she comes out of them with room.
+  if (C.atWar(game) && s.absTurn - (f.warStartAbs ?? -99) < WAR_GRACE && (s.m.pressure ?? 0) > GRACE_CAP) s.m.pressure = GRACE_CAP;
   // A warning at 85, once each time she climbs there.
   const P = s.m.pressure ?? 0;
   if (P >= 85 && P < 100 && !f.pWarned) {
@@ -99,6 +99,7 @@ export function endChecks(game) {
 
 const AFTER_MAX = 8;
 const WAR_GRACE = 6;
+const GRACE_CAP = 85;
 
 // A spike (index.js rules): +n Pressure, but never past 85 from the spike alone.
 export const spike = (n) => (ctx) => {
@@ -141,6 +142,7 @@ export function turnStart(game) {
   eff.flags.warMonth = wm?.kind || false;
   if (wm?.kind === 'peace') eff.flags.warEnd = 'peace';
   else if (wm) {
+    f.warLast = wm.kind;
     // Venus saved: peace comes seven months in, guaranteed (PLAN §1, 82), so the front can't end
     // it first; it stalls short of either end.
     const lo = f.venusSaved ? 5 : 0, hi = f.venusSaved ? 95 : 100;
@@ -276,7 +278,9 @@ export function businessBeats(game, BUSINESS) {
     const sub = [];
     // Seen to lately: half (PLAN §4, 115).
     const worn = C.wornOut(game, h.id);
-    const g = (n) => (n <= 0 ? n : Math.max(1, Math.round(n * ps * (worn ? 0.5 : 1))));
+    // (Feared, features/traits.js: the houses go along, but they don't warm to her: ×0.75.)
+    const fe = game.state.traits.includes('k_feared') ? 0.75 : 1;
+    const g = (n) => (n <= 0 ? n : Math.max(1, Math.round(n * ps * fe * (worn ? 0.5 : 1))));
     const rival = C.RIVAL[h.id];
     // (Halved while her mother runs the house.)
     const rc = half ? Math.ceil(C.RIVAL_COST / 2) : C.RIVAL_COST;
@@ -339,10 +343,13 @@ export const voteDue = (game) => {
   return !!s.flags.head && C.rating(game) <= 3 && s.absTurn - (s.flags.voteAt ?? -99) >= 12 && !C.atWar(game);
 };
 
-// ── the war (PLAN §1, 77–87) ──
-// The front: 0 = French victory, 100 = German victory; 50 at the start. Monthly a roll picks how the
-// month went (flag warMonth = 'german' | 'stalemate' | 'french'; war.js); funding in the last two months tilts it.
-// Venus saved at Strasbourg: peace talks seven months in, always.
+// ── the war (PLAN §1, 77–87; §5, 139–141) ──
+// The front: 0 = French victory, 100 = German victory; 50 at the start. Every turn a roll picks how
+// it went (flag warMonth = 'german' | 'stalemate' | 'french'; war.js plays a month scene on the first
+// turn of each month). The roll is the council's (features/war_council.js councilRoll: her order,
+// the funding in the last two months, the knights at the front, her visit); warMonth reads it.
+// Venus saved at Strasbourg: peace talks seven months (PEACE_AT turns) in, always.
+export const PEACE_AT = 14;
 export function warStart(game) {
   const s = game.state;
   const f = s.flags;
@@ -365,16 +372,20 @@ export function warStart(game) {
 export function warMonth(game) {
   const s = game.state;
   const f = s.flags;
-  if (!C.atWar(game) || s.time.turn % 2 !== 0 || s.absTurn === f.warStartAbs) return null;
-  if (f.venusSaved && s.absTurn - f.warStartAbs >= 14) return { kind: 'peace' };
+  if (!C.atWar(game) || s.absTurn === f.warStartAbs) return null;
+  if (f.venusSaved && s.absTurn - f.warStartAbs >= PEACE_AT) return { kind: 'peace' };
+  // The council's roll for this turn (made just before, in its turnStart hook).
+  const cm = s.kp?.council?.month;
+  if (cm && cm.abs === s.absTurn) return { kind: cm.kind, delta: cm.delta };
+  // (Without the council: the plain roll.)
   const rng = new SeededRNG(`war-${s.seed}-${s.absTurn}`);
   const funded = f.warFundedAt != null && s.absTurn - f.warFundedAt <= 4;
   // No cap (PLAN §1, 82): it ends when the front reaches either end, however long that takes.
-  // Funded, she usually wins it in a bit over a year; unfunded, she usually loses it.
+  // Funded, she usually wins it; unfunded, she usually loses it.
   const [g, st] = funded ? [0.5, 0.25] : [0.25, 0.35];
   const r = rng.next();
   const kind = r < g ? 'german' : r < g + st ? 'stalemate' : 'french';
-  const delta = kind === 'german' ? rng.int(8, 15) : kind === 'french' ? -rng.int(8, 15) : rng.int(-2, 2);
+  const delta = kind === 'german' ? rng.int(4, 8) : kind === 'french' ? -rng.int(4, 8) : rng.int(-2, 2);
   return { kind, delta };
 }
 export function fundWar(game, source) {

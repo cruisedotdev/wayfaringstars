@@ -35,7 +35,7 @@ export const ENDINGS = [
     beats: [
       'Your sister crosses the line in front of you.',
       'The Krönungsrennen is the Coronation Race, 2,400 meters on the house’s own track, and this year the crown was on it, because Lüft asked for it in front of everyone and you said yes. Now she’s won it.',
-      'Two hundred squires stamped their steel soles for you when you walked out. Nobody on the Galopprennbahn makes a sound now. All you can hear is the bunting snapping on the rail, sapphire and gold.',
+      'The squires stamped for you when you walked out. Nobody on the Galopprennbahn makes a sound now. All you can hear is the bunting snapping on the rail, sapphire and gold.',
       '--',
       'The codex says the ring changes hands on the day, in front of the house, so it’s done in the winner’s circle with the mud still on your boots.',
       'You take off your mother’s ring.',

@@ -278,9 +278,9 @@ export function decay(game) {
   } else if (s.time.turn % 2 === 1) {
     for (const h of HOUSES) {
       // Faster once she's Head (PLAN §4, 115): every month for a pleased house (75%+ while she
-      // chairs from Tracen, 60%+ once she's home in the chair), every other month for the rest.
+      // chairs from Tracen, 80%+ once she's home in the chair), every other month for the rest.
       // More for the neglected; more at war.
-      const high = s.time.phase === 'post' ? 60 : 75;
+      const high = s.time.phase === 'post' ? 80 : 75;
       let v = (s.m[h.meter] ?? 0) >= high || s.time.turn % 4 === 1 ? -1 : 0;
       if (untouched(h)) v -= 1;
       if (war) v -= 1;
@@ -329,13 +329,14 @@ export const wornOut = (game, id) => game.state.absTurn - (kp(game.state).biz?.[
 export const paidThisYear = (game) => kp(game.state).paid?.[game.state.time.year] || 0;
 const lobbied = (game, id) => game.state.absTurn - (kp(game.state).lobby?.[id] ?? -99) <= LOBBY;
 
-// Pressure's creep, per turn (PLAN §4, 121): +0.5 for the chair once she's Head, +0.5 at war, +0.5
+// Pressure's creep, per turn (PLAN §4, 121): +0.5 for the chair while she's Head from Tracen
+// (+0.25 once she's home: PLAN §5's balance pass), +0.5 at war, +0.5
 // for each house under 25%, +0.25 for each under 40%, +0.5 while the average is under this year's
 // minimum. The fractions add up from turn to turn (kp.creep), so it shows a point at a time.
 export function creepRate(game) {
   const s = game.state;
   if (s.time.phase === 'pre') return 0;
-  let v = (s.flags.head ? 0.5 : 0) + (atWar(game) ? 0.5 : 0);
+  let v = (s.flags.head ? (s.time.phase === 'post' ? 0.25 : 0.5) : 0) + (atWar(game) ? 0.5 : 0);
   for (const h of HOUSES) { const m = s.m[h.meter] ?? 0; if (m < 25) v += 0.5; else if (m < 40) v += 0.25; }
   const min = yearMinimum(game);
   if (min != null && average(game) < min) v += 0.5;
@@ -396,7 +397,8 @@ export function motionVotes(game, mo, side) {
     const nature = h.id === mo.by ? 'for' : (mo.for || []).includes(h.id) ? 'for' : (mo.against || []).includes(h.id) ? 'against' : null;
     let v;
     if (side) {
-      if (m < 25) v = other(side);
+      // (Feared, features/traits.js: the houses she's frightened don't dare vote against her.)
+      if (m < 25 && !s.traits.includes('k_feared')) v = other(side);
       else if (lobbied(game, h.id) || m >= (head ? 70 : 60)) v = side;
       else if (nature) v = nature;
       else if (!head) v = mo.mother || 'for';
@@ -406,13 +408,19 @@ export function motionVotes(game, mo, side) {
   }
   return out;
 }
+// Leverage (features/intrigue.js, PLAN §5, 135): a hook that can put a choice before the count. It gets
+// (ctx, mo, votes, count) and returns beats that end by calling count(ctx, turned), where `turned` is
+// the houses she used a card on (they vote her way), or null to count at once.
+let leverageHook = null;
+export const setMotionLeverage = (fn) => { leverageHook = fn; };
 export function motion(mo) {
-  return (ctx) => {
+  const count = (ctx, turned = []) => {
     const g = ctx.game;
     const s = g.state;
     const head = !!s.flags.head;
     const side = s.flags.motionSide || null;
     const votes = motionVotes(g, mo, side);
+    if (side) for (const id of turned) votes[id] = side;
     const fors = HOUSES.filter((h) => votes[h.id] === 'for');
     const ags = HOUSES.filter((h) => votes[h.id] === 'against');
     const tie = fors.length === 4;
@@ -437,12 +445,62 @@ export function motion(mo) {
     else if (won === true) {
       eff.m.pressure = (eff.m.pressure || 0) - 2;
       // The houses that voted with her were on the winning side, and like it.
-      for (const h of HOUSES) if (votes[h.id] === side) eff.m[h.meter] = (eff.m[h.meter] || 0) + 1;
+      for (const h of HOUSES) if (votes[h.id] === side && !turned.includes(h.id)) eff.m[h.meter] = (eff.m[h.meter] || 0) + 1;
     }
     if (!Object.keys(eff.m).length) delete eff.m;
     s.flags.motionSide = null;
     return [...lines.filter(Boolean), ...(Object.keys(eff).length ? [{ do: eff }] : []), ...((carried ? mo.passText : mo.failText) || [])];
   };
+  const fn = (ctx) => (ctx.game.state.flags.motionSide && leverageHook?.(ctx, mo, motionVotes(ctx.game, mo, ctx.game.state.flags.motionSide), count)) || count(ctx);
+  fn.mo = mo;
+  return fn;
+}
+
+// Grandmaster (features/traits.js, PLAN §5, 144): before a vote's choice, how the count would go
+// either way. addVotePreviews walks a scene's beats and puts this in front of every choice that is
+// followed by a motion (index.js runs it over all the events).
+function votePreview(mo, named = false) {
+  return (ctx) => {
+    const g = ctx.game;
+    const s = g.state;
+    if (!s.traits.includes('k_grandmaster')) return [];
+    const head = !!s.flags.head;
+    const way = (side) => {
+      const votes = motionVotes(g, mo, side);
+      const fors = HOUSES.filter((h) => votes[h.id] === 'for');
+      const ags = HOUSES.filter((h) => votes[h.id] === 'against');
+      const breaker = head ? side : mo.mother || 'for';
+      const carried = fors.length >= 5 || (fors.length === 4 && breaker === 'for');
+      const against = (side === 'for' ? ags : fors).map((h) => h.short);
+      return `${fors.length}–${ags.length}, ${carried ? 'carried' : 'falls'}${against.length ? ` (against you: ${against.join(', ')})` : ''}`;
+    };
+    const what = named && mo.title ? ` ${mo.title}:` : '';
+    return [{ text: `GRANDMASTER:${what} back it, ${way('for')}. Oppose it, ${way('against')}.`, style: 'sys' }];
+  };
+}
+export function addVotePreviews(beats, inherited = null) {
+  if (!Array.isArray(beats)) return beats;
+  const out = [];
+  for (let i = 0; i < beats.length; i++) {
+    const b = beats[i];
+    const next = beats[i + 1];
+    const after = (typeof next === 'function' && next.mo) || inherited;
+    if (b && typeof b === 'object' && Array.isArray(b.choice)) {
+      // The motion after the choice, or inside its options (as Head she picks a side and it's voted there).
+      const mos = [after, ...b.choice.flatMap((c) => (Array.isArray(c?.then) ? c.then.filter((x) => typeof x === 'function' && x.mo).map((x) => x.mo) : []))].filter(Boolean);
+      const distinct = [...new Map(mos.map((mo) => [mo.id, mo])).values()];
+      for (const mo of distinct) out.push(votePreview(mo, distinct.length > 1));
+    }
+    out.push(b && typeof b === 'object' && !Array.isArray(b) ? walk(b, typeof next === 'function' && next.mo ? next.mo : null) : b);
+  }
+  return out;
+}
+function walk(b, mo) {
+  const o = { ...b };
+  // (An if/else that holds the choice, with the motion after it: the choice inside gets the preview.)
+  for (const k of ['then', 'else', 'pass', 'fail']) if (Array.isArray(o[k])) o[k] = addVotePreviews(o[k], Array.isArray(o.choice) ? null : mo);
+  if (Array.isArray(o.choice)) o.choice = o.choice.map((c) => (c && typeof c === 'object' ? walk(c, null) : c));
+  return o;
 }
 
 export const boon = (game, id) => (game.state.m[meterOf(id)] ?? 0) >= 70;

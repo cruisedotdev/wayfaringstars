@@ -23,6 +23,7 @@ import post from './post.js';
 import venusCalls from './venus_calls.js';
 import warWorld from './war_world.js';
 import { FEATURES } from './features/index.js';
+import { warActions } from './features/war_council.js';
 import { applyEffects } from '../../../engine/effects.js';
 import { fmtMoney } from '../../../engine/util.js';
 import { SeededRNG } from '../../../engine/rng.js';
@@ -127,9 +128,15 @@ export default {
   heart: {
     meter: 'pressure', miss: { pressure: 1, stress: 2 }, missCap: 6, clean: { pressure: -1, stress: -1 },
     window: 4, max: 1, thresholds: [50, 75], highAt: 60, highChance: 0.15,
+    // How often the ambient ones come, by Pressure (PLAN §5, 146): 2.2× at 80+, less when calm.
+    rate: (lv) => (lv >= 0.8 ? 2.2 : lv >= 0.5 ? 1 : lv >= 0.25 ? 0.7 : 0.45),
+    calm: (game) => game.state.traits.includes('k_coldblood'),
+    off: (game) => game.state.traits.includes('k_hollow'),
     raceBefore: (game, race) => race.grade === 'G1' || C.goalsThisYear(game).some((g) => g.race === race.id && !g.status),
     captions: { race: 'You can hear your heart over the crowd.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
   },
+  // The chess read before a G1 or a house race, and the move in it (engine/chess.js; features/chess.js).
+  chess: firstOf('chess'),
   // Pressure makes the room harder (PLAN §4, 122): Charisma and Intelligence checks.
   checkPenalty(game, c) {
     let pen = 0;
@@ -151,6 +158,9 @@ export default {
   hideVices: true,
   drinkOptionAt: 0,
   hideActions: ['work'],
+  // Sleepless (features/traits.js): some days, one more action.
+  extraAction: (game) => FEATURES.some((f) => f.extraAction?.(game)),
+  extraActionText: 'You’re not tired. You should be. There’s time for one more thing.',
   scopedChatter: true,
   // Shared events written for Lüft's life (her ears, Hisame, the stairs from below); discs keep them.
   skipShared: ['out.shrine', 'out.library', 'out.arcade', 'train.trainer', 'rest.nightmare'],
@@ -354,14 +364,16 @@ export default {
   panelsTitle: 'KÖNIGSSTÄTTEN',
   panels: [
     { id: 'committee', label: 'Committee', desc: 'Every house, the average, the rating.', when: { not: { phase: 'pre' } }, title: 'THE COMMITTEE', render: C.committeeView },
-    { id: 'war', label: 'War Map', desc: 'The front. Fund the army.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapView,
-      actions: (game) => (C.atWar(game) ? [
-        { label: 'Fund from the treasury (€100k)', run: (g) => M.fundWar(g, 'treasury') },
-        { label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => M.fundWar(g, 'personal') },
-      ] : []) },
+    // Its buttons (funding, the turn's order, the knights) are features/war_council.js's (PLAN §5, 139–140).
+    { id: 'war', label: 'War Map', desc: 'The front. Fund the army, give the turn’s order, send the knights.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapView,
+      actions: (game) => warActions(game) },
     ...all('panels'),
   ],
-  statusLines: (game) => (game.state.time.phase === 'pre' ? [] : [['Committee', `${C.average(game).toFixed(1)}% avg · ${C.rating(game)}/10`, C.yearMinimum(game) != null && C.average(game) < C.yearMinimum(game) ? 'down' : null]]),
+  statusLines: (game) => (game.state.time.phase === 'pre' ? [] : [
+    ['Committee', `${C.average(game).toFixed(1)}% avg · ${C.rating(game)}/10`, C.yearMinimum(game) != null && C.average(game) < C.yearMinimum(game) ? 'down' : null],
+    // The unbeaten run (features/spotlight.js, PLAN §5, 136).
+    ...((game.state.kp?.spot?.streak ?? 0) >= 3 ? [['Unbeaten', `${game.state.kp.spot.streak} in a row`, 'up']] : []),
+  ]),
   goal: C.goalPanel,
   deadlines: C.deadlines,
 
@@ -423,7 +435,8 @@ export default {
   refusals: firstOf('refusals'),
 
   prologue: PROLOGUE.map((e) => e.id),
-  events: [...PROLOGUE, BUSINESS_EVENT, ...all('events')],
+  // (Grandmaster's vote previews go in front of every motion's choice: committee.js addVotePreviews.)
+  events: [...PROLOGUE, BUSINESS_EVENT, ...all('events')].map((e) => (Array.isArray(e.beats) ? { ...e, beats: C.addVotePreviews(e.beats) } : e)),
   endings: ENDINGS,
   // House Business (PLAN §1, 29): an action that is only a scene.
   actions: [

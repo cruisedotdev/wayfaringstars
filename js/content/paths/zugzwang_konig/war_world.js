@@ -24,7 +24,7 @@ import { frontWhere } from './warmap.js';
 const S = (ctx) => ctx.game.state;
 const F = (ctx) => ctx.game.state.flags;
 const FRONT = (ctx) => S(ctx).m.front ?? 50;
-// Months since the war began, as war.js counts them (1 = the first month's roll).
+// Calendar months since the war began, as war.js counts them (two turns each; the front rolls every turn).
 const monthNo = (ctx) => Math.max(0, Math.ceil((S(ctx).absTurn - (F(ctx).warStartAbs ?? S(ctx).absTurn)) / 2));
 const MONTHS = (lo, hi = 99) => ({ fn: (ctx) => { const n = monthNo(ctx); return n >= lo && n <= hi; } });
 const AT_WAR = { all: [{ flag: 'warOn' }, { notFlag: 'warEnd' }] };
@@ -736,7 +736,7 @@ const TICKER = [
   { id: 'wire.louvre', months: [2, 18], when: { meter: 'front', gte: 75 }, text: 'The Louvre sends its paintings south by truck. Paris closes the Métro at nine every night.' },
   { id: 'wire.bordeaux', months: [2, 18], when: { meter: 'front', gte: 85 }, text: 'The French government leaves Paris for Bordeaux, as it did in 1914 and in 1940.' },
 
-  // The month's news (warMonth, or warLast on the turn between).
+  // The turn's news (warMonth: the front rolls every turn).
   { id: 'wire.g.held', last: 'german', when: { meter: 'front', gte: 60 }, text: (g) => `The Bundeswehr says it holds ${HELD(g)}. French television shows the town hall with its windows out.` },
   { id: 'wire.g.evac', last: 'german', when: { meter: 'front', gte: 56 }, text: (g) => `Paris orders ${WHERE(g).next || 'Strasbourg'} evacuated. The roads south are closed to private cars.` },
   { id: 'wire.g.prisoners', last: 'german', when: { meter: 'front', gte: 60 }, text: (g) => `The Bundeswehr says it took 4,000 prisoners near ${HELD(g)} this month. Paris calls the number false.` },

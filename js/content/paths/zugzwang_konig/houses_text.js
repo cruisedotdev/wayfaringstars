@@ -429,8 +429,8 @@ const PRE_SESSIONS = [
         { text: 'Tell them about the steel sole.', if: { flag: 'stairsClue', eq: 'steel' }, hint: 'Beowulf and Geriat for. Asche against. Your mother: against.', do: back('against'),
           then: [
             'player: I heard someone on the landing below. A door, and a steel sole. Someone was there.',
-            'heinrich: There are two hundred pairs of steel soles in that house, Fräulein. The squires wear them. The knights wear them. You wear them.',
-            'player: Then it was one of two hundred. That isn’t nobody.',
+            'heinrich: Every girl in that house wears steel soles, Fräulein. The squires wear them. The knights wear them. You wear them.',
+            'player: Then it was one of them. That isn’t nobody.',
             'konrad: That’s… actually, that’s a fair way to cut down the–',
             'heinrich: Konrad.',
           ] },

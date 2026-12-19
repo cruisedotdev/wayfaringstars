@@ -587,7 +587,7 @@ const CAV_2004 = [
       'She signs it: Black Caviar, of Hunter Victorium, hails the Akademi of Königsstätten Bayern.',
       'Then she looks up, horrified.',
       'caviar: Wait. Do I have to swear something? In German? In front of people?',
-      'player: The oath. In the training yard, at half past four in the morning, in front of two hundred squires.',
+      'player: The oath. In the training yard, at half past four in the morning, in front of the whole yard.',
       'caviar: Half past four?',
       { prompt: 'She’s gone very pale.', choice: [
         { text: '“Look at me. Not at them.”', do: { bond: { caviar: 3 }, m: { stress: -2 } },
@@ -595,7 +595,7 @@ const CAV_2004 = [
             'player: I hold the oath. I’ll be standing in front of you. Look at me, and not at the squires.',
             'caviar: What if I get a word wrong?',
             'player: Then you say it again. I’ll wait.',
-            'caviar: In front of two hundred people?',
+            'caviar: In front of everybody?',
             'player: I’ll still wait.',
           ] },
         { text: '“I’ll teach you the words.”', do: { bond: { caviar: 3 }, stats: { intelligence: 2 } },
@@ -1357,7 +1357,7 @@ const VENUS = [
       'Venus has driven to Bavaria for the weekend, and she’s brought croissants for the whole Institute.',
       'The last time she came it was on the night train. This time it’s eight hours from Versailles in a small car with French plates, and the guard at the gate wouldn’t let it in until you came down yourself. On the back seat are four paper bags of croissants.',
       'venus: I didn’t know what kind you like. So I brought every kind. And for the girls! How many girls do you have?',
-      'player: Two hundred and twelve squires.',
+      'player: Two hundred squires. A thousand and twelve aspirants.',
       'venus: Oh. I need more croissants.',
       'Every window on the yard side of the Institute has squires in it. Heinrich Beowulf’s guard captain is watching the French car from the gatehouse, and hasn’t blinked.',
       { prompt: 'She’s holding out a croissant, and the whole house is watching.', choice: [

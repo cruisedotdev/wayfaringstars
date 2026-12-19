@@ -261,7 +261,39 @@ and "she needs flair". The war snails along and she only watches the front. Answ
 | 141 | War: faster | **A war month every turn**, bigger swings: most wars end in about 6–10 months. |
 | 142 | War: the front | She can go to the front herself (Strasbourg, the Saar, a field hospital): a scene with a heartbeat; a clean run swings next month, it costs energy and Pressure. |
 | 143 | Beowulf's offer | A second way into the war: **House Beowulf at 80%+ and she's Head**: Heinrich Beowulf offers to get Venus out of the way to make her look better. **No rivalry needed**, whether or not she's talked to Zange. Saying yes starts the war, and Venus **can't be saved** at Strasbourg. If she says no he asks again every six months, until she says yes or a war has started. |
-| 144 | Traits | **Grandmaster** (8 motions won: she sees how every house will vote), **Cold Blood** (8 clean heartbeats: slower heartbeats, fewer pairs), **Hollow** (her Numb: 4 turns at Pressure 90+ without breaking: Pressure can't end her, no heartbeats, bonds grow half as fast, wins ease nothing; it can lift later), **Feared** (ruling hard: houses under 25% stop voting against her, House Business gains less), **Beloved of the Institute** (days with the knights, squires and aspirants: a little Honor monthly, the squires come out for her in scenes), **Sleepless** (too many late nights: an extra action some turns, stress never under 25 while she has it). |
+| 144 | Traits | **Grandmaster** (8 motions won: she sees how every house will vote), **Cold Blood** (12 clean heartbeats; 8 came too early in testing: slower heartbeats, fewer pairs), **Hollow** (her Numb: 4 turns at Pressure 90+ without breaking: Pressure can't end her, no heartbeats, bonds grow half as fast, wins ease nothing; it can lift later), **Feared** (ruling hard: houses under 25% stop voting against her, House Business gains less), **Beloved of the Institute** (days with the knights, squires and aspirants: a little Honor monthly, the squires come out for her in scenes), **Sleepless** (too many late nights: an extra action some turns, stress never under 25 while she has it). |
 | 145 | The others | Flora, Flight, Khan, Man O' War and the rest with König: **a small arc each**, **race-day lines and mail** (and reactions to the death, the crown, the war), and **parts in the new systems** (challengers, press, crises, the council). |
 | 146 | Heartbeat frequency | The higher her Pressure, the more often the ambient heartbeat comes: **2.2× as often at 80+** than round two, and less often when Pressure is low. |
 | 147 | Heartbeat tutorial | Once, at the start: **the prologue, the first time she walks out in front of the squires as the heir**. |
+
+### How round three came out (numbers, for the next pass)
+
+- **Features**, each in `js/content/paths/zugzwang_konig/features/` (merged by index.js): chess.js (the
+  read: right +3%, right opening/wrong mark +1%, wrong opening/right mark −2%, wrong −3%; the move
+  doubles a good read or loses it), institute.js (knights' league Mar–Nov; trials; putting a squire up
+  for a G1; the spurs; Beloved after 8 days, 2 per tier, letters half during the Program), duels.js
+  (win: house +12, Honor +3, Pressure −5; lose −6/−4/+4; refuse −8/−3/+4), spotlight.js (challengers
+  each half-year, +3% a season back and +1.5% per meeting lost, cap 8%; streak milestones 5/10/15…;
+  records as margins; 41 press questions; the spotlight adds at most +5 Pressure a turn, +3 at war),
+  intrigue.js (cards on the houses, 4 at most; a spent card turns a vote or stops a sabotage; backlash
+  20% + 20% per earlier spend on that house, cap 80%; six crises, at most one at a time), war_council.js
+  (the front rolls every turn; orders Push/Hold/Supply/Raid/Talks; knights and companies of 30 squires;
+  Go to the Front; Heinrich's offer at Beowulf 80%+, again every 12 turns; Venus-saved peace at 14
+  turns, still "seven months"), npcs.js (34 scenes, arcs for Flora, Flight, Khan, Man O' War; mail),
+  traits.js (Grandmaster 8 motions won, Cold Blood 12 clean heartbeats, Hollow 4 turns at 90+,
+  Feared 4 hard acts, Sleepless 6 nights out in 12 turns).
+- **Heartbeat rate** by Pressure: ×0.45 under 25, ×0.7 under 50, ×1 under 80, ×2.2 at 80+ (spacing
+  4 turns ÷ rate; the 15% high chance × rate).
+- **Balance changes in the integration pass:** the houses slip monthly at home only at 80%+ (was 60%;
+  at 60–65 the eight houses lost about 8 a month at the top and the 90 was out of reach even doing
+  House Business daily); the chair's creep at home +0.25 (was +0.5); the knights' league costs less
+  (a bad round Pressure +1, a bad season Beowulf −2 and Pressure +3); duel losses and refusals Pressure
+  +4 (was +6); the war: funding about evens the turns (0.27, was 0.32), each knight at the front 0.02
+  (was 0.025), each company 0.04 (was 0.05).
+- **Where it landed** (strong bot, 40 runs, Standard): 9 good endings (7 Kaisers, 2 Uniters), 22%. The
+  bot says yes to Heinrich at random and he keeps asking, so most of its good runs end in a war; with
+  the bot always refusing, The Uniter comes 1 in 40 and a dozen runs end at 80–90% at the deadline (a
+  player who lobbies and uses leverage on purpose should close that). The strong bot wins about 2 wars
+  in 3; the plain bot loses most. Plain bot: about 1 good ending in 16. Each module's share (good
+  endings with it switched off, of 40): Institute + duels 7 → 18, spotlight → 12, intrigue → 12,
+  chess → 6 (measured before the integration changes).

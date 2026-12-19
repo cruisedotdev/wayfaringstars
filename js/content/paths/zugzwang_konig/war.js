@@ -12,12 +12,16 @@
 //                         car (venusLeft ←; Venus dies, retired in the sim). warStage ← 5, then
 //                         warStart (mech.js) sets warOn, warStage 6, the front at 50.
 //   konig.war.recall      still in the Program: one day at Tracen to pack (before mother.js's grave).
-//   The months (mech.js sets warMonth on even turns): konig.war.g.* / .s.* / .f.*, one a month.
-//   The turns between (no warMonth): konig.war.t.* once each, konig.war.p.radio now and then, and
-//   with Venus saved, konig.war.v.* (the letter, the call, the long room: the push for talks).
+//   The months: mech.js rolls the front every turn now (warMonth; the council's roll, PLAN §5, 141,
+//   features/war_council.js). A month scene, konig.war.g.* / .s.* / .f.*, plays on the first turn of
+//   each month (even turns), from that turn's roll. The turns between (odd turns): konig.war.t.* once
+//   each, konig.war.p.radio now and then, the council (konig.wc.c.*), and with Venus saved,
+//   konig.war.v.* (the letter, the call, the long room: the push for talks). MONTHS counts calendar
+//   months since Strasbourg (two turns each).
 //   The ends, the turn warEnd is set (the ending plays at that turn's end): konig.war.end.german /
 //   .french / .peace. The front reaching 0 or 100 ends it, however long that takes (no cap, PLAN
-//   §1, 82), and Venus saved ends it in peace seven months in. The houses
+//   §1, 82), and Venus saved ends it in peace seven months in (mech.js PEACE_AT). On Beowulf's route
+//   (wcRoute 'beowulf', features/war_council.js) she can't go back for Venus at Strasbourg. The houses
 //   falling at a year end (housesFell) ends the run before any scene: the Penitent tells that one.
 //   Race days: konig.war.race.*.
 //   warLast ←       the last month's kind, so the map keeps its arrows on the turn between.
@@ -37,10 +41,14 @@ const MONTHS = (lo, hi = 99) => ({ fn: (ctx) => { const n = monthNo(ctx); return
 
 const JAPAN = { phase: 'program' };
 const AT_WAR = { all: [{ flag: 'warOn' }, { notFlag: 'warEnd' }] };
-// How the month went (mech.js turnStart; even turns only).
-const MONTH = (kind) => ({ all: [AT_WAR, { flag: 'warMonth', eq: kind }] });
+// How the month went (mech.js turnStart rolls every turn; the month scene plays on the first turn of
+// the month, an even turn).
+const MONTH_TURN = { all: [{ flag: 'warMonth' }, { fn: (ctx) => S(ctx).time.turn % 2 === 0 }] };
+const MONTH = (kind) => ({ all: [AT_WAR, MONTH_TURN, { flag: 'warMonth', eq: kind }] });
 // The turns between the months.
-const BETWEEN = (...more) => ({ all: [AT_WAR, { notFlag: 'warMonth' }, ...more] });
+const BETWEEN = (...more) => ({ all: [AT_WAR, { not: MONTH_TURN }, ...more] });
+// Beowulf's route (features/war_council.js konig.wc.offer): his guard keep her from Venus.
+const BEOWULF = { flag: 'wcRoute', eq: 'beowulf' };
 const SAVED = { flag: 'venusSaved' };
 const LEFT = { flag: 'venusLeft' };
 const CAVIAR = { all: [{ flag: 'partner', eq: 'caviar' }, { here: 'caviar' }] };
@@ -265,8 +273,16 @@ const STRASBOURG = {
     'Behind you, the door to the meeting room is open.',
     { card: 'THE MASSACRE OF STRASBOURG' },
     { do: { m: { stress: 10 } } },
+    { if: BEOWULF, then: [
+      'Two of Heinrich’s guard come up the corridor behind you and stand in front of the door, with their rifles across their chests.',
+      'guard: Head of Estate. Herr Beowulf’s orders. You go to the car.',
+      'player: Venus Paques is in there.',
+      'guard: Yes, Head of Estate. He said you’d say that.',
+      'You told Heinrich to get her out of your way. This is him doing it, and his guard won’t let you past.',
+    ] },
     { prompt: 'Venus is still in there.', choice: [
       { text: 'Go back for her.', hint: 'Venus lives. Rivalry with her mostly gone. Beowulf, Geriat down. Honor up.', do: SAVE,
+        req: { not: BEOWULF }, lockText: 'Two rifles across the door. You won’t get past them.',
         then: [
           'You go back in.',
           'There’s smoke under the ceiling, and nobody in the room is shouting anymore. Heinrich’s guard are standing in the doorways with their rifles pointed at the floor. One of them sees who you are and steps out of your way.',

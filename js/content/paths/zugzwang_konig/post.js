@@ -89,7 +89,7 @@ const HOUSE = [
     when: HOME,
     title: 'HEAD OF ESTATE', sub: 'The Institute · your mother’s study',
     beats: [
-      'The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone. It’s the Königsstätten Akademi, the house’s school, and everyone in the house just calls it the Institute. You’ve heard those bells every morning of your life, except for three years in Japan.',
+      'The Institute wakes at 04:30 with two bells, and then every steel-soled boot in the house hits the stone. It’s the Königsstätten Akademi, the house’s school, and everyone in the house just calls it the Institute. You’ve heard those bells every morning of your life, except for three years in Japan.',
       'You’re up before the bells, the same as always. After the yard you go up to your mother’s study.',
       'Since the fax at 03:12 you’ve run the house from a dorm room in Tokyo, by phone and by fax, with Caviar asleep in the other bed. Now you run it from her desk, where all of them can see your face.',
       'There are eight folders on it, one from every house on the committee, squared up in a row. A ninth on top, from the committee secretary, lists what’s in the other eight.',
@@ -347,9 +347,9 @@ const PEOPLE = [
     when: { all: [AFTER_HOME, CAVIAR, { calYear: 2005 }, { month: [1, 2, 3, 4] }] },
     title: 'FIVE O’CLOCK', sub: 'The training yard',
     beats: [
-      'Everyone who hails the house swears the oath out loud in the training yard at dawn. At half past four that’s in front of two hundred squires.',
+      'Everyone who hails the house swears the oath out loud in the training yard at dawn. At half past four that’s in front of the whole yard.',
       'Caviar has been sick twice this week thinking about it. She’s been practicing the German over the phone to her dad.',
-      'caviar: Two hundred? All of them? Watching? Sorry. Sorry, I know. It’s fine. It’s fine!',
+      'caviar: The whole yard? All of them? Watching? Sorry. Sorry, I know. It’s fine. It’s fine!',
       { prompt: 'The bells are at half past four, and have been since 1948.', choice: [
         { text: 'Move the bells to five. Today only.', do: { m: { hGeriat: -3 }, bond: { caviar: 5 }, flags: { bellsMoved: true } },
           then: [
@@ -362,7 +362,7 @@ const PEOPLE = [
       ] },
       { if: { flag: 'bellsMoved' },
         then: ['At ten to five the yard is empty and dark. It’s just you, and Caviar in a coat down to her ankles, shaking.'],
-        else: ['At half past four the yard fills up. Caviar stands in the middle of it in a coat down to her ankles, shaking, with two hundred squires staring at the Australian.'] },
+        else: ['At half past four the yard fills up. Caviar stands in the middle of it in a coat down to her ankles, shaking, with the whole yard staring at the Australian.'] },
       { if: LUFT_HOME,
         then: ['Lüft steps up beside her to answer for her, the way somebody has to, and Caviar grabs a fistful of her sleeve.', 'luft: I answer for her.'],
         else: ['Linder steps up beside her to answer for her, the way somebody has to.', 'linder: I answer for her.', 'He says it a little too fast. He must have been practicing since four.'] },
@@ -370,7 +370,7 @@ const PEOPLE = [
       'player: I hold your oath. I answer for you.',
       'Then one more word, which isn’t in the oath.',
       'player: Good.',
-      { if: { flag: 'bellsMoved' }, then: ['At five the bells ring, and two hundred squires come out into the yard, and it’s already over.', 'By breakfast Hedwig Geriat has sent you four pages about the bells. You fold them up and wedge them under the short leg of the table at board twenty.'] },
+      { if: { flag: 'bellsMoved' }, then: ['At five the bells ring, and the squires come out into the yard, and it’s already over.', 'By breakfast Hedwig Geriat has sent you four pages about the bells. You fold them up and wedge them under the short leg of the table at board twenty.'] },
       { do: { bond: { caviar: 3 }, m: { stress: -3 } } },
     ],
   },
@@ -697,7 +697,7 @@ const RACES = [
     title: 'THE CORONATION RACE', sub: 'Galopprennbahn Königsstätten',
     beats: [
       'The Krönungsrennen is the Coronation Race, 2,400 meters on the house’s own track, the Galopprennbahn, which Königsstätten built in 1966. It’s the house’s race, and the whole house comes: every squire, every knight, every head of house.',
-      'When you walk out, two hundred squires stamp their steel soles at once. You feel it come up through the turf into your boots.',
+      'When you walk out, the squires stamp their steel soles all at once. You feel it come up through the turf into your boots.',
       'The committee sits in the front row of the stand in house colors. Ottokar Auzmuerzer has the day’s timetable on a clipboard, and he’s already upset that the parade is four minutes late.',
       { if: { inField: 'luft' }, then: [
         'Your sister is in the gate next to yours. Nothing rides on it. It’s just a race, the two of you on the house track, the way it was when you were small.',
@@ -741,7 +741,7 @@ const RACES = [
           ] });
       } else {
         out.push(`${r.winnerName} wins the Krönungsrennen, on the Königsstätten track, in front of the whole house. You’re ${ord(r.place)}.`,
-          'Two hundred squires stop stamping all at once. You can hear the bunting on the rail.',
+          'The squires stop stamping all at once. You can hear the bunting on the rail.',
           'Hedwig Geriat leaves before the presentation.',
           'That evening a note comes from Heinrich Beowulf, two words long.',
           '~ “The house saw.”',

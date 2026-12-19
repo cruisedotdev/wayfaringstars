@@ -9,6 +9,7 @@
 // Also exported for the war scenes (war.js): frontWhere(front) and frontNews(front), which name the
 // places the same geometry puts on either side of the line, so the words match the map.
 import * as M from './mech.js';
+import { councilBlocks } from './features/war_council.js';
 
 // ── projection ──
 // The map's inside is W×H cells. Each cell is about 15 km wide and 35 km tall, which is the shape
@@ -696,9 +697,11 @@ export function warMapView(game) {
   } else {
     blocks.push({ head: `MONTH ${months}`, sub: `Front ${Math.round(front)} / 100 · it ends at Reims (100) or Munich (0)` });
     blocks.push({ text: frontNews(front) });
-    blocks.push(ago != null && ago <= 4
-      ? { text: `Funded: signed ${ago === 0 ? 'this turn' : `${ago} turn${ago === 1 ? '' : 's'} ago`}. ${n} payment${n === 1 ? '' : 's'} so far. The months lean German, and House Beowulf holds.`, tone: 'up' }
-      : { text: `No funding in the last two months (${n} payment${n === 1 ? '' : 's'} so far). The months lean French, and House Beowulf slips.`, tone: 'down' });
+    blocks.push(ago != null && ago < 4
+      ? { text: `Funded: signed ${ago === 0 ? 'this turn' : `${ago} turn${ago === 1 ? '' : 's'} ago`}, good for ${4 - ago} more turn${4 - ago === 1 ? '' : 's'}. ${n} payment${n === 1 ? '' : 's'} so far. The turns come out about even, and House Beowulf holds. Orders and knights tip them.`, tone: 'up' }
+      : { text: `Not funded for the next turn (${n} payment${n === 1 ? '' : 's'} so far). Unfunded, the turns lean French, and House Beowulf slips. One payment funds four turns.`, tone: 'down' });
   }
+  // The council: the turn's order, the knights, her visits (features/war_council.js; PLAN §5, 139–142).
+  blocks.push(...councilBlocks(game));
   return { blocks };
 }
