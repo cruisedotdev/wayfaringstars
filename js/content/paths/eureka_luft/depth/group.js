@@ -772,7 +772,7 @@ export default {
               { if: { trait: 'hyperacusis' }, then: ['The “KNEW” goes straight through your back teeth.'] },
               'player: Don’t make it weird.'] },
           { text: 'Tell them about Bavaria.', do: { bond: { flight: 3 }, stats: { intelligence: 2 } },
-            then: ['You tell them about the Institute, the house’s school in Bavaria, at half past four in the morning: two bells, then two hundred pairs of steel-soled boots on stone.', 'Nobody says anything for a while. Then Flight asks how thick the stone was.', 'khan: Flight..!', 'flight: What? It matters! It changes the whole sound!'] },
+            then: ['You tell them about the Institute, the house’s school in Bavaria, at half past four in the morning: two bells, then every steel-soled boot in the building on stone.', 'Nobody says anything for a while. Then Flight asks how thick the stone was.', 'khan: Flight..!', 'flight: What? It matters! It changes the whole sound!'] },
           { text: 'Pass.', do: { rivalry: { khan: 2 } },
             then: ['khan: Coward! You know where cowards go when they die? Somewhere cold, where crows eat their eyes. Forever!', 'flora: Leave her be, Khan.', 'Khan does, for very nearly a minute. Then she starts guessing out loud, each guess worse than the last, until Flora throws a cushion at her.'] },
         ] },

@@ -155,7 +155,7 @@ export const PROLOGUE = [
       '--',
       'You’re awake at ten past four, like always. Now you lie there for twenty minutes, dreading the bells.',
       'The first bell goes off over the dormitory roof, then the second.',
-      'Then two hundred pairs of steel-soled boots hit the stone floors at once, and it comes straight through the plugs and the pillow.',
+      'Then every steel-soled boot in the building hits the stone floors at once, and it comes straight through the plugs and the pillow.',
       '--',
       'Spießkönig puts you back on the yard that week, the same as she would anyone.',
       'Every stride rings off the frost. You run with the plugs in and your hands clamped over them, which isn’t a way anybody can run.',

@@ -530,7 +530,7 @@ export const STORY = [
     id: 'luft.post.house', trigger: 'turn', when: { phase: 'post', hail: 'house' }, priority: 80,
     title: 'HOMECOMING', sub: 'Bavaria',
     beats: [
-      'The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone.',
+      'The Institute wakes at 04:30 with two bells, and then the steel-soled boots hit the stone.',
       { if: { trait: 'silence' }, then: ['You feel them through the floor instead. You find you almost prefer it.'], else: ['You were awake at ten past four. You still like being up before the bells.'] },
       'Your sister is waiting at the top of the stairs. She nods once.',
       'konig: Home.',
@@ -576,7 +576,7 @@ export const STORY = [
       'yuki: The Krönungsrennen, Itsuki-san! I can’t believe they let us in!',
       'The Galopprennbahn Königsstätten. One stone grandstand hung in sapphire and gold, the elders in its front row in black, crested with one teal sash over their shoulders. You won your junior trial here.',
       'Two years ago you asked your sister for her crown, and she said take it on the track, where they can all see. This is the track.',
-      'Two hundred squires line the rail in their steel-soled boots.',
+      'The squires line the rail in their steel-soled boots.',
       { if: { trait: 'silence' }, then: [
         'When König walks out, they stamp all at once. You feel it through the turf, up your shins. When you walk out, the ground goes still.',
       ], else: [

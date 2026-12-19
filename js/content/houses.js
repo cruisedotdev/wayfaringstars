@@ -8,7 +8,7 @@ export const HOUSES = {
     name: 'Königsstätten Bayern', short: 'Königsstätten', country: 'GER', tier: 3,
     colors: 'sapphire & gold',
     motto: 'Die Krone wird nicht geerbt. Sie wird ertragen.', // "The crown is not inherited. It is endured."
-    desc: 'King’s Stables Bavaria (consol. 25 May 1948). A matrilineal house of near-mythic reputation, run on a knighthood system: aspirants enter as Squires bound to a senior racer, and rise to Knight only by proof of a G1 win. Known the world over for its ‘debuffing’ style, which wears a rival’s confidence down through positioning, the gaze and the ground-shaking noise of steel-soled boots, rather than wasting energy on simply being faster.',
+    desc: 'King’s Stables Bavaria (consol. 25 May 1948). A matrilineal house of near-mythic reputation, run on a knighthood system: aspirants train for a place as Squires, bound to a senior racer, and rise to Knight only by proof of a G1 win. Known the world over for its ‘debuffing’ style, which wears a rival’s confidence down through positioning, the gaze and the ground-shaking noise of steel-soled boots, rather than wasting energy on simply being faster.',
     ancestors: [
       { id: 'konig_brecher', name: 'König Brecher', note: 'Founder (1919–1968). Formalized the knighthood.', factors: { willpower: 3, strength: 2 } },
       { id: 'konig_der_herzen', name: 'König Der Herzen', note: 'The refiner (1941–1989). Codified the debuffing style.', factors: { intelligence: 3, charisma: 1 } },

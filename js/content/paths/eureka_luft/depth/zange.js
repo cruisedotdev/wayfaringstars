@@ -962,7 +962,7 @@ const CROWN = [
     title: 'THE EMPTY GATE', sub: 'Galopprennbahn Königsstätten',
     beats: [
       'The Krönungsrennen, the Coronation Race, on the house’s own track in Bavaria. Whoever wins it in front of the elders is the house’s champion for the year.',
-      'Two hundred squires line the rail in their steel-soled boots. Nobody stamps when you walk out.',
+      'The squires line the rail in their steel-soled boots. Nobody stamps when you walk out.',
       'Gate one is empty. Nobody took it. They left it for her.',
       'König is in the front row of the stone grandstand, next to the elders, with her right leg in a steel brace out in front of her and a cane across her knees. She isn’t looking at the track. She’s looking at you.',
       { if: { flag: 'zRightHand' }, then: ['Zange stands at the rail by your gate in plain clothes, hands behind her back. Half the elders know exactly who she is. Not one of them says a word.'] },

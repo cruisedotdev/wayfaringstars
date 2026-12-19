@@ -477,7 +477,7 @@ const TYRANT = [
     when: { all: [{ phase: 'post' }, { hail: 'house' }, TYR] },
     title: 'HOMECOMING', sub: 'Bavaria',
     beats: [
-      'The Institute wakes at 04:30 with two bells, and then two hundred pairs of steel-soled boots hit the stone.',
+      'The Institute wakes at 04:30 with two bells, and then the steel-soled boots hit the stone.',
       'Nobody is waiting at the top of the stairs.',
       'Your sister’s room is on the ground floor now, because of the leg. You walk past her door on your way up, and you don’t knock.',
       { if: { flag: 'zRightHand' }, then: ['Zange carries your bags up all forty-one steps and puts them down outside your door, and then stands beside them.'] },

@@ -457,7 +457,7 @@ const EDGES = [
     title: 'HALF PAST FOUR', sub: 'The Institute',
     beats: [
       STAMP,
-      'The bells go at half past four, two of them, and two hundred pairs of steel-soled boots hit the stone floors of the Institute, the house’s own racing school.',
+      'The bells go at half past four, two of them, and every steel-soled boot in the Institute hits the stone floors, the house’s own racing school.',
       { if: LOUD, then: ['!! Both bells ring right over your bed.'] },
       'You used to be awake by ten past, waiting for the first note. This morning you lie under the eiderdown with your hair in a greasy knot and listen to the whole house go to work without you.',
       { prompt: 'The corridor empties.', choice: [
@@ -748,7 +748,7 @@ const TROUBLE_EVENTS = [
         { do: { suspicion: { khan: 2 } } },
       ] },
       { if: { all: [BAVARIA, { met: 'konig' }] }, then: [{ random: [[
-        'By breakfast the whole Institute knows where the Duchess spent the night. König doesn’t look at you once, in front of two hundred squires, and every one of them knows that means the Head of Estate is ashamed of you.',
+        'By breakfast the whole Institute knows where the Duchess spent the night. König doesn’t look at you once, in front of the whole yard, and every squire in it knows that means the Head of Estate is ashamed of you.',
         { do: { suspicion: { konig: 1 }, m: { honor: -2 } } },
       ], []] }] },
       TROUBLE('binge'),
@@ -989,7 +989,7 @@ const TROUBLE_EVENTS = [
       'You climb the Institute’s bell tower before the two bells go at half past four. There’s a ladder inside that nobody’s climbed in years, and a trapdoor at the top you open with your shoulder.',
       'You sit on the beam beside the big bell with your legs over the drop and wait.',
       'It goes. You can’t hear it. It goes through you like a truck going over a bridge, every bone in your body at once, and the beam shakes under you, and pigeons burst out of the louvers all around you.',
-      { prompt: 'Down in the yard, two hundred squires are coming out in their steel-soled boots.', choice: [
+      { prompt: 'Down in the yard, the squires are coming out in their steel-soled boots.', choice: [
         { text: 'Stay for the second bell.', do: { m: { stress: -10, energy: -6 } }, then: [
           { random: [
             ['The second one shakes you off the beam. You catch the frame with both arms and hang over the drop until it stops, then climb back up.', { do: { injury: { name: 'Bruised ribs', turns: 2 } } }],

@@ -77,7 +77,7 @@ export const MORNINGS = [
       'You sit on the edge of the bed, dissasociating for 20 minutes.',
       'You find yourself at the sink with the toothbrush in your mouth and no idea how long you’ve been standing there.',
       'Breakfast is a cup of tea that goes cold next to your hand.',
-      { when: { all: [{ phase: 'post' }, { hail: 'house' }] }, text: 'The two bells go at half past four. You hear both of them, and you lie there anyway while two hundred pairs of footsteps go down to the yard without you.' },
+      { when: { all: [{ phase: 'post' }, { hail: 'house' }] }, text: 'The two bells go at half past four. You hear both of them, and you lie there anyway while the whole house goes down to the yard without you.' },
       { when: { trait: 'depressed' }, text: 'Nothing happened. Nothing’s going to happen. You lie there anyway and watch the light move across the ceiling.' },
     ],
   },

@@ -890,7 +890,7 @@ export default {
         'By the house’s old reckoning, a runner who crosses the world to swear herself to you is honor on your name, whatever the elders think of her.',
         '--',
         'That night she lines the goddesses up on the windowsill of your narrow room over the yard and lights the incense. The bursar put her in with you, because nobody else would have her.',
-        'At lights out two hundred steel-soled boots go clattering past in the corridor.',
+        'At lights out the squires go clattering past in the corridor in their steel-soled boots.',
         { if: { notTrait: 'silence' }, then: ['She hums over them, loud enough to cover the clatter and soft enough not to hurt, until you can’t hear the boots.'] },
         'By breakfast there’s a two-page letter from the elders under your door, mostly about the incense. The last paragraph asks, in very stiff German, that you both keep the noise down after lights out, and it doesn’t mean the humming. Khan laughs till she has to lie on the floor.',
         { do: { flags: { khanFollowed: 'house' }, m: { honor: 10, stress: -8 }, bond: { khan: 6 } } },

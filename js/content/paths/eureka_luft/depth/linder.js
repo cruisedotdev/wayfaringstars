@@ -146,7 +146,7 @@ export default {
       id: 'luft.linder.eve.house', pool: 'evening:linder', once: true, priority: 6, when: { all: [{ phase: 'post' }, { hail: 'house' }] },
       title: 'NO DOOR', sub: 'The Institute track · Bavaria',
       beats: [
-        'Linder times you on the Institute track at six in the morning, in full view of two hundred squires and the headmistress’s window.',
+        'Linder times you on the Institute track at six in the morning, in full view of the squires and the headmistress’s window.',
         'He doesn’t look over his shoulder once, the way he did every Thursday at Tracen. You keep doing it for him.',
         'player: Habit. Sorry.',
         'linder: You can stop that, Duchess. Nobody here is writing home. This is home. You’re– You are home, and I can stand next to you in daylight with the whole house watching. I’ve waited a long time for this.',
