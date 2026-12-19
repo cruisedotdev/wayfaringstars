@@ -108,6 +108,19 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 - `motion()` (König's committee, committee.js) plays one while the secretary reads the count; don't add another to that scene.
 - Write the caption as calm narration about her body: `'<3 Your heart is going hard.'`, `'<3 You can hear your heart in your ears.'` At most one per scene, and only where it matters: it's a minigame, and it costs the player time. The checker warns on caps and on captions over 110 characters.
 - `<3` only works in a plain string beat, not in `{ text: … }`.
+- Optional in `path.heart`: `rate(level)` (how often the ambient ones come by the meter, 0–1: König 0.45× under 25, 2.2× at 80+; with it, spacing replaces the window), `calm(game)` (fewer, slower beats: König's Cold Blood), `off(game)` (no heartbeats; `<3` lines read as quiet narration: König's Hollow).
+
+### The chess read (`path.chess`)
+
+engine/chess.js, ui/chess.js; König's config is `features/chess.js`. Before the races its `when(game, race)` picks, THE READ shows the field as a board (gates × running styles, the favourites as pieces) with one scouting note; the player picks an opening and a rival to mark, or NO READ. If they read, a timed MOVE comes up in the race's DECISION window at the final corner. The io answers `chess(spec)` and `move(spec)`; BotIO solves or guesses. A path without `chess` never sees either.
+
+### One more action (`path.extraAction`)
+
+`extraAction(game)` → true: after the day's action the hub opens once more (never after a race or a rest; once a turn), with `extraActionText` as the note. König: Sleepless.
+
+### König's feature modules
+
+Round three's König features each live in `paths/zugzwang_konig/features/<name>.js` and are merged by its index.js (scenes, rules, panels, day actions, hooks, race-day mods, check penalties, traits): see `features/index.js` for the list. That's König's own arrangement, not an engine feature.
 
 ## Conditions
 

@@ -8,7 +8,9 @@
 //   "<3 caption"   a scene line: a heartbeat, the caption over it, calm ("You can hear your heart.").
 //                  Written lines always play. A career without path.heart reads it as quiet narration.
 //   path.heart     { meter, miss: {…per missed beat}, missCap, clean: {…}, window, max, thresholds,
-//                    highAt, highChance, raceBefore(game, race), captions: { race, threshold, high } }
+//                    highAt, highChance, raceBefore(game, race), captions: { race, threshold, high },
+//                    rate(level) → × how often the ambient ones come (spacing ÷, chance ×; default 1),
+//                    calm(game) → true: fewer, slower beats; off(game) → true: no heartbeats at all }
 //
 // The ambient ones (before a race, Pressure crossing a threshold, now and then while it's high) keep
 // to `max` per window of `window` turns. Intensity follows the meter: more pairs, and faster.
@@ -29,10 +31,10 @@ export function heartConfig(game) {
 
 // The beats: pairs whose spacing shrinks from slow to fast, then stops. level 0–1 (the meter /100).
 // → { beats: [{ t, lane }], ms }   t in ms from the start; lane 0 = left (lub), 1 = right (dub).
-export function makeBeats(seedKey, level, first = false) {
+export function makeBeats(seedKey, level, first = false, calm = false) {
   const rng = new SeededRNG(seedKey);
-  const lv = Math.max(0, Math.min(1, level));
-  const pairs = 6 + Math.round(lv * 4) + (rng.next() < 0.5 ? 0 : 1);
+  const lv = Math.max(0, Math.min(1, calm ? level - 0.3 : level));
+  const pairs = 6 + Math.round(lv * 4) + (rng.next() < 0.5 ? 0 : 1) - (calm ? 2 : 0);
   const slow = 1150 - lv * 200;
   const fast = Math.max(420, 600 - lv * 140);
   const beats = [];
@@ -53,9 +55,16 @@ function windowId(game, cfg) {
   return `${s.time.year}.${Math.floor(s.time.turn / cfg.window)}`;
 }
 function windowFull(game, cfg) {
-  const w = game.state.heartWin;
+  const s = game.state;
+  // With a rate: spacing instead of windows. At rate 1, one per window / max turns.
+  if (cfg.rate && cfg.meter) {
+    const r = Math.max(0.05, cfg.rate(((s.m[cfg.meter] ?? 0)) / 100));
+    return s.heartAmbAt != null && s.absTurn - s.heartAmbAt < cfg.window / cfg.max / r;
+  }
+  const w = s.heartWin;
   return !!w && w.id === windowId(game, cfg) && w.n >= cfg.max;
 }
+const rateOf = (game, cfg) => (cfg.rate && cfg.meter ? cfg.rate(((game.state.m[cfg.meter] ?? 0)) / 100) : 1);
 
 // Run one. → { misses, total } or null (no player to ask, or this career has none).
 export async function heartQte(game, io, caption, { ctx = null, ambient = false, where = 'scene' } = {}) {
@@ -63,16 +72,18 @@ export async function heartQte(game, io, caption, { ctx = null, ambient = false,
   if (!cfg) return null;
   const s = game.state;
   if (ambient && windowFull(game, cfg)) return null;
+  if (cfg.off?.(game)) return null;
   const first = !s.flags.heartSeen;
   s.heartN = (s.heartN || 0) + 1;
   const level = ((cfg.meter && s.m[cfg.meter]) || 0) / 100;
-  const { beats, ms } = makeBeats(`heart-${s.seed}-${s.absTurn}-${s.heartN}`, level, first);
+  const { beats, ms } = makeBeats(`heart-${s.seed}-${s.absTurn}-${s.heartN}`, level, first, !first && !!cfg.calm?.(game));
   const spec = { caption, beats, ms, win: first ? cfg.firstWin : cfg.win, first, where, id: ctx?.event?.id || where };
   const res = await io.heart?.(spec);
   if (!res) return null;
   const id = windowId(game, cfg);
   if (s.heartWin?.id !== id) s.heartWin = { id, n: 0 };
   s.heartWin.n += 1;
+  if (ambient) s.heartAmbAt = s.absTurn;
   s.flags.heartSeen = true;
   const total = beats.length;
   const misses = Math.max(0, Math.min(total, res.misses ?? total));
@@ -91,7 +102,8 @@ export async function heartQte(game, io, caption, { ctx = null, ambient = false,
 
 // A "<3 caption" line in a scene.
 export async function heartBeat(game, io, caption, ctx) {
-  if (!heartConfig(game)) { await io.line({ text: caption, style: 'dim' }); return null; }
+  const cfg = heartConfig(game);
+  if (!cfg || cfg.off?.(game)) { await io.line({ text: caption, style: 'dim' }); return null; }
   await heartQte(game, io, caption, { ctx });
   return game.state.pendingEnding && !ctx.event?.isEnding ? { end: true } : null;
 }
@@ -115,7 +127,7 @@ export async function heartAmbient(game, io) {
   s.flags.heartLast = v;
   const crossed = cfg.thresholds.find((th) => last < th && v >= th);
   if (crossed != null) { await moment(game, io, cfg.meter.toUpperCase(), cfg.captions.threshold, { where: 'threshold' }); return; }
-  if (v >= cfg.highAt && new SeededRNG(`heart-high-${s.seed}-${s.absTurn}`).next() < cfg.highChance) {
+  if (v >= cfg.highAt && new SeededRNG(`heart-high-${s.seed}-${s.absTurn}`).next() < cfg.highChance * rateOf(game, cfg)) {
     await moment(game, io, cfg.meter.toUpperCase(), cfg.captions.high, { where: 'high' });
   }
 }

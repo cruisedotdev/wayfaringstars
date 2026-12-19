@@ -7,6 +7,7 @@ import { startRaceMusic } from './racemusic.js';
 import { music } from './music.js';
 import { qteWidget } from './qte.js';
 import { heartWidget } from './heart.js';
+import { chessWidget, moveWidget } from './chess.js';
 import { careerSummaryView } from './summary.js';
 import { summitFinale } from './finale.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
@@ -349,6 +350,38 @@ export class WebIO {
     const out = await w.promise;
     this.record({ s: 'qte', t: spec.caption, r: w.label, tone: w.tone });
     this.dirty = true;
+    return out;
+  }
+
+  // The chess read before a big race (engine/chess.js): the board in the story pane. Stops skip,
+  // like a choice does.
+  async chess(spec) {
+    if (this.race) return undefined;
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    const st = this.ensureStory();
+    const w = chessWidget(spec, this.stage);
+    st.append(w.el);
+    this.scrollDown();
+    w.start();
+    const out = await w.promise;
+    this.record({ s: 'qte', t: spec.title, r: w.label, tone: w.tone });
+    this.dirty = true;
+    return out;
+  }
+
+  // …and the move, mid-race, in the DECISION window (like a noise quicktime event there).
+  async move(spec) {
+    const rv = this.race;
+    if (!rv) return undefined;
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    rv.segTitle.textContent = spec.title;
+    const w = moveWidget(spec, this.stage);
+    clear(rv.ctrlEl).append(w.el);
+    w.start();
+    const out = await w.promise;
+    if (this.settings.textMode !== 'instant') await sleep(500);
     return out;
   }
 

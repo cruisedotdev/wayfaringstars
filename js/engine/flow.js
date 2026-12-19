@@ -33,6 +33,7 @@ import { eveningModel, performEvening } from './evening.js';
 import { unreadMail } from './inbox.js';
 import { qteDue, qteShort, qteConfig, noiseQte } from './qte.js';
 import { heartAmbient, heartRace } from './heart.js';
+import { chessRead, chessMove } from './chess.js';
 import { reaction } from './blocks.js';
 import { fireRules, watchRules } from './rules.js';
 
@@ -125,6 +126,13 @@ async function careerTurn(game, io) {
       if (!took && !s.pendingEnding && game.path.hooks?.afterAction) {
         const lines = applyEffects(game.path.hooks.afterAction(game, sel) || {}, game.ctx());
         if (lines.length) await io.notify(lines.map((l) => l.text).join(' · '));
+      }
+      // path.extraAction(game) → true: the day isn't over yet, one more action (once a turn; never
+      // after a race or a rest). König: Sleepless. Canon has none.
+      if (!took && !s.pendingEnding && sel.action !== 'race' && sel.action !== 'rest' && s.extraAt !== s.absTurn && game.path.extraAction?.(game)) {
+        s.extraAt = s.absTurn;
+        await io.notify(game.path.extraActionText || 'The day isn’t over yet.');
+        continue;
       }
       break;
     }
@@ -359,6 +367,8 @@ export async function runRace(game, io, race, opts = {}) {
   const rng = game.rng;
   field.splice(rng.int(0, field.length), 0, me);
   const sim = new RaceSim(game, race, field, `race-${s.seed}-${s.absTurn}-${race.id}`);
+  // The chess read (path.chess; engine/chess.js): the field as a board, before the paddock. Canon has none.
+  const plan = await chessRead(game, io, race, sim);
   await io.raceStart(sim.view(), sim.paddock());
   const tactics = [];
   let qtes = 0;
@@ -381,6 +391,8 @@ export async function runRace(game, io, race, opts = {}) {
       while (!sim.done) { const o = sim.options().find((x) => !x.locked); sim.stepStart(o.id); sim.stepFinish(); }
       break;
     }
+    // …and the move, as its segment comes up: one press springs the plan.
+    if (plan) await chessMove(game, io, sim, plan);
     const choice = await io.raceDecision(sim.view(), sim.options());
     tactics.push(choice);
     const head = sim.stepStart(choice);

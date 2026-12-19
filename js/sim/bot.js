@@ -3,6 +3,7 @@
 // Options: { verbose, random, strong, noqte } (see tools/sim.mjs for what each does).
 import { scoreStats, fieldFor, runnerFromNpc } from '../engine/world.js';
 import { qteOn, qteWindow } from '../engine/qte.js';
+import { solveBoard } from '../engine/chess.js';
 
 const DRINKY = /drink|bottle|mouthful|\bcan\b|beer|sake|schnapps|whisk|pour|swig|glass|coins|bet|ticket|stake/i;
 
@@ -48,6 +49,35 @@ export class BotIO {
     this.stats.heart.misses += misses;
     return { misses };
   }
+  // A player at the chess read (engine/chess.js): reads the board right some of the time (--strong:
+  // usually), otherwise guesses; --random guesses, and now and then makes no read. Its own dice (so
+  // the rest of the bot's choices don't shift when a career has a read).
+  async chess(spec) {
+    if (this.o.noqte) return undefined;
+    const r = this.side('chess');
+    const t = (this.stats.chess ||= { n: 0, solved: 0, skip: 0 });
+    t.n++;
+    const any = (a) => a[Math.floor(r() * a.length)];
+    if (this.o.random && r() < 0.2) { t.skip++; return { skip: true }; }
+    if (!this.o.random && r() < (this.o.strong ? 0.8 : 0.45)) { t.solved++; const a = solveBoard(spec); return { opening: a.opening, mark: a.mark }; }
+    return { opening: any(spec.openings).id, mark: any(spec.marks) };
+  }
+  // …and the move: a press inside the window most of the time; otherwise early, or never.
+  async move(spec) {
+    if (this.o.noqte) return undefined;
+    const r = this.side('move');
+    if (this.o.random) return { t: spec.lead + r() * (spec.ms - spec.lead) };
+    const p = this.o.strong ? 0.85 : 0.65;
+    const x = r();
+    if (x < p) return { t: spec.center + (r() * 1.6 - 0.8) * spec.win };
+    return x < p + (1 - p) / 2 ? { t: spec.center - spec.win - 40 - r() * 300 } : { t: null };
+  }
+  side(key) {
+    const s = this.g.state;
+    let h = (s.seed ^ (s.absTurn * 7919) ^ (this.o.strong ? 0x51 : this.o.random ? 0x77 : 0)) >>> 0;
+    for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return mulberry(h);
+  }
   async sceneEnd() {}
   async line() {}
   async card() {}
@@ -72,6 +102,7 @@ export class BotIO {
       const self = open.find((x) => /^Go yourself/.test(x.o.text));
       return (pay || self || open[0]).i;
     }
+    if (this.konig) { const k = this.konigChoose(prompt, open); if (k != null) return k; }
     // Prefer options with good odds, else random.
     let good = open.filter((x) => x.o.odds == null || x.o.odds > 0.5);
     // --strong turns down the bottle when it has any other choice.
@@ -196,20 +227,30 @@ export class BotIO {
     return { action: 'train', stat: bestStat };
   }
   // König: the houses' races first, then winnable G1s, then House Business when the committee is
-  // behind where it needs to be; fund the war monthly when the treasury allows (the War Map's button).
+  // behind where it needs to be. At war, the War Map's buttons that say a bot would press them
+  // (a.bot(game, opts, r): funding, the turn's order, the knights; features/war_council.js), and a
+  // path action that says so (a.bot: Go to the Front).
   konigHub(model) {
     const s = this.g.state;
     const path = this.g.path;
     const war = path.panels?.find((p) => p.id === 'war');
-    if (s.flags.warOn && !s.flags.warEnd && war && s.flags.warFundedAt !== s.absTurn && s.time.turn % 2 === 0 && (s.m.treasury ?? 0) >= 150) {
-      const a = (war.actions?.(this.g) || [])[0];
-      if (a) { const msg = a.run(this.g); if (this.o.verbose) console.log(`  · ${msg}`); }
+    if (s.flags.warOn && !s.flags.warEnd && war) {
+      for (const a of war.actions?.(this.g) || []) {
+        if (!a.bot?.(this.g, this.o, this.r())) continue;
+        const msg = a.run(this.g);
+        if (this.o.verbose) console.log(`  · ${msg}`);
+      }
     }
     const race = model.actions.find((a) => a.id === 'race');
     const ok = race && !race.locked ? race.options.filter((o) => o.elig.ok) : [];
     const goal = ok.find((o) => (s.kp?.goals || []).some((g) => g.year === s.time.year && !g.status && g.race === o.race.id));
     if (goal && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: goal.race }; }
     if (s.m.energy < 40) return { action: 'rest' };
+    for (const d of path.actions || []) {
+      if (!d.bot?.(this.g, this.o, this.r())) continue;
+      const a = model.actions.find((x) => x.id === `path:${d.id}` && !x.locked);
+      if (a) return { action: a.id };
+    }
     // Pressure builds on stress: keep stress down first.
     if (s.m.stress >= (this.o.strong ? 45 : 55) || (s.m.pressure ?? 0) >= 60 && s.m.stress >= 30) return { action: 'outing', dest: 'quiet' };
     // High Pressure costs races and the room: a quiet day every other turn brings it down.
@@ -227,6 +268,42 @@ export class BotIO {
     if (biz && avg < min && (rested || s.time.turn >= 18)) return go();
     if (g1 && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: g1 }; }
     if (biz && rested && (avg < target || this.r() < 0.25)) return go();
+    // The Institute now and then (features/institute.js): more often when the yard runs thin.
+    const inst = model.actions.find((a) => a.id === 'path:institute' && !a.locked);
+    if (inst && this.r() < ((s.kp?.institute?.squires ?? 200) < 175 ? 0.3 : this.o.strong ? 0.12 : 0.08)) return { action: 'path:institute' };
+    return null;
+  }
+  // König's round three (paths/zugzwang_konig/features): the Institute's day and a duel's match race.
+  // → an option index, or null for the default.
+  konigChoose(prompt, open) {
+    const s = this.g.state;
+    const has = (re) => open.find((x) => re.test(x.o.text || ''));
+    if (prompt === 'Kampfrennen?') return ((this.o.strong || this.r() < 0.6) ? has(/^Accept/) : has(/^Refuse/))?.i ?? null;
+    const seg = { 'THE BREAK': 'gate', 'EARLY POSITIONING': 'early', 'MIDDLE STAGE': 'middle', 'FINAL CORNER': 'corner', 'THE STRETCH': 'spurt' }[prompt];
+    if (seg) {
+      const pref = {
+        gate: ['focus'],
+        early: { front: ['lead'], stalker: ['stalk'], closer: ['settle'], deep: ['save'] }[s.style],
+        middle: ['hold'],
+        corner: s.stats.intelligence > 450 ? ['gap', 'hold'] : ['wide'],
+        spurt: ['allout'],
+      }[seg] || [];
+      const tac = this.g.content.tactics[seg] || [];
+      for (const id of pref) { const lab = tac.find((x) => x.id === id)?.label; const o = lab && open.find((x) => x.o.text === lab); if (o) return o.i; }
+      return null;
+    }
+    if (prompt === 'What do you do at the Institute?' || prompt === 'What do you send?') {
+      const inst = s.kp?.institute;
+      const put = has(/^Put a squire up/);
+      const trials = has(/trials/);
+      if (put && this.o.strong) return put.i;
+      if (trials && (inst?.squires ?? 200) < 185) return trials.i;
+      if (put && this.r() < 0.4) return put.i;
+      const days = open.filter((x) => !/trials|^Put a squire/.test(x.o.text || ''));
+      return (days.length ? days[Math.floor(this.r() * days.length)] : open[0]).i;
+    }
+    if (prompt === 'Which squire?') return open.map((x) => ({ ...x, p: Number((/About (\d+)%/.exec(x.o.hint || '') || [])[1] ?? 0) })).sort((a, b) => b.p - a.p)[0].i;
+    if (prompt === 'Who do you take?') return (this.o.strong ? has(/fastest/) : null)?.i ?? null;
     return null;
   }
   expand(a) {
