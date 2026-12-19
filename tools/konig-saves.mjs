@@ -43,10 +43,13 @@ const RUNS = [
     { file: '16-2004-12-failing', note: 'Early December 2004, pulled under the 72% minimum (to 68): the warning, then the fall at Late December.', when: (s) => at(s, 2004, 22),
       tweak: (s) => { const avg = C.average({ state: s }); for (const h of C.HOUSES) s.m[h.meter] = Math.max(0, s.m[h.meter] - (avg - 68)); } },
     { file: '09-2005-01-home', note: 'Early January 2005, back in Bavaria: the grave, the Institute, European house races.', when: (s) => s.time.phase === 'post' && at(s, 2005, 0) },
+    { file: '21-2005-institute', note: 'Early February 2005, home: the INSTITUTE window (knights, squires, aspirants, the league) and the day action The Institute.', when: (s) => s.time.phase === 'post' && at(s, 2005, 2) },
+    { file: '22-beowulf-offer', note: 'Late February 2005, House Beowulf set to 88: this turn Heinrich offers to get Venus out of the way (say no and he asks again in six months).', when: (s) => s.time.phase === 'post' && at(s, 2005, 3) && !s.flags.warOn,
+      tweak: (s) => { s.m.hBeowulf = 88; } },
     { file: '10-2005-04-king-george', note: 'Before the summer of 2005: Müller’s tapes on Venus, then the King George.', when: (s) => s.time.year === 2005 && s.time.phase === 'post' && s.time.turn >= 6 && !s.seen['konig.post.film'] },
     { file: '11-2006-05-deadline', note: 'Early May 2006: three turns to the 90% deadline (Late June).', when: (s) => at(s, 2006, 8) },
   ] },
-  { seed: 10919, guard: true, cap: 84, pick: { 'What do you do with her?': /^Keep her/ }, saves: [
+  { seed: 10919, guard: true, cap: 84, pick: { 'What do you do with her?': /^Keep her/, 'Venus is still in there.': /^Go to the car/ }, saves: [
     { file: '12-zange-admit', note: 'Zange found: next turn, Room 6 and the choice (rehab, leash, or neither).', when: (s) => s.flags.zSearch === 4 && !s.seen['konig.zange.admit'] },
     { file: '13-2005-war-order', note: 'Zange on the leash in Bavaria. Socialize with her (half the time she asks for a name), say Venus: the war.', when: (s) => s.time.phase === 'post' && s.flags.crowned && s.flags.zWithKonig && s.seen['konig.zange.director'] && s.time.year === 2005 && s.time.turn >= 2,
       tweak: (s) => { const b = (s.bonds.venus ||= { bond: 0, rivalry: 0 }); b.met = true; b.rivalry = 75; s.m.pressure = Math.max(55, s.m.pressure ?? 0); },
@@ -54,7 +57,7 @@ const RUNS = [
       then: (s) => { s.flags.zTarget = 'venus'; s.flags.warStage = 1; s.queue.push({ id: 'konig.zange.hit', at: s.absTurn + 1 }, { id: 'konig.war.talks1', at: s.absTurn + 2 }); } },
     { file: '14-war-strasbourg', note: 'The talks have failed: next turn, Strasbourg. Go back for Venus, or go to the car.', when: (s) => s.seen['konig.war.press'] && !s.seen['konig.war.strasbourg'] },
     { file: '15-war-month-3', note: 'Three months into the war: the War Map, funding, the front, the wire in THIS MORNING.', when: (s) => s.flags.warOn && !s.flags.warEnd && s.absTurn - s.flags.warStartAbs >= 6 && s.time.turn % 2 === 1 },
-    { file: '20-war-at-reims', note: 'The front at 99, a turn before the month rolls: a good month takes Reims, then the aftermath (terms, The Hague, Frankfurt, the parade) and the Kaiser.', when: (s) => s.flags.warOn && !s.flags.warEnd && s.absTurn - s.flags.warStartAbs >= 6 && s.time.turn % 2 === 1,
+    { file: '20-war-at-reims', note: 'The front at 99: the next good turn takes Reims, then the aftermath (terms, The Hague, Frankfurt, the parade) and the Kaiser.', when: (s) => s.flags.warOn && !s.flags.warEnd && s.absTurn - s.flags.warStartAbs >= 6 && s.time.turn % 2 === 1,
       tweak: (s) => { s.m.front = 99; } },
   ] },
   { seed: 74271, guard: true, cap: 84, pick: { 'What do you do with her?': /^Get her out/ }, saves: [
