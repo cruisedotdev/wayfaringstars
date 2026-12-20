@@ -167,13 +167,13 @@ const charactersSection = {
       ], 3),
       field('Bio', text(ed, [...C, 'bio'], { area: true, rows: 3 })),
       h('div.row', check(ed, [...C, 'romance'], 'Romanceable'), check(ed, [...C, 'noSocial'], 'Can’t be befriended'),
-        h('span', { title: 'She can be socialized with, invite you and turn up wherever either of you is: abroad, at another school, after she moves away.' }, check(ed, [...C, 'global'], 'Global (reachable wherever you are)')))]),
+        h('span', { title: 'Socialize, invites and visits work anywhere: abroad, another school, after she moves away.' }, check(ed, [...C, 'global'], 'Global (reachable anywhere)')))]),
       h('div.row', h('label.chk', h('input', { type: 'checkbox', checked: racer || null, onchange: (e) => { ed.set([...C, 'racer'], e.target.checked ? { cy: 1 } : undefined, { structural: true }); ed.rerender(); } }), h('span', 'Races in the world'))),
       racer ? group('RACING', [
         grid([
           field('Career year at the start', num(ed, [...C, 'racer', 'cy'], { min: -5, max: 8, placeholder: 1 }), '1 = debut year.'),
           field('Style', select(ed, [...C, 'racer', 'style'], styleOpts(ed), { empty: '(stalker)' })),
-          field('Circuit', select(ed, [...C, 'racer', 'circuit', 'default'], CIRCUIT_OPTS, { empty: '(the career’s home)' }), 'Racers on another circuit are abroad: out of reach unless Global.'),
+          field('Circuit', select(ed, [...C, 'racer', 'circuit', 'default'], CIRCUIT_OPTS, { empty: '(the career’s home)' }), 'Other circuits are abroad, unless Global.'),
           field('Enters fitting G1s', num(ed, [...C, 'racer', 'schedule', 'auto'], { min: 0, max: 1, step: 0.05, placeholder: 0 }), 'Chance, 0 to 1.'),
           field('Retires after', num(ed, [...C, 'racer', 'retireAfter'], { placeholder: '' }), 'Last calendar year she races.'),
           field('World rank target', num(ed, [...C, 'racer', 'star', 'rank'], { min: 1, max: 5 }), 'Top five only.'),
@@ -450,8 +450,8 @@ const openingSection = {
     const chapters = [].concat(ed.disc.opening?.prologue || []);
     return h('div.stack',
       h('p.fh', 'Prologue chapters, played in order before enrollment. Leave empty to start at enrollment.'),
-      group('CHAPTERS', [prologueList(ed, chapters)], { note: '↑ and ↓ change the order. The first one plays first.' }),
-      group('EVENTS IN THIS DISC', h('div.cards', ids.map((x) => h('button.btn.card', { type: 'button', title: chapters.includes(x) ? 'Already a chapter' : 'Add as the last chapter', disabled: chapters.includes(x) || null,
+      group('CHAPTERS', [prologueList(ed, chapters)], { note: '↑ ↓ change the order. The top one plays first.' }),
+      group('EVENTS IN THIS DISC', h('div.cards', ids.map((x) => h('button.btn.card', { type: 'button', title: chapters.includes(x) ? 'Already a chapter' : 'Add as last chapter', disabled: chapters.includes(x) || null,
         onclick: () => { setPrologue(ed, [...chapters, x]); } }, x)))),
       group('CHARACTER CREATOR', [
         h('div', check(ed, ['opening', 'creator', 'on'], 'Let the player shape her before the Program (her name stays yours)')),
@@ -482,9 +482,9 @@ function prologueList(ed, chapters) {
       btn('↓', () => move(i, 1), { cls: 'small ghost', title: 'Play later', disabled: i === chapters.length - 1 }),
       btn('✕', () => { const l = [...chapters]; l.splice(i, 1); setPrologue(ed, l); }, { cls: 'small ghost', title: 'Remove' }))));
   const free = (ed.disc.events || []).filter((e) => !chapters.includes(e.id));
-  const add = h('select', {}, h('option', { value: '' }, free.length ? '+ add a chapter…' : '(every event is a chapter)'), free.map((e) => h('option', { value: e.id }, e.title ? `${e.id} · ${e.title}` : e.id)));
+  const add = h('select', {}, h('option', { value: '' }, free.length ? '+ add a chapter…' : '(all events added)'), free.map((e) => h('option', { value: e.id }, e.title ? `${e.id} · ${e.title}` : e.id)));
   add.addEventListener('change', () => { if (add.value) setPrologue(ed, [...chapters, add.value]); });
-  return h('div.tbl', chapters.length ? h('table', h('tbody', rows)) : h('p.dim', 'No chapters: the career starts at enrollment.'), add);
+  return h('div.tbl', chapters.length ? h('table', h('tbody', rows)) : h('p.dim', 'No chapters. Starts at enrollment.'), add);
 }
 
 // ───────────────────────── JSON-only sections ─────────────────────────

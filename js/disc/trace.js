@@ -13,10 +13,10 @@
 import { discPathId } from './compile.js';
 
 export const STAGES = {
-  format: 'Format check (the disc’s shape, before compiling)',
-  compile: 'Compiling the disc into a world',
-  content: 'Content check (every event, rule, condition and effect)',
-  reach: 'Reach check (scenes nothing plays, flags nothing reads)',
+  format: 'Format check (before compiling)',
+  compile: 'Compiler',
+  content: 'Content check (events, rules, conditions, effects)',
+  reach: 'Reach check (unplayed scenes, unread flags)',
   romance: 'Romance check',
   location: 'Location check',
 };
@@ -68,7 +68,7 @@ function route(where, disc) {
   if ((m = /^trait (\S+)/.exec(head))) {
     const own = !!disc.traits?.[m[1]];
     const part = /^part (\d+)/.exec(tail[0] || '');
-    return { section: 'traits', item: own ? m[1] : null, crumbs: [nameOf(disc.traits?.[m[1]], m[1]), ...tail.map(cap)], path: own ? `traits.${m[1]}${part ? `.parts[${part[1] - 1}]` : ''}` : null, origin: own ? null : 'One of the game’s traits' };
+    return { section: 'traits', item: own ? m[1] : null, crumbs: [nameOf(disc.traits?.[m[1]], m[1]), ...tail.map(cap)], path: own ? `traits.${m[1]}${part ? `.parts[${part[1] - 1}]` : ''}` : null, origin: own ? null : 'A game trait' };
   }
 
   // Goals.
@@ -83,11 +83,11 @@ function route(where, disc) {
   if ((m = /^path (\S+) rule (\S+)/.exec(head))) {
     const rid = m[2];
     let r;
-    if ((r = /^objective\.(.+?)(\.due)?$/.exec(rid))) return { ...objective(disc, r[1], r[2] ? 'Deadline' : null), origin: `The rule the game makes from objective "${r[1]}"${r[2] ? ' (its deadline)' : ''}` };
-    if ((r = /^couple\.([a-z0-9_]+)\.([a-z0-9_]+)/.exec(rid))) return { section: 'romance', crumbs: ['NPC couples', `${castName(disc, r[1])} & ${castName(disc, r[2])}`], path: 'romance.couples', focus: 'NPC COUPLES', origin: 'The rule the game makes from an NPC couple' };
-    if ((r = /^trait\.(\S+)\.(\d+)$/.exec(rid))) return { section: 'traits', item: disc.traits?.[r[1]] ? r[1] : null, crumbs: [nameOf(disc.traits?.[r[1]], r[1]), `Part ${+r[2] + 1}`], path: `traits.${r[1]}.parts[${r[2]}]`, origin: 'The rule the game makes from a trait’s “when” part' };
+    if ((r = /^objective\.(.+?)(\.due)?$/.exec(rid))) return { ...objective(disc, r[1], r[2] ? 'Deadline' : null), origin: `Rule made from objective "${r[1]}"${r[2] ? ' (deadline)' : ''}` };
+    if ((r = /^couple\.([a-z0-9_]+)\.([a-z0-9_]+)/.exec(rid))) return { section: 'romance', crumbs: ['NPC couples', `${castName(disc, r[1])} & ${castName(disc, r[2])}`], path: 'romance.couples', focus: 'NPC COUPLES', origin: 'Rule made from an NPC couple' };
+    if ((r = /^trait\.(\S+)\.(\d+)$/.exec(rid))) return { section: 'traits', item: disc.traits?.[r[1]] ? r[1] : null, crumbs: [nameOf(disc.traits?.[r[1]], r[1]), `Part ${+r[2] + 1}`], path: `traits.${r[1]}.parts[${r[2]}]`, origin: 'Rule made from a trait’s “when” part' };
     const i = idx(disc.logic, rid);
-    return { section: 'logic', item: i >= 0 ? rid : null, crumbs: [rid], path: i >= 0 ? `logic[${i}]` : null, origin: i >= 0 ? null : 'A rule the disc doesn’t list in Logic' };
+    return { section: 'logic', item: i >= 0 ? rid : null, crumbs: [rid], path: i >= 0 ? `logic[${i}]` : null, origin: i >= 0 ? null : 'A rule not in Logic' };
   }
   if ((m = /^path (\S+) inheritance (\S+)/.exec(head))) return { section: 'houses', crumbs: ['Inheritance', m[2]], path: 'inheritance.sources' };
   if ((m = /^path (\S+) action (\S+)/.exec(head)) || (pid && (m = new RegExp(`^${esc(pid)}\\.actions\\.(\\S+)`).exec(head)) && (m = [null, null, m[1]]))) {
@@ -125,11 +125,11 @@ function route(where, disc) {
   if (head.startsWith('world.location')) return { section: 'world', crumbs: ['Location'], path: 'world.location', focus: 'LOCATION' };
   if ((m = /^academy (\S+)/.exec(head))) return { section: 'academies', item: m[1], crumbs: [nameOf(disc.academies?.[m[1]], m[1])], path: `academies.${m[1]}` };
   if (head === 'academies') return { section: 'academies', path: 'academies' };
-  if (head === 'config.qte') return { section: 'config', crumbs: ['Quicktime'], path: 'config.qte', origin: disc.config?.qte ? null : 'The game’s quicktime settings' };
+  if (head === 'config.qte') return { section: 'config', crumbs: ['Quicktime'], path: 'config.qte', origin: disc.config?.qte ? null : 'Game quicktime settings' };
   if (head === 'noticeBoost') return { section: 'castLife', crumbs: ['noticeBoost'], path: 'castLife.noticeBoost' };
   if ((m = /^romance\.couples\[(\d+)\]/.exec(head))) return { section: 'romance', crumbs: ['NPC couples', `Couple ${+m[1] + 1}`], path: `romance.couples[${m[1]}]`, focus: 'NPC COUPLES' };
   if ((m = /^romance (\S+)/.exec(head))) return { section: 'romance', crumbs: ['Who', castName(disc, m[1])], path: `romance.characters.${m[1]}`, focus: 'WHO' };
-  if ((m = /^tactic (\S+)/.exec(head))) return { section: 'config', crumbs: [`Tactic ${m[1]}`], origin: 'The game’s race tactics' };
+  if ((m = /^tactic (\S+)/.exec(head))) return { section: 'config', crumbs: [`Tactic ${m[1]}`], origin: 'Game race tactics' };
   if (head === 'events' || head === 'endings') return { section: head };
 
   // Events and endings by id (with › when, › choice N…).
@@ -140,7 +140,7 @@ function route(where, disc) {
       return { section: sec, item: head, crumbs: [ev.title ? `${ev.title} (${head})` : head, ...tail.map(cap)], path: `${sec}[${i}]${tail.length ? tailPath(tail) : ''}` };
     }
   }
-  if (/^[a-z0-9_]+(\.[a-z0-9_-]+)+$/i.test(head)) return { crumbs: [head, ...tail.map(cap)], origin: 'One of the game’s own events that your disc inherits (World › Everyday scenes)' };
+  if (/^[a-z0-9_]+(\.[a-z0-9_-]+)+$/i.test(head)) return { crumbs: [head, ...tail.map(cap)], origin: 'A game event your disc inherits (World › Everyday scenes)' };
   return {};
 }
 

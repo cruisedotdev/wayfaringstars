@@ -88,7 +88,7 @@ const calendarSection = {
 // Says when the school she attends decides the location instead.
 function hereNote(ed) {
   const school = Object.values(ed.disc.academies || {}).find((a) => a?.attend && a.circuit);
-  return school ? h('p.fh', `${school.name || 'Her academy'} is in ${school.country || CIRCUITS[school.circuit]}: the career is based there (Academies). Country and circuit here are ignored; region and racecourses still apply.`) : null;
+  return school ? h('p.fh', `${school.name || 'Her academy'} sets the location: ${school.country || CIRCUITS[school.circuit]} (Academies). Circuit and country here are ignored. Region and racecourses still apply.`) : null;
 }
 const worldSection = {
   id: 'world', label: 'World',
@@ -102,11 +102,11 @@ const worldSection = {
         field('Everyday scenes', h('label.chk', h('input', { type: 'checkbox', checked: ed.disc.world?.commonEvents !== false || null, onchange: (e) => ed.set(['world', 'commonEvents'], e.target.checked ? undefined : false) }), h('span', 'Keep the game’s outings, cravings, training and clinic scenes')), 'Untick for a disc with only your own scenes. Some of them name Tracen.'),
       ], 2)),
       group('LOCATION', [grid([
-        field('Circuit', select(ed, ['world', 'location', 'circuit'], CIRCUIT_OPTS, { empty: '(Japan)' }), 'Where the career is based. Races elsewhere are international (after the Program, with travel costs); racers elsewhere are abroad.'),
-        field('Country', text(ed, ['world', 'location', 'country'], { placeholder: CIRCUITS[ed.disc.world?.location?.circuit || 'JP'] }), 'Names the national ranking. France, United States…'),
+        field('Circuit', select(ed, ['world', 'location', 'circuit'], CIRCUIT_OPTS, { empty: '(Japan)' }), 'Where the career is based. Races elsewhere: international (after the Program, travel costs). Racers elsewhere: abroad.'),
+        field('Country', text(ed, ['world', 'location', 'country'], { placeholder: CIRCUITS[ed.disc.world?.location?.circuit || 'JP'] }), 'Names the national ranking.'),
         field('Region', text(ed, ['world', 'location', 'region'], { placeholder: (ed.disc.world?.location?.circuit || 'JP') === 'JP' ? 'Kantō Circuit' : 'Home Circuit' }), 'Names the first ranking.'),
       ], 3),
-      field('Racecourses', lines(ed, ['world', 'location', 'courses'], { rows: 3, placeholder: (HOME_COURSES[ed.disc.world?.location?.circuit] || ['(Japan: the JRA rotation)']).join('\n') }), 'Where the generated debuts, maidens and class races are held, one per line. Empty: the circuit’s own. Your races (Calendar) take a country; without one they’re here.'),
+      field('Racecourses', lines(ed, ['world', 'location', 'courses'], { rows: 3, placeholder: (HOME_COURSES[ed.disc.world?.location?.circuit] || ['(Japan: the JRA rotation)']).join('\n') }), 'One per line. Hosts generated debuts, maidens and class races. Empty: the circuit’s defaults. Your races with no country are home races.'),
       hereNote(ed)]),
       group('THE TOP FIVE', [
         h('p.fh', 'Characters who race, with a world-rank target. Set the target and floor in each character’s Racing box.'),
@@ -150,7 +150,7 @@ const academiesSection = {
         field('Name', text(ed, [...A, 'name'])),
         field('Short name', text(ed, [...A, 'short'])),
         field('Place', text(ed, [...A, 'place'])),
-        field('Circuit', select(ed, [...A, 'circuit'], CIRCUIT_OPTS, { empty: '(the disc’s location)' }), 'If she attends it, her career is based here (World › Location otherwise).'),
+        field('Circuit', select(ed, [...A, 'circuit'], CIRCUIT_OPTS, { empty: '(the disc’s location)' }), 'If she attends it, the career is based here.'),
         field('Country', text(ed, [...A, 'country'], { placeholder: CIRCUITS[a.circuit || 'JP'] }), 'Names the national ranking when she attends it.'),
       ], 3), field('Description', text(ed, [...A, 'desc'], { area: true, rows: 3 }))]),
       group('THE SCHOOL SHE ATTENDS', [

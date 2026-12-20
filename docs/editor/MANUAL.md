@@ -28,10 +28,9 @@ The right column shows the problems on this page and the project info (saved, un
 The ▸ shrinks it.
 
 The bar at the bottom is the checker. Click it for the full list, and click a problem to go to it.
-Each problem says where it is, like Goals › Year 1 › Goal 3, and going there flashes the box it's
-in. The ▸ beside a problem opens its trace. The trace shows the spot in the disc's JSON, what the
-problem was made from (an objective's deadline becomes a rule, a trait's "when" part does too), which
-check found it, and the checker's own tag.
+Each problem shows where it is, like Goals › Year 1 › Goal 3. Clicking it goes there and flashes
+the box. The ▸ beside it opens its trace: the spot in the disc's JSON, what made it (objectives and
+trait parts become rules), which check found it, and the checker's tag.
 
 The top bar has undo and redo (↶ ↷), CHECK, TEST, SIMULATE, EXPORT, BACKUP and PROJECTS.
 
@@ -76,9 +75,9 @@ character in.
 "Her words" is JSON. It holds each character's invites, mail, monthly goals and recap lines, and the
 relations between characters at the start.
 
-A racer on another circuit than the career's is abroad, and you can't reach her. Tick Global and she
-can be socialized with, invite her out and turn up wherever either of you is. It also covers her
-moving away after she retires.
+A racer on a different circuit from the career's is abroad and out of reach. Global makes her
+reachable anywhere: Socialize, invites and visits work wherever either of you is, and after she
+retires and moves away.
 
 ## Traits
 
@@ -119,7 +118,7 @@ its job in races. Speed is still top speed, whatever you call it.
 ## Opening
 
 Prologue chapters play in order before enrollment. With none, the game starts at enrollment. Add one
-from the list or click an event's card. ↑ and ↓ move a chapter, ✕ takes it out. The character
+from the list or click an event's card. ↑ and ↓ move a chapter, ✕ removes it. The character
 creator lets the player pick a style, a trait and some stat points.
 
 ## Events (scenes)
@@ -189,21 +188,22 @@ course, meters, surface, country, marquee). Untick a game race to drop it.
 The final win (World No.1, or none), the world's everyday scenes, the location, the top five, the
 tier names, knights, and scripted results (who wins what, and when).
 
-Location is where the career is based: Japan, Europe, America, Oceania or Asia, with a country (it
-names the national ranking, so France, or United States) and a region. Races held elsewhere are
-international. They open after the Program and cost travel. Racers based elsewhere are abroad. The
-generated debuts, maidens and class races are held at the location's racecourses. The circuit has
-some by default, or list your own. Your own races with no country are held at the location.
-The game's races keep their real countries, so in an American career Japan's races are the
-international ones. Outside Japan the game only has a few G1s for older racers, so add your own
-G2 and G3 races there, some for juniors (ages 2yo), or the Program's graded goals are close to
-impossible. The checker warns when they're missing.
+Location is where the career is based: Japan, Europe, America, Oceania or Asia. Country names the
+national ranking (France, United States), and region names the first one. Races elsewhere are
+international: they open after the Program and cost travel. Racers elsewhere are abroad. Generated
+debuts, maidens and class races run at the location's racecourses, the circuit's defaults or your
+own list. Your races with no country are home races. The game's races keep their real countries, so
+in an American career Japan's races are international.
+
+Outside Japan the game only has a few G1s for older racers. Add your own G2 and G3 races there, some
+for juniors (ages 2yo), or the Program's graded goals are close to impossible. The checker warns
+when they're missing.
 
 ## Academies
 
 An academy can replace Tracen as her school. It can also be a hailing option at graduation, with a
-condition and effects, and a faction with colors and ancestors. Give the academy she attends a
-circuit and a country, and the career is based there, whatever World says.
+condition and effects, and a faction with colors and ancestors. If the academy she attends has a
+circuit and country, the career is based there instead of World's location.
 
 ## Houses & inheritance
 

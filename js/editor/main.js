@@ -253,7 +253,7 @@ function issueTarget(where) {
 
 // Open the issue's place and flash the box it's in (unfolding it if it was folded).
 function goToIssue(t) {
-  if (!t.section) { toast('This one isn’t tied to a part of the disc. Read the message, or the trace.'); return; }
+  if (!t.section) { toast('Not tied to one part of the disc. Open its trace (▸).'); return; }
   ed.go(t.section, t.item);
   const box = t.focus && [...els.main.querySelectorAll('fieldset.grp > legend')].find((l) => l.textContent.trim().toUpperCase() === t.focus.toUpperCase())?.parentElement;
   const el = box || els.main;
@@ -274,11 +274,11 @@ function issueRow(x, kind) {
     t.stage ? h('div', h('span.k', 'Found by'), h('span', t.stage)) : null,
     h('div', h('span.k', 'Checker’s tag'), h('span.mono', t.where)),
     h('div.row', btn('Go there', () => goToIssue(t), { cls: 'small', disabled: !t.section })));
-  const open = h('button.ed-tracebtn', { type: 'button', title: 'Trace: where this comes from', onclick: (e) => { e.stopPropagation(); trace.hidden = !trace.hidden; open.textContent = trace.hidden ? '▸' : '▾'; } }, '▸');
+  const open = h('button.ed-tracebtn', { type: 'button', title: 'Show the trace', onclick: (e) => { e.stopPropagation(); trace.hidden = !trace.hidden; open.textContent = trace.hidden ? '▸' : '▾'; } }, '▸');
   row.append(
     h('div.ed-issue-line',
       open,
-      h('button.ed-issue', { type: 'button', class: kind, title: t.section ? 'Go there' : 'Not tied to one place: open the trace', onclick: () => (t.section ? goToIssue(t) : (open.click())) },
+      h('button.ed-issue', { type: 'button', class: kind, title: t.section ? 'Go there' : 'Show the trace', onclick: () => (t.section ? goToIssue(t) : (open.click())) },
         h('span.k', kind === 'err' ? '✖' : '⚠'), h('span.w', t.crumbs.join(' › ')), h('span', x.msg))),
     trace);
   return row;

@@ -90,7 +90,7 @@ grade, month, half, ages, intl, country, marquee, theme`), `remove` (race ids), 
 shape), `houseScions`, `commonEvents` (false drops canon's common events).
 `location { circuit: 'JP'|'EU'|'US'|'OC'|'AS', country, region, courses }`: where the career is
 based (compiled to `config.home`; Japan by default). A race is international when its circuit
-isn't the home's: a race's circuit comes from its `country` (USA, France, Australia…), else the
+isn't the home's. Its circuit is its `country`'s (USA, France, Australia…); with no country, the
 game's races are Japan's and the disc's own are the home's. Racers on other circuits are abroad
 (not `here`). Generated class races are held at `courses` (default: the circuit's own). Tier names
 default to the home's (`region` and `country` name the first two) unless `config.tiers[i].name`

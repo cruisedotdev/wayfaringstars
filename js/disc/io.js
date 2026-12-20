@@ -174,10 +174,10 @@ function validateStages(disc, base) {
     const at = Object.values(world.calendar.byId).filter((r) => r.circuit === home);
     const minor = at.filter((r) => r.grade === 'G2' || r.grade === 'G3').length;
     const where = world.config.home.country;
-    if (!at.length) warnings.push({ where: 'world.location', stage: 'location', msg: `the career is based in ${where}, but no graded race is held there: every graded race is international (closed during the Program). Add races in Calendar & races (with no country, or a country on that circuit).` });
+    if (!at.length) warnings.push({ where: 'world.location', stage: 'location', msg: `based in ${where}, with no graded races there. Every graded race is international (closed during the Program). Add races in Calendar & races, with no country or a country on that circuit.` });
     else {
       const junior = at.filter((r) => r.ages === '2yo').length;
-      if (minor < 10 || junior < 2) warnings.push({ where: 'world.location', stage: 'location', msg: `the career is based in ${where}, where the calendar has ${at.length} graded race(s): ${minor} G2/G3 and ${junior} for juniors (ages 2yo). The game's races there are G1s for older racers, so Program goals that ask for graded wins will be very hard, most of all in year 1. Add your own G2/G3 races, some for juniors (Calendar & races), or change the goals.` });
+      if (minor < 10 || junior < 2) warnings.push({ where: 'world.location', stage: 'location', msg: `based in ${where}: ${at.length} graded race(s) there, ${minor} G2/G3, ${junior} for juniors (2yo). The game's races there are G1s for older racers, so graded Program goals are very hard, most of all in year 1. Add G2/G3 races, some for juniors (Calendar & races), or change the goals.` });
     }
   }
   // A romanceable major character needs her yes and no scenes (Make a move plays one of them).
