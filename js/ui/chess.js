@@ -200,7 +200,7 @@ export function chessWidget(spec) {
     const lineText = (P.line || []).length ? `The line: ${formatLine(P.line, pz.side)}` : '';
     res.replaceChildren(...[
       h('div.chess-out', pz.solved ? 'SOLVED' : 'NOT SOLVED'),
-      h('div.chess-src', [P.name, P.source].filter(Boolean).join(' · ')),
+      P.name ? h('div.chess-src', P.name) : null,
       !pz.solved && lineText ? h('div.chess-line', lineText) : null,
       h('button.btn.chess-go', { type: 'button', onclick: () => resolve({ solved: pz.solved, tries: pz.wrong + 1, hints }) }, 'CONTINUE'),
     ].filter(Boolean));

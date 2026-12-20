@@ -205,7 +205,7 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .heart.t-clean .heart-res { color: var(--up); }
 .heart.t-miss .heart-res { color: var(--down); }
 /* the chess read before a big race (ui/chess.js): a real board */
-.chess { margin: 0.9em 0 1.1em; animation: lnIn .15s; font-size: 15px; line-height: 1.4; }
+.chess { margin: 0.9em 0 1.1em; animation: lnIn .15s; font-size: 15px; line-height: 1.4; text-align: center; }
 .chess-title { font-family: var(--pixel); font-size: 30px; letter-spacing: 3px; color: var(--hi); line-height: 1; }
 .chess-sub { color: var(--dim); font-style: italic; margin: 4px 0 10px; }
 .chess-sub.said { color: var(--fg); }
@@ -214,7 +214,7 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .chess-task { margin-bottom: 8px; }
 .chess-n { font-family: var(--pixel); font-size: 22px; letter-spacing: 1px; color: var(--hi); }
 .chess-left { color: var(--dim); font-size: 13px; }
-.chess-wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.chess-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .chess-board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: min(100%, 440px); aspect-ratio: 1; border: 1px solid var(--faint); user-select: none; touch-action: none; }
 .cb-sq { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: default; }
 .cb-sq.lt { background: #a9a9a9; }
@@ -233,13 +233,13 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .pc.w { color: #fff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 1px 1px #000, 0 -1px 1px #000; }
 .pc.b { color: #111; text-shadow: 0 0 1px #fff, 0 0 2px rgba(255, 255, 255, 0.6); }
 .pc.ghost { position: fixed; z-index: 1000; transform: translate(-50%, -55%); font-family: 'DejaVu Sans', 'Segoe UI Symbol', sans-serif; font-size: 46px; pointer-events: none; }
-.chess-side { flex: 1 1 200px; min-width: 180px; display: flex; flex-direction: column; gap: 10px; }
-.chess-moves { font-size: 14px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 6px; min-height: 1.4em; }
+.chess-side { width: min(100%, 440px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chess-moves { font-size: 14px; color: var(--dim); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; min-height: 1.4em; }
 .chess-moves .mv { color: var(--fg); } .chess-moves .mv.me { color: var(--hi); }
 .chess-msg { min-height: 1.4em; font-size: 14px; }
 .chess-msg.down { color: var(--down); } .chess-msg.hint { color: var(--warn); }
-.chess-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.chess-promo { display: flex; gap: 6px; align-items: center; }
+.chess-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.chess-promo { display: flex; gap: 6px; align-items: center; justify-content: center; }
 .chess-promo .pc { font-size: 26px; }
 .chess-res { margin-top: 10px; }
 .chess-out { font-family: var(--pixel); font-size: 26px; letter-spacing: 2px; line-height: 1; }
@@ -247,7 +247,7 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .chess-src { color: var(--dim); font-size: 13px; margin-top: 4px; }
 .chess-line { font-size: 14px; margin-top: 4px; }
 .chess-go { margin-top: 10px; }
-.chess.done .chess-foot { display: none; }
+.chess.done .chess-foot, .chess.done .chess-msg:empty, .chess.done .chess-moves:empty { display: none; }
 .story .ln.sys { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
 .story .card { text-align: center; margin: 1.6em 0 1.8em; animation: lnIn .6s; }
 .story .card .ct { font-family: var(--pixel); font-size: clamp(36px, 6vw, 64px); line-height: 1; color: var(--hi); letter-spacing: 3px; }
