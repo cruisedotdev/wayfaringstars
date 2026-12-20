@@ -78,7 +78,7 @@ function orderChoice(g, id) {
   const venus = id === 'venus';
   return {
     text: `“${g.name(id)}.”`,
-    hint: venus ? 'Out of racing for three years. This starts a war with France.' : `Out of racing for three years. Rivalry ${Math.round(g.bond(id).rivalry ?? 0)}.`,
+    hint: venus ? 'Out of racing for three years. Starts a war with France.' : `Out of racing for three years. Rivalry ${Math.round(g.bond(id).rivalry ?? 0)}.`,
     if: venus
       ? { all: [{ rivalry: 'venus', gte: 70 }, { any: [{ meter: 'pressure', gte: 50 }, { meter: 'stress', gte: 80 }] }, { not: { flag: 'partner', eq: 'venus' } }, CAN('venus')] }
       : { all: [{ rivalry: id, gte: 60 }, CAN(id)] },
@@ -233,7 +233,7 @@ const HOSPITAL = {
         'You stay with her until the nurse throws you out at eleven.',
         { do: (ctx) => ({ flags: { zKnown: true, zSearch: 1, zAt: ABS(ctx) }, rivalry: { luft: 2 }, queue: { id: 'konig.zange.s.school', in: 1 } }) },
       ] },
-      { text: 'Leave it with her.', hint: 'Lüft looks for the girl herself. You stay out of it.', then: [
+      { text: 'Leave it with her.', hint: 'Lüft looks for her instead.', then: [
         'player: It’s yours. She came to your room.',
         'luft: …Yeah. She did.',
         'She folds the page against her knee with one hand and tucks it into the sling, against her chest.',
@@ -400,7 +400,7 @@ const ADMIT = {
       'Since the stairs you’ve pictured a grown man, somebody you could put on the ground and feel nothing about.',
       'It’s a girl who folds her futon the way you were taught to fold yours, crying on a floor by the river, and somebody in your own house sent her. It makes you feel sick, really.',
       { prompt: 'What do you do with her?', choice: [
-        { text: 'Get her out of this. Find who sent her.', hint: 'She stays in Room 6 for now. You go after the school.', then: [
+        { text: 'Get her out of this. Find who sent her.', hint: 'She stays in Room 6. You go after the school.', then: [
           'player: Stop crying. Look at me.',
           'She stops, just like that, because you said so.',
           'player: You don’t answer that phone anymore.',
@@ -415,7 +415,7 @@ const ADMIT = {
           'It’s the first time in your life you’ve said it out loud. You don’t like how it sounds.',
           { do: (c) => ({ flags: { zAdmitted: true, zRoute: 'rehab', zRehab: 1, zAt: ABS(c) }, bond: { zange: 6 }, m: { stress: -4 } }) },
         ] },
-        { text: 'Keep her. Make her yours.', hint: 'She lives near you and does what you say. The treasury pays for her every month.', then: [
+        { text: 'Keep her. Make her yours.', hint: 'She moves in and obeys you. Treasury −€25k a month. Self-worth down.', then: [
           'player: Get up.',
           'She’s on her feet before you’ve finished saying it.',
           'player: The man on Thursday doesn’t give you orders anymore. Nobody does. Only me.',
@@ -426,7 +426,7 @@ const ADMIT = {
           'It took one sentence. You tell her to pack.',
           { do: { flags: { zAdmitted: true, zRoute: 'leash' }, bond: { zange: 4 }, m: { worth: -3 }, queue: { id: 'konig.zange.director', in: 1 } } },
         ] },
-        { text: 'Do to her what she did to Lüft.', hint: 'Zange is gone. It will cost you in the house.', then: [
+        { text: 'Do to her what she did to Lüft.', hint: 'Zange is gone. Honor, Self-worth down. Pressure, Stress up.', then: [
           'You take the ring off its chain and put it in your pocket. You don’t want it on for this.',
           'Zange watches you do it, and she knows what it means. She doesn’t get up, and she doesn’t put her hands up. She was taught never to, not against the house.',
           'zange: Okay.',
@@ -488,7 +488,7 @@ const DIRECTOR = {
       'Zange reads it upside down over your arm. She doesn’t say anything, but she reads it four times.',
     ] },
     { do: (ctx) => ({ flags: { zWithKonig: true, zAt: ABS(ctx) } }) },
-    { text: 'Zange lives down the corridor from you now. You can see her under Socialize.', style: 'sys' },
+    { text: 'Zange lives down your corridor. See her under Socialize.', style: 'sys' },
   ],
 };
 
@@ -620,7 +620,7 @@ const REHAB_CHAIN = [
       'player: For me.',
       'She writes it in German, in pencil, on the back of your list of rules, and it takes her two hours. At the bottom she signs her name very slowly, letter by letter: Zange Fesse.',
       { do: (ctx) => ({ flags: { zRehab: 5, zAt: ABS(ctx) }, bond: { zange: 4 }, m: { hAuz: 2 } }) },
-      { text: 'You have proof. It goes to the committee at the next session.', style: 'sys' },
+      { text: 'You have proof. It goes to the next session.', style: 'sys' },
     ],
   },
   {
@@ -652,12 +652,12 @@ const REHAB_CHAIN = [
       'You put both hands flat on the table in front of you and keep them there until they’re steady.',
       'margarethe: If any of this is true, Head of Estate, it cannot reach a newspaper. Not one line. Tell me what you want.',
       { prompt: 'What do you want?', choice: [
-        { text: 'Keep it inside the house.', hint: 'The school closes quietly. House Fritz is pleased.', then: [
+        { text: 'Keep it inside the house.', hint: 'The school closes quietly. Fritz up.', then: [
           'player: The school closes this week. The keys go to House Schulz. The girls go to proper schools with their names on a register, and nobody outside this committee ever hears the word Selbstmordläufer.',
           'margarethe: Thank you. That I can do.',
           { do: { m: { hFritz: 4 } } },
         ] },
-        { text: 'Give it to the papers too.', hint: 'The school closes in public. House Fritz is furious. Honor down.', then: [
+        { text: 'Give it to the papers too.', hint: 'The school closes in public. Fritz, Honor down. Self-worth, Schulz up.', then: [
           'player: The school closes this week. The keys go to House Schulz. And Frau Fritz sends the car log to every paper in Munich.',
           'margarethe: You can’t be serious.',
           'player: I’m always serious.',
@@ -687,7 +687,7 @@ const REHAB_CHAIN = [
       '~ “könig”',
       'You read it a few times. Then you write back, which you almost never do: “Sleep.”',
       { do: { flags: { schoolExposed: true, zRehab: 6, zWithKonig: true, zKeitai: true }, m: { hBeowulf: -40, hGeriat: -15, hSchulz: 4, hLinder: 2 }, bond: { zange: 8 }, queue: { id: 'konig.zange.director', in: 1 } } },
-      { text: 'Zange has a keitai now. She’ll mail you, and some evenings she’ll ask to see you.', style: 'sys' },
+      { text: 'Zange has a keitai. She’ll mail you, and sometimes ask to see you.', style: 'sys' },
     ],
   },
 ];
@@ -795,7 +795,7 @@ const R_LIFE_SCENES = [
       'player: You can already race. You’re faster than half the Program.',
       'zange: No. Can I race for me? With my name on the card. Not an order. Not for the house. Only to see where I finish.',
       { prompt: 'Can she?', choice: [
-        { text: '“Yes.”', hint: 'Zange races now and then, on the world board.', then: [
+        { text: '“Yes.”', hint: 'Zange races on the world board.', then: [
           'player: Yes. I’ll tell Linder.',
           'zange: Thank you. Thank you.',
           'She finishes her rice and goes back for seconds without asking anybody.',
@@ -925,7 +925,7 @@ const L_LIFE_SCENES = [
       'zange: No. Is your lane.',
       'She could, though. Linder has her splits. She’s faster than half the girls in the Program, and nobody has ever entered her in a race she was allowed to try to win.',
       { choice: [
-        { text: 'Enter her in races. Tell her to run.', hint: 'Zange races now and then, on the world board.', then: [
+        { text: 'Enter her in races. Tell her to run.', hint: 'Zange races on the world board.', then: [
           'player: You’re going to race. Real races, with your name on the card.',
           'zange: For the order?',
           'player: No order. You run. You finish where you finish.',
@@ -974,12 +974,12 @@ const L_LIFE_SCENES = [
       'zange: I can eat less. One time a day, like before. Then is cheaper.',
       'player: Be quiet.',
       { prompt: 'The invoice:', choice: [
-        { text: 'Pay it.', hint: 'The treasury keeps paying every month. House Beowulf stays pleased.', then: [
+        { text: 'Pay it.', hint: 'Treasury −€25k a month. Beowulf up.', then: [
           'You sign the standing order and fax it back to Bavaria the same evening.',
           'zange: Now I am paid for.',
           { do: { m: { hBeowulf: 3 } } },
         ] },
-        { text: 'Stop paying.', hint: 'The money stops. House Beowulf turns cold.', then: [
+        { text: 'Stop paying.', hint: 'The payments stop. Beowulf down hard.', then: [
           'You write “No.” across the bottom, under his pen, and fax it back.',
           'zange: Then I am… whose?',
           'player: Mine. I don’t pay rent on things that are mine.',

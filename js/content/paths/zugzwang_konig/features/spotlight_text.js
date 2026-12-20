@@ -239,7 +239,7 @@ export const PRESS = [
     a: [
       { t: '“That I left it late.”', houses: { linder: 1, asche: 1 } },
       { t: '“Nothing. She’d have nodded.”', houses: { schulz: 1, geriat: 1 } },
-      { t: '“Ask her.”', houses: { beowulf: 1, fritz: -2 }, m: { honor: -1 }, then: ['The room goes quiet. Somebody in the back row says “Jesus.”'] },
+      { t: '“Ask her.”', houses: { beowulf: 1, fritz: -2 }, m: { honor: -1 }, then: ['The room goes quiet. Somebody in the back row says “Goddesses.”'] },
     ] },
   { id: 'mother.lost', tier: 2, when: (g, p) => dead(g) && !firstSince(g) && !p.won,
     q: 'Would your mother have been disappointed?',

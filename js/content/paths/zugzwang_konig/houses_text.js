@@ -327,14 +327,14 @@ const PRE_SESSIONS = [
       'heinrich: The knights get hit for free. Nine percent for the guard. It’s the same money, Walburga. Not both.',
       'konrad: It’s a straight line, if you draw it. One sum, two claims, and whoever loses sulks until the autumn. I’ve got it drawn out, if anyone wants to–',
       'heinrich: Nobody wants your drawing, Konrad.',
-      { text: 'THE VOTE: five of eight carries it; your mother breaks a four–four tie. Houses with a stake vote their own way, and the rest follow your mother. Houses at 60%+, and any you saw to in the last three turns, vote with you; under 25%, against you. Back a side and lose: Pressure up.', style: 'sys' },
+      { text: 'THE VOTE: more for than against carries it. A tie: your mother decides. Houses at 60%+, or seen to in the last 3 turns, vote with you. Under 25%: against you. Torn houses abstain. Back a side and lose: Pressure +6.', style: 'sys' },
       'spiesskonig: Zugzwang. What do you think?',
       { prompt: 'Six percent for the staff?', choice: [
-        { text: 'Back Schulz.', hint: 'Schulz for. Beowulf against. Your mother: for.', do: back('for'),
+        { text: 'Back Schulz.', do: back('for'),
           then: ['player: Schulz. Nobody runs well on cold food. The knights can wait a year.', 'walburga: Thank you, girl.'] },
-        { text: 'Back Beowulf.', hint: 'Schulz for. Beowulf against. Your mother: for.', do: back('against'),
+        { text: 'Back Beowulf.', do: back('against'),
           then: ['player: Beowulf. The guard first. The kitchens can wait a year.', 'heinrich: Good.', 'walburga: Oh, can they! I’ll tell the cooks you said so, Miss König.'] },
-        { text: 'Leave it to her.', hint: 'No side.',
+        { text: 'Leave it to her.',
           then: ['player: It’s your decision, Mother.', 'spiesskonig: It is. I asked what you thought.', 'player: I think it’s your decision.', 'The line goes quiet long enough that you hear somebody at the long table pour a glass of water.'] },
       ] },
       motion({
@@ -365,20 +365,20 @@ const PRE_SESSIONS = [
       'player: Is this required?',
       'margarethe: Twenty minutes on the phone. I’ll send you the questions first, and you can say no to any of them.',
       { prompt: 'It’s your name.', choice: [
-        { text: 'Do the interview.', hint: 'Fritz up. Stress up.', do: { m: { hFritz: 3, stress: 5 } },
+        { text: 'Do the interview.', hint: 'Fritz +3. Stress +5.', do: { m: { hFritz: 3, stress: 5 } },
           then: [
             'player: Fine. Twenty minutes.',
             'It takes fifty. The reporter asks what you eat for breakfast, whether you miss home, and what you think of the Japanese runners. You say oatmeal, no, and fast.',
             'Then he asks about your sister, and you hang up on him.',
             'Margarethe calls back ten minutes later and tells you not to worry. By Monday it’s fixed. The piece doesn’t mention Lüft once.',
           ] },
-        { text: 'Refuse.', hint: 'Fritz down.', do: { m: { hFritz: -2 } },
+        { text: 'Refuse.', hint: 'Fritz −2.', do: { m: { hFritz: -2 } },
           then: [
             'player: I don’t talk about how I race. A quote is stupid. They can write it without me.',
             'margarethe: Then they’ll write it without you, Heiress, and they’ll guess at everything you wouldn’t give them. They always guess wrong.',
             'She says it kindly.',
           ] },
-        { text: 'Fax them written answers.', hint: 'Fritz and Geriat a little up.', do: { m: { hFritz: 1, hGeriat: 1 } },
+        { text: 'Fax them written answers.', hint: 'Fritz +1. Geriat +1.', do: { m: { hFritz: 1, hGeriat: 1 } },
           then: [
             'player: Send me the questions. I’ll fax the answers.',
             'Your answers fit on one page with room to spare. The magazine prints them exactly as you wrote them, under the headline THE HEIRESS HAS NOTHING TO ADD.',
@@ -400,14 +400,14 @@ const PRE_SESSIONS = [
       'anselm: My son has her on a plan to the Japan Cup. Every long flight costs him two weeks of it. That’s my whole opinion.',
       'spiesskonig: Zugzwang. Where do you want to run?',
       { prompt: 'Where?', choice: [
-        { text: 'The Arc.', hint: 'Fritz, Auzmuerzer up. Geriat down.', do: { m: { hFritz: 2, hAuz: 1, hGeriat: -1 } },
+        { text: 'The Arc.', hint: 'Fritz +2. Auzmuerzer +1. Geriat −1.', do: { m: { hFritz: 2, hAuz: 1, hGeriat: -1 } },
           then: ['player: Paris. If the French think it’s theirs, I want it.', 'margarethe: There. You see?', 'hedwig: Well. I’m sure Paris is very nice.'] },
-        { text: 'Baden.', hint: 'Geriat, Auzmuerzer up. Fritz down.', do: { m: { hGeriat: 2, hAuz: 1, hFritz: -1 } },
+        { text: 'Baden.', hint: 'Geriat +2. Auzmuerzer +1. Fritz −1.', do: { m: { hGeriat: 2, hAuz: 1, hFritz: -1 } },
           then: ['player: Baden. It’s ours, and the timetable’s simpler.', 'ottokar: It is! It is simpler. Thank you, Heiress.', 'hedwig: Lovely.'] },
-        { text: 'Neither. Stay on Linder’s plan.', hint: 'Linder up. Fritz, Auzmuerzer down.', do: { m: { hLinder: 2, hFritz: -1, hAuz: -1 } },
+        { text: 'Neither. Stay on Linder’s plan.', hint: 'Linder +2. Fritz −1. Auzmuerzer −1.', do: { m: { hLinder: 2, hFritz: -1, hAuz: -1 } },
           then: ['player: Neither. I’m here for the Japan Cup and the Arima. Moka’s plan stands.', 'anselm: …Good.', 'It’s one word. You hear him put his pen down after it.'] },
       ] },
-      '~ House Auzmuerzer books European races for you during the Program while it’s at 40% or more. At 70% the house pays for the flights.',
+      '~ Auzmuerzer at 40%+: it books European races for you during the Program. At 70%+: it pays the flights.',
     ],
   }),
   session('stairs', 35, {
@@ -426,7 +426,7 @@ const PRE_SESSIONS = [
       { if: { flag: 'stairsClue', eq: 'steel' }, then: ['And below you on the stairs a door clicked shut, and one steel sole touched the landing.'] },
       'spiesskonig: Zugzwang.',
       { prompt: 'Close the inquiry?', choice: [
-        { text: 'Tell them about the steel sole.', if: { flag: 'stairsClue', eq: 'steel' }, hint: 'Beowulf and Geriat for. Asche against. Your mother: against.', do: back('against'),
+        { text: 'Tell them about the steel sole.', if: { flag: 'stairsClue', eq: 'steel' }, do: back('against'),
           then: [
             'player: I heard someone on the landing below. A door, and a steel sole. Someone was there.',
             'heinrich: Every girl in that house wears steel soles, Fräulein. The squires wear them. The knights wear them. You wear them.',
@@ -434,11 +434,11 @@ const PRE_SESSIONS = [
             'konrad: That’s… actually, that’s a fair way to cut down the–',
             'heinrich: Konrad.',
           ] },
-        { text: 'Keep it open.', hint: 'Beowulf and Geriat for. Asche against. Your mother: against.', do: back('against'),
+        { text: 'Keep it open.', do: back('against'),
           then: ['player: Keep it open. I want to know who.', 'heinrich: Nobody. That’s who.', 'player: Then it costs you nothing to keep it open.'] },
-        { text: 'Say nothing.', if: { flag: 'stairsOath' }, hint: 'No side. Self-worth down.', do: { m: { worth: -2 } },
+        { text: 'Say nothing.', if: { flag: 'stairsOath' }, hint: 'Self-worth −2.', do: { m: { worth: -2 } },
           then: ['You swore you’d find out who. You don’t say anything. You can hear yourself breathing on the line.'] },
-        { text: 'Say nothing.', if: { notFlag: 'stairsOath' }, hint: 'No side.',
+        { text: 'Say nothing.', if: { notFlag: 'stairsOath' },
           then: ['You don’t say anything. You can hear yourself breathing on the line.'] },
       ] },
       motion({
@@ -466,7 +466,7 @@ const PRE_SESSIONS = [
       'heinrich: Girls with nobody. Orphans. We feed them, we train them, and the good ones go into the guard. It’s been on my budget since before you were born.',
       'hedwig: Since before your mother was born, dear. Good works. Very quiet ones.',
       { prompt: 'Line fourteen.', choice: [
-        { text: 'Ask to see its books.', hint: 'Beowulf and Geriat for. Fritz against. Your mother: for.', do: back('against'),
+        { text: 'Ask to see its books.', do: back('against'),
           then: [
             'player: I’d like to see its books. Only that line.',
             'heinrich: You’d like.',
@@ -476,9 +476,9 @@ const PRE_SESSIONS = [
             'heinrich: Then she’ll read them in 2005.',
             'player: Then I’m against it until 2005.',
           ] },
-        { text: 'No question.', hint: 'Beowulf and Geriat for. Fritz against. Your mother: for.', do: back('for'),
+        { text: 'No question.', do: back('for'),
           then: ['player: No question. Pass it.', 'heinrich: Good.'] },
-        { text: 'Let it go.', hint: 'No side.',
+        { text: 'Let it go.',
           then: ['You don’t ask anything else. Heinrich doesn’t offer.'] },
       ] },
       motion({
@@ -506,15 +506,15 @@ const PRE_SESSIONS = [
       'walburga: It’s everybody’s money.',
       'anselm: Moka would hate it. So would she. For what that’s worth.',
       { prompt: 'Two knights on race days?', choice: [
-        { text: 'Refuse them.', hint: 'Beowulf and Geriat for. Fritz, Auzmuerzer and Linder against. Your mother: against.', do: back('against'),
+        { text: 'Refuse them.', do: back('against'),
           then: ['player: I don’t need guarding. I need sleep and track time, and two knights in the paddock would cost me both.', 'heinrich: Soft.'] },
-        { text: 'Take them.', hint: 'Beowulf and Geriat for. Fritz, Auzmuerzer and Linder against. Your mother: against.', do: back('for'),
+        { text: 'Take them.', do: back('for'),
           then: ['player: Fine. Two. They stay out of my way, and they don’t set foot in the dormitory.', 'heinrich: Acceptable.', 'ottokar: Every G1. Goddesses.'] },
-        { text: 'Leave it to her.', hint: 'No side.',
+        { text: 'Leave it to her.',
           then: ['player: It’s your decision, Mother.'] },
       ] },
       motion({
-        id: 'knights', title: 'Two knights of the guard at the Heiress’s side on race days, until the end of the year',
+        id: 'knights', title: 'Two knights at the Heiress’s side on race days, until December',
         by: 'beowulf', for: ['geriat'], against: ['fritz', 'auzmuerzer', 'linder'], mother: 'against',
         pass: { m: { hBeowulf: 4, hGeriat: 1, hFritz: -2, hAuz: -2 } },
         fail: { m: { hBeowulf: -3, hFritz: 1, hAuz: 1 } },
@@ -539,16 +539,16 @@ const PRE_SESSIONS = [
       'hedwig: Thank you, Konrad.',
       'spiesskonig: She won them in our silks, Hedwig. Zugzwang?',
       { prompt: 'Your sister’s wins.', choice: [
-        { text: 'Her wins stay.', hint: 'Geriat and Beowulf for. Schulz and Fritz against. Your mother: for.', do: back('against'),
+        { text: 'Her wins stay.', do: back('against'),
           then: ['player: She won them. In our silks, on our grass. They stay in the book.', 'hedwig: Of course, dear. If you feel so strongly.', motion(RACEBOOK)] },
-        { text: 'Strike them.', hint: 'Geriat and Beowulf for. Schulz and Fritz against. Self-worth down. Your mother: for.', do: back('for', { m: { worth: -3 } }),
+        { text: 'Strike them.', hint: 'Self-worth −3.', do: back('for', { m: { worth: -3 } }),
           then: [
             'player: It’s the book. The book follows the codex. Strike them.',
             'hedwig: Thank you, dear. That’s very grown-up of you.',
             motion(RACEBOOK),
             'After the call you lie down on your bed with your boots on, which you never do.',
           ] },
-        { text: 'Say nothing.', hint: 'No side.',
+        { text: 'Say nothing.',
           then: ['You don’t say anything.', motion(RACEBOOK)] },
       ] },
     ],
@@ -565,11 +565,11 @@ const PRE_SESSIONS = [
           'ottokar: The scaffolding alone is eleven days, permit me, and the roofers are booked until–',
           'walburga: My girls put buckets out every race day. Buckets. In the front row.',
           { prompt: 'The roof?', choice: [
-            { text: 'Fix it now.', hint: 'Geriat and Schulz for. Auzmuerzer against. Your mother: for.', do: back('for'),
+            { text: 'Fix it now.', do: back('for'),
               then: ['player: Fix it now. Ottokar can find roofers. He finds everything.', 'ottokar: I… yes. I can.'] },
-            { text: 'After the race.', hint: 'Geriat and Schulz for. Auzmuerzer against. Your mother: for.', do: back('against'),
+            { text: 'After the race.', do: back('against'),
               then: ['player: After the race. The buckets can do one more season.'] },
-            { text: 'Leave it to her.', hint: 'No side.', then: ['You leave it to your mother.'] },
+            { text: 'Leave it to her.', then: ['You leave it to your mother.'] },
           ] },
           motion({
             id: 'minutes.roof', title: 'To repair the grandstand roof before the Krönungsrennen',
@@ -585,11 +585,11 @@ const PRE_SESSIONS = [
           'heinrich: Chess.',
           'ilse: Yes, Heinrich. Chess. The squires play every evening, and they lose on time because the clocks are broken.',
           { prompt: 'The clocks?', choice: [
-            { text: 'Buy the clocks.', hint: 'Asche for. Beowulf against. Your mother: for.', do: back('for'),
+            { text: 'Buy the clocks.', do: back('for'),
               then: ['player: Buy them. Forty boards, forty clocks.', 'ilse: Thank you.'] },
-            { text: 'It can wait.', hint: 'Asche for. Beowulf against. Your mother: for.', do: back('against'),
+            { text: 'It can wait.', do: back('against'),
               then: ['player: It can wait. Wind them properly.', 'ilse: I did.'] },
-            { text: 'Say nothing.', hint: 'No side.', then: ['You don’t say anything.'] },
+            { text: 'Say nothing.', then: ['You don’t say anything.'] },
           ] },
           motion({
             id: 'minutes.clocks', title: 'Forty new clocks for the chess room',
@@ -605,11 +605,11 @@ const PRE_SESSIONS = [
           'hedwig: On the archive roof, Konrad? It’s a very old roof.',
           'konrad: It’s a very small dish.',
           { prompt: 'The dish?', choice: [
-            { text: 'Put it up.', hint: 'Müller for. Geriat against. Your mother: against.', do: back('for'),
+            { text: 'Put it up.', do: back('for'),
               then: ['player: Put it up. I want the tapes too.', 'konrad: She wants the tapes! Did everyone hear that?'] },
-            { text: 'Not on the archive.', hint: 'Müller for. Geriat against. Your mother: against.', do: back('against'),
+            { text: 'Not on the archive.', do: back('against'),
               then: ['player: Not on the archive. Put it on the garage roof. It’s flat.'] },
-            { text: 'Let her decide.', hint: 'No side.', then: ['You let your mother decide.'] },
+            { text: 'Let her decide.', then: ['You let your mother decide.'] },
           ] },
           motion({
             id: 'minutes.dish', title: 'A satellite dish on the archive roof',
@@ -625,11 +625,11 @@ const PRE_SESSIONS = [
           'hedwig: Squires have worn gray since before you were born, Ottokar.',
           'ottokar: And stained it since before I was born, with respect.',
           { prompt: 'The coats?', choice: [
-            { text: 'Navy.', hint: 'Auzmuerzer for. Geriat against. Your mother: against.', do: back('for'),
+            { text: 'Navy.', do: back('for'),
               then: ['player: Navy. Gray looks dirty by Christmas.', 'hedwig: Well.'] },
-            { text: 'Gray.', hint: 'Auzmuerzer for. Geriat against. Your mother: against.', do: back('against'),
+            { text: 'Gray.', do: back('against'),
               then: ['player: Gray. It’s a coat. Wash it.', 'ottokar: Wash it, she says.'] },
-            { text: 'Keep out of it.', hint: 'No side.', then: ['You keep out of it.'] },
+            { text: 'Keep out of it.', then: ['You keep out of it.'] },
           ] },
           motion({
             id: 'minutes.coats', title: 'Navy winter coats for the squires',
@@ -646,7 +646,7 @@ const PRE_SESSIONS = [
 
 // ── sessions once she's Head, still at Tracen: she chairs by phone ──
 const HOME = {
-  id: 'home', title: 'That the Head of Estate come home this month, and leave the Program',
+  id: 'home', title: 'That the Head of Estate come home and leave the Program',
   by: 'beowulf', for: ['geriat'], against: ['fritz', 'linder', 'muller'],
   pass: { m: { honor: -3, hBeowulf: 2, hGeriat: 1 } },
   fail: { m: { honor: 2, hBeowulf: -2, hGeriat: -1 } },
@@ -681,7 +681,7 @@ const ANNEX2 = {
   failText: ['It goes back to House Beowulf, and comes back the next session at €210,000, the old number. It passes without a word.'],
 };
 const COOK = {
-  id: 'cook', title: 'That the knight be disciplined for striking a member of the kitchen staff',
+  id: 'cook', title: 'That the knight be disciplined for striking a kitchen girl',
   by: 'schulz', for: ['fritz'], against: ['beowulf', 'geriat'],
   pass: { m: { hSchulz: 4, hBeowulf: -3, hFritz: 1 } },
   fail: { m: { hSchulz: -4, hBeowulf: 2 } },
@@ -689,7 +689,7 @@ const COOK = {
   failText: ['Walburga doesn’t speak again until the session ends.'],
 };
 const APOLOGY = {
-  id: 'cook.apology', title: 'That the knight apologize to the girl, in the kitchen, in front of the staff',
+  id: 'cook.apology', title: 'That the knight apologize to the girl, in front of the staff',
   for: ['schulz', 'fritz'], against: ['beowulf'],
   pass: { m: { hSchulz: 3, hBeowulf: -2, honor: 2 } },
   fail: { m: { hSchulz: -3, hBeowulf: 1 } },
@@ -709,7 +709,7 @@ const REGISTER = {
   failText: ['hedwig: Thank you, all of you. That’s very wise.', 'Walburga tells you she’s sorry, afterward. Nobody else does.'],
 };
 const CODEX = {
-  id: 'classes', title: 'Two more hours of the codex a week, out of the squires’ mathematics and English',
+  id: 'classes', title: 'Two more hours of codex a week, out of mathematics and English',
   by: 'muller', for: ['beowulf', 'geriat'], against: ['asche', 'auzmuerzer'],
   pass: { m: { hMuller: 4, hBeowulf: 1, hAsche: -3 } },
   fail: { m: { hAsche: 3, hAuz: 1, hMuller: -3 } },
@@ -747,9 +747,9 @@ const CHAIR_SESSIONS = [
       'player: Let him finish.',
       'konrad: …Tempo. That’s all. She has tempo where she is. I’m done.',
       'heinrich: Put it to a vote.',
-      { text: 'THE VOTE, NOW: you break a four–four tie. Houses at 70%+ vote with you, and so do any you saw to in the last three turns. With no stake, a house goes with you at 50%+.', style: 'sys' },
+      { text: 'THE VOTE, NOW: you break ties. Houses at 70%+, or seen to in the last 3 turns, vote with you. No stake: with you at 50%+, abstaining at 35–49%, against under 35%. Torn houses abstain. Back a side and lose: Pressure +12.', style: 'sys' },
       { prompt: 'Heinrich wants a vote. You’re in the chair.', choice: [
-        { text: 'Argue it, then vote.', hint: 'Beowulf and Geriat for. Fritz, Linder and Müller against.', do: back('against'), check: { stat: 'charisma', dc: 600 },
+        { text: 'Argue it, then vote.', hint: 'Charisma check. Pass: Honor +3. Fail: Honor −2.', do: back('against'), check: { stat: 'charisma', dc: 600 },
           pass: [
             'player: I signed a contract with the Program for three years. The house signed it with me. My mother signed it. If the house breaks its word to Tracen in my first month, nobody in Europe will believe a word it gives for ten years. I come home in December 2004. Not before. Vote if you want to.',
             'It’s quiet on the line for a while.',
@@ -760,7 +760,7 @@ const CHAIR_SESSIONS = [
             { do: { m: { honor: -2, hBeowulf: 1 } } },
           ],
           then: [motion(HOME)] },
-        { text: 'Give Beowulf the knights’ raise. (Treasury −€60k)', req: { meter: 'treasury', gte: 60 }, lockText: 'The treasury can’t cover it.', hint: 'Heinrich withdraws it. No vote. Beowulf up. Schulz down.',
+        { text: 'Give Beowulf the knights’ raise. (Treasury −€60k)', req: { meter: 'treasury', gte: 60 }, lockText: 'The treasury can’t cover it.', hint: 'No vote. Beowulf +5. Schulz −2.',
           do: { m: { treasury: -60, hBeowulf: 5, hSchulz: -2 } },
           then: [
             'player: The knights’ nine percent. You asked for it last year. It’s yours from January, and this motion goes away.',
@@ -768,7 +768,7 @@ const CHAIR_SESSIONS = [
             'He doesn’t even wait for the secretary to read it back.',
             'walburga: Oh, for goddesses’ sake.',
           ] },
-        { text: 'Let them vote.', hint: 'Beowulf and Geriat for. Fritz, Linder and Müller against.', do: back('against'),
+        { text: 'Let them vote.', do: back('against'),
           then: ['player: Vote.', motion(HOME)] },
       ] },
       'Item two is the coal order for the winter. You sign it by fax at one in the morning.',
@@ -784,14 +784,14 @@ const CHAIR_SESSIONS = [
         { if: { flag: 'stairsOath' }, then: ['You swore you’d find out who. You swore it the night it happened.'] },
         'secretary: Anything for the agenda, Head of Estate?',
         { prompt: 'The stairs.', choice: [
-          { text: 'Move to reopen it.', hint: 'Asche and Linder for. Beowulf and Geriat against.', do: back('for'),
+          { text: 'Move to reopen it.', do: back('for'),
             then: [
               'player: One item. Mine. To reopen the inquiry into the east stairs.',
               'heinrich: It was closed by a vote of this committee.',
               'player: Then it can be opened by one.',
               motion(REOPEN),
             ] },
-          { text: 'Move to reopen it, and give it to Asche.', hint: 'Asche for. Beowulf and Geriat against.', do: back('for'),
+          { text: 'Move to reopen it, and give it to Asche.', do: back('for'),
             then: [
               'player: One item. Mine. To reopen the inquiry into the east stairs, with House Asche running it, not the guard.',
               'ilse: Then I’ll want everything the guard has.',
@@ -804,7 +804,7 @@ const CHAIR_SESSIONS = [
             ] },
           { text: 'Leave it shut.', if: { notFlag: 'stairsOath' }, hint: 'No vote.',
             then: ['player: Nothing.', 'secretary: Then item one.'] },
-          { text: 'Leave it shut.', if: { flag: 'stairsOath' }, hint: 'No vote. Self-worth down.', do: { m: { worth: -3 } },
+          { text: 'Leave it shut.', if: { flag: 'stairsOath' }, hint: 'No vote. Self-worth −3.', do: { m: { worth: -3 } },
             then: ['player: Nothing.', 'You swore. The secretary reads item one, and you don’t hear a word of it.'] },
         ] },
       ], else: [
@@ -820,9 +820,9 @@ const CHAIR_SESSIONS = [
         'hedwig: Such an unlucky girl. Some people are just unlucky, dear. It runs in families.',
         { if: { flag: 'stairsOath' }, then: ['You swore you’d find out who. You swore it the night it happened.'] },
         { prompt: 'Close the inquiry?', choice: [
-          { text: 'Keep it open.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Keep it open.', do: back('against'),
             then: ['player: It stays open.', 'heinrich: On what grounds?', 'player: She’s my sister. Vote.', motion(CLOSE)] },
-          { text: 'Keep it open, and take it off the guard.', hint: 'Beowulf and Geriat for. Asche against. If it falls, Asche runs the inquiry.', do: back('against'),
+          { text: 'Keep it open, and take it off the guard.', hint: 'If it falls: Asche runs the inquiry.', do: back('against'),
             then: [
               'player: Vote. If it falls, the guard is off it, and House Asche runs it from today. Ilse, you said the report doesn’t say how she fell. Find out how.',
               'ilse: Then I’ll want everything the guard has. The night book from that week, to start with.',
@@ -833,12 +833,12 @@ const CHAIR_SESSIONS = [
                 failText: ['The inquiry stays open, and House Asche has it.', 'Heinrich doesn’t answer. The secretary goes on to the next item without waiting for him.'],
               }),
             ] },
-          { text: 'Close it.', if: { notFlag: 'stairsOath' }, hint: 'Beowulf and Geriat for. Asche against.', do: back('for'),
+          { text: 'Close it.', if: { notFlag: 'stairsOath' }, do: back('for'),
             then: [
               'player: Close it. Vote.',
               motion({ ...CLOSE, passText: ['heinrich: Good.', 'You hang up before the next item. Linder finds you twenty minutes later, still sitting at his desk with the receiver in your hand.'] }),
             ] },
-          { text: 'Close it.', if: { flag: 'stairsOath' }, hint: 'Beowulf and Geriat for. Asche against. Self-worth down, Pressure up.', do: back('for', { m: { worth: -5, pressure: 4 } }),
+          { text: 'Close it.', if: { flag: 'stairsOath' }, hint: 'Self-worth −5. Pressure +4.', do: back('for', { m: { worth: -5, pressure: 4 } }),
             then: [
               'player: Close it. Vote.',
               motion({ ...CLOSE, passText: ['heinrich: Good.', 'You swore. You hang up before the next item, and Linder finds you twenty minutes later, still at his desk with the receiver in your hand.'] }),
@@ -861,16 +861,16 @@ const CHAIR_SESSIONS = [
       { if: { flag: 'zRoute', eq: 'leash' }, then: [
         'You know what the annex is now. It’s the school Zange came from.',
         { prompt: 'Line fourteen.', choice: [
-          { text: 'Raise it. (Treasury −€80k)', req: { meter: 'treasury', gte: 80 }, lockText: 'The treasury can’t cover it.', hint: 'Beowulf and Geriat for. Asche against. Beowulf up. Self-worth down.', do: back('for', { m: { treasury: -80, hBeowulf: 4, worth: -3 } }),
+          { text: 'Raise it. (Treasury −€80k)', req: { meter: 'treasury', gte: 80 }, lockText: 'The treasury can’t cover it.', hint: 'Beowulf +4. Self-worth −3.', do: back('for', { m: { treasury: -80, hBeowulf: 4, worth: -3 } }),
             then: [
               'player: Make it three hundred and forty. The difference comes out of the treasury, not your budget.',
               'The line goes quiet. Then Heinrich laughs, once. You’ve never heard him laugh.',
               'heinrich: Your mother never would have.',
               'player: My mother isn’t Head.',
             ] },
-          { text: 'Back it.', hint: 'Beowulf and Geriat for. Asche against. Self-worth down.', do: back('for', { m: { worth: -2 } }),
+          { text: 'Back it.', hint: 'Self-worth −2.', do: back('for', { m: { worth: -2 } }),
             then: ['player: For. Vote.', 'You feel sick saying it.'] },
-          { text: 'Vote it down.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against', { m: { hBeowulf: -2 } }),
+          { text: 'Vote it down.', hint: 'Beowulf −2.', do: back('against', { m: { hBeowulf: -2 } }),
             then: [
               'player: Against. Hold it at the old number.',
               'heinrich: You keep one of our girls on a leash, Head of Estate, and you’re cutting the place she came from?',
@@ -881,20 +881,20 @@ const CHAIR_SESSIONS = [
       ], else: [{ if: { flag: 'zRoute', eq: 'rehab' }, then: [
         'You know what the annex is now. It’s the school Zange came from. You’re still finding out who sent her, and Heinrich can’t know that you know.',
         { prompt: 'Line fourteen.', choice: [
-          { text: 'Back it, and keep your voice flat.', hint: 'Beowulf and Geriat for. Asche against. Self-worth down.', do: back('for', { m: { worth: -2 } }),
+          { text: 'Back it, and keep your voice flat.', hint: 'Self-worth −2.', do: back('for', { m: { worth: -2 } }),
             then: ['player: For. Vote.', 'You have to say it calmly, so you do, with both hands flat on Linder’s desk so they won’t shake.'] },
-          { text: 'Ask how many girls.', hint: 'Beowulf and Geriat for. Asche against. Beowulf a little down.', do: back('for', { m: { hBeowulf: -1 } }),
+          { text: 'Ask how many girls.', hint: 'Beowulf −1.', do: back('for', { m: { hBeowulf: -1 } }),
             then: ['player: How many girls, Heinrich?', 'heinrich: Why?', 'player: Page nine doesn’t say.', 'heinrich: Twenty-something. It changes every year. Why?', 'player: No reason. For. Vote.'] },
-          { text: 'Vote it down. Say it’s the money.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Vote it down. Say it’s the money.', do: back('against'),
             then: ['player: Against. The treasury can’t carry fifty thousand more this year, for anybody.', 'heinrich: For anybody.', 'player: Anybody.'] },
         ] },
       ], else: [
         { prompt: 'Line fourteen.', choice: [
-          { text: 'Back it.', hint: 'Beowulf and Geriat for. Asche against.', do: back('for'),
+          { text: 'Back it.', do: back('for'),
             then: ['player: For. Vote.', 'heinrich: Good.'] },
-          { text: 'Hold it at the old number.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Hold it at the old number.', do: back('against'),
             then: ['player: Two hundred and ten, like before. If you want more, show me how many girls.', 'heinrich: I’ll show you when you’re home.'] },
-          { text: 'Not without its books.', hint: 'Beowulf and Geriat for. Asche against. Asche a little up.', do: back('against', { m: { hAsche: 1 } }),
+          { text: 'Not without its books.', hint: 'Asche +1.', do: back('against', { m: { hAsche: 1 } }),
             then: ['player: I want the annex’s books on my desk in Bavaria, for when I get home. Until then I’m against.', 'heinrich: They’ll be there.', 'He sounds bored saying it.'] },
         ] },
       ] }] },
@@ -916,20 +916,20 @@ const CHAIR_SESSIONS = [
       'hedwig: When I was young the staff knew their place, and nobody needed to slap anybody.',
       'walburga: When you were young, Hedwig, the staff weren’t allowed to sit down.',
       { prompt: 'It’s your call.', choice: [
-        { text: 'Back it.', hint: 'Schulz and Fritz for. Beowulf and Geriat against.', do: back('for'),
+        { text: 'Back it.', do: back('for'),
           then: [
             'player: For. A month off the track, and a month of his wages to the girl.',
             'heinrich: You’re docking a knight for a kitchen girl.',
             'player: I’m docking him for hitting someone who can’t hit back. Vote.',
             motion(COOK),
           ] },
-        { text: 'Leave it to the guard.', hint: 'Schulz and Fritz for. Beowulf and Geriat against.', do: back('against'),
+        { text: 'Leave it to the guard.', do: back('against'),
           then: [
             'player: Heinrich’s spoken to him. The guard handles the knights. Against.',
             'walburga: Then the guard can make its own breakfast.',
             motion(COOK),
           ] },
-        { text: 'Amend it: he apologizes to her.', hint: 'Your motion. Schulz and Fritz for. Beowulf against. Honor up if it carries.', do: back('for'),
+        { text: 'Amend it: he apologizes to her.', hint: 'If it carries: Honor +2.', do: back('for'),
           then: [
             'player: I’m changing the motion. He apologizes to her. In the kitchen, at breakfast, in front of the same people who saw it. Then it’s done.',
             'heinrich: A knight. Apologizing to the bread girl.',
@@ -948,7 +948,7 @@ const CHAIR_SESSIONS = [
       'The house register is the big book of every squire the house has ever sworn. Your grandmother keeps it on a lectern in her study. Lüft’s name is in it, with a red line through it, ruled dead straight, and the section of the codex written in the margin.',
       'secretary: Anything for the agenda, Head of Estate?',
       { prompt: 'Anything for the agenda?', choice: [
-        { text: 'Lüft’s name.', hint: 'Your motion: to write her back into the register.',
+        { text: 'Lüft’s name.',
           then: [
             'player: One item. Mine.',
             'secretary: Item one. Motion by the Head of Estate: that Eureka Lüft be written into the house register again.',
@@ -967,9 +967,9 @@ const CHAIR_SESSIONS = [
             'ottokar: The copy is printed.',
             'konrad: It’s a sacrifice, isn’t it? You give up Geriat to open the… sorry. Sorry. For.',
             { prompt: 'Put it to the vote?', choice: [
-              { text: 'Put it to the vote.', hint: 'Linder, Schulz and Müller for. Geriat, Beowulf and Fritz against.', do: back('for'),
+              { text: 'Put it to the vote.', do: back('for'),
                 then: ['player: Vote.', motion(REGISTER)] },
-              { text: 'Withdraw it.', hint: 'No vote. Geriat up. Self-worth down.', do: { m: { hGeriat: 2, worth: -2 } },
+              { text: 'Withdraw it.', hint: 'No vote. Geriat +2. Self-worth −2.', do: { m: { hGeriat: 2, worth: -2 } },
                 then: ['player: Withdrawn.', 'hedwig: Thank you, dear. That’s very wise.', 'You can’t stand being called wise. You get through item two without saying anything else.'] },
             ] },
           ] },
@@ -993,11 +993,11 @@ const CHAIR_SESSIONS = [
       'heinrich: Codex.',
       'walburga: Whatever you pick, my people want the timetable a week before term. Not the night before. A week.',
       { prompt: 'Who gets the two hours?', choice: [
-        { text: 'Back Müller.', hint: 'Müller, Beowulf and Geriat for. Asche and Auzmuerzer against.', do: back('for'),
+        { text: 'Back Müller.', do: back('for'),
           then: ['player: The codex. They can learn English on the plane.', 'konrad: Yes! Thank you! I’ll send the new drills tomorrow, I’ve already drawn them–', motion(CODEX)] },
-        { text: 'Back Asche.', hint: 'Müller, Beowulf and Geriat for. Asche and Auzmuerzer against.', do: back('against'),
+        { text: 'Back Asche.', do: back('against'),
           then: ['player: Against. School. A runner who can’t read a timetable is a runner Ottokar has to go and fetch.', 'ottokar: Thank you!', motion(CODEX)] },
-        { text: 'Move for chess instead.', hint: 'Your motion. Asche for. Beowulf against.', do: back('for'),
+        { text: 'Move for chess instead.', do: back('for'),
           then: [
             'player: I’m putting my own motion. Chess. Both hours. It’s mathematics and it’s the codex. The Gaze is chess. The Pace is chess. Ask anyone who’s played me.',
             'heinrich: Chess.',
@@ -1021,9 +1021,9 @@ const CHAIR_SESSIONS = [
           'ottokar: A new boiler is, permit me, nine weeks from order to fitting.',
           'walburga: Then order it this morning.',
           { prompt: 'The boiler?', choice: [
-            { text: 'Back it.', hint: 'Schulz for. Müller against. If it carries: Treasury −€30k.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Treasury −€30k.', do: back('for'),
               then: ['player: For. Order it today.'] },
-            { text: 'Repair it again.', hint: 'Schulz for. Müller against.', do: back('against'),
+            { text: 'Repair it again.', do: back('against'),
               then: ['player: Against. Repair it. One more year.'] },
           ] },
           motion({
@@ -1039,9 +1039,9 @@ const CHAIR_SESSIONS = [
           'heinrich: Ours are from 1989. Half of them don’t reach the gate.',
           'margarethe: And a guard that can’t call its own gate is a story I’d rather not read.',
           { prompt: 'The radios?', choice: [
-            { text: 'Back it.', hint: 'Beowulf and Fritz for. If it carries: Treasury −€40k.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Treasury −€40k.', do: back('for'),
               then: ['player: For. Buy them.'] },
-            { text: 'Next year.', hint: 'Beowulf and Fritz for.', do: back('against'),
+            { text: 'Next year.', do: back('against'),
               then: ['player: Against. Next year. Shout louder.', 'heinrich: Very funny, Head of Estate.'] },
           ] },
           motion({
@@ -1059,9 +1059,9 @@ const CHAIR_SESSIONS = [
           'hedwig: Spots.',
           'ottokar: Twenty-five thousand, permit me, for a room only Hedwig goes into.',
           { prompt: 'The archive?', choice: [
-            { text: 'Back it.', hint: 'Geriat and Asche for. Auzmuerzer against. If it carries: Treasury −€25k.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Treasury −€25k.', do: back('for'),
               then: ['player: For. Nobody touches the codex until it’s dry.'] },
-            { text: 'Open a window.', hint: 'Geriat and Asche for. Auzmuerzer against.', do: back('against'),
+            { text: 'Open a window.', do: back('against'),
               then: ['player: Against. Open a window.', 'hedwig: In the archive. A window.'] },
           ] },
           motion({
@@ -1077,9 +1077,9 @@ const CHAIR_SESSIONS = [
           'ottokar: Ours has done four hundred thousand kilometers. It has a noise.',
           'heinrich: Everything you own has a noise.',
           { prompt: 'The minibus?', choice: [
-            { text: 'Back it.', hint: 'Auzmuerzer for. Beowulf against. If it carries: Treasury −€35k.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Treasury −€35k.', do: back('for'),
               then: ['player: For. Buy it.'] },
-            { text: 'Keep the old one.', hint: 'Auzmuerzer for. Beowulf against.', do: back('against'),
+            { text: 'Keep the old one.', do: back('against'),
               then: ['player: Against. Get the noise fixed.'] },
           ] },
           motion({
@@ -1105,7 +1105,7 @@ const DOOR = {
   failText: ['No knights. You lock your own door.'],
 };
 const LEVY = {
-  id: 'levy', title: 'A tenth of every house’s budget into the war fund, monthly, until it’s over',
+  id: 'levy', title: 'A tenth of every house’s budget into the war fund, monthly',
   by: 'beowulf', for: ['geriat'], against: ['schulz', 'asche'],
   pass: { m: { treasury: 120, hBeowulf: 4, hGeriat: 1, hSchulz: -4, hAsche: -3 } },
   fail: { m: { hBeowulf: -4, hGeriat: -1, hSchulz: 2, hAsche: 2 } },
@@ -1119,7 +1119,7 @@ const budget = (title, f, a, pass) => motion({
   failText: ['The budgets fall. Every house runs on last year’s numbers until the committee tries again in March, and every house lets you know about it.'],
 });
 const TV = {
-  id: 'tv', title: 'That the French channel gets the European rights to the Krönungsrennen',
+  id: 'tv', title: 'The Krönungsrennen’s European rights to the French channel',
   by: 'fritz', against: ['geriat', 'auzmuerzer'],
   pass: { m: { treasury: 90, hFritz: 4, hGeriat: -4, hAuz: -1 } },
   passText: ['margarethe: Lovely.', 'hedwig: I’ll sit with my back to the vans.'],
@@ -1127,7 +1127,7 @@ const TV = {
   failText: ['The French don’t get it, so the German channel does.', 'hedwig: Thank you, dear.'],
 };
 const QUESTION = {
-  id: 'nightbook', title: 'That every knight on the guard that winter answer to the committee, one at a time',
+  id: 'nightbook', title: 'That every knight on that winter’s guard answer to the committee',
   for: ['asche', 'linder'], against: ['beowulf', 'geriat'],
   pass: { m: { hBeowulf: -5, hGeriat: -2, hAsche: 2, hLinder: 1 } },
   fail: { m: { hBeowulf: 2, hAsche: -1 } },
@@ -1143,7 +1143,7 @@ const ANNEX3 = {
   failText: ['No roof.'],
 };
 const SOLES = {
-  id: 'soles', title: 'Rubber soles for squires under twelve, until their twelfth birthday',
+  id: 'soles', title: 'Rubber soles for squires under twelve',
   by: 'asche', for: ['schulz'], against: ['geriat', 'beowulf', 'muller'],
   pass: { m: { hAsche: 4, hSchulz: 2, hGeriat: -4, hBeowulf: -2, hMuller: -2 } },
   fail: { m: { hAsche: -3, hSchulz: -2, hGeriat: 2, hBeowulf: 1 } },
@@ -1151,7 +1151,7 @@ const SOLES = {
   failText: ['The steel stays. Ilse writes the vote into her report for next year.'],
 };
 const INDOORS = {
-  id: 'soles.indoors', title: 'Rubber soles indoors for squires under twelve, and steel on the track and in the yard',
+  id: 'soles.indoors', title: 'Rubber soles indoors for squires under twelve, steel outdoors',
   for: ['asche', 'schulz'], against: ['geriat'],
   pass: { m: { hAsche: 2, hSchulz: 1, hGeriat: -2 } },
   fail: { m: { hAsche: -1, hSchulz: -1 } },
@@ -1174,11 +1174,11 @@ const TABLE_SESSIONS = [
       'player: …Head of Estate.',
       'walburga: Coffee isn’t dinner, Head of Estate.',
       { prompt: 'Your mother’s household?', choice: [
-        { text: 'Keep all four.', hint: 'Schulz up. Treasury down.', do: { m: { hSchulz: 4, treasury: -20 } },
+        { text: 'Keep all four.', hint: 'Schulz +4. Treasury −€20k.', do: { m: { hSchulz: 4, treasury: -20 } },
           then: ['player: Keep them. All four. Nobody touches the coffee.', 'walburga: Nobody wants to touch your coffee.'] },
-        { text: 'Keep the cook. Let the others go.', hint: 'Schulz down. Treasury up.', do: { m: { hSchulz: -3, treasury: 10 } },
+        { text: 'Keep the cook. Let the others go.', hint: 'Schulz −3. Treasury +€10k.', do: { m: { hSchulz: -3, treasury: 10 } },
           then: ['player: The cook stays. I can make my own bed. I’ve made it since I was four.', 'walburga: That’s three of my people out of work, then. I’ll tell them myself.'] },
-        { text: 'Find them other jobs in the house.', hint: 'Schulz a little up.', do: { m: { hSchulz: 2 } },
+        { text: 'Find them other jobs in the house.', hint: 'Schulz +2.', do: { m: { hSchulz: 2 } },
           then: ['player: I don’t want a household. Find them places in the kitchens and the boot room, at the same pay.', 'walburga: …That’s fair. That’s actually fair.'] },
       ] },
       'secretary: Item two. Motion by House Beowulf: the guard on the Head’s corridor.',
@@ -1187,9 +1187,9 @@ const TABLE_SESSIONS = [
       'player: I sleep with a fan on. I won’t even hear them.',
       'heinrich: That’s the idea.',
       { prompt: 'The guard on your door?', choice: [
-        { text: 'Fine. At the end of the corridor.', hint: 'Beowulf and Geriat for. Schulz against.', do: back('for'),
+        { text: 'Fine. At the end of the corridor.', do: back('for'),
           then: ['player: Fine. At the end of the corridor, not at my door. I don’t want steel soles on the landing outside my room at night.', 'heinrich: …At the end of the corridor.'] },
-        { text: 'No guard.', hint: 'Beowulf and Geriat for. Schulz against.', do: back('against'),
+        { text: 'No guard.', do: back('against'),
           then: ['player: No. I lock my own door.', 'heinrich: Your mother–', 'player: My mother’s dead, and I lock my own door. Vote.'] },
       ] },
       motion(DOOR),
@@ -1209,11 +1209,11 @@ const TABLE_SESSIONS = [
       'ottokar: I can’t get a single trunk across the Rhine, permit me. Every truck belongs to the army now.',
       'hedwig: Pay, dear. A house that doesn’t pay in wartime is remembered for it.',
       { prompt: 'The levy?', choice: [
-        { text: 'Back it.', hint: 'Beowulf and Geriat for. Schulz and Asche against. If it carries: Treasury +€120k.', do: back('for'),
+        { text: 'Back it.', hint: 'If it carries: Treasury +€120k.', do: back('for'),
           then: ['player: For. A tenth, monthly.', motion(LEVY)] },
-        { text: 'The treasury pays instead. (Treasury −€100k)', req: { meter: 'treasury', gte: 100 }, lockText: 'The treasury can’t cover it.', hint: 'Heinrich withdraws it. No vote. Beowulf up. Front toward Germany.', do: { m: { treasury: -100, hBeowulf: 3, front: 2 } },
+        { text: 'The treasury pays instead. (Treasury −€100k)', req: { meter: 'treasury', gte: 100 }, lockText: 'The treasury can’t cover it.', hint: 'No vote. Beowulf +3. Front +2.', do: { m: { treasury: -100, hBeowulf: 3, front: 2 } },
           then: ['player: No levy. The treasury pays this month, and the houses keep their budgets.', 'heinrich: This month.', 'player: This month.', 'He withdraws the motion.'] },
-        { text: 'Vote it down.', hint: 'Beowulf and Geriat for. Schulz and Asche against.', do: back('against'),
+        { text: 'Vote it down.', do: back('against'),
           then: ['player: Against. The houses aren’t the army.', motion(LEVY)] },
       ] },
     ],
@@ -1236,34 +1236,34 @@ const TABLE_SESSIONS = [
       'hedwig: The archive asks for very little, dear. As always.',
       'The budgets go to the vote as one motion, and it’s yours to write.',
       { prompt: 'Who gets cut?', choice: [
-        { text: 'Beowulf and Fritz.', hint: 'Your motion. Linder, Müller, Asche and Schulz for. Beowulf and Fritz against.', do: back('for'),
+        { text: 'Beowulf and Fritz.', hint: 'If it carries: Beowulf −4, Fritz −3.', do: back('for'),
           then: [
             'player: Beowulf and Fritz. The big houses can carry it.',
             'heinrich: Noted.',
             'margarethe: I kept mine flat, Zugzwang. Flat!',
             budget('Beowulf and Fritz cut', ['linder', 'muller', 'asche', 'schulz'], ['beowulf', 'fritz'], { m: { hBeowulf: -4, hFritz: -3, hSchulz: 2, hAsche: 1, hMuller: 1, hLinder: 1 } }),
           ] },
-        { text: 'Müller and Geriat.', hint: 'Your motion. Beowulf and Schulz for. Müller and Geriat against.', do: back('for'),
+        { text: 'Müller and Geriat.', hint: 'If it carries: Müller −4, Geriat −4.', do: back('for'),
           then: [
             'player: Müller and Geriat. Tapes and paper can wait a year.',
             'konrad: The tapes can’t wait! The races don’t stop happening just because–',
             'hedwig: Paper. She calls the archive paper.',
             budget('Müller and Geriat cut', ['beowulf', 'schulz'], ['muller', 'geriat'], { m: { hMuller: -4, hGeriat: -4, hBeowulf: 2, hSchulz: 2 } }),
           ] },
-        { text: 'Auzmuerzer and Asche.', hint: 'Your motion. Beowulf, Fritz and Geriat for. Auzmuerzer and Asche against.', do: back('for'),
+        { text: 'Auzmuerzer and Asche.', hint: 'If it carries: Auzmuerzer −4, Asche −4.', do: back('for'),
           then: [
             'player: Auzmuerzer and Asche. Fewer flights. One teacher, not two.',
             'ottokar: Permit me, fewer flights isn’t a plan, it’s a–',
             'ilse: Fine. One teacher.',
             budget('Auzmuerzer and Asche cut', ['beowulf', 'fritz', 'geriat'], ['auzmuerzer', 'asche'], { m: { hAuz: -4, hAsche: -4, hBeowulf: 1, hFritz: 1, hGeriat: 1 } }),
           ] },
-        { text: 'Nobody. (Treasury −€120k)', req: { meter: 'treasury', gte: 120 }, lockText: 'The treasury can’t cover it.', hint: 'Your motion. Every house for. If it carries: Treasury −€120k.', do: back('for'),
+        { text: 'Nobody. (Treasury −€120k)', req: { meter: 'treasury', gte: 120 }, lockText: 'The treasury can’t cover it.', hint: 'If it carries: Treasury −€120k, every house +1.', do: back('for'),
           then: [
             'player: Nobody. The treasury covers it.',
             'margarethe: Well. What a nice January.',
             budget('in full, from the treasury', ALL8, [], { m: { treasury: -120, ...EACH(1) } }),
           ] },
-        { text: 'Everyone, a little.', hint: 'Your motion. No house for or against by nature. If it carries: Treasury +€40k.', do: back('for'),
+        { text: 'Everyone, a little.', hint: 'If it carries: Treasury +€40k, every house −1.', do: back('for'),
           then: [
             'player: Everyone gets ninety-five percent of what they asked for. Everyone.',
             'walburga: That’s fair, at least.',
@@ -1287,11 +1287,11 @@ const TABLE_SESSIONS = [
       'walburga: Whoever comes, my people feed them. Just tell me how many.',
       LH('House Linder has no view on the cameras. The track will be ready. That is all.', 'House Linder has no view on the cameras. The track will be ready. That is all.'),
       { prompt: 'The French?', choice: [
-        { text: 'Back the French.', hint: 'Fritz for. Geriat and Auzmuerzer against. If it carries: Treasury +€90k.', do: back('for'),
+        { text: 'Back the French.', hint: 'If it carries: Treasury +€90k.', do: back('for'),
           then: ['player: For. If they want to watch me win at home, they can pay for it.', motion(TV)] },
-        { text: 'Vote it down. The Germans have it.', hint: 'Fritz for. Geriat and Auzmuerzer against. If it falls: Treasury +€30k.', do: back('against'),
+        { text: 'Vote it down. The Germans have it.', hint: 'If it falls: Treasury +€30k.', do: back('against'),
           then: ['player: Against. It’s a German race.', motion(TV)] },
-        { text: 'Vote it down. Only the Japanese.', hint: 'Fritz for. Geriat and Auzmuerzer against. If it falls: Treasury +€20k.', do: back('against'),
+        { text: 'Vote it down. Only the Japanese.', hint: 'If it falls: Treasury +€20k.', do: back('against'),
           then: [
             'player: Against. No European channel. The Japanese watched me for three years. They can have it to themselves.',
             'ottokar: Two people and a dish!',
@@ -1326,18 +1326,18 @@ const TABLE_SESSIONS = [
       'heinrich: The book has times. The rota has names, and the rota from that winter went in the stove with the rest of the old rotas, the way they do every spring.',
       'margarethe: Heinrich, please tell me you didn’t just say “stove” in this room.',
       { prompt: 'The night book.', choice: [
-        { text: 'Move that the guard answer for it.', hint: 'Your motion. Asche and Linder for. Beowulf and Geriat against.', do: back('for'),
+        { text: 'Move that the guard answer for it.', do: back('for'),
           then: [
             'player: Then they can answer from memory. I move that every knight on the guard that winter comes into this room, one at a time, until somebody remembers going for coffee.',
             'heinrich: You’ll question my guard.',
             'player: The committee will. I’ll sit here and listen. Vote.',
             motion(QUESTION),
           ] },
-        { text: 'Give the book to Asche.', hint: 'No vote. Asche up. Beowulf down.', do: { m: { hAsche: 3, hBeowulf: -4 }, flags: { inquiry: 'asche' } },
+        { text: 'Give the book to Asche.', hint: 'No vote. Asche +3. Beowulf −4.', do: { m: { hAsche: 3, hBeowulf: -4 }, flags: { inquiry: 'asche' } },
           then: ['player: The book stays with Ilse. All of it.', 'ilse: Thank you. I’ll have a bookbinder look at the thread.', 'heinrich: A bookbinder.', 'ilse: Yes, Heinrich. For the thread.'] },
-        { text: 'Let it go.', if: { notFlag: 'stairsOath' }, hint: 'No vote. Beowulf up.', do: { m: { hBeowulf: 2 } },
+        { text: 'Let it go.', if: { notFlag: 'stairsOath' }, hint: 'No vote. Beowulf +2.', do: { m: { hBeowulf: 2 } },
           then: ['You close the book and slide it back down the table to him.', 'player: Next item.'] },
-        { text: 'Let it go.', if: { flag: 'stairsOath' }, hint: 'No vote. Beowulf up. Self-worth down.', do: { m: { hBeowulf: 2, worth: -3 } },
+        { text: 'Let it go.', if: { flag: 'stairsOath' }, hint: 'No vote. Beowulf +2. Self-worth −3.', do: { m: { hBeowulf: 2, worth: -3 } },
           then: ['You swore. You close the book and slide it back down the table to him anyway.', 'player: Next item.'] },
       ] },
     ],
@@ -1359,23 +1359,23 @@ const TABLE_SESSIONS = [
       'heinrich: More than there are beds. That’s why it’s on the agenda.',
       { if: { flag: 'zRoute', eq: 'leash' }, then: [
         { prompt: 'The annex.', choice: [
-          { text: 'Back it.', hint: 'Beowulf and Geriat for. Asche against. If it carries: Treasury −€120k. Self-worth down.', do: back('for', { m: { worth: -3 } }),
+          { text: 'Back it.', hint: 'Self-worth −3. If it carries: Treasury −€120k.', do: back('for', { m: { worth: -3 } }),
             then: ['player: For. Vote.', motion(ANNEX3), 'Walburga looks at the table the whole time.'] },
-          { text: 'Vote it down.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Vote it down.', do: back('against'),
             then: ['player: Against. Put buckets out.', 'heinrich: You know what’s under that roof, Head of Estate.', 'player: Yes. Put buckets out.', motion(ANNEX3)] },
         ] },
       ], else: [{ if: { flag: 'zRoute', eq: 'rehab' }, then: [
         { prompt: 'The annex.', choice: [
-          { text: 'Back it, and keep your face still.', hint: 'Beowulf and Geriat for. Asche against. If it carries: Treasury −€120k. Self-worth down.', do: back('for', { m: { worth: -3 } }),
+          { text: 'Back it, and keep your face still.', hint: 'Self-worth −3. If it carries: Treasury −€120k.', do: back('for', { m: { worth: -3 } }),
             then: ['player: For. Vote.', 'You keep your face still all through the count.', motion(ANNEX3), 'Then you go out to the bathroom and stand at the sink for a while.'] },
-          { text: 'Vote it down.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Vote it down.', do: back('against'),
             then: ['player: Against. Not this year.', 'Heinrich looks at you down the whole length of the table. Then he writes something down.', motion(ANNEX3)] },
         ] },
       ], else: [
         { prompt: 'The annex.', choice: [
-          { text: 'Back it.', hint: 'Beowulf and Geriat for. Asche against. If it carries: Treasury −€120k.', do: back('for'),
+          { text: 'Back it.', hint: 'If it carries: Treasury −€120k.', do: back('for'),
             then: ['player: For. Vote.', motion(ANNEX3)] },
-          { text: 'Not until you’ve seen it.', hint: 'Beowulf and Geriat for. Asche against.', do: back('against'),
+          { text: 'Not until you’ve seen it.', do: back('against'),
             then: [
               'player: Not until I’ve seen it.',
               'heinrich: It’s Beowulf land. You’d need a vote of this committee to set foot on it, and you won’t get one.',
@@ -1401,21 +1401,21 @@ const TABLE_SESSIONS = [
       'You’ve worn steel since you could walk, and you hate light shoes. You can’t think of a single morning you didn’t want the weight on your feet.',
       'Your sister wore steel too, after the stairs, with her ears ruined, because the codex doesn’t bend. Everyone at this table remembers that, and nobody says it.',
       { prompt: 'Change the codex?', choice: [
-        { text: 'Back it.', hint: 'Asche and Schulz for. Geriat, Beowulf and Müller against.', do: back('for'),
+        { text: 'Back it.', do: back('for'),
           then: [
             'player: Rubber under twelve. They get their steel on their birthday. They’ll want it more.',
             'hedwig: The codex hasn’t changed in my lifetime, dear.',
             'player: Then it’s overdue. Vote.',
             motion(SOLES),
           ] },
-        { text: 'Vote it down.', hint: 'Asche and Schulz for. Geriat, Beowulf and Müller against.', do: back('against'),
+        { text: 'Vote it down.', do: back('against'),
           then: [
             'player: Steel. I ran on it at six, and so did everyone at this table.',
             'ilse: And there were six stress fractures last year.',
             'player: Then the doctors see them sooner. Vote.',
             motion(SOLES),
           ] },
-        { text: 'Move for rubber indoors only.', hint: 'Your motion. Asche and Schulz for. Geriat against.', do: back('for'),
+        { text: 'Move for rubber indoors only.', do: back('for'),
           then: [
             'player: I’m putting my own motion. Steel on the track and in the yard. Rubber on the stairs and in the dormitories. The codex says what they run in. It doesn’t say what they wear to bed.',
             'hedwig: …It doesn’t, strictly.',
@@ -1435,9 +1435,9 @@ const TABLE_SESSIONS = [
           'secretary: Item three. House Schulz asks for a second washing machine in the laundry.',
           'walburga: The one we have is from 1979. It walks across the floor on the spin cycle.',
           { prompt: 'The laundry?', choice: [
-            { text: 'Back it.', hint: 'Schulz for. If it carries: Treasury −€20k.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Treasury −€20k.', do: back('for'),
               then: ['player: For. Buy it.'] },
-            { text: 'Not this year.', hint: 'Schulz for.', do: back('against'),
+            { text: 'Not this year.', do: back('against'),
               then: ['player: Against. Not this year. Put a brick on it.', 'walburga: There is a brick on it.'] },
           ] },
           motion({
@@ -1454,9 +1454,9 @@ const TABLE_SESSIONS = [
           'player: Is this required?',
           'margarethe: It is now on the agenda, so yes.',
           { prompt: 'One interview a month?', choice: [
-            { text: 'Back it.', hint: 'Fritz for. If it carries: stress up.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Stress +4.', do: back('for'),
               then: ['player: Fine. Twenty minutes. Not one more.'] },
-            { text: 'Vote it down.', hint: 'Fritz for.', do: back('against'),
+            { text: 'Vote it down.', do: back('against'),
               then: ['player: No.'] },
           ] },
           motion({
@@ -1473,9 +1473,9 @@ const TABLE_SESSIONS = [
           'player: You’ve already drawn me.',
           'konrad: Badly! From the papers!',
           { prompt: 'Your tapes?', choice: [
-            { text: 'Back it.', hint: 'Müller for.', do: back('for'),
+            { text: 'Back it.', do: back('for'),
               then: ['player: Take them. Give them back in order.', 'konrad: In order. Of course. In order.'] },
-            { text: 'Vote it down.', hint: 'Müller for.', do: back('against'),
+            { text: 'Vote it down.', do: back('against'),
               then: ['player: No. They’re mine.'] },
           ] },
           motion({
@@ -1492,9 +1492,9 @@ const TABLE_SESSIONS = [
           'ilse: Nobody notices. They’re all asleep.',
           'hedwig: I notice.',
           { prompt: 'Chapel on Sundays?', choice: [
-            { text: 'Back it.', hint: 'Geriat for. Asche against. If it carries: energy down.', do: back('for'),
+            { text: 'Back it.', hint: 'If it carries: Energy −5.', do: back('for'),
               then: ['player: Fine. Sundays.'] },
-            { text: 'Vote it down.', hint: 'Geriat for. Asche against.', do: back('against'),
+            { text: 'Vote it down.', do: back('against'),
               then: ['player: I train on Sundays.', 'hedwig: Your mother trained on Sundays too, dear. After chapel.'] },
           ] },
           motion({
@@ -1513,7 +1513,7 @@ const TABLE_SESSIONS = [
 // ── sabotage: a house under 25% acts against her ──
 const SAB = (id, name, beats) => ({
   id: `konig.house.sabotage.${id}`, trigger: 'turn', once: false, priority: 30, card: false,
-  title: name.toUpperCase(), sub: 'Under 25% · acting against you',
+  title: name.toUpperCase(), sub: 'Hostile · under 25%',
   when: { flag: 'sabotage', eq: id },
   beats,
 });
@@ -1652,7 +1652,7 @@ const MARK = (id, kind, name, meter, beats) => ({
   when: { all: [{ not: { phase: 'pre' } }, kind === 'high' ? { meter, gte: 70 } : { meter, lt: 25 }] },
   beats,
 });
-const HOSTILE = (name) => `~ ${name} is hostile (under 25%). A hostile house can act against you.`;
+const HOSTILE = (name) => `~ ${name} is hostile (under 25%). It can act against you.`;
 const MARKS = [
   MARK('beowulf', 'high', 'House Beowulf', 'hBeowulf', [
     'Heinrich Beowulf calls you. He has never once called you.',
@@ -1660,13 +1660,13 @@ const MARKS = [
     'player: Thank you.',
     'heinrich: Don’t. Keep winning. If any house tries anything with you, it goes through the guard first.',
     'He hangs up without saying goodbye.',
-    '~ House Beowulf is pleased (70%+). The other houses act against you far less often.',
+    '~ House Beowulf is pleased (70%+). Hostile houses act against you far less often.',
   ]),
   MARK('fritz', 'high', 'House Fritz', 'hFritz', [
     'A parcel comes from House Fritz: every German paper from the last month that mentions you, cut out, with Margarethe’s notes in the margins.',
     'The notes say good, good, fine, good, and once, in red, never wear that again.',
     'margarethe: (on the phone, that night) You’re very easy to write about at the moment, Zugzwang. Let’s keep you that way. I’ve sent a little something for your trouble.',
-    '~ House Fritz is pleased (70%+). It sends money every other month: to you before you’re Head, to the treasury after.',
+    '~ House Fritz is pleased (70%+). Every other month: ¥50,000 to you, or Treasury +€10k once you’re Head.',
   ]),
   MARK('linder', 'high', 'House Linder', 'hLinder', [
     { if: { flag: 'mokaHead' }, then: [
@@ -1680,33 +1680,33 @@ const MARKS = [
       'player: He says “acceptable.”',
       'anselm: Well. That’s him telling you.',
     ] },
-    '~ House Linder is pleased (70%+). Your training gains are higher.',
+    '~ House Linder is pleased (70%+). Training gains +10%.',
   ]),
   MARK('muller', 'high', 'House Müller', 'hMuller', [
     'A fat envelope comes from House Müller: forty pages of diagrams, every runner in your next three fields, drawn as arrows.',
     'konrad: (on the phone) You run like the codex! Like the codex drawn by somebody who actually understands it! Do you know how rare that is? I’ve started drawing you.',
     'player: Don’t draw me.',
     'konrad: Too late. Thirty pages.',
-    '~ House Müller is pleased (70%+). Its notes on the field help you on race day.',
+    '~ House Müller is pleased (70%+). Speed +2% on race day.',
   ]),
   MARK('asche', 'high', 'House Asche', 'hAsche', [
     'A letter comes from Ilse Asche. It’s one paragraph, typed.',
     '~ “The last six months: no injuries, sleep regular, weight steady, study logs complete. House Asche has no concerns. I. A.”',
     'You read it twice.',
-    '~ House Asche is pleased (70%+). You think more clearly on race day.',
+    '~ House Asche is pleased (70%+). Intelligence +3% on race day.',
   ]),
   MARK('schulz', 'high', 'House Schulz', 'hSchulz', [
     'Walburga Schulz calls.',
     'walburga: My people say you’ve been decent to them. They don’t say that about everyone. I thought you ought to hear it from me.',
     'player: I haven’t done anything.',
     'walburga: You remember their names. That’s the thing, girl. That’s all of it.',
-    '~ House Schulz is pleased (70%+). The house runs smoothly around you, and your stress eases a little every turn.',
+    '~ House Schulz is pleased (70%+). Stress −1 every turn.',
   ]),
   MARK('auzmuerzer', 'high', 'House Auzmuerzer', 'hAuz', [
     'Ottokar Auzmuerzer sends you a timetable for the next twelve months, every flight and car and trunk, and at the bottom, underlined twice: “All paid by the house.”',
     'ottokar: (on the phone) You won’t lift a finger. Permit me to say, that’s how it should have been from the start.',
     { if: PROG,
-      then: ['~ House Auzmuerzer is pleased (70%+). During the Program the house pays for your flights to Europe.'],
+      then: ['~ House Auzmuerzer is pleased (70%+). It pays your flights to Europe during the Program.'],
       else: ['~ House Auzmuerzer is pleased (70%+).'] },
   ]),
   MARK('geriat', 'high', 'House Geriat', 'hGeriat', [
@@ -1719,7 +1719,7 @@ const MARKS = [
       '~ “Your blood is very good, dear. I have always said so. The archive is yours, every book in it, whenever you are home. Your grandmother would be so pleased with you. H. G.”',
       'You put it in a drawer, and your skin crawls a little.',
     ] },
-    '~ House Geriat is pleased (70%+). The higher Geriat stands, the stronger the house’s ancestors come through in you.',
+    '~ House Geriat is pleased (70%+). The higher it stands, the more the house’s ancestors come through in you.',
   ]),
   MARK('beowulf', 'low', 'House Beowulf', 'hBeowulf', [
     { if: HEAD, then: [
@@ -1766,8 +1766,8 @@ const MARKS = [
   MARK('auzmuerzer', 'low', 'House Auzmuerzer', 'hAuz', [
     'ottokar: Permit me. I’m afraid I can’t find you a decent hotel near the course for the next few months. Everything is booked. Such a shame.',
     { if: PROG,
-      then: ['~ House Auzmuerzer is hostile (under 25%). Bad hotels cost you stamina on race day, it won’t book Europe under 40%, and it can act against you.'],
-      else: ['~ House Auzmuerzer is hostile (under 25%). Bad hotels cost you stamina on race day, and it can act against you.'] },
+      then: ['~ House Auzmuerzer is hostile (under 25%). Stamina −2% on race day. Under 40% it won’t book Europe. It can act against you.'],
+      else: ['~ House Auzmuerzer is hostile (under 25%). Stamina −2% on race day. It can act against you.'] },
   ]),
   MARK('geriat', 'low', 'House Geriat', 'hGeriat', [
     'hedwig: We’re all so worried about your judgment, dear. Your grandmother never had this kind of trouble. But then, she always knew exactly who she was.',
@@ -1803,9 +1803,9 @@ const VICE = {
     ] },
     { do: { m: { honor: -15, hSchulz: -10, hBeowulf: -8, hFritz: -8, hGeriat: -8, hAsche: -5, hLinder: -4, hMuller: -3, hAuz: -3, stress: 10, worth: -3 }, flags: { viceFound: true } } },
     { prompt: 'What do you say?', choice: [
-      { text: 'Say it stops.', hint: 'Honor and Schulz a little back.', do: { m: { honor: 3, hSchulz: 2 } },
+      { text: 'Say it stops.', hint: 'Honor +3. Schulz +2.', do: { m: { honor: 3, hSchulz: 2 } },
         then: ['player: It stops. From today.', 'walburga: We’ll see.'] },
-      { text: 'Deny it.', hint: 'Honor down. Asche down.', do: { m: { honor: -4, hAsche: -5 } },
+      { text: 'Deny it.', hint: 'Honor −4. Asche −5.', do: { m: { honor: -4, hAsche: -5 } },
         then: ['player: The numbers are wrong.', 'ilse: I ran them twice.'] },
       { text: 'Say nothing.', hint: 'No change.',
         then: ['You don’t say anything. You sit there and let them say all of it.'] },
@@ -1851,7 +1851,7 @@ const VOTE = {
       const h = [...HOUSES].sort((a, b) => hv(g, a) - hv(g, b))[0];
       return [`${h.name} has called a vote of no confidence in the Head of Estate, for Thursday.`, CALLS[voiceOf(g, h)]];
     },
-    '~ If five of the eight houses vote against you, you aren’t Head of Estate anymore, and it’s over.',
+    '~ Five votes against you, and you aren’t Head of Estate anymore. It’s over.',
     'That night a fax comes from your grandmother’s study. One line, in her hand.',
     '~ “Count before you speak. Z. K.”',
     (ctx) => {
@@ -1860,7 +1860,7 @@ const VOTE = {
       return [`You count. As things stand, ${WORDS[a.length].toLowerCase()} of the eight would vote against you: ${listText(a.map((h) => h.short))}.`];
     },
     { prompt: 'You have until Thursday.', choice: [
-      { text: 'Buy a vote. (Treasury −€120k)', req: { meter: 'treasury', gte: 120 }, lockText: 'The treasury can’t cover it.', hint: 'The house nearest to your side, up a lot.',
+      { text: 'Buy a vote. (Treasury −€120k)', req: { meter: 'treasury', gte: 120 }, lockText: 'The treasury can’t cover it.', hint: 'The closest house against you +10.',
         then: [(ctx) => {
           const g = ctx.game;
           const t = againstHer(g).sort((a, b) => hv(g, b) - hv(g, a))[0];
@@ -1868,12 +1868,12 @@ const VOTE = {
           const who = t.id === 'linder' ? linderHead(g) : t.head;
           return [`You call ${g.name(who)} and offer the treasury’s help with whatever ${t.name} wants most this year. It takes ten minutes.`, { do: { m: { treasury: -120, [t.meter]: 10 } } }];
         }] },
-      { text: 'Have House Linder work the minor houses.', req: { meter: 'hLinder', gte: 50 }, lockText: 'House Linder isn’t with you.', hint: 'Müller, Asche, Schulz and Auzmuerzer up.',
+      { text: 'Have House Linder work the minor houses.', req: { meter: 'hLinder', gte: 50 }, lockText: 'House Linder isn’t with you.', hint: 'Müller, Asche, Schulz, Auzmuerzer +4.',
         do: { m: { hMuller: 4, hAsche: 4, hSchulz: 4, hAuz: 4 } },
         then: [{ if: { flag: 'mokaHead' },
           then: ['Moka spends three days with the minor houses, one at a time. He doesn’t tell you what he says to them.'],
           else: ['Anselm Linder spends three days on the phone to the minor houses. He doesn’t tell you what he says to them.'] }] },
-      { text: 'Give Beowulf what it wants.', hint: 'Beowulf up a lot. Schulz, Asche down.', do: { m: { hBeowulf: 12, hSchulz: -4, hAsche: -3 } },
+      { text: 'Give Beowulf what it wants.', hint: 'Beowulf +12. Schulz −4. Asche −3.', do: { m: { hBeowulf: 12, hSchulz: -4, hAsche: -3 } },
         then: ['You call Heinrich and give him the guard’s budget, doubled, for two years. He says “Thursday,” and hangs up.'] },
       { text: 'Do nothing.', hint: 'No change.',
         then: ['You don’t call anyone. You train, and sleep, and on Thursday you go in.'] },

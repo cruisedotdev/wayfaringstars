@@ -272,6 +272,12 @@ export function businessBeats(game, BUSINESS) {
   if (f.zWithKonig) envoys.push({ id: 'zange', v: 5, text: 'Send Zange.' });
   // High Pressure: the houses can tell (×0.75 at 50+, ×0.5 at 75+). Its rival loses a little.
   const ps = C.pressureScale(game);
+  // A choice's hint: what it moves (the houses by short name, then energy and stress).
+  const SHORT = Object.fromEntries(C.HOUSES.map((x) => [x.meter, x.short]));
+  const sign = (n) => (n > 0 ? `+${n}` : `−${-n}`);
+  // (As the change will land: game.scaleGain bends rises by Honor, traits, difficulty.)
+  const says = (m) => Object.entries(m).filter(([k, n]) => n && (SHORT[k] || k === 'energy' || k === 'stress'))
+    .map(([k, n]) => `${SHORT[k] || (k === 'energy' ? 'Energy' : 'Stress')} ${sign(Math.round(game.scaleGain?.(k, n) ?? n))}.`).join(' ');
   const houseOpts = C.HOUSES.map((h) => {
     const v = Math.round(s.m[h.meter] ?? 0);
     const lines = BUSINESS[h.id] || {};
@@ -288,32 +294,33 @@ export function businessBeats(game, BUSINESS) {
     const note = (how) => ({ fn: (ctx) => { C.businessNote(ctx.game, h.id, how); return []; } });
     const tag = (who) => (who === 'zange' && h.id !== 'beowulf' ? { [h.meter]: g(scale(2)), hBeowulf: 1 } : who === 'luft' && (h.id === 'geriat' || h.id === 'beowulf') ? { [h.meter]: -2 } : null);
     // Going yourself isn't halved: a call from the heiress counts. In person, after the Program, more.
-    sub.push({ text: 'Go yourself.', do: { m: { [h.meter]: g(s.time.phase === 'post' ? 9 : 7), ...rm, energy: -10, stress: 3 }, ...note('go') },
+    const goM = { [h.meter]: g(s.time.phase === 'post' ? 9 : 7), ...rm, energy: -10, stress: 3 };
+    sub.push({ text: 'Go yourself.', hint: says(goM), do: { m: goM, ...note('go') },
       then: [pick(lines.visit) || `You spend the day at ${h.name}.`] });
     for (const e of envoys) {
       const t = tag(e.id);
       const m = t ? { ...t, ...(t[h.meter] > 0 ? rm : {}) } : { [h.meter]: g(scale(e.v)), ...rm };
-      sub.push({ text: e.text, do: { m, bond: e.id === 'zange' ? {} : { [e.id]: 1 }, ...note('envoy') },
+      sub.push({ text: e.text, hint: says(m), do: { m, bond: e.id === 'zange' ? {} : { [e.id]: 1 }, ...note('envoy') },
         then: [pick(lines[`envoy_${e.id}`]) || pick(lines.envoy) || `${game.name(e.id)} goes to ${h.name} for you.`] });
     }
     if (f.head) {
       // Dearer every time in a year: the houses learn what she'll pay.
       const cost = Math.round(80 * (1 + 0.25 * C.paidThisYear(game)) / 5) * 5;
-      sub.push({ text: `Pay for something they want. (Treasury −€${cost}k)`, req: { meter: 'treasury', gte: cost }, lockText: 'The treasury can’t cover it.',
+      sub.push({ text: `Pay for something they want. (Treasury −€${cost}k)`, req: { meter: 'treasury', gte: cost }, lockText: 'The treasury can’t cover it.', hint: says({ [h.meter]: g(9), ...rm }),
         do: { m: { [h.meter]: g(9), ...rm, treasury: -cost }, ...note('pay') }, then: [pick(lines.pay) || `The money goes to ${h.name}.`] });
     } else {
       const cost = 60000;
-      sub.push({ text: `Send a gift from your own money. (${fmtMoney(cost)})`, req: { money: { gte: cost } }, lockText: 'You can’t afford it.',
+      sub.push({ text: `Send a gift from your own money. (${fmtMoney(cost)})`, req: { money: { gte: cost } }, lockText: 'You can’t afford it.', hint: says({ [h.meter]: g(2), ...rm }),
         do: { m: { [h.meter]: g(2), ...rm, money: -cost }, ...note('gift') }, then: [pick(lines.gift) || `You send ${h.name} a gift with a card in your own hand.`] });
     }
-    const hint = [h.domain, worn ? 'Seen to lately: half.' : null, rival ? `${C.HOUSE_BY_ID[rival].short} −${rc}.` : null, ps < 1 ? 'Pressure: they can tell.' : null].filter(Boolean).join(' ');
+    const hint = [rival ? `Rival: ${C.HOUSE_BY_ID[rival].short}.` : null, worn ? 'Seen to lately: half.' : null, ps < 1 ? 'High Pressure: less.' : null].filter(Boolean).join(' ');
     return { text: `${h.name} · ${v}%`, hint, then: [
       pick(lines.arrive) || `${h.name}.`,
       { prompt: 'How?', choice: sub },
     ] };
   });
   return [
-    half ? 'Your mother decides everything. All you can do is make the case, and hope she hears it.' : 'The committee runs on favors. Today you pick one house and see to it.',
+    half ? 'Your mother decides. Envoys and gifts count half.' : 'Pick one house to see to.',
     { prompt: 'Which house?', choice: houseOpts },
   ];
 }
@@ -392,7 +399,7 @@ export function fundWar(game, source) {
   const s = game.state;
   const f = s.flags;
   if (!C.atWar(game)) return 'There’s no war to pay for.';
-  if (f.warFundedAt === s.absTurn) return 'You already signed for this month.';
+  if (f.warFundedAt === s.absTurn) return 'Already signed this turn.';
   if (source === 'treasury') {
     if ((s.m.treasury ?? 0) < 100) return 'The treasury can’t cover it.';
     s.m.treasury -= 100;
@@ -404,7 +411,7 @@ export function fundWar(game, source) {
   f.warFunds = (f.warFunds || 0) + 1;
   s.m.front = Math.min(100, (s.m.front ?? 50) + 2);
   s.m.hBeowulf = Math.min(100, (s.m.hBeowulf ?? 0) + 2);
-  return source === 'treasury' ? 'You sign for €100k from the treasury. Beowulf +2. Front +2.' : `You sign for ${fmtMoney(3000000)} of your own. Beowulf +2. Front +2.`;
+  return source === 'treasury' ? 'Funded for four turns. Treasury −€100k. Front +2. Beowulf +2.' : `Funded for four turns. ${fmtMoney(3000000)} of your own. Front +2. Beowulf +2.`;
 }
 
 // Hurt a world racer for a few months (the attack on Lüft). Effect: { fn: hurtNpc('luft', 4) } (turns).

@@ -172,17 +172,16 @@ function closeSeason(game) {
   const h = (sp.hist[ch.id] ||= { seasons: 0, met: 0, beat: 0, lost: 0 });
   h.seasons += 1; h.met += ch.met; h.beat += ch.beat; h.lost += ch.lost;
   const name = game.name(ch.id);
-  if (!ch.met) { game.notice(`THE SEASON: ${name} never got her race against you.`); return null; }
+  if (!ch.met) { game.notice(`THE SEASON · ${name} never met you.`); return null; }
   const eff = { m: {} };
   let tail = '';
   if (ch.met >= 2 && ch.beat === ch.met) { eff.m.honor = 2; eff.m.pressure = -3; tail = ' Honor +2, Pressure −3.'; }
   else if (ch.lost > ch.beat) {
     const n = Math.min(2, Math.max(0, pCap(game) - pUsed(sp, s)));
     if (n) { eff.m.pressure = n; usePressure(sp, s, n); }
-    tail = ` She had the better of it.${n ? ` Pressure +${n}.` : ''}`;
+    tail = n ? ` Pressure +${n}.` : '';
   }
-  const how = ch.beat === ch.met ? (ch.met === 1 ? 'You beat her.' : 'You beat her every time.') : ch.beat === 0 ? 'You never beat her.' : `You beat her ${ch.beat} of ${ch.met}.`;
-  game.notice(`THE SEASON: ${name} met you ${ch.met === 1 ? 'once' : `${ch.met} times`}. ${how}${tail}`, ch.lost > ch.beat ? 'bad' : 'good');
+  game.notice(`THE SEASON · ${name}: you beat her ${ch.beat} of ${ch.met}.${tail}`, ch.lost > ch.beat ? 'bad' : 'good');
   return eff;
 }
 
@@ -308,7 +307,7 @@ function afterRace(game, rec, race) {
         p.zz = true;
         eff.m.hGeriat = (eff.m.hGeriat || 0) + 3;
         eff.mail = { from: 'zwischenzug', text: '“Fifteen. I had fourteen, and I lost the fifteenth because I was thinking about the fifteenth. Hedwig Geriat telephoned to tell me about yours. She was very pleased. I am telling you so you know who is counting. Z. K.”' };
-        notes.push([`${sp.streak} straight: past Zwischenzug König’s fourteen, the house record. Geriat +3.`, 'big']);
+        notes.push([`${sp.streak} straight: a new house record. Geriat +3.`, 'big']);
       }
     } else {
       const n = sp.streak;
@@ -317,7 +316,7 @@ function afterRace(game, rec, race) {
         add('pressure', h);
         if (n >= 10) add('worth', -1);
         p.broke = n;
-        notes.push([`The streak ends at ${n}. Pressure +${h}.`, 'bad']);
+        notes.push([`The streak ends at ${n}. Pressure +${h}${n >= 10 ? ', Self-worth −1' : ''}.`, 'bad']);
       }
       sp.streak = 0;
     }
@@ -339,7 +338,7 @@ function afterRace(game, rec, race) {
       p.record = lengths(b.L);
       sp.records = sp.records.filter((x) => !(x.kind === 'margin' && x.raceId === rec.raceId));
       sp.records.push({ kind: 'margin', raceId: rec.raceId, name: rec.name, year: s.time.year, L: b.L });
-      notes.push([`A RACE RECORD: nobody has won the ${rec.name} by more. ${lengths(b.L)} lengths (the old mark: ${lengths(old)}${mine ? ', yours' : ''}). Honor +2.`, 'big']);
+      notes.push([`RACE RECORD · The ${rec.name} by ${lengths(b.L)} lengths (old mark ${lengths(old)}${mine ? ', yours' : ''}). Honor +2.`, 'big']);
     }
     const row = inARow(s, rec.raceId);
     if (row >= 2) {
@@ -347,7 +346,7 @@ function afterRace(game, rec, race) {
       if (row >= 3) add('honor', 1);
       const old = sp.records.find((x) => x.kind === 'row' && x.raceId === rec.raceId);
       if (old) { old.n = Math.max(old.n, row); old.year = s.time.year; } else sp.records.push({ kind: 'row', raceId: rec.raceId, name: rec.name, year: s.time.year, n: row });
-      notes.push([row === 2 ? `The ${rec.name} again: two years running.` : `The ${rec.name}, ${row} years running. Honor +1.`, 'good']);
+      notes.push([row === 2 ? `The ${rec.name}, two years running.` : `The ${rec.name}, ${row} years running. Honor +1.`, 'good']);
     }
   }
 
@@ -368,7 +367,7 @@ function afterRace(game, rec, race) {
         p.chBeat = true;
         add('honor', 2); add('pressure', -2);
         for (const [h, v] of Object.entries(CHALLENGERS[live.id].houses)) add(C.meterOf(h), v);
-        notes.push([`You beat ${name}. Honor +2, ${houseText(CHALLENGERS[live.id].houses)} up, Pressure −2. She’ll be back stronger.`, 'good']);
+        notes.push([`You beat ${name}. Honor +2, Pressure −2, ${houseNums(CHALLENGERS[live.id].houses)}.`, 'good']);
       } else {
         ch.lost += 1;
         ch.done.push({ raceId: rec.raceId, name: rec.name, won: false });
@@ -376,7 +375,7 @@ function afterRace(game, rec, race) {
         p.chWon = theirs === 1;
         const pr = theirs === 1 ? 5 : 3;
         add('pressure', pr); add('honor', -1);
-        notes.push([`${name} ${theirs === 1 ? 'won it' : 'finished ahead of you'}, like she said she would. Pressure +${pr}, Honor −1.`, 'bad']);
+        notes.push([`${name} ${theirs === 1 ? 'won it' : 'beat you'}. Honor −1, Pressure +${pr}.`, 'bad']);
       }
     } else ch.done.push({ raceId: rec.raceId, name: rec.name, won: null });
   }
@@ -398,17 +397,16 @@ function afterRace(game, rec, race) {
   if (up > room) {
     eff.m.pressure -= up - room;
     if (!eff.m.pressure) delete eff.m.pressure;
-    notes.push([`All told, Pressure +${room} from this race.`, 'info']);
+    notes.push([`Pressure from this race held to +${room}.`, 'info']);
   }
   if (up) usePressure(sp, s, Math.min(up, room));
   for (const [t, kind] of notes) game.notice(t, kind);
   return eff;
 }
 
-function houseText(hs) {
-  const names = Object.keys(hs).map((h) => C.HOUSE_BY_ID[h].short);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
-}
+// "Fritz +2, Beowulf +2"
+const signed = (v) => `${v > 0 ? '+' : '−'}${Math.abs(v)}`;
+const houseNums = (hs) => Object.entries(hs).map(([h, v]) => `${C.HOUSE_BY_ID[h].short} ${signed(v)}`).join(', ');
 
 // ───────────────────────── the press ─────────────────────────
 
@@ -436,16 +434,19 @@ function pickQuestion(game, p) {
 }
 
 const NAMES = { pressure: 'Pressure', honor: 'Honor', stress: 'Stress', worth: 'Self-worth' };
+// A person's short name, as the game shows it ('FLIGHT' → 'Flight').
+const shortName = (game, id) => {
+  const sh = game.content.cast[id]?.short;
+  return sh ? sh.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) : game.name(id);
+};
+// "Beowulf +2, Schulz −1, Pressure +2."
 function hintFor(game, a) {
-  const up = [];
-  const down = [];
-  for (const [h, v] of Object.entries(a.houses || {})) (v > 0 ? up : down).push(C.HOUSE_BY_ID[h].short);
-  const out = [];
-  if (up.length) out.push(`${up.join(', ')} up.`);
-  if (down.length) out.push(`${down.join(', ')} down.`);
-  for (const [k, v] of Object.entries(a.m || {})) out.push(`${NAMES[k] || k} ${v > 0 ? 'up' : 'down'}.`);
-  for (const [id, v] of Object.entries(a.bond || {})) out.push(`${game.name(id).split(' ')[0]} ${v > 0 ? 'closer' : 'cooler'}.`);
-  return out.join(' ') || 'Nothing moves.';
+  const out = [
+    ...Object.entries(a.houses || {}).filter(([, v]) => v).map(([h, v]) => `${C.HOUSE_BY_ID[h].short} ${signed(v)}`),
+    ...Object.entries(a.m || {}).filter(([, v]) => v).map(([k, v]) => `${NAMES[k] || k} ${signed(v)}`),
+    ...Object.entries(a.bond || {}).filter(([, v]) => v).map(([id, v]) => `${shortName(game, id)} ${signed(v)}`),
+  ];
+  return out.length ? `${out.join(', ')}.` : null;
 }
 
 function fill(text, game, p) {
@@ -489,7 +490,7 @@ export function pressBeats(game, late = false) {
     do: { m: { ...C.H(a.houses), ...a.m }, ...(a.bond ? { bond: a.bond } : {}), fn: () => { if (a.m.pressure > 0) usePressure(sp, s, a.m.pressure); } },
     then: (a.then || []).map((l) => fill(l, game, p)),
   }));
-  opts.push({ text: 'Say nothing.', hint: 'Fritz down. Pressure down.', do: { m: { hFritz: -1, pressure: -2 } }, then: [pick(SILENCE)] });
+  opts.push({ text: 'Say nothing.', hint: 'Fritz −1, Pressure −2.', do: { m: { hFritz: -1, pressure: -2 } }, then: [pick(SILENCE)] });
   return [
     fill(intro, game, p),
     `reporter: ${fill(q.q, game, p)}`,
@@ -515,13 +516,13 @@ function morningLines(game) {
         if (!isMeeting(game, race)) continue;
         ch.meetings.push(race.id);
       }
-      if (!npcActive(game, ch.id)) { out.push(`CHALLENGER · ${name} is hurt and out of the ${race.name}.`); continue; }
+      if (!npcActive(game, ch.id)) { out.push(`CHALLENGER · ${name} is hurt: out of the ${race.name}.`); continue; }
       out.push(e.turn === s.time.turn
-        ? `CHALLENGER · Today: the ${race.name}, against ${name}. Beat her: Honor, ${houseText(CHALLENGERS[ch.id].houses)} up. Lose to her: Pressure.`
-        : `CHALLENGER · ${name} is in the ${race.name} too (${turnDate(e.turn).label}).`);
+        ? `CHALLENGER · Today: the ${race.name}, against ${name}.`
+        : `CHALLENGER · ${name}: the ${race.name}, ${turnDate(e.turn).label}.`);
     }
   }
-  if (entries.some((e) => e.turn === s.time.turn) && (sp.streak ?? 0) >= 3) out.push(`UNBEATEN · ${sp.streak} straight. Lose and it costs Pressure.`);
+  if (entries.some((e) => e.turn === s.time.turn) && (sp.streak ?? 0) >= 3) out.push(`UNBEATEN · ${sp.streak} straight. A loss: Pressure +${Math.min(pCap(game), Math.min(12, Math.max(2, Math.round(sp.streak * 0.6))))}${sp.streak >= 10 ? ', Self-worth −1' : ''}.`);
   return out;
 }
 
@@ -531,38 +532,43 @@ function recordView(game) {
   const s = game.state;
   const sp = ensureStreak(s);
   const blocks = [];
+  const next = MILESTONES.find((m) => m > sp.streak);
   blocks.push({ head: 'THE RECORD', sub: game.dateShort() });
-  blocks.push({ pre: [
-    `Unbeaten       ${sp.streak} straight`,
-    `Best run       ${sp.best}${sp.bestYear ? ` (${sp.bestYear})` : ''}`,
-    `House record   ${Math.max(ZZ_RUN, sp.zz ? sp.best : 0)}, ${sp.zz ? 'yours' : 'Zwischenzug König'}`,
-    ...(sp.widest ? [`Widest win     ${lengths(sp.widest.L)} lengths, the ${sp.widest.name} (${sp.widest.year})`] : []),
-  ].join('\n') });
+  blocks.push({ list: [
+    { name: 'Unbeaten', desc: next ? `next mark: ${next}` : '', right: `${sp.streak} straight`, tone: sp.streak >= 5 ? 'up' : null },
+    { name: 'Best run', desc: sp.bestYear ? `${sp.bestYear}` : '', right: `${sp.best}` },
+    { name: 'House record', desc: sp.zz ? 'yours' : 'Zwischenzug König', right: `${Math.max(ZZ_RUN, sp.zz ? sp.best : 0)}` },
+    ...(sp.widest ? [{ name: 'Widest win', desc: `the ${sp.widest.name}, ${sp.widest.year}`, right: `${lengths(sp.widest.L)} lengths` }] : []),
+  ] });
+  blocks.push({ text: `At 5, 10, 15 and on: Honor +2, Pressure −3 (from 15: Honor +3, Pressure −5). A loss after 3+ wins: Pressure up to +${pCap(game)}.`, tone: 'dim' });
   const ch = sp.ch && sp.ch.key === seasonOf(s) ? sp.ch : null;
-  blocks.push({ head: 'THIS SEASON', sub: seasonName(seasonOf(s)) });
   if (ch) {
     const name = game.name(ch.id);
     const h = sp.hist[ch.id];
-    blocks.push({ text: `Challenger: ${name}${h?.seasons ? ` (back for the ${['', 'second', 'third', 'fourth', 'fifth'][h.seasons + 1] || 'next'} time)` : ''}. Met ${ch.met} · beat her ${ch.beat} · lost ${ch.lost}.` });
+    blocks.push({ head: 'THIS SEASON', sub: `${seasonName(seasonOf(s))} · ${name}${h?.seasons ? ', back again' : ''} · ${ch.met ? `beat her ${ch.beat} of ${ch.met}` : 'not met yet'}` });
     const rows = [
-      ...ch.done.map((d) => `${d.won ? '[✓]' : d.won === false ? '[✗]' : '[-]'} the ${d.name}`),
-      ...ch.meetings.filter((id) => !ch.done.some((d) => d.raceId === id)).map((id) => `[ ] the ${game.content.calendar.byId[id]?.name || id}`),
+      ...ch.done.map((d) => ({ name: `the ${d.name}`, desc: d.won ? 'You beat her.' : d.won === false ? 'She beat you.' : 'She didn’t run.', tone: d.won ? 'up' : d.won === false ? 'down' : 'dim' })),
+      ...ch.meetings.filter((id) => !ch.done.some((d) => d.raceId === id)).map((id) => {
+        const race = game.content.calendar.byId[id];
+        const gone = race && race.turn < s.time.turn;
+        return { name: `the ${race?.name || id}`, desc: gone ? 'Not met.' : 'To come.', right: race ? turnDate(race.turn).label : '', tone: gone ? 'dim' : null };
+      }),
     ];
-    if (rows.length) blocks.push({ pre: rows.join('\n') });
-    blocks.push({ text: `Beat her: Honor +2, ${houseText(CHALLENGERS[ch.id].houses)} up, Pressure −2. Lose to her: Pressure +3 (+5 if she wins). She runs stronger each time she comes back.`, tone: 'dim' });
-  } else blocks.push({ text: s.time.turn % 12 === 0 ? 'Nobody has come for you yet this season.' : 'Nobody has come for you this season.' });
+    if (rows.length) blocks.push({ list: rows });
+    blocks.push({ text: `Beat her: Honor +2, Pressure −2, ${houseNums(CHALLENGERS[ch.id].houses)}. Lose: Honor −1, Pressure +3 (+5 if she wins).`, tone: 'dim' });
+  } else blocks.push({ head: 'THIS SEASON', sub: `${seasonName(seasonOf(s))} · no challenger yet` });
   const past = Object.entries(sp.hist).filter(([, h]) => h.met);
   if (past.length) {
     blocks.push({ head: 'CHALLENGERS' });
-    blocks.push({ pre: past.map(([id, h]) => `${game.name(id).padEnd(18)} ${h.seasons} season${h.seasons > 1 ? 's' : ''} · beat her ${h.beat} of ${h.met}`).join('\n') });
+    blocks.push({ list: past.map(([id, h]) => ({ name: game.name(id), desc: `${h.seasons} season${h.seasons > 1 ? 's' : ''}`, right: `beat her ${h.beat} of ${h.met}`, tone: h.beat < h.lost ? 'down' : null })) });
   }
   if (sp.records.length) {
     blocks.push({ head: 'RECORDS' });
-    blocks.push({ pre: sp.records.slice(-10).map((r) => (r.kind === 'margin'
-      ? `${r.name.padEnd(30)} ${r.year}  ${lengths(r.L)} lengths, the widest`
-      : `${r.name.padEnd(30)} ${r.year}  ${r.n} years running`)).join('\n') });
+    blocks.push({ list: sp.records.slice(-10).map((r) => ({
+      name: r.name, desc: `${r.year} · ${r.kind === 'margin' ? 'widest win' : 'in a row'}`, right: r.kind === 'margin' ? `${lengths(r.L)} lengths` : `${r.n} years`,
+    })) });
+    blocks.push({ text: 'A record margin: Honor +2. Three years running: Honor +1.', tone: 'dim' });
   }
-  blocks.push({ text: `A run of 5, 10, 15 and on gives Honor and eases Pressure. A loss ends it and costs Pressure by its length. A record margin: Honor.`, tone: 'dim' });
   return { blocks };
 }
 
@@ -574,7 +580,7 @@ const declared = { do: { fn: (ctx) => { const ch = spot(ctx.game.state).ch; if (
 const stakes = (ctx) => {
   const ch = spot(ctx.game.state).ch;
   if (!ch) return [];
-  return [{ text: `${ctx.game.name(ch.id)} is your challenger this season. Beat her: Honor and ${houseText(CHALLENGERS[ch.id].houses)} up. Lose to her: Pressure. Her races with you are marked in THIS MORNING.`, style: 'sys' }];
+  return [{ text: `CHALLENGER · ${ctx.game.name(ch.id)}. Beat her: Honor +2, Pressure −2, ${houseNums(CHALLENGERS[ch.id].houses)}. Lose: Honor −1, Pressure +3 (+5 if she wins).`, style: 'sys' }];
 };
 const meetLive = (id) => ({ fn: (ctx) => { const l = spot(ctx.game.state).live; return !!l && l.id === id && l.abs === ctx.game.state.absTurn; } });
 const pressDue = { fn: (ctx) => { const p = spot(ctx.game.state).press; return !!p && p.abs === ctx.game.state.absTurn; } };
@@ -638,6 +644,6 @@ export default {
     return labels.length ? { stats: {}, labels } : null;
   },
   panels: [
-    { id: 'record', label: 'The Record', desc: 'Your unbeaten run, your records, this season’s challenger.', when: { not: { phase: 'pre' } }, title: 'THE RECORD', render: recordView },
+    { id: 'record', label: 'The Record', desc: 'Your run, your records, the challenger.', when: { not: { phase: 'pre' } }, title: 'THE RECORD', render: recordView },
   ],
 };

@@ -8,8 +8,8 @@
 //   decay    while Spießkönig lives, −1 every two months, only for a house nobody has done anything
 //            for in four months. Once König is Head: −1 every two months for all, −1 a month more for
 //            the neglected ones, −1 a month more at war. Easy halves it.
-//   goals    every January three houses each name a G1 she can run this year. Win it: +8. Second or
-//            third: −5. Anything else, or not running it: −15.
+//   goals    every January three houses each name a G1 she can run this year. Win it: +10. Second or
+//            third: −5. Anything else, or not running it: −20 (judgeGoals).
 //   tastes   race results move the houses that care about them (raceTaste), and so does who she
 //            spends her days with (companyTaste).
 //
@@ -23,28 +23,28 @@ import { turnDate } from '../../../engine/calendar.js';
 
 export const HOUSES = [
   { id: 'beowulf', meter: 'hBeowulf', name: 'House Beowulf', short: 'Beowulf', head: 'heinrich', major: true, start: 30,
-    domain: 'Security, the knights, the guard. Owns the satellite school.',
+    domain: 'The guard and the knights.',
     likes: 'Wins, the bigger the better. Strength. A leash on anything dangerous.' },
   { id: 'fritz', meter: 'hFritz', name: 'House Fritz', short: 'Fritz', head: 'margarethe', major: true, start: 45,
     domain: 'Politics and the press.',
     likes: 'Big international wins. A clean name. Being told first.' },
   { id: 'linder', meter: 'hLinder', name: 'House Linder', short: 'Linder', head: 'anselm', start: 60,
-    domain: 'Training. The Linder contract is four generations old.',
+    domain: 'Training.',
     likes: 'Hard training. Time with Moka.' },
   { id: 'muller', meter: 'hMuller', name: 'House Müller', short: 'Müller', head: 'konrad', start: 50,
-    domain: 'Race theory. The debuffing codex: how to take a field apart.',
+    domain: 'Race theory and the codex.',
     likes: 'Beating the world’s best. Wins that look like the codex.' },
   { id: 'asche', meter: 'hAsche', name: 'House Asche', short: 'Asche', head: 'ilse', start: 45,
-    domain: 'Theory outside the track: the school, the doctors, the books.',
+    domain: 'The school, the doctors, the books.',
     likes: 'Study. Chess. A careful head.' },
   { id: 'schulz', meter: 'hSchulz', name: 'House Schulz', short: 'Schulz', head: 'walburga', start: 55,
-    domain: 'Service: kitchens, stables, laundry, the staff who keep the Institute running.',
+    domain: 'The staff: kitchens, stables, laundry.',
     likes: 'Being treated decently. A sober Head.' },
   { id: 'auzmuerzer', meter: 'hAuz', name: 'House Auzmuerzer', short: 'Auzmuerzer', head: 'ottokar', start: 40,
-    domain: 'Transport, logistics and uniforms.',
+    domain: 'Transport and uniforms.',
     likes: 'Racing abroad. Money spent through them.' },
   { id: 'geriat', meter: 'hGeriat', name: 'House Geriat', short: 'Geriat', head: 'hedwig', start: 35,
-    domain: 'The archives and tradition. Keepers of the codex.',
+    domain: 'The archives and tradition.',
     likes: 'German races. The old ways. Blood.' },
 ];
 export const HOUSE_IDS = HOUSES.map((h) => h.id);
@@ -61,7 +61,7 @@ export const DEADLINE = { year: 2006, turn: 11 }; // Late June 2006
 export function houseMeters() {
   return Object.fromEntries(HOUSES.map((h) => [h.meter, {
     label: h.short, min: 0, max: 100, display: 'hidden', chip: true, start: h.start,
-    desc: `${h.name}: how pleased the house is with you. ${h.domain}`,
+    desc: `How pleased ${h.name} is with you. ${h.domain}`,
   }]));
 }
 
@@ -248,7 +248,7 @@ export function judgeGoals(game) {
     const run = s.career.races.filter((r) => r.raceId === g.race && r.year === s.time.year).sort((a, b) => a.place - b.place)[0];
     const h = HOUSE_BY_ID[g.house];
     if (run?.place === 1) { g.status = 'won'; out.push({ goal: g, delta: 10, text: `${h.name} asked for the ${g.name}, and you won it.` }); }
-    else if (run && run.place <= 3) { g.status = 'near'; out.push({ goal: g, delta: -5, text: `${h.name} asked for the ${g.name}. ${run.place === 2 ? 'Second' : 'Third'} isn’t what they asked for.` }); }
+    else if (run && run.place <= 3) { g.status = 'near'; out.push({ goal: g, delta: -5, text: `${h.name} asked for the ${g.name}. You were ${run.place === 2 ? 'second' : 'third'}.` }); }
     else { g.status = 'missed'; out.push({ goal: g, delta: -20, text: run ? `${h.name} asked for the ${g.name}. You finished ${run.place}th.` : `${h.name} asked for the ${g.name}. You didn’t run it.` }); }
   }
   return out;
@@ -381,8 +381,13 @@ export const pressureScale = (game) => { const p = game.state.m.pressure ?? 0; r
 // before (House Business: lobbying) → with her. Then:
 //   before she's Head: 60%+ → with her; otherwise its nature; a house with none follows her mother
 //     (her word swings a vote or two, PLAN §4, 117).
-//   as Head: 70%+ → with her; otherwise its nature; a house with none goes with her at 50%+.
+//   as Head: 70%+ → with her; otherwise its nature; a house with none goes with her at 50%+,
+//     abstains at 35–49%, and is against her under 35%.
+//   A house whose nature is against her side, but that likes her nearly enough to follow her (within
+//     15 of the line), abstains.
 // Without a side: nature, else with her mother (before she's Head) or for (after).
+// More for than against carries it; a tie (four–four, or three–three with two abstaining), the Head
+// breaks it. The count plays as { vote } (engine/scenes.js: the hemicycle in the browser).
 // Lose (the result goes against her side): Pressure +12 (+6 before she's Head) and stress +4.
 // Win: Pressure −2, and +1 to every house that voted with her. A heartbeat plays while the
 // secretary reads the names.
@@ -396,62 +401,63 @@ export function motionVotes(game, mo, side) {
     const m = s.m[h.meter] ?? 0;
     const nature = h.id === mo.by ? 'for' : (mo.for || []).includes(h.id) ? 'for' : (mo.against || []).includes(h.id) ? 'against' : null;
     let v;
+    const line = head ? 70 : 60;
     if (side) {
       // (Feared, features/traits.js: the houses she's frightened don't dare vote against her.)
       if (m < 25 && !s.traits.includes('k_feared')) v = other(side);
-      else if (lobbied(game, h.id) || m >= (head ? 70 : 60)) v = side;
-      else if (nature) v = nature;
+      else if (lobbied(game, h.id) || m >= line) v = side;
+      else if (nature) v = nature !== side && m >= line - 15 ? 'abstain' : nature;
       else if (!head) v = mo.mother || 'for';
-      else v = m >= 50 ? side : other(side);
+      else v = m >= 50 ? side : m >= 35 ? 'abstain' : other(side);
     } else v = nature || (head ? 'for' : mo.mother || 'for');
     out[h.id] = v;
   }
   return out;
 }
-// Leverage (features/intrigue.js, PLAN §5, 135): a hook that can put a choice before the count. It gets
-// (ctx, mo, votes, count) and returns beats that end by calling count(ctx, turned), where `turned` is
-// the houses she used a card on (they vote her way), or null to count at once.
-let leverageHook = null;
-export const setMotionLeverage = (fn) => { leverageHook = fn; };
+// The count: who's for, against, abstaining; a tie goes to the Head (her mother until she's Head).
+export function tally(game, mo, votes, side) {
+  const head = !!game.state.flags.head;
+  const fors = HOUSES.filter((h) => votes[h.id] === 'for');
+  const ags = HOUSES.filter((h) => votes[h.id] === 'against');
+  const abs = HOUSES.filter((h) => votes[h.id] === 'abstain');
+  const tie = fors.length === ags.length;
+  const breaker = head ? side || 'for' : mo.mother || 'for';
+  const carried = tie ? breaker === 'for' : fors.length > ags.length;
+  return { fors, ags, abs, tie, breaker, carried };
+}
+const VOTE_WORD = { for: 'For', against: 'Against', abstain: 'Abstains' };
 export function motion(mo) {
-  const count = (ctx, turned = []) => {
+  const fn = (ctx) => {
     const g = ctx.game;
     const s = g.state;
     const head = !!s.flags.head;
     const side = s.flags.motionSide || null;
     const votes = motionVotes(g, mo, side);
-    if (side) for (const id of turned) votes[id] = side;
-    const fors = HOUSES.filter((h) => votes[h.id] === 'for');
-    const ags = HOUSES.filter((h) => votes[h.id] === 'against');
-    const tie = fors.length === 4;
-    const breaker = head ? side || 'for' : mo.mother || 'for';
-    const carried = fors.length >= 5 || (tie && breaker === 'for');
+    const { fors, ags, abs, tie, breaker, carried } = tally(g, mo, votes, side);
     const won = side ? carried === (side === 'for') : null;
     const k = kp(s);
-    (k.motions ||= []).push({ id: mo.id, title: mo.title || null, year: s.time.year, turn: s.time.turn, carried, won, side, n: fors.length });
+    (k.motions ||= []).push({ id: mo.id, title: mo.title || null, year: s.time.year, turn: s.time.turn, carried, won, side, n: fors.length, ag: ags.length, ab: abs.length });
     if (won === false) k.lost = (k.lost || 0) + 1;
-    const names = (list) => (list.length ? list.map((h) => h.short).join(', ') : 'nobody');
-    const lines = [
-      mo.title ? { text: `THE MOTION: ${mo.title}`, style: 'sys' } : null,
-      '<3 The secretary reads out the houses, one at a time.',
-      { text: `FOR (${fors.length}): ${names(fors)}`, style: 'sys' },
-      { text: `AGAINST (${ags.length}): ${names(ags)}`, style: 'sys' },
-      tie ? { text: head ? 'Four–four. The Head of Estate breaks it.' : 'Four–four. Your mother breaks it.', style: 'sys' } : null,
-      { text: carried ? 'CARRIED.' : 'FALLS.', style: 'sys' },
-    ];
+    const vote = {
+      title: mo.title || null,
+      seats: HOUSES.map((h) => ({ id: h.id, name: h.name, short: h.short, vote: votes[h.id] })),
+      head: { name: head ? s.name : g.name('spiesskonig'), vote: tie ? breaker : null },
+      fors: fors.length, ags: ags.length, abs: abs.length, tie, carried, won, side,
+      tieText: tie ? (head ? 'A tie. The Head of Estate breaks it.' : 'A tie. Your mother breaks it.') : null,
+      lines: HOUSES.map((h) => `${h.name} → ${VOTE_WORD[votes[h.id]]}`),
+    };
     const eff = { ...((carried ? mo.pass : mo.fail) || {}) };
     eff.m = { ...(eff.m || {}) };
     if (won === false) Object.assign(eff.m, { pressure: (eff.m.pressure || 0) + (head ? 12 : 6), stress: (eff.m.stress || 0) + 4 });
     else if (won === true) {
       eff.m.pressure = (eff.m.pressure || 0) - 2;
       // The houses that voted with her were on the winning side, and like it.
-      for (const h of HOUSES) if (votes[h.id] === side && !turned.includes(h.id)) eff.m[h.meter] = (eff.m[h.meter] || 0) + 1;
+      for (const h of HOUSES) if (votes[h.id] === side) eff.m[h.meter] = (eff.m[h.meter] || 0) + 1;
     }
     if (!Object.keys(eff.m).length) delete eff.m;
     s.flags.motionSide = null;
-    return [...lines.filter(Boolean), ...(Object.keys(eff).length ? [{ do: eff }] : []), ...((carried ? mo.passText : mo.failText) || [])];
+    return ['<3 The secretary reads out the houses, one at a time.', { vote }, ...(Object.keys(eff).length ? [{ do: eff }] : []), ...((carried ? mo.passText : mo.failText) || [])];
   };
-  const fn = (ctx) => (ctx.game.state.flags.motionSide && leverageHook?.(ctx, mo, motionVotes(ctx.game, mo, ctx.game.state.flags.motionSide), count)) || count(ctx);
   fn.mo = mo;
   return fn;
 }
@@ -466,30 +472,73 @@ function votePreview(mo, named = false) {
     if (!s.traits.includes('k_grandmaster')) return [];
     const head = !!s.flags.head;
     const way = (side) => {
-      const votes = motionVotes(g, mo, side);
-      const fors = HOUSES.filter((h) => votes[h.id] === 'for');
-      const ags = HOUSES.filter((h) => votes[h.id] === 'against');
-      const breaker = head ? side : mo.mother || 'for';
-      const carried = fors.length >= 5 || (fors.length === 4 && breaker === 'for');
+      const { fors, ags, abs, carried } = tally(g, mo, motionVotes(g, mo, side), side);
       const against = (side === 'for' ? ags : fors).map((h) => h.short);
-      return `${fors.length}–${ags.length}, ${carried ? 'carried' : 'falls'}${against.length ? ` (against you: ${against.join(', ')})` : ''}`;
+      return `${fors.length}–${ags.length}${abs.length ? `–${abs.length}` : ''}, ${carried ? 'carried' : 'falls'}${against.length ? ` (against you: ${against.join(', ')})` : ''}`;
     };
     const what = named && mo.title ? ` ${mo.title}:` : '';
     return [{ text: `GRANDMASTER:${what} back it, ${way('for')}. Oppose it, ${way('against')}.`, style: 'sys' }];
   };
 }
+// Every choice that leads to a vote: THE MOTION's title before it (one motion), and each option tagged
+// with what it means for the vote (tag under the button: In Support / Against / Abstain / Other).
+const TAG = { for: ['In Support', 'for'], against: ['Against', 'against'], abstain: ['Abstain', 'abstain'], other: ['Other', 'other'] };
+const sideIn = (d) => (Array.isArray(d) ? d.map(sideIn).find(Boolean) : d && typeof d === 'object' ? d.flags?.motionSide || null : null);
+function motionsIn(beats, out = []) {
+  for (const x of Array.isArray(beats) ? beats : [beats]) {
+    if (typeof x === 'function' && x.mo) out.push(x.mo);
+    else if (Array.isArray(x)) motionsIn(x, out);
+    else if (x && typeof x === 'object') {
+      for (const k of ['then', 'else', 'pass', 'fail']) if (x[k]) motionsIn(x[k], out);
+      if (Array.isArray(x.choice)) for (const c of x.choice) motionsIn([c], out);
+    }
+  }
+  return out;
+}
+// A side picked further in (a choice inside this option's beats).
+function sideLater(beats) {
+  for (const x of Array.isArray(beats) ? beats : [beats]) {
+    if (Array.isArray(x)) { if (sideLater(x)) return true; continue; }
+    if (!x || typeof x !== 'object') continue;
+    if (sideIn(x.do)) return true;
+    for (const k of ['then', 'else', 'pass', 'fail']) if (x[k] && sideLater(x[k])) return true;
+    if (Array.isArray(x.choice) && x.choice.some((c) => c && typeof c === 'object' && (sideIn(c.do) || sideLater([c])))) return true;
+  }
+  return false;
+}
+function optionSide(c) {
+  return sideIn(c.do) || (Array.isArray(c.then) ? c.then.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? sideIn(x.do) : null)).find(Boolean) : null) || null;
+}
+function tagChoice(b, after) {
+  const choice = b.choice.map((c) => {
+    if (!c || typeof c !== 'object' || c.tag) return c;
+    const side = optionSide(c);
+    const own = motionsIn([c]);
+    const votes = !!after || own.length > 0;
+    const t = TAG[side || (!votes || sideLater(c.then || []) || sideLater(c.pass || []) ? 'other' : 'abstain')];
+    return { ...c, tag: t[0], tagTone: t[1] };
+  });
+  // Not a vote at all (every option leads somewhere else first): no tags.
+  if (choice.every((c) => !c?.tagTone || c.tagTone === 'other')) return b;
+  return { ...b, choice };
+}
 export function addVotePreviews(beats, inherited = null) {
   if (!Array.isArray(beats)) return beats;
   const out = [];
   for (let i = 0; i < beats.length; i++) {
-    const b = beats[i];
+    let b = beats[i];
     const next = beats[i + 1];
     const after = (typeof next === 'function' && next.mo) || inherited;
     if (b && typeof b === 'object' && Array.isArray(b.choice)) {
       // The motion after the choice, or inside its options (as Head she picks a side and it's voted there).
-      const mos = [after, ...b.choice.flatMap((c) => (Array.isArray(c?.then) ? c.then.filter((x) => typeof x === 'function' && x.mo).map((x) => x.mo) : []))].filter(Boolean);
+      const mos = [after, ...b.choice.flatMap((c) => (c && typeof c === 'object' ? motionsIn([c]) : []))].filter(Boolean);
       const distinct = [...new Map(mos.map((mo) => [mo.id, mo])).values()];
-      for (const mo of distinct) out.push(votePreview(mo, distinct.length > 1));
+      if (distinct.length) {
+        b = tagChoice(b, after);
+        const picks = b.choice.some((c) => c && (c.tagTone === 'for' || c.tagTone === 'against'));
+        if (picks && distinct.length === 1 && distinct[0].title) out.push({ text: `THE MOTION: ${distinct[0].title}`, style: 'sys' });
+        for (const mo of distinct) out.push(votePreview(mo, distinct.length > 1));
+      }
     }
     out.push(b && typeof b === 'object' && !Array.isArray(b) ? walk(b, typeof next === 'function' && next.mo ? next.mo : null) : b);
   }
@@ -517,7 +566,7 @@ export function committeeText(game) {
   const pad = (t, n) => (t.length >= n ? t.slice(0, n) : t + ' '.repeat(n - t.length));
   const head = s.flags.head ? s.name : game.name('spiesskonig');
   out.push(`KÖNIGSSTÄTTEN BAYERN · THE COMMITTEE · ${game.dateShort()}`);
-  out.push(`Head of Estate: ${head}${s.flags.head ? '' : '   (you advise; she decides)'}`);
+  out.push(`Head of Estate: ${head}${s.flags.head ? '' : '   (you advise)'}`);
   out.push('');
   out.push(`${pad('House König', 18)} ${barText(s.m.honor ?? 0)} ${String(Math.round(s.m.honor ?? 0)).padStart(3)}%  your name in the house`);
   out.push('─'.repeat(78));
@@ -562,40 +611,48 @@ export function committeeView(game) {
   const avg = average(game);
   const min = yearMinimum(game);
   const blocks = [];
-  blocks.push({ head: 'KÖNIGSSTÄTTEN BAYERN', sub: `${game.dateShort()} · Head of Estate: ${head}${s.flags.head ? '' : ' (you advise; she decides)'}` });
+  blocks.push({ head: 'KÖNIGSSTÄTTEN BAYERN', sub: `${game.dateShort()} · Head: ${head}${s.flags.head ? '' : ' · you advise'}` });
   const p = Math.round(s.m.pressure ?? 0);
   blocks.push({ rows: [
-    { label: 'House König', sub: 'Your name in the house', value: s.m.honor ?? 0, right: `${Math.round(s.m.honor ?? 0)}%` },
-    { label: 'Pressure', sub: p >= 75 ? 'Races and the room go much worse. At 100 you break.' : p >= 50 ? 'Races and the room go worse. At 100 you break.' : 'At 50, races and the room go worse. At 100 you break.',
+    { label: 'House König', sub: 'Honor', value: s.m.honor ?? 0, right: `${Math.round(s.m.honor ?? 0)}%` },
+    { label: 'Pressure', sub: p >= 75 ? 'Races and business much worse · 100 breaks you' : p >= 50 ? 'Races and business worse · 100 breaks you' : 'Races and business worse at 50 · 100 breaks you',
       value: p, marks: [50, 75], tone: p >= 50 ? 'down' : null, right: `${p}`, tag: p >= 75 ? '75+' : p >= 50 ? '50+' : null, tagTone: 'down' },
   ] });
-  blocks.push({ head: 'THE EIGHT HOUSES', sub: `Average ${avg.toFixed(1)}% · Approval ${rating(game)} / 10` });
+  const goal = atWar(game) ? `At war: ${WAR_MIN}% at Late December`
+    : min != null ? `Minimum: ${min}% at Late December${avg < min ? ` · ${(min - avg).toFixed(1)} short` : ''}`
+    : s.flags.crowned ? `Goal: ${NINETY}% by Late June ${DEADLINE.year}` : null;
+  blocks.push({ head: 'THE EIGHT HOUSES', sub: `Average ${avg.toFixed(1)}% · Approval ${rating(game)}/10` });
   blocks.push({ rows: HOUSES.map((h) => {
     const v = Math.round(s.m[h.meter] ?? 0);
     const pts = h.major ? (v >= 65 ? 2 : 0) : (v >= 50 ? 1 : 0);
     const rival = HOUSE_BY_ID[RIVAL[h.id]]?.short;
-    const notes = [headName(game, h), h.major ? 'major house' : 'minor house', rival ? `rival of ${rival}` : null, wornOut(game, h.id) ? 'seen to lately' : null].filter(Boolean).join(' · ');
+    const notes = [headName(game, h).split(' ')[0], h.major ? 'major' : null, rival ? `rival ${rival}` : null, wornOut(game, h.id) ? 'seen to' : null].filter(Boolean).join(' · ');
     return { label: h.name, sub: notes, value: v, marks: [h.major ? 65 : 50], tone: sour(game, h.id) ? 'down' : boon(game, h.id) ? 'up' : null,
       right: `${v}%`, tag: pts ? `+${pts}` : sour(game, h.id) ? 'hostile' : boon(game, h.id) ? 'pleased' : null, tagTone: pts || boon(game, h.id) ? 'up' : sour(game, h.id) ? 'down' : null };
   }) });
-  if (atWar(game)) blocks.push({ text: `At war. Keep the houses afloat: a ${WAR_MIN}% average at Late December.`, tone: avg < WAR_MIN ? 'down' : null });
-  else if (min != null) blocks.push({ text: `This year’s minimum: a ${min}% average at Late December.${avg < min ? ` You’re ${(min - avg).toFixed(1)} short.` : ''}`, tone: avg < min ? 'down' : null });
-  else if (s.flags.crowned) blocks.push({ text: `The goal: a ${NINETY}% average by Late June ${DEADLINE.year}.` });
-  blocks.push({ text: `The line on each bar is where a house starts counting: majors give 2 points at 65%, minors 1 point at 50%. Pleased (70%+) houses help; hostile ones (under 25%) act against you. Seeing to a house costs its rival ${RIVAL_COST}, and a house you saw to in the last ${WEAR} turns gives half.`, tone: 'dim' });
+  if (goal) blocks.push({ text: `${goal}.`, tone: (atWar(game) ? avg < WAR_MIN : min != null && avg < min) ? 'down' : null });
+  blocks.push({ text: `Majors score 2 at 65%, minors 1 at 50%. Seeing to one costs its rival ${s.flags.head ? RIVAL_COST : Math.ceil(RIVAL_COST / 2)}. Seen to lately: half.`, tone: 'dim' });
   const goals = goalsThisYear(game);
   if (goals.length) {
-    blocks.push({ head: `THE HOUSES’ RACES FOR ${s.time.year}` });
-    blocks.push({ pre: goals.map((g) => {
-      const st = g.status === 'won' ? '[✓]' : g.status === 'off' ? '[-]' : g.status ? '[✗]' : '[ ]';
-      return `${st} ${HOUSE_BY_ID[g.house].short.padEnd(11)} the ${g.name}${g.status === 'near' ? ' (placed)' : g.status === 'off' ? ' (called off: the war)' : !g.status ? ' (entered)' : ''}`;
-    }).join('\n') });
+    blocks.push({ head: `THE HOUSES’ RACES FOR ${s.time.year}`, sub: 'Win +10 · placed −5 · missed −20' });
+    const ST = { won: ['won', 'up'], near: ['placed', 'down'], missed: ['missed', 'down'], off: ['called off: the war', 'dim'] };
+    blocks.push({ list: goals.map((g) => {
+      const [word, tone] = ST[g.status] || [`entered · ${turnDate(g.turn).label}`, null];
+      return { name: HOUSE_BY_ID[g.house].short, desc: `The ${g.name}`, right: word, tone };
+    }) });
   }
   const mos = (kp(s).motions || []).slice(-4).reverse();
   if (mos.length) {
     blocks.push({ head: 'THE LAST MOTIONS' });
-    blocks.push({ pre: mos.map((m) => `${m.carried ? 'CARRIED' : 'FELL   '}  ${String(m.n ?? '?')}–${8 - (m.n ?? 0)}  ${m.title || m.id}${m.won === true ? '  (your side)' : m.won === false ? '  (against you)' : ''}`).join('\n') });
+    blocks.push({ list: mos.map((m) => {
+      const n = m.n ?? 0;
+      const ag = m.ag ?? 8 - n;
+      const count = `${n}–${ag}${m.ab ? `–${m.ab}` : ''}`;
+      return { name: m.carried ? 'Carried' : 'Fell', desc: m.title || m.id, right: `${count}${m.won === true ? ' · you won' : m.won === false ? ' · you lost' : ''}`,
+        tone: m.won === true ? 'up' : m.won === false ? 'down' : null };
+    }) });
   }
-  if (s.flags.head) blocks.push({ text: `House Treasury: €${Math.round(s.m.treasury ?? 0).toLocaleString()}k${paidThisYear(game) ? ` · paid out ${paidThisYear(game)}× this year, so the next one costs more` : ''}` });
+  if (s.flags.head) blocks.push({ text: `House Treasury: €${Math.round(s.m.treasury ?? 0).toLocaleString()}k${paidThisYear(game) ? ` · paid out ${paidThisYear(game)}× this year, next costs more` : ''}` });
   return { blocks };
 }
 

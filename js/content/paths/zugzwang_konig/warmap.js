@@ -213,7 +213,7 @@ export function frontNews(front) {
   const short = w.next ? ` The line runs short of ${w.next}.` : '';
   if (w.side === 'german') return `The Bundeswehr holds ${w.held}.${short}`;
   if (w.side === 'french') return `The French army holds ${w.held}.${short}`;
-  return 'The line is on the border, along the Rhine, where it started.';
+  return 'The line is on the Rhine, where it started.';
 }
 
 // ── drawing ──
@@ -443,13 +443,13 @@ export function warMapText(game) {
   const ago = f.warFundedAt != null ? s.absTurn - f.warFundedAt : null;
   if (f.warEnd) {
     out.push(f.warEnd === 'german' ? 'THE WAR IS OVER. Germany has won it.' : f.warEnd === 'french' ? 'THE WAR IS OVER. France has won it.' : 'THE WAR IS OVER. There will be talks in Brussels.');
-    out.push(`Front ${Math.round(front)} / 100 · ${months} month${months === 1 ? '' : 's'} of war · ${n} payment${n === 1 ? '' : 's'} toward it.`);
+    out.push(`Front ${Math.round(front)} / 100 · ${months} month${months === 1 ? '' : 's'} · ${n} paid`);
   } else {
     out.push(`Front ${Math.round(front)} / 100 · Month ${months}`);
     out.push(frontNews(front));
-    if (ago != null && ago <= 4) out.push(`Funding: FUNDED, signed ${ago === 0 ? 'this turn' : `${ago} turn${ago === 1 ? '' : 's'} ago`} · ${n} payment${n === 1 ? '' : 's'} so far · months lean German · Beowulf holds.`);
-    else out.push(`Funding: NONE in the last two months · ${n} payment${n === 1 ? '' : 's'} so far · months lean French · Beowulf decays.`);
-    out.push('It ends at Reims (100) or Munich (0).');
+    if (ago != null && ago < 4) out.push(`Funded: ${4 - ago} more turn${4 - ago === 1 ? '' : 's'} · ${n} paid · even odds · Beowulf holds`);
+    else out.push(`Not funded · ${n} paid · the turns lean French · Beowulf slips`);
+    out.push('Reims 100 · Munich 0');
   }
   return out.map((l) => l.trimEnd()).join('\n');
 }
@@ -692,14 +692,11 @@ export function warMapView(game) {
   const ago = f.warFundedAt != null ? s.absTurn - f.warFundedAt : null;
   const blocks = [{ canvas: drawWarMap(game), height: 640, alt: `War map. Front ${Math.round(front)} of 100. ${frontNews(front)}` }];
   if (f.warEnd) {
-    blocks.push({ head: 'THE WAR IS OVER', sub: `${months} month${months === 1 ? '' : 's'} · ${n} payment${n === 1 ? '' : 's'} toward it` });
+    blocks.push({ head: 'THE WAR IS OVER', sub: `${months} month${months === 1 ? '' : 's'} · ${n} paid` });
     blocks.push({ text: f.warEnd === 'german' ? 'Germany has won it.' : f.warEnd === 'french' ? 'France has won it.' : 'There will be talks in Brussels.' });
   } else {
-    blocks.push({ head: `MONTH ${months}`, sub: `Front ${Math.round(front)} / 100 · it ends at Reims (100) or Munich (0)` });
+    blocks.push({ head: `MONTH ${months}`, sub: `Front ${Math.round(front)} / 100 · Reims 100 · Munich 0` });
     blocks.push({ text: frontNews(front) });
-    blocks.push(ago != null && ago < 4
-      ? { text: `Funded: signed ${ago === 0 ? 'this turn' : `${ago} turn${ago === 1 ? '' : 's'} ago`}, good for ${4 - ago} more turn${4 - ago === 1 ? '' : 's'}. ${n} payment${n === 1 ? '' : 's'} so far. The turns come out about even, and House Beowulf holds. Orders and knights tip them.`, tone: 'up' }
-      : { text: `Not funded for the next turn (${n} payment${n === 1 ? '' : 's'} so far). Unfunded, the turns lean French, and House Beowulf slips. One payment funds four turns.`, tone: 'down' });
   }
   // The council: the turn's order, the knights, her visits (features/war_council.js; PLAN §5, 139–142).
   blocks.push(...councilBlocks(game));

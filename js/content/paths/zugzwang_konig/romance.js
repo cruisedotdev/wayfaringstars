@@ -974,7 +974,7 @@ const CAV_POST = [
           ] },
         { text: '“That isn’t on the agenda.”', hint: 'Geriat down a little.', do: { m: { hGeriat: -1 } },
           then: ['hedwig: Of course. Of course not. Forgive me.', 'She writes something in the margin of her agenda. You can see her pencil moving from the head of the table.'] },
-        { text: 'Let it go.', hint: 'Geriat up a little. Self-worth down.', do: { m: { hGeriat: 1, stress: 6, worth: -1 } },
+        { text: 'Let it go.', hint: 'Geriat up a little. Stress up. Self-worth down.', do: { m: { hGeriat: 1, stress: 6, worth: -1 } },
           then: ['You move on to the next item. Geriat nods, satisfied, as if you’d answered.', 'That night Caviar asks how the session went. You tell her it was about the kitchens.'] },
       ] },
     ],

@@ -89,7 +89,7 @@ const HOME = [
       { prompt: 'Something from the house.', choice: [
         { text: 'Send a wreath with the crest on it.', hint: 'Honor up. Beowulf, Fritz down.', do: { m: { honor: 3, hBeowulf: -3, hFritz: -2 } },
           then: ['It goes by courier through Basel, white lilies, with the crest on the card. Nobody writes to say it arrived.'] },
-        { text: 'Have the names entered in the register.', hint: 'Geriat up. Auzmuerzer down. Honor up.', do: { m: { hGeriat: 3, hAuz: -1, honor: 1 } },
+        { text: 'Have the names entered in the register.', hint: 'Geriat, Honor up.', do: { m: { hGeriat: 3, hAuz: -1, honor: 1 } },
           then: ['Hedwig writes them in herself that afternoon, eleven French names on a page of their own, in her best hand. It takes her two hours, and she won’t let anyone else carry the book back down.'] },
         { text: 'Turn it off.', hint: 'Beowulf up.', do: { m: { hBeowulf: 2, hFritz: -1 } },
           then: ['You turn it off before the last name. Hedwig doesn’t say anything. Walburga takes her coat and goes back down to the kitchens.'] },
@@ -146,7 +146,7 @@ const ABROAD = [
       '“Ms. König. You sat at that table for an hour. Then you got up and went out to your car. Who told you to go?”',
       '<3 Your heart is pounding.',
       { prompt: 'Fifteen ambassadors are waiting.', choice: [
-        { text: 'Read Margarethe’s statement.', hint: 'Front +3. Fritz, Beowulf up. Honor down. Pressure up.', do: { m: { front: 3, hFritz: 3, hBeowulf: 2, honor: -3, pressure: 4 } },
+        { text: 'Read Margarethe’s statement.', hint: 'Front +3. Fritz, Beowulf, Pressure up. Honor down.', do: { m: { front: 3, hFritz: 3, hBeowulf: 2, honor: -3, pressure: 4 } },
           then: [
             'You read both pages without looking up. Nobody at the table writes anything down.',
             'The British ambassador thanks you for your time.',
@@ -158,7 +158,7 @@ const ABROAD = [
             'player: I was in the corridor when it started. My ears are bad. I couldn’t tell you whose it was.',
             'Margarethe shuts the folder. The French ambassador writes the name down, and underlines it.',
           ] },
-        { text: '“The house wants talks.”', if: SAVED, hint: 'Venus bond up. Beowulf, Fritz down. Honor up.',
+        { text: '“The house wants talks.”', if: SAVED, hint: 'Venus bond, Honor up. Beowulf, Fritz down.',
           do: { bond: { venus: 3 }, m: { hBeowulf: -4, hFritz: -3, honor: 2 }, flags: { warAsked: true } },
           then: [
             'player: I won’t read this. I came to say one thing. The house wants talks, and so do I.',
@@ -181,7 +181,7 @@ const ABROAD = [
       'A man from the Italian delegation asks if you’d stand in a photograph with his prime minister. Rome is close to Berlin this week, he says, and he’d like the papers to see it.',
       'And a young man from the French delegation wants five minutes, off the record, somewhere without a camera.',
       { prompt: 'You have time for one of them.', choice: [
-        { text: 'Pay for Luxembourg’s tents.', hint: 'Treasury −€80k. Schulz, Asche up. Honor up.', req: { meter: 'treasury', gte: 80 }, lockText: 'The treasury can’t cover it.',
+        { text: 'Pay for Luxembourg’s tents.', hint: 'Treasury −€80k. Schulz, Asche, Honor up.', req: { meter: 'treasury', gte: 80 }, lockText: 'The treasury can’t cover it.',
           do: { m: { treasury: -80, hSchulz: 3, hMuller: -1, hAsche: 2, hLinder: -1, honor: 3 } },
           then: ['You sign for it on the back of his briefing paper. Ottokar has the money in Luxembourg by Friday, and the tents are up along the Moselle by Sunday.'] },
         { text: 'Stand in the Italian photograph.', hint: 'Front +3. Fritz up. Honor down.', do: { m: { front: 3, hFritz: 3, hBeowulf: -1, honor: -2 } },
@@ -217,7 +217,7 @@ const ABROAD = [
           'It takes two days. Four hundred prisoners on each side, through Basel, on the first of the month. Then the Swiss chair asks if the house at Königsstätten has anything to add.',
           'The man from the Foreign Office slides a card across to you. One line, from Berlin: Germany will discuss prisoners.',
           { prompt: 'The chair is waiting.', choice: [
-            { text: 'Ask for talks, out loud.', hint: 'Venus bond up. Beowulf, Fritz down. Honor up.', do: { bond: { venus: 4 }, m: { hBeowulf: -5, hFritz: -2, honor: 3 }, flags: { warAsked: true } },
+            { text: 'Ask for talks, out loud.', hint: 'Venus bond, Honor up. Beowulf, Fritz down.', do: { bond: { venus: 4 }, m: { hBeowulf: -5, hFritz: -2, honor: 3 }, flags: { warAsked: true } },
               then: ['player: The house asks for talks to end the war.', 'The man from the Foreign Office puts his pen down. Across the room Venus is clapping on her own, with her crutches under her arms. The usher asks her to stop, and she doesn’t.'] },
             { text: 'Read Berlin’s card.', hint: 'Fritz up. Venus bond down.', do: { bond: { venus: -3 }, m: { hFritz: 3, hBeowulf: 1 } },
               then: ['player: Germany will discuss prisoners.', 'Venus looks at you across the room for a long time. Then she looks down at her hands.'] },
@@ -231,7 +231,7 @@ const ABROAD = [
           { do: { m: { pressure: 5 } } },
           'The woman from the Red Cross stays. She’s the only person left on that side of the room.',
           { prompt: 'Half the room is empty.', choice: [
-            { text: 'Sign the exchange anyway.', hint: 'Schulz up. Honor up.', do: { m: { hSchulz: 3, hMuller: -1, honor: 2 } },
+            { text: 'Sign the exchange anyway.', hint: 'Schulz, Honor up.', do: { m: { hSchulz: 3, hMuller: -1, honor: 2 } },
               then: ['The Swiss carry the paper round to her side, and she signs for France. Four hundred prisoners on each side, through Basel, on the first of the month.'] },
             { text: 'Walk out too.', hint: 'Beowulf up. Honor down.', do: { m: { hBeowulf: 3, hFritz: -1, honor: -3 } },
               then: ['You get up and walk out of the other door. The man from the Foreign Office stays where he is. The exchange is signed the next week without you.'] },
@@ -258,9 +258,9 @@ const WORLD = [
       'The Bavarian Red Cross writes to every house and school in the state that has a bus. It needs them to get people off the platforms and out to the gyms where they’re sleeping.',
       'ottokar: They ask for both of ours, with drivers, for as long as it lasts. Permit me, Head of Estate. They are the only two buses the house has. If anything happens here, they are how the squires leave.',
       { prompt: 'Two buses, forty-four seats each.', choice: [
-        { text: 'Lend them both.', hint: 'Honor up. Schulz up. Auzmuerzer down.', do: { m: { honor: 3, hSchulz: 2, hMuller: -1, hAuz: -3, hGeriat: 1 } },
+        { text: 'Lend them both.', hint: 'Honor, Schulz up. Auzmuerzer down.', do: { m: { honor: 3, hSchulz: 2, hMuller: -1, hAuz: -3, hGeriat: 1 } },
           then: ['They go down to Munich every night at three and come back at nine, and the drivers sleep in the boot room in the day. Ottokar keeps a binder for every trip, in green.'] },
-        { text: 'Lend one.', hint: 'Honor up a little.', do: { m: { honor: 1 } },
+        { text: 'Lend one.', hint: 'Honor up.', do: { m: { honor: 1 } },
           then: ['ottokar: Very good. The blue one, permit me. It has the better heater.'] },
         { text: 'Keep them here.', hint: 'Auzmuerzer, Beowulf up. Honor down.', do: { m: { hAuz: 3, hGeriat: -1, hBeowulf: 2, hFritz: -1, honor: -2 } },
           then: ['ottokar: I will write to the Red Cross myself.', 'The Abendzeitung has it by Friday. Margarethe leaves the page on your desk, folded open.'] },
@@ -321,7 +321,7 @@ const LATER = [
       'When they’ve gone, Jonas Reiter is waiting outside the study door. Nobody sent him up.',
       'guard: Head of Estate. If it’s six for one, I’ll go.',
       { prompt: 'Six for one.', choice: [
-        { text: 'Send him.', hint: 'Beowulf down a lot. Schulz, Linder up. Honor up.', do: { m: { hBeowulf: -8, hFritz: 1, hSchulz: 4, hMuller: -1, hLinder: 2, honor: 2 }, flags: { warTraded: true } },
+        { text: 'Send him.', hint: 'Schulz, Linder, Honor up. Beowulf down a lot.', do: { m: { hBeowulf: -8, hFritz: 1, hSchulz: 4, hMuller: -1, hLinder: 2, honor: 2 }, flags: { warTraded: true } },
           then: [
             'He goes to Basel on the next bus, in his own coat, with nothing in his hands. Heinrich doesn’t come down to the gate.',
             'The six come back on the same bus a day later. One of them lost her shoes somewhere in France, and she walks up from the gate in her socks.',
@@ -342,7 +342,7 @@ const LATER = [
       'heinrich: Bells at midnight, and the whole house out in the yard to hear them. If the French want a target, that’s the night to give them one.',
       'hedwig: Dear. It’s Christmas.',
       { prompt: 'Midnight.', choice: [
-        { text: 'Ring them.', hint: 'Honor, Geriat up. Beowulf down. Stress down.', do: { m: { honor: 3, hGeriat: 2, hAuz: -1, hBeowulf: -3, hFritz: 1, stress: -3 } },
+        { text: 'Ring them.', hint: 'Honor, Geriat up. Beowulf, Stress down.', do: { m: { honor: 3, hGeriat: 2, hAuz: -1, hBeowulf: -3, hFritz: 1, stress: -3 } },
           then: ['At midnight the two bells go. From the yard you can hear the village church after them, and then one further off, and then another. You stand out there in your coat until the last one stops.'] },
         { text: 'Leave them.', hint: 'Beowulf up.', do: { m: { hBeowulf: 2, hFritz: -1 } },
           then: ['At midnight you hear the village church through the study window, and then one further off. Nothing from the chapel.'] },
@@ -369,7 +369,7 @@ const LATER = [
           ] },
         { text: 'Only the ones who ask.', hint: 'Front +1. Asche down. Beowulf up.', do: { m: { front: 1, hAsche: -2, hBeowulf: 1 } },
           then: ['You put a sheet up on the board outside the dining hall. Twenty-two names are on it by dinner. Ilse crosses two of them out herself, because those girls are fifteen.'] },
-        { text: '“No.”', hint: 'Asche up. Beowulf down a lot. Honor up.', do: { m: { hAsche: 5, hLinder: -1, hBeowulf: -6, hFritz: 1, honor: 2 } },
+        { text: '“No.”', hint: 'Asche, Honor up. Beowulf down a lot.', do: { m: { hAsche: 5, hLinder: -1, hBeowulf: -6, hFritz: 1, honor: 2 } },
           then: ['officer: Then I’ll ask Berlin.', 'player: Ask Berlin.', 'Berlin doesn’t answer him, or you. Heinrich doesn’t speak to you at dinner for a week.'] },
       ] },
     ],
@@ -386,7 +386,7 @@ const LATER = [
       'Then he turns round to you. His aide has one more box.',
       'He says no house in the country has done more for Germany in this war, and he’d like its Head to have the same cross.',
       { prompt: 'The aide opens the box.', choice: [
-        { text: 'Take it.', hint: 'Beowulf, Geriat up. Self-worth up. Honor down.', do: { m: { hBeowulf: 3, hFritz: -1, hGeriat: 2, hAuz: -1, worth: 2, honor: -2 } },
+        { text: 'Take it.', hint: 'Beowulf, Geriat, Self-worth up. Honor down.', do: { m: { hBeowulf: 3, hFritz: -1, hGeriat: 2, hAuz: -1, worth: 2, honor: -2 } },
           then: ['He pins it on your coat. You have to bend down for him to reach.', 'The squires stamp until the windows rattle. It’s on every front page in Germany on Monday, and on France 2 that night with a circle drawn round your face.'] },
         { text: '“Give it to the next knight who comes home.”', hint: 'Honor up. Beowulf down.', do: { m: { honor: 2, hBeowulf: -4, hFritz: 1 } },
           then: ['He looks at you for a second, then closes the box and hands it back to the aide. Heinrich doesn’t look at you for the rest of the afternoon.'] },
@@ -426,9 +426,9 @@ const AFTER_GERMAN = [
       'margarethe: Let Berlin write it. It writes what we tell it anyway. This way it’s Berlin’s name at the bottom.',
       'The man from Berlin looks at you.',
       { prompt: 'His pen is out.', choice: [
-        { text: '“Strasbourg.”', hint: 'Beowulf, Geriat up. Fritz, Auzmuerzer down. Honor down.', do: { m: { hBeowulf: 5, hGeriat: 3, hFritz: -2, hAuz: -2, honor: -3 }, flags: { warTerms: 'alsace' } },
+        { text: '“Strasbourg.”', hint: 'Beowulf, Geriat up. Fritz, Auzmuerzer, Honor down.', do: { m: { hBeowulf: 5, hGeriat: 3, hFritz: -2, hAuz: -2, honor: -3 }, flags: { warTerms: 'alsace' } },
           then: ['He writes it down. Heinrich sits back in his chair for the first time all morning.'] },
-        { text: '“Money for the families. Both sides.”', hint: 'Schulz, Asche up. Beowulf down. Honor up.', do: { m: { hSchulz: 4, hMuller: -1, hAsche: 3, hLinder: -1, hBeowulf: -3, hFritz: 1, honor: 3 }, flags: { warTerms: 'families' } },
+        { text: '“Money for the families. Both sides.”', hint: 'Schulz, Asche, Honor up. Beowulf down.', do: { m: { hSchulz: 4, hMuller: -1, hAsche: 3, hLinder: -1, hBeowulf: -3, hFritz: 1, honor: 3 }, flags: { warTerms: 'families' } },
           then: ['He writes it down. Heinrich asks him to write down as well that House Beowulf was against it, and he does.'] },
         { text: '“Let Berlin write it.”', hint: 'Fritz up. Beowulf down.', do: { m: { hFritz: 4, hBeowulf: -2 }, flags: { warTerms: 'berlin' } },
           then: ['He closes the case. Margarethe walks him out to his car herself, and they talk at the gate for a long time.'] },
@@ -450,7 +450,7 @@ const AFTER_GERMAN = [
           then: ['You burn it in the study grate, both languages. Heinrich hears about it from the girl who cleans the grate, and nods to you at breakfast.'] },
         { text: 'Write down what you saw.', hint: 'Honor up. Beowulf down a lot.', do: { m: { honor: 4, hBeowulf: -8, hFritz: 1 } },
           then: ['You write it by hand, two pages: the corridor, the sound coming flat through the wall, and Heinrich at your ear before anybody fired, telling you to go to the car.', 'You post it yourself, in the village, so nobody at the Institute touches it.'] },
-        { text: 'Hand it to Margarethe’s lawyers.', hint: 'Fritz up. Beowulf down. Honor down.', do: { m: { hFritz: 3, hBeowulf: -1, honor: -2 } },
+        { text: 'Hand it to Margarethe’s lawyers.', hint: 'Fritz up. Beowulf, Honor down.', do: { m: { hFritz: 3, hBeowulf: -1, honor: -2 } },
           then: ['The lawyers answer for you in nine days, forty pages on House Fritz paper. The French police fired first, it says. You read all forty pages, and sign the last one.'] },
       ] },
     ],
@@ -472,7 +472,7 @@ const AFTER_GERMAN = [
       'On the stairs afterwards a woman from the French delegation stops in front of you and says something in French, too quietly for your ears. Then she goes on down.',
       'margarethe: One photograph. Under the portraits. You don’t have to smile.',
       { prompt: 'Fifty-two emperors.', choice: [
-        { text: 'Stand for it.', hint: 'Fritz up. Self-worth up.', do: { m: { hFritz: 3, hBeowulf: -1, worth: 2 } },
+        { text: 'Stand for it.', hint: 'Fritz, Self-worth up.', do: { m: { hFritz: 3, hBeowulf: -1, worth: 2 } },
           then: ['It’s on the front of Bild the next morning: you, a head taller than everyone around you, with Charlemagne over your shoulder.'] },
         { text: 'Leave by the side door.', hint: 'Fritz down.', do: { m: { hFritz: -2 } },
           then: ['margarethe: They’ll use one of the others, then.', 'They do. Bild has you on the front page anyway, at the back of the hall, under the portraits.'] },
@@ -490,7 +490,7 @@ const AFTER_GERMAN = [
       { prompt: 'Sunday.', choice: [
         { text: 'The platform.', hint: 'Fritz up. Beowulf down.', do: { m: { hFritz: 3, hBeowulf: -2 } },
           then: ['You stand behind the Chancellor for two hours in a black coat while the tanks go past, then the trucks, then the regiments on foot. At the end he shakes your hand for the cameras, and holds on to it.'] },
-        { text: 'March with the knights.', hint: 'Beowulf up. Fritz down. Self-worth up.', do: { m: { hBeowulf: 4, hFritz: -2, worth: 2 } },
+        { text: 'March with the knights.', hint: 'Beowulf, Self-worth up. Fritz down.', do: { m: { hBeowulf: 4, hFritz: -2, worth: 2 } },
           then: [
             'You walk at the front of forty knights in the house silks, down the middle of the Ludwigstraße, behind the last of the tanks. Their steel soles on the road are louder than the band.',
             { if: ZANGE, then: ['Zange walks one step behind you the whole way, in her white silks with no crest.'] },
@@ -518,9 +518,9 @@ const AFTER_FRENCH = [
       'Margarethe was on the phone to Berlin for four days to get the third line in. It means the committee goes before a German court. Paris wanted its own.',
       'heinrich: Nobody from this house goes to The Hague. Not while I’m at the gate.',
       { prompt: 'The heads of house are looking at you.', choice: [
-        { text: '“When they send for us, we go. All of us.”', hint: 'Honor up. Beowulf down a lot.', do: { m: { honor: 4, hBeowulf: -8, hFritz: 2 } },
+        { text: '“When they send for us, we go. All of us.”', hint: 'Honor, Fritz up. Beowulf down a lot.', do: { m: { honor: 4, hBeowulf: -8, hFritz: 2 } },
           then: ['Heinrich looks at you for a long time. Then he goes down to the gatehouse, and doesn’t come back up for dinner.'] },
-        { text: '“Hold the gate, Heinrich.”', hint: 'Beowulf up. Honor down.', do: { m: { hBeowulf: 5, hFritz: -2, honor: -3 } },
+        { text: '“Hold the gate, Heinrich.”', hint: 'Beowulf up. Fritz, Honor down.', do: { m: { hBeowulf: 5, hFritz: -2, honor: -3 } },
           then: ['heinrich: Yes, Head of Estate.', 'The guard fill sandbags behind the gate all afternoon, with sand from the indoor track.'] },
         { text: '“Margarethe. Get me Berlin.”', hint: 'Fritz up. Beowulf down.', do: { m: { hFritz: 3, hBeowulf: -2 } },
           then: ['Berlin takes four hours to ring back. The man on the line says Berlin wants it quiet, and nobody on television. He doesn’t say what Berlin wants done with you.'] },
@@ -599,7 +599,7 @@ const AFTER_PEACE = [
       'Heinrich has the names on a card. Walburga stops you at the chapel door before the service.',
       'walburga: Read them yourself. Their mothers want it to be you.',
       { prompt: 'Nine names.', choice: [
-        { text: 'Read them yourself.', hint: 'Schulz up. Honor up.', do: { m: { hSchulz: 3, hMuller: -1, honor: 2 } },
+        { text: 'Read them yourself.', hint: 'Schulz, Honor up.', do: { m: { hSchulz: 3, hMuller: -1, honor: 2 } },
           then: ['You read them from the altar step, slowly, in the order they died. After each one the knights outside stamp once on the cobbles, and you wait for it to stop before you read the next.'] },
         { text: 'Let Heinrich read them.', hint: 'Beowulf up.', do: { m: { hBeowulf: 3, hFritz: -1 } },
           then: ['Heinrich reads them in his parade voice, without looking at the card. He knew all nine. After each one the knights outside stamp once on the cobbles.'] },
@@ -619,10 +619,10 @@ const AFTER_PEACE = [
       'walburga: The house sent the bus.',
       'ottokar: Permit me. The form is ready. I have left the amount blank.',
       { prompt: 'The amount is blank.', choice: [
-        { text: 'Write in €200k.', hint: 'Treasury −€200k. Honor up. Fritz, Schulz up. Beowulf, Geriat down.', req: { meter: 'treasury', gte: 200 }, lockText: 'The treasury can’t cover it.',
+        { text: 'Write in €200k.', hint: 'Treasury −€200k. Honor, Fritz, Schulz up. Beowulf, Geriat down.', req: { meter: 'treasury', gte: 200 }, lockText: 'The treasury can’t cover it.',
           do: { m: { treasury: -200, honor: 4, hFritz: 2, hSchulz: 2, hBeowulf: -3, hGeriat: -2 } },
           then: ['You write it in and sign. Walburga signs under you, then Margarethe, then Ilse. Heinrich and Hedwig don’t sign at all.', 'It’s on the front of Le Monde on Thursday, with the eleven names.'] },
-        { text: 'Write in €50k.', hint: 'Treasury −€50k. Honor up. Fritz up.', req: { meter: 'treasury', gte: 50 }, lockText: 'The treasury can’t cover it.',
+        { text: 'Write in €50k.', hint: 'Treasury −€50k. Honor, Fritz up.', req: { meter: 'treasury', gte: 50 }, lockText: 'The treasury can’t cover it.',
           do: { m: { treasury: -50, honor: 2, hFritz: 1, hBeowulf: -1 } },
           then: ['You write it in and sign. Le Monde puts it on page six.'] },
         { text: 'Tear the form up.', hint: 'Beowulf, Geriat up. Honor down.', do: { m: { hBeowulf: 2, hFritz: -1, hGeriat: 1, hAuz: -1, honor: -2 } },

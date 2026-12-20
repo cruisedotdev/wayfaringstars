@@ -260,9 +260,9 @@ const FLIGHT = [
       'player: I want the splits. I don’t do favors. Ask anyone in my house.',
       'flight: …Ugh. Okay. That’s true. You don’t.',
       { prompt: 'She wants to know what she gets out of it.', choice: [
-        { text: '“Name a price.”', hint: '¥180,000. Flight bond up.', req: { money: { gte: 180000 } }, do: { m: { money: -180000 }, bond: { flight: 5 }, flags: { npFlightGates: 'paid' } },
+        { text: '“Name a price.”', hint: '¥180,000. Flight +5.', req: { money: { gte: 180000 } }, do: { m: { money: -180000 }, bond: { flight: 5 }, flags: { npFlightGates: 'paid' } },
           then: ['flight: A hundred and eighty thousand yen. For parts. My time’s free, because I want to see if it works.', 'You bring it from the bank machine in Fuchū in an envelope. She counts it twice and writes you a receipt, and signs it like a contract.'] },
-        { text: '“You can put it in the yard yourself.”', hint: 'Flight bond up.', do: { bond: { flight: 6 }, flags: { npFlightGates: 'invited', npFlightInvited: true } },
+        { text: '“You can put it in the yard yourself.”', hint: 'Flight +6.', do: { bond: { flight: 6 }, flags: { npFlightGates: 'invited', npFlightInvited: true } },
           then: [
             'player: When it works, you put it in the yard yourself. At the Institute. On a real track.',
             'flight: In Germany?',
@@ -722,10 +722,10 @@ const POST_EVENTS = [
   },
 ];
 
-// ═════════════════════════ THE NEW SYSTEMS (intrigue.js, war_council.js, duels.js) ═════════════════════════
+// ═════════════════════════ THE NEW SYSTEMS (crises.js, war_council.js, duels.js) ═════════════════════════
 
 const TIES = [
-  // The threat (intrigue.js crisis 'threat'): Khan hears about it from Caviar.
+  // The threat (crises.js, 'threat'): Khan hears about it from Caviar.
   {
     id: 'konig.npcs.khan.threat', trigger: 'turn', group: 'npcKhan', priority: 15,
     when: { all: [{ seen: 'konig.intrigue.crisis.threat.1' }, { met: 'khan' }, { here: 'khan' }, { bond: 'khan', gte: 12 }] },
@@ -748,7 +748,7 @@ const TIES = [
       ] },
     ],
   },
-  // The fire (intrigue.js crisis 'fire'): Flora writes from Chiba.
+  // The fire (crises.js, 'fire'): Flora writes from Chiba.
   {
     id: 'konig.npcs.flora.fire', trigger: 'turn', group: 'npcLetters', priority: 12, card: false,
     when: { all: [POST, { seen: 'konig.intrigue.crisis.fire.2' }, { met: 'flora' }] },

@@ -30,7 +30,7 @@ function topName(game) {
 
 export const ENDINGS = [
   { id: 'konig.end.checkmated', tier: 'BAD', priority: 100, title: 'THE CHECKMATED',
-    hint: 'Let your sister take the crown from you at the Krönungsrennen.',
+    hint: 'Lose the crown to your sister at the Krönungsrennen.',
     when: { flag: 'endBy', eq: 'crown' },
     beats: [
       'Your sister crosses the line in front of you.',
@@ -140,7 +140,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.cruel', tier: 'BAD', priority: 90, title: 'THE CRUEL',
-    hint: 'Reach a 90% committee average with House Beowulf at 95%+, Zange on a leash, and nobody at your side.',
+    hint: 'Committee average 90%. Beowulf 95%+. Zange on a leash. No partner.',
     when: { all: [NINETY, { meter: 'hBeowulf', gte: 95 }, { flag: 'zRoute', eq: 'leash' }, { notFlag: 'partner' }] },
     beats: [
       'The committee votes with you now. All eight houses, every time, usually before you’ve finished reading the motion out.',
@@ -168,7 +168,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.canon', tier: 'CANON', priority: 89, title: 'THE NEW AGE KING OF EUROPE',
-    hint: 'Reach a 90% committee average after exposing the satellite school yourself, with Lüft free and on her own, and Venus not at your side.',
+    hint: 'Committee average 90%. Expose the satellite school yourself. Lüft free and on her own. Venus not your partner.',
     when: { all: [NINETY, { flag: 'luftEnd', eq: 'canon' }, { flag: 'zRoute', eq: 'rehab' }, { flag: 'schoolExposed' }, { not: { flag: 'partner', eq: 'venus' } }] },
     beats: [
       'At the last session of the year you put one motion on the table, and you read it out yourself.',
@@ -197,7 +197,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.uniter', tier: 'HIGH HONOR', priority: 88, title: 'THE UNITER',
-    hint: 'Meet every year’s minimum and reach a 90% committee average.',
+    hint: 'Meet every year’s minimum. Committee average 90%.',
     when: NINETY,
     beats: [
       'The ninety comes on a Thursday, in a session about the laundry budget.',
@@ -233,7 +233,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.ungovernable', tier: 'MIDDLE HONOR', priority: 80, title: 'THE UNGOVERNABLE',
-    hint: 'Fail the committee while you’re still World No.1, with someone at your side.',
+    hint: 'Fail the committee as World No.1, with a partner.',
     when: { all: [{ flag: 'endBy', eq: 'fail' }, { flag: 'failWhy', in: ['minimum', 'deadline', 'pressure'] }, { flag: 'partner' }, { rank: 'world', lte: 1 }] },
     beats: [
       'The committee has given up on you, and you’ve given up on the committee.',
@@ -261,7 +261,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.broken', tier: 'BAD', priority: 10, title: 'THE BROKEN',
-    hint: 'Miss a year’s minimum, miss the deadline, lose the vote, drink, or break.',
+    hint: 'Miss a minimum or the deadline, lose the vote, drink, or break.',
     beats: [
       { if: { flag: 'failWhy', eq: 'alcohol' },
         // ── the drink: its own ending ──

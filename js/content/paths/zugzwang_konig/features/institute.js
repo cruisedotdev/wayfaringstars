@@ -77,10 +77,10 @@ const ROUND_TURNS = [5, 7, 9, 11, 13, 15, 17, 19, 21];
 // The regime (set from the window, free). Monthly: rating change, injury chance per knight, league
 // form, the yard's mood, squires washing out; Beowulf likes it hard, Schulz doesn't (every other month).
 export const REGIMES = {
-  steady: { label: 'The usual week', desc: 'Knights improve a little. Few injuries.', rate: 1, hurt: 0.02, form: 0, mood: 0, wash: 1 },
-  drill: { label: 'Hard drill', desc: 'Knights improve fast. More injuries, tired legs in the league, an unhappy yard. Beowulf likes it; Schulz doesn’t.', rate: 3, hurt: 0.06, form: -15, mood: -3, wash: 3, houses: { beowulf: 1, schulz: -1 } },
-  season: { label: 'Race the league', desc: 'Best league form. Knights don’t improve. Some injuries.', rate: 0, hurt: 0.04, form: 20, mood: -1, wash: 1 },
-  light: { label: 'Go easy', desc: 'No injuries and a happy yard, but the knights lose a little and the league suffers. Schulz likes it; Beowulf doesn’t.', rate: -1, hurt: 0, form: -10, mood: 4, wash: 0, houses: { beowulf: -1, schulz: 1 } },
+  steady: { label: 'The usual week', desc: 'Knights improve a little.', rate: 1, hurt: 0.02, form: 0, mood: 0, wash: 1 },
+  drill: { label: 'Hard drill', desc: 'Worse league form. Unhappy yard.', rate: 3, hurt: 0.06, form: -15, mood: -3, wash: 3, houses: { beowulf: 1, schulz: -1 } },
+  season: { label: 'Race the league', desc: 'Best league form.', rate: 0, hurt: 0.04, form: 20, mood: -1, wash: 1 },
+  light: { label: 'Go easy', desc: 'Worse league form. Happy yard.', rate: -1, hurt: 0, form: -10, mood: 4, wash: 0, houses: { beowulf: -1, schulz: 1 } },
 };
 
 const FULL_SQUIRES = 200;
@@ -236,7 +236,7 @@ function leagueRound(game, inst, notes, eff) {
     r.x.pts += POINTS[Math.min(5, i)] || 0;
   });
   L.last = [{ year: s.time.year, round: L.round, venue, place, top: top?.name || null, teams: scored.length }, ...L.last].slice(0, 6);
-  const head = `THE KNIGHTS’ LEAGUE · Round ${L.round} at ${venue}: Königsstätten ${ordinalOf(place)} of ${scored.length}.${top ? ` ${top.name} won the feature.` : ''}`;
+  const head = `KNIGHTS’ LEAGUE · Round ${L.round}, ${venue}: ${ordinalOf(place)} of ${scored.length}.${top ? ` Feature: ${top.name}.` : ''}`;
   if (place === 1) { add(eff, 'honor', 1); add(eff, C.meterOf('beowulf'), 1); notes.push(`${head} Honor +1, Beowulf +1.`); }
   else if (place >= scored.length - 1) { add(eff, 'honor', -1); add(eff, C.meterOf('beowulf'), -1); add(eff, 'pressure', 1); notes.push(`${head} Honor −1, Beowulf −1, Pressure +1.`); }
   else notes.push(head);
@@ -256,8 +256,8 @@ function seasonEnd(game, inst, eff) {
     game.notice(`The knights win the league for ${s.time.year}. Honor +3, Beowulf +3, Geriat +2, Pressure −3.`, 'good');
   } else if (place > Math.ceil(n / 2)) {
     add(eff, 'honor', -3); add(eff, C.meterOf('beowulf'), -2); add(eff, 'pressure', 3);
-    game.notice(`The knights finish ${ordinalOf(place)} in the league for ${s.time.year}. The house hasn’t been that low in years. Honor −3, Beowulf −2, Pressure +3.`, 'bad');
-  } else game.notice(`The knights finish ${ordinalOf(place)} in the league for ${s.time.year}.`, 'info');
+    game.notice(`The knights finish ${ordinalOf(place)} in the ${s.time.year} league. Honor −3, Beowulf −2, Pressure +3.`, 'bad');
+  } else game.notice(`The knights finish ${ordinalOf(place)} in the ${s.time.year} league.`, 'info');
   L.prev = { year: s.time.year, place, table };
 }
 
@@ -272,7 +272,7 @@ function newSeason(game, inst) {
       x.status = 'retired';
       x.retiredYear = s.time.year;
       worldNpc(game, x, 'gone');
-      game.notice(`${x.name} retires from the knights. She’s been one since ${x.since}.`, 'info');
+      game.notice(`${x.name} retires. A knight since ${x.since}.`, 'info');
     }
   }
   inst.league = { year: s.time.year + 1, table: freshTable(), round: 0, last: inst.league.last, champs: inst.league.champs, prev: inst.league.prev };
@@ -293,7 +293,7 @@ function turnStart(game) {
   // At war European racing stops (PLAN §4, 111), and the league with it.
   if (s.time.turn % 2 === 1 && ROUND_TURNS.includes(s.time.turn)) {
     if (!C.atWar(game)) leagueRound(game, inst, notes, eff);
-    else if (!inst.league.off) { inst.league.off = true; notes.push('THE KNIGHTS’ LEAGUE is suspended for the war.'); }
+    else if (!inst.league.off) { inst.league.off = true; notes.push('KNIGHTS’ LEAGUE · Suspended for the war.'); }
   }
   // Hurt knights come back.
   for (const x of inst.knights) if (x.status === 'hurt' && s.absTurn >= (x.until ?? 0)) { x.status = 'active'; delete x.until; }
@@ -320,7 +320,7 @@ function turnEnd(game) {
         hurtNotes.push(x.name);
       }
     }
-    if (hurtNotes.length) game.notice(`${hurtNotes.join(' and ')} ${hurtNotes.length > 1 ? 'are' : 'is'} hurt in training. Out for a few weeks.`, 'bad');
+    if (hurtNotes.length) game.notice(`${hurtNotes.join(' and ')} hurt in training. Out a few weeks.`, 'bad');
     // The yard's mood drifts back toward 55, then the regime moves it.
     inst.mood = Math.max(0, Math.min(100, inst.mood + (inst.mood > 55 ? -1 : inst.mood < 55 ? 1 : 0) + R.mood));
     inst.squires = Math.max(0, inst.squires - R.wash);
@@ -369,7 +369,7 @@ function runPutUp(game, inst, notes) {
     const place = rngFor(game, `putup-place-${p.id}`).int(2, 9);
     sq.rating = Math.min(sq.rating + 6, 760);
     sq.tries = (sq.tries || 0) + 1;
-    notes.push(`${sq.name}, squire of the house, ran ${ordinalOf(place) || `${place}th`} in the ${p.race}.${place <= 3 ? ' Close.' : ''}`);
+    notes.push(`${sq.name} runs ${ordinalOf(place) || `${place}th`} in the ${p.race}. No spurs. Her rating +6.`);
   }
 }
 // The spurs: she's a knight. Off the yard list, onto the roster.
@@ -409,20 +409,20 @@ function dayBeats(game) {
   // Trials: aspirants to squires, refills the yard list.
   choice.push({
     text: atHome ? 'Hold trials.' : 'Ask your grandmother to hold trials.',
-    hint: `Up to ${intake} aspirants made squires. Pick what you look for.${atHome ? '' : ' By letter.'}`,
-    req: { fn: () => trialsOk && intake > 0 }, lockText: intake <= 0 ? 'The squires are at full strength.' : 'You held trials not long ago.',
+    hint: `Squires +${intake}. Yard mood +2.`,
+    req: { fn: () => trialsOk && intake > 0 }, lockText: intake <= 0 ? 'Squires at full strength.' : `Trials again in ${TRIALS_GAP - (s.absTurn - inst.trialsAt)} turn${TRIALS_GAP - (s.absTurn - inst.trialsAt) === 1 ? '' : 's'}.`,
     then: [
       atHome
         ? 'Trials are on the long gallop, in fours, from seven in the morning until the light goes. The aspirants run, and you stand at the rail with Linder and the stopwatch.'
         : 'You write to your grandmother on Sunday night. Her answer comes back by fax on Wednesday, a list of names in her small handwriting, and a question at the bottom.',
       atHome ? null : 'zwischenzug: Who do you want? The fastest, or the houses’ girls? I can’t give you both.',
       { prompt: 'Who do you take?', choice: [
-        { text: 'The fastest, wherever they’re from.', hint: 'Better squires. Some from abroad. Geriat −2, Honor +1.',
+        { text: 'The fastest, wherever they’re from.', hint: `Better squires. Honor +1, Geriat −2, Stress +2${atHome ? ', Energy −10' : ''}.`,
           do: { fn: (ctx) => { trials(ctx.game, 'fast'); }, m: { honor: 1, ...C.H({ geriat: -2 }), stress: 2, ...(atHome ? { energy: -10 } : {}) } },
           then: [atHome
             ? 'You take the fastest, and you don’t look at where they came from. A girl from Kildare cries into her hands at the rail. Hedwig Geriat hears about it before dinner.'
             : 'You fax one word back. Fastest. Your grandmother takes the fastest, and Hedwig Geriat writes to you about it.'] },
-        { text: 'The houses’ girls first.', hint: 'Two houses +3. The squires aren’t as good.',
+        { text: 'The houses’ girls first.', hint: `Two houses +3. Weaker squires. Stress +1${atHome ? ', Energy −10' : ''}.`,
           do: { fn: (ctx) => trials(ctx.game, 'houses'), m: { stress: 1, ...(atHome ? { energy: -10 } : {}) } },
           then: [atHome
             ? 'You take the houses’ girls first and fill the rest with the fastest of what’s left. Two of the heads are on the phone to you before dinner, pleased.'
@@ -436,8 +436,8 @@ function dayBeats(game) {
     const room = knights < MAX_KNIGHTS;
     choice.push({
       text: `Put a squire up for the ${race.name}.`,
-      hint: 'A squire who wins a G1 is a knight. Pick one from the yard.',
-      req: { fn: () => putOk && room }, lockText: !room ? 'The house has all the knights it can pay for.' : inst.putUp ? `${inst.putUp.name} is already entered.` : 'You put a squire up not long ago.',
+      hint: 'If she wins it, she’s a knight.',
+      req: { fn: () => putOk && room }, lockText: !room ? `Knights at the limit (${MAX_KNIGHTS}).` : inst.putUp ? `${inst.putUp.name} is already entered.` : `Again in ${PUT_UP_GAP - (s.absTurn - inst.putUpAt)} turn${PUT_UP_GAP - (s.absTurn - inst.putUpAt) === 1 ? '' : 's'}.`,
       then: [
         atHome
           ? 'The entry has to be in the secretary’s office by Friday. You go down to the yard to look at them first.'
@@ -446,7 +446,7 @@ function dayBeats(game) {
           const p = putUpChance(game, inst, sq);
           return {
             text: `${sq.name} · ${sq.from ? `from ${sq.from}` : `House ${HOUSE_SHORT(sq.house)}`} · ${sq.rating}`,
-            hint: `About ${Math.round(p * 100)}% to win it.${sq.tries ? ` Tried before (${sq.tries}).` : ''}`,
+            hint: `${Math.round(p * 100)}% to win.${sq.tries ? ' Tried before.' : ''} Stress +1.`,
             do: { fn: (ctx) => {
               const g = ctx.game; const i = ensureInstitute(g);
               i.putUp = { id: sq.id, name: sq.name, race: race.name, at: g.state.absTurn + Math.max(1, race.turn - g.state.time.turn), chance: p };
@@ -472,18 +472,18 @@ function dayBeats(game) {
   } });
   const lines = DAY_LINES;
   if (atHome) {
-    choice.push({ text: 'Run with the knights.', hint: 'Knights a little better. Toward Beloved of the Institute. Stress −3, energy −8.',
+    choice.push({ text: 'Run with the knights.', hint: 'Knights’ ratings +1. Stress −3, Energy −8, Pressure −1. Beloved: 1 day.',
       do: { ...dayFor('knights'), m: { stress: -3, energy: -8, pressure: -1 } }, then: [(ctx) => [pickLine(ctx.game, lines.knights)]] });
-    choice.push({ text: 'Drill the squires.', hint: 'The yard’s best get better. Toward Beloved. Stress −3.',
+    choice.push({ text: 'Drill the squires.', hint: 'Best squires +4. Stress −3, Energy −4, Pressure −1. Beloved: 1 day.',
       do: { ...dayFor('squires'), m: { stress: -3, energy: -4, pressure: -1 } }, then: [(ctx) => [pickLine(ctx.game, lines.squires)]] });
-    choice.push({ text: 'Watch the aspirants.', hint: 'Word gets round: more aspirants. Toward Beloved. Stress −3.',
+    choice.push({ text: 'Watch the aspirants.', hint: 'Aspirants +10. Stress −3, Pressure −1. Beloved: 1 day.',
       do: { ...dayFor('aspirants'), m: { stress: -3, pressure: -1 } }, then: [(ctx) => [pickLine(ctx.game, lines.aspirants)]] });
   } else {
-    choice.push({ text: 'Write to the squires.', hint: 'A letter read out at evening drill. Half a day toward Beloved of the Institute. Stress −2.',
+    choice.push({ text: 'Write to the squires.', hint: 'Best squires +4. Stress −2. Beloved: ½ day.',
       do: { ...dayFor('squires'), m: { stress: -2 } }, then: [(ctx) => [pickLine(ctx.game, lines.letter)]] });
-    choice.push({ text: 'Call the knights’ room.', hint: 'Half a day toward Beloved. Stress −2.',
+    choice.push({ text: 'Call the knights’ room.', hint: 'Knights’ ratings +1. Stress −2. Beloved: ½ day.',
       do: { ...dayFor('knights'), m: { stress: -2 } }, then: [(ctx) => [pickLine(ctx.game, lines.call)]] });
-    choice.push({ text: 'Send the aspirants a page of your training diary.', hint: 'Half a day toward Beloved. Stress −1.',
+    choice.push({ text: 'Send the aspirants a page of your training diary.', hint: 'Aspirants +10. Stress −1. Beloved: ½ day.',
       do: { ...dayFor('aspirants'), m: { stress: -1 } }, then: ['You copy out a week of your training diary in Japan, the times and what Linder said about them, and post it to the aspirants’ barracks. Your grandmother writes that they pinned it up by the door, and somebody’s already stolen the second page.'] });
   }
 
@@ -510,7 +510,7 @@ function trials(game, how) {
     const rng = rngFor(game, 'trials');
     const two = rng.shuffle(C.HOUSE_IDS).slice(0, 2);
     for (const h of two) s.m[C.meterOf(h)] = Math.min(100, (s.m[C.meterOf(h)] ?? 0) + 3);
-    return [`${two.map((h) => C.HOUSE_BY_ID[h].short).join(' and ')} have girls in. Both +3.`];
+    return [two.map((h) => `${C.HOUSE_BY_ID[h].short} +3`).join(', ') + '.'];
   }
   return [];
 }
@@ -547,19 +547,35 @@ const DAY_LINES = {
 };
 
 // ── the window ──
+// The regimes' numbers in the window (monthly, per knight; the houses every other month).
+const REGIME_RIGHT = {
+  steady: 'Rating +1 · Injury 2%',
+  drill: 'Rating +3 · Injury 6% · Beowulf +1 · Schulz −1',
+  season: 'Rating 0 · Injury 4%',
+  light: 'Rating −1 · Injury 0% · Beowulf −1 · Schulz +1',
+};
+const fromWord = (x) => (x.house === 'konig' ? 'the Institute' : x.from ? `from ${x.from}` : `House ${HOUSE_SHORT(x.house)}`);
 function instituteView(game) {
   const s = game.state;
   const inst = ensureInstitute(game);
-  const R = REGIMES[inst.regime] || REGIMES.steady;
   const blocks = [];
-  blocks.push({ head: 'THE INSTITUTE', sub: `Königsstätten Bayern · headmistress ${game.name('zwischenzug')}${home(game) ? '' : ' · she runs it while you’re in Japan'}` });
-  blocks.push({ text: `The regime: ${R.label}. ${R.desc}` });
+  blocks.push({ head: 'THE INSTITUTE', sub: `Headmistress: ${game.name('zwischenzug')}${home(game) ? '' : ' · by letter from Japan'}` });
+  // The regime.
+  const acts = Object.fromEntries(regimeActions(game).map((a) => [a.id, a]));
+  blocks.push({ head: 'REGIME', sub: `Now: ${(REGIMES[inst.regime] || REGIMES.steady).label}` });
+  blocks.push({ list: Object.entries(REGIMES).map(([id, R]) => ({
+    name: R.label, desc: R.desc, right: REGIME_RIGHT[id],
+    tone: inst.regime === id ? 'up' : null,
+    act: acts[`regime.${id}`] ? { label: R.label, run: acts[`regime.${id}`].run, off: null } : null,
+  })) });
+  blocks.push({ text: 'Monthly, per knight. Houses every other month. Free to change.', tone: 'dim' });
+  // The knights.
   const counts = ['active', 'hurt', 'front', 'fallen'].map((st) => [st, inst.knights.filter((x) => x.status === st).length]);
   blocks.push({ head: 'THE KNIGHTS', sub: counts.filter(([, n]) => n).map(([st, n]) => `${n} ${st === 'active' ? 'racing' : st === 'front' ? 'at the front' : st}`).join(' · ') });
   const shown = inst.knights.filter((x) => x.status !== 'retired' && x.status !== 'fallen').sort(byRating);
   blocks.push({ rows: shown.map((x) => ({
     label: x.name,
-    sub: [STYLE_WORD[x.style], x.made ? `won her spurs ${x.since}` : `knight since ${x.since}`, x.house === 'konig' ? 'the Institute' : x.from ? `from ${x.from}` : `House ${HOUSE_SHORT(x.house)}`, x.years <= 1 ? 'last season' : null, x.form.length ? `league form ${x.form.join('-')}` : null].filter(Boolean).join(' · '),
+    sub: [STYLE_WORD[x.style], fromWord(x), x.years <= 1 ? 'last season' : null, x.form.length ? `form ${x.form.join('-')}` : null].filter(Boolean).join(' · '),
     value: x.rating, max: 999,
     right: `${x.rating}`,
     tag: x.status === 'active' ? null : x.status === 'front' ? 'front' : x.status === 'hurt' ? 'hurt' : x.status,
@@ -570,41 +586,58 @@ function instituteView(game) {
   if (gone.length) blocks.push({ text: `Fallen: ${gone.map((x) => `${x.name} (${x.why || 'at the front'}, ${x.fellYear})`).join('; ')}.`, tone: 'down' });
   const ret = inst.knights.filter((x) => x.status === 'retired');
   if (ret.length) blocks.push({ text: `Retired: ${ret.map((x) => x.name).join(', ')}.`, tone: 'dim' });
+  // The yard.
+  const thin = inst.squires < 160;
   blocks.push({ head: 'THE YARD' });
   blocks.push({ rows: [
-    { label: 'Squires', sub: inst.squires < 160 ? 'The yard looks thin: Honor −1 a month. Hold trials.' : 'Chosen from the aspirants. A squire who wins a G1 is a knight.', value: inst.squires, max: FULL_SQUIRES, right: `${inst.squires}`, tone: inst.squires < 160 ? 'down' : null },
-    { label: 'Aspirants', sub: 'From the houses, Germany and the rest of Europe. New ones arrive in September.', value: inst.aspirants, max: 1200, right: inst.aspirants.toLocaleString('en-US') },
-    { label: 'The yard’s mood', sub: inst.mood < 40 ? 'Unhappy. The league and the squires’ chances suffer.' : inst.mood >= 70 ? 'Good. It shows on the track.' : 'Ordinary.', value: inst.mood, tone: inst.mood < 40 ? 'down' : inst.mood >= 70 ? 'up' : null, right: `${Math.round(inst.mood)}` },
+    { label: 'Squires', sub: 'Under 160: Honor −1 a month', value: inst.squires, max: FULL_SQUIRES, right: `${inst.squires}`, tone: thin ? 'down' : null },
+    { label: 'Aspirants', sub: 'More each September', value: inst.aspirants, max: 1200, right: inst.aspirants.toLocaleString('en-US') },
+    { label: 'Mood', sub: inst.mood < 40 ? 'Unhappy: worse league form' : inst.mood >= 70 ? 'Good' : 'Ordinary', value: inst.mood, tone: inst.mood < 40 ? 'down' : inst.mood >= 70 ? 'up' : null, right: `${Math.round(inst.mood)}` },
   ] });
   if (inst.yard.length) {
-    blocks.push({ text: 'Worth watching:' });
-    blocks.push({ pre: inst.yard.map((y) => `${y.name.padEnd(18)} ${(y.from ? `from ${y.from}` : `House ${HOUSE_SHORT(y.house)}`).padEnd(20)} ${y.rating}${inst.putUp?.id === y.id ? `   entered: the ${inst.putUp.race}` : ''}`).join('\n') });
+    const p = inst.putUp;
+    blocks.push({ head: 'THE BEST SQUIRES', sub: p ? `${p.name} entered for the ${p.race}` : 'None entered' });
+    blocks.push({ list: inst.yard.map((y) => ({
+      name: y.name, desc: p?.id === y.id ? `${fromWord(y)} · entered` : fromWord(y), right: `${y.rating}`, tone: p?.id === y.id ? 'up' : null,
+    })) });
+    blocks.push({ text: 'A squire who wins a G1 is a knight.', tone: 'dim' });
   }
+  // The league.
   const L = inst.league;
-  blocks.push({ head: 'THE KNIGHTS’ LEAGUE', sub: `Season ${L.year} · ${C.atWar(game) ? 'suspended for the war' : L.round ? `round ${L.round} of ${ROUND_TURNS.length}` : 'starts in March'}${L.champs.length ? ` · champions ${L.champs.join(', ')}` : ''}` });
+  blocks.push({ head: 'THE KNIGHTS’ LEAGUE', sub: `${L.year} · ${C.atWar(game) ? 'suspended for the war' : L.round ? `round ${L.round} of ${ROUND_TURNS.length}` : 'starts in March'}${L.champs.length ? ` · champions ${L.champs.join(', ')}` : ''}` });
   const table = TEAMS.map((t) => [t, L.table[t.id] || 0]).sort((a, b) => b[1] - a[1]);
-  blocks.push({ pre: table.map(([t, p], i) => `${String(i + 1).padStart(2)}. ${t.name.padEnd(15)} ${String(p).padStart(3)}${t.id === 'konig' ? '   ◄' : ''}`).join('\n') });
+  blocks.push({ list: table.map(([t, pts], i) => ({ name: `${i + 1}. ${t.name}`, desc: t.id === 'konig' ? 'your knights' : '', right: `${pts} pt${pts === 1 ? '' : 's'}`, tone: t.id === 'konig' ? 'up' : null })) });
+  blocks.push({ text: 'Champions: Honor +3, Beowulf +3, Geriat +2, Pressure −3. Bottom three: Honor −3, Beowulf −2, Pressure +3.', tone: 'dim' });
   if (L.last.length) {
     blocks.push({ head: 'THE LAST RESULTS' });
-    blocks.push({ pre: L.last.slice(0, 4).map((r) => `${r.year} R${r.round}  ${r.venue.padEnd(18)} ${ordinalOf(r.place)} of ${r.teams}${r.top ? `   feature: ${r.top}` : ''}`).join('\n') });
+    blocks.push({ list: L.last.slice(0, 4).map((r) => ({
+      name: `${r.year} · round ${r.round}`, desc: `${r.venue[0].toUpperCase()}${r.venue.slice(1)}${r.top ? ` · feature: ${r.top}` : ''}`, right: `${ordinalOf(r.place)} of ${r.teams}`,
+      tone: r.place === 1 ? 'up' : r.place >= r.teams - 1 ? 'down' : null,
+    })) });
+    blocks.push({ text: 'First: Honor +1, Beowulf +1. Fifth or sixth: Honor −1, Beowulf −1, Pressure +1.', tone: 'dim' });
   }
+  // Beloved of the Institute.
   const d = inst.days;
-  if (!s.traits.includes('k_beloved')) {
+  if (s.traits.includes('k_beloved')) blocks.push({ head: 'BELOVED OF THE INSTITUTE', sub: 'Honor +1 a month' });
+  else {
     const tot = d.knights + d.squires + d.aspirants;
-    if (tot) blocks.push({ text: `Days with them: ${tot} (knights ${d.knights}, squires ${d.squires}, aspirants ${d.aspirants}).`, tone: 'dim' });
-  } else blocks.push({ text: 'Beloved of the Institute.', tone: 'up' });
+    blocks.push({ head: 'DAYS WITH THEM', sub: `${tot} of ${BELOVED_DAYS} toward Beloved` });
+    blocks.push({ list: ['knights', 'squires', 'aspirants'].map((t) => ({ name: t[0].toUpperCase() + t.slice(1), desc: d[t] >= 2 ? '' : 'needs 2', right: `${d[t]}`, tone: d[t] >= 2 ? 'up' : null })) });
+    blocks.push({ text: `Beloved: ${BELOVED_DAYS} days, 2 with each, yard mood 50+. A letter is half a day.`, tone: 'dim' });
+  }
   return { blocks };
 }
 
 function regimeActions(game) {
   const inst = ensureInstitute(game);
   return Object.entries(REGIMES).filter(([id]) => id !== inst.regime).map(([id, R]) => ({
+    id: `regime.${id}`, inline: true,
     label: `Regime: ${R.label}`,
     run: (g) => {
       const i = ensureInstitute(g);
       i.regime = id;
       i.regimeSince = g.state.absTurn;
-      return home(g) ? `The regime is now: ${R.label}.` : `You write to your grandmother. The regime is now: ${R.label}.`;
+      return home(g) ? `Regime: ${R.label}.` : `Regime: ${R.label}, by letter.`;
     },
   }));
 }
@@ -660,7 +693,7 @@ export default {
     belovedEvent,
   ],
   actions: [
-    { id: 'institute', label: 'The Institute', title: 'THE INSTITUTE', desc: 'Trials, a squire up for a G1, or a day with the knights. Costs the day.', req: { not: { phase: 'pre' } }, event: 'konig.institute.day' },
+    { id: 'institute', label: 'The Institute', title: 'THE INSTITUTE', desc: 'Trials, a squire for a G1, or a day with them. Costs the day.', req: { not: { phase: 'pre' } }, event: 'konig.institute.day' },
   ],
   panels: [
     { id: 'institute', label: 'Institute', desc: 'The knights, the yard, the league.', when: { not: { phase: 'pre' } }, title: 'THE INSTITUTE', render: instituteView, actions: regimeActions },
@@ -670,7 +703,7 @@ export default {
     k_beloved: {
       name: 'Beloved of the Institute',
       kind: 'gift',
-      desc: 'The knights, the squires and the aspirants are yours. Honor +1 every month, and the squires come out for you.',
+      desc: 'Honor +1 a month. The squires come out for you.',
     },
   },
 };

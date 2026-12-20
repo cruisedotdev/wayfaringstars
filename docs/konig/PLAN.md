@@ -297,3 +297,14 @@ and "she needs flair". The war snails along and she only watches the front. Answ
   in 3; the plain bot loses most. Plain bot: about 1 good ending in 16. Each module's share (good
   endings with it switched off, of 40): Institute + duels 7 → 18, spotlight → 12, intrigue → 12,
   chess → 6 (measured before the integration changes).
+- Leverage cut and archived (archive/konig-leverage/) at the user's request; the crises stay in features/crises.js.
+
+### After the round-three playtest (Soup's notes)
+
+- **Votes:** more for than against carries a motion; a tie (for = against) goes to the Head. A house
+  abstains when its nature is against her side but it sits within 15 of the line where it would follow
+  her, and as Head a house with no stake abstains at 35–49%. With nobody abstaining it's the old
+  five-of-eight rule. The count plays as a hemicycle (ui/vote.js); every vote choice is tagged In
+  Support / Against / Abstain / Other, and the motion's title shows before the choice.
+- **UI text:** hints say only what a choice costs or changes; König's windows are tables with their
+  buttons in the rows (brief: docs/konig/UI_TEXT_BRIEF.md).

@@ -160,7 +160,7 @@ export default {
   hideActions: ['work'],
   // Sleepless (features/traits.js): some days, one more action.
   extraAction: (game) => FEATURES.some((f) => f.extraAction?.(game)),
-  extraActionText: 'You’re not tired. You should be. There’s time for one more thing.',
+  extraActionText: 'You’re not tired. One more action today.',
   scopedChatter: true,
   // Shared events written for Lüft's life (her ears, Hisame, the stairs from below); discs keep them.
   skipShared: ['out.shrine', 'out.library', 'out.arcade', 'train.trainer', 'rest.nightmare'],
@@ -266,12 +266,12 @@ export default {
   goneAfterRetire: ['flora', 'caviar'],
 
   meters: {
-    honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 60, desc: 'Your name in the house. Under 50 the houses are harder to please; under 30, much harder.' },
+    honor: { label: 'Honor', min: 0, max: 100, display: 'bar', start: 60, desc: 'Your name in the house. Under 50: house gains −15%. Under 30: −30%.' },
     worth: { label: 'Self-worth', min: 0, max: 100, display: 'band', start: 82, onDrop: { pressure: 2 }, gainCurve: { per: 100, floor: 0.2 },
       bands: [[0, 'Hollow'], [15, 'Low'], [30, 'Shaky'], [45, 'Steady'], [60, 'Sure'], [75, 'Proud']],
-      desc: 'High, for now. Under 30, wins don’t raise it. Each point lost adds 2 Pressure.' },
-    pressure: { label: 'Pressure', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100, you break. Builds every turn from unhappy houses and the chair, and hits hard on losses, lost motions and bad sessions. 50+: races and the room go worse; 75+: much worse. Eases with wins, rest, quiet, the people you love, and calm.' },
-    treasury: { label: 'Treasury', min: -500, max: 99999, display: 'value', unit: '€', k: true, start: 600, show: { flag: 'head' }, danger: true, desc: 'The House Treasury, in thousands of euros. The houses’ dues come in monthly; projects, the war and Zange go out.' },
+      desc: 'Under 30, wins don’t raise it. Each point lost: Pressure +2.' },
+    pressure: { label: 'Pressure', min: 0, max: 100, display: 'bar', start: 0, danger: true, desc: 'At 100 you break. Rises with unhappy houses, the chair, losses and lost votes. 50+: races and business worse. 75+: much worse. Wins, rest, quiet and the people you love ease it.' },
+    treasury: { label: 'Treasury', min: -500, max: 99999, display: 'value', unit: '€', k: true, start: 600, show: { flag: 'head' }, danger: true, desc: 'In thousands of euros. Dues come in monthly. Projects, the war and Zange go out.' },
     front: { label: 'Front', min: 0, max: 100, display: 'bar', start: 50, show: { flag: 'warOn' }, desc: '0 is a French victory, 100 a German one.' },
     ...C.houseMeters(),
   },
@@ -365,7 +365,7 @@ export default {
   panels: [
     { id: 'committee', label: 'Committee', desc: 'Every house, the average, the rating.', when: { not: { phase: 'pre' } }, title: 'THE COMMITTEE', render: C.committeeView },
     // Its buttons (funding, the turn's order, the knights) are features/war_council.js's (PLAN §5, 139–140).
-    { id: 'war', label: 'War Map', desc: 'The front. Fund the army, give the turn’s order, send the knights.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapView,
+    { id: 'war', label: 'War Map', desc: 'Funding, orders, the knights.', when: { flag: 'warOn' }, title: 'THE FOURTH FRANCO-GERMAN WAR', render: warMapView,
       actions: (game) => warActions(game) },
     ...all('panels'),
   ],

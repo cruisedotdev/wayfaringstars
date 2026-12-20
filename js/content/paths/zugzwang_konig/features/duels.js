@@ -75,8 +75,8 @@ function duelRace(game, ch) {
     const order = new SeededRNG(`duel-gate-${s.seed}-${s.absTurn}`).next() < 0.5 ? [me, them] : [them, me];
     sim = new RaceSim(game, race, order, `duel-${s.seed}-${s.absTurn}-${ch.id}`);
     const lines = [];
-    if (ran && !misses) lines.push({ text: 'Your heart settles before the gates open. You’re calm.', style: 'sys' });
-    else if (misses >= 3) lines.push({ text: 'You go into the gate with your heart all over the place.', style: 'sys' });
+    if (ran && !misses) lines.push({ text: 'Clean heartbeat: stats +3%.', style: 'sys' });
+    else if (misses >= 3) lines.push({ text: 'Bad heartbeat: stats −3%.', style: 'sys' });
     return [...lines, ...segment(0)];
   };
   // The sim's commentators are Japan Racing Live's; here it's only the two of you. Keep what it says
@@ -171,7 +171,7 @@ function challenge(id, when, intro) {
       return [
         ...intro(g, ch),
         { prompt: 'Kampfrennen?', choice: [
-          { text: fly ? 'Accept. Fly home for it.' : 'Accept.', hint: `Costs the day${fly ? ', and the flight: energy −20' : ''}. Win: ${h.short} +12, Honor +3, Pressure −5. Lose: ${h.short} −6, Honor −4, Pressure +4.`,
+          { text: fly ? 'Accept. Fly home for it.' : 'Accept.', hint: `Costs the day. Energy −${fly ? 20 : 10}, Stress +3. Win: ${h.short} +12, Honor +3, Pressure −5, Self-worth +1${ch.knight ? ', yard mood +10' : ''}. Lose: ${h.short} −6, Honor −4, Pressure +4, Self-worth −2${ch.knight ? ', yard mood −10' : ''}.`,
             do: { lose: 'day', m: { energy: fly ? -20 : -10, stress: 3 } },
             then: [fly ? 'You fly home on Friday night and land in Munich on Saturday morning. Linder flies with you.' : null, ...duelRace(g, ch)].filter(Boolean) },
           { text: 'Refuse.', hint: `${h.short} −8, Honor −3, Pressure +4.`,

@@ -57,17 +57,25 @@ export const WAR = {
 };
 export const OPS = {
   push: { label: 'Push', e: 0.12, gw: 1.4, fw: 1.25, risk: 2, cost: { treasury: 25 }, pressure: 1,
-    hint: 'The next turn leans German, and swings farther both ways. Treasury −€25k, Pressure +1. Knights at the front at twice the risk.' },
+    hint: 'Leans German, bigger swings. Treasury −€25k. Pressure +1. Knight risk ×2.' },
   hold: { label: 'Hold', e: 0, gw: 0.8, fw: 0.85,
-    hint: 'Smaller swings both ways. Free. (What the generals do with no order.)' },
+    hint: 'Smaller swings. Free.' },
   supply: { label: 'Cut their supply', e: 0.03, gw: 1, fw: 0.9, next: 0.12, cost: { treasury: 20 }, houses: { auzmuerzer: -2 },
-    hint: 'Pays off the turn after: that turn leans German (not if it’s another supply order). Treasury −€20k, Auzmuerzer −2.' },
+    hint: 'The turn after leans German. Treasury −€20k. Auzmuerzer −2.' },
   raid: { label: 'Raid', e: 0.09, gw: 1, fw: 1, bonus: 3, needsKnight: true,
-    hint: 'Needs a knight at the front. Leans German, front +3 on a good turn. One time in four a knight doesn’t come back.' },
+    hint: 'Leans German. Good turn: front +3. May cost a knight.' },
   talks: { label: 'Talks through Brussels', e: 0, pg: -0.08, pf: -0.15, gw: 0.8, fw: 0.5, pressure: -2, houses: { fritz: 2, beowulf: -3 },
-    hint: 'Fewer losses, fewer gains. Pressure −2, Fritz +2, Beowulf −3.' },
+    hint: 'Smaller losses, smaller gains. Pressure −2. Fritz +2. Beowulf −3.' },
 };
 const OP_ORDER = ['push', 'hold', 'supply', 'raid', 'talks'];
+// The War Map's table: what each order does, and what it costs.
+const OP_ROW = {
+  push: ['Leans German. Bigger swings. Knight risk ×2.', 'Treasury −€25k · Pressure +1'],
+  hold: ['Smaller swings.', 'Free'],
+  supply: ['The turn after leans German.', 'Treasury −€20k · Auzmuerzer −2'],
+  raid: ['Leans German. Good turn: front +3. May cost a knight.', 'Needs a knight there'],
+  talks: ['Smaller losses, smaller gains.', 'Pressure −2 · Fritz +2 · Beowulf −3'],
+};
 
 // ───────────────────────── the knights (features/institute.js) ─────────────────────────
 // The Institute's API when it's there; otherwise a small roster of our own (s.kp.council.fb).
@@ -98,7 +106,7 @@ function knightFalls(game, why) {
   if (!list.length) return null;
   const x = list[Math.floor(new SeededRNG(`fbfall-${game.state.seed}-${game.state.absTurn}`).next() * list.length)];
   x.status = 'fallen';
-  game.notice(`${x.name}, a knight of the house, is killed ${why}.`, 'bad');
+  game.notice(`${x.name}, a knight, is killed ${why}.`, 'bad');
   return x;
 }
 function bringHome(game) {
@@ -113,6 +121,7 @@ const SQ_FIRST = ['Lena', 'Mia', 'Anna', 'Lea', 'Marie', 'Sophie', 'Katrin', 'Ju
 const SQ_LAST = ['Hartmann', 'Vogt', 'Kessler', 'Lorenz', 'Baumann', 'Krämer', 'Sommer', 'Graf', 'Ziegler', 'Haas', 'Pohl', 'Brandl', 'Huber', 'Fuchs', 'Lang', 'Moser'];
 const where = (s) => frontWhere(s.m.front ?? 50).held || 'the Rhine';
 const KIND_WORD = { german: 'a good turn', stalemate: 'nobody moved', french: 'a bad turn' };
+const plus = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 export function councilRoll(game) {
   const s = game.state;
@@ -127,7 +136,7 @@ export function councilRoll(game) {
   if (!C.atWar(game)) return null;
   const n = turnsIn(s);
   // The war's first turn (Strasbourg): no roll yet.
-  if (n <= 0) { s.turnNotes.push('COUNCIL · From next turn you give the army one order a turn, from the War Map. With none, the generals hold.'); return null; }
+  if (n <= 0) { s.turnNotes.push('COUNCIL · One order a turn, from the War Map. None: the generals hold.'); return null; }
   // Venus saved: the peace comes (mech.js), nobody rolls.
   if (f.venusSaved && n >= PEACE_AT) return null;
   if (k.month?.abs === s.absTurn) return null;
@@ -154,7 +163,7 @@ export function councilRoll(game) {
   k.boost = 0;
   // How the turn went lands on her a little.
   eff.m.pressure = kind === 'german' ? -2 : kind === 'french' ? 1 : 0;
-  s.turnNotes.push(`FRONT · ${k.month.ordered ? op.label : 'Hold (no order)'}: ${KIND_WORD[kind]}. ${delta > 0 ? '+' : ''}${delta}.`);
+  s.turnNotes.push(`FRONT · ${k.month.ordered ? op.label : 'Hold (no order)'}: ${KIND_WORD[kind]}, ${plus(delta)}.`);
   // Who doesn't come back. One knight a turn at most.
   const risk = op.risk || 1;
   const pk = Math.min(0.6, kn * WAR.knightRisk * risk + (id === 'raid' && kn ? WAR.raidRisk : 0));
@@ -182,7 +191,7 @@ export function councilRoll(game) {
     const h = rng.pick(C.HOUSES);
     eff.m.pressure += 2;
     eff.m[h.meter] = (eff.m[h.meter] || 0) - 2;
-    s.turnNotes.push(`THE LISTS · ${dead === 1 ? 'A squire' : 'Two squires'} of the house killed near ${where(s)}: ${names.join(' and ')}. ${h.short} −2.`);
+    s.turnNotes.push(`THE LISTS · ${dead === 1 ? 'A squire' : 'Two squires'} killed near ${where(s)}: ${names.join(' and ')}. Pressure +2. ${h.short} −2.`);
     break;
   }
   if (!eff.m.pressure) delete eff.m.pressure;
@@ -195,7 +204,7 @@ function councilNote(game) {
   if (!C.atWar(game) || turnsIn(s) <= 0) return;
   if (s.flags.venusSaved && turnsIn(s) >= PEACE_AT) return;
   const k = K(s);
-  if (!k.op) s.turnNotes.push('COUNCIL · No order for this turn yet. Give one from the War Map, or the generals hold.');
+  if (!k.op) s.turnNotes.push('COUNCIL · No order yet: the generals hold.');
 }
 
 // ───────────────────────── orders (the War Map's buttons; the council scenes) ─────────────────────────
@@ -204,15 +213,15 @@ export function giveOrder(game, id) {
   const k = K(s);
   const op = OPS[id];
   if (!C.atWar(game)) return 'There’s no war.';
-  if (k.op) return `You already gave this turn’s order: ${OPS[k.op].label}.`;
-  if (op.needsKnight && !knightsAtFront(game).length) return 'A raid needs a knight at the front. Send some first.';
+  if (k.op) return `Already ordered: ${OPS[k.op].label}.`;
+  if (op.needsKnight && !knightsAtFront(game).length) return 'Needs a knight at the front.';
   if (op.cost?.treasury && (s.m.treasury ?? 0) < op.cost.treasury) return 'The treasury can’t cover it.';
   k.op = id;
   const bits = [];
   if (op.cost?.treasury) { s.m.treasury -= op.cost.treasury; bits.push(`Treasury −€${op.cost.treasury}k`); }
   if (op.pressure) { game.addMeter('pressure', op.pressure); bits.push(`Pressure ${op.pressure > 0 ? '+' : ''}${op.pressure}`); }
   for (const [h, v] of Object.entries(op.houses || {})) { game.addMeter(C.meterOf(h), v); bits.push(`${C.HOUSE_BY_ID[h].short} ${v > 0 ? '+' : ''}${v}`); }
-  return `Order for this turn: ${op.label}.${bits.length ? ` ${bits.join(', ')}.` : ''}`;
+  return `Order: ${op.label}.${bits.length ? ` ${bits.join('. ')}.` : ''}`;
 }
 // The order as a scene choice: `do` for a { text, hint, do } option.
 const orderDo = (id) => ({ fn: (ctx) => { const t = giveOrder(ctx.game, id); return t ? [t] : []; } });
@@ -225,19 +234,19 @@ function sendTwo(game) {
   const s = game.state;
   if (!C.atWar(game)) return 'There’s no war.';
   const out = sendKnights(game, 2);
-  if (!out.length) return 'There are no knights left to send.';
+  if (!out.length) return 'No knights left.';
   if (!s.flags.wcKnightsSent) { s.flags.wcKnightsSent = true; s.queue.push({ id: 'konig.wc.knights.go', at: s.absTurn + 1 }); }
-  return `${out.map((x) => x.name).join(' and ')} ${out.length === 1 ? 'goes' : 'go'} to the front. ${knightsAtFront(game).length} knights there now.`;
+  return `${out.map((x) => x.name).join(' and ')} ${out.length === 1 ? 'goes' : 'go'} to the front. ${knightsAtFront(game).length} there now.`;
 }
 function sendCompany(game) {
   const k = K(game.state);
   if (!C.atWar(game)) return 'There’s no war.';
-  if ((k.squads || 0) >= WAR.squadMax) return 'Both companies of squires are already at the front.';
+  if ((k.squads || 0) >= WAR.squadMax) return 'Both companies are already there.';
   // The Institute keeps the count of squires (features/institute.js), when it's there.
-  if (typeof INST.sendSquires === 'function' && INST.sendSquires(game, WAR.squadSize) === 0) return 'There aren’t enough squires left in the yard.';
+  if (typeof INST.sendSquires === 'function' && INST.sendSquires(game, WAR.squadSize) === 0) return 'Not enough squires left.';
   k.squads = (k.squads || 0) + 1;
   game.addMeter('hAsche', -2);
-  return `A company of ${WAR.squadSize} squires goes to the front as runners and stretcher bearers. Asche −2.`;
+  return `${WAR.squadSize} squires go to the front. Asche −2.`;
 }
 
 // The War Map's buttons (index.js panels: war). Free: they don't spend the day.
@@ -249,21 +258,21 @@ export function warActions(game) {
   const k = K(s);
   const out = [];
   const fundedFor = f.warFundedAt != null ? s.absTurn - f.warFundedAt : 99;
-  out.push({ label: 'Fund from the treasury (€100k)', run: (g) => fundWar(g, 'treasury'),
+  out.push({ id: 'fund.treasury', inline: true, label: 'Fund from the treasury (€100k)', run: (g) => fundWar(g, 'treasury'),
     bot: (g, o) => fundedFor >= 3 && (s.m.treasury ?? 0) >= (o.strong ? 110 : 150) && f.warFundedAt !== s.absTurn });
-  out.push({ label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => fundWar(g, 'personal'),
+  out.push({ id: 'fund.personal', inline: true, label: `Fund from your own money (${fmtMoney(3000000)})`, run: (g) => fundWar(g, 'personal'),
     bot: (g, o) => o.strong && fundedFor >= 3 && (s.m.treasury ?? 0) < 110 && s.m.money >= 3500000 && f.warFundedAt !== s.absTurn });
   if (s.flags.venusSaved && turnsIn(s) >= PEACE_AT) return out;
   if (!k.op) for (const id of OP_ORDER) {
     const op = OPS[id];
     const cost = op.cost?.treasury ? ` (−€${op.cost.treasury}k)` : '';
-    out.push({ label: `Order: ${op.label}${cost}`, run: (g) => giveOrder(g, id), bot: (g, o, r) => botOrder(g, o, r) === id });
+    out.push({ id: `op.${id}`, inline: true, label: `Order: ${op.label}${cost}`, run: (g) => giveOrder(g, id), bot: (g, o, r) => botOrder(g, o, r) === id });
   }
   const free = knightsFree(game).length;
   const there = knightsAtFront(game).length;
-  if (free) out.push({ label: `Send two knights (${free} at home)`, run: sendTwo, bot: (g, o, r) => (o.strong ? there < 4 && (s.m.front ?? 50) < 70 : there < 2 && r < 0.15) });
-  if ((k.squads || 0) < WAR.squadMax) out.push({ label: `Send a company of squires (${WAR.squadSize})`, run: sendCompany, bot: (g, o) => o.strong && (s.m.front ?? 50) < 35 });
-  if (there || k.squads) out.push({ label: 'Bring them home', run: (g) => { bringHome(g); return 'The knights and squires at the front are ordered home.'; }, bot: () => false });
+  if (free) out.push({ id: 'send.knights', inline: true, label: `Send two knights (${free} at home)`, run: sendTwo, bot: (g, o, r) => (o.strong ? there < 4 && (s.m.front ?? 50) < 70 : there < 2 && r < 0.15) });
+  if ((k.squads || 0) < WAR.squadMax) out.push({ id: 'send.squires', inline: true, label: `Send a company of squires (${WAR.squadSize})`, run: sendCompany, bot: (g, o) => o.strong && (s.m.front ?? 50) < 35 });
+  if (there || k.squads) out.push({ id: 'home', inline: true, label: 'Bring them home', run: (g) => { bringHome(g); return 'Everyone at the front comes home.'; }, bot: () => false });
   return out;
 }
 
@@ -293,6 +302,7 @@ function botOrder(game, o, r) {
 // The War Map's council section (warmap.js warMapView).
 export function councilBlocks(game) {
   const s = game.state;
+  const f = s.flags;
   const k = K(s);
   const blocks = [];
   if (!C.atWar(game)) {
@@ -300,22 +310,45 @@ export function councilBlocks(game) {
     if (fallen || k.squiresLost) blocks.push({ text: `The house lost ${fallen} knight${fallen === 1 ? '' : 's'}${k.squiresLost ? ` and ${k.squiresLost} squire${k.squiresLost === 1 ? '' : 's'}` : ''} at the front.`, tone: 'dim' });
     return blocks;
   }
-  const saved = s.flags.venusSaved && turnsIn(s) >= PEACE_AT;
-  blocks.push({ head: 'THE COUNCIL', sub: k.op ? `This turn’s order: ${OPS[k.op].label}` : 'No order this turn yet: the generals hold' });
-  if (k.last) blocks.push({ text: `Last turn: ${k.last.ordered ? OPS[k.last.op].label : 'no order'}, ${KIND_WORD[k.last.kind]} (${k.last.delta > 0 ? '+' : ''}${k.last.delta}).`, tone: k.last.kind === 'german' ? 'up' : k.last.kind === 'french' ? 'down' : null });
-  if (k.next) blocks.push({ text: 'Their supply is cut: the next turn leans German.', tone: 'up' });
+  const acts = Object.fromEntries(warActions(game).map((a) => [a.id, a]));
+  const btn = (id, label, off = null, missing = 'Not now.') => (acts[id] ? { label, run: acts[id].run, off } : { label, run: () => null, off: missing });
+  // Funding.
+  const n = f.warFunds || 0;
+  const ago = f.warFundedAt != null ? s.absTurn - f.warFundedAt : null;
+  const funded = ago != null && ago < 4;
+  const signed = f.warFundedAt === s.absTurn ? 'Signed this turn.' : null;
+  blocks.push({ head: 'FUNDING', sub: funded ? `Funded: ${4 - ago} more turn${4 - ago === 1 ? '' : 's'} · ${n} paid` : `Not funded · ${n} paid` });
+  blocks.push({ list: [
+    { name: 'Treasury', desc: 'Four turns at even odds. Front +2. Beowulf +2.', right: '€100k', act: btn('fund.treasury', 'Fund: treasury', signed || ((s.m.treasury ?? 0) < 100 ? 'Not enough.' : null)) },
+    { name: 'Your money', desc: 'Same as the treasury.', right: fmtMoney(3000000), act: btn('fund.personal', 'Fund: your money', signed || (s.m.money < 3000000 ? 'Not enough.' : null)) },
+    { name: 'Unfunded', desc: 'The turns lean French. Beowulf slips.', tone: funded ? 'dim' : 'down' },
+  ] });
+  // The order.
+  const saved = f.venusSaved && turnsIn(s) >= PEACE_AT;
+  blocks.push({ head: 'ORDERS', sub: k.op ? `This turn: ${OPS[k.op].label}` : saved ? 'The peace is coming' : 'One a turn. None: the generals hold.' });
+  if (k.last) blocks.push({ text: `Last turn: ${k.last.ordered ? OPS[k.last.op].label : 'no order'}, ${KIND_WORD[k.last.kind]} (${plus(k.last.delta)}).`, tone: k.last.kind === 'german' ? 'up' : k.last.kind === 'french' ? 'down' : null });
+  if (!saved) {
+    const there = knightsAtFront(game).length;
+    blocks.push({ list: OP_ORDER.map((id) => ({
+      name: OPS[id].label, desc: OP_ROW[id][0], right: OP_ROW[id][1],
+      tone: k.op === id ? 'up' : k.op ? 'dim' : null,
+      act: k.op ? null : btn(`op.${id}`, OPS[id].label, id === 'raid' && !there ? 'No knight there.' : ((s.m.treasury ?? 0) < (OPS[id].cost?.treasury || 0) ? 'Not enough.' : null)),
+    })) });
+  }
+  if (k.next) blocks.push({ text: 'Supply cut: the next turn leans German.', tone: 'up' });
   if (k.boost) blocks.push({ text: `You went to the front: the next turn leans German${k.boost >= WAR.visitClean ? ', hard' : ''}.`, tone: 'up' });
+  // The knights.
   const there = knightsAtFront(game);
   const lost = k.fallen.length;
-  blocks.push({ text: `At the front: ${there.length ? there.map((x) => x.name).join(', ') : 'no knights'}${k.squads ? `; ${k.squads * WAR.squadSize} squires` : ''}. Fallen: ${lost} knight${lost === 1 ? '' : 's'}${k.squiresLost ? `, ${k.squiresLost} squire${k.squiresLost === 1 ? '' : 's'}` : ''}.` });
-  if (!k.op && !saved) {
-    blocks.push({ head: 'ORDERS', sub: 'one a turn, for the turn after' });
-    for (const id of OP_ORDER) blocks.push({ text: `${OPS[id].label} · ${OPS[id].hint}`, tone: 'dim' });
-  }
-  blocks.push({ head: 'THE KNIGHTS' });
-  blocks.push({ text: `Send two knights · Each knight at the front tilts every turn German (six count). Some don’t come back: Pressure +3, Beowulf and her own house down.`, tone: 'dim' });
-  blocks.push({ text: `Send a company of squires · ${WAR.squadSize} squires, two companies at most. Each tilts every turn German. Squires die: Pressure +2, a house −2. Asche −2 to send.`, tone: 'dim' });
-  blocks.push({ text: 'Go to the Front (a day action) · Energy −25, Pressure +4. A clean heartbeat there: the next turn leans hard German.', tone: 'dim' });
+  blocks.push({ head: 'THE KNIGHTS', sub: `${there.length} at the front · ${k.squads ? `${k.squads * WAR.squadSize} squires · ` : ''}${lost} fallen` });
+  if (there.length) blocks.push({ text: `At the front: ${there.map((x) => x.name).join(', ')}.`, tone: 'dim' });
+  const free = knightsFree(game).length;
+  blocks.push({ list: [
+    { name: 'Two knights', desc: 'Each tilts the turns German. A death: Pressure +3.', right: `${free} at home`, act: btn('send.knights', 'Send two knights', null, 'None left.') },
+    { name: `${WAR.squadSize} squires`, desc: 'Tilt the turns German. Deaths: Pressure +2.', right: `Asche −2 · ${k.squads || 0}/${WAR.squadMax}`, act: btn('send.squires', 'Send squires', null, 'Both there.') },
+    ...(acts.home ? [{ name: 'Home', desc: 'Everyone at the front comes home.', act: btn('home', 'Bring them home') }] : []),
+    { name: 'Go to the Front', desc: 'Day action. Clean heartbeat: the next turn leans hard German.', right: 'Energy −25 · Pressure +4 · Stress +4' },
+  ] });
   return blocks;
 }
 
@@ -343,7 +376,7 @@ const ROOM = {
       orderChoice('supply', '“Go after their supply.”', { then: ['officer: The railways, then. Mr. Auzmuerzer will want to know what we do with his trucks.', 'ottokar: (from the door) He will, permit me.'] }),
       orderChoice('talks', '“Ask for talks.”', { then: ['heinrich: Already.', 'He gets up and leaves the long room. The colonel watches him go, and writes it down anyway.'] }),
     ] },
-    { text: 'From now on the War Map takes one order a turn, for the turn after. With none, the generals hold. You can send knights and squires from there too.', style: 'sys' },
+    { text: 'Give orders and send knights from the War Map.', style: 'sys' },
   ],
 };
 
@@ -384,7 +417,7 @@ const COUNCILS = [
       'knight: Most of us.',
       { prompt: 'She wants to raid it.', choice: [
         orderChoice('raid', '“Go.”', { then: ['knight: Thank you, Head of Estate.', 'The line goes dead before you can say anything else.'] }),
-        { text: '“No. Stay where you are.”', hint: 'Nothing changes.', then: ['knight: Understood.', 'She hangs up.'] },
+        { text: '“No. Stay where you are.”', hint: 'No order.', then: ['knight: Understood.', 'She hangs up.'] },
       ] },
     ],
   }),
@@ -486,16 +519,16 @@ function visitOutcome(ctx, place) {
   (k.visits ||= []).push({ abs: S(ctx).absTurn, place, r });
   if (r === 'clean') return [
     'You don’t flinch. You don’t even turn your head. Afterwards the soldiers who were there tell the ones who weren’t, and by the evening it’s all along the line.',
-    { text: 'The next turn at the front leans hard your way.', style: 'sys' },
+    { text: 'The next turn leans hard German.', style: 'sys' },
   ];
   if (r === 'bad') return [
     'You’re sick behind a truck on the way back to the car. A corporal sees it.',
     { do: { m: { pressure: 2 } } },
-    { text: 'The visit does the front no good.', style: 'sys' },
+    { text: 'No help to the front. Pressure +2.', style: 'sys' },
   ];
   return [
     'You get through it. Your hands don’t stop shaking until you’re in the car.',
-    { text: 'The next turn at the front leans your way a little.', style: 'sys' },
+    { text: 'The next turn leans German a little.', style: 'sys' },
   ];
 }
 const strasbourgHeld = (ctx) => frontWhere(S(ctx).m.front ?? 50).taken.includes('Strasbourg');
@@ -505,7 +538,7 @@ const FRONT_VISIT = {
     'Heinrich doesn’t want you to go. He sends four of his guard with you anyway, and a car with no crest on it.',
     { do: { m: { energy: -25, pressure: 4, stress: 4 } } },
     { prompt: 'Where?', choice: [
-      { text: 'Strasbourg.', hint: 'The city, or the river across from it.',
+      { text: 'Strasbourg.',
         then: [
           { if: { fn: strasbourgHeld },
             then: [
@@ -524,7 +557,7 @@ const FRONT_VISIT = {
           '<3 Your heart is going hard.',
           (ctx) => visitOutcome(ctx, 'strasbourg'),
         ] },
-      { text: 'The Saar.', hint: 'The line along the river, with the knights.',
+      { text: 'The Saar.',
         then: [
           'The line on the Saar is a row of farmhouses and hedges, and holes in the ground between them. The knights of the house have one of the farmhouses.',
           (ctx) => {
@@ -539,7 +572,7 @@ const FRONT_VISIT = {
           '<3 You can hear your heart over it.',
           (ctx) => visitOutcome(ctx, 'saar'),
         ] },
-      { text: 'A field hospital.', hint: 'Behind the line, near Karlsruhe.',
+      { text: 'A field hospital.',
         then: [
           'The field hospital is in a school gym outside Karlsruhe. The beds go right up to the climbing bars on the walls.',
           'You go down the rows with the head nurse. Most of them are young, and most of them are asleep. A boy with both hands bandaged asks if you’re really her, and you say yes.',
@@ -596,13 +629,13 @@ const OFFER = {
         'heinrich: You said no. I heard you. Six months on, she’s still in every photograph with you.',
       ] },
     { prompt: 'Heinrich is waiting.', choice: [
-      { text: '“Do it.”', hint: 'Venus out of racing for three years. This starts a war with France.', do: YES,
+      { text: '“Do it.”', hint: 'Venus out for three years. War with France. Beowulf up.', do: YES,
         then: [
           'heinrich: Good.',
           '<3 You can feel your heart in your neck.',
           'He doesn’t ask if you’re sure. He goes out, and you hear him on the stairs, already on the phone to somebody.',
         ] },
-      { text: '“No.”', hint: 'Beowulf −3. He’ll ask again in six months.', do: { m: { hBeowulf: -3 } },
+      { text: '“No.”', hint: 'Beowulf −3. He asks again in six months.', do: { m: { hBeowulf: -3 } },
         then: ['heinrich: Soft.', 'heinrich: I’ll ask again.'] },
     ] },
   ],
@@ -630,7 +663,7 @@ const HIT = {
 // ── the day action ──
 const ACTIONS = [
   { id: 'front', label: 'Go to the Front', title: 'THE FRONT',
-    desc: 'Energy −25, Pressure +4. A clean heartbeat there: the next turn at the front leans hard your way. Strasbourg, the Saar or a field hospital.',
+    desc: 'Energy −25. Pressure +4. Stress +4. Clean heartbeat: the next turn leans hard German.',
     req: AT_WAR, hide: true, event: 'konig.wc.front',
     // js/sim/bot.js: when a bot goes.
     bot: (game, o, r) => {

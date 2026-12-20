@@ -130,7 +130,7 @@ const TALKS1 = {
     { prompt: 'Heinrich goes to Metz. What does he say there?', choice: [
       { text: '“She was nobody’s. Say that.”', hint: 'Beowulf up. Honor down.', do: { m: { hBeowulf: 4, honor: -3 } },
         then: ['heinrich: That’s what she is.', 'Margarethe writes something down and underlines it twice.'] },
-      { text: '“Say the house is sorry. Then say nothing else.”', hint: 'Fritz up. Beowulf down. Honor up.', do: { m: { hFritz: 3, hBeowulf: -4, honor: 2 } },
+      { text: '“Say the house is sorry. Then say nothing else.”', hint: 'Fritz, Honor up. Beowulf down.', do: { m: { hFritz: 3, hBeowulf: -4, honor: 2 } },
         then: ['heinrich: Once. I’ll say it once.', 'He says it back to you right there, flat, to show you he can.'] },
       { text: '“Let them talk first. Listen.”', hint: 'Müller up.', do: { m: { hMuller: 3 } },
         then: ['konrad: That’s the right opening.', 'heinrich: I know how to listen, Konrad.'] },
@@ -177,9 +177,9 @@ const TALKS2 = {
     'heinrich: He shot a man who put his hands on the house.',
     'heinrich: The French police want him. So does Berlin. I want to know what you want.',
     { prompt: 'The guard’s name is Tobias Kern.', choice: [
-      { text: 'Hand him to the French police.', hint: 'Beowulf down a lot. Fritz up. Honor up.', do: { m: { hBeowulf: -8, hFritz: 4, honor: 3 } },
+      { text: 'Hand him to the French police.', hint: 'Fritz, Honor up. Beowulf down a lot.', do: { m: { hBeowulf: -8, hFritz: 4, honor: 3 } },
         then: ['heinrich: As you like.', 'He drives the boy to the border himself on Friday, at six in the morning, and doesn’t speak to you for two weeks.'] },
-      { text: '“He stays with the house. Nobody gets him.”', hint: 'Beowulf up. Fritz down. Honor down. Pressure up.', do: { m: { hBeowulf: 6, hFritz: -4, honor: -3, pressure: 4 } },
+      { text: '“He stays with the house. Nobody gets him.”', hint: 'Beowulf, Pressure up. Fritz, Honor down.', do: { m: { hBeowulf: 6, hFritz: -4, honor: -3, pressure: 4 } },
         then: ['heinrich: Good.', 'Tobias Kern goes behind the walls of the Institute that night and doesn’t come out again. Berlin asks for him twice, politely, and then stops asking.'] },
     ] },
     { do: { flags: { warStage: 3 }, queue: { id: 'konig.war.press', in: 1 } }, silent: true },
@@ -203,7 +203,7 @@ const PRESS = {
         then: ['margarethe: Thank you. You won’t like Thursday’s.', 'You don’t. Thursday’s Bild has a drawing of a French cockerel with its neck wrung on the front page.'] },
       { text: 'Tell her to stop.', hint: 'Fritz down. Honor up.', do: { m: { hFritz: -5, honor: 2 } },
         then: ['margarethe: I can stop ours. I can’t stop theirs.', 'She stops hers. Versailles doesn’t. By the end of the week the Süddeutsche is asking on page two why the house won’t defend itself.'] },
-      { text: 'Talk to a reporter yourself.', hint: 'Self-worth up. Fritz down. Honor down.', do: { m: { worth: 3, hFritz: -3, honor: -3 } },
+      { text: 'Talk to a reporter yourself.', hint: 'Self-worth up. Fritz, Honor down.', do: { m: { worth: 3, hFritz: -3, honor: -3 } },
         then: [
           { if: JAPAN,
             then: ['You give a man from the Süddeutsche ten minutes in the Tracen lobby. He asks about Venus Paques four different ways.'],
@@ -281,7 +281,7 @@ const STRASBOURG = {
       'You told Heinrich to get her out of your way. This is him doing it, and his guard won’t let you past.',
     ] },
     { prompt: 'Venus is still in there.', choice: [
-      { text: 'Go back for her.', hint: 'Venus lives. Rivalry with her mostly gone. Beowulf, Geriat down. Honor up.', do: SAVE,
+      { text: 'Go back for her.', hint: 'Venus lives. Rivalry mostly gone. Honor, Pressure up. Beowulf, Geriat down.', do: SAVE,
         req: { not: BEOWULF }, lockText: 'Two rifles across the door. You won’t get past them.',
         then: [
           'You go back in.',
@@ -296,7 +296,7 @@ const STRASBOURG = {
           'venus: You came back for me.',
           'You shut the door on her.',
         ] },
-      { text: 'Go to the car.', hint: 'Venus dies. Beowulf up. Self-worth down.', do: LEAVE,
+      { text: 'Go to the car.', hint: 'Venus dies. Beowulf, Pressure up. Self-worth down.', do: LEAVE,
         then: [
           'You go to the car.',
           'Heinrich’s driver has the engine running. Heinrich gets into the front a minute after you, and the car pulls out before his door is shut.',
@@ -524,7 +524,7 @@ const FRENCH = [
       'walburga: I can feed them. Soup, bread, straw in the indoor track. I need you to tell Heinrich to open the gate.',
       'heinrich: Anybody can be in that crowd, Head of Estate. Anybody. Feed them through the bars.',
       { prompt: 'The gate.', choice: [
-        { text: 'Open it.', hint: 'Treasury −€15k. Schulz up. Beowulf down. Honor up.', do: { m: { treasury: -15, hSchulz: 5, hBeowulf: -4, honor: 2 } },
+        { text: 'Open it.', hint: 'Treasury −€15k. Schulz, Honor up. Beowulf down.', do: { m: { treasury: -15, hSchulz: 5, hBeowulf: -4, honor: 2 } },
           then: ['The guard open the gate at noon. Walburga’s people carry the soup out in the big pots from the kitchens, two to a pot, and the line goes all the way down to the village.', 'That night two hundred people sleep on straw in the indoor track.'] },
         { text: 'Feed them through the bars.', hint: 'Treasury −€5k. Beowulf up. Schulz down.', do: { m: { treasury: -5, hBeowulf: 3, hSchulz: -2 } },
           then: ['Walburga passes the bread through the bars herself, one loaf at a time, for three hours. She doesn’t say anything to you about it, then or later.'] },
@@ -570,10 +570,10 @@ const FRENCH = [
       'heinrich: Berlin has asked every house in Bavaria for money. The others are paying. The French are on German soil, Head of Estate, and the Königsstätten name isn’t on that list.',
       'heinrich: My knights are out there in your colors. Pay for their boots.',
       { prompt: 'The Bundeswehr wants money.', choice: [
-        { text: 'Sign for €100k from the treasury.', hint: 'Treasury −€100k. Front +2, Beowulf +2. Funded for two months.', lockText: 'The treasury can’t cover it.',
+        { text: 'Sign for €100k from the treasury.', hint: 'Front +2. Beowulf +2. Funds four turns.', lockText: 'The treasury can’t cover it.',
           req: { meter: 'treasury', gte: 100 }, do: { fn: (ctx) => [fundWar(ctx.game, 'treasury')] },
           then: ['heinrich: Good.', 'He takes the letter with him. Your signature is still wet.'] },
-        { text: FUND_TEXT, hint: 'Front +2, Beowulf +2. Funded for two months.', lockText: 'You don’t have it.',
+        { text: FUND_TEXT, hint: 'Front +2. Beowulf +2. Funds four turns.', lockText: 'You don’t have it.',
           req: { money: { gte: 3000000 } }, do: { fn: (ctx) => [fundWar(ctx.game, 'personal')] },
           then: ['heinrich: Your own?', 'player: My own.', 'He looks at you a moment longer than he needs to, and nods.'] },
         { text: 'Don’t sign.', hint: 'Beowulf down.', do: { m: { hBeowulf: -4 } },
@@ -617,7 +617,7 @@ const REST = [
       { prompt: 'Hannah Schulz is a knight of the house.', choice: [
         { text: 'Take her off the list.', hint: 'Schulz up. Beowulf down.', do: { m: { hSchulz: 6, hBeowulf: -3 } },
           then: ['walburga: Thank you, Head of Estate.', 'Hannah finds out by lunch. For a month she walks past you in the yard without saluting, and you let her.'] },
-        { text: '“She’s a knight. She goes.”', hint: 'Schulz down. Beowulf up. Honor up.', do: { m: { hSchulz: -6, hBeowulf: 3, honor: 2 }, flags: { hannahFront: true } },
+        { text: '“She’s a knight. She goes.”', hint: 'Beowulf, Honor up. Schulz down.', do: { m: { hSchulz: -6, hBeowulf: 3, honor: 2 }, flags: { hannahFront: true } },
           then: ['walburga: Then I hope you’re right about her.', 'Hannah goes on the first bus, on a Tuesday, in her steel soles. Walburga stands at the gate until the bus is out of sight, and then goes back to the kitchens.'] },
       ] },
     ],
@@ -635,7 +635,7 @@ const REST = [
       'margarethe: And then I went to see the Chancellor, and I was very nice to him.',
       'margarethe: He’d like you behind him when he says it. You won’t have to say a word.',
       { prompt: 'Thursday, in Berlin.', choice: [
-        { text: 'Stand behind him.', hint: 'Fritz, Beowulf up. Self-worth up. Honor down.', do: { m: { hFritz: 5, hBeowulf: 3, honor: -3, worth: 2 } },
+        { text: 'Stand behind him.', hint: 'Fritz, Beowulf, Self-worth up. Honor down.', do: { m: { hFritz: 5, hBeowulf: 3, honor: -3, worth: 2 } },
           then: ['You stand behind him in a black coat for twenty minutes. He says provocation four times. Every paper in Europe crops him out of the photo and keeps you.'] },
         { text: '“I train on Thursday.”', hint: 'Fritz down.', do: { m: { hFritz: -4 } },
           then: ['margarethe: Then I’ll stand there.', 'She does. The Chancellor says provocation four times with Margarethe Fritz at his left shoulder, smiling.'] },
@@ -818,7 +818,7 @@ const REST = [
       'player: They listen to Heinrich.',
       'venus: They listen to you. You’re the number one. You carried me out of a hotel on television.',
       { prompt: 'She wants you to ask for talks, in public.', choice: [
-        { text: '“I’ll ask.”', hint: 'Venus bond up. Self-worth up. Beowulf, Fritz down.', do: { bond: { venus: 5 }, m: { hBeowulf: -6, hFritz: -4, worth: 3 }, flags: { warAsked: true } },
+        { text: '“I’ll ask.”', hint: 'Venus bond, Self-worth up. Beowulf, Fritz down.', do: { bond: { venus: 5 }, m: { hBeowulf: -6, hFritz: -4, worth: 3 }, flags: { warAsked: true } },
           then: [
             'venus: Yes..! Oh, thank you. I’m going to fall over again.',
             'Margarethe sets up the interview for Thursday with her mouth shut tight the whole time. You say it on the evening news in one sentence: the house wants talks, and so do you.',
@@ -837,7 +837,7 @@ const REST = [
         else: ['Venus is on French television every other night, on her crutches, asking for talks on her own. She still says your name every time, as if you’d asked with her.'] },
       'Margarethe says the UN wants it in writing from both sides before it calls anybody. From Germany, it has to come from somebody Berlin can’t ignore.',
       { prompt: 'The committee meets on Tuesday.', choice: [
-        { text: 'Put it to the committee.', hint: 'Beowulf down a lot. Geriat down. Asche, Linder, Schulz up. Honor up.',
+        { text: 'Put it to the committee.', hint: 'Asche, Linder, Schulz, Honor up. Beowulf down a lot. Geriat down.',
           then: [
             'You put it to the committee on Tuesday: the house asks Berlin, in writing, for talks with France.',
             'Nobody says anything for a while. Hedwig Geriat takes her glasses off and cleans them.',

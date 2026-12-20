@@ -135,7 +135,7 @@ export default {
       title: 'THE HOUSES’ RACES', sub: 'A fax from Bavaria · January 2002',
       beats: [
         'There’s a fax for you at the dorm office, four pages on house paper. The committee met about you on Thursday. You weren’t there.',
-        '~ Every January, three of the houses each name a race they want you to win that year. Win it, and that house is pleased with you. Lose it, or don’t run it, and they remember.',
+        '~ Every January three houses each name a race for you to win. Win it: that house +10. Second or third: −5. Anything else: −20.',
         housesAsk,
         '~ At the bottom, in pencil, Mother has added a line: “Three is not many. Win them. Breakfast. S.”',
         'player: They could have asked me.',

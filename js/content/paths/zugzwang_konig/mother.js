@@ -360,7 +360,7 @@ const SIGNS = [
       'Under it, in the secretary’s hand: “Dictated by the Head of Estate.”',
       '~ She dictates the committee’s letters. She has never once dictated one of yours.',
       { prompt: 'The letter.', choice: [
-        { text: 'Call Bavaria.', hint: `Money −${fmtMoney(2500)}.`, do: { m: { money: -2500, stress: -2 } },
+        { text: 'Call Bavaria.', hint: `Money −${fmtMoney(2500)}. Stress down.`, do: { m: { money: -2500, stress: -2 } },
           then: [
             'You call the study that evening. She picks up herself, on the first ring.',
             'spiesskonig: I sprained my wrist in the yard. It’s nothing. Linder says your splits are down. Why are your splits down?',
@@ -368,7 +368,7 @@ const SIGNS = [
             'spiesskonig: The right one. Zugzwang. Your splits.',
             'She talks about your splits for ten minutes, and you let her. Her voice is tired.',
           ] },
-        { text: 'Write to your grandmother.', hint: 'She answers by post. Stress up.', do: { m: { stress: 2 } },
+        { text: 'Write to your grandmother.', hint: 'Stress up.', do: { m: { stress: 2 } },
           then: [
             'Your grandmother’s postcards have one chess move on them and nothing else. You write her a letter instead, on house paper, one line: “Is Mother ill?”',
             'Her next postcard comes eleven days later with the move on it, the same as always. Her answer comes the day after, in an envelope, on its own.',
@@ -536,14 +536,14 @@ const AUGUST = [
       'That one is yours now. Nobody else can keep it or end it.',
       'You sit at your desk with a sheet of plain paper and a sheet of house paper. Caviar pretends to be asleep.',
       { prompt: 'Your sister’s oath.', choice: [
-        { text: 'Keep it. Plain paper, in your own hand.', hint: 'Lüft stays sworn to you. Geriat, Beowulf down. Linder, Schulz up. Honor down a little.',
+        { text: 'Keep it. Plain paper, in your own hand.', hint: 'Geriat, Beowulf down. Linder, Schulz up. Honor down a little.',
           do: hm({ geriat: -6, beowulf: -4, linder: 3, schulz: 2 }, { flags: { luftOath: 'renewed' }, m: { honor: -2 } }),
           then: [
             'It takes you four tries. The first three are too long.',
             '~ “I inherit what she gave us. Z.”',
             'You fold it once and slide it under the door of 214 on your way to the car. You don’t knock.',
           ] },
-        { text: 'End it. House paper, with the seal.', hint: 'Lüft is free of the house for good. Geriat, Beowulf up. Linder down. Self-worth down.',
+        { text: 'End it. House paper, with the seal.', hint: 'Geriat, Beowulf up. Linder, Self-worth down.',
           do: hm({ geriat: 6, beowulf: 4, linder: -2 }, { flags: { luftOath: 'revoked' }, m: { worth: -3 } }),
           then: [
             'You write it once, with no crossings-out, the way a document should be written.',
@@ -569,7 +569,7 @@ const AUGUST = [
       'The elders speak, one after another, in the old words: the house, the codex, the blood, the line of König from König Brecher down to her. You count. Forty minutes of elders. Two minutes of her.',
       '<3 Your heart is beating hard enough to feel in your hands.',
       { prompt: 'The secretary looks at you. The Head of Estate may speak, if she wants to. Nobody expects her to.', choice: [
-        { text: 'Stand up and speak.', hint: 'Honor up. Schulz, Linder up. Geriat down.',
+        { text: 'Stand up and speak.', hint: 'Honor, Schulz, Linder up. Geriat down. Stress up.',
           do: hm({ schulz: 4, linder: 3, geriat: -3 }, { m: { honor: 3, stress: 4 } }),
           then: [
             'You stand up. Every head in the chapel turns, because you’re taller than anybody in it, and because nobody thought you would.',
@@ -577,7 +577,7 @@ const AUGUST = [
             'player: She told me she was proud of me and to go again, in the same breath. I never knew which one to answer, so I always answered the second one. I… I should have answered the first one.',
             'You sit down. Walburga Schulz is crying openly in the second pew. Anselm Linder has his hand over his eyes.',
           ] },
-        { text: 'Stay in your pew.', hint: 'Geriat, Beowulf up.',
+        { text: 'Stay in your pew.', hint: 'Geriat, Beowulf up. Stress up.',
           do: hm({ geriat: 3, beowulf: 2 }, { m: { stress: 2 } }),
           then: [
             'You stay where you are, with your hands flat on your knees. The codex doesn’t ask the Head to speak, and you don’t trust what would come out.',
@@ -639,14 +639,14 @@ const AUGUST = [
       'It stops there, halfway across the line.',
       'She never wrote it down for you before. You read it four times. Then you put it in your breast pocket, with the fax.',
       { prompt: 'The clock is still ticking.', choice: [
-        { text: 'Take it down again.', hint: 'Geriat down.', do: hm({ geriat: -3 }, { flags: { studySeen: 'clock' }, m: { stress: -3 } }),
+        { text: 'Take it down again.', hint: 'Geriat, Stress down.', do: hm({ geriat: -3 }, { flags: { studySeen: 'clock' }, m: { stress: -3 } }),
           then: [
             'You stand on her chair, lift the clock off its nail, carry it out into the corridor, and put it on the floor facing the wall.',
             'In the morning you tell the secretary it stays out.',
             'secretary: The elders will ask, Head of Estate.',
             'player: Then they can ask me.',
           ] },
-        { text: 'Leave it.', hint: 'Geriat up.', do: hm({ geriat: 2 }, { flags: { studySeen: 'left' }, m: { stress: 2 } }),
+        { text: 'Leave it.', hint: 'Geriat, Stress up.', do: hm({ geriat: 2 }, { flags: { studySeen: 'left' }, m: { stress: 2 } }),
           then: ['You leave it on the wall. Nobody in this room needs it quiet anymore. You sit at her desk and read the rest of her papers until the bells, and it ticks the whole time.'] },
       ] },
     ],
@@ -902,7 +902,7 @@ const AFTER = [
       'Under the names, in Heinrich’s hand: “They wrote it. I only carried it. H. B.”',
       '~ A knight who won’t follow the Head still follows somebody, and Heinrich Beowulf would be glad to be asked.',
       { prompt: 'Eleven knights want an answer.', choice: [
-        { text: 'Race them. All eleven, at the Galopprennbahn.', hint: 'Lose the day. Energy down. Speed check: Beowulf and Honor up, or down.',
+        { text: 'Race them. All eleven, at the Galopprennbahn.', hint: 'Lose the day. Energy down. Speed check: Beowulf, Honor up or down.',
           do: { flags: { knights: 'raced' }, lose: 'day', m: { energy: -15 } },
           then: [
             { if: PROG, then: ['You fly home on Friday night and land in Munich on Saturday morning. Linder flies with you, and doesn’t ask why.'] },
@@ -922,7 +922,7 @@ const AFTER = [
                 { do: hm({ beowulf: -6 }, { m: { honor: -4, worth: -3, pressure: 2 } }) },
               ] },
           ] },
-        { text: 'Face them. Call them into the long room.', hint: 'Charisma check: Beowulf, Geriat and Honor up, or Beowulf and Honor down.',
+        { text: 'Face them. Call them into the long room.', hint: 'Charisma check: Beowulf, Honor up or down.',
           do: { flags: { knights: 'faced' } },
           then: [
             { if: PROG,
@@ -968,13 +968,13 @@ const AFTER = [
             'margarethe: And quietly, I hope.',
           ] },
         { text: `Pay it from your own winnings. (${fmtMoney(4500000)})`, req: { money: { gte: 4500000 } }, lockText: 'You can’t afford it.',
-          hint: 'Money down. Schulz, Linder, Fritz up. Honor up.', do: hm({ schulz: 5, linder: 3, fritz: 3 }, { m: { money: -4500000, honor: 4 } }),
+          hint: 'Schulz, Linder, Fritz, Honor up.', do: hm({ schulz: 5, linder: 3, fritz: 3 }, { m: { money: -4500000, honor: 4 } }),
           then: [
             'You wire it from your prize account in Tokyo. The bank calls Linder’s office twice to make sure you mean it.',
             'Walburga Schulz faxes you one line on kitchen paper.',
             '~ “Your mother would have done that, and grumbled about it for a month. Thank you, girl.”',
           ] },
-        { text: 'Sell König Brecher’s cup.', hint: 'Treasury +€10k. Geriat down hard. Beowulf down. Honor down.',
+        { text: 'Sell König Brecher’s cup.', hint: 'Treasury +€10k. Auzmuerzer up. Geriat down hard. Beowulf, Honor down.',
           do: hm({ geriat: -12, beowulf: -4, auzmuerzer: 3 }, { flags: { trophySold: true }, m: { treasury: 10, honor: -5 } }),
           then: [
             'The collector sends a van from Zürich. Ottokar signs for it, and the cup leaves the trophy room in a wooden crate.',
@@ -1126,7 +1126,7 @@ const HOME = [
         return [{ prompt: `${listText(out.map((h) => h.name))} stayed away.`, choice: [
           { text: 'Go and see every house that stayed away. Today.', hint: 'Those houses up. Lose the day.', do: { lose: 'day', m: visit },
             then: ['You go round all of them before lunch, on foot, in your coat, one house at a time. Not one of them expected you at the door.'] },
-          { text: 'Have it written into the minutes.', hint: minute.hGeriat < 0 ? 'Those houses down, Geriat only a little. Honor up.' : 'Those houses down. Geriat up. Honor up.', do: { m: { ...minute, honor: 3 } },
+          { text: 'Have it written into the minutes.', hint: minute.hGeriat < 0 ? 'Those houses down (Geriat a little). Honor up.' : 'Those houses down. Geriat up. Honor up.', do: { m: { ...minute, honor: 3 } },
             then: [`secretary: Absent from the crowning of the Head of Estate: ${names}. Minuted.`] },
           { text: 'Let it go.', hint: 'No change.',
             then: ['You let it go.'] },
