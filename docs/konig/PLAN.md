@@ -308,3 +308,14 @@ and "she needs flair". The war snails along and she only watches the front. Answ
   Support / Against / Abstain / Other, and the motion's title shows before the choice.
 - **UI text:** hints say only what a choice costs or changes; König's windows are tables with their
   buttons in the rows (brief: docs/konig/UI_TEXT_BRIEF.md).
+- **The chess read, remade (replaces 131):** THE READ is a real chess position: "I’ve always
+  strategized. It’s in my nature, and my mother’s, too." The player moves the pieces (click or drag)
+  to a forced mate in 1 to 5. Tier 1–5 comes from her strongest rival's odds against hers (40× and up:
+  1; 12×: 2; 4×: 3; 1.5×: 4; else 5); a cast rival (Man O' War, Venus…) makes it at least a 4. The
+  board says "Mate in N" and how many moves are left. One wrong move gets one retry. Intelligence over
+  950: a HINT a move ("Your knight. Check."). Fail: "This race, however, my mind fogged…", race-day
+  stats −6%. Solve: "I could picture it clearly. I will win.", no bonus. The mid-race MOVE is gone.
+  50 puzzles (features/chess_puzzles.js), every one from a real game, a published problem or the
+  Lichess puzzle database, and proved a forced mate by tools/chess-check.mjs: Fool's and Scholar's,
+  back-rank, smothered, Boden's, Anastasia's, Arabian and other named mates, underpromotions, and the
+  Opera, Immortal and Evergreen finishes. She gets one she hasn't seen until the tier runs out.

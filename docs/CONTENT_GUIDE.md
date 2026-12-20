@@ -112,7 +112,9 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 
 ### The chess read (`path.chess`)
 
-engine/chess.js, ui/chess.js; König's config is `features/chess.js`. Before the races its `when(game, race)` picks, THE READ shows the field as a board (gates × running styles, the favourites as pieces) with one scouting note; the player picks an opening and a rival to mark, or NO READ. If they read, a timed MOVE comes up in the race's DECISION window at the final corner. The io answers `chess(spec)` and `move(spec)`; BotIO solves or guesses. A path without `chess` never sees either.
+engine/chess.js (the puzzle), engine/chessrules.js (the rules and a mate solver), ui/chess.js (the board); König's config is `features/chess.js`, her positions `features/chess_puzzles.js`. Before the races its `when(game, race)` picks, THE READ sets a real chess position: "White to move. Mate in 2." The player moves the pieces (click or drag). One wrong move gets one retry; a second ends it. `tier(game, race, { me, rival })` (1–5) picks how hard, from her strongest rival in the paddock; she gets a puzzle she hasn't had yet. Solved: nothing changes. Failed: race-day stats × (1 + `fail`). With `hint` (a stat over a line), a HINT button gives one short hint a move. The io answers `chess(spec)`; BotIO plays it through the same engine. A path without `chess` never sees it.
+
+A puzzle is `{ id, name, source, tier, n, fen | pgn + ply, line, quiet? }`: `line` is the book solution with both sides' moves in SAN, and any other move that still mates in time counts too. Take positions from real games or published problems, never make them up, and run `node tools/chess-check.mjs`: it proves each one is a forced mate in exactly `n`.
 
 ### One more action (`path.extraAction`)
 

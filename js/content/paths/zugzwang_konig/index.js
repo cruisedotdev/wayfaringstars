@@ -135,7 +135,7 @@ export default {
     raceBefore: (game, race) => race.grade === 'G1' || C.goalsThisYear(game).some((g) => g.race === race.id && !g.status),
     captions: { race: 'You can hear your heart over the crowd.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
   },
-  // The chess read before a G1 or a house race, and the move in it (engine/chess.js; features/chess.js).
+  // The chess read before a G1 or a house race: a chess puzzle (engine/chess.js; features/chess.js).
   chess: firstOf('chess'),
   // Pressure makes the room harder (PLAN §4, 122): Charisma and Intelligence checks.
   checkPenalty(game, c) {

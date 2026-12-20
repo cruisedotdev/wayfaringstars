@@ -354,7 +354,7 @@ const CHANGELOG = [
     'Venus can be called once you\'ve met her at a race, and she writes more',
     'the COMMITTEE window has real bars now, and the war map is drawn properly',
     'König is a year older now (17 in 2002), and Linder remembers right who walked first',
-    'the chess read: before a G1 or a house race, read the field like a board and pick your opening and your mark, then time your move at the last corner',
+    'the chess read: before a G1 or a house race, solve a real chess endgame, mate in one to mate in five; the stronger her rival, the harder the position',
     'the Institute: the knights, the squires and the aspirants, their own league, trials, the spurs, and duels for a house\'s loyalty',
     'challengers every season, an unbeaten streak to protect, records, and the press after the races that matter',
     'crises that take a few turns to get out of',
