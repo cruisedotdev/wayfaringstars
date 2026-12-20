@@ -3,7 +3,7 @@
 // Options: { verbose, random, strong, noqte } (see tools/sim.mjs for what each does).
 import { scoreStats, fieldFor, runnerFromNpc } from '../engine/world.js';
 import { qteOn, qteWindow } from '../engine/qte.js';
-import { solveBoard } from '../engine/chess.js';
+import { ChessPuzzle } from '../engine/chess.js';
 
 const DRINKY = /drink|bottle|mouthful|\bcan\b|beer|sake|schnapps|whisk|pour|swig|glass|coins|bet|ticket|stake/i;
 
@@ -49,28 +49,25 @@ export class BotIO {
     this.stats.heart.misses += misses;
     return { misses };
   }
-  // A player at the chess read (engine/chess.js): reads the board right some of the time (--strong:
-  // usually), otherwise guesses; --random guesses, and now and then makes no read. Its own dice (so
-  // the rest of the bot's choices don't shift when a career has a read).
+  // A player at the chess read (engine/chess.js): plays the puzzle through. It finds the mate more
+  // often the easier the puzzle (--strong: usually); otherwise it makes wrong moves until it fails.
+  // Its own dice (so the rest of the bot's choices don't shift when a career has a read).
   async chess(spec) {
     if (this.o.noqte) return undefined;
     const r = this.side('chess');
-    const t = (this.stats.chess ||= { n: 0, solved: 0, skip: 0 });
+    const t = (this.stats.chess ||= { n: 0, solved: 0 });
     t.n++;
-    const any = (a) => a[Math.floor(r() * a.length)];
-    if (this.o.random && r() < 0.2) { t.skip++; return { skip: true }; }
-    if (!this.o.random && r() < (this.o.strong ? 0.8 : 0.45)) { t.solved++; const a = solveBoard(spec); return { opening: a.opening, mark: a.mark }; }
-    return { opening: any(spec.openings).id, mark: any(spec.marks) };
-  }
-  // …and the move: a press inside the window most of the time; otherwise early, or never.
-  async move(spec) {
-    if (this.o.noqte) return undefined;
-    const r = this.side('move');
-    if (this.o.random) return { t: spec.lead + r() * (spec.ms - spec.lead) };
-    const p = this.o.strong ? 0.85 : 0.65;
-    const x = r();
-    if (x < p) return { t: spec.center + (r() * 1.6 - 0.8) * spec.win };
-    return x < p + (1 - p) / 2 ? { t: spec.center - spec.win - 40 - r() * 300 } : { t: null };
+    const odds = this.o.strong ? [0.97, 0.93, 0.85, 0.75, 0.6] : this.o.random ? [0.5, 0.4, 0.3, 0.2, 0.1] : [0.85, 0.7, 0.5, 0.35, 0.2];
+    const good = r() < odds[spec.tier - 1];
+    const pz = new ChessPuzzle({ ...spec.puzzle }, { retries: spec.retries });
+    for (let guard = 0; guard < 40 && !pz.done; guard++) {
+      let m = pz.answer();
+      if (!good) m = pz.legal().find((x) => !pz.keeps(x)) || m;
+      if (!m) break;
+      pz.play(m);
+    }
+    if (pz.solved) t.solved++;
+    return { solved: pz.solved, tries: pz.wrong + 1, hints: 0 };
   }
   side(key) {
     const s = this.g.state;

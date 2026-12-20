@@ -1,257 +1,229 @@
-// The chess read and the move (engine/chess.js).
-//
-// chessWidget: the field as a board in the story pane. A file per gate (1, the rail, at the left), a
-// rank per running style; the player's ♚, the favorites ♛ ♜ ♝ ♞, the rest ♟. Under it the scouting
-// note (its runner's square is outlined), then the picks: an opening (1–3) and a runner to mark
-// (4–7), and READ IT (Enter) or NO READ (0). The rules sit under HOW TO READ (open the first time).
-// Graded at once (the same solveBoard the engine uses): the right picks get a ✓.
-//
-// moveWidget: one press, in the race's DECISION window. A marker runs along the bar; press (Space,
-// Enter, ↑, W, or a tap anywhere on the race) as it crosses the bracket. Early or late is shown as
-// it lands. The clock pauses while a modal is open or the tab is hidden, as the heartbeat's does.
-import { h, modalOpen } from './dom.js';
-import { gradeRead, gradeMove } from '../engine/chess.js';
-import { sfx } from './sfx.js';
+// The chess read (engine/chess.js): a real board. Click a piece and then a square, or drag it there.
+// Her side is at the bottom. A wrong move shows, then goes back (one retry); the defence answers on
+// its own. With the hint (Intelligence over 950) she can ask once a move.
+import { h } from './dom.js';
+import { ChessPuzzle } from '../engine/chess.js';
+import { sqName } from '../engine/chessrules.js';
 
-// Text presentation (U+FE0E), so no platform draws the pawn as an emoji.
-const GLYPH = { K: '♚\uFE0E', Q: '♛\uFE0E', R: '♜\uFE0E', B: '♝\uFE0E', N: '♞\uFE0E', P: '♟\uFE0E' };
-const ARM_MS = 300;
-// Text with the chess glyphs in it (the legend, the rules): the glyphs drawn at a readable size.
-const withGlyphs = (t) => String(t).split(/([♚♛♜♝♞♟])/).map((x, i) => (i % 2 ? h('span.pc.inl', `${x}\uFE0E`) : x));
+// Solid glyphs for both sides (coloured by CSS); \uFE0E keeps them text, not emoji.
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+const glyph = (p) => `${GLYPH[p.toUpperCase()]}\uFE0E`;
+const SIDE = { w: 'White', b: 'Black' };
 
-export function chessWidget(spec, stage) {
-  const files = Math.max(...spec.pieces.map((p) => p.gate));
-  const byId = Object.fromEntries(spec.pieces.map((p) => [p.id, p]));
-  const styleOf = Object.fromEntries(spec.styles.map((s) => [s.id, s]));
-  const squares = {};
-  const cells = [h('span.cb-corner', 'GATE')];
-  for (let g = 1; g <= files; g++) cells.push(h('span.cb-g', String(g)));
-  spec.styles.forEach((st, row) => {
-    cells.push(h('span.cb-rank', { title: st.name }, st.short));
-    for (let g = 1; g <= files; g++) {
-      const p = spec.pieces.find((x) => x.gate === g && x.style === st.id);
-      const cls = `span.cb-sq.${(row + g) % 2 ? 'dk' : 'lt'}${g < spec.me.gate ? '.in' : ''}${p ? '.has' : ''}${p?.me ? '.me' : ''}${p && spec.note?.target === p.id ? '.noted' : ''}`;
-      const el = h(cls, p ? { title: `Gate ${p.gate} · ${p.me ? 'You' : p.name} · ${st.name} · ${p.odds}×` } : null,
-        p ? h(`span.pc.p-${p.piece}`, GLYPH[p.piece]) : null);
-      if (p) squares[p.id] = el;
-      cells.push(el);
-    }
-  });
-  const board = h('div.chess-board', { style: { '--files': String(files) }, role: 'img', 'aria-label': boardLabel(spec, styleOf) }, cells);
-
-  let opening = null;
-  let mark = null;
-  let over = false;
-  const res = h('div.chess-res', { role: 'status' });
-  const key = (k) => h('span.k', k);
-  const oBtns = spec.openings.map((o, i) => h('button.btn.cb-pick', { type: 'button', 'data-sfx': 'none', onclick: () => pickOpening(o.id) },
-    key(String(i + 1)), o.label, o.desc ? h('span.meta', o.desc) : null));
-  const mBtns = spec.marks.map((id, i) => {
-    const p = byId[id];
-    return h('button.btn.cb-pick', { type: 'button', 'data-sfx': 'none', onclick: () => pickMark(id) },
-      key(String(i + 4)), h(`span.pc.p-${p.piece}`, GLYPH[p.piece]), ' ', p.name, h('span.meta', `${styleOf[p.style]?.short || p.style} · gate ${p.gate}`));
-  });
-  const go = h('button.btn.pixel.on.cb-go', { type: 'button', 'data-sfx': 'none', disabled: true, onclick: () => finish({ opening, mark }) }, 'READ IT');
-  const none = h('button.btn.pixel.cb-none', { type: 'button', 'data-sfx': 'none', onclick: () => finish({ skip: true }) }, 'NO READ');
-  const help = h(`div.chess-help${spec.first ? '.open' : ''}`, h('ul', spec.help.map((t) => h('li', withGlyphs(t)))));
-  const helpBtn = h('button.btn.small.cb-helpbtn', { type: 'button', 'aria-expanded': spec.first ? 'true' : 'false',
-    onclick: () => { const open = help.classList.toggle('open'); helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); } }, 'HOW TO READ');
-  const el = h('div.chess',
-    h('div.chess-cap', h('span', `The field · ${spec.pieces.length} runners`), helpBtn),
-    board,
-    spec.legend ? h('div.chess-legend', withGlyphs(spec.legend)) : null,
-    h('div.chess-note', spec.noteFrom ? h('b', spec.noteFrom) : null, spec.noteFrom ? ' ' : null, spec.noteText),
-    help,
-    h('div.chess-q', 'OPENING'), h('div.chess-opts', oBtns),
-    h('div.chess-q', 'MARK'), h('div.chess-opts.marks', mBtns),
-    h('div.chess-foot', none, go),
-    res);
-
+export function chessWidget(spec) {
+  const P = spec.puzzle;
+  const pz = new ChessPuzzle({ ...P }, { retries: spec.retries ?? 1 });
+  const flip = pz.side === 'b';
   let resolve;
   const promise = new Promise((r) => { resolve = r; });
-  const widget = { el, promise, label: '', tone: '' };
+  const widget = { el: null, promise, label: '', tone: '' };
 
-  const refresh = () => {
-    spec.openings.forEach((o, i) => oBtns[i].classList.toggle('on', o.id === opening));
-    spec.marks.forEach((id, i) => { mBtns[i].classList.toggle('on', id === mark); squares[id]?.classList.toggle('marked', id === mark); });
-    go.disabled = !(opening && mark);
-  };
-  function pickOpening(id) { if (over) return; opening = id; sfx.play('tock'); refresh(); }
-  function pickMark(id) { if (over) return; mark = id; sfx.play('tock'); refresh(); }
-  function finish(pick) {
-    if (over) return;
-    over = true;
-    document.removeEventListener('keydown', onKey, true);
-    for (const b of [...oBtns, ...mBtns, go, none]) b.disabled = true;
-    if (pick.skip) {
-      widget.label = 'NO READ';
-      widget.tone = 'info';
-      sfx.play('select');
-    } else {
-      const { grade, answer } = gradeRead(spec, pick);
-      widget.label = (spec.grades[grade] || grade).toUpperCase();
-      widget.tone = grade === 'right' || grade === 'half' ? 'up' : 'down';
-      spec.openings.forEach((o, i) => oBtns[i].classList.toggle('right', o.id === answer.opening));
-      spec.marks.forEach((id, i) => mBtns[i].classList.toggle('right', id === answer.mark));
-      sfx.play(grade === 'right' ? 'checkOk' : grade === 'half' ? 'select' : 'checkFail');
+  let sel = null;          // selected square
+  let last = null;         // { from, to } of the last move shown
+  let bad = null;          // { from, to } of a wrong move being shown
+  let busy = false;        // a reply or a wrong move is playing out
+  let hintUsedAt = -1;     // the ply a hint was used at
+  let hints = 0;
+  let promoAsk = null;     // { from, to } waiting for a piece
+  let view = null;         // a position to show instead of the real one (a wrong move, her move before the reply)
+
+  const sub = h('div.chess-sub', spec.sub || '');
+  const task = h('div.chess-task');
+  const msg = h('div.chess-msg', { role: 'status', 'aria-live': 'polite' });
+  const moves = h('div.chess-moves');
+  const board = h('div.chess-board', { role: 'grid', 'aria-label': 'Chess board' });
+  const hintBtn = spec.hint ? h('button.btn.small.chess-hint', { type: 'button', onclick: () => doHint() }, 'HINT') : null;
+  const foot = h('div.chess-foot', hintBtn);
+  const res = h('div.chess-res');
+  const el = h('div.chess', h('div.chess-title', spec.title || 'THE READ'), sub, task, h('div.chess-wrap', board, h('div.chess-side', moves, msg, foot)), res);
+  widget.el = el;
+
+  const squares = [];
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const r = flip ? row : 7 - row;
+      const f = flip ? 7 - col : col;
+      const i = r * 8 + f;
+      const cell = h(`div.cb-sq.${(r + f) % 2 ? 'lt' : 'dk'}`, { 'data-sq': i, role: 'gridcell', 'aria-label': sqName(i) });
+      if (col === 0) cell.append(h('span.cb-rank', String(r + 1)));
+      if (row === 7) cell.append(h('span.cb-file', 'abcdefgh'[f]));
+      cell.addEventListener('pointerdown', (e) => down(e, i));
+      squares[i] = cell;
+      board.append(cell);
     }
-    el.classList.add('done', `t-${widget.tone}`);
-    res.textContent = widget.label;
-    resolve(pick);
   }
-  const onKey = (e) => {
-    if (over || modalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
-    const n = parseInt(e.key, 10);
-    let used = true;
-    if (n >= 1 && n <= spec.openings.length) pickOpening(spec.openings[n - 1].id);
-    else if (n >= 4 && n < 4 + spec.marks.length) pickMark(spec.marks[n - 4]);
-    else if (e.key === '0') finish({ skip: true });
-    else if (e.key === 'Enter' && opening && mark && !e.target.closest?.('button')) finish({ opening, mark });
-    else used = false;
-    if (used) { e.preventDefault(); e.stopPropagation(); }
+
+  const left = () => pz.left;
+  const setTask = () => {
+    task.replaceChildren(
+      h('span.chess-n', `${SIDE[pz.side]} to move. Mate in ${P.n}.`),
+      h('span.chess-left', pz.done ? '' : ` ${left()} move${left() === 1 ? '' : 's'} left · ${pz.retries - pz.wrong} retr${pz.retries - pz.wrong === 1 ? 'y' : 'ies'}`));
   };
-  widget.start = () => { document.addEventListener('keydown', onKey, true); };
-  return widget;
-}
-
-// For screen readers: the board as a sentence per rank.
-function boardLabel(spec, styleOf) {
-  const name = { K: 'you', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
-  return spec.styles.map((st) => {
-    const on = spec.pieces.filter((p) => p.style === st.id).sort((a, b) => a.gate - b.gate);
-    return `${styleOf[st.id].name}: ${on.length ? on.map((p) => `${name[p.piece]} at gate ${p.gate}`).join(', ') : 'none'}.`;
-  }).join(' ');
-}
-
-// ── the move ──
-const HEIGHT = 96;
-const COL = { line: '#cfcfcf', dim: '#4a4a4a', ghost: '#1c1c1c', fg: '#e8e8e8', hit: '#d4f2cc', miss: '#ffb3a6', win: '#141414' };
-const GO = new Set([' ', 'enter', 'arrowup', 'w']);
-const LABEL = { clean: 'CLEAN', early: 'TOO EARLY', late: 'TOO LATE' };
-
-export function moveWidget(spec, stage) {
-  const canvas = h('canvas.move-box', { height: HEIGHT, 'aria-hidden': 'true' });
-  const res = h('div.move-res', { role: 'status' });
-  const hint = spec.first
-    ? 'Press Space (or tap) as the ◆ crosses the bracket. In it: race stats up to the line. Early: down. Late: the read’s bonus is lost.'
-    : 'Space · Enter · ↑ · tap';
-  const el = h('div.move', h('div.move-cap', spec.caption), canvas, h('div.move-foot', hint), res);
-
-  let resolve;
-  const promise = new Promise((r) => { resolve = r; });
-  let t = 0;
-  let last = 0;
-  let raf = 0;
-  let over = false;
-  let pressed = null;   // ms into the move, or null
-  let out = null;
-  const widget = { el, promise, label: '', tone: '' };
-  const g = canvas.getContext('2d');
-  let W = 520;
-  const fit = () => {
-    const dpr = window.devicePixelRatio || 1;
-    W = Math.max(220, canvas.clientWidth || el.clientWidth || 520);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(HEIGHT * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  const x0 = 22;
-  const xAt = (ms) => x0 + Math.max(0, Math.min(1, (ms - spec.lead) / spec.travel)) * (W - 2 * x0);
-
-  const diamond = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); };
-  const draw = (now) => {
-    const mid = HEIGHT / 2 + 6;
-    g.clearRect(0, 0, W, HEIGHT);
-    // The bracket: where a press springs the plan.
-    const a = xAt(spec.center - spec.win);
-    const b = xAt(spec.center + spec.win);
-    g.fillStyle = COL.win;
-    g.fillRect(a, mid - 24, b - a, 48);
-    g.strokeStyle = out ? (out === 'clean' ? COL.hit : COL.dim) : COL.line;
-    g.lineWidth = 3;
-    g.lineCap = 'square';
-    g.beginPath();
-    g.moveTo(a + 7, mid - 24); g.lineTo(a, mid - 24); g.lineTo(a, mid + 24); g.lineTo(a + 7, mid + 24);
-    g.moveTo(b - 7, mid - 24); g.lineTo(b, mid - 24); g.lineTo(b, mid + 24); g.lineTo(b - 7, mid + 24);
-    g.stroke();
-    // The track.
-    g.fillStyle = COL.ghost;
-    g.fillRect(x0, mid - 1, W - 2 * x0, 2);
-    const at = pressed ?? now;
-    const x = xAt(at);
-    g.fillStyle = COL.dim;
-    g.fillRect(x0, mid - 1, x - x0, 2);
-    g.font = '12px "DejaVu Sans Mono", monospace';
-    g.textAlign = 'left';
-    g.fillText('TURN', x0, 16);
-    g.textAlign = 'right';
-    g.fillText('STRAIGHT', W - x0, 16);
-    // The marker: waits at the start, then runs; stops where it was pressed.
-    const ready = now < spec.lead && pressed == null;
-    const col = out ? (out === 'clean' ? COL.hit : COL.miss) : COL.fg;
-    if (!ready && pressed == null) {
-      for (let i = 1; i <= 3; i++) { g.globalAlpha = 0.28 - i * 0.07; diamond(x - i * 10, mid, 9); g.fillStyle = col; g.fill(); }
-      g.globalAlpha = 1;
+  const render = () => {
+    const b = (view || pz.pos).b;
+    const targets = sel != null && !view ? pz.targets(sel).map((m) => m.to) : [];
+    for (let i = 0; i < 64; i++) {
+      const c = squares[i];
+      for (const k of ['sel', 'tgt', 'cap', 'last', 'bad', 'mine']) c.classList.remove(k);
+      c.querySelector('.pc')?.remove();
+      const p = b[i];
+      if (p) c.append(h(`span.pc.${p === p.toUpperCase() ? 'w' : 'b'}`, glyph(p)));
+      if (p && (p === p.toUpperCase() ? 'w' : 'b') === pz.side && !pz.done && !busy) c.classList.add('mine');
+      if (i === sel) c.classList.add('sel');
+      if (targets.includes(i)) c.classList.add(p ? 'cap' : 'tgt');
+      if (last && (i === last.from || i === last.to)) c.classList.add('last');
+      if (bad && (i === bad.from || i === bad.to)) c.classList.add('bad');
     }
-    g.globalAlpha = ready ? 0.45 + 0.4 * Math.abs(Math.sin(now / 160)) : 1;
-    diamond(x, mid, out === 'clean' ? 12 : 10);
-    g.fillStyle = col;
-    g.fill();
-    g.globalAlpha = 1;
+    // The moves so far, numbered from the puzzle's start.
+    const list = [];
+    let n = 1;
+    (view && !bad ? pz.history.slice(0, -1) : pz.history).forEach((x, k) => {
+      if (k === 0 && x.side === 'b') list.push(h('span.mv-n', `${n}…`));
+      else if (x.side === 'w') list.push(h('span.mv-n', `${n}.`));
+      list.push(h(`span.mv${x.side === pz.side ? '.me' : ''}`, x.san));
+      if (x.side === 'b') n++;
+    });
+    moves.replaceChildren(...list);
+    if (hintBtn) hintBtn.disabled = pz.done || busy || hintUsedAt === pz.ply;
+    setTask();
   };
+  const say = (text, tone = '') => { msg.className = `chess-msg${tone ? ' ' + tone : ''}`; msg.textContent = text; };
 
-  const finish = () => {
-    if (over) return;
-    over = true;
-    cancelAnimationFrame(raf);
-    document.removeEventListener('keydown', onKey, true);
-    stage.removeEventListener('pointerdown', onPoint, true);
-    document.removeEventListener('visibilitychange', onVis);
-    out ||= gradeMove(spec, pressed);
-    widget.label = LABEL[out];
-    widget.tone = out === 'clean' ? 'up' : 'down';
-    if (pressed == null) sfx.play('heartMiss');
-    draw(spec.ms);
-    el.classList.add('done', out === 'clean' ? 't-clean' : 't-miss');
-    res.textContent = widget.label;
-    // A moment to see where it landed.
-    setTimeout(() => resolve({ t: pressed }), 450);
-  };
-  const press = () => {
-    if (over || pressed != null || t < ARM_MS || modalOpen()) return;
-    pressed = t + (last ? Math.max(0, Math.min(50, performance.now() - last)) : 0);
-    out = gradeMove(spec, pressed);
-    sfx.play(out === 'clean' ? 'qtePerfect' : 'heartMiss');
-    finish();
-  };
-  const onKey = (e) => {
-    if (modalOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!GO.has(e.key.toLowerCase())) return;
+  function tryMove(from, to, promo = '') {
+    const opts = pz.targets(from).filter((m) => m.to === to);
+    if (!opts.length) return false;
+    if (opts.some((m) => m.promo) && !promo) { askPromo(from, to, opts); return true; }
+    const m = opts.find((x) => (x.promo || '') === promo) || opts[0];
+    sel = null;
+    const before = pz.pos.b.slice();
+    const out = pz.play(m);
+    if (out.retry || out.failed) {
+      // Show the wrong move, then put it back.
+      busy = true;
+      const shown = before.slice();
+      shown[m.to] = m.promo || shown[m.from];
+      shown[m.from] = '';
+      bad = { from: m.from, to: m.to };
+      view = { b: shown };
+      render();
+      say(out.failed ? `${out.san}. That isn’t it.` : `${out.san}. Not that. One more try.`, 'down');
+      setTimeout(() => {
+        view = null;
+        bad = null;
+        busy = false;
+        render();
+        if (out.failed) finish();
+      }, 900);
+      return true;
+    }
+    last = { from: m.from, to: m.to };
+    say('');
+    if (out.solved) { finish(); return true; }
+    if (out.reply) {
+      busy = true;
+      view = pz.mid;
+      render();
+      setTimeout(() => {
+        view = null;
+        last = { from: out.reply.from, to: out.reply.to };
+        busy = false;
+        render();
+      }, 550);
+    }
+    return true;
+  }
+
+  function askPromo(from, to, opts) {
+    promoAsk = { from, to };
+    const white = pz.side === 'w';
+    const pick = h('div.chess-promo', h('span.dim', 'Promote to'), ...['Q', 'R', 'B', 'N'].map((t) => {
+      const p = white ? t : t.toLowerCase();
+      return h('button.btn.small', { type: 'button', title: { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' }[t], onclick: () => { pick.remove(); promoAsk = null; tryMove(from, to, p); } }, h(`span.pc.${white ? 'w' : 'b'}`, glyph(p)));
+    }));
+    void opts;
+    foot.append(pick);
+  }
+
+  // Click: select, then click a target. Drag: a ghost piece follows the pointer.
+  let drag = null;
+  function down(e, i) {
+    if (pz.done || busy || promoAsk) return;
+    const p = pz.pos.b[i];
+    const mine = p && (p === p.toUpperCase() ? 'w' : 'b') === pz.side;
+    if (sel != null && !mine) { if (!tryMove(sel, i)) { sel = null; render(); } return; }
+    if (!mine) { sel = null; render(); return; }
+    if (sel === i) { sel = null; render(); return; }
+    sel = i;
+    render();
     e.preventDefault();
-    e.stopPropagation();
-    if (!e.repeat) press();
-  };
-  const onPoint = (e) => {
-    if (e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;
-    e.stopPropagation();
-    press();
-  };
-  const onVis = () => { last = 0; };
-  const frame = (now) => {
-    if (over) return;
-    if (last && !modalOpen()) t += Math.min(100, now - last);
-    last = now;
-    if (t >= spec.ms) { finish(); return; }
-    draw(t);
-    raf = requestAnimationFrame(frame);
-  };
+    const ghost = h(`span.pc.ghost.${pz.side}`, glyph(p));
+    drag = { from: i, ghost, moved: false, x: e.clientX, y: e.clientY };
+    const move = (ev) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 6) return;
+      if (!drag.moved) { drag.moved = true; document.body.append(ghost); squares[i].classList.add('lifted'); }
+      ghost.style.left = `${ev.clientX}px`;
+      ghost.style.top = `${ev.clientY}px`;
+    };
+    const up = (ev) => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      const d = drag;
+      drag = null;
+      ghost.remove();
+      squares[i].classList.remove('lifted');
+      if (!d?.moved) return;
+      const at = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.cb-sq');
+      const to = at ? Number(at.dataset.sq) : -1;
+      if (to < 0 || to === d.from || !tryMove(d.from, to)) { sel = d.from; render(); }
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  }
+
+  function doHint() {
+    const t = pz.hint();
+    if (!t) return;
+    hints++;
+    hintUsedAt = pz.ply;
+    say(t, 'hint');
+    render();
+  }
+
+  function finish() {
+    render();
+    el.classList.add('done', pz.solved ? 't-up' : 't-down');
+    widget.label = pz.solved ? 'SOLVED' : 'NOT SOLVED';
+    widget.tone = pz.solved ? 'up' : 'down';
+    sub.textContent = pz.solved ? spec.passText : spec.failText;
+    sub.classList.add('said');
+    const lineText = (P.line || []).length ? `The line: ${formatLine(P.line, pz.side)}` : '';
+    res.replaceChildren(...[
+      h('div.chess-out', pz.solved ? 'SOLVED' : 'NOT SOLVED'),
+      h('div.chess-src', [P.name, P.source].filter(Boolean).join(' · ')),
+      !pz.solved && lineText ? h('div.chess-line', lineText) : null,
+      h('button.btn.chess-go', { type: 'button', onclick: () => resolve({ solved: pz.solved, tries: pz.wrong + 1, hints }) }, 'CONTINUE'),
+    ].filter(Boolean));
+    say('');
+    res.querySelector('.chess-go').focus();
+  }
+
   widget.start = () => {
-    fit();
-    draw(0);
-    document.addEventListener('keydown', onKey, true);
-    stage.addEventListener('pointerdown', onPoint, true);
-    document.addEventListener('visibilitychange', onVis);
-    raf = requestAnimationFrame(frame);
+    render();
+    say(spec.first ? 'Click a piece, then a square. Or drag it.' : '');
   };
   return widget;
+}
+
+function formatLine(line, side) {
+  const out = [];
+  let n = 1;
+  line.forEach((m, k) => {
+    const white = side === 'w' ? k % 2 === 0 : k % 2 === 1;
+    if (k === 0 && !white) out.push(`${n}…${m}`);
+    else if (white) out.push(`${n}.${m}`);
+    else { out.push(m); }
+    if (!white) n++;
+  });
+  return out.join(' ');
 }

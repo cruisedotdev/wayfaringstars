@@ -86,6 +86,15 @@ if (mroot && mroot.children.length) {
 }
 const stage = document.getElementById('stage');
 if (window.WFS && !window.WFS.game) { window.__games = (window.__games || 0) + 1; window.WFS.startNew(window.__path, 3); return 'new game'; }
+// König's chess read: a board takes moves, not buttons. Pick a piece, then one of its squares.
+const press = (el) => { const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.x + 4, clientY: r.y + 4 }; el.dispatchEvent(new PointerEvent('pointerdown', o)); document.dispatchEvent(new PointerEvent('pointerup', o)); };
+const board = stage.querySelector('.chess:not(.done) .chess-board');
+if (board && !stage.querySelector('.chess-promo') && Math.random() < 0.9) {
+  const to = [...board.querySelectorAll('.cb-sq.tgt, .cb-sq.cap')];
+  if (to.length) { const t = pick(to); press(t); return 'chess:to ' + t.dataset.sq; }
+  const mine = [...board.querySelectorAll('.cb-sq.mine')];
+  if (mine.length) { const s = pick(mine); press(s); return 'chess:pick ' + s.dataset.sq; }
+}
 const btns = vis(stage);
 if (btns.length && Math.random() < 0.8) { const b = pick(btns); b.click(); return 'btn:' + b.textContent.trim().slice(0, 30); }
 stage.click();

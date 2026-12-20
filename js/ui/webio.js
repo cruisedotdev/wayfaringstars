@@ -7,7 +7,7 @@ import { startRaceMusic } from './racemusic.js';
 import { music } from './music.js';
 import { qteWidget } from './qte.js';
 import { heartWidget } from './heart.js';
-import { chessWidget, moveWidget } from './chess.js';
+import { chessWidget } from './chess.js';
 import { voteWidget, voteRecord, voteFromRecord } from './vote.js';
 import { careerSummaryView } from './summary.js';
 import { summitFinale } from './finale.js';
@@ -361,12 +361,13 @@ export class WebIO {
     this.skip = false;
     if (this.skipBtn) this.skipBtn.classList.remove('on');
     const st = this.ensureStory();
-    const w = chessWidget(spec, this.stage);
+    const w = chessWidget(spec);
     st.append(w.el);
     this.scrollDown();
     w.start();
     const out = await w.promise;
-    this.record({ s: 'qte', t: spec.title, r: w.label, tone: w.tone });
+    this.record({ s: 'qte', t: `${spec.title} · ${spec.puzzle.name}`, r: w.label, tone: w.tone });
+    this.record({ s: 'narr', t: out.solved ? spec.passText : spec.failText });
     this.dirty = true;
     return out;
   }
@@ -384,21 +385,6 @@ export class WebIO {
     this.scrollDown();
     this.dirty = true;
     await this.waitAdvance();
-  }
-
-  // …and the move, mid-race, in the DECISION window (like a noise quicktime event there).
-  async move(spec) {
-    const rv = this.race;
-    if (!rv) return undefined;
-    this.skip = false;
-    if (this.skipBtn) this.skipBtn.classList.remove('on');
-    rv.segTitle.textContent = spec.title;
-    const w = moveWidget(spec, this.stage);
-    clear(rv.ctrlEl).append(w.el);
-    w.start();
-    const out = await w.promise;
-    if (this.settings.textMode !== 'instant') await sleep(500);
-    return out;
   }
 
   async notify(text) {
