@@ -22,13 +22,28 @@ const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut
 //                                                 labelled bars (value of max, 100 by default)
 //   { canvas: (g2d, w, h) => void, height?, alt? } a drawing (2D context, CSS pixels)
 //   { pre: '…' }                                  monospace text
-function panelBody(out) {
+//   { list: [{ name, desc?, right?, tone?, act? }] } a table: the name (or its button) in the first
+//                                                 column, every row starting at the same place.
+//                                                 act: { label?, run(game) → message, off?: 'why not' }
+//                                                 is a button in the row (it closes the window).
+function panelBody(out, ctx = null) {
   if (typeof out === 'string') return h('pre.panel-text', out);
   const blocks = out?.blocks || [];
   return h('div.panel-blocks', blocks.map((b) => {
     if (b.head) return h('div.pb-head', b.head, b.sub ? h('span.sub', b.sub) : null);
     if (b.text != null) return h(`div.pb-text${b.tone ? '.' + b.tone : ''}`, b.text);
     if (b.pre != null) return h('pre.panel-text', b.pre);
+    if (b.list) {
+      return h('div.pb-list', b.list.map((r) => {
+        const a = r.act;
+        const first = a
+          ? h('button.btn.small.pb-act', { type: 'button', disabled: a.off ? true : null, title: a.off || null, onclick: () => { const msg = a.run(ctx.game); if (msg) toast(msg); ctx.close(); ctx.rerender(); } }, a.label || r.name)
+          : h('span.pb-li-name', r.name ?? '');
+        return h(`div.pb-li${r.tone ? '.' + r.tone : ''}${a?.off ? '.off' : ''}`, first,
+          h('span.pb-li-desc', r.desc ?? '', a?.off ? h('span.pb-li-off', ` ${a.off}`) : null),
+          h('span.pb-li-right', r.right ?? ''));
+      }));
+    }
     if (b.rows) {
       return h('div.pb-rows', b.rows.map((r) => {
         const max = r.max ?? 100;
@@ -136,9 +151,10 @@ export function renderHub(io, model, resolve) {
   // a window (König: COMMITTEE, the war map). Free: they don't spend the turn. See panelBody below.
   const panels = (game.path.panels || []).filter((p) => !p.when || evalCond(p.when, game.ctx()));
   const pathButtons = panels.length ? win(game.path.panelsTitle || 'HOUSE', h('div.actions-grid', panels.map((p) => h('button.btn', { type: 'button', title: p.desc || null, onclick: () => modal((close) => win(typeof p.title === 'function' ? p.title(game) : p.title || p.label.toUpperCase(), [
-    panelBody(p.render(game)),
-    // A panel's own buttons (p.actions(game) → [{ label, run(game) → message }]; König: FUND).
-    h('div.actions', ...(p.actions?.(game) || []).map((a) => btn(a.label, () => { const msg = a.run(game); if (msg) toast(msg); close(); rerender(); })), btn('Close', () => close())),
+    panelBody(p.render(game), { game, close, rerender }),
+    // A panel's own buttons (p.actions(game) → [{ label, run(game) → message, inline? }]; König: FUND).
+    // inline: the panel shows it in a { list } row itself (the bots still press it from here).
+    h('div.actions', ...(p.actions?.(game) || []).filter((a) => !a.inline).map((a) => btn(a.label, () => { const msg = a.run(game); if (msg) toast(msg); close(); rerender(); })), btn('Close', () => close())),
   ], { cls: 'wide' })) }, h('span.al', p.label), h('span.ad', p.desc || ''))))) : null;
   const discButtons = cui?.hubButtons?.length ? win('DISC', h('div.actions-grid', cui.hubButtons.map((b) => h('button.btn', { type: 'button', title: b.desc || null, onclick: async () => { await b.run({}); rerender(); } }, h('span.al', b.label || 'Button'), h('span.ad', b.desc || ''))))) : null;
   const morning = morningWindow(game);

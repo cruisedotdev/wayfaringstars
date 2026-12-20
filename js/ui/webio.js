@@ -8,6 +8,7 @@ import { music } from './music.js';
 import { qteWidget } from './qte.js';
 import { heartWidget } from './heart.js';
 import { chessWidget, moveWidget } from './chess.js';
+import { voteWidget, voteRecord, voteFromRecord } from './vote.js';
 import { careerSummaryView } from './summary.js';
 import { summitFinale } from './finale.js';
 import { phaseLabel, dateLabel } from '../engine/calendar.js';
@@ -290,8 +291,8 @@ export class WebIO {
       const pick = (i) => {
         document.removeEventListener('keydown', onKey);
         sfx.play('select');
-        box.replaceWith(h('div.chosen', '› ', options[i].text));
-        this.record({ s: 'chosen', t: options[i].text });
+        box.replaceWith(h('div.chosen', '› ', options[i].text, options[i].tag ? h(`span.vtag-chosen.${options[i].tagTone || 'other'}`, ` · ${options[i].tag}`) : null));
+        this.record({ s: 'chosen', t: options[i].tag ? `${options[i].text} · ${options[i].tag}` : options[i].text });
         if (this.rec && !this.rec.picked) this.rec.picked = options[i].text;
         this.dirty = false;
         resolve(i);
@@ -304,7 +305,7 @@ export class WebIO {
         if (o.locked && o.lockStyle === 'inner') return innerLockButton(i, o, meta, me);
         if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
         return h('button.btn', { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(i) },
-          h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null);
+          h('span.k', `${i + 1}`), o.text, o.tag ? h(`span.vtag.${o.tagTone || 'other'}`, o.tag) : null, meta.length ? h('span.meta', meta.join(' · ')) : null);
       });
       box.append(...buttons);
       const onKey = (e) => {
@@ -368,6 +369,21 @@ export class WebIO {
     this.record({ s: 'qte', t: spec.title, r: w.label, tone: w.tone });
     this.dirty = true;
     return out;
+  }
+
+  // A committee vote (engine/scenes.js voteBeat): the hemicycle, the houses one at a time.
+  async vote(spec) {
+    const st = this.ensureStory();
+    const instant = this.skip || this.settings.textMode === 'instant';
+    const w = voteWidget(spec, { instant, sound: (n) => { if (!this.skip) sfx.play(n); } });
+    st.append(w.el);
+    this.scrollDown();
+    w.start();
+    await w.promise;
+    this.record(voteRecord(spec));
+    this.scrollDown();
+    this.dirty = true;
+    await this.waitAdvance();
   }
 
   // …and the move, mid-race, in the DECISION window (like a noise quicktime event there).
@@ -534,6 +550,7 @@ function transcriptLine(r) {
     case 'check': return h('div.check', h('span.dim', `${r.t} `), h(`b.${r.ok ? 'up' : 'down'}`, r.ok ? 'SUCCESS' : 'FAILED'));
     case 'chosen': return h('div.chosen', '› ', r.t);
     case 'qte': return h('div.ln.qte', h('span.qcap', r.t), ' ', h(`b.${r.tone || 'info'}`, r.r));
+    case 'vote': { const w = voteWidget(voteFromRecord(r), { instant: true }); w.start(); return w.el; }
     default: return h(`div.ln.${r.s}`, r.t);
   }
 }

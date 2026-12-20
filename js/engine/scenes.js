@@ -73,6 +73,7 @@ async function runBeat(game, io, beat, ctx) {
     await io.line({ speaker: sp, text: fmt(beat.text, ctx), style: beat.style || (sp ? 'say' : 'narr') });
   }
   if (beat.card) await io.card({ title: fmt(beat.card, ctx), sub: fmt(beat.sub || '', ctx) });
+  if (beat.vote) await voteBeat(io, beat.vote);
   if (beat.do) {
     const summary = applyEffects(beat.do, ctx);
     if (summary.length && !beat.silent) await io.effects(summary);
@@ -98,6 +99,19 @@ async function runBeat(game, io, beat, ctx) {
     if (sig) return sig;
   }
   return null;
+}
+
+// A committee vote (König's motions, committee.js): { title, seats: [{ id, name, short, vote }],
+// head: { name, vote | null }, fors, ags, abs, tie, tieText, carried, won, lines }. vote is 'for' |
+// 'against' | 'abstain'. The browser plays it as a hemicycle (ui/vote.js); anything else gets the count.
+async function voteBeat(io, v) {
+  if (io.vote) return io.vote(v);
+  const names = (k) => v.seats.filter((x) => x.vote === k).map((x) => x.short).join(', ') || 'nobody';
+  await io.line({ text: `FOR (${v.fors}): ${names('for')}`, style: 'sys' });
+  await io.line({ text: `AGAINST (${v.ags}): ${names('against')}`, style: 'sys' });
+  if (v.abs) await io.line({ text: `ABSTAINING (${v.abs}): ${names('abstain')}`, style: 'sys' });
+  if (v.tieText) await io.line({ text: v.tieText, style: 'sys' });
+  await io.line({ text: v.carried ? 'CARRIED.' : 'FALLS.', style: 'sys' });
 }
 
 // The inner voice has gone quiet for good (path.innerVoice.gone): its lines are skipped.
@@ -170,6 +184,8 @@ async function runChoice(game, io, beat, ctx) {
       out.checkLabel = o.check.label || label;
     }
     if (o.hint && !out.hint) out.hint = fmt(o.hint, ctx);
+    // tag: a short label under the button (König's votes: 'In Support'), tagTone: for its colour.
+    if (o.tag) { out.tag = fmt(o.tag, ctx); out.tagTone = o.tagTone || null; }
     return out;
   });
   if (!options.some((o) => !o.locked)) {

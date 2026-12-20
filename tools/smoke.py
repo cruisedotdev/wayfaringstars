@@ -7,6 +7,7 @@ collecting uncaught errors, console.error calls and crash screens.
   python3 tools/smoke.py                       # canon: index.html, ~90 s of random clicking
   python3 tools/smoke.py --secs=30 --page=editor.html --script=path/to/check.js
   python3 tools/smoke.py --shot=/tmp/x.png     # screenshot at the end
+  --stimeout=120: the --script's time limit in seconds (30 by default)
 
 --script runs a JS file in the page (async: it gets `done` as arguments[0]; call done(result)).
 """
@@ -107,6 +108,7 @@ def main():
     try:
         m = Marionette(MPORT)
         m.cmd('WebDriver:NewSession', {'capabilities': {}})
+        m.cmd('WebDriver:SetTimeouts', {'script': int(float(args.get('stimeout', 30)) * 1000)})
         m.cmd('WebDriver:Navigate', {'url': f'http://127.0.0.1:{HTTP_PORT}/{PAGE}'})
         time.sleep(1.0)
         for _ in range(100):   # boot opens IndexedDB before the title shows (app.ready)

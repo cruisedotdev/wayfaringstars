@@ -118,6 +118,16 @@ engine/chess.js, ui/chess.js; König's config is `features/chess.js`. Before the
 
 `extraAction(game)` → true: after the day's action the hub opens once more (never after a race or a rest; once a turn), with `extraActionText` as the note. König: Sleepless.
 
+### Vote beats (`{ vote }`) and choice tags
+
+`{ vote: { title, seats: [{ id, name, short, vote }], head: { name, vote }, fors, ags, abs, tie, tieText, carried, won } }` plays a committee count: in the browser a semicircle of seats that fill in one by one (ui/vote.js), elsewhere the FOR / AGAINST / ABSTAINING lines. `vote` is `'for'`, `'against'` or `'abstain'`. König's `motion()` builds it; you don't write one by hand.
+
+A choice option can carry `tag` (a short label under the button) and `tagTone` (`'for'`, `'against'`, `'abstain'`, `'other'`: its colour). König tags every option of a choice that leads to a motion itself (committee.js `addVotePreviews`): In Support, Against, Abstain, Other.
+
+### Panel tables (`{ list }`)
+
+A panel block `{ list: [{ name, desc, right, tone, act: { label, run(game), off } }] }` is a table: the name, or its button, in the first column, so every row starts at the same place; `desc` in the middle; `right` (numbers) on the right. `off` disables the button and says why. A panel action shown in a row is marked `inline: true` in `actions(game)`, so it isn't repeated under the panel (the bots still find it there).
+
 ### König's feature modules
 
 Round three's König features each live in `paths/zugzwang_konig/features/<name>.js` and are merged by its index.js (scenes, rules, panels, day actions, hooks, race-day mods, check penalties, traits): see `features/index.js` for the list. That's König's own arrangement, not an engine feature.

@@ -796,3 +796,58 @@ body.calm .rsel *, body.calm .rsel *::before, body.calm .rsel *::after { animati
 .testpanel .btn { font-size: 11px; padding: 1px 6px; }
 .tb-why { margin: 8px 0; font-size: 13px; max-height: 50vh; overflow: auto; }
 .tb-why .up { color: var(--up, #9f9); } .tb-why .down { color: var(--down, #f99); }
+
+/* ── committee votes (ui/vote.js) and vote tags on choices ───────────── */
+.story .choices .btn .vtag { display: block; font-family: var(--pixel); font-size: 1.05em; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; margin-top: 3px; }
+.vtag.for, .vtag-chosen.for { color: var(--up); }
+.vtag.against, .vtag-chosen.against { color: var(--down); }
+.vtag.abstain, .vtag-chosen.abstain { color: var(--warn); }
+.vtag.other, .vtag-chosen.other { color: var(--dim); }
+.story .choices .btn:hover .vtag { color: #333; }
+.story .choices .btn:disabled .vtag { color: var(--faint); }
+.vtag-chosen { font-size: 0.95em; }
+.vote { margin: 1.1em 0 1.3em; border: 1px solid var(--faint); padding: 12px 14px 10px; cursor: pointer; }
+.vote-title { color: var(--dim); font-size: 0.82em; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.vote-tick { font-family: var(--pixel); font-size: 1.5em; line-height: 1.2; min-height: 1.2em; text-align: center; color: var(--hi); }
+.vote-tick .vt-arrow, .vote-tick .vt-sep { color: var(--dim); }
+.vt-vote.for, .vt-n.for { color: var(--up); }
+.vt-vote.against, .vt-n.against { color: var(--down); }
+.vt-vote.abstain, .vt-n.abstain { color: var(--warn); }
+.vote-hemi { display: block; width: 100%; max-width: 460px; height: auto; margin: 4px auto 0; overflow: visible; }
+.vote-arc { fill: none; stroke: var(--ghost); stroke-width: 1; }
+.vote-floor { stroke: var(--faint); stroke-width: 1; }
+.vote-seat { fill: #3a3a3a; stroke: #6a6a6a; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: fill .18s, stroke .18s; }
+.vote-seat.in { animation: vote-pop .3s ease-out; }
+.vote-seat.for { fill: var(--up); stroke: var(--up); }
+.vote-seat.against { fill: var(--down); stroke: var(--down); }
+.vote-seat.abstain { fill: var(--warn); stroke: var(--warn); }
+.vote-seat.head { fill: none; stroke: var(--faint); stroke-dasharray: 3 3; }
+.vote-seat.head.for, .vote-seat.head.against { stroke-dasharray: none; }
+.vote-seat.head.for { fill: var(--up); stroke: var(--up); }
+.vote-seat.head.against { fill: var(--down); stroke: var(--down); }
+.vote-name { font: 12px var(--mono); fill: var(--dim); }
+.vote-name.for { fill: var(--up); }
+.vote-name.against { fill: var(--down); }
+.vote-name.abstain { fill: var(--warn); }
+.vote-name.head { font-size: 10px; letter-spacing: 1px; fill: var(--faint); }
+.vote-result { text-align: center; min-height: 1.6em; }
+.vote-tie { color: var(--dim); font-size: 0.85em; }
+.vote-out { font-family: var(--pixel); font-size: 2em; letter-spacing: 3px; line-height: 1.1; }
+.vote-out.won { color: var(--up); }
+.vote-out.lost { color: var(--down); }
+.vote-out.plain { color: var(--hi); }
+@keyframes vote-pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .vote-seat.in { animation: none; } }
+/* panel tables (hub.js panelBody: { list }) */
+.pb-list { display: grid; grid-template-columns: minmax(170px, 30%) 1fr auto; column-gap: 16px; row-gap: 6px; align-items: center; }
+.pb-li { display: contents; }
+.pb-li-name { font-size: 13px; color: var(--hi); }
+.pb-li .pb-act { width: 100%; text-align: left; white-space: normal; }
+.pb-li-desc { font-size: 13px; color: var(--fg); line-height: 1.4; }
+.pb-li-right { font-size: 13px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pb-li.dim .pb-li-name, .pb-li.dim .pb-li-desc { color: var(--dim); }
+.pb-li.up .pb-li-desc, .pb-li.up .pb-li-right { color: var(--up); }
+.pb-li.down .pb-li-desc, .pb-li.down .pb-li-right { color: var(--down); }
+.pb-li.off .pb-li-desc { color: var(--dim); }
+.pb-li-off { color: var(--faint); }
+@media (max-width: 640px) { .pb-list { grid-template-columns: 1fr auto; } .pb-li-desc { grid-column: 1 / -1; } }
