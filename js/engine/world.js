@@ -1,7 +1,7 @@
 // The NPC world: ~550 racers across five circuits, plus the named cast. Every turn the world
 // runs its own graded races (quick-sim) so the leaderboard moves whether or not you race.
 import { SeededRNG } from './rng.js';
-import { agesOk, classRaces } from './races.js';
+import { agesOk, homeCircuit } from './races.js';
 import { clamp } from './util.js';
 import { retireYear, castIs } from './conditions.js';
 
@@ -75,16 +75,16 @@ export function addCastNpcs(s, content) {
     const r = c.racer;
     w.npcs[id] = {
       id, n: c.name, h: c.house, cast: true,
-      c: circuitFor(c, s.time.year), r: 'kanto',
+      c: circuitFor(c, s.time.year, homeCircuit(content.config)), r: 'kanto',
       cy: r.cy2002 + (s.time.year - 2002), peak: r.peak, apt: r.apt, st: r.style, tr: r.traits || [],
       pts: [], last: -99, wins: {}, ret: false,
     };
   }
 }
 
-function circuitFor(c, year) {
+function circuitFor(c, year, home = 'JP') {
   const map = c.racer.circuit || {};
-  return map[year] || map.default || 'JP';
+  return map[year] || map.default || home;
 }
 
 function pickCy(rng) {
@@ -414,11 +414,17 @@ export function worldNewYear(game) {
 
 // ───────────────────────── standings ─────────────────────────
 
-export function tierFilter(tierId) {
+// Which circuits count as "the continent" for a career based in each one.
+const CONTINENT = { JP: ['JP', 'AS'], AS: ['AS', 'JP'], EU: ['EU', 'AS'], US: ['US', 'OC'], OC: ['OC', 'AS'] };
+// Generated racers outside Japan have no region: half of a circuit (by id) counts as hers, and the
+// named cast always does.
+const halfOf = (id) => { let x = 0; for (const ch of String(id)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return x % 2 === 0; };
+
+export function tierFilter(tierId, home = 'JP') {
   switch (tierId) {
-    case 'region': return (n) => n.c === 'JP' && n.r === 'kanto';
-    case 'nation': return (n) => n.c === 'JP';
-    case 'continent': return (n) => n.c === 'JP' || n.c === 'AS';
+    case 'region': return home === 'JP' ? (n) => n.c === 'JP' && n.r === 'kanto' : (n) => n.c === home && (n.cast || halfOf(n.id));
+    case 'nation': return (n) => n.c === home;
+    case 'continent': { const set = CONTINENT[home] || [home]; return (n) => set.includes(n.c); }
     default: return () => true;
   }
 }
@@ -444,7 +450,8 @@ export function standings(game, tierId) {
   const s = game.state;
   const w = s.world;
   const win = game.content.config.rollingWindow;
-  const f = tierFilter(tierId);
+  const home = homeCircuit(game.content.config);
+  const f = tierFilter(tierId, home);
   const rows = [];
   for (const npc of Object.values(w.npcs)) {
     if (!active(game, npc) || !f(npc)) continue;
@@ -453,7 +460,7 @@ export function standings(game, tierId) {
     if (pts <= 0 && !npc.cast) continue;
     rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast, star: starOf(game, npc)?.rank || null });
   }
-  rows.push({ id: 'player', name: s.name, house: s.house, circuit: 'JP', pts: rollingPoints(s.career.pts, w.t, win), player: true });
+  rows.push({ id: 'player', name: s.name, house: s.house, circuit: home, pts: rollingPoints(s.career.pts, w.t, win), player: true });
   rows.sort((a, b) => b.pts - a.pts || (a.player ? -1 : 1));
   rows.forEach((r, i) => (r.rank = i + 1));
   return rows;

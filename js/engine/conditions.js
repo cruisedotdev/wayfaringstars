@@ -392,6 +392,8 @@ export function retireYear(game, id) {
 
 export function presence(game, id) {
   const s = game.state;
+  // A global character (cast `global: true`) can be reached wherever either of you is.
+  if (castIs(game, id, 'global')) return { here: true };
   const ra = retireYear(game, id);
   if (ra && s.time.year > ra && game.path.goneAfterRetire?.includes(id)) return { here: false, reason: 'Moved away' };
   const rel = game.path.relocation;
@@ -401,6 +403,6 @@ export function presence(game, id) {
     return here ? { here: true } : { here: false, reason: rel.reason || 'Far away' };
   }
   const npc = s.world?.npcs?.[id];
-  if (npc && !npc.ret && npc.c !== 'JP' && s.time.phase !== 'pre') return { here: false, reason: 'Abroad' };
+  if (npc && !npc.ret && npc.c !== (game.content.config.home?.circuit || 'JP') && s.time.phase !== 'pre') return { here: false, reason: 'Abroad' };
   return { here: true };
 }

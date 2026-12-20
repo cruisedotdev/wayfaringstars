@@ -13,6 +13,7 @@ import { simulateDialog } from './testing.js';
 import { HELP } from './help.js';
 import { validateDisc, writeDisc, readDisc } from '../disc/io.js';
 import { FORMAT_VERSION, newId, slugId } from '../disc/format.js';
+import { traceIssue } from '../disc/trace.js';
 
 const UNDO_CAP = 200;
 const GROUP_MS = 700;
@@ -243,29 +244,44 @@ function renderMain() {
   clear(els.main).append(...[h('h2', title), help, body].filter(Boolean));
 }
 
-// Which section an issue belongs to (the checker's `where` strings).
+// Where an issue comes from (js/disc/trace.js): the section and item to open, the way there, the
+// spot in the disc, what made it and which check found it.
 function issueTarget(where) {
-  const w = String(where);
-  const head = w.split(' › ')[0];
-  let m;
-  if ((m = /^cast (\S+)/.exec(head))) return ['cast', m[1]];
-  if ((m = /^meter (\S+)/.exec(head))) return ['meters', m[1]];
-  if ((m = /^trait (\S+)/.exec(head))) return ['traits', ed.disc.traits?.[m[1]] ? m[1] : null];
-  if (/^(meta|disc)$/.test(head)) return ['meta', null];
-  if (/^protagonist/.test(head)) return ['protagonist', null];
-  if (/^goals/.test(head)) return ['goals', null];
-  if (/^meters/.test(head)) return ['meters', null];
-  if (/ rule /.test(head)) return ['logic', null];
-  if (/ inheritance /.test(head)) return ['inheritance', null];
-  if ((ed.disc.endings || []).some((e) => e.id === head) || head === 'endings') return ['endings', null];
-  if ((ed.disc.events || []).some((e) => e.id === head) || head === 'events') return ['events', null];
-  return [null, null];
+  const t = traceIssue({ where }, ed.disc);
+  return [t.section, t.item];
+}
+
+// Open the issue's place and flash the box it's in (unfolding it if it was folded).
+function goToIssue(t) {
+  if (!t.section) { toast('This one isn’t tied to a part of the disc. Read the message, or the trace.'); return; }
+  ed.go(t.section, t.item);
+  const box = t.focus && [...els.main.querySelectorAll('fieldset.grp > legend')].find((l) => l.textContent.trim().toUpperCase() === t.focus.toUpperCase())?.parentElement;
+  const el = box || els.main;
+  if (box) box.classList.remove('closed');
+  el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  el.classList.remove('ed-flash');
+  void el.offsetWidth;
+  el.classList.add('ed-flash');
 }
 
 function issueRow(x, kind) {
-  const [sec, item] = issueTarget(x.where);
-  return h('button.ed-issue', { type: 'button', class: kind, onclick: () => { if (sec) ed.go(sec, item); } },
-    h('span.k', kind === 'err' ? '✖' : '⚠'), h('span.w', x.where), h('span', x.msg));
+  const t = traceIssue(x, ed.disc);
+  const row = h('div.ed-issue-wrap', { class: kind });
+  const trace = h('div.ed-trace', { hidden: true },
+    h('div', h('span.k', 'Where'), h('span', t.crumbs.join(' › '))),
+    t.path ? h('div', h('span.k', 'In the disc'), h('span.mono', t.path)) : null,
+    t.origin ? h('div', h('span.k', 'Made from'), h('span', t.origin)) : null,
+    t.stage ? h('div', h('span.k', 'Found by'), h('span', t.stage)) : null,
+    h('div', h('span.k', 'Checker’s tag'), h('span.mono', t.where)),
+    h('div.row', btn('Go there', () => goToIssue(t), { cls: 'small', disabled: !t.section })));
+  const open = h('button.ed-tracebtn', { type: 'button', title: 'Trace: where this comes from', onclick: (e) => { e.stopPropagation(); trace.hidden = !trace.hidden; open.textContent = trace.hidden ? '▸' : '▾'; } }, '▸');
+  row.append(
+    h('div.ed-issue-line',
+      open,
+      h('button.ed-issue', { type: 'button', class: kind, title: t.section ? 'Go there' : 'Not tied to one place: open the trace', onclick: () => (t.section ? goToIssue(t) : (open.click())) },
+        h('span.k', kind === 'err' ? '✖' : '⚠'), h('span.w', t.crumbs.join(' › ')), h('span', x.msg))),
+    trace);
+  return row;
 }
 
 function renderProblems() {

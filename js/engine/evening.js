@@ -42,7 +42,7 @@ function socialPeople(game) {
       const pr = presence(game, id);
       const away = !pr.here;
       const ra = retireYear(game, id);
-      const gone = npc?.cast && ra && s.time.year > ra && game.path.goneAfterRetire?.includes(id);
+      const gone = npc?.cast && ra && s.time.year > ra && game.path.goneAfterRetire?.includes(id) && !castIs(game, id, 'global');
       const gate = game.path.socialGate?.[id];
       const gateOk = !gate || evalCond(gate.req, game.ctx());
       const mv = moveState(game, id);

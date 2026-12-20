@@ -8,7 +8,7 @@
 export const FORMAT_VERSION = 1;
 
 // The game version this build is (manifest.minGame is compared against it).
-export const GAME_VERSION = '2.0.2';
+export const GAME_VERSION = '2.0.3';
 
 // Sections, in the order the editor lists them and the file stores them.
 export const SECTIONS = [

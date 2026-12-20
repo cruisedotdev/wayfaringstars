@@ -42,7 +42,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0.2'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.0.3'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -321,6 +321,12 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.0.3', notes: [
+    'made re-ordering prologue events possible',
+    'allowed editor to set game & academy location (no longer stuck solely in japan, your career can now solely take place in the U.S., or France)',
+    'added global tick to NPCs (incase the solution above doesn\'t work to allow npcs in U.S. schools to interact with you even in you are in the U.S., globally ticked NPCs can be socialized & interacted with no matter where you go)',
+    'added error & warning tracing to see where warnings & errors come from in your disc',
+  ] },
   { version: '2.0.2', notes: [
     'custom races can now be goals: pick any race (your own too) and the place she needs, for Program goals or career objectives',
     'goals can be due at any point in the year instead of only Late December; objectives can get a deadline (and an ending if she misses it)',

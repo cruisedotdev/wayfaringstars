@@ -1,5 +1,6 @@
 // Race screen: paddock → five decisions (gate, early, middle, corner, stretch) → result.
 import { h, clear, win, bar, btn, sleep, modalOpen } from './dom.js';
+import { CIRCUITS } from '../engine/races.js';
 import { SEGMENTS } from '../engine/racesim.js';
 import { lengthsShort, ordinal, marginText } from '../engine/util.js';
 import { qteWidget } from './qte.js';
@@ -28,7 +29,7 @@ export class RaceView {
     this.segTitle = h('span.sub', '');
     this.root = h('div.race',
       h('div.rhead',
-        h('div', h('div.dim.pixel', { style: { fontSize: '20px' } }, `${r.grade === 'allowance' ? '1-WIN CLASS' : r.grade.toUpperCase()}${r.marquee ? ' · ★ MARQUEE' : ''}${r.intl ? ` · ${r.country}` : ''}`), h('div.rname', r.name)),
+        h('div', h('div.dim.pixel', { style: { fontSize: '20px' } }, `${r.grade === 'allowance' ? '1-WIN CLASS' : r.grade.toUpperCase()}${r.marquee ? ' · ★ MARQUEE' : ''}${r.intl ? ` · ${r.country || CIRCUITS[r.circuit] || r.circuit}` : ''}`), h('div.rname', r.name)),
         h('div.rmeta',
           h('div', `${r.course || ''} · ${r.surface === 'dirt' ? 'Dirt' : 'Turf'} ${r.distance}m · ${this.game.content.distNames[r.distCat]}`),
           h('div', `${paddock.length} runners · ${this.game.dateShort()}`),

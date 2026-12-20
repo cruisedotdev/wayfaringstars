@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, dirname, basename } from 'node:path';
 import { buildContent } from '../js/content/index.js';
 import { readDisc, writeDisc, validateDisc } from '../js/disc/io.js';
+import { traceIssue, traceLine } from '../js/disc/trace.js';
 import { compileDisc, discPathId } from '../js/disc/compile.js';
 import { Game } from '../js/engine/game.js';
 import { runGame } from '../js/engine/flow.js';
@@ -34,8 +35,10 @@ const { disc, assets, manifest } = await load(file);
 if (cmd === 'check') {
   const { errors, warnings, world } = validateDisc(disc, base);
   if (world) console.log(`Compiled "${disc.meta.title}": ${world.events.length} events (${world.paths[discPathId(disc)].events.length} its own), ${Object.keys(world.cast).length} characters, ${Object.keys(world.calendar.byId).length} races.`);
-  for (const w of warnings) console.log(`  warn  ${w.where}: ${w.msg}`);
-  for (const e of errors) console.log(`  ERROR ${e.where}: ${e.msg}`);
+  // Each issue with its trace: where in the disc it comes from (js/disc/trace.js).
+  const show = (tag, x) => { const t = traceIssue(x, disc); console.log(`  ${tag} ${x.where}: ${x.msg}\n        ↳ ${traceLine(t)}${t.stage ? `  · ${t.stage}` : ''}`); };
+  for (const w of warnings) show('warn ', w);
+  for (const e of errors) show('ERROR', e);
   console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s).` : `\nOK — ${warnings.length} warning(s).`);
   process.exitCode = errors.length ? 1 : 0;
 } else if (cmd === 'pack') {

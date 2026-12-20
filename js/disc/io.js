@@ -93,6 +93,12 @@ function structure(disc) {
     if (o?.due && o.due.turn != null && !(Number(o.due.turn) >= 0 && Number(o.due.turn) <= 23)) err(`goals.objectives.${o.id}`, 'due.turn is 0 (Early January) to 23 (Late December)');
     if (o?.failEnding && !(disc.endings || []).some((e) => e.id === o.failEnding)) err(`goals.objectives.${o.id}`, `failEnding: no ending "${o.failEnding}"`);
   }
+  for (const [i, c] of (disc.romance?.couples || []).entries()) for (const k of ['a', 'b']) if (c?.[k] && !disc.cast?.[c[k]]) err(`romance.couples[${i}]`, `${k === 'a' ? 'one' : 'the other'}: no character "${c[k]}"`);
+  const CIRC = ['JP', 'EU', 'US', 'OC', 'AS'];
+  const loc = disc.world?.location;
+  if (loc?.circuit && !CIRC.includes(loc.circuit)) err('world.location', `circuit is one of ${CIRC.join(', ')}, not "${loc.circuit}"`);
+  for (const [id, a] of Object.entries(disc.academies || {})) if (a?.circuit && !CIRC.includes(a.circuit)) err(`academy ${id}`, `circuit is one of ${CIRC.join(', ')}, not "${a.circuit}"`);
+  if (Object.values(disc.academies || {}).filter((a) => a?.attend).length > 1) err('academies', 'she can attend only one academy');
   if (disc.goals?.winCondition && !['summit', 'none'].includes(disc.goals.winCondition)) err('goals', 'winCondition is "summit" (World No.1 ends the game) or "none"');
   if (!(disc.endings || []).length) warn('endings', 'no endings: retiring plays the generic ending');
   else if (!disc.endings.some((e) => !e.when)) warn('endings', 'no fallback ending (one without a condition)');
@@ -110,8 +116,20 @@ function baseOwned(where, disc, base) {
   return false;
 }
 
+// Every issue says which check found it (`stage`, for tracing: js/disc/trace.js).
+function stamp(list, from, stage) { for (let i = from; i < list.length; i++) list[i].stage ??= stage; }
+
 export function validateDisc(disc, base) {
+  const out = validateStages(disc, base);
+  stamp(out.errors, 0, 'content');
+  stamp(out.warnings, 0, 'content');
+  return out;
+}
+
+function validateStages(disc, base) {
   const { errors, warnings } = structure(disc);
+  stamp(errors, 0, 'format');
+  stamp(warnings, 0, 'format');
   const styles = Object.keys(base.styles);
   const aptGrades = new Set(Object.keys(base.apt));
   const startOk = (where, st) => {
@@ -125,9 +143,10 @@ export function validateDisc(disc, base) {
   };
   startOk('protagonist.start', disc.protagonist?.start);
   for (const [id, c] of Object.entries(disc.cast || {})) startOk(`cast ${id} racer`, c.racer);
+  stamp(errors, 0, 'format');
   if (errors.length) return { errors, warnings, world: null };
   let world;
-  try { world = compileDisc(disc, base); } catch (e) { errors.push({ where: 'compile', msg: e.message }); return { errors, warnings, world: null }; }
+  try { world = compileDisc(disc, base); } catch (e) { errors.push({ where: 'compile', msg: e.message, stage: 'compile' }); return { errors, warnings, world: null }; }
   try {
     // The compiled rules count as source too (couples and objectives become rules there).
     const r = checkWorld(world, { source: JSON.stringify(disc) + JSON.stringify(world.pathList.map((p) => p.rules)) });
@@ -145,12 +164,27 @@ export function validateDisc(disc, base) {
     const name = world.traits[q.trait]?.name || q.trait;
     warnings.push({ where: 'meters', msg: `${name} trains the ${q.meter[0].toUpperCase()}${q.meter.slice(1)} bar. Add a bar with the id "${q.meter}", or point config.qte.meter at one of your bars. (Only matters if the protagonist can get ${name}. On an NPC it's fine.)` });
   }
-  warnings.push(...reachWarnings(disc, world));
+  stamp(errors, 0, 'content');
+  stamp(warnings, 0, 'content');
+  warnings.push(...reachWarnings(disc, world).map((x) => ({ ...x, stage: 'reach' })));
+  // A career based outside Japan needs graded races there: the game's catalogue outside Japan is
+  // a handful of G1s per circuit (no G2 or G3), and international races are shut during the Program.
+  const home = world.config.home?.circuit;
+  if (home && home !== 'JP') {
+    const at = Object.values(world.calendar.byId).filter((r) => r.circuit === home);
+    const minor = at.filter((r) => r.grade === 'G2' || r.grade === 'G3').length;
+    const where = world.config.home.country;
+    if (!at.length) warnings.push({ where: 'world.location', stage: 'location', msg: `the career is based in ${where}, but no graded race is held there: every graded race is international (closed during the Program). Add races in Calendar & races (with no country, or a country on that circuit).` });
+    else {
+      const junior = at.filter((r) => r.ages === '2yo').length;
+      if (minor < 10 || junior < 2) warnings.push({ where: 'world.location', stage: 'location', msg: `the career is based in ${where}, where the calendar has ${at.length} graded race(s): ${minor} G2/G3 and ${junior} for juniors (ages 2yo). The game's races there are G1s for older racers, so Program goals that ask for graded wins will be very hard, most of all in year 1. Add your own G2/G3 races, some for juniors (Calendar & races), or change the goals.` });
+    }
+  }
   // A romanceable major character needs her yes and no scenes (Make a move plays one of them).
   for (const [id, c] of Object.entries(disc.cast || {})) {
     if (!c.romance || c.tier !== 'major') continue;
     const r = disc.romance?.characters?.[id] || {};
-    for (const k of ['yes', 'no']) if (!r[k] || !world.eventIndex[r[k]]) errors.push({ where: `romance ${id}`, msg: `romanceable, but has no "${k}" scene (Romance section)` });
+    for (const k of ['yes', 'no']) if (!r[k] || !world.eventIndex[r[k]]) errors.push({ where: `romance ${id}`, stage: 'romance', msg: `romanceable, but has no "${k}" scene (Romance section)` });
   }
   return { errors, warnings, world };
 }

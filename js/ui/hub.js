@@ -1,5 +1,6 @@
 // The turn hub: STATUS / CONDITION / GOAL · STATS / ACTIONS · CALENDAR / RANKING / BONDS / LOG.
 import { h, clear, win, bar, btn, confirmBox } from './dom.js';
+import { CIRCUITS } from '../engine/races.js';
 import { grade, viceLevel, standingLabel } from '../engine/tables.js';
 import { standings, fieldFor } from '../engine/world.js';
 import { qteConfig, afflicted } from '../engine/qte.js';
@@ -358,7 +359,7 @@ function calendarWindow(game) {
     const rest = races.length - g1.length;
     rows.push(h(`div.cal-row${i === 0 ? '.now' : ''}`,
       h('span.d', turnDate(t).short),
-      h('span', g1.length ? g1.map((r, j) => h('span', { class: r.marquee ? 'hi' : null }, (j ? ' · ' : '') + r.name + (r.intl ? ` (${r.country})` : ''))) : h('span.faint', '—'), rest ? h('span.dim', `  +${rest}`) : null)));
+      h('span', g1.length ? g1.map((r, j) => h('span', { class: r.marquee ? 'hi' : null }, (j ? ' · ' : '') + r.name + (r.intl ? ` (${r.country || CIRCUITS[r.circuit] || r.circuit})` : ''))) : h('span.faint', '—'), rest ? h('span.dim', `  +${rest}`) : null)));
   }
   return win('CALENDAR', rows, { sub: 'G1s · +other graded' });
 }
@@ -406,7 +407,7 @@ function summitGoal(game, cur, next) {
 
 function rankRow(r, game) {
   const c = r.cast ? game.content.cast[r.id] : null;
-  return h(`div.rank-row${r.player ? '.me' : ''}`, h('span.p', r.rank), h('span', { style: { color: !r.player && c ? c.color : null } }, r.name, r.circuit && r.circuit !== 'JP' ? h('span.dim', ` ${r.circuit}`) : null), h('span.p', r.pts));
+  return h(`div.rank-row${r.player ? '.me' : ''}`, h('span.p', r.rank), h('span', { style: { color: !r.player && c ? c.color : null } }, r.name, r.circuit && r.circuit !== (game.content.config.home?.circuit || 'JP') ? h('span.dim', ` ${r.circuit}`) : null), h('span.p', r.pts));
 }
 
 function bondsWindow(game) {

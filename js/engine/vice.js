@@ -4,7 +4,7 @@
 // so every existing scene that pours a drink feeds hangovers and resets the dry streak. Nothing
 // lowers alcohol on its own: it comes down through dry turns, resisting, help, and the quitting arc.
 import { withdrawalStage } from './conditions.js';
-import { checkChance, presence, retireYear } from './conditions.js';
+import { checkChance, presence, retireYear, castIs } from './conditions.js';
 import { reaction } from './blocks.js';
 
 export function onDrink(game, amount) {
@@ -65,6 +65,7 @@ export function viceTurnEnd(game) {
 // Who notices a drink. `where`: room | machine | bar | race | hungover. Returns ids that noticed.
 // Retired and moved away (path.goneAfterRetire): nobody to notice anything.
 export function goneAway(game, id) {
+  if (castIs(game, id, 'global')) return false;
   const ra = retireYear(game, id);
   return !!(ra && game.state.time.year > ra && game.path.goneAfterRetire?.includes(id));
 }

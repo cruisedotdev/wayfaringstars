@@ -23,7 +23,22 @@ body.editor #stage { overflow: auto; }
 .ed-issue.err .k { color: var(--down); }
 .ed-issue.warn .k { color: var(--warn); }
 .ed-insp .ed-issue { grid-template-columns: 16px 1fr; padding: 2px 0; }
-.ed-insp .ed-issue .w { grid-column: 2; }
+.ed-insp .ed-issue .w, .ed-insp .ed-issue > span:last-child { grid-column: 2; }
+.ed-issue-line { display: flex; align-items: flex-start; }
+.ed-issue-line .ed-issue { flex: 1; padding-left: 2px; }
+.ed-tracebtn { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 11px; padding: 3px 0 0 10px; width: 22px; }
+.ed-tracebtn:hover { color: var(--fg); }
+.ed-trace { margin: 2px 12px 6px 34px; padding: 6px 10px; border-left: 1px solid var(--faint); font-size: 12px; display: grid; gap: 3px; }
+.ed-trace[hidden] { display: none; }
+.ed-trace > div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.ed-trace > div.row { display: flex; margin-top: 4px; }
+.ed-trace .k { color: var(--dim); }
+.ed-trace .mono { word-break: break-all; }
+.ed-insp .ed-tracebtn { padding-left: 0; }
+.ed-insp .ed-trace { margin-left: 18px; margin-right: 0; }
+.ed-insp .ed-trace > div { grid-template-columns: 1fr; gap: 0; }
+@keyframes ed-flash { 0% { outline-color: var(--fg); } 100% { outline-color: transparent; } }
+.ed-flash { outline: 1px solid transparent; outline-offset: 4px; animation: ed-flash 1.6s ease-out; }
 #topbar .btn.bad { border-color: var(--down); color: var(--down); }
 
 /* forms */
