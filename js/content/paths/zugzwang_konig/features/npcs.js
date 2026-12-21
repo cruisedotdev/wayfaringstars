@@ -819,14 +819,14 @@ const CAST_LIFE = {
   flight: {
     mail: [
       { id: 'np.ft.dead', once: true, weight: 40, when: { all: [DEAD, { calYear: 2003 }] }, text: ['i fixed your fan again', 'it wasn’t broken', 'nvm'] },
-      { id: 'np.ft.head', once: true, weight: 25, when: { seen: 'konig.mother.succession' }, text: ['flora says you run the whole house now', 'that’s a lot of variables', 'nvm'] },
+      { id: 'np.ft.head', once: true, weight: 25, when: { seen: 'konig.mother.succession' }, text: ['flora says you run the whole house now', 'that’s a lot of variables'] },
       { id: 'np.ft.gates', when: { flag: 'npFlightGates', in: ['paid', 'invited'] }, weight: 20, text: ['post 7 works', 'posts 1 to 6 work', 'post 8 smells funny', 'nvm it’s fine'] },
-      { id: 'np.ft.hum', when: { flag: 'npFlightFan', eq: 'loud' }, text: ['is the hum still even', 'it should be even', 'nvm'] },
-      { id: 'np.ft.grad', once: true, weight: 40, when: { all: [{ calYear: 2004 }, { month: 12 }, { flag: 'npFlightGates', eq: 'built' }] }, text: ['your last split at tracen was 11.8', 'i had the gates out', 'nvm'] },
-      { id: 'np.ft.grad2', once: true, weight: 30, when: { all: [{ calYear: 2004 }, { month: 12 }, { not: { flag: 'npFlightGates', eq: 'built' } }] }, text: ['you leave on the 28th', 'i checked', 'nvm'] },
-      { id: 'np.ft.sleepless', weight: 20, when: { trait: 'k_sleepless' }, text: ['your light was on at 3 again', 'so was mine', 'nvm'] },
-      { id: 'np.ft.mowch', once: true, weight: 30, when: { seen: 'konig.spot.ch.manowar' }, text: ['man o’ war said you’re boring on tv', 'statistically you are', 'nvm'] },
-      { id: 'np.ft.streak', once: true, weight: 30, when: STREAK(10), text: ['your run is in double figures', 'against the fields you’ve had that’s about 1 in 900', 'i did it twice', 'nvm'] },
+      { id: 'np.ft.hum', when: { flag: 'npFlightFan', eq: 'loud' }, text: ['is the hum still even', 'it should be even'] },
+      { id: 'np.ft.grad', once: true, weight: 40, when: { all: [{ calYear: 2004 }, { month: 12 }, { flag: 'npFlightGates', eq: 'built' }] }, text: ['your last split at tracen was 11.8', 'i had the gates out'] },
+      { id: 'np.ft.grad2', once: true, weight: 30, when: { all: [{ calYear: 2004 }, { month: 12 }, { not: { flag: 'npFlightGates', eq: 'built' } }] }, text: ['you leave on the 28th', 'i checked'] },
+      { id: 'np.ft.sleepless', weight: 20, when: { trait: 'k_sleepless' }, text: ['your light was on at 3 again', 'so was mine'] },
+      { id: 'np.ft.mowch', once: true, weight: 30, when: { seen: 'konig.spot.ch.manowar' }, text: ['man o’ war said you’re boring on tv', 'statistically you are', 'sorry that was a dick thing to say'] },
+      { id: 'np.ft.streak', once: true, weight: 30, when: STREAK(10), text: ['your run is in double figures', 'against the fields you’ve had that’s about 1 in 900', 'i did it twice'] },
     ],
     goals: [
       { when: { flag: 'npFlightGates', in: ['paid', 'invited'] }, text: 'Twelve posts. Twelve working posts.' },
@@ -847,15 +847,15 @@ const CAST_LIFE = {
   },
   manowar: {
     mail: [
-      { id: 'np.mow.head', once: true, weight: 30, when: { all: [{ notFlag: 'mowDropped' }, { seen: 'konig.mother.succession' }] }, text: ['wait', 'ur the BOSS now?? of the whole house??', 'by FAX??? thats so flashy and so sad at the same time'] },
+      { id: 'np.mow.head', once: true, weight: 30, when: { all: [{ notFlag: 'mowDropped' }, { seen: 'konig.mother.succession' }] }, text: ['wait', 'ur the BOSS now?? of the whole house??', 'thats so flashy and so sad at the same time'] },
       { id: 'np.mow.eggs', when: { all: [{ notFlag: 'mowDropped' }, { flag: 'npMowCoach' }, { lastRace: { won: true, recent: 2 } }] }, weight: 20, text: ['watched ur interview', 'u said eggs', 'proud of u bro'] },
       { id: 'np.mow.streak', once: true, weight: 30, when: { all: [{ notFlag: 'mowDropped' }, STREAK(10)] }, text: ['10 in a row??', 'ur on a STREAK bavaria', 'lowk scary. FLASHY tho'] },
-      { id: 'np.mow.duel', once: true, weight: 40, when: { all: [{ notFlag: 'mowDropped' }, DUEL_WON] }, text: ['wait u flew home to race ONE girl', 'for a HOUSE', 'thats so flashy i have to lie down'] },
+      { id: 'np.mow.duel', once: true, weight: 40, when: { all: [{ notFlag: 'mowDropped' }, DUEL_WON] }, text: ['wait u flew home to race ONE girl', 'like why', 'plane tickets r expensive dude'] },
     ],
   },
   venus: {
     mail: [
-      { id: 'np.ven.grad', once: true, weight: 30, when: { all: [VEN_OK, { phase: 'program' }, { calYear: 2004 }, { month: 12 }] }, text: ['You graduate this week!! Félicitations!', 'Then you are home and I am home, and it is only seven hours by train. I looked. V.'] },
+      { id: 'np.ven.grad', once: true, weight: 30, when: { all: [VEN_OK, { phase: 'program' }, { calYear: 2004 }, { month: 12 }] }, text: ['You graduate this week!! Félicitations!', 'Then you are home and I am home, and it is only seven hours by train. I looked! V.'] },
     ],
   },
 };

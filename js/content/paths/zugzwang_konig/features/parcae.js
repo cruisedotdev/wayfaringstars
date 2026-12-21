@@ -359,23 +359,23 @@ const SOCIAL = [
 // Like the others' castLife mail: { id, text: '…' | ['…', '…'] (one mail each), when, weight (10),
 // once }. From bond 10, now and then (more the closer they are), never two within three turns.
 export const MAIL = [
-  { id: 'pm.twice', text: 'You’re going to read this twice. Hehe. Three times.' },
+  { id: 'pm.twice', text: 'You’re going to read this!' },
   { id: 'pm.battery', text: 'Your keitai dies at 4:12 tomorrow. Charge it, dumbass.' },
-  { id: 'pm.odds', text: ['Ran your next race forty thousand times last night.', 'You lose eleven. ELEVEN. Stop eating bread.'] },
-  { id: 'pm.rerun', text: 'You’re watching the same race again. Same result as the last six times. Go to bed.' },
-  { id: 'pm.weather', text: 'It rains Sunday. Yeah, I do weather now. You’re welcome.' },
+  { id: 'pm.odds', text: ['Ran your next race forty thousand times last night.', 'Guess what! You fucking win! You always fucking win!'] },
+  { id: 'pm.rerun', text: 'You’re watching the same race again. Same result as the last six fucking times. Go to bed.' },
+  { id: 'pm.weather', text: 'It rains Sunday. Yeah, I do weather now.' },
   { id: 'pm.wrong', text: ['Wrong number.', 'Kidding. I don’t dial wrong numbers.'] },
   { id: 'pm.boring', when: { bond: 'parcae', gte: 20 }, text: 'Update: still number one on the boring list. Nobody’s even close.' },
   { id: 'pm.won', when: { lastRace: { won: true, recent: 2 } }, weight: 20, text: ['Called it.', 'Called it in March, actually. Didn’t tell you. It’s funnier when you sweat.'] },
   { id: 'pm.lost', when: { lastRace: { won: false, recent: 2 } }, weight: 20, text: ['I had you losing that one at nine percent.', 'Nine. Congratulations, you’re the nine. Eat something.'] },
   { id: 'pm.earpiece', when: { seen: 'konig.parcae.s.chess40' }, text: 'Wear the fucking earpiece. I can hear it rattling around in your jacket pocket. I sound like shit in there.' },
   { id: 'pm.caviar', when: { met: 'caviar' }, text: ['Black Caviar called her mother last night. An hour and four minutes.', 'You came up nine times. Do whatever you want with that.'] },
-  { id: 'pm.luft', when: { met: 'luft' }, text: ['Your sister ran her last furlong in 12.1 this morning, on her own, at six.', 'Nobody saw it but me. Don’t tell her I told you.'] },
-  { id: 'pm.study', when: { phase: 'post' }, text: ['Your study smells like coffee and old paper.', 'I can’t smell. I’m guessing. Am I right? I’m right.'] },
-  { id: 'pm.mother', once: true, weight: 40, when: { flag: 'motherDead' }, text: ['I ran all of your mother’s old races last night.', 'She was good. Fucking annoyingly good. Same as you. Go to bed.'] },
-  { id: 'pm.war', when: { flag: 'warOn' }, text: ['I can’t predict a war. Too many idiots in it.', 'You’ll still race Sunday, though. That part I can do.'] },
-  { id: 'pm.shakur', once: true, when: { bond: 'parcae', gte: 60 }, text: ['Shakur asked me today who I talk to the most.', 'I said nobody. Don’t make it weird.'] },
-  { id: 'pm.night', when: { bond: 'parcae', gte: 80 }, text: 'Night, Seat 1.' },
+  { id: 'pm.luft', when: { met: 'luft' }, text: ['Your sister ran her last furlong in 12.1 this morning, on her own, at six.', 'Furlong is a funny word. Heh.'] },
+  { id: 'pm.study', when: { phase: 'post' }, text: ['I can’t smell! I have no nose!', 'Nose!'] },
+  { id: 'pm.mother', once: true, weight: 40, when: { flag: 'motherDead' }, text: ['I ran all of your mother’s old races last night.', 'She was good. Fucking annoyingly good. Same as you.'] },
+  { id: 'pm.war', when: { flag: 'warOn' }, text: ['I can’t predict a war. Too many idiots in it.', 'You’ll still race Sunday, though. That part I can do. Don’t die.'] },
+  { id: 'pm.shakur', once: true, when: { bond: 'parcae', gte: 60 }, text: ['Shakur asked me today who I talk to the most.', 'It’s you, surprisingly! Yay!'] },
+  { id: 'pm.night', when: { bond: 'parcae', gte: 80 }, text: 'Snoooore. Mimimimi. Snooooooooore. Mimimimimi.' },
 ];
 
 const COOLDOWN = 3;

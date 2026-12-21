@@ -530,11 +530,11 @@ const LINDER = [
 const CAST_LIFE = {
   caviar: {
     mail: [
-      { id: 'kcav.dinner', when: TRACEN, text: ['sorry! are you coming back for dinner? they have the fish you like', 'sorry'] },
+      { id: 'kcav.dinner', when: TRACEN, text: ['sorry! are you coming back for dinner? they have the fish you like', ':)'] },
       { id: 'kcav.mum', when: TRACEN, text: ['mum says hi', 'she says you should wear a jumper, it’s cold in Tokyo', 'sorry, she says that to everyone'] },
       { id: 'kcav.won', when: { lastRace: { won: true, recent: 2 } }, weight: 20, text: ['you won!! sorry, you know that. congratulations!!'] },
-      { id: 'kcav.lost', when: { all: [TRACEN, { lastRace: { won: false, recent: 2 } }] }, weight: 20, text: ['I’m in the room if you want. Or not. I can go to the common room. Sorry'] },
-      { id: 'kcav.fan', when: { all: [TRACEN, { bond: 'caviar', gte: 40 }] }, once: true, text: ['I turned your fan on before I went to bed so it’s already going when you get back', 'is that weird. sorry'] },
+      { id: 'kcav.lost', when: { all: [TRACEN, { lastRace: { won: false, recent: 2 } }] }, weight: 20, text: ['I’m in the room if you want. Or not. I can go to the common room. :)'] },
+      { id: 'kcav.fan', when: { all: [TRACEN, { bond: 'caviar', gte: 40 }] }, once: true, text: ['I turned your fan on before I went to bed so it’s already going when you get back :)', 'is that weird. sorry'] },
     ],
     lines: {
       see: {
@@ -552,7 +552,7 @@ const CAST_LIFE = {
   linder: {
     invites: [
       { kind: 'tape', when: { lastRace: { recent: 2 } }, text: 'Linder wants you in his office after dinner. He has the tape of the {race}.' },
-      { kind: 'tape', when: { lastRace: { recent: 2 } }, text: 'A note in your shoe locker, in Linder’s handwriting: “Tape. 19:00. M.L.”' },
+      { kind: 'tape', when: { lastRace: { recent: 2 } }, text: 'A note in your shoe locker, in Linder’s handwriting: “See me after class to review your tapes.”' },
       { kind: 'walk', text: 'Linder asks if you would like to walk the outer track tonight. He says it is for your legs.' },
     ],
     goals: [
