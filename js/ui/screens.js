@@ -364,6 +364,7 @@ const CHANGELOG = [
     'Flora, Flight, Khan and Man O\' War each have their own story with König now, and write',
     'traits for König: Grandmaster, Cold Blood, Hollow, Feared, Sleepless',
     'Parcae: you always meet him now, and you can spend time with him. Get close and he gives you an earpiece, then helps with the chess read: his hint and a few squares in green, then fewer, then the move',
+    'Parcae sends you keitai mail',
     'Venus Paques has her own theme in races',
     'music for Strasbourg, and for the war while it lasts',
     'after the Program the houses need a 95% average, and reaching it ends the career that turn',

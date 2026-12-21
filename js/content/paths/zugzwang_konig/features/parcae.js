@@ -2,6 +2,10 @@
 // The meeting (Tracen, or Bavaria if she never went down to the data room), his move to her study
 // when she goes home, the social pool, and the two chess scenes that switch on his lines in the
 // chess read (features/chess.js → ui/chess.js): a hint at bond 40, the move itself at bond 80.
+// And his keitai mail (MAIL below): he's a loner, so the cast sim never runs him, and the hook at the
+// bottom sends it instead.
+import { evalCond } from '../../../../engine/conditions.js';
+import { SeededRNG } from '../../../../engine/rng.js';
 const PROG = { phase: 'program' };
 const TRACEN = { all: [PROG, { notFlag: 'funeralAway' }] };
 const HOME = { phase: 'post' };
@@ -351,4 +355,47 @@ const SOCIAL = [
   },
 ];
 
-export default { events: [...MEET, ...SOCIAL] };
+// ───────────────────────── his keitai mail ─────────────────────────
+// Like the others' castLife mail: { id, text: '…' | ['…', '…'] (one mail each), when, weight (10),
+// once }. From bond 10, now and then (more the closer they are), never two within three turns.
+export const MAIL = [
+  { id: 'pm.twice', text: 'You’re going to read this twice. Hehe. Three times.' },
+  { id: 'pm.battery', text: 'Your keitai dies at 4:12 tomorrow. Charge it, dumbass.' },
+  { id: 'pm.odds', text: ['Ran your next race forty thousand times last night.', 'You lose eleven. ELEVEN. Stop eating bread.'] },
+  { id: 'pm.rerun', text: 'You’re watching the same race again. Same result as the last six times. Go to bed.' },
+  { id: 'pm.weather', text: 'It rains Sunday. Yeah, I do weather now. You’re welcome.' },
+  { id: 'pm.wrong', text: ['Wrong number.', 'Kidding. I don’t dial wrong numbers.'] },
+  { id: 'pm.boring', when: { bond: 'parcae', gte: 20 }, text: 'Update: still number one on the boring list. Nobody’s even close.' },
+  { id: 'pm.won', when: { lastRace: { won: true, recent: 2 } }, weight: 20, text: ['Called it.', 'Called it in March, actually. Didn’t tell you. It’s funnier when you sweat.'] },
+  { id: 'pm.lost', when: { lastRace: { won: false, recent: 2 } }, weight: 20, text: ['I had you losing that one at nine percent.', 'Nine. Congratulations, you’re the nine. Eat something.'] },
+  { id: 'pm.earpiece', when: { seen: 'konig.parcae.s.chess40' }, text: 'Wear the fucking earpiece. I can hear it rattling around in your jacket pocket. I sound like shit in there.' },
+  { id: 'pm.caviar', when: { met: 'caviar' }, text: ['Black Caviar called her mother last night. An hour and four minutes.', 'You came up nine times. Do whatever you want with that.'] },
+  { id: 'pm.luft', when: { met: 'luft' }, text: ['Your sister ran her last furlong in 12.1 this morning, on her own, at six.', 'Nobody saw it but me. Don’t tell her I told you.'] },
+  { id: 'pm.study', when: { phase: 'post' }, text: ['Your study smells like coffee and old paper.', 'I can’t smell. I’m guessing. Am I right? I’m right.'] },
+  { id: 'pm.mother', once: true, weight: 40, when: { flag: 'motherDead' }, text: ['I ran all of your mother’s old races last night.', 'She was good. Fucking annoyingly good. Same as you. Go to bed.'] },
+  { id: 'pm.war', when: { flag: 'warOn' }, text: ['I can’t predict a war. Too many idiots in it.', 'You’ll still race Sunday, though. That part I can do.'] },
+  { id: 'pm.shakur', once: true, when: { bond: 'parcae', gte: 60 }, text: ['Shakur asked me today who I talk to the most.', 'I said nobody. Don’t make it weird.'] },
+  { id: 'pm.night', when: { bond: 'parcae', gte: 80 }, text: 'Night, Seat 1.' },
+];
+
+const COOLDOWN = 3;
+// Each turn: maybe one of his mails. State: s.parcaeMail = { last: absTurn, used: { id: absTurn } }.
+function mailTurn(game) {
+  const s = game.state;
+  const b = s.bonds?.parcae;
+  if (!b?.met || !s.flags.parcaeMet || (b.bond ?? 0) < 10) return null;
+  const pm = (s.parcaeMail ||= { last: -99, used: {} });
+  if (s.absTurn - pm.last < COOLDOWN) return null;
+  // Its own dice, so his mail never moves the game's rolls.
+  const rng = new SeededRNG(`parcae-mail-${s.seed}-${s.absTurn}`);
+  if (rng.next() >= Math.min(0.3, 0.08 + (b.bond - 10) / 300)) return null;
+  const ctx = game.ctx();
+  const pool = MAIL.filter((m) => (!m.when || evalCond(m.when, ctx)) && !(m.once && pm.used[m.id] != null) && s.absTurn - (pm.used[m.id] ?? -99) >= 12);
+  if (!pool.length) return null;
+  let r = rng.next() * pool.reduce((t, m) => t + (m.weight ?? 10), 0);
+  const m = pool.find((x) => (r -= x.weight ?? 10) < 0) || pool[pool.length - 1];
+  pm.last = pm.used[m.id] = s.absTurn;
+  return { mail: { from: 'parcae', text: m.text } };
+}
+
+export default { events: [...MEET, ...SOCIAL], hooks: { turnStart: mailTurn } };

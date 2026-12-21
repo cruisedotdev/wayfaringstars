@@ -331,6 +331,8 @@ and "she needs flair". The war snails along and she only watches the front. Answ
   - Later (same day): he marks squares on the board in green, flickering: 3–4 at bond 40 (the right
     one, the rest where the same piece can go), 2 from 60, the one from 80. At 40 he gives her Air
     Shakur's old training earpiece, rudely: that's how he's in her head.
+  - He mails her (features/parcae.js `MAIL`, from bond 10, never two within three turns): he's a
+    loner, so the cast sim never runs him; a turnStart hook sends it, on its own dice.
 - **Music:** Venus Paques has a theme (records.js `theme:venus`, no record on the wall), in the race
   rule like the others. Strasbourg cues StrausborgMassacre.mp3 at the first shots (`{ cue }` beat): it
   plays once, pauses under a racer's theme, picks up on any other screen, with the bars behind every
