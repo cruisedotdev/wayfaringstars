@@ -17,13 +17,13 @@ export const CAST = {
   // ───────────────────────── player-path characters ─────────────────────────
   luft: {
     name: 'Eureka Lüft', short: 'LÜFT', color: '#bfe3ff', house: 'konigsstatten',
-    bio: 'Once the Duchess of Königsstätten Bayern, until the stairs. Since then, an exile, struck from the house register and shipped off to Japan, where she is Seat 7 of the Star Exchange Program and the half-sister nobody in Bavaria is allowed to mention.',
+    bio: 'The exiled Duchess of Königsstätten Bayern.',
   },
 
   // ───────────────────────── the exchange cohort ─────────────────────────
   konig: {
     name: 'Zugzwang König', short: 'KÖNIG', color: '#ffd27a', house: 'konigsstatten',
-    bio: 'Heiress of Königsstätten Bayern, later its Head of Estate. At 186 centimeters she’s the tallest runner in any field, steel-soled boots and all. She takes the lead out of the gate and keeps it. Chess, coffee she roasts herself, a fan on all night, and not one word, ever, about how she feels.',
+    bio: 'Heiress of Königsstätten Bayern.',
     racer: {
       cy2002: 2,
       // World No.1 once the Program is over, and only just: Venus Paques is a hair behind her.
@@ -43,7 +43,7 @@ export const CAST = {
   },
   khan: {
     name: 'Agnes Khan', short: 'KHAN', color: '#f5b8d0', house: 'agnes', romance: true,
-    bio: 'Your roommate, and the loudest girl in Dormitory B. Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them, or for you, and says so. Eejee, a spirit only she can feel, talks to her every day, and she answers out loud. Has an adjective for everything and uses all of them on you. Doesn’t care if she wins. She’d rather annoy you until you do.',
+    bio: 'Your roommate.',
     racer: {
       cy2002: 1,
       peak: { speed: 790, stamina: 760, strength: 720, willpower: 760, intelligence: 820, charisma: 640 },
@@ -60,7 +60,7 @@ export const CAST = {
   },
   caviar: {
     name: 'Black Caviar', short: 'CAVIAR', color: '#c5b8ff', house: 'hunter_victorium',
-    bio: 'König’s roommate, from Hunter Victorium in Australia. Unbeaten, shy, friendly to everyone, and sorry for everything. Grew up on a farm in Victoria, with Filipino family on her mum’s side and Ethiopian on her dad’s. Calls her parents at nine every night without fail. Being famous frightens her worse than the dark does, and she sleeps with a lamp on.',
+    bio: 'König’s roommate.',
     racer: {
       cy2002: 2,
       peak: { speed: 910, stamina: 560, strength: 870, willpower: 700, intelligence: 720, charisma: 640 },
@@ -78,7 +78,7 @@ export const CAST = {
   },
   manowar: {
     name: 'Man O’ War', short: 'MAN O’ WAR', color: '#ff9f8a', house: 'riddle',
-    bio: 'Three American G1s, and the biggest mouth at Tracen. Riddle’s Faraway sent her, and she runs the middle table of the cafeteria. Picks up new hobbies and new people every week, and drops both the second they get boring.',
+    bio: 'An American G1 winner.',
     socialGate: { req: { notFlag: 'mowDropped' }, reason: 'She dropped you. Win a graded race.' },
     racer: {
       cy2002: 3,
@@ -97,7 +97,7 @@ export const CAST = {
   },
   flight: {
     name: 'Agnes Flight', short: 'FLIGHT', color: '#a8f0e8', house: 'agnes',
-    bio: 'Agnes blood, and the inventor of the family. Half her dorm room is an aircraft workshop. Tells you she’s the smartest person in the room, then spends a week scared she’s pushed you away.',
+    bio: 'The Agnes inventor.',
     racer: {
       cy2002: 2,
       peak: { speed: 790, stamina: 810, strength: 740, willpower: 690, intelligence: 800, charisma: 560 },
@@ -113,7 +113,7 @@ export const CAST = {
   },
   flora: {
     name: 'Agnes Flora', short: 'FLORA', color: '#f3dca4', house: 'agnes',
-    bio: 'The eldest Agnes at Tracen, and everybody’s big sister whether they asked for one or not. Keeps the greenhouse behind Dormitory B, up at three in the morning with the moonflowers, and blends perfumes in little brown bottles. Every birthday in the dorm gets one of her bouquets. Even Khan lowers her voice for her.',
+    bio: 'The eldest Agnes at Tracen.',
     racer: {
       cy2002: 4,
       peak: { speed: 760, stamina: 740, strength: 700, willpower: 780, intelligence: 760, charisma: 820 },
@@ -131,7 +131,7 @@ export const CAST = {
   // ───────────────────────── world racers (no social) ─────────────────────────
   venus: {
     name: 'Venus Paques', short: 'VENUS', color: '#e6c7f2', house: 'versailles', noSocial: true,
-    bio: 'Royal Stables of Versailles, and the happiest runner in Europe. Has won most of the continent’s big races and still runs over to thank the starter after every single one, beaming. She can go stride for stride with König, which almost nobody alive can, and has asked her more than once to take her on as a student. Her joy is exactly why König can’t stand her.',
+    bio: 'Europe’s champion, from Versailles.',
     racer: {
       cy2002: 2,
       star: { rank: 2, floor: 1420 },
@@ -150,7 +150,7 @@ export const CAST = {
   },
   opera: {
     name: 'T.M. Opera O', short: 'OPERA O', color: '#f0d9a0', house: 'tracen', noSocial: true,
-    bio: 'The Late Era, still racing, but only about once a year now. Her private academy has yet to debut a single runner.',
+    bio: 'The Late Era, still racing.',
     racer: {
       cy2002: 6,
       star: { rank: 4, floor: 1260 },
@@ -164,7 +164,7 @@ export const CAST = {
   // Exchange students who race in the world but aren't written as companions (no social, no path).
   khrome: {
     name: 'Kentu Khrome', short: 'KHROME', color: '#e0dc9a', house: 'claiborne', noSocial: true,
-    bio: 'Claiborne Farm’s exchange student, sent over by the great American house. Happiest on dirt.',
+    bio: 'Claiborne Farm’s exchange student.',
     racer: {
       cy2002: 2,
       peak: { speed: 810, stamina: 780, strength: 820, willpower: 740, intelligence: 700, charisma: 760 },
@@ -176,7 +176,7 @@ export const CAST = {
   },
   providence: {
     name: 'Strike Providence', short: 'PROVIDENCE', color: '#b0d0ff', house: 'godolphin', noSocial: true,
-    bio: 'Godolphin’s exchange student, from England, in the house’s royal blue.',
+    bio: 'Godolphin’s exchange student.',
     racer: {
       cy2002: 2,
       star: { rank: 5, floor: 1180 },
@@ -191,11 +191,11 @@ export const CAST = {
   // ───────────────────────── Königsstätten & Bavaria ─────────────────────────
   spiesskonig: {
     name: 'Spießkönig', short: 'SPIEßKÖNIG', color: '#8fb3ff', house: 'konigsstatten', noSocial: true,
-    bio: 'Head of Estate of Königsstätten Bayern. Zugzwang’s mother by blood, Eureka’s stepmother, and mother to both of them by oath. Strict but kind. She’ll tell you she’s proud of you and send you out for another lap.',
+    bio: 'Head of Estate of Königsstätten Bayern.',
   },
   zwischenzug: {
     name: 'Zwischenzug König', short: 'ZWISCHENZUG', color: '#9aa8c7', house: 'konigsstatten', noSocial: true,
-    bio: 'Former Head of Estate, now headmistress of the Königsstätten Bayern Institute for Raceumas (KBIR), the house’s own school, which everybody just calls the Institute. Spießkönig’s mother, and still a knight on the house list.',
+    bio: 'Spießkönig’s mother.',
   },
   // The committee: the heads of the eight other houses of Königsstätten (König's career,
   // paths/zugzwang_konig/committee.js). Rename them here and every scene follows.
@@ -207,10 +207,10 @@ export const CAST = {
   walburga: { name: 'Walburga Schulz', short: 'SCHULZ', color: '#d6c7b0', house: 'konigsstatten', noSocial: true, bio: 'Head of House Schulz, which runs the kitchens, the stables and the staff. Hannah Schulz’s mother.' },
   ottokar: { name: 'Ottokar Auzmuerzer', short: 'AUZMUERZER', color: '#b9c4b0', house: 'konigsstatten', noSocial: true, bio: 'Head of House Auzmuerzer: the cars, the planes, the trunks, and every uniform in the Institute.' },
   hedwig: { name: 'Hedwig Geriat', short: 'GERIAT', color: '#a99f95', house: 'konigsstatten', noSocial: true, bio: 'Head of House Geriat, keepers of the archives and the codex. Very old, very polite, and certain about blood.' },
-  leon: { name: 'Leon Weber', short: 'WEBER', color: '#b9b9b9', noSocial: true, bio: 'Spießkönig’s husband. Father of two daughters, only one of them by his wife.' },
+  leon: { name: 'Leon Weber', short: 'WEBER', color: '#b9b9b9', noSocial: true, bio: 'Spießkönig’s husband.' },
   linder: {
     name: 'Moka Linder', short: 'LINDER', color: '#d9d2c3',
-    bio: 'Of the Linder training house at the Akademi in Bavaria, and König’s trainer for the Star Exchange. He was seventeen when the two sisters learned to walk. On duty his face shows nothing. He kept his mouth shut when the house sent you away, and he’s felt he owes you ever since. Being seen with you could cost him his post.',
+    bio: 'König’s trainer.',
   },
 
   // A Selbstmordläufer of the Akademi's unregistered satellite school (depth/zange.js). A year younger
@@ -220,7 +220,7 @@ export const CAST = {
   // (`zWithYou`); no invites or mail ever (she isn't in cast_ai.js).
   zange: {
     name: 'Zange Fesse', short: 'ZANGE', color: '#cfe3ee', house: 'none', loner: { unless: { flag: 'zWithYou' } },
-    bio: 'A runner from the Akademi’s satellite school, the one with no name on it. White and cream-blue silks, steel in her soles, a year younger than you. Lives alone in a room by the river and waits for the house to call.',
+    bio: 'A runner from the Akademi’s satellite school.',
     racer: {
       cy2002: 1, unranked: { unless: { flag: 'zRacing' } },
       peak: { speed: 800, stamina: 740, strength: 900, willpower: 700, intelligence: 520, charisma: 240 },
@@ -235,7 +235,7 @@ export const CAST = {
   // Real 2002–04 winners, below the top five. Their real wins are in WORLD_SCRIPT.
   kris: {
     name: 'Symboli Kris S', short: 'KRIS S', color: '#9fb6e0', house: 'tracen', noSocial: true,
-    bio: 'Born overseas, raced in Japan. Says almost nothing. “Victory is my mission.”',
+    bio: 'Born overseas, raced in Japan.',
     racer: {
       cy2002: 2, retireAfter: 2003,
       peak: { speed: 880, stamina: 900, strength: 870, willpower: 890, intelligence: 860, charisma: 760 },
@@ -247,7 +247,7 @@ export const CAST = {
   },
   gimlet: {
     name: 'Tanino Gimlet', short: 'GIMLET', color: '#c9d98a', house: 'tracen', noSocial: true,
-    bio: 'Strong, cool, and hard on the rails. The 2002 Derby winner.',
+    bio: 'The 2002 Derby winner.',
     racer: {
       cy2002: 2, retireAfter: 2002,
       peak: { speed: 870, stamina: 850, strength: 880, willpower: 840, intelligence: 800, charisma: 780 },
@@ -259,7 +259,7 @@ export const CAST = {
   },
   universe: {
     name: 'Neo Universe', short: 'NEO', color: '#c8b8f0', house: 'tracen', noSocial: true,
-    bio: 'Talks about the universe and “the other side.” Refers to herself as Neo. Won the 2003 Satsuki Shō and Derby.',
+    bio: 'The 2003 Satsuki Shō and Derby winner.',
     racer: {
       cy2002: 1, retireAfter: 2003,
       peak: { speed: 870, stamina: 860, strength: 850, willpower: 850, intelligence: 840, charisma: 800 },
@@ -271,7 +271,7 @@ export const CAST = {
   },
   stillinlove: {
     name: 'Still in Love', short: 'STILL', color: '#f2c4d6', house: 'tracen', noSocial: true,
-    bio: 'Quiet and sensible, with a weakness for sweets. The 2003 Triple Tiara.',
+    bio: 'The 2003 Triple Tiara.',
     racer: {
       cy2002: 1, retireAfter: 2004,
       peak: { speed: 860, stamina: 820, strength: 820, willpower: 830, intelligence: 840, charisma: 790 },
@@ -283,7 +283,7 @@ export const CAST = {
   },
   robroy: {
     name: 'Zenno Rob Roy', short: 'ROB ROY', color: '#b9d4c2', house: 'tracen', noSocial: true,
-    bio: 'The library committee’s bookworm, who wants to be the hero of a story. The 2004 autumn triple.',
+    bio: 'The library committee’s bookworm.',
     racer: {
       cy2002: 1, retireAfter: 2005,
       peak: { speed: 875, stamina: 890, strength: 850, willpower: 880, intelligence: 860, charisma: 770 },
@@ -295,7 +295,7 @@ export const CAST = {
   },
   orfevre: {
     name: 'Orfevre', short: 'ORFEVRE', color: '#e8c36a', house: 'tracen', noSocial: true,
-    bio: 'Japan’s runner in France, and Dream Journey’s younger sister. Domineering, regal, and twice second in the Arc to Venus Paques.',
+    bio: 'Dream Journey’s younger sister.',
     racer: {
       cy2002: 2,
       peak: { speed: 900, stamina: 905, strength: 890, willpower: 880, intelligence: 840, charisma: 820 },
@@ -307,33 +307,33 @@ export const CAST = {
   },
 
   // ───────────────────────── canon speakers (no social) ─────────────────────────
-  teio: { name: 'Tokai Teio', short: 'TEIO', color: '#7fb3ff', noSocial: true, bio: 'President of the Tracen student council, older than any student at the academy. Co-wrote the Star Exchange Program.' },
-  jungle: { name: 'Jungle Pocket', short: 'POCKET', color: '#d9b27c', noSocial: true, bio: 'A Tracen trainer. Loud. Beat T.M. Opera O in the 2001 Japan Cup and will tell you so.' },
-  tachyon: { name: 'Agnes Tachyon', short: 'TACHYON', color: '#e9e19a', house: 'agnes', noSocial: true, bio: 'Flora and Flight’s sister. A resident trainer with a cane and a clipboard, still looking for a runner who can break her limit.' },
-  glasse: { name: 'Bitter Glasse', short: 'GLASSE', color: '#ff9b7a', noSocial: true, bio: 'A Tracen trainer, rebuilding Team Zenith the way her old trainer, Riko Kashimoto, ran it.' },
-  cocon: { name: 'Little Cocon', short: 'COCON', color: '#f5e17a', noSocial: true, bio: 'Team Zenith’s assistant: the money, the sponsors, the press. Sharp tongue.' },
-  journey: { name: 'Dream Journey', short: 'JOURNEY', color: '#d8c08a', noSocial: true, bio: 'A former Arima Kinen winner. Very small, very polite. She plans things.' },
-  bakushin: { name: 'Sakura Bakushin O', short: 'BAKUSHIN', color: '#ffb3c8', noSocial: true, bio: 'The Sprint Queen, and student council vice president. Loud.' },
-  fuji: { name: 'Fuji Kiseki', short: 'FUJI', color: '#c3b0e6', noSocial: true, bio: 'A Tracen trainer and dorm leader. Does magic tricks.' },
-  nature: { name: 'Nice Nature', short: 'NATURE', color: '#e7a3a3', noSocial: true, bio: 'Third in three Arima Kinens in a row. Works behind the bar at her family’s place in Fuchū.' },
-  fuku: { name: 'Matikanefukukitaru', short: 'FUKU', color: '#f0c070', noSocial: true, bio: 'A fortune-teller with a folding table outside Fuchū station.' },
-  digital: { name: 'Agnes Digital', short: 'DIGITAL', color: '#ffc2e0', house: 'agnes', noSocial: true, bio: 'A distant Agnes cousin. Won on turf and dirt; now draws comics about other runners.' },
-  flash: { name: 'Eishin Flash', short: 'FLASH', color: '#9a8070', noSocial: true, bio: 'A Tracen graduate with a bakery in Munich that opens at six exactly.' },
-  brian: { name: 'Narita Brian', short: 'BRIAN', color: '#8fa0b0', noSocial: true, bio: 'The old vice president. A Triple Crown in 1994. Runs alone at night.' },
-  staygold: { name: 'Stay Gold', short: 'STAY GOLD', color: '#e6d27a', noSocial: true, bio: 'A wanderer. Knows what a horse is.' },
-  reddesire: { name: 'Red Desire', short: 'RED DESIRE', color: '#e08080', noSocial: true, bio: 'A self-proclaimed saint in Sapporo, and Khan’s pen pal.' },
-  transcend: { name: 'Transcend', short: 'TRANSCEND', color: '#9ad6e8', noSocial: true, bio: 'A Tracen dirt runner and the academy’s computer kid. Sharp ears.' },
-  festa: { name: 'Nakayama Festa', short: 'FESTA', color: '#a0c080', noSocial: true, bio: 'Retired. Lives off gambling. Wants company on the edge.' },
-  sasami: { name: 'Sasami Anshinzawa', short: 'SASAMI', color: '#b8e0c8', noSocial: true, bio: 'The Tracen school nurse. Acupuncture. “This might sting!”' },
-  parcae: { name: 'Parcae', short: 'PARCAE', color: '#a0ffa0', noSocial: true, bio: 'Air Shakur’s prediction program, now sentient, and the academy’s. Lives in a beige tower in the data room. Smug.' },
+  teio: { name: 'Tokai Teio', short: 'TEIO', color: '#7fb3ff', noSocial: true, bio: 'Student council president.' },
+  jungle: { name: 'Jungle Pocket', short: 'POCKET', color: '#d9b27c', noSocial: true, bio: 'A Tracen trainer.' },
+  tachyon: { name: 'Agnes Tachyon', short: 'TACHYON', color: '#e9e19a', house: 'agnes', noSocial: true, bio: 'Flora and Flight’s sister.' },
+  glasse: { name: 'Bitter Glasse', short: 'GLASSE', color: '#ff9b7a', noSocial: true, bio: 'Team Zenith’s trainer.' },
+  cocon: { name: 'Little Cocon', short: 'COCON', color: '#f5e17a', noSocial: true, bio: 'Team Zenith’s assistant.' },
+  journey: { name: 'Dream Journey', short: 'JOURNEY', color: '#d8c08a', noSocial: true, bio: 'A former Arima Kinen winner.' },
+  bakushin: { name: 'Sakura Bakushin O', short: 'BAKUSHIN', color: '#ffb3c8', noSocial: true, bio: 'The Sprint Queen.' },
+  fuji: { name: 'Fuji Kiseki', short: 'FUJI', color: '#c3b0e6', noSocial: true, bio: 'A dorm leader.' },
+  nature: { name: 'Nice Nature', short: 'NATURE', color: '#e7a3a3', noSocial: true, bio: 'Third in three Arima Kinens.' },
+  fuku: { name: 'Matikanefukukitaru', short: 'FUKU', color: '#f0c070', noSocial: true, bio: 'A fortune-teller.' },
+  digital: { name: 'Agnes Digital', short: 'DIGITAL', color: '#ffc2e0', house: 'agnes', noSocial: true, bio: 'A distant Agnes cousin.' },
+  flash: { name: 'Eishin Flash', short: 'FLASH', color: '#9a8070', noSocial: true, bio: 'A baker in Munich.' },
+  brian: { name: 'Narita Brian', short: 'BRIAN', color: '#8fa0b0', noSocial: true, bio: 'The 1994 Triple Crown winner.' },
+  staygold: { name: 'Stay Gold', short: 'STAY GOLD', color: '#e6d27a', noSocial: true, bio: 'A wanderer.' },
+  reddesire: { name: 'Red Desire', short: 'RED DESIRE', color: '#e08080', noSocial: true, bio: 'Khan’s pen pal.' },
+  transcend: { name: 'Transcend', short: 'TRANSCEND', color: '#9ad6e8', noSocial: true, bio: 'Tracen’s computer kid.' },
+  festa: { name: 'Nakayama Festa', short: 'FESTA', color: '#a0c080', noSocial: true, bio: 'A retired gambler.' },
+  sasami: { name: 'Sasami Anshinzawa', short: 'SASAMI', color: '#b8e0c8', noSocial: true, bio: 'The school nurse.' },
+  parcae: { name: 'Parcae', short: 'PARCAE', color: '#a0ffa0', noSocial: true, bio: 'A sentient prediction program.' },
 
   // ───────────────────────── Tracen ─────────────────────────
-  director: { name: 'The Director', short: 'DIRECTOR', color: '#c9f2c7', noSocial: true, bio: 'Director of Tracen Academy. A small woman in a long coat who says “Aha!” a lot, calls you “dearie”, and is a good deal sharper than she lets on.' },
-  trainer: { name: 'Trainer Hisame', short: 'HISAME', color: '#e8e8e8', bio: 'Your WS Program trainer. Dry, tired, and never without the stopwatch on its string and the clipboard under her arm. Calls you “kid”.' },
+  director: { name: 'The Director', short: 'DIRECTOR', color: '#c9f2c7', noSocial: true, bio: 'Director of Tracen Academy.' },
+  trainer: { name: 'Trainer Hisame', short: 'HISAME', color: '#e8e8e8', bio: 'Your WS Program trainer.' },
 
   // ───────────────────────── Japan (Lüft's maternal side) ─────────────────────────
-  grandmother: { name: 'Grandmother', short: 'OBAA-SAN', color: '#c8a8a0', noSocial: true, bio: 'Your mother’s mother. Lives in a wooden house two streets from the sea in Ibaraki. She shows she loves you with rice and chores, never in words.' },
-  grandfather: { name: 'Grandfather', short: 'OJII-SAN', color: '#b8a898', noSocial: true, bio: 'Your mother’s father. Answers the phone with “Yes” and hands it straight to your grandmother.' },
+  grandmother: { name: 'Grandmother', short: 'OBAA-SAN', color: '#c8a8a0', noSocial: true, bio: 'Your mother’s mother.' },
+  grandfather: { name: 'Grandfather', short: 'OJII-SAN', color: '#b8a898', noSocial: true, bio: 'Your mother’s father.' },
 
   // ───────────────────────── generic voices ─────────────────────────
   voice: { name: '???', short: '???', color: '#8a8a8a', noSocial: true },

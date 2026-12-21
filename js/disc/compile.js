@@ -12,7 +12,7 @@
 // characters it defines; the editor's library copies canon ones in as data), canon story events,
 // the knights and the scripted world results.
 import { migrateDisc, DiscError } from './format.js';
-import { buildCalendar } from '../engine/races.js';
+import { buildCalendar, CIRCUITS } from '../engine/races.js';
 import { turnDate } from '../engine/calendar.js';
 import { num } from '../engine/expr.js';
 import { partSentence, traitNames } from '../engine/traitparts.js';
@@ -56,7 +56,7 @@ function shiftYears(obj, off) {
   return out;
 }
 
-function compileCast(disc, base, off) {
+function compileCast(disc, base, off, home = 'JP') {
   const cast = {};
   const castAI = {};
   const noticeTable = {};
@@ -76,7 +76,7 @@ function compileCast(disc, base, off) {
     if (racer) {
       const r = { ...racer };
       if (r.cy != null && r.cy2002 == null) { r.cy2002 = r.cy; delete r.cy; }
-      r.circuit = shiftYears(r.circuit || { default: 'JP' }, off);
+      r.circuit = shiftYears(r.circuit || { default: home }, off);
       r.schedule = shiftYears(r.schedule || {}, off);
       if (r.retireAfter) r.retireAfter -= off;
       r.apt ||= { turf: 'A', dirt: 'D', sprint: 'C', mile: 'B', medium: 'B', long: 'C' };
@@ -121,7 +121,7 @@ function compileStats(disc, base) {
 
 // The base calendar, minus `remove`, with `edit` applied per race, plus `add`. A canon race's
 // `theme` (a canon character's song) is dropped unless the disc has that character.
-function compileCalendar(disc, base, cast) {
+function compileCalendar(disc, base, cast, home = 'JP') {
   const C = disc.calendar || {};
   const remove = new Set(C.remove || []);
   const list = Object.values(base.calendar.byId).filter((r) => !remove.has(r.id)).map((r) => {
@@ -129,7 +129,43 @@ function compileCalendar(disc, base, cast) {
     if (out.theme && !cast[out.theme]) delete out.theme;
     return out;
   });
-  try { return buildCalendar([...list, ...(C.add || [])]); } catch (e) { throw new DiscError(e.message); }
+  try { return buildCalendar([...list, ...(C.add || [])], home); } catch (e) { throw new DiscError(e.message); }
+}
+
+// Where the career is based (2.0.3): the academy she attends, if it has a circuit, else
+// world.location, else Japan. → config.home { circuit, country, region, courses } (null: Japan, as
+// canon). Outside Japan the ranking tiers get local names unless the disc names them itself.
+const TIER_NAMES = {
+  EU: ['Home Circuit', 'Europe', 'Europe & Middle East'],
+  US: ['Home Circuit', 'United States', 'The Americas & Pacific'],
+  OC: ['Home Circuit', 'Oceania', 'Asia-Pacific'],
+  AS: ['Home Circuit', 'Asia', 'Asia & Japan'],
+};
+export function discHome(disc) {
+  const L = disc.world?.location || {};
+  const school = Object.values(disc.academies || {}).find((a) => a?.attend && a.circuit);
+  const circuit = school?.circuit || L.circuit || 'JP';
+  if (circuit === 'JP' && !L.country && !L.region && !L.courses?.length) return null;
+  return {
+    circuit,
+    country: (school?.circuit ? school.country : null) || L.country || TIER_NAMES[circuit]?.[1] || CIRCUITS[circuit] || circuit,
+    region: L.region || null,
+    courses: (L.courses || []).filter(Boolean),
+  };
+}
+// The ladder's default names for a home (a tier the disc names itself keeps its name).
+export function homeTierNames(home) {
+  if (!home) return {};
+  const local = home.circuit === 'JP' ? [null, null, null] : TIER_NAMES[home.circuit] || TIER_NAMES.EU;
+  const out = { region: home.region || local[0], nation: home.circuit === 'JP' ? null : home.country || local[1], continent: local[2] };
+  for (const k of Object.keys(out)) if (!out[k]) delete out[k];
+  return out;
+}
+function compileHome(disc, config, home) {
+  if (!home) return config;
+  const names = homeTierNames(home);
+  const own = disc.config?.tiers || [];
+  return { ...config, home, tiers: config.tiers.map((t, i) => (!own[i]?.name && names[t.id] ? { ...t, name: names[t.id] } : t)) };
 }
 
 // Program rules as data: { 1: { lines, items: [{ label, ok: 'expression' }] }, default: … }.
@@ -153,11 +189,16 @@ export function compileDisc(disc0, base, opts = {}) {
   const off = disc.calendar?.startYear ? disc.calendar.startYear - base.config.startYear : 0;
 
   let config = deepMerge(base.config, disc.config || {});
+  // Tier names merge one by one (the editor writes config.tiers[i].name; the ids stay the game's).
+  if (disc.config?.tiers) config = { ...config, tiers: base.config.tiers.map((t, i) => ({ ...t, ...(disc.config.tiers[i] || disc.config.tiers[String(i)] || {}), id: t.id })) };
   if (off) config = { ...config, yearOffset: off };
   config = compileGoals(disc, config);
+  const home = discHome(disc);
+  config = compileHome(disc, config, home);
+  const hc = home?.circuit || 'JP';
   if (disc.goals?.winCondition === 'none' && config.world) config = { ...config, world: { ...config.world, summitEnds: false } };
 
-  const { cast, castAI, noticeTable, giftPrefs, giftLines, pid } = compileCast(disc, base, off);
+  const { cast, castAI, noticeTable, giftPrefs, giftLines, pid } = compileCast(disc, base, off, hc);
   const statsPart = compileStats(disc, base);
 
   const traits = { ...base.traits, ...(disc.traits || {}) };
@@ -273,7 +314,7 @@ export function compileDisc(disc0, base, opts = {}) {
     romanceStages: romance.stages || base.romanceStages,
     knights: (disc.world?.knights || []).map((k) => ({ house: 'none', traits: [], ...k })),
     worldScript: disc.world?.script || [],
-    calendar: compileCalendar(disc, base, cast),
+    calendar: compileCalendar(disc, base, cast, hc),
     voices: compileVoices(disc, pid),
     records: discRecords(disc, pid, cast, assetUrl),
     events: all.filter((e) => !e.ending),

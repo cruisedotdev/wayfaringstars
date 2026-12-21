@@ -52,7 +52,7 @@ export function initCast(game) {
   }
 }
 
-// Who's around to act this turn: in Japan, not retired, and at the academy if she's a student.
+// Who's around to act this turn: at home (or global), not retired, and at the academy if she's a student.
 export function castRoster(game) {
   const s = game.state;
   return Object.keys(game.content.castAI).filter((id) => {

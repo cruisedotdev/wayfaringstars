@@ -16,6 +16,7 @@ export const HELP = {
     'Major characters take turns, socialize, invite her out, write, notice things, and can be romanced.',
     'Minor characters speak in scenes. Tick Races in the world to have them race.',
     'Scenes use ids. “ines: Hello.” is Ines speaking.',
+    'Global: reachable anywhere, even on another circuit.',
   ],
   traits: [
     'A trait is a few sentences. “Changes a number” raises or lowers a gain, a cost, a risk or a race stat, and can apply only while a condition holds. “Something happens” fires at a moment, some of the time, applies effects and shows a line.',
@@ -24,7 +25,7 @@ export const HELP = {
   meters: ['Bars of your own, like Nerve. Set the range, how it shows (bar, band or hidden), drift per turn, what happens at thresholds, and effects on other bars.'],
   config: ['The game’s numbers. Gray is the game’s. Type a number to change it for this disc only.'],
   stats: ['Rename and retune the six stats. Each keeps its job in races (Speed is still top speed). Grade bands and training gains are here too.'],
-  opening: ['Prologue chapters play in order before enrollment. With none, the game starts at enrollment.', 'The character creator lets the player pick a style, a trait and some stat points.'],
+  opening: ['Prologue chapters play in order before enrollment. With none, the game starts at enrollment. ↑ and ↓ change the order.', 'The character creator lets the player pick a style, a trait and some stat points.'],
   events: [
     'Scenes. Each plays on a date, at a moment, from an action (like Socialize with someone), or only when called.',
     'Only if is a condition, checked when it would play. Once means it never plays again.',
@@ -32,8 +33,8 @@ export const HELP = {
   ],
   endings: ['Checked when the career ends, highest priority first. The first whose condition holds is hers. One with no condition is the fallback. You need at least one.'],
   calendar: ['The start year relabels every year the player sees. Add your own races, or untick a game race to drop it.'],
-  world: ['The final win (World No.1, or none), the everyday scenes, the top five, the tier names, knights and scripted results.'],
-  academies: ['An academy can replace Tracen as her school, be a hailing option at graduation, and be a faction with colors and ancestors. With none, it’s Tracen.'],
+  world: ['The final win (World No.1, or none), the everyday scenes, the location, the top five, the tier names, knights and scripted results.', 'Location: where the career is based. Races elsewhere are international. Racers elsewhere are abroad.'],
+  academies: ['An academy can replace Tracen as her school, be a hailing option at graduation, and be a faction with colors and ancestors. With none, it’s Tracen. The one she attends can set the location.'],
   houses: ['Houses and their ancestors. The stars per stat are what she inherits. Inheritance sources set who she inherits from, how strongly, and when.'],
   goals: ['Program goals per year, as many as you like: races (yours too) or conditions, each due on any turn (miss one and she’s expelled). Career objectives shown in the hub, with optional deadlines. And the final win. The player gets a warning three turns and one turn before a goal or a deadline is due, if it isn’t met yet.'],
   romance: ['Stage names, who can be romanced, when Make a move works, NPC couples and date places. A romanceable character needs a yes scene and a no scene.'],

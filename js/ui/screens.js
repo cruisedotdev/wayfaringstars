@@ -373,6 +373,12 @@ const CHANGELOG = [
     'the squires aren\'t counted every time any more',
     'fixed the disc checker crashing on scenes whose condition is an expression',
   ] },
+  { version: '2.0.3', notes: [
+    'made re-ordering prologue events possible',
+    'allowed editor to set game & academy location (no longer stuck solely in japan, your career can now solely take place in the U.S., or France)',
+    'added global tick to NPCs (incase the solution above doesn\'t work to allow npcs in U.S. schools to interact with you even in you are in the U.S., globally ticked NPCs can be socialized & interacted with no matter where you go)',
+    'added error & warning tracing to see where warnings & errors come from in your disc',
+  ] },
   { version: '2.0.2', notes: [
     'custom races can now be goals: pick any race (your own too) and the place she needs, for Program goals or career objectives',
     'goals can be due at any point in the year instead of only Late December; objectives can get a deadline (and an ending if she misses it)',

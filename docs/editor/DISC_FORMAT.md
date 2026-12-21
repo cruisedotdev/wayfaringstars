@@ -88,6 +88,13 @@ grade, month, half, ages, intl, country, marquee, theme`), `remove` (race ids), 
 ### `world`
 `knights` (`[{ name, house, traits, … }]`), `script` (scripted results, canon `WORLD_SCRIPT`
 shape), `houseScions`, `commonEvents` (false drops canon's common events).
+`location { circuit: 'JP'|'EU'|'US'|'OC'|'AS', country, region, courses }`: where the career is
+based (compiled to `config.home`; Japan by default). A race is international when its circuit
+isn't the home's. Its circuit is its `country`'s (USA, France, Australia…); with no country, the
+game's races are Japan's and the disc's own are the home's. Racers on other circuits are abroad
+(not `here`). Generated class races are held at `courses` (default: the circuit's own). Tier names
+default to the home's (`region` and `country` name the first two) unless `config.tiers[i].name`
+sets them. An attended academy with a `circuit` overrides `circuit` and `country`.
 
 ### `houses`
 Houses by id, canon shape (`name, short, country, tier, colors, motto, desc, ancestors[{ id, name,
@@ -114,7 +121,8 @@ By id: `name`, `min` (0), `max` (100), `start` (0), `display` (`bar`/`band`), `d
 `bands` (`[[from, word], …]`), `gainCurve { per, floor }`, `onDrop { meter: perPoint }`.
 
 ### `cast`
-Characters by id: `name`, `short`, `color`, `house`, `bio`, `romance`, `noSocial`, `socialGate {
+Characters by id: `name`, `short`, `color`, `house`, `bio`, `romance`, `noSocial`, `global` (true:
+reachable wherever she or the player is, never abroad or moved away), `socialGate {
 req, reason }`, `tier` (`major`: takes turns in the living cast, Socialize, bonds; `minor`: a
 speaker, maybe a world racer). `racer` { `cy` (career year at the start year), `peak` (six stats),
 `apt`, `style`, `traits`, `circuit` (`{ year: 'JP'|'EU'|'US'|'OC'|'AS', default }`), `schedule`
@@ -140,7 +148,8 @@ Canon shape (CONTENT_GUIDE). Endings: `priority`, `when`, `hint`, `tier`, `title
 without `when` is the fallback.
 
 ### `academies`
-By id: `name`, `short`, `place`, `desc`. `attend: true` (one only): she attends it instead of
+By id: `name`, `short`, `place`, `desc`, `circuit`, `country` (where it is: the career's home if
+she attends it). `attend: true` (one only): she attends it instead of
 Tracen; the hailing's school option uses its name (`hail.text`, `hail.hint` override the line),
 the post-stage tag reads "<short> Alumna", and hailing it inherits the faction's first ancestor
 (Eclipse if it has none). `hail { on, text, hint, like: 'house'|'tracen'|'free', req, do }`: offered

@@ -3,7 +3,9 @@
 import { h, btn, confirmBox } from '../ui/dom.js';
 import { field, text, num, lines, select, check, color, multi, numOrExpr, json, table, group, grid, getIn } from './forms.js';
 import { condBuilder, effectBuilder, raceOpts } from './builders.js';
-import { addNamed, removeNamed, statOpts, styleOpts, houseOpts, traitOpts, castOpts } from './sections.js';
+import { CIRCUITS, HOME_COURSES } from '../engine/races.js';
+import { discHome, homeTierNames } from '../disc/compile.js';
+import { addNamed, removeNamed, statOpts, styleOpts, houseOpts, traitOpts, castOpts, CIRCUIT_OPTS } from './sections.js';
 import { TRIGGERS, WATCHES } from '../engine/rules.js';
 import { slugId } from '../disc/format.js';
 import { sfx } from '../ui/sfx.js';
@@ -83,22 +85,35 @@ const calendarSection = {
 };
 
 // ───────────────────────── World ─────────────────────────
+// Says when the school she attends decides the location instead.
+function hereNote(ed) {
+  const school = Object.values(ed.disc.academies || {}).find((a) => a?.attend && a.circuit);
+  return school ? h('p.fh', `${school.name || 'Her academy'} sets the location: ${school.country || CIRCUITS[school.circuit]} (Academies). Circuit and country here are ignored. Region and racecourses still apply.`) : null;
+}
 const worldSection = {
   id: 'world', label: 'World',
   render(ed) {
     const racers = Object.entries(ed.disc.cast || {}).filter(([, c]) => c.racer);
     const tiers = ed.base.config.tiers;
+    const homeNames = homeTierNames(discHome(ed.disc));
     return h('div.stack',
       group('THE GOAL', grid([
         field('Final win', select(ed, ['goals', 'winCondition'], [['summit', 'World No.1 ends the game'], ['none', 'No final win (play to retirement)']], { empty: false })),
         field('Everyday scenes', h('label.chk', h('input', { type: 'checkbox', checked: ed.disc.world?.commonEvents !== false || null, onchange: (e) => ed.set(['world', 'commonEvents'], e.target.checked ? undefined : false) }), h('span', 'Keep the game’s outings, cravings, training and clinic scenes')), 'Untick for a disc with only your own scenes. Some of them name Tracen.'),
       ], 2)),
+      group('LOCATION', [grid([
+        field('Circuit', select(ed, ['world', 'location', 'circuit'], CIRCUIT_OPTS, { empty: '(Japan)' }), 'Where the career is based. Races elsewhere: international (after the Program, travel costs). Racers elsewhere: abroad.'),
+        field('Country', text(ed, ['world', 'location', 'country'], { placeholder: CIRCUITS[ed.disc.world?.location?.circuit || 'JP'] }), 'Names the national ranking.'),
+        field('Region', text(ed, ['world', 'location', 'region'], { placeholder: (ed.disc.world?.location?.circuit || 'JP') === 'JP' ? 'Kantō Circuit' : 'Home Circuit' }), 'Names the first ranking.'),
+      ], 3),
+      field('Racecourses', lines(ed, ['world', 'location', 'courses'], { rows: 3, placeholder: (HOME_COURSES[ed.disc.world?.location?.circuit] || ['(Japan: the JRA rotation)']).join('\n') }), 'One per line. Hosts generated debuts, maidens and class races. Empty: the circuit’s defaults. Your races with no country are home races.'),
+      hereNote(ed)]),
       group('THE TOP FIVE', [
         h('p.fh', 'Characters who race, with a world-rank target. Set the target and floor in each character’s Racing box.'),
         racers.length ? h('div.tbl', h('table', h('thead', h('tr', h('th', 'Character'), h('th', 'Target rank'), h('th', 'Never below'))),
           h('tbody', racers.map(([id, c]) => h('tr', h('td', c.name || id), h('td', num(ed, ['cast', id, 'racer', 'star', 'rank'], { min: 1, max: 5 })), h('td', num(ed, ['cast', id, 'racer', 'star', 'floor'], { min: 1, max: 50 }))))))) : h('p.fh', 'No racing characters yet.'),
       ]),
-      group('RANKING LADDER', grid(tiers.map((t, i) => field(`Tier ${i + 1}`, text(ed, ['config', 'tiers', i, 'name'], { placeholder: t.name }))), 4), { note: 'Tier names. The climb works the same: top places in one open the next.' }),
+      group('RANKING LADDER', grid(tiers.map((t, i) => field(`Tier ${i + 1}`, text(ed, ['config', 'tiers', i, 'name'], { placeholder: homeNames[t.id] || t.name }))), 4), { note: 'Tier names. The climb works the same: top places in one open the next.' }),
       group('KNIGHTS', table(ed, ['world', 'knights'], [
         col('name', 'Name', tx()), col('house', 'House', sl(houseOpts, { empty: 'none' })), col('style', 'Style', sl(styleOpts, { empty: '—' })),
         col('talent', 'Talent', nm({ min: 300, max: 1200, step: 10 })), col('traits', 'Traits', (e, p) => h('details', h('summary', `${(e.get(p) || []).length} trait(s)`), multi(e, p, traitOpts(e)))),
@@ -135,6 +150,8 @@ const academiesSection = {
         field('Name', text(ed, [...A, 'name'])),
         field('Short name', text(ed, [...A, 'short'])),
         field('Place', text(ed, [...A, 'place'])),
+        field('Circuit', select(ed, [...A, 'circuit'], CIRCUIT_OPTS, { empty: '(the disc’s location)' }), 'If she attends it, the career is based here.'),
+        field('Country', text(ed, [...A, 'country'], { placeholder: CIRCUITS[a.circuit || 'JP'] }), 'Names the national ranking when she attends it.'),
       ], 3), field('Description', text(ed, [...A, 'desc'], { area: true, rows: 3 }))]),
       group('THE SCHOOL SHE ATTENDS', [
         h('div', check(ed, [...A, 'attend'], 'She attends this academy (it replaces Tracen)')),

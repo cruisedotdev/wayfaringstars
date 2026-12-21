@@ -28,6 +28,9 @@ The right column shows the problems on this page and the project info (saved, un
 The ▸ shrinks it.
 
 The bar at the bottom is the checker. Click it for the full list, and click a problem to go to it.
+Each problem shows where it is, like Goals › Year 1 › Goal 3. Clicking it goes there and flashes
+the box. The ▸ beside it opens its trace: the spot in the disc's JSON, what made it (objectives and
+trait parts become rules), which check found it, and the checker's tag.
 
 The top bar has undo and redo (↶ ↷), CHECK, TEST, SIMULATE, EXPORT, BACKUP and PROJECTS.
 
@@ -72,6 +75,10 @@ character in.
 "Her words" is JSON. It holds each character's invites, mail, monthly goals and recap lines, and the
 relations between characters at the start.
 
+A racer on a different circuit from the career's is abroad and out of reach. Global makes her
+reachable anywhere: Socialize, invites and visits work wherever either of you is, and after she
+retires and moves away.
+
 ## Traits
 
 A trait is a few sentences. There are two kinds.
@@ -110,8 +117,9 @@ its job in races. Speed is still top speed, whatever you call it.
 
 ## Opening
 
-Prologue chapters play in order before enrollment. With none, the game starts at enrollment. The
-character creator lets the player pick a style, a trait and some stat points.
+Prologue chapters play in order before enrollment. With none, the game starts at enrollment. Add one
+from the list or click an event's card. ↑ and ↓ move a chapter, ✕ removes it. The character
+creator lets the player pick a style, a trait and some stat points.
 
 ## Events (scenes)
 
@@ -177,13 +185,25 @@ course, meters, surface, country, marquee). Untick a game race to drop it.
 
 ## World
 
-The final win (World No.1, or none), the world's everyday scenes, the top five, the tier names,
-knights, and scripted results (who wins what, and when).
+The final win (World No.1, or none), the world's everyday scenes, the location, the top five, the
+tier names, knights, and scripted results (who wins what, and when).
+
+Location is where the career is based: Japan, Europe, America, Oceania or Asia. Country names the
+national ranking (France, United States), and region names the first one. Races elsewhere are
+international: they open after the Program and cost travel. Racers elsewhere are abroad. Generated
+debuts, maidens and class races run at the location's racecourses, the circuit's defaults or your
+own list. Your races with no country are home races. The game's races keep their real countries, so
+in an American career Japan's races are international.
+
+Outside Japan the game only has a few G1s for older racers. Add your own G2 and G3 races there, some
+for juniors (ages 2yo), or the Program's graded goals are close to impossible. The checker warns
+when they're missing.
 
 ## Academies
 
 An academy can replace Tracen as her school. It can also be a hailing option at graduation, with a
-condition and effects, and a faction with colors and ancestors.
+condition and effects, and a faction with colors and ancestors. If the academy she attends has a
+circuit and country, the career is based there instead of World's location.
 
 ## Houses & inheritance
 
@@ -247,7 +267,7 @@ racing) or a scene. A copied scene comes as a draft, with notes on what to check
 
 ## Test, Check, Simulate
 
-CHECK lists problems. Errors stop an export, warnings don't. It catches unknown ids, scenes that
+CHECK lists problems, each with its trace (see The screen). Errors stop an export, warnings don't. It catches unknown ids, scenes that
 can't play, flags set but never read, a romanceable character without yes and no scenes, and more.
 
 TEST lets you pick a date and a setup (stats, bars, flags, bonds, scenes seen, wins), then press ▶
