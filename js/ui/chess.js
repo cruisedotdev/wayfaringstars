@@ -2,7 +2,8 @@
 // Her side is at the bottom. A wrong move shows, then goes back (one retry); the defence answers on
 // its own. With the hint (Intelligence over 950) she can ask once a move. With a helper (König's
 // Parcae, spec.helper) his line comes up on its own before each of her moves, in his colour, glitching
-// in: the hint, or at 'answer' the move itself.
+// in: the hint, or at 'answer' the move itself. He marks squares on the board in it too
+// (spec.helper.marks of them, one where the move goes), flickering.
 import { h } from './dom.js';
 import { ChessPuzzle } from '../engine/chess.js';
 import { sqName, san } from '../engine/chessrules.js';
@@ -38,8 +39,8 @@ export function chessWidget(spec) {
   const hintBtn = spec.hint && !helper ? h('button.btn.small.chess-hint', { type: 'button', onclick: () => doHint() }, 'HINT') : null;
   const foot = h('div.chess-foot', hintBtn);
   const res = h('div.chess-res');
-  const help = h('div.chess-helper', { 'aria-live': 'polite', style: helper?.color ? `--helper:${helper.color}` : '' });
-  const el = h('div.chess', h('div.chess-title', spec.title || 'THE READ'), sub, task, h('div.chess-wrap', board, h('div.chess-side', moves, help, msg, foot)), res);
+  const help = h('div.chess-helper', { 'aria-live': 'polite' });
+  const el = h('div.chess', { style: helper?.color ? `--helper:${helper.color}` : '' }, h('div.chess-title', spec.title || 'THE READ'), sub, task, h('div.chess-wrap', board, h('div.chess-side', moves, help, msg, foot)), res);
   widget.el = el;
 
   const squares = [];
@@ -63,12 +64,15 @@ export function chessWidget(spec) {
       h('span.chess-n', `${SIDE[pz.side]} to move. Mate in ${P.n}.`),
       h('span.chess-left', pz.done ? '' : ` ${left()} move${left() === 1 ? '' : 's'} left · ${pz.retries - pz.wrong} retr${pz.retries - pz.wrong === 1 ? 'y' : 'ies'}`));
   };
+  // The helper's marked squares for this move (shown while it's hers to make).
+  let marks = { ply: -1, sq: [] };
   const render = () => {
     const b = (view || pz.pos).b;
+    const marked = helper && !pz.done && !view && marks.ply === pz.ply ? marks.sq : [];
     const targets = sel != null && !view ? pz.targets(sel).map((m) => m.to) : [];
     for (let i = 0; i < 64; i++) {
       const c = squares[i];
-      for (const k of ['sel', 'tgt', 'cap', 'last', 'bad', 'mine']) c.classList.remove(k);
+      for (const k of ['sel', 'tgt', 'cap', 'last', 'bad', 'mine', 'ghint']) c.classList.remove(k);
       c.querySelector('.pc')?.remove();
       const p = b[i];
       if (p) c.append(h(`span.pc.${p === p.toUpperCase() ? 'w' : 'b'}`, glyph(p)));
@@ -77,6 +81,7 @@ export function chessWidget(spec) {
       if (targets.includes(i)) c.classList.add(p ? 'cap' : 'tgt');
       if (last && (i === last.from || i === last.to)) c.classList.add('last');
       if (bad && (i === bad.from || i === bad.to)) c.classList.add('bad');
+      if (marked.includes(i)) c.classList.add('ghint');
     }
     // The moves so far, numbered from the puzzle's start.
     const list = [];
@@ -206,6 +211,7 @@ export function chessWidget(spec) {
     const m = pz.answer();
     const fill = helper.mode === 'answer' ? (m ? san(pz.pos, m) : '') : pz.hint();
     if (!fill) return;
+    if (helper.marks) { marks = { ply: pz.ply, sq: pz.marks(helper.marks, helper.seed || 0) }; render(); }
     const key = helper.mode === 'answer' ? '{move}' : '{hint}';
     const tpl = pool.length ? pool[(pz.ply + (helper.seed || 0)) % pool.length] : key;
     const text = `${helper.name || ''}${helper.name ? ': ' : ''}${tpl.replace(key, fill)}`;

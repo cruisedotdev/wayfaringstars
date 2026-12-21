@@ -7,8 +7,9 @@
 //   path.chess  { when(game, race), state(game) → tallies, puzzles: [puzzle], tier(game, race, { me, rival }) → 1–5,
 //                 fail: −0.06 (race-day stats × 1 + fail), hint: { stat, gte } (a hint a move),
 //                 helper(game) → null | { mode: 'hint' | 'answer', name, color, lines: { hint: […'{hint}'],
-//                 answer: […'{move}'] } } (someone who puts the hint, or the move, up before each of her
-//                 moves: König's Parcae), text: { title, sub, pass, fail } }
+//                 answer: […'{move}'] }, seed, marks: n } (someone who puts the hint, or the move, up before
+//                 each of her moves, and marks n squares on the board, one of them where the move goes:
+//                 König's Parcae), text: { title, sub, pass, fail } }
 //   puzzle      { id, name, source, tier, n (mate in n), fen | { pgn, ply } (the position after
 //                 ply half-moves of the game), line: [SAN, …] (the book solution, both sides), quiet? }
 //                 quiet: the solution has a move that isn't a check (the checker then searches every
@@ -104,6 +105,19 @@ export class ChessPuzzle {
   answer() {
     if (this.done) return null;
     return this.bookMove() || mateMoves(this.pos, this.left, this.checksOnly)[0]?.m || null;
+  }
+  // `n` squares to mark on the board, one of them where the move goes: the rest are other squares
+  // the same piece can go to, then (if it has too few) squares her other pieces can. In a fixed
+  // order for `seed`, so a redraw marks the same ones.
+  marks(n = 1, seed = 0) {
+    const m = this.answer();
+    if (!m) return [];
+    const legal = legalMoves(this.pos);
+    const rnd = (k) => { const x = Math.sin((seed + 1) * 9301 + (this.ply + 1) * 49297 + k * 233) * 43758.5453; return x - Math.floor(x); };
+    const pick = (list) => [...new Set(list)].filter((s) => s !== m.to).map((s, k) => [rnd(k + s), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const same = pick(legal.filter((x) => x.from === m.from).map((x) => x.to));
+    const other = pick(legal.filter((x) => x.from !== m.from).map((x) => x.to)).filter((s) => !same.includes(s));
+    return [m.to, ...same, ...other].slice(0, Math.max(1, n));
   }
   // A short hint for the move to make now.
   hint() {

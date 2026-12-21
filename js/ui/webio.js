@@ -5,6 +5,7 @@ import { renderHub } from './hub.js';
 import { RaceView } from './race.js';
 import { startRaceMusic } from './racemusic.js';
 import { music } from './music.js';
+import { score } from './score.js';
 import { qteWidget } from './qte.js';
 import { heartWidget } from './heart.js';
 import { chessWidget } from './chess.js';
@@ -34,12 +35,14 @@ export class WebIO {
     document.addEventListener('keydown', this._keys);
     document.addEventListener('keyup', this._keys);
     window.addEventListener('blur', () => { this.skip = false; });
+    score.bind(this);
   }
 
   get settings() { return this.app.settings; }
 
   // ───────────── chrome ─────────────
   renderTopbar() {
+    score.update();
     const s = this.game.state;
     const bar = document.getElementById('topbar');
     clear(bar);
@@ -515,9 +518,13 @@ export class WebIO {
     });
   }
 
+  // A music cue from a scene (ui/score.js): it plays once, from here.
+  async cue(url) { score.cue(url); }
+
   dispose() {
     sfx.setMuffled(false);
     music.fadeOut(1.5);
+    score.stop();
     document.removeEventListener('keydown', this._keys);
     document.removeEventListener('keyup', this._keys);
   }

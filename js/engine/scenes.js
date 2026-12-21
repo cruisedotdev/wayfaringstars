@@ -74,6 +74,9 @@ async function runBeat(game, io, beat, ctx) {
   }
   if (beat.card) await io.card({ title: fmt(beat.card, ctx), sub: fmt(beat.sub || '', ctx) });
   if (beat.vote) await voteBeat(io, beat.vote);
+  // A music cue (ui/score.js): a track that plays through once, from here, over whatever comes next.
+  // Only the browser plays it.
+  if (beat.cue) await io.cue?.(beat.cue);
   if (beat.do) {
     const summary = applyEffects(beat.do, ctx);
     if (summary.length && !beat.silent) await io.effects(summary);

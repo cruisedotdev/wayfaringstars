@@ -36,7 +36,7 @@ function ramp(track, key, from, to, secs, set, ease = easeInOut) {
   });
 }
 
-function makeTrack(url, loop, fft = 256) {
+export function makeTrack(url, loop, fft = 256) {
   const audio = new Audio();
   audio.preload = 'auto';
   audio.loop = loop;
@@ -72,7 +72,7 @@ function makeTrack(url, loop, fft = 256) {
   return tr;
 }
 
-function teardown(tr) {
+export function teardown(tr) {
   if (!tr || tr.stopped) return;
   tr.stopped = true;
   tr.crackle?.stop(0.2);

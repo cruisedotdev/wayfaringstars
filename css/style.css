@@ -240,6 +240,21 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 /* The helper's line (König's Parcae): his green, glitching in, then a flicker now and then. */
 .chess-helper { color: var(--helper, #a0ffa0); font-size: 14px; letter-spacing: 0.5px; text-shadow: 0 0 6px color-mix(in srgb, var(--helper, #a0ffa0) 55%, transparent); }
 .chess-helper:empty { display: none; }
+/* The helper's squares: a green frame and wash that flicker and tear now and then. */
+.cb-sq.ghint { box-shadow: inset 0 0 0 3px var(--helper, #a0ffa0), inset 0 0 18px color-mix(in srgb, var(--helper, #a0ffa0) 65%, transparent);
+  background-image: linear-gradient(color-mix(in srgb, var(--helper, #a0ffa0) 22%, transparent), color-mix(in srgb, var(--helper, #a0ffa0) 22%, transparent));
+  animation: ghintIn 0.45s steps(3) 1, ghintFlick 2.7s steps(1) 0.5s infinite; }
+.cb-sq.ghint:nth-child(3n) { animation-delay: 0s, 1.3s; }
+.cb-sq.ghint:nth-child(3n+1) { animation-delay: 0s, 0.9s; }
+@keyframes ghintIn { 0% { opacity: 0.3; transform: translateX(-3px); filter: brightness(1.8); } 60% { transform: translateX(2px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes ghintFlick {
+  0%, 88%, 100% { box-shadow: inset 0 0 0 3px var(--helper, #a0ffa0), inset 0 0 18px color-mix(in srgb, var(--helper, #a0ffa0) 65%, transparent); transform: none; clip-path: none; }
+  89% { box-shadow: inset 0 0 0 1px var(--helper, #a0ffa0); transform: translateX(3px); clip-path: inset(0 0 55% 0); }
+  91% { box-shadow: inset 0 0 0 4px var(--helper, #a0ffa0), 0 0 12px var(--helper, #a0ffa0); transform: translateX(-2px); clip-path: inset(40% 0 0 0); }
+  93% { box-shadow: none; transform: none; clip-path: none; }
+  95% { box-shadow: inset 0 0 0 3px var(--helper, #a0ffa0), 0 0 8px var(--helper, #a0ffa0); }
+}
+@media (prefers-reduced-motion: reduce) { .cb-sq.ghint { animation: none; } }
 .chess-helper.on { animation: helperIn 0.5s steps(2) 1, helperTwitch 4.2s steps(1) 0.6s infinite; }
 @keyframes helperIn { 0% { opacity: 0.2; transform: translateX(-3px) skewX(-8deg); } 50% { opacity: 1; transform: translateX(2px); } 100% { opacity: 1; transform: none; } }
 @keyframes helperTwitch { 0%, 91%, 100% { transform: none; opacity: 1; clip-path: none; } 92% { transform: translateX(3px); opacity: 0.6; clip-path: inset(0 0 45% 0); } 94% { transform: translateX(-2px); clip-path: inset(50% 0 0 0); } 96% { transform: none; opacity: 0.85; } }
