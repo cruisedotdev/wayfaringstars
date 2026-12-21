@@ -338,9 +338,9 @@ function aboutScreen(app) {
 // What changed, newest first.
 const CHANGELOG = [
   { version: '2.1.3', notes: [
-    'ZUGZWANG KÖNIG\'S CAREER!!! The second canon career: World No.1, nine houses to keep happy, and a war',
-    'difficulties: Easy, Standard or Dynamic, picked when you start a save',
-    'new theme songs: Venus Paques, the Massacre of Strasbourg, and the war',
+    'ZUGZWANG KÖNIG\'S CAREER!!! more politics focused than racing!! have fun',
+    'difficulties: Easy, Standard or Dynamic',
+    'new OST songs: Venus Paques Theme, the Massacre of Strasbourg, and The Fire Rises',
   ] },
   { version: '2.0.3', notes: [
     'made re-ordering prologue events possible',
