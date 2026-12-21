@@ -552,7 +552,7 @@ export function standings(game, tierId) {
   const home = homeCircuit(game.content.config);
   const f = tierFilter(tierId, home);
   const rows = [];
-  // The world's top five stay the top five (v2.1.2): nobody else's points go past 97% of the
+  // The world's top five stay the top five (v2.1.3): nobody else's points go past 97% of the
   // lowest standing floor among the five still racing. Only the player can break in, by her own
   // results.
   const floors = Object.values(w.npcs).filter((n) => starOf(game, n) && !n.crippled && active(game, n)).map((n) => starPoints(game, n, 0));

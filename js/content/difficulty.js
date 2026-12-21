@@ -1,4 +1,4 @@
-// Difficulty (v2.1.2). Picked once at the start of a save, after the slot, and never changed.
+// Difficulty (v2.1.3). Picked once at the start of a save, after the slot, and never changed.
 // Every career has it, canon and discs alike; disc authors can't change these numbers.
 //
 //   rivals      — enemy racers' stats in your races, × this. A number, or [absTurn, ×] points that

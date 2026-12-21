@@ -1,4 +1,4 @@
-// PATH: Zugzwang König — "The New Age King of Europe" (v2.1.2; docs/konig/PLAN.md).
+// PATH: Zugzwang König — "The New Age King of Europe" (v2.1.3; docs/konig/PLAN.md).
 // Heiress of Königsstätten Bayern, World No.1 from the first day, Seat 1 of the Star Exchange
 // Program. The racing is the easy part. The career is the committee: eight houses that have to be
 // kept on side (committee.js), a mother who dies in her second year, a sister who was pushed down

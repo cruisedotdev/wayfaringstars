@@ -36,7 +36,7 @@ export function upgradeState(state, content) {
     if (b.rstage === undefined) b.rstage = b.romance ? 3 : 0;
     if (b.dates === undefined) b.dates = 0;
   }
-  // Saves from before v2.1.2 have no difficulty: they play as Standard.
+  // Saves from before v2.1.3 have no difficulty: they play as Standard.
   state.difficulty ||= 'standard';
   if (content.disc) upgradeForDisc(state, content);
   addCastNpcs(state, content);

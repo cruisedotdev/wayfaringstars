@@ -26,7 +26,7 @@ const T = (f) => new URL(`../docs/editor/template/${f}`, import.meta.url);
 
 const COHORT = ['khan', 'konig', 'caviar', 'manowar', 'flight', 'flora'];
 const LEFT_OUT = new Set(['luft', 'zange', 'linder', 'grandmother', 'grandfather', 'audiologist', 'voice', 'whisper1', 'whisper2',
-  // König's career (2.1.2): the committee heads and the voices of her house and her war.
+  // König's career (2.1.3): the committee heads and the voices of her house and her war.
   'heinrich', 'margarethe', 'anselm', 'konrad', 'ilse', 'walburga', 'ottokar', 'hedwig',
   'knight', 'guard', 'secretary', 'negotiator', 'officer', 'minister', 'judge']);
 const ROLES = new Set(['director', 'trainer', 'announcer', 'reporter', 'bartender', 'stranger', 'clerk', 'nurse']);

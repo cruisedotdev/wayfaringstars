@@ -42,7 +42,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.2'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.3'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -292,7 +292,7 @@ export async function codexScreen(app) {
         h('div.codex-grid', full.endings.map((e) => {
           const g = got[e.id];
           const hint = e.hint ? h('div.codex-hint', e.hint) : null;
-          // Which difficulties it's been reached on (E / S / D). Endings found before v2.1.2 count as S.
+          // Which difficulties it's been reached on (E / S / D). Endings found before v2.1.3 count as S.
           const marks = g ? ['easy', 'standard', 'dynamic'].filter((k) => (g.diffs || ['standard']).includes(k)).map((k) => C.difficulty?.[k]?.short || k[0].toUpperCase()).join(' ') : '';
           return g ? win(e.tier, [h('div.pixel.hi', { style: { fontSize: '22px' } }, e.title), h('div.dim', { style: { fontSize: '12px' } }, `Reached ${g.count}× · ${marks}`), hint])
             : win('???', [h('div.faint', 'Not yet found.'), hint], { cls: 'locked' });
@@ -337,41 +337,10 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
-  { version: '2.1.2', notes: [
-    'ZUGZWANG KÖNIG\'S CAREER!!! The second canon career. World No.1 from day one, nine houses to keep happy, and a lot worse things than racing.',
-    'the COMMITTEE: every house in Königsstätten wants something from you. Keep their average up every year, or else.',
-    'difficulty: pick Easy, Standard or Dynamic after the save slot. Works on every career and every disc.',
-    'Dynamic: rivals start weak and get stronger every year, no stat ceilings, and training gives a lot less',
-    'the leaderboard moves on its own now: hot streaks, slumps, injuries and comebacks, with news lines (the top 5 barely move)',
-    'the codex marks which difficulties you got each ending on (E / S / D)',
-    'goal warnings: three turns and one turn before a goal is due, if you haven\'t met it yet. Every career, and every disc\'s Program goals and objectives',
-    'the houses enter König for their races themselves, and on race day that\'s all she does',
-    'the heartbeat: a two-key quicktime. The two halves of her heart roll in from either side, faster and faster, then stop: press each side as its half lines up with the heart. Miss one and Pressure climbs. Discs can use it too (<3 lines)',
-    'committee motions: the houses vote on them, eight of them, five carries it. Lose one you backed and it hurts',
-    'Pressure builds on its own now, spikes on the worst days, and makes races and the room go worse at 50 and 75',
-    'the houses pull against each other, seeing to the same one twice wears thin, and the minimums are higher. König is harder',
-    'the war is bigger: the UN, Brussels, Geneva, the wire every morning, and what comes after',
-    'Venus can be called once you\'ve met her at a race, and she writes more',
-    'the COMMITTEE window has real bars now, and the war map is drawn properly',
-    'König is a year older now (17 in 2002), and Linder remembers right who walked first',
-    'the chess read: before a G1 or a house race, solve a real chess endgame, mate in one to mate in five; the stronger her rival, the harder the position',
-    'duels: a house\'s heir or a knight can challenge her to a match race for the house\'s loyalty',
-    'challengers every season, an unbeaten streak to protect, records, and the press after the races that matter',
-    'crises that take a few turns to get out of',
-    'committee votes play out: the houses vote one at a time on a semicircle of seats, and a house can abstain. Each vote choice says what it is: In Support, Against, Abstain, Other',
-    'König\'s windows are tables now, with their buttons in the rows, and the hints are shorter',
-    'the war moves every turn: give the army its orders, send the knights, go to the front yourself',
-    'Flora, Flight, Khan and Man O\' War each have their own story with König now, and write',
-    'traits for König: Grandmaster, Cold Blood, Hollow, Feared, Sleepless',
-    'Parcae: you always meet him now, and you can spend time with him. Get close and he gives you an earpiece, then helps with the chess read: his hint and a few squares in green, then fewer, then the move',
-    'Parcae sends you keitai mail',
-    'Venus Paques has her own theme in races',
-    'music for Strasbourg, and for the war while it lasts',
-    'after the Program the houses need a 95% average, and reaching it ends the career that turn',
-    'the heartbeat comes more often the higher Pressure is, and the first one is in the prologue',
-    'the war map\'s front moves with the war again',
-    'the squires aren\'t counted every time any more',
-    'fixed the disc checker crashing on scenes whose condition is an expression',
+  { version: '2.1.3', notes: [
+    'ZUGZWANG KÖNIG\'S CAREER!!! The second canon career: World No.1, nine houses to keep happy, and a war',
+    'difficulties: Easy, Standard or Dynamic, picked when you start a save',
+    'new theme songs: Venus Paques, the Massacre of Strasbourg, and the war',
   ] },
   { version: '2.0.3', notes: [
     'made re-ordering prologue events possible',
