@@ -328,6 +328,14 @@ and "she needs flair". The war snails along and she only watches the front. Answ
   After the Program he follows her onto the house's computer. Bond 40+: in THE READ his hint comes up
   before each of her moves, in his green, glitching in; 80+: he tells her the move. Vulgar and smug.
   features/parcae.js; Lüft's Parcae is unchanged.
+  - Later (same day): he marks squares on the board in green, flickering: 3–4 at bond 40 (the right
+    one, the rest where the same piece can go), 2 from 60, the one from 80. At 40 he gives her Air
+    Shakur's old training earpiece, rudely: that's how he's in her head.
+- **Music:** Venus Paques has a theme (records.js `theme:venus`, no record on the wall), in the race
+  rule like the others. Strasbourg cues StrausborgMassacre.mp3 at the first shots (`{ cue }` beat): it
+  plays once, pauses under a racer's theme, picks up on any other screen, with the bars behind every
+  screen while it plays; more graphic lines about the firing. FourthFrancoGermanWar.mp3 loops at 70%
+  from the war's start to its end (path `ambience`, ui/score.js); it makes way for themes and cues.
 - **The Institute archived:** running it (the window, the day action, the regime, the league, trials,
   squires put up for a G1, Beloved of the Institute) is in archive/konig-institute/. The knights,
   squires and aspirants stay in the story; the war still sends knights and squires.

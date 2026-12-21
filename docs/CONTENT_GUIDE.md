@@ -26,7 +26,7 @@ npm run sim       # 20 headless full playthroughs (crashes + balance readout)
 | `shop.js` | Shop items, gift likes and dislikes, sending money home. |
 | `paths/<id>/` | A playable character: `index.js` (definition), `prologue.js`, `story.js`, `endings.js`, and `depth/` (evening, cast life, diary, voice; see Depth systems below). |
 | `index.js` | Registers paths. Sealed paths appear in the menu as "coming later". |
-| `records.js` | The New Game record wall: each path's sleeve symbol, colours and theme song (the theme also plays in races and on the ending screen). |
+| `records.js` | The New Game record wall: each path's sleeve symbol, colours and theme song (the theme also plays in races and on the ending screen). An entry keyed `theme:<cast id>` with only `cast` and `song` is a theme with no record (Venus Paques): it plays in races by the same rule. |
 
 ## Events
 
@@ -112,13 +112,17 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 
 ### The chess read (`path.chess`)
 
-engine/chess.js (the puzzle), engine/chessrules.js (the rules and a mate solver), ui/chess.js (the board); König's config is `features/chess.js`, her positions `features/chess_puzzles.js`. Before the races its `when(game, race)` picks, THE READ sets a real chess position: "White to move. Mate in 2." The player moves the pieces (click or drag). One wrong move gets one retry; a second ends it. `tier(game, race, { me, rival })` (1–5) picks how hard, from her strongest rival in the paddock; she gets a puzzle she hasn't had yet. Solved: nothing changes. Failed: race-day stats × (1 + `fail`). With `hint` (a stat over a line), a HINT button gives one short hint a move. With `helper(game)` → `{ mode: 'hint' | 'answer', name, color, lines }`, someone puts the hint (or the move itself) up before each of her moves, in their colour: König's Parcae, from bond 40 and 80. The io answers `chess(spec)`; BotIO plays it through the same engine. A path without `chess` never sees it.
+engine/chess.js (the puzzle), engine/chessrules.js (the rules and a mate solver), ui/chess.js (the board); König's config is `features/chess.js`, her positions `features/chess_puzzles.js`. Before the races its `when(game, race)` picks, THE READ sets a real chess position: "White to move. Mate in 2." The player moves the pieces (click or drag). One wrong move gets one retry; a second ends it. `tier(game, race, { me, rival })` (1–5) picks how hard, from her strongest rival in the paddock; she gets a puzzle she hasn't had yet. Solved: nothing changes. Failed: race-day stats × (1 + `fail`). With `hint` (a stat over a line), a HINT button gives one short hint a move. With `helper(game)` → `{ mode: 'hint' | 'answer', name, color, lines, seed, marks }`, someone puts the hint (or the move itself) up before each of her moves, in their colour, and marks `marks` squares on the board, one of them where the move goes: König's Parcae, from bond 40 (3–4 squares), 60 (2) and 80 (the move, 1). The io answers `chess(spec)`; BotIO plays it through the same engine. A path without `chess` never sees it.
 
 A puzzle is `{ id, name, source, tier, n, fen | pgn + ply, line, quiet? }`: `line` is the book solution with both sides' moves in SAN, and any other move that still mates in time counts too. Take positions from real games or published problems, never make them up, and run `node tools/chess-check.mjs`: it proves each one is a forced mate in exactly `n`.
 
 ### One more action (`path.extraAction`)
 
 `extraAction(game)` → true: after the day's action the hub opens once more (never after a race or a rest; once a turn), with `extraActionText` as the note. König: Sleepless.
+
+### Music cues (`{ cue }`) and ambience
+
+`{ cue: 'assets/soundtracks/X.mp3' }` starts a track at that moment in the scene (ui/score.js). It plays through once, over every screen after it; a racer's theme pauses it and it picks up on the next screen without one. While it plays, the bars of the race visualizer rise behind whatever screen is up. Only the browser plays it. A path's `ambience(game)` → a URL or null loops that track (at `ambienceVol`, 0.7 if unset) for as long as it returns it, under everything but themes and cues: König's war.
 
 ### Vote beats (`{ vote }`) and choice tags
 
