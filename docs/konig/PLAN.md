@@ -319,3 +319,16 @@ and "she needs flair". The war snails along and she only watches the front. Answ
   Lichess puzzle database, and proved a forced mate by tools/chess-check.mjs: Fool's and Scholar's,
   back-rank, smothered, Boden's, Anastasia's, Arabian and other named mates, underpromotions, and the
   Opera, Immortal and Evergreen finishes. She gets one she hasn't seen until the tier runs out.
+- **The war is a surprise:** neither "Do it." (Heinrich's offer) nor saying Venus to Zange says a war is
+  coming. Zange's Venus option reads like every other name: "Out of racing for three years. Rivalry N."
+- **95, not 90:** after the Program the goal is a 95% committee average by Late June 2006 (C.NINETY is
+  95). The windows say so, and that reaching it ends the career that turn.
+- **Parcae:** met for certain (konig.parcae.meet, from February 2002 at Tracen; konig.parcae.meet.home
+  in Bavaria for a run that never met him), and socializable (Socialize only: no evenings, no training).
+  After the Program he follows her onto the house's computer. Bond 40+: in THE READ his hint comes up
+  before each of her moves, in his green, glitching in; 80+: he tells her the move. Vulgar and smug.
+  features/parcae.js; Lüft's Parcae is unchanged.
+- **The Institute archived:** running it (the window, the day action, the regime, the league, trials,
+  squires put up for a G1, Beloved of the Institute) is in archive/konig-institute/. The knights,
+  squires and aspirants stay in the story; the war still sends knights and squires.
+- **The Gaze, the Pace, the Form:** out of the Müller visit and envoy lines that came round every time.
