@@ -237,6 +237,12 @@ body.calm .story .ln.noise { animation: lnIn .2s; }
 .chess-moves { font-size: 14px; color: var(--dim); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; min-height: 1.4em; }
 .chess-moves .mv { color: var(--fg); } .chess-moves .mv.me { color: var(--hi); }
 .chess-msg { min-height: 1.4em; font-size: 14px; }
+/* The helper's line (König's Parcae): his green, glitching in, then a flicker now and then. */
+.chess-helper { color: var(--helper, #a0ffa0); font-size: 14px; letter-spacing: 0.5px; text-shadow: 0 0 6px color-mix(in srgb, var(--helper, #a0ffa0) 55%, transparent); }
+.chess-helper:empty { display: none; }
+.chess-helper.on { animation: helperIn 0.5s steps(2) 1, helperTwitch 4.2s steps(1) 0.6s infinite; }
+@keyframes helperIn { 0% { opacity: 0.2; transform: translateX(-3px) skewX(-8deg); } 50% { opacity: 1; transform: translateX(2px); } 100% { opacity: 1; transform: none; } }
+@keyframes helperTwitch { 0%, 91%, 100% { transform: none; opacity: 1; clip-path: none; } 92% { transform: translateX(3px); opacity: 0.6; clip-path: inset(0 0 45% 0); } 94% { transform: translateX(-2px); clip-path: inset(50% 0 0 0); } 96% { transform: none; opacity: 0.85; } }
 .chess-msg.down { color: var(--down); } .chess-msg.hint { color: var(--warn); }
 .chess-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 .chess-promo { display: flex; gap: 6px; align-items: center; justify-content: center; }

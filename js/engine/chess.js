@@ -6,7 +6,9 @@
 //
 //   path.chess  { when(game, race), state(game) → tallies, puzzles: [puzzle], tier(game, race, { me, rival }) → 1–5,
 //                 fail: −0.06 (race-day stats × 1 + fail), hint: { stat, gte } (a hint a move),
-//                 text: { title, sub, pass, fail } }
+//                 helper(game) → null | { mode: 'hint' | 'answer', name, color, lines: { hint: […'{hint}'],
+//                 answer: […'{move}'] } } (someone who puts the hint, or the move, up before each of her
+//                 moves: König's Parcae), text: { title, sub, pass, fail } }
 //   puzzle      { id, name, source, tier, n (mate in n), fen | { pgn, ply } (the position after
 //                 ply half-moves of the game), line: [SAN, …] (the book solution, both sides), quiet? }
 //                 quiet: the solution has a move that isn't a check (the checker then searches every
@@ -150,10 +152,11 @@ export async function chessRead(game, io, race, sim) {
   const rng = new SeededRNG(`chess-${s.seed}-${s.absTurn}-${race.id}`);
   const p = pickPuzzle(cfg, st, tier, rng);
   const hint = cfg.hint ? (s.stats[cfg.hint.stat] ?? 0) > cfg.hint.gte : false;
+  const helper = cfg.helper?.(game) || null;
   const spec = {
     id: 'chess', title: T.title || 'THE READ', sub: T.sub || '', first: !st.n,
     race: { name: race.name, grade: race.grade }, rival: { name: rival.name, odds: rival.odds }, me: { odds: me.odds },
-    tier, hint, retries: 1, passText: T.pass || '', failText: T.fail || '',
+    tier, hint, helper, retries: 1, passText: T.pass || '', failText: T.fail || '',
     puzzle: { id: p.id, name: p.name, source: p.source, n: p.n, fen: puzzleFEN(p), line: p.line || [], quiet: !!p.quiet },
   };
   await io.sceneStart({ id: 'sys.chess', title: spec.title, sub: race.name, card: false, kind: 'system' });

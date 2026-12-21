@@ -58,7 +58,9 @@ export class BotIO {
     const t = (this.stats.chess ||= { n: 0, solved: 0 });
     t.n++;
     const odds = this.o.strong ? [0.97, 0.93, 0.85, 0.75, 0.6] : this.o.random ? [0.5, 0.4, 0.3, 0.2, 0.1] : [0.85, 0.7, 0.5, 0.35, 0.2];
-    const good = r() < odds[spec.tier - 1];
+    // A helper (König's Parcae): his hints make it likelier; his answers make it certain.
+    const help = spec.helper?.mode === 'answer' ? 1 : spec.helper?.mode === 'hint' ? 0.15 : 0;
+    const good = r() < odds[spec.tier - 1] + help;
     const pz = new ChessPuzzle({ ...spec.puzzle }, { retries: spec.retries });
     for (let guard = 0; guard < 40 && !pz.done; guard++) {
       let m = pz.answer();
@@ -265,12 +267,9 @@ export class BotIO {
     if (biz && avg < min && (rested || s.time.turn >= 18)) return go();
     if (g1 && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: g1 }; }
     if (biz && rested && (avg < target || this.r() < 0.25)) return go();
-    // The Institute now and then (features/institute.js): more often when the yard runs thin.
-    const inst = model.actions.find((a) => a.id === 'path:institute' && !a.locked);
-    if (inst && this.r() < ((s.kp?.institute?.squires ?? 200) < 175 ? 0.3 : this.o.strong ? 0.12 : 0.08)) return { action: 'path:institute' };
     return null;
   }
-  // König's round three (paths/zugzwang_konig/features): the Institute's day and a duel's match race.
+  // König's round three (paths/zugzwang_konig/features): a duel's match race.
   // → an option index, or null for the default.
   konigChoose(prompt, open) {
     const s = this.g.state;
@@ -289,17 +288,6 @@ export class BotIO {
       for (const id of pref) { const lab = tac.find((x) => x.id === id)?.label; const o = lab && open.find((x) => x.o.text === lab); if (o) return o.i; }
       return null;
     }
-    if (prompt === 'What do you do at the Institute?' || prompt === 'What do you send?') {
-      const inst = s.kp?.institute;
-      const put = has(/^Put a squire up/);
-      const trials = has(/trials/);
-      if (put && this.o.strong) return put.i;
-      if (trials && (inst?.squires ?? 200) < 185) return trials.i;
-      if (put && this.r() < 0.4) return put.i;
-      const days = open.filter((x) => !/trials|^Put a squire/.test(x.o.text || ''));
-      return (days.length ? days[Math.floor(this.r() * days.length)] : open[0]).i;
-    }
-    if (prompt === 'Which squire?') return open.map((x) => ({ ...x, p: Number((/About (\d+)%/.exec(x.o.hint || '') || [])[1] ?? 0) })).sort((a, b) => b.p - a.p)[0].i;
     if (prompt === 'Who do you take?') return (this.o.strong ? has(/fastest/) : null)?.i ?? null;
     return null;
   }

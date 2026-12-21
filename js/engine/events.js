@@ -47,8 +47,9 @@ export function turnStartEvents(game) {
   const due = s.queue.filter((q) => q.at <= s.absTurn);
   s.queue = s.queue.filter((q) => q.at > s.absTurn);
   for (const q of due) {
-    const ev = eventById(game, q.id);
-    if (!ev.when || evalCond(ev.when, ctx)) out.push(ev);
+    // A save can queue a scene a later version cut (archive/): skip it.
+    const ev = game.content.eventIndex[q.id];
+    if (ev && (!ev.when || evalCond(ev.when, ctx))) out.push(ev);
   }
   const fixed = game.content.events.filter((ev) => ev.at && atMatches(ev.at, s) && allowed(game, ev, ctx));
   fixed.sort((a, b) => (b.priority || 0) - (a.priority || 0));

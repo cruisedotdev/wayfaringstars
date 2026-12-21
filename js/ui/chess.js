@@ -1,9 +1,11 @@
 // The chess read (engine/chess.js): a real board. Click a piece and then a square, or drag it there.
 // Her side is at the bottom. A wrong move shows, then goes back (one retry); the defence answers on
-// its own. With the hint (Intelligence over 950) she can ask once a move.
+// its own. With the hint (Intelligence over 950) she can ask once a move. With a helper (König's
+// Parcae, spec.helper) his line comes up on its own before each of her moves, in his colour, glitching
+// in: the hint, or at 'answer' the move itself.
 import { h } from './dom.js';
 import { ChessPuzzle } from '../engine/chess.js';
-import { sqName } from '../engine/chessrules.js';
+import { sqName, san } from '../engine/chessrules.js';
 
 // Solid glyphs for both sides (coloured by CSS); \uFE0E keeps them text, not emoji.
 const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
@@ -32,10 +34,12 @@ export function chessWidget(spec) {
   const msg = h('div.chess-msg', { role: 'status', 'aria-live': 'polite' });
   const moves = h('div.chess-moves');
   const board = h('div.chess-board', { role: 'grid', 'aria-label': 'Chess board' });
-  const hintBtn = spec.hint ? h('button.btn.small.chess-hint', { type: 'button', onclick: () => doHint() }, 'HINT') : null;
+  const helper = spec.helper || null;
+  const hintBtn = spec.hint && !helper ? h('button.btn.small.chess-hint', { type: 'button', onclick: () => doHint() }, 'HINT') : null;
   const foot = h('div.chess-foot', hintBtn);
   const res = h('div.chess-res');
-  const el = h('div.chess', h('div.chess-title', spec.title || 'THE READ'), sub, task, h('div.chess-wrap', board, h('div.chess-side', moves, msg, foot)), res);
+  const help = h('div.chess-helper', { 'aria-live': 'polite', style: helper?.color ? `--helper:${helper.color}` : '' });
+  const el = h('div.chess', h('div.chess-title', spec.title || 'THE READ'), sub, task, h('div.chess-wrap', board, h('div.chess-side', moves, help, msg, foot)), res);
   widget.el = el;
 
   const squares = [];
@@ -128,6 +132,7 @@ export function chessWidget(spec) {
         last = { from: out.reply.from, to: out.reply.to };
         busy = false;
         render();
+        helperSay();
       }, 550);
     }
     return true;
@@ -190,7 +195,38 @@ export function chessWidget(spec) {
     render();
   }
 
+  // The helper's line for this move: the hint, or the move. It glitches in, then settles.
+  let helpAt = -1;
+  let glitch = null;
+  const NOISE = '#%&@$*/\\|<>?!=+~01';
+  function helperSay() {
+    if (!helper || pz.done || helpAt === pz.ply) return;
+    helpAt = pz.ply;
+    const pool = (helper.lines?.[helper.mode] || []).filter(Boolean);
+    const m = pz.answer();
+    const fill = helper.mode === 'answer' ? (m ? san(pz.pos, m) : '') : pz.hint();
+    if (!fill) return;
+    const key = helper.mode === 'answer' ? '{move}' : '{hint}';
+    const tpl = pool.length ? pool[(pz.ply + (helper.seed || 0)) % pool.length] : key;
+    const text = `${helper.name || ''}${helper.name ? ': ' : ''}${tpl.replace(key, fill)}`;
+    clearInterval(glitch);
+    help.classList.remove('on');
+    void help.offsetWidth;
+    help.classList.add('on');
+    let k = 0;
+    const steps = 9;
+    glitch = setInterval(() => {
+      k++;
+      const done = Math.floor((text.length * k) / steps);
+      help.textContent = text.slice(0, done) + [...text.slice(done)].map((c) => (c === ' ' ? ' ' : NOISE[Math.floor(Math.random() * NOISE.length)])).join('');
+      if (k >= steps) { clearInterval(glitch); help.textContent = text; }
+    }, 45);
+  }
+
   function finish() {
+    clearInterval(glitch);
+    help.textContent = '';
+    help.classList.remove('on');
     render();
     el.classList.add('done', pz.solved ? 't-up' : 't-down');
     widget.label = pz.solved ? 'SOLVED' : 'NOT SOLVED';
@@ -211,6 +247,7 @@ export function chessWidget(spec) {
   widget.start = () => {
     render();
     say(spec.first ? 'Click a piece, then a square. Or drag it.' : '');
+    helperSay();
   };
   return widget;
 }
