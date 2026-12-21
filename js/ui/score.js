@@ -2,8 +2,8 @@
 // Music), both out of the way of the themes (ui/music.js: the record wall, the race themes, the
 // ending), which always win:
 //
-//   a bed   — the path's `ambience(game)` → a URL or null, looped at its `vol` (ambienceVol, 0.7 if
-//             unset) for as long as it keeps returning that URL. König: the war. Faded down under a
+//   a bed   — the path's `ambience(game)` → a URL or null, looped at ambienceVol (0.7 if unset) and
+//             muffled above ambienceMuffle Hz if set, for as long as it keeps returning that URL. König: the war. Faded down under a
 //             theme or a cue and back up after.
 //   a cue   — a scene beat { cue: url }: a track that plays through once from that moment, over
 //             every screen after it until it ends. A theme pauses it and it picks up where it was on
@@ -29,6 +29,21 @@ const calm = () => !!(io?.settings?.calm || window.matchMedia?.('(prefers-reduce
 const muted = () => sfx.musicVolume <= 0;
 // A theme is out (playing, or winding up to play): the score keeps out of its way.
 const themeUp = () => !!music.track;
+
+// Muffle a track, as if through a wall: a low-pass at `hz`, between the source and its gain.
+// (Without WebAudio it plays as it is.)
+function muffle(tr, hz) {
+  if (!hz || !tr.src || !tr.gain) return;
+  try {
+    const lp = tr.src.context.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = hz;
+    lp.Q.value = 0.5;
+    tr.src.disconnect();
+    tr.src.connect(lp).connect(tr.gain);
+    tr.lowpass = hz;
+  } catch { /* plays unmuffled */ }
+}
 
 function dropBed() { if (bed) { teardown(bed.tr); bed = null; } }
 function dropCue() { if (cue) { cue.viz?.stop(); teardown(cue.tr); cue = null; } }
@@ -75,6 +90,7 @@ export const score = {
     if (!url) return;
     const tr = makeTrack(url, true);
     tr.audio.preservesPitch = true;
+    muffle(tr, game.path.ambienceMuffle);
     bed = { tr, url, vol: game.path.ambienceVol ?? 0.7 };
     tick();
   },
@@ -103,9 +119,9 @@ export const score = {
   },
 
   get cueing() { return !!cue && !cue.tr.audio.paused; },
-  // What's on, for tests: { bed, bedVol, bedPlaying, cue, cueAt, cuePlaying }.
+  // What's on, for tests: { bed, bedVol, bedLowpass, bedPlaying, cue, cueAt, cuePlaying }.
   get info() {
-    return { bed: bed?.url || null, bedVol: bed ? +bed.tr.vol.toFixed(2) : 0, bedPlaying: !!bed && !bed.tr.audio.paused,
+    return { bed: bed?.url || null, bedVol: bed ? +bed.tr.vol.toFixed(2) : 0, bedLowpass: bed?.tr.lowpass || 0, bedPlaying: !!bed && !bed.tr.audio.paused,
       cue: cue?.url || null, cueAt: cue ? +cue.tr.audio.currentTime.toFixed(1) : 0, cuePlaying: !!cue && !cue.tr.audio.paused };
   },
 

@@ -96,10 +96,11 @@ export default {
     ['Endings', String(ENDINGS.length)],
   ],
 
-  // War ambience (ui/score.js): from the war's first turn to its last, looped at 70%, under the
-  // racers' themes rather than over them.
+  // War ambience (ui/score.js): from the war's first turn to its last, looped at 80% and muffled, as
+  // if from the next room, under the racers' themes rather than over them.
   ambience: (g) => (C.atWar(g) ? 'assets/soundtracks/FourthFrancoGermanWar.mp3' : null),
-  ambienceVol: 0.7,
+  ambienceVol: 0.8,
+  ambienceMuffle: 700,
 
   start: {
     careerYear: 2,

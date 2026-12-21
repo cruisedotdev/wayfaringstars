@@ -122,7 +122,7 @@ A puzzle is `{ id, name, source, tier, n, fen | pgn + ply, line, quiet? }`: `lin
 
 ### Music cues (`{ cue }`) and ambience
 
-`{ cue: 'assets/soundtracks/X.mp3' }` starts a track at that moment in the scene (ui/score.js). It plays through once, over every screen after it; a racer's theme pauses it and it picks up on the next screen without one. While it plays, the bars of the race visualizer rise behind whatever screen is up. Only the browser plays it. A path's `ambience(game)` → a URL or null loops that track (at `ambienceVol`, 0.7 if unset) for as long as it returns it, under everything but themes and cues: König's war.
+`{ cue: 'assets/soundtracks/X.mp3' }` starts a track at that moment in the scene (ui/score.js). It plays through once, over every screen after it; a racer's theme pauses it and it picks up on the next screen without one. While it plays, the bars of the race visualizer rise behind whatever screen is up. Only the browser plays it. A path's `ambience(game)` → a URL or null loops that track (at `ambienceVol`, 0.7 if unset; muffled by a low-pass at `ambienceMuffle` Hz if set) for as long as it returns it, under everything but themes and cues: König's war.
 
 ### Vote beats (`{ vote }`) and choice tags
 

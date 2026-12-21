@@ -334,8 +334,8 @@ and "she needs flair". The war snails along and she only watches the front. Answ
 - **Music:** Venus Paques has a theme (records.js `theme:venus`, no record on the wall), in the race
   rule like the others. Strasbourg cues StrausborgMassacre.mp3 at the first shots (`{ cue }` beat): it
   plays once, pauses under a racer's theme, picks up on any other screen, with the bars behind every
-  screen while it plays; more graphic lines about the firing. FourthFrancoGermanWar.mp3 loops at 70%
-  from the war's start to its end (path `ambience`, ui/score.js); it makes way for themes and cues.
+  screen while it plays; more graphic lines about the firing. FourthFrancoGermanWar.mp3 loops at 80%,
+  muffled (low-pass at 700 Hz), from the war's start to its end (path `ambience`, ui/score.js); it makes way for themes and cues.
 - **The Institute archived:** running it (the window, the day action, the regime, the league, trials,
   squires put up for a G1, Beloved of the Institute) is in archive/konig-institute/. The knights,
   squires and aspirants stay in the story; the war still sends knights and squires.
