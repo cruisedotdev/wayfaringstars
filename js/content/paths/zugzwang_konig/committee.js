@@ -4,7 +4,7 @@
 //
 //   rating   0–10: a minor house gives 1 point at 50+, a major one (Beowulf, Fritz) 2 points at 65+.
 //   average  of the eight. At Late December it must be at least the year's minimum (50 / 55 / 65),
-//            or the run ends. After the Program the goal is a 90 average, by Late June 2006.
+//            or the run ends. After the Program the goal is a 95 average, by Late June 2006.
 //   decay    while Spießkönig lives, −1 every two months, only for a house nobody has done anything
 //            for in four months. Once König is Head: −1 every two months for all, −1 a month more for
 //            the neglected ones, −1 a month more at war. Easy halves it.
@@ -54,7 +54,9 @@ export const meterOf = (id) => HOUSE_BY_ID[id]?.meter;
 // The year minimums (Late December) and the goal after the Program.
 export const YEAR_MIN = { 2002: 55, 2003: 62, 2004: 72 }; // PLAN §4, 115 (was 50 / 55 / 65)
 export const WAR_MIN = 40;
-export const NINETY = 90;
+// The goal after the Program (Soup, after the round-three playtest): 95. Reaching it ends the career
+// that turn (mech.js endChecks).
+export const NINETY = 95;
 export const DEADLINE = { year: 2006, turn: 11 }; // Late June 2006
 
 // Path meters for the eight houses: hidden in CONDITION (the COMMITTEE window shows them).
@@ -76,7 +78,7 @@ export function rating(game) {
   return HOUSES.reduce((a, h) => a + (h.major ? ((m[h.meter] ?? 0) >= 65 ? 2 : 0) : ((m[h.meter] ?? 0) >= 50 ? 1 : 0)), 0);
 }
 export const atWar = (game) => !!game.state.flags.warOn && !game.state.flags.warEnd;
-// The minimum for this year's Late December, or null (after the Program: the 90 is the goal).
+// The minimum for this year's Late December, or null (after the Program: the 95 is the goal).
 export function yearMinimum(game, year = game.state.time.year) {
   if (atWar(game)) return WAR_MIN;
   if (game.state.time.phase === 'post') return null;
@@ -219,7 +221,7 @@ export function enterGoals(game) {
 }
 
 // For the goal warnings (engine/progression.js goalWarnings, path.deadlines): the house races, the
-// year's minimum, the 90 by Late June 2006. Only what isn't met yet.
+// year's minimum, the 95 by Late June 2006. Only what isn't met yet.
 export function deadlines(game) {
   const s = game.state;
   if (s.time.phase === 'pre' || s.time.phase === 'ended') return [];
@@ -233,7 +235,7 @@ export function deadlines(game) {
     if (avg < min) out.push({ head: 'YEAR MINIMUM', away: 23 - s.time.turn, label: `${min}% committee average at Late December. Now ${avg.toFixed(1)}%.` });
   } else if (!atWar(game) && avg < NINETY) {
     const away = (DEADLINE.year - s.time.year) * 24 + DEADLINE.turn - s.time.turn;
-    out.push({ head: 'DEADLINE', away, label: `${NINETY}% committee average by Late June ${DEADLINE.year}. Now ${avg.toFixed(1)}%.` });
+    out.push({ head: 'DEADLINE', away, label: `${NINETY}% committee average by Late June ${DEADLINE.year}. Reaching it ends the career. Now ${avg.toFixed(1)}%.` });
   }
   return out;
 }
@@ -582,7 +584,7 @@ export function committeeText(game) {
   out.push(`Average of the eight: ${avg.toFixed(1)}%     Approval rating: ${rating(game)} / 10`);
   if (atWar(game)) out.push(`At war. Keep the houses afloat: ${WAR_MIN}% average at Late December.`);
   else if (min != null) out.push(`This year’s minimum: ${min}% average at Late December${avg < min ? `  (${(min - avg).toFixed(1)} short)` : ''}.`);
-  else if (s.flags.crowned) out.push(`The goal: a ${NINETY}% average by Late June ${DEADLINE.year}.`);
+  else if (s.flags.crowned) out.push(`The goal: a ${NINETY}% average by Late June ${DEADLINE.year}. The turn you reach it, the career ends.`);
   out.push('* major house: 2 points at 65%. Minor houses: 1 point at 50%.   + pleased (70%+)   ! hostile (under 25%)');
   const goals = goalsThisYear(game);
   if (goals.length) {
@@ -666,7 +668,7 @@ export function goalPanel(game) {
     note: g.status === 'off' ? 'called off: the war' : !g.status ? `entered · ${turnDate(g.turn).label}` : null }));
   if (atWar(game)) items.push({ label: `Keep the houses afloat: ${WAR_MIN}% average`, ok: avg >= WAR_MIN, note: `now ${avg.toFixed(1)}%` });
   else if (min != null) items.push({ label: `Committee average ${min}%+ at Late December`, ok: avg >= min, note: `now ${avg.toFixed(1)}%` });
-  else if (s.flags.crowned) items.push({ label: `Committee average ${NINETY}%`, ok: avg >= NINETY, note: `now ${avg.toFixed(1)}% · by Late June ${DEADLINE.year}` });
+  else if (s.flags.crowned) items.push({ label: `Committee average ${NINETY}%`, ok: avg >= NINETY, note: `now ${avg.toFixed(1)}% · by Late June ${DEADLINE.year} · ends the career` });
   return {
     title: 'THE HOUSES',
     sub: s.time.phase === 'program' ? `WS Program · Year ${s.time.programYear} · nobody reviews Seat 1` : `Head of Estate · ${s.time.year}`,

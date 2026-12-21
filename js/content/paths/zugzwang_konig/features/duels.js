@@ -1,5 +1,5 @@
-// Zugzwang König, round three (docs/konig/PLAN.md §5, 133): duels. Now and then a house heir, a knight
-// or a squire challenges her to a Kampfrennen: a match race, one on one, 2,400 metres at the
+// Zugzwang König, round three (docs/konig/PLAN.md §5, 133): duels. Now and then a house's heir or a knight
+// challenges her to a Kampfrennen: a match race, one on one, 2,400 metres at the
 // Galopprennbahn, for a house's loyalty. A heartbeat at the gate.
 //   Accept: costs the day (and, during the Program, a flight home: energy). Win: a big gain with the
 //           house, Honor, Pressure down. Lose: the house, Honor and Self-worth down, Pressure up.
@@ -8,15 +8,14 @@
 // she picks a tactic for each of the five stretches, the same as in any race, and sees the sim's own
 // lines about her. No engine change; the race isn't a calendar race, so it isn't in her record.
 //   The challenger runs on her own stats × the challenger's strength (so a duel is always close), in her
-//   own style; a clean heartbeat at the gate is worth a little, a bad one costs a little; Beloved of the
-//   Institute: the squires on the rail.
+//   own style; a clean heartbeat at the gate is worth a little, a bad one costs a little.
 //
 // The challengers (once each, at most one challenge every 8 turns, never at war or in the funeral month):
 //   geriat     Adelheid Geriat, Hedwig's great-niece. She's Head and House Geriat is under 40%.
 //   auz        Friederike Auzmuerzer, Ottokar's daughter. She's home and House Auzmuerzer is under 40%.
 //   knight     the best knight on the roster, who thinks she's gone soft: she's home and crowned, and
-//              the regime has been Go easy for 4 turns, or she hasn't spent a day at the Institute in 12.
-//   squire     a squire from the yard, passed over when another was put up for a G1, from a house under 50%.
+//              Honor is under 45. (The squire's challenge went with the Institute window:
+//              archive/konig-institute/.)
 //   fritz      Charlotte Fritz, Margarethe's niece, for the papers: she's home and crowned, and Fritz is
 //              under 50%.
 // State: s.kp.duels = { lastAt, log: [{ id, name, house, year, result: 'won' | 'lost' | 'refused' }] }.
@@ -25,7 +24,7 @@ import { RaceSim, SEGMENTS } from '../../../../engine/racesim.js';
 import { difficultyId } from '../../../../engine/difficulty.js';
 import { marginText } from '../../../../engine/util.js';
 import * as C from '../committee.js';
-import { ensureInstitute, activeKnights } from './institute.js';
+import { activeKnights } from './institute.js';
 
 const GAP = 8;
 const kp = (s) => (s.kp ||= { goals: [], last: {}, touch: {} });
@@ -45,7 +44,6 @@ const CH = {
   auz: (game) => ({ id: 'auz', name: 'Friederike Auzmuerzer', short: 'Friederike', house: 'auzmuerzer', style: 'closer', f: 1.03, speaker: 'ottokar' }),
   fritz: (game) => ({ id: 'fritz', name: 'Charlotte Fritz', short: 'Charlotte', house: 'fritz', style: 'front', f: 0.98, speaker: 'margarethe' }),
   knight: (game) => { const k = activeKnights(game)[0]; return k && { id: 'knight', name: k.name, house: 'beowulf', style: k.style, f: 1, knight: true, speaker: 'heinrich' }; },
-  squire: (game) => { const p = duels(game.state).passed; return p && { id: 'squire', name: p.name, short: p.name.split(' ')[0], house: p.house, style: 'stalker', f: 0.97, squire: true, speaker: C.HOUSE_BY_ID[p.house]?.head }; },
 };
 
 // ── the race ──
@@ -65,7 +63,7 @@ function duelRace(game, ch) {
     const calm = ran && !misses ? 1.03 : misses >= 3 ? 0.97 : 1;
     const pm = game.path.raceDayMods?.(game, race);
     const stats = {};
-    for (const k of game.content.statIds) stats[k] = Math.round(s.stats[k] * (pm?.stats?.[k] ?? 1) * calm * (k === 'willpower' && s.flags.beloved ? 1.03 : 1));
+    for (const k of game.content.statIds) stats[k] = Math.round(s.stats[k] * (pm?.stats?.[k] ?? 1) * calm);
     const diff = { easy: 0.96, dynamic: 1.02 }[difficultyId(game)] ?? 1;
     const tilt = { front: { speed: 1.02, stamina: 0.98 }, stalker: {}, closer: { strength: 1.02, speed: 0.99 }, deep: { stamina: 1.03, speed: 0.98 } }[ch.style] || {};
     const oStats = {};
@@ -121,7 +119,7 @@ function duelRace(game, ch) {
   return [
     () => snap(),
     `The Galopprennbahn, 2,400 metres, two gates out of fourteen. ${ch.name} is in the other one.`,
-    s.flags.beloved ? 'The squires are along the rail the whole length of the straight, three deep, and they’re quiet.' : 'Half the house is in the stand. They’re quiet.',
+    'Half the house is in the stand. They’re quiet.',
     '<3 Your heart is going hard.',
     () => build(),
   ];
@@ -142,11 +140,7 @@ const logIt = (result) => ({ fn: (ctx) => {
 function outcome(game, ch, won) {
   const h = ch.house;
   const head = ch.speaker;
-  // A knight's duel is watched by the whole yard: its mood goes with the result.
-  const fx = (m, r) => ({ do: { m, fn: (ctx) => {
-    logIt(r).fn(ctx);
-    if (ch.knight) { const i = ensureInstitute(ctx.game); i.mood = Math.max(0, Math.min(100, i.mood + (won ? 10 : -10))); }
-  } } });
+  const fx = (m, r) => ({ do: { m, fn: (ctx) => logIt(r).fn(ctx) } });
   const lines = TEXT[ch.id] || {};
   if (won) return [...(lines.won || []), fx(WIN(h), 'won')];
   return [...(lines.lost || []), fx(LOSE(h), 'lost'), head && lines.lostHead ? `${head}: ${lines.lostHead}` : null].filter(Boolean);
@@ -209,12 +203,6 @@ const TEXT = {
     lostHead: 'The knights will want to know what you’re going to do about it, Fräulein.',
     refused: ['You tell her the Head of Estate doesn’t race her own knights to make a point. She salutes you. The knights’ room goes quiet whenever you walk past it for a month.'],
   },
-  squire: {
-    won: ['She’s crying at the post, and trying not to. You tell her she ran a good race. She nods, and doesn’t stop crying.'],
-    lost: ['A squire beats you on your own track, and the yard is so quiet you can hear the flag on the long room roof.'],
-    lostHead: 'She’s a good girl, Head of Estate. Put her up next time.',
-    refused: ['You don’t answer a squire’s challenge. The yard thinks you’re scared of her.'],
-  },
 };
 
 const events = [
@@ -233,36 +221,11 @@ const events = [
     'Charlotte Fritz is Margarethe’s niece. She runs from the front like you, and she has a photographer from the Süddeutsche who follows her everywhere.',
     'The challenge is in the paper before it’s on your desk. A Kampfrennen, the Head of Estate against the girl from House Fritz. Margarethe calls you at breakfast to say it wasn’t her idea, and that you’d better win.',
   ]),
-  challenge('knight', (g) => {
-    if (!home(g) || !g.state.flags.crowned || !activeKnights(g).length) return false;
-    const inst = ensureInstitute(g);
-    const soft = inst.regime === 'light' && g.state.absTurn - (inst.regimeSince ?? g.state.absTurn) >= 4;
-    const away = g.state.absTurn - Math.max(inst.lastDay ?? -99, duels(g.state).homeAt ?? g.state.absTurn) >= 12;
-    return soft || away;
-  }, (g, ch) => [
+  challenge('knight', (g) => home(g) && !!g.state.flags.crowned && (g.state.m.honor ?? 50) < 45 && activeKnights(g).length > 0, (g, ch) => [
     `${ch.name} is waiting outside your study at six in the morning, in her silks.`,
     'knight: Head of Estate. The knights are saying you’ve gone soft. I said I’d ask you to your face.',
     'knight: Race me. The Galopprennbahn, 2,400, on Saturday. If you beat me, nobody says it again.',
   ]),
-  challenge('squire', (g) => home(g) && !!duels(g.state).passed && meter(g, duels(g.state).passed.house) < 50, (g, ch) => [
-    `${ch.name} walks into the yard office while you’re signing the squires’ list and puts a sheet of paper in front of you.`,
-    '~ Her times, for the whole year, in her own handwriting. She was faster than the squire you put up.',
-    `${ch.name} says the codex lets a squire ask the Head of Estate for a Kampfrennen, once. She looked it up. She’s asking.`,
-  ]),
 ];
 
-// The squire passed over: the best one in the yard from a committee house who wasn't the one put up.
-function turnEnd(game) {
-  const s = game.state;
-  if (s.time.phase === 'pre') return null;
-  const inst = s.kp?.institute;
-  const d = duels(s);
-  if (home(game) && d.homeAt == null) d.homeAt = s.absTurn;
-  if (!inst?.putUp || d.passed || d.log.some((x) => x.id === 'squire')) return null;
-  const rest = inst.yard.filter((y) => y.id !== inst.putUp.id && y.house !== 'intake' && C.HOUSE_BY_ID[y.house]).sort((a, b) => b.rating - a.rating);
-  const chosen = inst.yard.find((y) => y.id === inst.putUp.id);
-  if (rest[0] && chosen && rest[0].rating > chosen.rating) d.passed = { name: rest[0].name, house: rest[0].house };
-  return null;
-}
-
-export default { events, hooks: { turnEnd } };
+export default { events };

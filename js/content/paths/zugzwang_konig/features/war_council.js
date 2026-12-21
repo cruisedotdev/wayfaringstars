@@ -19,7 +19,8 @@
 //   Beowulf's offer (143)  House Beowulf 80%+, she's Head, no war: Heinrich offers to get Venus out of
 //                       the way (konig.wc.offer). Yes: wcRoute ← 'beowulf', warStage ← 1, konig.wc.hit
 //                       then konig.war.talks1 (as Zange's order does), and at Strasbourg she can't go
-//                       back for Venus (war.js). No: he asks again twelve turns later.
+//                       back for Venus (war.js). No: he asks again twelve turns later. Neither choice
+//                       says the war is coming (Soup: it's a surprise); nor does Zange's.
 //
 // State: s.kp.council { op, next, boost, squads, uses, last, month, unburied, fallen, squiresLost }.
 // Flags ←: wcRoute ('beowulf'), wcOfferAt (absolute turn of the last offer), wcOffers (count),
@@ -629,7 +630,7 @@ const OFFER = {
         'heinrich: You said no. I heard you. Six months on, she’s still in every photograph with you.',
       ] },
     { prompt: 'Heinrich is waiting.', choice: [
-      { text: '“Do it.”', hint: 'Venus out for three years. War with France. Beowulf up.', do: YES,
+      { text: '“Do it.”', hint: 'Venus out for three years. Beowulf up.', do: YES,
         then: [
           'heinrich: Good.',
           '<3 You can feel your heart in your neck.',

@@ -1,5 +1,5 @@
 // Zugzwang König, round three (docs/konig/PLAN.md §5, 144): the traits she can earn. (Beloved of the
-// Institute is features/institute.js's.) How each is earned is checked at the end of every turn:
+// Institute went with the Institute window: archive/konig-institute/.) How each is earned is checked at the end of every turn:
 //   Grandmaster   8 motions won                    she sees how every house will vote (committee.js back())
 //   Cold Blood    12 clean heartbeats               fewer, slower heartbeats (index.js heart.calm)
 //   Hollow        4 turns in a row at Pressure 90+  Pressure can't end her, no heartbeats (heart.off),

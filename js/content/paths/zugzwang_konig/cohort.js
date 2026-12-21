@@ -1030,16 +1030,6 @@ const CANON = [
       ] },
     ],
   }),
-  canon({
-    id: 'konig.canon.parcae.meet', when: { all: [TRACEN, { month: { gte: 2 } }] }, title: 'THE DATA ROOM', sub: 'Parcae',
-    beats: [
-      'The data room has one computer that’s always on: a beige tower with a sticker on it that says PARCAE in Shakur’s handwriting.',
-      'The speaker crackles on at full volume.',
-      'parcae: Zugzwang König. Seat 1. You win on Sunday. You win the one after that. You win the one after THAT. Ugh. You’re so boring to predict!',
-      'player: Turn it down.',
-      'parcae: Nooooope!',
-    ],
-  }),
 ];
 
 // Scenes that belong to an action (training, a race, outings, the clinic, a bar, a visit).

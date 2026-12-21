@@ -78,7 +78,7 @@ function orderChoice(g, id) {
   const venus = id === 'venus';
   return {
     text: `“${g.name(id)}.”`,
-    hint: venus ? 'Out of racing for three years. Starts a war with France.' : `Out of racing for three years. Rivalry ${Math.round(g.bond(id).rivalry ?? 0)}.`,
+    hint: `Out of racing for three years. Rivalry ${Math.round(g.bond(id).rivalry ?? 0)}.`,
     if: venus
       ? { all: [{ rivalry: 'venus', gte: 70 }, { any: [{ meter: 'pressure', gte: 50 }, { meter: 'stress', gte: 80 }] }, { not: { flag: 'partner', eq: 'venus' } }, CAN('venus')] }
       : { all: [{ rivalry: id, gte: 60 }, CAN(id)] },

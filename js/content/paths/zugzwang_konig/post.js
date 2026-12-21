@@ -10,7 +10,7 @@
 //   (Asche), guard (Beowulf), squire (an oath to keep or let go), table (Lüft at the long table)
 //   zange.*   Zange at the Institute (rehab or leash); caviar.oath (Caviar swears the oath)
 //   venus.letter   Versailles writes after the Arc
-//   deadline.*     the 90 by Late June 2006: January, the spring, the last weeks
+//   deadline.*     the 95 by Late June 2006: January, the spring, the last weeks
 //   races     race_before / race_after: the King George (Venus by a neck in canon), Baden, the
 //             Krönungsrennen as the house's own race, the Arc (König by half a length in canon),
 //             and any other G1 she wins or loses after the Program
@@ -443,7 +443,7 @@ const PEOPLE = [
 ];
 
 // ═════════════════════════ THE DEADLINE ═════════════════════════
-// A 90 average by Late June 2006 (committee.js DEADLINE), or the run ends (mech.js endChecks).
+// A 95 average by Late June 2006 (committee.js DEADLINE), or the run ends (mech.js endChecks).
 const HEAD_LINE = {
   beowulf: () => ['heinrich: You want my vote. My knights want new boots and a second firing range. You know what it costs.'],
   fritz: () => ['margarethe: I like you, Head of Estate. I like House Fritz more. The press office in Munich has wanted a new floor since your mother’s time. Give me the floor and you have my house.'],
@@ -468,7 +468,7 @@ const DEADLINE = [
       const n = 2 + (t.year - 2002) * 24 + t.turn;
       return [
         'In January the committee secretary pins a calendar to the study wall without being asked. Late June is circled in red.',
-        `The average of the eight houses stands at ${avg.toFixed(1)}%. You need ninety by the end of June. ${need <= 6 ? 'It’s close.' : need <= 15 ? 'It’s a long way.' : 'It’s a very long way.'}`,
+        `The average of the eight houses stands at ${avg.toFixed(1)}%. You need ninety-five by the end of June. The day you get there, it’s over: the house is yours for good. ${need <= 6 ? 'It’s close.' : need <= 15 ? 'It’s a long way.' : 'It’s a very long way.'}`,
         'If you don’t make it, the committee votes House König out of the head seat, and the house goes to whichever of the eight wants it most.',
         'The same morning your grandmother’s move comes down from the headmistress’s study on a postcard, one move every two weeks, the way it has since you left for Japan. Under the move there’s a second line, for the first time ever.',
         `~ “${n}. ...Rd8. Six months. Z. K.”`,
@@ -959,7 +959,7 @@ export default {
     { id: 'kpost.linder', priority: 6, once: true, tone: 'warm', when: { flag: 'mokaHead' }, text: 'Linder has his father’s house. Signed it. Good.' },
     { id: 'kpost.kg', priority: 7, once: true, tone: 'flat', when: { flag: 'kgDone', eq: 'lost' }, text: 'King George. Lost. She asked again. Watched the tape.' },
     { id: 'kpost.arc', priority: 8, once: true, tone: 'flat', when: { flag: 'arcDone', eq: 'won' }, text: 'Arc. Won. Checked. Nothing.' },
-    { id: 'kpost.deadline', priority: 7, once: true, tone: 'flat', when: { seen: 'konig.post.deadline.new' }, text: 'Ninety by June. Count again tomorrow.' },
+    { id: 'kpost.deadline', priority: 7, once: true, tone: 'flat', when: { seen: 'konig.post.deadline.new' }, text: 'Ninety-five by June. Count again tomorrow.' },
     { id: 'kpost.june', priority: 8, once: true, tone: 'dark', when: { seen: 'konig.post.deadline.june' }, text: 'Three weeks. Did the sums. Same.' },
   ],
 };

@@ -13,6 +13,7 @@
 //   extraAction(game) → true: one more action today (Sleepless, features/traits.js)
 import chess from './chess.js';
 import institute from './institute.js';
+import parcae from './parcae.js';
 import duels from './duels.js';
 import spotlight from './spotlight.js';
 import crises from './crises.js';
@@ -20,4 +21,4 @@ import warCouncil from './war_council.js';
 import npcs from './npcs.js';
 import traits from './traits.js';
 
-export const FEATURES = [chess, institute, duels, spotlight, crises, warCouncil, npcs, traits];
+export const FEATURES = [chess, institute, duels, spotlight, crises, warCouncil, npcs, traits, parcae];

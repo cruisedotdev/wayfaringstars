@@ -140,7 +140,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.cruel', tier: 'BAD', priority: 90, title: 'THE CRUEL',
-    hint: 'Committee average 90%. Beowulf 95%+. Zange on a leash. No partner.',
+    hint: 'Committee average 95%. Beowulf 95%+. Zange on a leash. No partner.',
     when: { all: [NINETY, { meter: 'hBeowulf', gte: 95 }, { flag: 'zRoute', eq: 'leash' }, { notFlag: 'partner' }] },
     beats: [
       'The committee votes with you now. All eight houses, every time, usually before you’ve finished reading the motion out.',
@@ -149,7 +149,7 @@ export const ENDINGS = [
       '--',
       'Heinrich Beowulf sits at your right hand. Once a month he brings you the school’s books, and you read every line.',
       'The satellite school gets a new roof that winter, and twice the intake. Once a term you go and look at the new girls yourself, the youngest ones from the orphanages, and you sign for the ones who don’t cry.',
-      'At the first session after the average passes ninety, you have Hedwig Geriat kneel and kiss the ring in front of everyone. She’s the oldest head of house at the table, with bad knees, and she’s spent your whole life telling the house what blood is for.',
+      'At the first session after the average passes ninety-five, you have Hedwig Geriat kneel and kiss the ring in front of everyone. She’s the oldest head of house at the table, with bad knees, and she’s spent your whole life telling the house what blood is for.',
       'player: Lower.',
       'She goes lower. Nobody at the table says a word.',
       '--',
@@ -168,7 +168,7 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.canon', tier: 'CANON', priority: 89, title: 'THE NEW AGE KING OF EUROPE',
-    hint: 'Committee average 90%. Expose the satellite school yourself. Lüft free and on her own. Venus not your partner.',
+    hint: 'Committee average 95%. Expose the satellite school yourself. Lüft free and on her own. Venus not your partner.',
     when: { all: [NINETY, { flag: 'luftEnd', eq: 'canon' }, { flag: 'zRoute', eq: 'rehab' }, { flag: 'schoolExposed' }, { not: { flag: 'partner', eq: 'venus' } }] },
     beats: [
       'At the last session of the year you put one motion on the table, and you read it out yourself.',
@@ -197,11 +197,11 @@ export const ENDINGS = [
     ] },
 
   { id: 'konig.end.uniter', tier: 'HIGH HONOR', priority: 88, title: 'THE UNITER',
-    hint: 'Meet every year’s minimum. Committee average 90%.',
+    hint: 'Meet every year’s minimum. Committee average 95%.',
     when: NINETY,
     beats: [
-      'The ninety comes on a Thursday, in a session about the laundry budget.',
-      'secretary: The average of the eight houses stands at ninety, Head of Estate.',
+      'The ninety-five comes on a Thursday, in a session about the laundry budget.',
+      'secretary: The average of the eight houses stands at ninety-five, Head of Estate.',
       'He reads it out twice. Nobody at the table believes him the first time.',
       'They’ve been trying to break you since the fax came at 03:12. The funeral, with the whole committee in black, watching you for a crack. Every session since, every race they asked for, every vote, and you didn’t buckle.',
       '--',
@@ -286,7 +286,7 @@ export const ENDINGS = [
         // ── everything else ──
         else: [
           { if: { flag: 'failWhy', eq: 'deadline' }, then: [
-            'Late June comes and goes, and the average still isn’t ninety. The houses gave you a year and a half. They don’t give you a day more.',
+            'Late June comes and goes, and the average still isn’t ninety-five. The houses gave you a year and a half. They don’t give you a day more.',
             'At the next session they vote House König out of the head seat.',
           ] },
           { if: { flag: 'failWhy', eq: 'vote' }, then: [

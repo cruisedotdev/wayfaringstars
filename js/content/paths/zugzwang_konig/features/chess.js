@@ -7,9 +7,12 @@
 //             rival (the cast: Man O' War, Venus Paques…) makes it at least a 4.
 //   fail      race-day stats −6%. Solving it changes nothing: she races as she is.
 //   hint      Intelligence over 950: a hint each move.
+//   helper    Parcae (features/parcae.js), once met: bond 40+, his hint comes up on its own before each
+//             of her moves; 80+, he tells her the move. In his green, glitching (ui/chess.js).
 //   state     s.kp.chess { n, solved, failed, seenIds }
 import * as C from '../committee.js';
 import { PUZZLES } from './chess_puzzles.js';
+import { CHESS_LINES } from './parcae.js';
 
 export const chess = {
   // The same races as the heartbeat at the gate (index.js heart.raceBefore).
@@ -25,6 +28,12 @@ export const chess = {
   },
   fail: -0.06,
   hint: { stat: 'intelligence', gte: 950 },
+  helper(game) {
+    const b = game.state.bonds?.parcae;
+    if (!b?.met || (b.bond ?? 0) < 40) return null;
+    return { mode: b.bond >= 80 ? 'answer' : 'hint', name: 'PARCAE', color: game.content.cast.parcae?.color || '#a0ffa0',
+      lines: CHESS_LINES, seed: game.state.absTurn };
+  },
   text: {
     title: 'THE READ',
     sub: 'I’ve always strategized. It’s in my nature, and my mother’s, too.',

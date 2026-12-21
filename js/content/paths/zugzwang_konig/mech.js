@@ -91,7 +91,7 @@ export function endChecks(game) {
   }
   if (f.voteLost) return endCareer(game, 'fail', 'vote');
   if (f.crownLost) return endCareer(game, 'crown');
-  // After the coronation, a 90 average ends it at once. (Not at war: the war decides.)
+  // After the coronation, a 95 average (C.NINETY) ends it at once. (Not at war: the war decides.)
   if (f.crowned && !C.atWar(game) && C.average(game) >= C.NINETY) return endCareer(game, 'ninety');
   // The deadline holds even if she was never crowned (a recall that skipped it, a scene that didn't play).
   if (!C.atWar(game) && s.absTurn >= DEADLINE_ABS) return endCareer(game, C.average(game) >= C.NINETY ? 'ninety' : 'fail', 'deadline');

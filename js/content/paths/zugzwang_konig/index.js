@@ -189,6 +189,9 @@ export default {
         },
       },
       venus: { noSocial: false },
+      // Parcae (features/parcae.js): Socialize only (no evenings, no training), at Tracen and, once
+      // he's followed her, on the house's computer in Bavaria.
+      parcae: { noSocial: false, loner: true },
       zange: { loner: { unless: { flag: 'zWithKonig' } } },
     },
     castAI: {
@@ -395,6 +398,7 @@ export default {
       caviar: { all: [{ flag: 'partner', eq: 'caviar' }, { calYear: { gte: 2005 } }] },
       venus: { flag: 'venusVisit' },
       khan: { all: [{ flag: 'khanWithLuft', eq: 'house' }, { calYear: { gte: 2005 } }] },
+      parcae: { flag: 'parcaeMet' },
     },
     reason: 'In Japan.',
     drinkLabels: { machine: 'A bottle from the cellar', bar: 'The Gasthaus in the village' },

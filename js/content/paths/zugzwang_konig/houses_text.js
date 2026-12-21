@@ -130,15 +130,15 @@ export const BUSINESS = {
     ],
     visit: [
       'You spend the day with Konrad Müller going through your last three G1 fields, one runner at a time. He draws every race. You correct one of the drawings, and he’s thrilled.',
-      'Konrad walks you through a new idea about the Gaze at the start. It’s mostly right. You tell him so, and he talks for another hour.',
+      'Konrad walks you through a new idea about the first furlong. It’s mostly right. You tell him so, and he talks for another hour.',
     ],
     envoy_linder: [
       'Linder sees to House Müller for you. He comes back with a folder of diagrams and says he understood half of them.',
       'Linder reports on House Müller. “Konrad asked for your race tapes. I said yes. I hope that is acceptable.”',
     ],
     envoy_luft: [
-      'Lüft handles House Müller for you. Konrad asks her about the Pace for two hours straight. She comes back hoarse and weirdly happy.',
-      'You send Lüft to House Müller. She and Konrad argue about the Form until it gets dark.',
+      'Lüft handles House Müller for you. Konrad asks her about her splits for two hours straight. She comes back hoarse and weirdly happy.',
+      'You send Lüft to House Müller. She and Konrad argue about the last corner at Baden-Baden until it gets dark.',
     ],
     envoy_zange: [
       'Zange goes to House Müller. Konrad draws her a diagram and asks if she understands it. She says yes. Later she tells you she didn’t.',

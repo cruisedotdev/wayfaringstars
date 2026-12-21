@@ -317,7 +317,6 @@ const FLIGHT = [
           'Flight comes to Bavaria with two crates and a carry-on. Ottokar Auzmuerzer meets her at Munich himself. He has read her packing list twice and has questions about all of it.',
           'She puts the gates in the yard in three days. She talks to nobody but Ottokar, who has run the house’s cars and planes for twenty years and understands every word she says, and the two of them argue about cable on their knees in the dirt.',
           'On the third morning the squires run their 1,000s through twelve posts, and the printer by the rail starts before the first of them is back. The twelve men who time the yard stand along the rail with their stopwatches and don’t know what to do with them.',
-          { if: { flag: 'beloved' }, then: ['The squires come to the rail and clap for her. She doesn’t know where to look, so she looks at the printer.'] },
           'flight: It works. It works on a real track. In Germany.',
           'player: Good.',
           'flight: I know. I know what good means now.',
