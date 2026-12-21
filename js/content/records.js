@@ -11,6 +11,9 @@
 //   sym    — the symbol
 //   label  — [paper, ring] for the label in the middle of the disc
 //   bio    — optional: replaces the cast bio on a sealed record (the cast bios are written to Lüft)
+//
+// An entry keyed 'theme:<cast id>' is a theme with no record on the wall: only `cast` and `song`,
+// for the race music (ui/racemusic.js), like a disc's characters' themes.
 
 // Every record is off-white paper and black ink, sleeve and label alike.
 const PAPER = '#efede6';
@@ -42,4 +45,5 @@ export const RECORDS = {
     cast: 'khan', song: 'assets/soundtracks/AgnesKhanTheme.mp3', sym: '⁂', ...LOOK,   // the three goddesses
     bio: 'Agnes blood, raised in Mongolia by her grandmother, and a zealot of the three goddesses who would bleed for them. Eejee, a spirit only she can feel, talks to her every day, whispering ill tones and subjugating messages, forcing Khan to serve the holy. Doesn’t care if she wins. She’d rather push everyone around her to, like the goddesses intended...',
   },
+  'theme:venus': { cast: 'venus', song: 'assets/soundtracks/VenusPaquesTheme.mp3' },
 };

@@ -31,8 +31,10 @@ export const chess = {
   helper(game) {
     const b = game.state.bonds?.parcae;
     if (!b?.met || (b.bond ?? 0) < 40) return null;
+    // The squares he marks: three or four, one of them right; two from 60; from 80, only the right one.
+    const marks = b.bond >= 80 ? 1 : b.bond >= 60 ? 2 : 3 + (game.state.absTurn % 2);
     return { mode: b.bond >= 80 ? 'answer' : 'hint', name: 'PARCAE', color: game.content.cast.parcae?.color || '#a0ffa0',
-      lines: CHESS_LINES, seed: game.state.absTurn };
+      lines: CHESS_LINES, seed: game.state.absTurn, marks };
   },
   text: {
     title: 'THE READ',
