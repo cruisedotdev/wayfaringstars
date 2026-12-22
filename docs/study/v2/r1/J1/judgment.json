@@ -1,0 +1,201 @@
+{
+ "edits": {
+  "D01": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 strips the hearts and kaomoji and turns the mail into cheerful, exclaiming sentences, as the author did, though it misses the rat insult and the 'I love you'. 3 is flatter with periods, and 1 keeps all the cute clutter the author removed."
+  },
+  "D02": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 makes the author's fix, joining the sentences with 'but' so the choice is one thing you say. 3 leaves it split, and 2 drops the half that matters."
+  },
+  "D03": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "2 drops the Belmont note and adds a short narrator reaction, the same two moves as the author, though 'scary' misses the grudging respect for her skill. 1 keeps the note and sneers at her, and 3 does nothing."
+  },
+  "D04": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author only tacked on an affectionate insult, so the untouched 1 is nearer. 2 adds text-speak and punctuation the author didn't want and no jab."
+  },
+  "D05": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author made the reply ruder. 1 at least keeps the bluntness, while 2 softens it with a hesitant 'Yeah…', the opposite direction."
+  },
+  "D06": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 keeps the blessing gag and swaps the ending for the player's own reaction to Khan, which is nearest to the new ending, though its DESC only gets longer. 2 has the plain DESC the author wanted but cuts the blessing and goes mild; 1 changes nothing."
+  },
+  "D07": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "The author only swapped a place name, so leaving it (2) is far closer than 1, which adds a sentimental sentence."
+  },
+  "D08": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 cuts the decorative wording down to a plain activity, which is the author's aim even though it keeps the mandarins. 3 is unchanged, and 1 adds more and a sappy 'It's sweet.'"
+  },
+  "D09": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 turns a quiet report into an excited question aimed at the player, close to 'You should visit with me!'. 1 is unchanged."
+  },
+  "D10": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "The author only clarified 'steel' as 'boots of iron', so the untouched 1 is closest. 3 tacks on a snarky reaction, and 2 rewrites the sentence and editorialises while still saying 'steel'."
+  },
+  "D11": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 cuts the hot plate and bowls and states the invitation plainly, though it loses 'the salty Mongolian kind'. 3 says she wants you to share but keeps the rule-breaking detail the author removed; 2 is unchanged."
+  },
+  "D12": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "No candidate replaces the quip with a flat, awkward 'Ha. Aha. I see.', so the unchanged 2 is nearest. 1 adds a feeling the author didn't, and 3 also deletes a line the author kept."
+  },
+  "D13": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "2 moves to a personal first-person reflection on the cost, though it misses the lack of regret. 1 only converts the person, and 3 keeps the rank label and second person."
+  },
+  "D14": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 reverses the answer to 'you' with cheerful exclamations, which is what the author did, though the friendless jab is meaner than 'Yay!'. 1 keeps the denial."
+  },
+  "D15": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 loses the capital shouting and picks up the lazy 'dude' voice, though it adds a request the author didn't. 3 adds slang but keeps the caps, and 2 is unchanged."
+  },
+  "D16": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 adds the player's feeling, makes König halting and concessive and uses 'Koni’', all of which the author wanted, if wordier. 3 only adds a stammer, and 2 is unchanged."
+  },
+  "D17": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "The author dropped items from the list and kept the sentence, which no candidate does, so unchanged 2 is nearest. 3 trims a harmless 'here', and 1 cuts the very sentence the author kept."
+  },
+  "D18": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 ends on a casual, profane inner worry, closest to the author's loose new ending about being needled, though it paraphrases lines the author kept and misses the spirit friend. 2 is a milder version of the same, and 1 keeps the tidy joke the author cut."
+  },
+  "D19": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 cuts the long rhetorical tails down to plain statements, as the author did, but lacks the joke and the oshi surprise. 3 trims but keeps the self-pity, and 2 is unchanged."
+  },
+  "D20": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "The author kept every word and added a concrete aftermath, so the unchanged 2 is safest. 3 adds a feeling but overwrites 'it just leaks out of you' and ends vaguely on 'You feel horrible'; 1 only flattens."
+  }
+ },
+ "scenes": {
+  "DS1": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "p": {
+    "1": 0.04,
+    "2": 0.35,
+    "3": 0.22
+   },
+   "why": "2 runs one dialogue tag into stacked actions ('the German muttered, her ears twitching... hauling her suitcase along') and has 'rather guiltily' and 'a hand upon her small top hat', close to the author's loose sentences. 3 has 'whilst' and '..!' but also crafted beats ('as loud as airports come', 'The earmuffs stayed around her neck.'). 1 opens on a polished generalisation ('loud in the way large places are') and a neat three-part list, with clipped 'But?' exchanges. None is strongly marked, so it may be that none is the author's."
+  },
+  "DS2": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.45,
+    "2": 0.18,
+    "3": 0.07
+   },
+   "why": "1 has the author's slack connectors and hedges ('half buried into her pillow', 'and so Lüft rolled over', 'for a rather long while', 'so damn annoying') and narrates plainly. 2 imitates the tics but is punchier and more rhetorical ('roommate, not your warden', 'You can't, you can't!'). 3 is the most smoothed, with 'lamps flickered on outside, one by one', 'Those are very different sentences' and a tidy echo ending on 'I hate you.'"
+  },
+  "DS3": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "p": {
+    "1": 0.02,
+    "2": 0.95,
+    "3": 0.02
+   },
+   "why": "2 is full of the author's own odd constructions: 'seriously uncalled for from you', 'a one-all fix', 'A pause, resumed by a small whimper', 'threw that thought away with a bit of critical thinking', 'prodded without much vigor', and the reasoned-out 'so there would be little reason'. 1 and 3 are clean, economical fiction with short reveal beats ('She wasn't faking it.', 'No, she meant it.') and, in 3, a quippy 'like I'm some juice box'."
+  }
+ },
+ "general": "The better attempts change the text the way the author does: they drop decorative detail, kaomoji and tidy punchlines, say the feeling or invitation outright, and add loose spoken voice (dude, insults, exclamations) while leaving the sentences around the change alone. The weaker ones either do nothing, or paraphrase lines the author kept and append a small stock reaction ('It's sweet', 'really', 'You feel horrible') that has no content, without the author's concrete, often crude or odd additions. In the scenes, imitations are too clean, with short beats, echoes and closing quips; the author's prose is longer, more explanatory and slightly off in idiom."
+}

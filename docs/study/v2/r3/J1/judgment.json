@@ -1,0 +1,30 @@
+{
+"edits": {
+"D01": {"rank": [3,1,2], "why": "3 drops the kaomoji and the typo joke and turns the mail into short, loud affection with an insult, as the author did, though it keeps too much of the dawn prayer. 1 strips the decoration but keeps the typo and phone complaints the author threw out; 2 leaves every quirk in."},
+"D02": {"rank": [1,2,3], "why": "1 makes the same 'but she isn't' join, missing only 'that'. 2 reshapes the line into 'not her', and 3 keeps the two-sentence break the author removed."},
+"D03": {"rank": [1,3,2], "why": "1 adds a plain remark that speaks to her being a trendsetter, the nearest to explaining her popularity, but keeps the footnote. 3 drops the footnote but judges her as 'creepy', where the author gives her credit; 2 changes nothing."},
+"D04": {"rank": [2,1], "why": "2 tacks a teasing insult onto the end, which is exactly the move. 1 changes nothing."},
+"D05": {"rank": [1], "why": "Only candidate. It misses the added crude insult."},
+"D06": {"rank": [3,2,1], "why": "3 trims the description and ends on a blunt little narrator quip, close to 'Freaky', though it misses the biting and scolding. 2 gets the plain description but softens the scene into timid comfort; 1 changes nothing."},
+"D07": {"rank": [1], "why": "Only candidate. It misses the swap of 'the yard' for 'the Akademi'."},
+"D08": {"rank": [2,3,1], "why": "2 cuts the mandarins from the name and shortens the description, though it adds a sarcastic tag the author did not. 3 only shortens the description and 1 is unchanged."},
+"D09": {"rank": [2,1], "why": "2 turns the mail into an upbeat invitation to visit, which is the author's purpose, though it keeps the chickens. 1 changes nothing."},
+"D10": {"rank": [2,1,3], "why": "The author only made 'steel' concrete. 2 at least does no harm; 1 half tries with 'branded steel' but adds a moralizing sentence, and 3 rewrites the line and editorializes without naming the boots."},
+"D11": {"rank": [1,3,2], "why": "1 cuts the hot plate and bowls and keeps the tea and the sharing. 3 does the same but loses the Mongolian detail the author kept; 2 is unchanged."},
+"D12": {"rank": [3,1,2], "why": "The author swapped only the joke line for a stiff little laugh and left the narration alone, so 3 does least harm. 1 gestures at awkwardness but, like 2, adds sentimental 'you missed it' narration."},
+"D13": {"rank": [2,1,3], "why": "2 and 1 move to the first-person 'And ...' voice and drop the rank label, and 2 keeps the meaning closer. Neither reaches the no-regrets devotion; 3 is unchanged."},
+"D14": {"rank": [1,2], "why": "1 flips the answer to 'you' with an exclamation, which is the author's change, though with a harsher tone than 'Yay!'. 2 keeps the deflection."},
+"D15": {"rank": [1,3,2], "why": "1 adds the slangy address ('bro' for 'dude') that loosens the voice, though it keeps the caps. 3 drops the caps but invents a soda bit; 2 is unchanged."},
+"D16": {"rank": [2,3,1], "why": "2 makes König halting and uses 'Koni'' without adding a wrong note. 3 adds emotional narration as the author did, but 'I'm proud of you' turns a bitter surrender warm; 1 changes nothing."},
+"D17": {"rank": [1,3,2], "why": "1 trims both lines to two venues and keeps the trouble sentence. 3 is unchanged, and 2 cuts the sentence the author kept while keeping the venues the author cut."},
+"D18": {"rank": [2,3,1], "why": "2 keeps the sand image and adds blunt inner reaction with swearing, though none gets the spirit-friend murmur. 3 is unchanged; 1 flattens the image the author kept and ends on a stock 'embarrassing, really'."},
+"D19": {"rank": [3,2,1], "why": "3 cuts the flourishes to a flat plain statement and drops the cousin. 2 cuts without adding any attitude, and neither finds the cheerful surprise about admirers; 1 is unchanged."},
+"D20": {"rank": [3,1,2], "why": "3 extends the beat with what happens to you, as the author did, but trades the physical aftermath for stated feelings. 1 is unchanged and 2 trims where the author added."}
+},
+"scenes": {
+"DS1": {"rank": [1,3,2], "p": {"1": 0.3, "2": 0.15, "3": 0.25}, "why": "None is convincing. 1 has a loose causal run-on ('as she'd run on both by now ... seemed rather rude') and blunt 'The turf sucks'. 3 opens on a stock formula ('loud in the way large places are') though 'Baden-Baden-Bullshit' is odd enough to be real; 2 stacks the author's tics ('would mutter', 'upon the tile', 'Benefactor..!', 'W-What?!') like a checklist."},
+"DS2": {"rank": [1,3,2], "p": {"1": 0.45, "2": 0.1, "3": 0.2}, "why": "1 has the earnest, spelled-out turn and the scenic pause with an author-like verb ('night sprawled over the academy', 'muffled against the gray of Host's shirt'). 3 is tidy, with smooth interiority ('in search of a time she had'); 2 is snappy pastiche with tics piled on ('dude', 'upon the mattress', 'I fucking hate it when you win')."},
+"DS3": {"rank": [3,1,2], "p": {"3": 0.95, "1": 0.02, "2": 0.01}, "why": "3 has the author's own slightly off constructions that imitators smooth away: 'Sorry isn't a one-all fix', 'A pause, resumed by a small whimper', 'laying her eyes on', 'threw that thought away with a bit of critical thinking', 'prodded without much vigor'. 1 is clean and well-behaved, and 2 is brisk modern banter with a neat invented gag ('a stolen pudding') and 'No, she meant it.'"}
+},
+"general": "The good edit attempts cut decoration and quirk (kaomoji, hot plates, cousins, pachinko) and say the thing flatly or loudly, with a cheerful or crude jab where the author likes one. The weak ones either change nothing or add soft, moralizing narration ('It's cruel, really', 'you really missed it', 'It's embarrassing, really'). None matched the author's habit of adding concrete new content such as a new action or a frank character summary. In the scenes, the author's prose is wordy and idiosyncratic, with formal phrases used slightly off; imitations are cleaner, more economical, and sprinkle catchphrases ('upon', 'dude', '..!') over an otherwise smooth modern rhythm."
+}

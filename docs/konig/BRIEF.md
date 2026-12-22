@@ -9,8 +9,8 @@ author (Soup) hand-edits it there afterwards.
 
 1. `docs/konig/PLAN.md` §1: the 108 decisions Soup made. They are final. Don't contradict them,
    don't re-decide them.
-2. `docs/WRITING_STUDY.md`: **§17 first** (round two: plain, not quirky), then §6.0, §6.3, §8 (the
-   voice sheets you need), §11.1, §12, §14.4 (ban list), §16 (checklist).
+2. `docs/study/WRITING_STUDY.md`: **Part 1, all of it.** §1 first (the rules that matter most), then §2
+   (dialogue), §3 (narration), §4 (mail), §8 (the voices you need), §9 and §10 (editing, checklist).
 3. `docs/rewrite/CONTINUITY.md` §0 (rulings) and whatever sections touch your area.
 4. `docs/CONTENT_GUIDE.md`: the event format (beats, choices, conditions, effects, pools).
 5. Lüft's career, for the house, the people and the tone: `js/content/paths/eureka_luft/`
@@ -30,10 +30,10 @@ peak), the study wins: "My Dialogue > My Style of Writing > Humanizer Results".
 - **König has no inner voice.** No `voice:` lines, no `???`. What she feels shows in what she does,
   in her hands, in petty complaints, and in narration that says it plainly after a picture ("You
   don't cry. You fold the fax in half, then in half again.").
-- König's register (study §6.3, voice sheet): adult on the surface, seventeen underneath. Short
+- König's register (study §8; where this differs, the study is newer): adult on the surface, seventeen underneath. Short
   declaratives, orders, questions that are refusals. Chess words for life, used straight (tempo, a
   bad trade, zugzwang). Talks about the house as rules. Petty when caught off guard ("That'd be
-  stupid."). Never wise, never aphoristic, never says "I love you" outright, nothing warm said
+  stupid."). Never wise, never aphoristic, rarely says "I love you" (she can, plainly: study §8), little warm said
   straight. No tea. Chess, coffee she roasts herself, a fan at night, wrestling on TV, brass bands.
   Very tall (186 cm), white hair, steel-soled boots, front runner.
 - Plain premises: one sentence of who wants what. Dorm life, the house, the track. No wacky setups.

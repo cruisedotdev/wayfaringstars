@@ -20,3 +20,6 @@ nav#TOC > ul { padding-left: 0; }
 .cover h1 { border: none; font-size: 28pt; page-break-before: avoid; }
 .cover p { font-size: 12pt; color: #444; }
 h2#contents { page-break-before: avoid; margin-top: 1.4em; }
+
+/* a part title stays with its first section */
+h1 + h2 { break-before: avoid; page-break-before: avoid; }

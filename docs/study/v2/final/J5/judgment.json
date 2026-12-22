@@ -1,0 +1,30 @@
+{
+ "scenes": {
+  "FS1": {
+   "rank": [1, 3, 2],
+   "p": {"1": 0.5, "2": 0.1, "3": 0.17},
+   "why": "This is a close call. Version 1 has the author's loose, additive narration: 'soft, wet, and alive under her, and a distant part of her mind was somehow still capable of noticing how green it was', followed by a flat explanatory sentence. Its commentary is slightly redundant and unpolished ('Our favorite from the Satsuki... is the clear favorite', 'How do you think the two Bayern runners will play against each other?'), and it ends without a button. 'folks' and 'coming at you' are a little off, since the author writes 'casting to you'. Version 3 has some of the voice ('a Classic amongst Classics', 'trained upon'), but the neat interior question and the clipped closer 'Damn. They'd said her name.' look like an imitator landing a beat. Version 2 is the smoothest and wryest: 'hoping, rather foolishly, that a good portion of Tokyo would have something better to do on a Sunday than come and scream at her' is controlled comic phrasing the fiction doesn't show."
+  },
+  "FS2": {
+   "rank": [3, 2, 1],
+   "p": {"3": 0.57, "2": 0.18, "1": 0.1},
+   "why": "Version 3 is maximalist in the author's way, stacking images: 'came on like a tidal wave', 'crested', 'pure white sound', 'tumbling, tumbling', 'wrapped its grimed fingers around her ankles', 'a silent war cry'. The repeated 'No, no, no.' cutting between commentary matches 'Sister, sister, sister', and the commentators talk in run-on excitement. Version 2 is competent but uses a tidy escalation ('There was stone. Step after step after step of it' and 'nobody was going to catch her') that reads as crafted imitation. Version 1 has dry, self-aware wit ('in the time it took to decide it') and a plain, restrained register ('short and scared') unlike the author's."
+  },
+  "FS3": {
+   "rank": [3, 1, 2],
+   "p": {"3": 0.53, "1": 0.18, "2": 0.13},
+   "why": "Version 3 has the author's habits: 'For the half of a second it took', 'her palms flying toward her ears out of pure instinct', 'the world white and ringing', a thought 'cutting through the noise like a knife through cloth', and commentator idiom such as 'has a mountain to climb' answered by 'Absolutely'. Version 1 is punchy and pared down ('and it hurt. Goddesses, it hurt.', 'She ripped her hands away, and ran.'), which is a more minimal rhythm than the author usually keeps. Version 2 folds everything into smooth, well-balanced sentences ('before she'd even noticed that she'd moved them', 'so damned angry with herself that her eyes stung') with none of the ornament."
+  },
+  "FS4": {
+   "rank": [3, 2, 1],
+   "p": {"3": 0.94, "2": 0.02, "1": 0.02},
+   "why": "Version 3 is unmistakably the author in its diction and sentence building: 'tuned out the commentators subconsciously, so intensely fed on watching the crowner', 'cheered out in applause of', 'They'd soon narrate their celebration after, praising,' leading into speech, and 'a beeline burst at the end'. The exchange ends flatly on 'I'm not sure, Yuki.' Version 2 borrows 'What a G1' style phrases but stages a neat jump scare with a shouted 'GO, KÖNIG!' and clean cadences ('further, and further, and–', 'I wouldn't dare blink'). Version 1 is polished, wry narration ('presumably', 'without looking the least bit bothered') and bland banter."
+  },
+  "FS5": {
+   "rank": [2, 3, 1],
+   "p": {"2": 0.94, "3": 0.02, "1": 0.01},
+   "why": "Version 2 has idiosyncratic, earnest broadcast language an imitator would be unlikely to invent: 'the inning at the gates is an amazing lineup', 'has taken her prize of participating in the Satsuki', 'Agnes Flora's in the right mindset here', 'Our featured racers come as position 6', 'it's a good chance she might'. The commentators make no jokes and simply do their jobs. Versions 1 and 3 turn the same material into comedy with punchlines ('I'd have stayed home!', 'That's the scary part!', 'where would she put them all?', 'On a very big shelf') and close on a staged hush."
+  }
+ },
+ "general": "The author writes dense, over-reaching sentences with slightly off-centre word choices ('intensely fed on', 'taken her prize of participating', 'cheered out in applause of'), chains participles and clauses, piles on big similes and personification in emotional moments, and lets commentators be earnest, formal and a bit redundant without setting up punchlines. The imitations are cleaner and more controlled: balanced 'and... and' cadences, wry asides ('rather foolishly', 'presumably'), quippy commentator banter, and short closing lines that wrap up a beat. The calls for FS4 and FS5 are confident; FS1 to FS3 are much less certain, because no version there carries the author's awkward diction as strongly."
+}

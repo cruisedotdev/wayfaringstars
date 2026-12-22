@@ -3,14 +3,14 @@
 You're one of several agents working at once on Zugzwang König's career in Wayfaring Stars (a
 static-site text racing RPG; plain ES modules, no build). Repo: `/home/sewpy/IdeaProjects/wayfaringstars`,
 branch `zugzwang-konig-career`. **Don't run git** (no add/commit/stash/checkout); the lead commits.
-Don't touch `Wayfaring Stars Career Outline ZK.pdf` or `docs/rewrite/tools/__pycache__/`.
+Don't touch `docs/study/sources/Wayfaring Stars Career Outline ZK.pdf` or `docs/rewrite/tools/__pycache__/`.
 
 ## Read first
 
 - `docs/konig/PLAN.md`: §1 (decisions 1–108), §4 (round two, 109–127, and "How round two came out"),
   **§5 (round three, 128–147: your feature's decision is there)**. Don't contradict a decision.
 - `docs/konig/BRIEF.md` (round one's brief: König, the houses, the people, the voice).
-- `docs/WRITING_STUDY.md` (how the user writes; §17 especially) and `docs/CONTENT_GUIDE.md` (scene
+- `docs/study/WRITING_STUDY.md` (how the user writes; Part 1, §1 especially) and `docs/CONTENT_GUIDE.md` (scene
   format: `'id: text'` dialogue, `'~ '` quiet narration, `'<3 caption'` heartbeat quicktime, `'!! '`
   noise quicktime (Lüft only, not König), `'--'` pause, `{ prompt, choice: [...] }`, conditions, effects).
 - The existing König files in `js/content/paths/zugzwang_konig/`: `committee.js` and `mech.js` (the
@@ -59,7 +59,7 @@ Event ids: `konig.<feature>.*`.
 - `<3 caption` heartbeat lines: one short calm caption ("Your heart is going hard."), at most one per
   scene path, only at real stress peaks.
 - **Run the `humanizer:humanizer` skill over every new or edited player-facing line**, then check it
-  against `docs/WRITING_STUDY.md`; where they disagree the study wins.
+  against `docs/study/WRITING_STUDY.md`; where they disagree the study wins.
 
 ## Test before you report
 

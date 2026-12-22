@@ -2,7 +2,7 @@
 
 **Who this is for.** You, the author, so you can see what was noticed and change anything that's wrong. And every AI pass after this one: read the whole file before writing a single line of game text. It replaces "run it through the humanizer and hope."
 
-**Where it came from.** The plan in `plan.txt` (Dec 13, 2026), five pieces of your own writing, the design outline, your hand edits inside the game, and your own chat messages. It was checked by writing test excerpts and grading them until they matched (section 14).
+**Where it came from.** The plan in `docs/study/sources/plan.txt` (Dec 13, 2026), five pieces of your own writing, the design outline, your hand edits inside the game, and your own chat messages. It was checked by writing test excerpts and grading them until they matched (section 14).
 
 **The priority ladder, in your words:**
 
@@ -954,7 +954,7 @@ If I've read that wrong and the smooth register is what you want more of, it's k
 
 ## 14. Calibration log
 
-Four rounds of test excerpts, graded by two blind judges who never saw each other's notes, then one blind identification test. All the files are in the scratchpad (the paths at the end). The point was to *know* the voice works instead of hoping it does.
+Four rounds of test excerpts, graded by two blind judges who never saw each other's notes, then one blind identification test. All the files are in `docs/study/v1/calibration/`. The point was to *know* the voice works instead of hoping it does.
 
 **The two judges.**
 - **The style judge** had your whole corpus. It scored each excerpt 1–10 on eight things: sentence architecture, diction, dialogue flow, explicitness, humor and warmth, character voice, punctuation, and absence of AI tells. Its question was "would the author believe they wrote this?"
@@ -1080,7 +1080,7 @@ These are the best fresh writing from calibration, revised after the blind tests
 - **König's eyes.** Your profile says creamy white irises on dark gray sclera; *Of Expatriation* has "Cold. Blue." The rewrite uses the profile.
 - **Khan's drum** has never been explained. The excerpts made it a hand drum for prayer that hangs over her bed.
 
-**Files:** every round, grade, blind snippet set, judgment and answer key is in `docs/rewrite/calibration/`.
+**Files:** every round, grade, blind snippet set, judgment and answer key is in `docs/study/v1/calibration/`.
 
 ### 14.7 What the rewrite reviewers kept fixing
 

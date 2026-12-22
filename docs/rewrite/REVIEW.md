@@ -5,10 +5,10 @@ You're the second pair of eyes on finished rewrite scripts. The writers followed
 ## Read first (all of it, before you touch anything)
 
 1. `docs/rewrite/BRIEF.md`, which is what the writers were told.
-2. `docs/WRITING_STUDY.md`: **6.0** (the blind-test tells), **11–11.1** (rules and world rules), **14.4** (ban list), **14.5** (the two model scenes; this is the target), **16** (checklist).
+2. `docs/study/v1/WRITING_STUDY.md`: **6.0** (the blind-test tells), **11–11.1** (rules and world rules), **14.4** (ban list), **14.5** (the two model scenes; this is the target), **16** (checklist).
 3. `docs/rewrite/CONTINUITY.md`, section 0 (rulings) and the facts after it.
 4. `docs/rewrite/SCRIPT_FORMAT.md`.
-5. The author's own dialogue: skim `docs/rewrite/corpus/of_expatriation.txt` for Khan and Lüft talking, so your ear is set to the target before you judge.
+5. The author's own dialogue: skim `docs/study/corpus/of_expatriation.txt` for Khan and Lüft talking, so your ear is set to the target before you judge.
 
 ## What to check, in this order
 

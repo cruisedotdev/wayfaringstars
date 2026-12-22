@@ -1,0 +1,30 @@
+{
+ "edits": {
+  "D01": {"rank": [1,2,3], "why": "1 drops the kaomoji and does the blunt affectionate demand ('I love you! Say it back immediately!'), which is close to the author's goodnight demand. 2 is exclamatory but drifts into blood-offering zealotry and has no affection ask; 3 changes nothing although the author rewrote everything."},
+  "D02": {"rank": [3,1,2], "why": "3 makes the same repair, joining the two halves with 'but'. 1 leaves the choppy line and 2 cuts the compliment, which is the point of the choice."},
+  "D03": {"rank": [2,1,3], "why": "2 at least drops the Belmont note as the author did. 1 adds commentary but sneers at her, when the author's addition credits her skill; 3 is unchanged."},
+  "D04": {"rank": [3,2,1], "why": "3 does the author's move of tacking a friendly insult on the end. 2 is unchanged, and 1 adds 'hey bro' while cutting the clause the insult should follow."},
+  "D05": {"rank": [2,1], "why": "2 adds exactly the 'dipshit' the author added, losing only 'I know'. 1 is unchanged."},
+  "D06": {"rank": [1,2,3], "why": "1 plains down the description, keeps the swan-blessing setup and adds a reaction at the end, though it misses the bite-and-scold twist. 2 wants the plainness but guts the setup the author kept; 3 changes nothing."},
+  "D07": {"rank": [2,1], "why": "The author only swapped a proper noun. 2 leaves the sentence alone, while 1 adds sentiment the author did not want."},
+  "D08": {"rank": [2,3,1], "why": "2 shortens the name to 'The roof' and trims the description, the same cut though less far. 3 simplifies only the description and 1 is unchanged."},
+  "D09": {"rank": [2,1], "why": "2 turns the musing into something cheerful aimed at the player, close in spirit to 'visit with me'. 1 is unchanged."},
+  "D10": {"rank": [3,1,2], "why": "3 is the only one that makes 'steel' concrete as boots, the author's purpose, though its added last sentence is unwanted. 1 is unchanged and 2 only editorialises."},
+  "D11": {"rank": [1,3,2], "why": "1 keeps the tea, cuts the hot-plate clutter and makes it an invitation for two. 3 cuts too far and loses the Mongolian detail; 2 is unchanged."},
+  "D12": {"rank": [3,2,1], "why": "None finds the stiff 'Ha. Aha. I see.' so the unchanged 3 does least harm. 2 gestures at halting speech but cuts the narration the author kept, and 1 adds a feeling the author did not."},
+  "D13": {"rank": [2,3,1], "why": "2 and 3 at least move to the first-person 'And I' voice; neither reaches the no-regrets, for-her sentiment. 1 stays second-person and unchanged."},
+  "D14": {"rank": [1,2], "why": "1 gives the author's answer 'It's you!', though the insult sours the cheer. 2 keeps the deflection the author reversed."},
+  "D15": {"rank": [2,1,3], "why": "2 uses 'like ten minutes' and drops the caps for casual speech. 1 keeps the shouting and only adds slang; 3 is unchanged."},
+  "D16": {"rank": [1,2,3], "why": "1 adds the pain of giving the ring up, has König concede 'You deserve it' and uses 'Koni’'. 2 gets the nickname and a stammer but no concession; 3 is unchanged."},
+  "D17": {"rank": [1,2,3], "why": "1 trims the venue list and keeps the trouble sentence, despite saying 'gambling' and leaving back alleys. 2 is unchanged and 3 cuts the sentence the author kept."},
+  "D18": {"rank": [3,2,1], "why": "3 keeps what the author kept and ends on a blunt inner reaction, though it misses the spirit-friend beat. 2 flattens the first paragraph the author left alone, and 1 is unchanged."},
+  "D19": {"rank": [3,2,1], "why": "3 strips the self-pitying flourishes, which the author also did, but adds none of the casual colour ('kind of sucks', 'oshi'). 2 keeps some of the hating and 1 is unchanged."},
+  "D20": {"rank": [2,1,3], "why": "2 extends the moment with a physical-shame aftermath and worry about returning, much like the author's addition. 1 is unchanged and 3 trims, the opposite direction."}
+ },
+ "scenes": {
+  "DS1": {"rank": [1,3,2], "p": {"1": 0.35, "2": 0.15, "3": 0.15}, "why": "None is certain. 1 is the least strained, with plain physical action ('till it passed') and Host's repetitive bubbling ('Not Saturday! Sunday!'). 3 stacks the author's tics too neatly ('what with', 'upon her luggage', 'rather impressive, for her', 'old sausage'), and 2 has polished imitator phrasing ('loud in the way large places are', 'It’s a lot... But it’s just noise')."},
+  "DS2": {"rank": [3,1,2], "p": {"3": 0.55, "1": 0.2, "2": 0.1}, "why": "3 has the story's slower, sincere cadence ('A pause, and then, lighter', 'night sprawled over the academy', 'muffled against the gray of Host’s shirt') and lets the scene end quietly. 1 is brisk and banter-driven ('Don’t look so damn happy'), and 2 explains itself and lands a quip ('and that was the horrible part', 'Quit winning, you stupid hat')."},
+  "DS3": {"rank": [3,2,1], "p": {"3": 0.96, "2": 0.02, "1": 0.01}, "why": "3 has idiosyncrasies an imitator would not produce: 'a one-all fix', 'A pause, resumed by a small whimper', 'laying her eyes on', 'with a bit of critical thinking', 'prodded without much vigor', 'what..?'. 2 is a tidy pastiche ('rather suspiciously, for the vampire had a long and shameful history'), and 1 uses clipped dramatic beats ('No. She wasn’t faking.')."}
+ },
+ "general": "The good attempts make the author's kind of move: they plain down ornate or clever lines, swap vague nouns for clear ones, add a blunt insult, an exclamation or an open statement of feeling, and have characters say the warm thing directly instead of deflecting. The weak ones either leave the line untouched, trim without adding the casual colour or emotional follow-through, or add sour or explanatory commentary. In the scenes, the real voice is slightly awkward and over-explanatory in unpredictable ways, while the imitations are smoother, end on neat quips or short dramatic beats, and deploy the author's favourite words too deliberately."
+}

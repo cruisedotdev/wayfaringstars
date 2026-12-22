@@ -391,8 +391,8 @@ Template) and Open (own projects, open discs).
 - Keep engine code UI-agnostic (it must run in Node for the tools).
 - **No build step.** Plain ES modules, as today.
 - Player-facing text Claude writes (editor UI copy, template scenes, help) follows
-  docs/WRITING_STUDY.md and the memory feedback (plain, not quirky; rhythm; humanizer, with Soup's
-  style ranked above it). Editor UI text is mechanical and short (study §17).
+  docs/study/WRITING_STUDY.md and the memory feedback (plain, not quirky; rhythm; humanizer, with Soup's
+  style ranked above it). Editor UI text is mechanical and short (study §5).
 - Template scenes go through the DOCX route: draft → DOCX → Soup edits → `import_docx.py` → game.
   Never overwrite Soup's DOCX edits.
 - Soup asked not to run tests unless they're really needed. Engine refactors need the golden

@@ -1,7 +1,7 @@
 # Zugzwang König's career (v2.1.2): plan
 
 Branch: `zugzwang-konig-career` (from main at v2.0.2). Merges to main as **2.1.2**, all at once.
-Source brief: `Wayfaring Stars Career Outline ZK.pdf` (repo root, untracked).
+Source brief: `docs/study/sources/Wayfaring Stars Career Outline ZK.pdf`.
 
 Read this whole file before any König pass. Don't re-ask §1.
 

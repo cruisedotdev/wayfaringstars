@@ -1,0 +1,199 @@
+{
+ "edits": {
+  "D01": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 drops the typo/kaomoji gimmick and goes to short, loud affection with a name-call ('I love you! Stupid!'), which is what the author did. 1 keeps the typo joke and only de-decorates, and 2 changes nothing."
+  },
+  "D02": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 is nearly word for word the fix (add 'but' so the choice reads as one line to say). 2 aims at the same repair with a different construction; 1 leaves the confusing two-sentence version."
+  },
+  "D03": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "Nobody writes the author's fair, explanatory portrait of a popular girl who can back it up; 1 at least adds a sentence about her social pull. 3 adds a sneering verdict that runs against the author's admiration, so leaving it alone (2) is nearer."
+  },
+  "D04": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 adds a teasing insult at the end, exactly the move of 'you lazy bum', though 'cuz ur lame' is a bit flatter. 2 changes nothing."
+  },
+  "D05": {
+   "rank": [
+    1
+   ],
+   "why": "Only candidate; it misses the added friendly-rude jab."
+  },
+  "D06": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 cuts the boathouse from the DESC, keeps the blessing and wings-out comedy and ends on a blunt tag, though it misses the scolding and 'Freaky'. 2 at least keeps what the author kept; 1 rewrites the joke into a gentle, sentimental moment."
+  },
+  "D07": {
+   "rank": [
+    1
+   ],
+   "why": "Only candidate; unchanged, so it misses the swap to 'Akademi'."
+  },
+  "D08": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 gets the plain name 'The roof' and a short DESC, though it keeps mandarins and adds sarcasm. 2 only simplifies the DESC, and 3 is unchanged."
+  },
+  "D09": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 turns the mail into an eager invitation to visit, which is the whole point of the edit. 1 is unchanged."
+  },
+  "D10": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "The author only clarified what the 'steel' is, so leaving the rest alone (3) is closest. 2 tries to specify the noun but tacks on a moralizing sentence; 1 rewrites the codex clause and editorializes without fixing the noun."
+  },
+  "D11": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "2 keeps the salty Mongolian detail, drops the dorm-rule hot plate and makes it a shared thing. 1 cuts too much flavor, and 3 is unchanged."
+  },
+  "D12": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "2 at least makes König's moment halting and awkward, which is where 'Ha. Aha. I see.' goes, but it over-explains in the narration. 1 and 3 keep the quip the author removed, and 3 also adds sentiment."
+  },
+  "D13": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "1 and 2 move to the first person as the author did, with 2 keeping the meaning most faithfully, but neither finds the no-regrets devotion. 3 is unchanged."
+  },
+  "D14": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 flips the answer to 'you', which is the author's key change, though its swearing is harsher than the happy 'Yay!'. 1 keeps the guarded line the author threw out."
+  },
+  "D15": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 adds the slangy address ('bro' for 'dude') that makes it sound like chat, though it keeps the caps. 1 drops the caps but adds a new soda bit; 2 is unchanged."
+  },
+  "D16": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 makes König falter and uses 'Koni’', close to 'You… deserve this', though it keeps the speech. 3 adds warmth and pride where the author added her sad, stolen finale; 1 is unchanged."
+  },
+  "D17": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 makes the 'Bars and betting halls' cut exactly and nearly the second line. 1 changes nothing, and 2 cuts the wrong part (the trouble sentence)."
+  },
+  "D18": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 keeps the opening and adds a blunt, casual jolt of paranoia, near in purpose to 'It gets under your skin'. 1 flattens the sand image the author kept; nobody brings in Khan talking to her unseen friend."
+  },
+  "D19": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 trims the self-serious detail and uses a short blunt second sentence, but none have the joke about the first-year or the oshi surprise. 3 only strips, and 1 is unchanged."
+  },
+  "D20": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "The author kept every word and added a physical aftermath, so unchanged (2) is safest. 1 cuts the good 'leaks out of you' and states feelings outright; 3 trims for no gain."
+  }
+ },
+ "scenes": {
+  "DS1": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "p": {
+    "1": 0.75,
+    "2": 0.1,
+    "3": 0.15
+   },
+   "why": "Version 1 has a coinage an imitator would not risk ('Baden-Baden-Bullshit'), a dry undercut ('It does have softer turf.') and Host's formal overstatement ('you will not, under any circumstances'). Version 3 stacks the surface tics ('upon the tile', 'would mutter', 'Benefactor..!', 'W-What?!', 'pop a lung'); version 2 narrates the reasoning neatly ('seemed rather rude') in a tidy imitative way."
+  },
+  "DS2": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "p": {
+    "1": 0.15,
+    "2": 0.67,
+    "3": 0.18
+   },
+   "why": "Version 2 has the corpus's staging and cadence ('A pause, and then, lighter,', 'Those are very different sentences, you know!', the courtyard lamps, 'muffled against the gray of Host’s shirt'). Version 3 explains Lüft's thought process too carefully ('growing rather annoyed when she couldn't find it'); version 1 is compressed, with a clipped 'I host. I listen.' and a bolted-on 'I fucking hate it'."
+  },
+  "DS3": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.95,
+    "2": 0.03,
+    "3": 0.02
+   },
+   "why": "Version 1 has idiosyncrasies that are hard to fake: 'uncalled for from you', 'a one-all fix', 'A pause, resumed by a small whimper', 'wet sad puppy', 'with a bit of critical thinking'. Versions 2 and 3 are clean, punchy retellings with neat verdicts ('wasn’t pretending after all', 'No, she meant it.') and a cute added callback (the stolen pudding)."
+  }
+ },
+ "general": "The good attempts do what the author does: make lines plainer and more openly spoken, cut decorative detail, and then add something of their own in a casual voice (a tease, an insult, a blunt judgment, a concrete aftermath, a warm exclamation). The weak ones either leave the text alone, only shave it down, or add tidy sentimental or moralizing closers that the author would not write. In the scenes, the imitations copy visible tics (upon, rather, would, '..!', top hat) but explain motives too neatly and land beats too cleanly; the author's writing is lumpier, with odd phrasings and unexpected jokes."
+}

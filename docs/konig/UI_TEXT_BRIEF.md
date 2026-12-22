@@ -7,7 +7,7 @@ What Soup asked for, in their words:
 > list/list with the same starting point, visually, where the buttons are, like a table of sorts, just
 > to make the information more easy to consume.
 
-Read first: `docs/WRITING_STUDY.md` (§17: the UI is mechanical, plain), `docs/rewrite/CONTINUITY.md`.
+Read first: `docs/study/WRITING_STUDY.md` (§5: the UI is mechanical, plain), `docs/rewrite/CONTINUITY.md`.
 Then run the humanizer skill over what you wrote. Soup's own style outranks it.
 
 ## What counts as UI text

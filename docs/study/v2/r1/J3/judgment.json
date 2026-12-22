@@ -1,0 +1,201 @@
+{
+ "edits": {
+  "D01": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 drops the typo joke and kaomoji and makes the goodnight plain and exclamatory, which is where the author went, though it misses the demand for a reply and the flat 'I love you'. 3 is close but keeps one flatter period and less cheer; 1 keeps everything the author threw out."
+  },
+  "D02": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 makes the author's fix, joining the two halves with 'but' so the choice reads as one thing to say. 2 leaves it split and 1 deletes the point of the line."
+  },
+  "D03": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 drops the footnote and adds a plain narrator opinion, the right kind of move, though 'scary' is not the author's explanation of why she is popular and can back it up. 3 adds a dismissive opinion and keeps the footnote; 2 does nothing."
+  },
+  "D04": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author only added a teasing jab. 1 at least keeps the message and its voice; 2 goes off into '2' text-speak and extra punctuation and still has no jab."
+  },
+  "D05": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "The author made it ruder and blunter. 2 is unchanged; 1 softens it with 'Yeah…', which goes the opposite way."
+  },
+  "D06": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 keeps the blessing gag and adds a blunt reaction at both ends, closest to 'Freaky', though it misses the scolding. 3 plainens the description but guts the swan bit and ends soft; 2 is untouched."
+  },
+  "D07": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author only swapped 'yard' for 'Akademi'. 1 leaves the line alone; 2 adds sentimental commentary nobody asked for."
+  },
+  "D08": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 cuts the quirky star-name detail and states plainly what you do there. 3 is unchanged; 1 adds 'It's sweet', making the quirk longer."
+  },
+  "D09": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 turns a closed little aside into something cheerful aimed at the player with a question, close to the author's invitation. 2 is unchanged."
+  },
+  "D10": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "The author only made the referent clear (boots of iron), so leaving it alone is closest. 2 and 3 tack on editorial complaints, and 3's sarcasm is the furthest off."
+  },
+  "D11": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 strips the hot-plate clutter and says it is for you, though it loses the Mongolian detail and the warmth of 'for both of you!'. 3 adds the invitation but keeps the clutter; 1 is untouched."
+  },
+  "D12": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "The author replaced only König's quip with a halting reaction and left the narration. No candidate does that, so unchanged 3 is closest; 2 and 1 add 'You really missed it', and 1 also cuts the second-long laugh."
+  },
+  "D13": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 moves into first person and reflects on what it cost, the nearest to the author's voice, though it lacks the no-regrets devotion. 2 is a light rephrase of the original and 1 is unchanged."
+  },
+  "D14": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 flips the answer to 'you' with loud cheer, exactly the author's move, if cruder. 2 keeps the guarded 'nobody'."
+  },
+  "D15": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 drops the caps and talks like a casual girl with 'dude', matching the loosened tone, though it adds too much. 3 adds slang but keeps the shout; 1 is unchanged."
+  },
+  "D16": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 adds the visible hurt, a halting König and the pet name 'Koni’', all things the author did. 3 only adds a stammer and keeps the formal 'Zugzwang'; 2 is unchanged."
+  },
+  "D17": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "The author cut list items and kept 'Easy to find trouble here'. No candidate trims the list, so unchanged 3 is closest; 2 and 1 cut the part the author kept."
+  },
+  "D18": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 swaps the tidy run-on for a blunt jolt of worry ('Shit. Does she know?'), close to 'It gets under your skin', though none bring in Khan talking to her spirit friend. 3 does a milder version; 2 is unchanged."
+  },
+  "D19": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 trims the writerly detail and adds a small joke reaction. 3 trims but leaves it lifeless, and 2 keeps everything the author replaced; none get the first-year being bad at it or the fans."
+  },
+  "D20": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "The author kept the text and added plain, unflattering aftermath; 2 at least ends on a blunt extra statement ('You feel horrible'), although it rewrites the middle. 1 is safe but adds nothing and 3 only paraphrases."
+  }
+ },
+ "scenes": {
+  "DS1": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "p": {
+    "1": 0.3,
+    "2": 0.1,
+    "3": 0.6
+   },
+   "why": "Version 3 has the author's habits: the epithet tag 'the German muttered', trailing participle chains ('hauling her suitcase... by its half-broken handle'), 'a hand upon her small top hat' and 'her tail swaying rather guiltily behind her'. Version 1 is plausible with 'whilst' and 'dude', but 'as loud as airports come' and the neat 'The earmuffs stayed around her neck' read imitated; version 2's 'loud in the way large places are', 'It's a lot... But it's just noise' and 'Baden-Baden-Bullshit' are the clearest imitation."
+  },
+  "DS2": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.55,
+    "2": 0.25,
+    "3": 0.2
+   },
+   "why": "Version 1 has the loose, additive sentences ('her face half buried into her pillow as her tail thumped against the mattress in annoyance', 'for a rather long while... before letting out a miserable groan') and a plain ending, 'It's so damn annoying'. Version 2 is snappier with a rhetorical triple ('You can't run. You can't do the gate. You can't, you can't!'); version 3 is too composed, with 'Those are very different sentences', lamps flickering 'one by one' and a soft 'I hate you' button."
+  },
+  "DS3": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.92,
+    "2": 0.05,
+    "3": 0.03
+   },
+   "why": "Version 1 has idiosyncrasies an imitator would hardly invent: 'uncalled for from you', 'a one-all fix', 'A pause, resumed by a small whimper', 'with a bit of critical thinking', 'prodded without much vigor'. Versions 2 and 3 are clean, punchy genre prose ('like I'm some juice box', 'No, she meant it.') that compresses the reasoning into quick beats."
+  }
+ },
+ "general": "The good edit attempts move toward plainness and open feeling: they cut quirky props and clever turns, say what a character means or wants with the player, and allow a blunt aside, a jab or an exclamation. The bad ones either leave the text alone, polish or paraphrase it, or add generic sentiment, and almost none reproduce the author's bolder additions of new content. In the scenes the author's prose is wordier, additive and a little odd in diction, while the imitations are tidier, with rhythmic triples, staged pauses and neat closing beats."
+}

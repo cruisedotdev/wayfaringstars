@@ -1,0 +1,30 @@
+{
+"scenes": {
+"FS1": {
+"rank": [1, 3, 2],
+"p": {"1": 0.72, "2": 0.07, "3": 0.14},
+"why": "Version 1 has loose, unworked repetition that imitators tend to tidy away: \"Our favorite from the Satsuki ... is the clear favorite\". It also has the slightly overextended \"a distant part of her mind was somehow still capable of noticing how green it was\" and the slightly off \"How do you think the two Bayern runners will play against each other?\". The booth talk is plain and functional (\"What a day indeed\", \"A sure bet, Yuki, wouldn't you say?\"). Its risk is the neat triad \"soft, wet, and alive\". Version 3 copies surface tics (\"..?\", \"trained upon\", \"Truly\") but adds punchy beats such as \"That's hardly even a bet!\" and \"Damn. They'd said her name.\" Version 2 has a knowing, quippy irony the fiction doesn't use in narration: \"something better to do on a Sunday than come and scream at her\" and \"She pressed the toe of her boot into the track while she worried about it\"."
+},
+"FS2": {
+"rank": [2, 3, 1],
+"p": {"2": 0.72, "3": 0.13, "1": 0.07},
+"why": "Version 2 piles up imagery the way the author's race writing does: \"came on like a tidal wave\", \"pure white sound\", \"tumbling, tumbling\" (compare \"Sister, sister, sister\" and \"finally, finally\"), \"wrapped its grimed fingers around her ankles\", \"a silent war cry\". The commentary runs on in commas (\"She's three lengths down, then four, oh, ...\"). The imagery is stacked and a bit much, not shaped toward a clever turn. Version 3's \"There was stone. Step after step after step of it\" and \"nobody was going to catch her\" is a controlled reveal with a closing line, which reads as imitation. Version 1's \"in the time it took to decide it\" is a dry, engineered joke, and its \"and ... and ... and\" flashback is deliberately plain."
+},
+"FS3": {
+"rank": [1, 3, 2],
+"p": {"1": 0.74, "3": 0.12, "2": 0.07},
+"why": "Version 1 has the author's slightly crooked idiom (\"For the half of a second\", \"cutting through the noise like a knife through cloth\") and physical phrasing that matches the fiction (\"palms flying toward her ears out of pure instinct\", compare \"Her palms flew up\"). The commentary is in the author's register (\"clean out of the box with ... in tow\", \"has a mountain to climb\"). Versions 2 and 3 dramatize through repeated short exclamations and tidy resolutions: \"And she did, stumbling out onto the turf at last\" and \"She ripped her hands away, and ran.\" Version 3's \"and it hurt. Goddesses, it hurt.\" is a familiar imitator cadence."
+},
+"FS4": {
+"rank": [3, 1, 2],
+"p": {"3": 0.93, "1": 0.03, "2": 0.02},
+"why": "Version 3 is very distinctly the author: one run-on that loses its own grammar (\"The girl sat partially under the blanket hadn't realized\"), idiosyncratic diction (\"so intensely fed on watching\", \"cheered out in applause of\", \"beeline burst\", \"like how she did\"), and narration that trails into speech with \"praising,\". Imitators rarely produce errors of this kind so naturally. Versions 1 and 2 are clean and well timed, with cute business (\"a single ear poking out\", \"left out in the cold\", \"kicking half of the blanket onto the floor\") and snappy comebacks (\"I wouldn't dare blink, Yuki!\")."
+},
+"FS5": {
+"rank": [3, 1, 2],
+"p": {"3": 0.94, "1": 0.03, "2": 0.02},
+"why": "Version 3 has wording that is odd in the author's own way: \"the inning at the gates is an amazing lineup\", \"a strong setup of racers\", \"taken her prize of participating\", \"in the right mindset\", \"Our featured racers come as position 6\". The commentators are earnest and explanatory, not joking. Versions 1 and 2 turn the same material into banter with set-up and punchline: \"On a very big shelf\", \"I'd have stayed home!\", \"I can! That's the scary part!\", \"Yuki, you've never even met her.\""
+}
+},
+"general": "The author writes long, comma-chained sentences that sometimes lose their grammar, with near-miss idioms and formal words used slightly sideways (\"upon\", \"in which\", \"cheered out in applause of\"), and stacks of earnest imagery. The commentators are enthusiastic and informative, repeating stock praise (\"Truly\", \"What a ...\") without building to jokes. The imitations are grammatically cleaner and better timed: wry asides, punchline exchanges, short closing beats and cute physical business. They borrow visible tics such as \"..!\", \"Goddesses\", \"rather\" and \"trained upon\" but not the unevenness underneath."
+}

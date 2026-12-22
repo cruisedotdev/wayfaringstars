@@ -1,0 +1,256 @@
+Basic Info
+Implementation Within Existing Frameworks
+Zugzwang Konig is the second ingame disc. She does not have starting drinking
+problems, gambling problems, or hyperacusis unlike Eureka Luft. She starts off
+extremely stronger than other Umamusume, letting her stay World #1. This
+update, with her also introduce a new difficulty system for all discs, later
+touched on.
+Konig hails the house no matter what, and has no choice in that matter.
+All localization, ALL, meaning literally everything that touches text that is
+visible from buttons to story, needs to mimic my style of writing via the
+study, and a /humanizer skill/tool pass too.
+
+New Required Features & Assets
+-​ Eureka Luft, as an interactable NPC for Zugzwang’s Career. This requires
+writing of new interactions, and also special ways for Luft to interact
+with the player as Zugzwang. With high bond BUT high rivalry with Luft,
+she will go down the choices that bring her down the Canon Ending path
+of Luft’s career. With high rivalry only with Luft, she will go down the
+ending of attempting to take your crown, but not the Tyranny route she
+has. With high bond and low rivalry with Luft, she will go down the High
+Honor ending, accompanying you to the house after the program. Alot of
+scenes need to be written to fill in spaces, add interaction, etc etc.
+-​ Like how in Luft’s career, you can notice Koni and Cavi fall in love and
+try to stop or encourage it, you can do the same as Zugzwang with Khan
+and Luft.
+-​ Very large expansion on Caviar’s character, as she will be romancable,
+and is also Zuzgwang’s roommate.
+-​ Very large expansion on Venus Paques’ character, as she will be
+romancable, and can be socialized with after encountering her for the
+first time in a race. It starts long distance, calling each other,
+meeting in pastimes during races, and the main way to build bond is by
+trying to find her in races during the program. After the program, if
+romanced, you can socialize in person.
+-​ Mutually exclusive romance paths.
+
+-​ Khan, Flora, Flight, Man O’ War, and most NPCs have to have writing and
+localization & interactions specific to Konig. Same with the onetime,
+Canon Umamusume NPCs, as some are written to have interactions specific
+to Luft.
+-​ Konig has no ‘inner voice’, and starts off with high self worth, but
+this value is to degrade throughout the playthrough. She does not vice
+into addiction, and if she does, it is forced by the player.
+-​ Konig’s mother’s death was lightly touched on in Luft’s career, but it
+should be highly expanded here, as the main centre for her trauma and
+the big difficulty ramp-up. Taking over her place as head of House
+Konig, having to be a leader at such a young age, etc.
+-​ Konig’s career revolves around familial pressure, and the pressure to
+live up to her name, blood, and the people she hails from.
+-​ As mentioned before, each disc now asks for a difficulty on startup.
+Easy, which is a watered down version of how the game plays right now,
+much easier stats & enemy racers. Standard, which is how the game plays
+right now, and Dynamic. Dynamic makes the game’s enemy racers start off
+at lower stat points, and slowly increase throughout the game, reaching
+their Standard difficulty stats at the end of 3rd Program Year, and
+going to around 115% of that by end of 4th. It also completely removes
+the stat cap system, but highly nerfs how much stats you get from
+training. Saves cannot change difficulty mid-save. Racers on the global
+leaderboard should fluctuate and gain/lose ranking without you, in all
+difficulties as a new patch, and especially even more on Dynamic. This
+is crucial to Konig’s career.
+
+Character Specific Mechanic
+Zugzwang, as the heiress of the Konig House, participates in the 9 house
+committee, along with her mother. She has a small voice in the committee, and
+after her mother’s death, takes over the Konig House. The houses which make up
+Bayern, and the Akademi as a whole, are as listed:
+House König -> race running (head)
+
+House Beowulf -> security, military, and enforcement of ideals (major) (owner
+of the satellite academy/suicide runner academy)
+House Fritz -> political & public standings & relations (major)
+​
+House Linder -> training
+House Müller -> teachings of racing theorem, debuffing specifically
+
+House Asche -> teachings of racing theorem, everything else
+House Schulz -> service & assistance (backbone workforce)
+House Auzmuerzer -> transportation, logistics, supply, uniform creation
+House Geriat -> archivism, history, & tradition
+The committee, viewable via a home screen button, shows the ‘appeasement’
+meter of all the houses. The average appeasement meter too, of all the other 8
+houses, along with house approval rating (score of 0 -> 10, with 1 point per
+house above 50% appeasement, 2 points, and above 65% for majors) This system
+is crucial for ingame features and endings, and is the main ‘challenge’ to
+upkeep for the run, as Konig starts extremely strong, and easy to train, as
+she is obviously the canonical world #1.
+With every goal, you have to have an appeasement minimum by the end of the
+year, or you fail your run and reach a bad ending. This is alongside the
+program’s requirements.
+After your graduation, the goal changes to reaching a 90% appeasement average
+to end the game.
+The game should be balanced so that reaching that 90% average is very hard,
+and takes up to 4 years ingame of playing. You have a 1.5 year deadline to
+reach 90% after the program.
+Brainstorm and propose ways the committee can interact with your game and
+gameplay.
+
+Story
+Prologue
+Very similar to Luft’s, both starting in the Akademi at a young age. You
+witness your sister’s tragedy, and shortly after, attend your first committee
+meeting. THere, you see just how horribly pressured House Konig is, having to
+hold everyone together. Your mother lays this pressure on you, saying you will
+have to inherit it one day, and it irks you. A very high honor to live up to.
+Later on, you are invited to the Wayfaring Stars program, and have a nice
+ceremony as a farewell for 3 years. Bittersweet.
+
+Critical Possible Events
+Zange & The Secondary Academy
+Luft is attacked, scripted, shortly after Konig’s mother’s death, like how it
+happens in her career, and you can go down the path of investigating the
+attacker in her stead. You visit her in the hospital, and she tells you of the
+girl (Zange) she yelled at, and you can either take the flyer she took, or let
+Luft investigate instead. This leads you down a very similar path ingame of
+having to search for Zange, then interrogate her, then choose to rehab or
+leash her. Her rehab route is quite different, and leads to conflict with
+House Beowulf as you investigate the secondary academy. Eventually, it is shut
+down, and a large amount of appeasement is removed from Beowulf, but you gain
+Zange though. Yaaay. Intimidation route leads to you funding the school a bit
+more, cruel, yeah, but good tool to have. Beowulf supports you more in that
+route.
+Sic’ing Zange on anyone locks that person at max rivalry. No matter what, you
+never will have the guts to send her at Luft. In this career/disc, Zugzwang is
+very hard to get to hate Luft! Unconditional sisterly love!
+
+“Fourth Franco German War”
+With enough Rivalry against Venus Paques (70+), and high fracture (50+) OR
+high stress (80+), you may send Zange at, or with yourself, at Venus in a
+race, and render her disabled for 3 years.
+This event makes the game get really dark. Your per-year goals are replaced
+with “Keep the Houses afloat during the war.” (during the war, appeasement
+will naturally degrade, except for from House Beowulf, which, after being a
+house that normally rivals House Konig’s decisions, will help if you agree to
+throw funding at the war effort and reduce appeasement loss.) after the save/
+leave Venus Paques choice event.
+Doing so yourself highly decreases honor and appeasement with most of the
+houses. This also completely locks you into only 3 possible endings.
+What follows is a domino effect:
+-​ An event where House Fritz meets with Venus’s House to discuss apology
+and settlement terms, in a city near the Alc-Llorraine. If it is Zange
+that was sent instead of you doing so, it is House Beowulf that attends.
+
+This meeting ends in horrible result, with argument spouting between the
+two houses.
+-​ Another event, where they attempt the same thing, but Beowulf attends
+with high military security. A negotiator from Venus’s House is insulted
+at the show of force, and ends up shoving the House Head of Beowulf,
+causing one guard to shoot the negotiator, ending in a death.
+-​ Since both houses are so insanely popular and strong politically in the
+world, they proxy the French and German governments respectively to
+speak out against the other houses, German press stating the French as
+the aggressors and oppressive of German Umamusume Ideals, and the French
+stating the Germans and German Umamusume as aggressive and unable to
+make peace.
+-​ Another event happens, where the third negotiation attempt happens, and
+the event is titled “The Massacre of [CITY NAME THEY’RE AT]”. You attend
+this meeting this time, and Venus Paques is there too, along with real
+governmental officials this time. No matter what choices you choose,
+House Beowulf will chose their own priorities in the matter, and their
+military detachment that attends massacres the French delegation. You
+can, however, choose to save Venus Paques, or leave her to die. This has
+major impact, saving her removing almost all of your rivalry as you both
+realize what the hell is going to happen.
+-​ No matter what you choose, a war breaks out due to dead government
+officials, and throughout the playthrough, you’ll get constant events of
+the war effort. A new button appears, which shows a detailed black/white
+ASCII map (replicate this image in game style, this is the size and
+‘scope’ of the map, https://encrypted-tbn0.gstatic.com/images?
+q=tbn:ANd9GcSGxtc-V1ReJ3OvLBNl6ZHytiK8DB3s7kR-3IJ_VUFhDZu8dY9VnXRX8k&s=10, with inspo from HOI4’s The Fire Rises map mod
+https://assets.paxhistoria.co/basemap/the-fire-rises-original-map/v1/
+preview.webp ) of the Fourth German-Franco war. You can contribute your
+earnings towards the war effort, which dynamically changes, but funding
+pushes a higher chance of a German Victory event to fire instead of
+Front Stalemate or French Victory event (alot more variety, these names
+are just examples). The map art will also change and show a dynamically
+shifting frontline & war effort. Races, Events, Social events, and most
+of the game shift and change into darker tone due to this war, and it
+can take ages to finish if your RNG sucks.
+-​ If the German Army wins, the “The Kaiser” ending happens, description
+being how Konig learned to love the game of war and funding the army,
+listing how France has become crippled and has no standing in the large
+world of Umamusume and running anymore, outrage from this whole ordeal
+shifting Germany into a state that is slowly voting for Authoritarian
+
+ideals, with the Akademi pulling the strings and putting themself at the
+center of such. Konig is now a Conquerer. (“I feel bloodthirsty. I want
+more power.”).
+-​ If the French Army wins, the opposite basically happens. in the“The
+Penitent” ending. All higher ups of the Akademi, including Zugzwang, are
+arrested and put on trial. The akademi is left only with a few houses
+left, and with House Linder at the top. The ending shows a scene of
+Zugzwang standing in the supreme german cthouse, (alot like the
+nuremberg trials), pleading guilty, where is when the ending abruptly
+cuts off narration wise. (“I feel chained. I could have been a better
+woman, I could have stopped all this.”).
+-​ Choosing to save Venus results in UN & EU negotiation 7 months into the
+war that you both promote (GUARANTEED, NONE OF THE OTHER 2 ENDINGS),
+making peace between the nations, albeit uneasy tensions between the
+countries from hereon out. That results in the “The Forgiven” ending,
+where both countries recover from the harsh yet short war, and you are
+left as an unstable head of the house, but, this time, with sweet ties
+with Venus. :) (“I feel sorry. There truly were more answers than
+violence.”).
+Some random war events to make:
+-​ Atleast 3 events that descript French Victory, German Victory, and
+Stalemating at the front.
+-​ The academy you attend/hail having noticeable changes due to the
+conflict.
+-​ If you are in the Akademi, events about girls being sent off to help the
+effort, House Beowulf’s hook and wrath on the government of Germany in
+tandem with House Fritz, the satellite academy becoming public and
+intaking many new students, etc.
+-​ German Final Win, where the Wehrmacht takes over Reims, and, to avoid
+further conflict, the French surrender.
+-​ French Final Win, where, the French Army penetrate into Munich, raid the
+akademi, and render it a wreck of rubble and gunpowder, ending the war
+as the top people pulling the strings are either arrested or killed.
+
+Extra
+I really don’t have that many big events to give. Again, the adaptation of her
+mother’s death becoming bigger should also become a major event, but that’s a
+given. Give suggestions, I guess. Depth.
+
+Endings
+-​ The Kaiser, The Penitent, and The Forgiven all have their ending
+requirements and descriptors in the Fourth Franco German War
+-​ The Uniter. Having cleared all your goals, and with Luft following you
+back to the akademi, you prove you don’t buckle under the pressure, and
+despite the akademi’s many attempts to put you through all the trials
+and break you, you rise as a strong leader of House Konig. The house has
+never been stronger.
+-​ The Broken. Fail any of your yearly goals, and not reach the minimum
+average appeasement of the house, whilst also letting some other runner
+take the #1 spot. House Konig falls out of power, and the akademi is
+left in a power struggle as all the 8 other houses desperately struggle
+to train their own racers, and take the seat House Konig left empty.
+-​ Canon (New Age King of Europe). Keep a good bond, and good rivalry with
+Luft, causing her to not hail the house, yet stay on her own. You also
+have to meet Zange, and not exploit her, and be kind. Romancing Cavi
+works for this ending, and same for not romancing her, but you cannot
+get this ending romancing Venus. Basically the same as the Uniter, but
+you disband house beowulf for its actions and creation of the satellite
+academy, and leave their duties under House Linder & Moka.
+-​ The Cruel. Same requirements of The Uniter, but you cannot romance
+everyone, and you must have a 95+/100 out appeasement with House
+Beowulf, along with weaponizing Zange when you meet her. A Zugzwang
+Konig version of Luft’s The Tyrant ending.
+-​ The Ungovernable, a better version of The Broken. If romanced with
+someone, and still being in the #1 of the world, you leave the Akademi
+behind, suddenly changing your hailing to be independent, and leave it
+in your power struggle. Still staying #1, you live alone in a small
+rural town in Northern Bavaria, living with your spouse, the both of you
+being the top #2 in the world. (doesnt matter if Venus or Cavi are #2
+for this to fire.)
+
+

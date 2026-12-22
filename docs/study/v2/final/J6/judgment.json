@@ -1,0 +1,70 @@
+{
+  "scenes": {
+    "FS1": {
+      "rank": [
+        3,
+        2,
+        1
+      ],
+      "p": {
+        "1": 0.12,
+        "2": 0.18,
+        "3": 0.45
+      },
+      "why": "All three are smooth, and none has the clearly stilted texture of the author's surest lines, so none is certain. V3 is the loosest and most over-explained: 'Our favorite from the Satsuki ... is the clear favorite', 'a distant part of her mind was somehow still capable of noticing how green it was', and 'How do you think the two Bayern runners will play against each other?' That wordiness and slightly off idiom, plus the polite question-and-prompt commentary ('wouldn't you say?'), fit the author. V2 has neat banter and interior quips ('That's hardly even a bet!', 'hell of a lot better', 'Damn. They'd said her name.') that read like an imitator performing the voice. V1 is the most controlled and wry ('hoping, rather foolishly, that a good portion of Tokyo would have something better to do on a Sunday than come and scream at her'). That comic timing is not in the fiction, and 'rather' and 'train upon' look like borrowed tics."
+    },
+    "FS2": {
+      "rank": [
+        2,
+        3,
+        1
+      ],
+      "p": {
+        "1": 0.08,
+        "2": 0.52,
+        "3": 0.22
+      },
+      "why": "V2 piles on big, slightly overloaded images the way the author does: 'came on like a tidal wave', 'the world became pure white sound', 'wrapped its grimed fingers around her ankles', 'a silent war cry', and the chanted 'No, no, no.' (compare 'Sister, sister, sister' and the 'comets fused at the tail'). V3 is cleaner, with a shaped build and payoff ('there was no turf beneath her at all. There was stone ... and nobody was going to catch her'), which reads as a polished imitation. V1's self-aware joke ('despite the three girls who'd gone past her in the time it took to decide it') is crafted irony the author never uses."
+    },
+    "FS3": {
+      "rank": [
+        3,
+        2,
+        1
+      ],
+      "p": {
+        "1": 0.12,
+        "2": 0.3,
+        "3": 0.42
+      },
+      "why": "V3 has the author's habit of stacking qualifiers and a simile onto one beat ('her palms flying toward her ears out of pure instinct', 'a single clear thought cutting through the noise like a knife through cloth'), with slightly awkward phrasing ('For the half of a second it took') and fuller commentator sentences ('that Bayern girl has a mountain to climb!'). V2 is punchy and close ('whilst', 'Goddesses, it hurt.', 'How unfortunate!'), but its short hammer beats ('She ripped her hands away, and ran.') are tidier than usual. V1 is restrained, plain cause-and-effect with a neat turn ('And she did, stumbling out onto the turf at last'), and lacks the ornament."
+    },
+    "FS4": {
+      "rank": [
+        3,
+        2,
+        1
+      ],
+      "p": {
+        "1": 0.02,
+        "2": 0.03,
+        "3": 0.95
+      },
+      "why": "V3 is unmistakable: 'so intensely fed on watching the crowner', 'had tuned out the commentators subconsciously', 'They'd soon narrate their celebration after, praising,', 'beeline burst'. These are reaching, off-idiom word choices and summary narration like the fanfiction. The commentary is leisurely and formal ('but we know by now that this is a regular feat of hers, don't we, Yuki?', 'Haha.'). V2 and V1 rewrite this into brisk, cute, idiomatic scenes ('I wouldn't dare blink', 'kicking half of the blanket onto the floor', 'That it is!')."
+    },
+    "FS5": {
+      "rank": [
+        1,
+        3,
+        2
+      ],
+      "p": {
+        "1": 0.96,
+        "2": 0.01,
+        "3": 0.02
+      },
+      "why": "V1 has the author's stiff, earnest broadcast register and odd diction: 'the inning at the gates is an amazing lineup', 'has taken her prize of participating in the Satsuki', 'Our featured racers come as position 6', 'it's a good chance she might!'. V2 and V3 turn the same exchange into quippy comedy ('where would she put them all?', 'I'd have stayed home!', 'That's the scary part!'). V3 also adds a tidy crowd vignette and a closing tail flick."
+    }
+  },
+  "general": "The author writes earnestly and at length, a little off-idiom: words reach past their usual meaning ('inning', 'fed on watching', 'narrate their celebration'), sentences trail participle and 'such/in which/upon/rather' clauses, images are piled on without trimming, and commentators speak in courteous, complete, explanatory turns. The imitations are cleaner and better timed: snappy comeback banter, wry narrator jokes, clipped one-line beats and neat closing turns. Where a version reads too well shaped or too clever, it is probably not the author's."
+}

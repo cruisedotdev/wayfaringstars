@@ -11,7 +11,7 @@ The coordinator has already done the small fixes the author named: the Yamanote 
 
 ## Read first
 
-1. `docs/WRITING_STUDY.md` **section 17** (look for the "Round three" paragraphs in 17.5, 17.6 and 17.7) and the first bullets of **11.1**.
+1. `docs/study/v1/WRITING_STUDY.md` **section 17** (look for the "Round three" paragraphs in 17.5, 17.6 and 17.7) and the first bullets of **11.1**.
 2. `docs/rewrite/FIXPASS.md`: the round-two brief. Its "What you must not touch", "Style rules" and "Length" sections still apply, with the exceptions below. Round two's fixes (fewer similes, plain event premises, dialogue that flows) are done: don't undo them, and don't add new similes or set pieces.
 3. `docs/rewrite/CONTINUITY.md`: the two "author's rulings / DOCX edits, Dec 14" entries at the top.
 4. `docs/rewrite/locks.json` and your scripts, whole, before changing anything.

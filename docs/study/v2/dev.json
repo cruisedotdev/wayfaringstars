@@ -1,0 +1,264 @@
+{
+ "edits": [
+  {
+   "id": "D01",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 202,
+   "sec": "castLife.khan.mail · Khan’s keitai mail",
+   "kind": "mail:khan",
+   "minus": "MAIL: goodnight predictable little creature ☆♪♡\n  MAIL: that heart was a typo\n  MAIL: this phone puts them in by itself (￣▽￣;)\n  MAIL: learned a new way to do the dawn prayer ♪ very small. like a cat purring (=^･ω･^=) you will hear tomorrow ♡ ⟨Together, once⟩",
+   "plus": "MAIL: Goodnight!\n  MAIL: Send me a goodnight message as well, you rat!\n  MAIL: Hello! I love you. That will be all! ⟨Together, once⟩"
+  },
+  {
+   "id": "D02",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 235,
+   "sec": "luft.mow.crisis · OFF THE BOARD",
+   "kind": "scene",
+   "minus": "CHOICE: Tell her the race was boring. She isn’t.",
+   "plus": "CHOICE: Tell her the race was boring, but that she isn’t."
+  },
+  {
+   "id": "D03",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 40,
+   "sec": "luft.y1.manowar · VOLUME",
+   "kind": "scene",
+   "minus": "Man O’ War has taken over the middle table of the cafeteria. Six girls sit around her laughing on cue. She’s dyed one strand of her hair green this week, and three of them have done the same.\n  ~ The Belmont is a big American race, run on dirt.",
+   "plus": "Man O’ War has taken over the middle table of the cafeteria. Six girls sit around her laughing on cue. She’s dyed one strand of her hair green this week, and three of them have done the same. A rather stereotypical popular girl, if you would, except Man O’ War can back almost all her claims up with her own skill, which helps multiply her popularity even more."
+  },
+  {
+   "id": "D04",
+   "file": "6_dec20_konig_mail_invites.md",
+   "idx": 7,
+   "sec": "Man O' War",
+   "kind": "mail:war",
+   "minus": "korakuen hall saturday / i got tickets / dont say ur busy. ur never busy u just say that",
+   "plus": "korakuen hall saturday / i got tickets / dont say ur busy. ur never busy u just say that you lazy bum"
+  },
+  {
+   "id": "D05",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 76,
+   "sec": "luft.post.crown · THE CORONATION RACE",
+   "kind": "scene",
+   "minus": "player: I know. I saw.",
+   "plus": "player: I know. I saw dipshit."
+  },
+  {
+   "id": "D06",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 161,
+   "sec": "DATES · where you can take Khan",
+   "kind": "lines",
+   "minus": "DESC: Gray water, a boathouse that’s always shut, and swans who want your bread.\n  LINE: You walk the shore until it’s dark. Khan tries to bless a swan, arms up, full scripture, and it hisses and comes at her with its wings out, and she hides behind you insisting that it counts, that it absolutely counts.",
+   "plus": "DESC: Murky gray water with nice swans.\n  LINE: You walk the shore until it’s dark. Khan tries to bless a swan, arms up, full scripture, and it hisses and comes at her with its wings out. She tries to let it bite her, but you pull her away and scold her like crazy. The girl kind of likes it. Freaky."
+  },
+  {
+   "id": "D07",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 125,
+   "sec": "luft.inherit.2 · THE OATH",
+   "kind": "scene",
+   "minus": "So you do it again, even here, nine thousand kilometers from the yard.",
+   "plus": "So you do it again, even here, nine thousand kilometers from the Akademi."
+  },
+  {
+   "id": "D08",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 150,
+   "sec": "DATES · where you can take Khan",
+   "kind": "lines",
+   "minus": "NAME: The roof, with mandarins\n  DESC: A net of mandarins and a clear sky. She calls every star by the wrong name.",
+   "plus": "NAME: The roof\n  DESC: A clear sky."
+  },
+  {
+   "id": "D09",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 220,
+   "sec": "castLife.caviar.mail · Caviar’s keitai mail",
+   "kind": "mail:caviar",
+   "minus": "MAIL: Mum says the chickens are all fine. I just wanted to tell somebody.",
+   "plus": "MAIL: You should visit with me!"
+  },
+  {
+   "id": "D10",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 12,
+   "sec": "luft.pro.3b · IV. TWO BELLS",
+   "kind": "scene",
+   "minus": "The next day the boots are back on. The elders say the steel is in the codex, the house’s book of law, and the codex doesn’t bend for anyone.",
+   "plus": "The next day the boots are back on. The elders say the boots of iron are in the codex, the house’s book of law, and the codex doesn’t bend for anyone."
+  },
+  {
+   "id": "D11",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 193,
+   "sec": "castLife.khan.invites · what Khan asks you to do tonight",
+   "kind": "mail:khan",
+   "minus": "INVITE: Khan’s making milk tea, the salty Mongolian kind, on a hot plate that’s completely against dorm rules, and there are two bowls out. ⟨tea · Room 214⟩",
+   "plus": "INVITE: Khan’s making milk tea, the salty Mongolian kind, for both of you! ⟨tea · Room 214⟩"
+  },
+  {
+   "id": "D12",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 70,
+   "sec": "luft.y2.coronation · ZUGZWANG",
+   "kind": "scene",
+   "minus": "konig: That’s the most Königsstätten thing you’ve ever said.\n  For the first time in two years, you hear her laugh. It lasts about a second.⟨fail · fracture +8⟩",
+   "plus": "konig: Ha. Aha. I see.\n  For the first time in two years, you hear her laugh. It lasts about a second."
+  },
+  {
+   "id": "D13",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 137,
+   "sec": "luft.end.acknowledged · ACKNOWLEDGED",
+   "kind": "scene",
+   "minus": "SUB: Middle honor. The house took you back, though not all the way.",
+   "plus": "SUB: And I don’t regret sacrificing my honor for her. A blessing worth more than the goddesses could give."
+  },
+  {
+   "id": "D14",
+   "file": "6_dec20_konig_mail_invites.md",
+   "idx": 39,
+   "sec": "Parcae",
+   "kind": "mail:parcae",
+   "minus": "Shakur asked me today who I talk to the most. / I said nobody. Don’t make it weird.",
+   "plus": "Shakur asked me today who I talk to the most. / It’s you, surprisingly! Yay!"
+  },
+  {
+   "id": "D15",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 248,
+   "sec": "castLife.manowar.mail · Man O' War's keitai mail",
+   "kind": "mail:manowar",
+   "minus": "MAIL: your roommate prayed at the vending machine for TEN MINUTES",
+   "plus": "MAIL: your roommate prayed at the vending machine for like ten minutes dude"
+  },
+  {
+   "id": "D16",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 130,
+   "sec": "luft.end.usurper · ZUGZWANG",
+   "kind": "scene",
+   "minus": "She hands you the ring on its chain, your stepmother’s ring, the one she’s worn around her neck since the funeral. She looks you in the eye the whole time, the way she was raised to.\n  konig: You beat me twice, in front of everyone. I wanted you to have cheated. You didn’t.\n  player: Thank you, Zugzwang.",
+   "plus": "She hands you the ring on its chain, your stepmother’s ring, the one she’s worn around her neck since the funeral. She looks you in the eye the whole time, the way she was raised to. Her face was sad, almost. This was meant to be her finale, but you ripped it away.\n  konig: You… deserve this.\n  player: Thank you, Koni’."
+  },
+  {
+   "id": "D17",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 282,
+   "sec": "hubModel · hub buttons",
+   "kind": "ui",
+   "minus": "Bars, betting halls and pachinko. Easy to find trouble here.\n  Betting halls, pachinko and back alleys. Easy to find trouble here.",
+   "plus": "Bars and betting halls. Easy to find trouble here.\n  Betting halls and bars. Easy to find trouble here."
+  },
+  {
+   "id": "D18",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 178,
+   "sec": "luft.depr.edge.alarm · SIX O'CLOCK",
+   "kind": "scene",
+   "minus": "It burns going down. After a minute the sand starts draining out of your arms, not all of it, but enough to get your boots on.⟨if: Khan sleeps here, half the time · suspicion Khan +1 (she says nothing yet)⟩\n  Khan comes back from the showers and stops in the doorway with the towel still on her head. She sniffs, once, and looks at your toothbrush mug the whole time she’s drying her hair, without a word, and Khan always has a word, so you brush your teeth for five minutes straight.",
+   "plus": "It burns going down. After a minute the sand starts draining out of your arms, not all of it, but enough to get your boots on.\n  Khan comes back from the showers and stops in the doorway with the towel still on her head. She sniffs, once, and looks at your toothbrush mug the whole time she’s drying her hair, without a word. She simply hums, staring behind her suddenly as if a friend started talking to her. She murmurs, ‘I know.’, before continuing on with her day. Gossip with her spiritual friend, or whatever. It gets under your skin."
+  },
+  {
+   "id": "D19",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 277,
+   "sec": "FACILITY · training facilities",
+   "kind": "ui",
+   "minus": "Mock press conferences, with a first-year playing the reporter. You practice smiling, and you practice not answering, and you hate every second of the smiling.\n  A fan event, and a line out the door of people who want to shake your hand and tell you about their cousin who also runs.",
+   "plus": "Mock press conferences, with a first-year playing the reporter. She kind of sucks at it.\n  A fan event where you realize you have a surprising amount of oshi-admirers."
+  },
+  {
+   "id": "D20",
+   "file": "1_dec14_docx_edits.md",
+   "idx": 181,
+   "sec": "luft.depr.edge.machine · BEHIND DORMITORY B",
+   "kind": "scene",
+   "minus": "Three. Four. You line the empties up on the step. Somewhere in the fourth you start crying, not about anything, it just leaks out of you, and you keep drinking right through it.⟨FLORA_SEES⟩⟨if: Khan sleeps here, half the time · suspicion Khan +1 (she says nothing yet)⟩",
+   "plus": "Three. Four. You line the empties up on the step. Somewhere in the fourth you start crying, not about anything, it just leaks out of you, and you keep drinking right through it. They’re ugly sobs, and you have to wipe your tears and face before going back to the dormitories."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "DS1",
+   "f": "of_expatriation.txt",
+   "a": 305,
+   "b": 312,
+   "n": 132,
+   "q": 5,
+   "qr": 0.3712121212121212,
+   "v1": 0,
+   "cal": 0,
+   "bad": false,
+   "lines": [
+    914,
+    915,
+    916,
+    917,
+    918,
+    919,
+    920,
+    921,
+    922,
+    923,
+    924,
+    925
+   ],
+   "text": "…\nHaneda Airport was loud in the way large places are, with its announcements bleating overhead, suitcase wheels thundering across the tile, and a child crying somewhere in the distance. Lüft stood in the middle of it with her bag at her feet and her passport in hand.\n“It’s a lot,” she admitted.\n“But?”\n“But it’s just noise.”\n“A hypothesis confirmed!” Host declared, loudly enough that three travelers turned. She had insisted on coming as far as the security line, in her miniature top hat and a trench coat that was two sizes too large. “Now. Your flight leaves in forty minutes, your race is in three days, and you will not, under any circumstances, let anyone in Baden-Baden-Bullshit tell you that Japan has soft turf.”\n“It does have softer turf.”"
+  },
+  {
+   "id": "DS2",
+   "f": "of_expatriation.txt",
+   "a": 141,
+   "b": 147,
+   "n": 110,
+   "q": 5,
+   "qr": 0.6363636363636364,
+   "v1": 0,
+   "cal": 44,
+   "bad": false,
+   "lines": [
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    592,
+    593
+   ],
+   "text": "“…That’s not fair,” Lüft whispered. “You’re supposed to tell me not to quit.”\n“I’d never. That’s not my job! I’m a radio host, benefactor. Not a trainer.” A pause, and then, lighter, “But I’ll tell you what I deduced today. You said ‘I can’t’ four times in the last minute. Not once did you say ‘I don’t want to.’ Those are very different sentences, you know!”\nLüft was quiet for a long time. The courtyard lamps flickered on outside, one by one, as night sprawled over the academy.\n“…Five in the morning,” she said at last, muffled against the gray of Host’s shirt.\n“Five in the morning.”\n“I hate you.”"
+  },
+  {
+   "id": "DS3",
+   "f": "fanfiction.txt",
+   "a": 52,
+   "b": 58,
+   "n": 126,
+   "q": 5,
+   "qr": 0.25396825396825395,
+   "v1": 0,
+   "cal": 17,
+   "bad": false,
+   "lines": [
+    257,
+    258,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269
+   ],
+   "text": "“This is seriously uncalled for from you.”\n“I’m sorry.”\n“Sorry isn’t a one-all fix. You’re going to have to make up for this, Glasse.”\n“I know, Coco’. I really…”\nA pause, resumed by a small whimper from Glasse as her head bent down and away from Cocon. Cocon finally looked at her after the sound, laying her eyes on the sort of ‘wet sad puppy’ posture that her partner had. She almost presumed it an act, but threw that thought away with a bit of critical thinking. Glasse did love her, and did respect her wishes as much as possible, so there would be little reason this breaking of a deal came from malice. Lowering her voice further, she prodded without much vigor.\n“‘Really’, what..?”"
+  }
+ ]
+}

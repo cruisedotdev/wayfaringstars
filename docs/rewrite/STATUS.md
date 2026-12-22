@@ -10,7 +10,7 @@ All 75 scripts are written, reviewed and pass the build check: 11362/11362 origi
 3. `build.mjs --check` and lint,
 4. INVENTED.md → APPENDIX.html,
 5. build, then print the PDF (docs/rewrite/WAYFARING_STARS_REWRITE_SCRIPT.pdf) and the Word file (.docx).
-The study PDF is separate: `sh docs/rewrite/tools/render_study.sh`.
+The study PDF is separate: `sh docs/study/tools/render_study.sh`.
 
 ## Round two (Dec 14)
 The author edited the DOCX (331 places, saved 18:14) and sent three complaints: too many similes and metaphors, random events too "out there", dialogue that doesn't flow. What happened:

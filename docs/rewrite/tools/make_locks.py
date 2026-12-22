@@ -3,7 +3,7 @@
 
 Run right after import_docx.py, giving it a copy of the scripts from BEFORE the import.
 Every line that the import changed or added is the author's. Their original in-game lines
-(corpus/in_game_edits.txt) are added too. Existing locks are kept (merged), so earlier
+(docs/study/corpus/in_game_edits.txt) are added too. Existing locks are kept (merged), so earlier
 rounds stay locked.
 
 usage: make_locks.py SCRIPTS_BEFORE_IMPORT_DIR
@@ -18,7 +18,7 @@ def main():
     before = sys.argv[1]
     sdir = os.path.join(BASE, 'scripts')
     table = {e['id']: e for e in json.load(open(os.path.join(BASE, 'idtable.json'), encoding='utf8'))}
-    edits = open(os.path.join(BASE, 'corpus', 'in_game_edits.txt'), encoding='utf8').read()
+    edits = open(os.path.join(BASE, '..', 'study', 'corpus', 'in_game_edits.txt'), encoding='utf8').read()
     path = os.path.join(BASE, 'locks.json')
     locks = json.load(open(path, encoding='utf8')) if os.path.exists(path) else {}
     for f in sorted(os.listdir(sdir)):

@@ -6,10 +6,10 @@ You are NOT editing the game code. You write a **script file** in a fixed format
 
 ## Read first, in this order (all of it; don't skim)
 
-1. `/home/sewpy/IdeaProjects/wayfaringstars/docs/WRITING_STUDY.md`: the study, and the law for this job. Read it all except Appendix A, which is optional. Sections 4–12, 14 and 16 matter most. Section 14 holds four rounds of graded test excerpts, the judges' ruling (14.3), a ban list (14.4) and two model scenes (14.5). Those model scenes are the bar to clear.
+1. `/home/sewpy/IdeaProjects/wayfaringstars/docs/study/v1/WRITING_STUDY.md`: the study, and the law for this job. Read it all except Appendix A, which is optional. Sections 4–12, 14 and 16 matter most. Section 14 holds four rounds of graded test excerpts, the judges' ruling (14.3), a ban list (14.4) and two model scenes (14.5). Those model scenes are the bar to clear.
 1b. `/home/sewpy/IdeaProjects/wayfaringstars/docs/rewrite/CONTINUITY.md`: shared facts (dorms, rooms, ages, timeline, who knows what). Check every fact you state against it. If your source file contradicts it, follow the source file and mention the clash in your Notes.
 2. `/home/sewpy/IdeaProjects/wayfaringstars/docs/rewrite/SCRIPT_FORMAT.md` — the output format. Follow it exactly.
-3. The author's own writing, for your ear, in `/home/sewpy/IdeaProjects/wayfaringstars/docs/rewrite/corpus/`. Read `in_game_edits.txt`, `agnes_flora_entry.txt`, `fanfiction.txt`, and the first half of `of_expatriation.txt` (up to about "Ofcourse, Host knows only a partial bit"). For how the author talks casually, skim `/tmp/claude-1000/s/726659139648/scratchpad/corpus/chat_messages.txt` (temporary; it is not kept in the repo).
+3. The author's own writing, for your ear, in `/home/sewpy/IdeaProjects/wayfaringstars/docs/study/corpus/`. Read `in_game_edits.txt`, `agnes_flora_entry.txt`, `fanfiction.txt`, and the first half of `of_expatriation.txt` (up to about "Ofcourse, Host knows only a partial bit"). For how the author talks casually, skim `/tmp/claude-1000/s/726659139648/scratchpad/corpus/chat_messages.txt` (temporary; it is not kept in the repo).
 4. `/home/sewpy/IdeaProjects/wayfaringstars/docs/CONTENT_GUIDE.md` — so you understand beats, choices, conditions, pools.
 5. Your source file(s) in full, and their ID table(s) in `/home/sewpy/IdeaProjects/wayfaringstars/docs/rewrite/tables/<CODE>.tsv` (ID, key, original text).
 

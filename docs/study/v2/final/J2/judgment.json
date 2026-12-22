@@ -1,0 +1,376 @@
+{
+ "edits": {
+  "F01": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 adds to the line the way the author did, saying bluntly that the head still hurts. 3 changes nothing, and 2 cuts the sentence the author built on."
+  },
+  "F02": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "Neither makes the earnest 'check on her, please'. 2 turns concern into a chirpy invitation with '!! :)', so leaving it alone is nearer."
+  },
+  "F03": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "The author only removed 'Charisma helps'. 2 changes nothing, while 1 keeps that tag and also makes the description more mechanical."
+  },
+  "F04": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 goes loud, silly and exclamatory, as the author did with 'I have no nose!'. 1 leaves the composed guessing bit in place."
+  },
+  "F05": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "The author only dropped 'by FAX???'. 1 keeps the fax and bolts on a new money joke, so the untouched 2 is closer."
+  },
+  "F06": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "None makes the swap to Eureka being teased and not minding. 2 at least trims, 1 is unchanged, and 3 piles another quip on the Khan joke the author threw out."
+  },
+  "F07": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author let the stairs fade into the past. 2 makes them a burden she is still guarding, so no change is better."
+  },
+  "F08": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 drops 'Don't make it weird' and pushes the confession rawer and more helpless, with swearing. 1 is unchanged."
+  },
+  "F09": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 adds Linder's own personal faith in her, which is the nearest to 'The Duchess I know'. 3 is unchanged, and 2 pads out the same aphorism with a soft 'please'."
+  },
+  "F10": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 and 3 add the swearing the author wanted, though neither adds the 'wasn't flashy' complaint, and 1's placement is the more natural. 2 is unchanged."
+  },
+  "F11": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 drops the personifying second sentence for a plain sensory fact. 2 also drops it but writes new mood text, and 1 keeps what the author cut."
+  },
+  "F12": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 gets rid of 'It took all afternoon', though it swaps in a new jab where the author only cut. 3 is unchanged, and 2 cuts the wrong part and keeps the tag."
+  },
+  "F13": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 adds emphatic insistence after the line, the same purpose as 'I swear'. 1 is unchanged."
+  },
+  "F14": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 turns the third line toward the player, as the author's posse line does, although it keeps the shower joke. 1 is unchanged."
+  },
+  "F15": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "The author kept the 'needs a witness' setup and added a shrugging aside. 2 and 3 flatten the setup into 'wants to show you', so 1 is safest."
+  },
+  "F16": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 adds profanity and volume, which is what 'Flashy as fuck' does. 1 only adds an exclamation mark, and 2 is unchanged."
+  },
+  "F17": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 gives Linder visible, uncharacteristic emotion, which is the author's point. 2 says it in a stock line, and 3 is unchanged."
+  },
+  "F18": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "2 at least shows her face going red, though it makes the speeches bigger where the author made her stammer and shrink. 1 only tweaks and plains a few phrases, and 3 is unchanged."
+  },
+  "F19": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author appended a wry nudge at the player. 2 only recasts the syntax, so the unchanged 1 is as close or closer."
+  },
+  "F20": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 removes 'won't say which', which the author reversed. 3 and 1 keep it, and 1 also rewrites the opening for no reason."
+  },
+  "F21": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 adds the eager dating follow-up, close to 'would we be a good couple'. 3 only slips in 'lowk', and 2 is unchanged."
+  },
+  "F22": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 turns the friendship line into a crude complaint about how loud Khan is, the author's move. 3 and 2 keep the friendly beat."
+  },
+  "F23": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "The author only cut 'Go to bed'. 2 also loses it but turns the compliment into 'She'd kick your ass' and adds shouting, so 1 is nearer."
+  },
+  "F24": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 replaces the retreating 'nvm' with a way forward, though more pushy than 'if y wanna'. 1 is unchanged."
+  },
+  "F25": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 picks up the mocking laugh the author gave the voice. It misses the player getting up, but 2 changes nothing."
+  },
+  "F26": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 turns up the volume and swearing, which suits the added catchphrase better than nothing. 1 is unchanged."
+  },
+  "F27": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 makes the same switch to first-person retrospect. 3 does too but drops the content, and 2 is unchanged."
+  },
+  "F28": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 drops the kaomoji and lowercase and goes formal and dramatic, like the author's version. 3 gets the capitals but keeps the sulk and adds 'Stupid!', and 1 is unchanged."
+  },
+  "F29": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 and 3 both cut the quirky girl clause. 2 stays plain, while 3 puts a new quip back with 'Ouch'."
+  },
+  "F30": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "The author went crude but reassuring. 1 turns it into an insult, so the unchanged 2 is safer, although 1 does share some of the bluntness."
+  },
+  "F31": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 replaces 'nvm' with a forward demand, the same kind of change as 'let me study you'. 1 is unchanged."
+  },
+  "F32": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 cuts the sock punchline and names her mental state plainly, as 'dissasociating' does. 3 only cuts, and 2 keeps the gag."
+  },
+  "F33": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 adds a warm narrator judgement, a small piece of the author's addition. 1 is unchanged, and 2 sours an ending the author made pleased."
+  },
+  "F34": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "The author only added an excited opener. 1 is unchanged, 2 fiddles with punctuation and wording, and 3 throws out 'Isn't that silly?'."
+  },
+  "F35": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 and 1 replace the figurative 'find a rhythm' with a literal position, as the author did. 1 reads more like a stat tooltip, and 2 is unchanged."
+  },
+  "F36": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 is essentially the author's line with the article repaired. 2 is close behind, and 3 is unchanged."
+  },
+  "F37": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "The author kept the hopeful plain phrasing and only made the outcome concrete. 1 and 2 turn it into odds language, so the unchanged 3 beats them."
+  },
+  "F38": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "3 drops the cute 'wrong order' flourish and ends on a blunt remark. 1 is unchanged, and 2 keeps the flourish and adds more."
+  },
+  "F39": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "None swaps the singing for a scowl. 3 is untouched, 1 changes the spelling the author kept, and 2 adds a new event."
+  },
+  "F40": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 adds the same swear in almost the same place. 2 is unchanged."
+  }
+ },
+ "scenes": {
+  "FS1": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "p": {
+    "1": 0.04,
+    "2": 0.04,
+    "3": 0.88
+   },
+   "why": "3 reads like an unrevised human draft: 'our favorite from the Satsuki ... is the clear favorite', 'the URA live, folks! We're coming at you', and narration run straight on after a quoted line. 2 and 1 are tidier, with neat beats such as 'That's hardly even a bet!' and 'Damn. They'd said her name.' Note that version 3 also carries a stray page number ('8 \"Lüft?') that looks like a PDF extraction leak. It gives the answer away apart from the style, so this item is contaminated; on writing alone I would still put 3 first, at about 0.7."
+  },
+  "FS2": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "p": {
+    "3": 0.82,
+    "1": 0.12,
+    "2": 0.05
+   },
+   "why": "3 piles up images the way the author does: 'came on like a tidal wave', 'wrapped its grimed fingers around her ankles', 'tumbling, tumbling', 'No, no, no' and 'silent war cry'. 1 has a polished rhetorical build ('There was stone. Step after step after step'), and 2 has a sly construction, 'decided ... in the time it took to decide it', that is unlike the author."
+  },
+  "FS3": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "p": {
+    "3": 0.75,
+    "1": 0.15,
+    "2": 0.07
+   },
+   "why": "3 has the author's slightly off phrasing ('For the half of a second', 'Goddesses, damn it!', 'like a knife through cloth', 'palms flying toward her ears') and unhurried commentator lines. 1 is a good imitation but uses crisp fragments ('and it hurt. Goddesses, it hurt.'). 2 explains itself smoothly ('before she'd even noticed that she'd moved them')."
+  },
+  "FS4": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "p": {
+    "2": 0.95,
+    "1": 0.02,
+    "3": 0.01
+   },
+   "why": "2 is plainly the author: 'sat partially under the blanket hadn't realized', 'so intensely fed on watching', 'cheered out in applause', a lead-in ending 'praising,' and 'a beeline burst'. 1 and 3 are clean and cute ('nose just about touching the screen', 'kicking half of the blanket onto the floor'). Version 2 also has a stray page number, but the prose settles it without that."
+  },
+  "FS5": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.96,
+    "2": 0.02,
+    "3": 0.01
+   },
+   "why": "1 has the author's odd idiom and syntax: 'the inning at the gates', 'taken her prize of participating', 'Our featured racers come as', 'Flora–as mentioned,–'. 2 and 3 smooth this into snappy banter with punchlines ('On a very big shelf', 'That's the scary part!')."
+  }
+ },
+ "general": "On edits, the good attempts do what the author does: cut the clever tag or quirky flourish, or make the feeling blunt and spoken aloud, with swearing, exclamations, plain statements of what a character or the narrator thinks, and concrete literal wording in place of figures. The weak ones change nothing, keep the quip and decorate around it, add a fresh quip, drift into game-stat phrasing, or push a character's usual voice louder where the author let her go sincere or flustered. On scenes, the author's versions are loose and slightly unidiomatic, over-full and sincere, while the imitations are cleaner, rhythmically controlled and end on neat punchlines."
+}

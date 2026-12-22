@@ -8,7 +8,7 @@ The author read the rewrite script and started editing it. Their edits are alrea
 
 ## Read first, in this order
 
-1. `docs/WRITING_STUDY.md` **section 17** (all of it). It's built from the author's own edits, and it wins over everything older.
+1. `docs/study/v1/WRITING_STUDY.md` **section 17** (all of it). It's built from the author's own edits, and it wins over everything older.
 2. The rest of the study only as needed: 6.0 (dialogue findings), 8 (voice sheets), 11 (punctuation), 16 (checklist).
 3. `docs/rewrite/SCRIPT_FORMAT.md` (the line format) and `docs/rewrite/CONTINUITY.md` section 0, including the new "author's DOCX edits" entry.
 4. `docs/rewrite/locks.json`: the lines you must not touch, per script file.

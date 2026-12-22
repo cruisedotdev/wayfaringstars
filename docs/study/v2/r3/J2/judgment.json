@@ -1,0 +1,199 @@
+{
+ "edits": {
+  "D01": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 drops the kaomoji and hearts and turns it into loud, plain, openly affectionate exclamations with an insult-like jab, which is what the author did (though it keeps too much of the dawn-prayer text). 3 cleans up similarly but is flatter and keeps the typo joke; 1 changes nothing."
+  },
+  "D02": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 makes the single fix the author made, joining the clauses with 'but'. 2 gets the contrast but rephrases more; 3 leaves the confusing full stop."
+  },
+  "D03": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 adds a narrator's aside about her trend-setting and crowd, the closest to sizing her up as the popular girl, though it keeps the footnote and misses her skill. 2 drops the footnote but 'creepy' dismisses her where the author gives her credit; 3 does nothing."
+  },
+  "D04": {
+   "rank": [
+    2,
+    1
+   ],
+   "why": "2 tacks a teasing insult onto the end, exactly the author's move ('you lazy bum'). 1 is unchanged."
+  },
+  "D05": {
+   "rank": [
+    1
+   ],
+   "why": "Only candidate; unchanged, so it misses the added insult."
+  },
+  "D06": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 keeps the swan-blessing gag and plainly trims the DESC, the author's direction on that line. 2 is unchanged; 1 removes the blessing and softens Khan into a sweet, timid moment, the opposite of the author's freakier, funnier ending."
+  },
+  "D07": {
+   "rank": [
+    1
+   ],
+   "why": "Only candidate; unchanged, misses the swap of 'yard' for 'Akademi'."
+  },
+  "D08": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 shortens the name to 'The roof' and the description toward bare plainness, dropping the star detail. 2 simplifies only the description and keeps mandarins in the name; 3 is unchanged."
+  },
+  "D09": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 turns the chicken report into a cheerful invitation to visit, which is the author's whole point. 2 is unchanged."
+  },
+  "D10": {
+   "rank": [
+    3,
+    1,
+    2
+   ],
+   "why": "The author only clarified 'steel' to 'boots of iron'. 3 at least adds no damage; 1 half-clarifies with 'branded steel' but appends editorializing, and 2 adds more moralizing without fixing the noun."
+  },
+  "D11": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 cuts the dorm-rule and two-bowls detail and states directly that the tea is for the two of you, keeping the salty Mongolian kind. 3 does the same but loses that detail; 1 is unchanged."
+  },
+  "D12": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 is the only one that makes Koenig's line and the laugh halting and awkward, though it over-explains. 3 is unchanged, and 1 keeps the quip while replacing a good narration line with a blunt feeling statement."
+  },
+  "D13": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 and 3 switch to the runner's own first-person voice, 1 staying closer to the original meaning; neither reaches the no-regrets, worth-it feeling the author wrote. 2 is unchanged."
+  },
+  "D14": {
+   "rank": [
+    1,
+    2
+   ],
+   "why": "1 flips the answer to 'you' with a loud, comic kicker, as the author did, though ruder and less sweet. 2 is unchanged."
+  },
+  "D15": {
+   "rank": [
+    2,
+    3,
+    1
+   ],
+   "why": "2 loosens it into casual teen speech ('bro', 'ur'), the purpose of the author's 'like ... dude'. 3 lowercases the shout but adds a new request; 1 is unchanged."
+  },
+  "D16": {
+   "rank": [
+    3,
+    2,
+    1
+   ],
+   "why": "3 makes Koenig's speech halting and uses 'Koni'', without turning the moment warm. 2 adds narration and the nickname but 'I'm proud of you' and the gift framing miss the author's sense of a stolen finale; 1 is unchanged."
+  },
+  "D17": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 trims the venue list to the author's exact first line and keeps the trouble sentence. 3 is unchanged; 2 cuts the sentence the author kept."
+  },
+  "D18": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "why": "1 replaces the tidy run-on ending with blunt interior unease, the closest to 'it gets under your skin', though none adds Khan talking to her spirit friend. 3 is unchanged; 2 flattens the good parts and only adds mild embarrassment."
+  },
+  "D19": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "why": "1 cuts the self-serious interiority and shortens both lines, leaving room for the author's lighter tone. 2 cuts less and keeps the hating; 3 is unchanged."
+  },
+  "D20": {
+   "rank": [
+    2,
+    1,
+    3
+   ],
+   "why": "The author kept the original whole and added a concrete ugly detail, so the untouched 2 is safest. 1 adds feeling but states it abstractly and cuts 'leaks out of you'; 3 only trims, the wrong direction."
+  }
+ },
+ "scenes": {
+  "DS1": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "p": {
+    "1": 0.34,
+    "2": 0.14,
+    "3": 0.2
+   },
+   "why": "1 has the author's habits in natural places: 'clattering upon the tile', 'she would mutter', 'Benefactor..!', 'those Baden-Baden folk', and a run-on of excited Host orders with an invented idiom ('so proud I could pop a lung'), though the tics are dense enough to be imitation. 3 opens with a generic AI-like line ('loud in the way large places are') and tidy call-and-response ('It's a lot' / 'But?'), with only 'Baden-Baden-Bullshit' feeling unpolished. 2 has a wry, British-neat narration ('seemed rather rude') the author does not use."
+  },
+  "DS2": {
+   "rank": [
+    1,
+    3,
+    2
+   ],
+   "p": {
+    "1": 0.55,
+    "2": 0.1,
+    "3": 0.17
+   },
+   "why": "1 has the looser, earnest cadence of the fiction: 'A pause, and then, lighter,', 'Those are very different sentences, you know!', 'as night sprawled over the academy', 'the gray of Host's shirt', and it ends quietly. 3 borrows surface tics ('upon the mattress', 'dude') but 'I host. I listen.' is too clipped. 2 is neat and explanatory ('in search of a time she had, and growing rather annoyed'), and 2 and 3 both land the same snappy 'hate it when you win' button."
+  },
+  "DS3": {
+   "rank": [
+    1,
+    2,
+    3
+   ],
+   "p": {
+    "1": 0.95,
+    "2": 0.01,
+    "3": 0.02
+   },
+   "why": "1 is full of idiosyncrasies an imitator would not invent: 'uncalled for from you', 'a one-all fix', 'A pause, resumed by a small whimper', 'the sort of ‘wet sad puppy’ posture', 'with a bit of critical thinking', 'prodded without much vigor'. 2 and 3 are clean, well-paced paraphrases with polished touches ('stolen pudding', 'hadn't peeked up to see if it was working')."
+  }
+ },
+ "general": "The good attempts do what the author does: cut ornament and self-serious interiority, say the feeling or the joke outright in casual, exclamatory speech (insults, 'dude', cheerful affection, halting speech for Koenig), and keep the line's comic or character point. The bad ones either change nothing, or move toward softer, moralizing or therapeutic narration ('It's cruel, really', 'I'm proud of you'). In the scenes, imitations are too tidy, with crisp beats, neat closing buttons and borrowed tics, while the author's prose is wordier, slightly off-idiom and willing to over-explain a character's reasoning."
+}
