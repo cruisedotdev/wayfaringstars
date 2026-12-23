@@ -6,6 +6,7 @@ import { lengthsShort, ordinal, marginText } from '../engine/util.js';
 import { qteWidget } from './qte.js';
 import { hearsNoise } from '../engine/qte.js';
 import { sfx } from './sfx.js';
+import { choiceOf, choiceKey, keyed } from './keys.js';
 
 // Lane strip width in characters: fits the window (≈7.8px per glyph at 13px, ~34 chars of labels).
 const laneWidth = (el) => Math.max(10, Math.min(44, Math.floor((el.clientWidth || 640) / 7.9) - 36));
@@ -129,11 +130,11 @@ export class RaceView {
       };
       const grid = h('div.tactics', options.map((o, i) => h(`button.btn${o.reckless ? '.reckless' : ''}`, { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(o), title: o.locked ? o.reason : o.desc },
         o.odds != null ? h('span.to', `${Math.round(o.odds * 100)}%`) : null,
-        h('span.tl', h('span.k', `${i + 1}`), o.label),
+        h('span.tl', keyed(h('span.k'), () => choiceKey(i + 1)), o.label),
         h('span.td', o.locked ? `LOCKED: ${o.reason}` : o.desc))));
       const onKey = (e) => {
         if (modalOpen()) return;
-        const n = parseInt(e.key, 10);
+        const n = choiceOf(e);
         if (n >= 1 && n <= options.length && !options[n - 1].locked) { e.preventDefault(); pick(options[n - 1]); }
       };
       document.addEventListener('keydown', onKey);

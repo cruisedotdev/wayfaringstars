@@ -1,5 +1,6 @@
 // Tiny DOM helpers. No framework: h(tag, attrs, ...children).
 import { sfx } from './sfx.js';
+import { isKey } from './keys.js';
 
 export function h(tag, attrs, ...kids) {
   const [name, ...classes] = tag.split('.');
@@ -59,6 +60,22 @@ export function btn(label, onClick, opts = {}) {
   return b;
 }
 
+// The inner voice doesn't sit still: each letter drifts on its own slow loop.
+export function wobbly(text) {
+  const what = h('span.what.wobbly');
+  String(text).split(/(\s+)/).forEach((part, wi) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) { what.append(document.createTextNode(part)); return; }
+    const word = h('span.w');
+    [...part].forEach((ch, ci) => {
+      const k = wi * 7 + ci;
+      word.append(h('span.wob', { style: { '--d': `${(-((k * 0.37) % 3)).toFixed(2)}s`, '--t': `${(2.2 + ((k * 0.53) % 1.6)).toFixed(2)}s` } }, ch));
+    });
+    what.append(word);
+  });
+  return what;
+}
+
 // ── toasts & modals ──
 export function toast(text, kind = 'info', ms = 5200) {
   const root = $('#toasts');
@@ -87,7 +104,7 @@ export function modal(build, { dismissable = true } = {}) {
       document.removeEventListener('keydown', onKey, true);
       resolve(v);
     };
-    const onKey = (e) => { if (e.key === 'Escape' && dismissable) { e.stopPropagation(); close(null); } };
+    const onKey = (e) => { if (dismissable && isKey(e, 'back')) { e.preventDefault(); e.stopPropagation(); close(null); } };
     back.appendChild(h('div.modal', build(close)));
     if (dismissable) back.addEventListener('click', (e) => { if (e.target === back) close(null); });
     document.addEventListener('keydown', onKey, true);

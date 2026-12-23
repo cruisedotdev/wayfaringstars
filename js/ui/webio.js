@@ -1,6 +1,6 @@
 // WebIO: the browser implementation of the engine's io contract (see js/engine/flow.js).
 // Story scenes play 17776-style: big type, one beat per click, room to breathe.
-import { h, clear, win, btn, toast, modal, modalOpen, sleep, alertBox, confirmBox } from './dom.js';
+import { h, clear, win, btn, toast, modal, modalOpen, sleep, alertBox, confirmBox, wobbly } from './dom.js';
 import { renderHub } from './hub.js';
 import { RaceView } from './race.js';
 import { startRaceMusic } from './racemusic.js';
@@ -16,6 +16,7 @@ import { phaseLabel, dateLabel } from '../engine/calendar.js';
 import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
 import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
 import { sfx, effectSounds } from './sfx.js';
+import { isKey, choiceOf, keyName, keyed, choiceKey } from './keys.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -30,7 +31,9 @@ export class WebIO {
     this.race = null;
     this.renderTopbar();
     this._keys = (e) => {
-      if (e.key === 'Control') { if (e.type === 'keydown') { this.skip = true; this.flush(); } else this.skip = false; }
+      if (!isKey(e, 'skip', { loose: true })) return;
+      if (e.type === 'keyup') this.skip = false;
+      else if (!modalOpen()) { this.skip = true; this.flush(); }
     };
     document.addEventListener('keydown', this._keys);
     document.addEventListener('keyup', this._keys);
@@ -130,7 +133,8 @@ export class WebIO {
     requestAnimationFrame(() => { this.stage.scrollTop = this.stage.scrollHeight; });
   }
 
-  // Wait for the player to advance. Click/Space/Enter/→; Ctrl or SKIP fast-forwards; AUTO times out.
+  // Wait for the player to advance: a click or an `advance` key (keys.js); the `skip` key or SKIP
+  // fast-forwards; AUTO times out.
   waitAdvance(label = 'CONTINUE', force = false) {
     this.dirty = false;
     if (!force && (this.skip || this.settings.textMode === 'instant')) return Promise.resolve();
@@ -150,7 +154,7 @@ export class WebIO {
       const onClick = (e) => { if (e.target.closest('button, a, input, select, textarea')) return; done(); };
       const onKey = (e) => {
         if (modalOpen() || e.repeat && e.key !== 'Enter') return;
-        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); done(); }
+        if (isKey(e, 'advance')) { e.preventDefault(); done(); }
       };
       this.pending = done;
       this.stage.addEventListener('click', onClick);
@@ -172,7 +176,8 @@ export class WebIO {
 
   storyTools() {
     const auto = btn('AUTO', () => { this.auto = !this.auto; auto.classList.toggle('on', this.auto); if (this.auto) this.flush(); }, { cls: 'small' + (this.auto ? ' on' : ''), title: 'Advance automatically' });
-    const skip = btn('SKIP »', () => { this.skip = !this.skip; skip.classList.toggle('on', this.skip); if (this.skip) this.flush(); }, { cls: 'small', title: 'Fast-forward to the next choice (or hold Ctrl)' });
+    const skip = btn('SKIP »', () => { this.skip = !this.skip; skip.classList.toggle('on', this.skip); if (this.skip) this.flush(); }, { cls: 'small' });
+    keyed(skip, () => `Fast-forward to the next choice${keyName('skip') ? ` (or hold ${keyName('skip')})` : ''}`, 'title');
     this.skipBtn = skip;
     return h('div.story-tools', auto, skip);
   }
@@ -308,12 +313,12 @@ export class WebIO {
         if (o.locked && o.lockStyle === 'inner') return innerLockButton(i, o, meta, me);
         if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
         return h('button.btn', { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(i) },
-          h('span.k', `${i + 1}`), o.text, o.tag ? h(`span.vtag.${o.tagTone || 'other'}`, o.tag) : null, meta.length ? h('span.meta', meta.join(' · ')) : null);
+          keyed(h('span.k'), () => choiceKey(i + 1)), o.text, o.tag ? h(`span.vtag.${o.tagTone || 'other'}`, o.tag) : null, meta.length ? h('span.meta', meta.join(' · ')) : null);
       });
       box.append(...buttons);
       const onKey = (e) => {
         if (modalOpen()) return;
-        const n = parseInt(e.key, 10);
+        const n = choiceOf(e);
         if (!(n >= 1 && n <= options.length)) return;
         e.preventDefault();
         if (!options[n - 1].locked) pick(n - 1);
@@ -352,6 +357,7 @@ export class WebIO {
     this.scrollDown();
     w.start();
     const out = await w.promise;
+    for (const t of spec.intro || []) this.record({ s: 'dim', t });
     this.record({ s: 'qte', t: spec.caption, r: w.label, tone: w.tone });
     this.dirty = true;
     return out;
@@ -550,28 +556,12 @@ function transcriptLine(r) {
 
 export { alertBox, sleep };
 
-// The inner voice doesn't sit still: each letter drifts on its own slow loop.
-function wobbly(text) {
-  const what = h('span.what.wobbly');
-  String(text).split(/(\s+)/).forEach((part, wi) => {
-    if (!part) return;
-    if (/^\s+$/.test(part)) { what.append(document.createTextNode(part)); return; }
-    const word = h('span.w');
-    [...part].forEach((ch, ci) => {
-      const k = wi * 7 + ci;
-      word.append(h('span.wob', { style: { '--d': `${(-((k * 0.37) % 3)).toFixed(2)}s`, '--t': `${(2.2 + ((k * 0.53) % 1.6)).toFixed(2)}s` } }, ch));
-    });
-    what.append(word);
-  });
-  return what;
-}
-
 // A choice your own head won't let you take. It looks like any other choice until the cursor is
 // on it: then a grey circle follows the pointer, and inside it the text is you, talking yourself
 // out of it (the lockText, in the inner voice's hand).
 function innerLockButton(i, o, meta, me) {
   const btn = h('button.btn.inner-lock', { type: 'button', 'aria-disabled': 'true', title: '' },
-    h('span.face', h('span.k', `${i + 1}`), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null),
+    h('span.face', keyed(h('span.k'), () => choiceKey(i + 1)), o.text, meta.length ? h('span.meta', meta.join(' · ')) : null),
     h('span.under', { 'aria-hidden': 'true' }, h('span.you', me?.short || 'YOU'), wobbly(o.reason)));
   const at = (x, y) => { btn.style.setProperty('--mx', `${x}px`); btn.style.setProperty('--my', `${y}px`); };
   btn.addEventListener('pointermove', (e) => {

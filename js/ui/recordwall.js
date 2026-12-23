@@ -15,6 +15,7 @@
 import { h, clear, win, btn, esc, modalOpen } from './dom.js';
 import { codex } from './store.js';
 import { sfx } from './sfx.js';
+import { isKey, keyName } from './keys.js';
 import { music } from './music.js';
 
 const SPIN = 3600;   // ms per turn at full speed (slow on purpose; a real LP turns in 1.8 s)
@@ -230,8 +231,8 @@ export function recordWall(app, { back, pickSlot, pickDifficulty, discs = [] }) 
   deck.addEventListener('pointerleave', () => { if (cur) untilt(cur); });
 
   function slotKey(e, it) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(it); return; }
-    const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (isKey(e, 'wallPick')) { e.preventDefault(); e.stopPropagation(); choose(it); return; }
+    const k = isKey(e, 'wallNext') ? 1 : isKey(e, 'wallPrev') ? -1 : 0;
     if (k) { e.preventDefault(); items[(it.i + k + items.length) % items.length].slot.focus(); }
   }
 
@@ -462,9 +463,9 @@ export function recordWall(app, { back, pickSlot, pickDifficulty, discs = [] }) 
         full.dossier.length ? step(h('dl.dossier', full.dossier.map(([k, v]) => [h('dt', k), h('dd', v)]))) : null,
         step(h('div.dim.ri-found', `Endings found: ${seen} / ${full.endings.length}`)),
         step(h('div.ri-actions', btn('BEGIN', () => begin(it), { cls: 'on pixel' }))),
-      ], { cls: 'ri', tools: btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: 'Put it back (Esc)' }) });
+      ], { cls: 'ri', tools: btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: `Put it back${keyName('back') ? ` (${keyName('back')})` : ''}` }) });
     }
-    const close = btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: 'Put it back (Esc)' });
+    const close = btn('✕', () => { if (!busy) request(() => putBack()); }, { cls: 'small', title: `Put it back${keyName('back') ? ` (${keyName('back')})` : ''}` });
     const top = [
       h('div.ri-name', { 'aria-label': full.name }),
       step(h('div.ri-title', full.title)),
@@ -514,7 +515,7 @@ export function recordWall(app, { back, pickSlot, pickDifficulty, discs = [] }) 
   const onKey = (e) => {
     if (!root.isConnected) { document.removeEventListener('keydown', onKey); return; }
     if (modalOpen()) return;
-    if (e.key === 'Escape' && cur && !busy) { e.preventDefault(); request(() => putBack()); }
+    if (isKey(e, 'back') && cur && !busy) { e.preventDefault(); request(() => putBack()); }
   };
   document.addEventListener('keydown', onKey);
 

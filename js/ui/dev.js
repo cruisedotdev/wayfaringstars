@@ -1,6 +1,7 @@
-// Dev panel — enable with ?dev in the URL, toggle with the backtick key.
+// Dev panel — enable with ?dev in the URL, toggle with the backtick key (OPTIONS › KEYBINDS).
 // Edits apply to the live state; most changes show on the next hub render.
 import { h, clear, win, btn, toast } from './dom.js';
+import { isKey, keyName } from './keys.js';
 
 export function installDev(app) {
   const on = new URLSearchParams(location.search).has('dev');
@@ -39,6 +40,6 @@ export function installDev(app) {
       btn('close', toggle),
     ]));
   };
-  document.addEventListener('keydown', (e) => { if (e.key === '`') { e.preventDefault(); toggle(); } });
-  toast('Dev mode is on. Press ` for the panel.');
+  document.addEventListener('keydown', (e) => { if (isKey(e, 'dev')) { e.preventDefault(); toggle(); } });
+  toast(`Dev mode is on. ${keyName('dev') ? `Press ${keyName('dev')} for the panel.` : 'The panel has no key: OPTIONS, Keybinds.'}`);
 }

@@ -1,10 +1,11 @@
 // Persistence: settings, save slots (IndexedDB; gzip+base64 codes), export codes, codex.
 import { sfx } from './sfx.js';
 import { openDB, storageError } from './db.js';
+import { configureKeys } from './keys.js';
 const NS = 'wfs.';
 
 // ── settings ──
-const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true };
+const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true, keys: {} };
 export function loadSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(NS + 'settings') || '{}') }; } catch { return { ...DEFAULT_SETTINGS }; }
 }
@@ -14,6 +15,7 @@ export function applySettings(s) {
   document.body.classList.toggle('calm', !!s.calm);
   document.documentElement.style.setProperty('--story-fs', `${s.storySize}px`);
   sfx.configure(s);
+  configureKeys(s);
 }
 
 // ── compression ──

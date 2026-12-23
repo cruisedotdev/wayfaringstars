@@ -139,6 +139,8 @@ export default {
     calm: (game) => game.state.traits.includes('k_coldblood'),
     off: (game) => game.state.traits.includes('k_hollow'),
     raceBefore: (game, race) => race.grade === 'G1' || C.goalsThisYear(game).some((g) => g.race === race.id && !g.status),
+    // Over the blurred box, before the first one ever (the yard, in the prologue).
+    intro: ['My heart races.', 'My mother always told me to still myself.', 'It’s what makes a good woman. One who has strength.', 'My nervousness is not to be shown.'],
     captions: { race: 'You can hear your heart over the crowd.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
   },
   // The chess read before a G1 or a house race: a chess puzzle (engine/chess.js; features/chess.js).

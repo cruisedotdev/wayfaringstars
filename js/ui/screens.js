@@ -2,6 +2,7 @@
 import { h, clear, win, btn, modal, confirmBox, alertBox, toast } from './dom.js';
 import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings } from './store.js';
 import { recordWall } from './recordwall.js';
+import { keybinds } from './keybinds.js';
 import { isDiscPath, discIdOf, getDisc, listDiscs, importDiscFile, deleteDisc, discEntry, worldForDisc } from './shelf.js';
 
 // ── title: a drifting glyph nebula, white on black ──
@@ -42,7 +43,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.3'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.4'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -319,7 +320,7 @@ export function settingsScreen(app) {
     h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Music'), opt('music', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Voice ticks'), opt('voices', [[true, 'On'], [false, 'Off']])),
-    h('p.dim', { style: { fontSize: '12px' } }, 'Keys: Space/Enter/→ advance · 1–9 pick a choice · hold Ctrl to fast-forward · ` opens the dev panel (when enabled with ?dev).'),
+    keybinds(s, () => { saveSettings(s); applySettings(s); }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
 }
@@ -337,6 +338,10 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.1.4', notes: [
+    'added keybinds to OPTIONS, you can now change every key in the game',
+    'reworked the heartbeat tutorial in König\'s career',
+  ] },
   { version: '2.1.3', notes: [
     'ZUGZWANG KÖNIG\'S CAREER!!! more politics focused than racing!! have fun',
     'difficulties: Easy, Standard or Dynamic',

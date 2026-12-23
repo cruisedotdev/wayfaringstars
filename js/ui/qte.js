@@ -4,6 +4,7 @@
 // open or the tab is hidden. Static plays the whole time, following the bar under the marker: louder,
 // brighter and crackling faster as the wave climbs, near silent in the dead quiet gaps.
 import { h, modalOpen } from './dom.js';
+import { isKey, keyName, keyed } from './keys.js';
 import { TIER_LABEL, tierOf, levelAt } from '../engine/qte.js';
 import { sfx } from './sfx.js';
 
@@ -19,10 +20,13 @@ export function qteWidget(spec, stage) {
   const fill = h('i');
   const secs = h('span.qte-secs', `${(ms / 1000).toFixed(1)}s`);
   const res = h('div.qte-res', { role: 'status' });
-  const hint = spec.first
-    ? 'Press Space or click when the sound under the line is at its quietest. The flat gaps are silence.'
-    : 'Space or click';
-  const el = h('div.qte', h('div.qte-cap', spec.caption), canvas, h('div.qte-foot', h('div.qte-time', fill), secs), h('div.qte-hint', hint), res);
+  const hint = () => {
+    const k = keyName('noise');
+    return spec.first
+      ? `${k ? `Press ${k} or click` : 'Click'} when the sound under the line is at its quietest. The flat gaps are silence.`
+      : k ? `${k} or click` : 'Click';
+  };
+  const el = h('div.qte', h('div.qte-cap', spec.caption), canvas, h('div.qte-foot', h('div.qte-time', fill), secs), keyed(h('div.qte-hint'), hint), res);
 
   let resolve;
   const promise = new Promise((r) => { resolve = r; });
@@ -95,7 +99,7 @@ export function qteWidget(spec, stage) {
     finish({ t: Math.min(ms - 1, t + extra) });
   };
   const onKey = (e) => {
-    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (!isKey(e, 'noise', { loose: true })) return;
     if (modalOpen()) return;
     e.preventDefault();
     e.stopPropagation();

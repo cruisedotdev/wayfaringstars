@@ -95,6 +95,9 @@ if (board && !stage.querySelector('.chess-promo') && Math.random() < 0.9) {
   const mine = [...board.querySelectorAll('.cb-sq.mine')];
   if (mine.length) { const s = pick(mine); press(s); return 'chess:pick ' + s.dataset.sq; }
 }
+// The first heartbeat stops until its side is pressed.
+const pop = document.querySelector('.heart-pop');
+if (pop) { document.dispatchEvent(new KeyboardEvent('keydown', { key: /Press Q/.test(pop.textContent) ? 'q' : 'e' })); return 'heart:' + pop.textContent; }
 const btns = vis(stage);
 if (btns.length && Math.random() < 0.8) { const b = pick(btns); b.click(); return 'btn:' + b.textContent.trim().slice(0, 30); }
 stage.click();

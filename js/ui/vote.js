@@ -3,7 +3,8 @@
 // ("House Beowulf → For", each name replacing the last) and each seat takes its colour: cream green
 // for, cream red against, cream yellow abstaining. The Head's chair sits in the middle and only
 // lights on a tie. Click (or a key) to skip to the count.
-import { h } from './dom.js';
+import { h, modalOpen } from './dom.js';
+import { isKey } from './keys.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, ...kids) => {
@@ -82,7 +83,7 @@ export function voteWidget(spec, { instant = false, sound = null } = {}) {
   };
   // (Stopped here: the click that skips the count mustn't also be the one that moves the story on.)
   const onClick = (e) => { e.stopPropagation(); finish(); };
-  const onKey = (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); finish(); } };
+  const onKey = (e) => { if (!modalOpen() && isKey(e, 'voteSkip')) { e.preventDefault(); finish(); } };
   const step = () => {
     if (done) return;
     if (i >= spec.seats.length) { timer = setTimeout(finish, 420); return; }

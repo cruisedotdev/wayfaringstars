@@ -2,10 +2,17 @@
 // heart sits in the middle of the box. Its two halves are the tides: each beat is one half rolling
 // in from its side, the first of each pair (lub) the left half from the left, the second (dub) the
 // right half from the right, faster and faster for a few seconds, then it stops. Press that side as
-// the half lines up with the heart: Q, A or ← for the left; E, D or → for the right; or tap that half
-// of the box. A beat let past, the wrong side, or a press with no beat near is a miss. The clock
+// the half lines up with the heart: Q, A or ← for the left; E, D or → for the right (the defaults:
+// keys.js); or tap that half of the box. A beat let past, the wrong side, or a press with no beat near is a miss. The clock
 // pauses while a modal is open or the tab is hidden.
-import { h, modalOpen } from './dom.js';
+//
+// The first one ever (spec.first) teaches itself. If the career has opening lines (spec.intro), the
+// box starts blurred black with one line at a time wobbling over it; a click, Enter or Space moves on.
+// Then the first left half and the first right half each stop just short of the heart, the screen
+// goes dark but for a light on that half, and a small popup says what to press. Pressing it lands
+// the beat; nothing else counts, for or against, until both are done.
+import { h, modalOpen, wobbly } from './dom.js';
+import { isKey, keyName, keyed } from './keys.js';
 import { sfx } from './sfx.js';
 
 const HEIGHT = 132;
@@ -13,9 +20,11 @@ const LEAD = 1400;    // ms a tide takes from the edge to the heart
 const R = 30;         // the heart at rest: half its width
 const LW = 4;         // line width, heart and tides
 const ARM_MS = 300;   // presses this early are the click that advanced the last line
+const HOLD_MS = 80;    // the tutorial stops each half this long before it lines up
+const LIGHT_R = 104;  // the tutorial's light: its radius in px
+const LANES = ['heartLeft', 'heartRight'];
+const teachText = (lane) => { const k = keyName(LANES[lane]); return `Press ${k ? `${k} or ` : ''}the ${lane ? 'right' : 'left'} side of your screen.`; };
 const COL = { line: '#cfcfcf', dim: '#4a4a4a', ghost: '#1c1c1c', fg: '#e8e8e8', hit: '#d4f2cc', miss: '#ffb3a6', heart: '#ffffff' };
-const LEFT = new Set(['q', 'a', 'arrowleft']);
-const RIGHT = new Set(['e', 'd', 'arrowright']);
 
 // A heart as a path, centered on (x, y), r = half its width. (Vertically centered: the notch at
 // y − 0.6r, the point at y + 0.6r… the lobes reach about y − 0.95r.)
@@ -48,10 +57,8 @@ export function heartWidget(spec, stage) {
   const canvas = h('canvas.heart-box', { height: HEIGHT, 'aria-hidden': 'true' });
   const count = h('span.heart-count', `0 / ${beats.length}`);
   const res = h('div.heart-res', { role: 'status' });
-  const hint = spec.first
-    ? 'Your heart beats in pairs. Each half of it rolls in from its side. Press ← (or Q) as the left half lines up with the heart, → (or E) as the right half does. Or tap that side. Mashing counts against you.'
-    : '← Q  ·  E →';
-  const el = h('div.heart', h('div.heart-cap', spec.caption), canvas, h('div.heart-foot', h('span.heart-keys', hint), count), res);
+  const wrap = h('div.heart-wrap', canvas);
+  const el = h('div.heart', h('div.heart-cap', spec.caption), wrap, h('div.heart-foot', keyed(h('span.heart-keys'), () => `← ${keyName('heartLeft')}  ·  ${keyName('heartRight')} →`), count), res);
 
   let resolve;
   const promise = new Promise((r) => { resolve = r; });
@@ -64,6 +71,13 @@ export function heartWidget(spec, stage) {
   let played = 0;     // beats whose sound has played
   let flash = null;   // { side, ok, at }
   let pulse = -1e9;   // time of the last beat sound
+  const intro = spec.first ? [...(spec.intro || [])] : [];   // opening lines still to come
+  let veil = null;    // the blurred cover while they play
+  let lineAt = 0;     // when the line on it came up
+  // The first left beat and the first right beat, still to be taught.
+  let teach = spec.first ? [0, 1].map((l) => beats.find((b) => b.lane === l)).filter(Boolean) : [];
+  let held = null;    // the beat the tutorial is stopped on
+  let light = null;   // { dark, pop }: the darkness with a hole in it, and the popup
   const widget = { el, promise, label: '', tone: '' };
 
   const g = canvas.getContext('2d');
@@ -92,9 +106,9 @@ export function heartWidget(spec, stage) {
     g.fillStyle = COL.dim;
     g.font = '12px "DejaVu Sans Mono", monospace';
     g.textAlign = 'left';
-    g.fillText('◂ Q', 16, 18);
+    g.fillText(`◂ ${keyName('heartLeft')}`, 16, 18);
     g.textAlign = 'right';
-    g.fillText('E ▸', W - 16, 18);
+    g.fillText(`${keyName('heartRight')} ▸`, W - 16, 18);
     // Where the halves have to land: the heart at rest, faint.
     heartPath(g, cx, mid, R);
     g.lineWidth = LW;
@@ -137,13 +151,75 @@ export function heartWidget(spec, stage) {
     g.globalAlpha = 1;
   };
 
-  const finish = () => {
-    if (over) return;
+  // ── the first time: her lines over the blurred box ──
+  const nextLine = () => {
+    if (veil && performance.now() - lineAt < ARM_MS) return;
+    const text = intro.shift();
+    if (text == null) {
+      veil.cover.remove();
+      veil.adv.remove();
+      veil = null;
+      el.classList.remove('veiled');
+      pulse = -1e9;
+      last = 0;
+      return;
+    }
+    if (!veil) {
+      veil = { cover: h('div.heart-veil', { role: 'status' }), adv: h('div.adv', 'CONTINUE') };
+      wrap.append(veil.cover);
+      document.body.append(veil.adv);
+      el.classList.add('veiled');
+    }
+    lineAt = performance.now();
+    veil.cover.replaceChildren(h('div.heart-line', { 'aria-label': text }, wobbly(text)));
+    sfx.play('narr');
+  };
+
+  // ── the first time: stopped on a beat, with a light on it ──
+  const aim = () => {
+    const rect = canvas.getBoundingClientRect();
+    const x = rect.left + canvas.clientLeft + W / 2 + (held.lane === 0 ? -1 : 1) * (HOLD_MS / LEAD) * (W / 2 - 24);
+    const y = rect.top + rect.height / 2;
+    light.dark.style.setProperty('--x', `${x}px`);
+    light.dark.style.setProperty('--y', `${y}px`);
+    const pw = light.pop.offsetWidth / 2 + 12;
+    light.pop.style.left = `${Math.max(pw, Math.min(window.innerWidth - pw, x))}px`;
+    const below = y + LIGHT_R + 10;
+    light.pop.style.top = `${below + light.pop.offsetHeight + 12 < window.innerHeight ? below : y - LIGHT_R - 10 - light.pop.offsetHeight}px`;
+  };
+  const hold = (b) => {
+    held = b;
+    light = {
+      dark: h('div.heart-dark', { 'aria-hidden': 'true', style: { '--lr': `${LIGHT_R}px` } }),
+      pop: keyed(h('div.heart-pop', { role: 'alert' }), () => teachText(b.lane)),
+    };
+    document.body.append(light.dark, light.pop);
+    document.body.classList.add('heart-held');
+    aim();
+  };
+  const letGo = () => {
+    if (!light) return;
+    const { dark, pop } = light;
+    pop.remove();
+    document.body.classList.remove('heart-held');
+    dark.classList.add('out');
+    setTimeout(() => dark.remove(), 220);
+    light = null;
+    held = null;
+  };
+
+  const drop = () => {
     over = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', onKey, true);
-    stage.removeEventListener('pointerdown', onPoint, true);
+    document.removeEventListener('pointerdown', onPoint, true);
     document.removeEventListener('visibilitychange', onVis);
+    letGo();
+    veil?.adv.remove();
+  };
+  const finish = () => {
+    if (over) return;
+    drop();
     for (const b of beats) if (!b.state) { b.state = 'miss'; misses++; }
     const total = Math.min(beats.length, misses + stray);
     sfx.play(total ? 'heartStop' : 'heartClean');
@@ -155,8 +231,22 @@ export function heartWidget(spec, stage) {
     res.textContent = widget.label;
     resolve({ misses: total });
   };
+  const tally = () => { count.textContent = `${beats.filter((b) => b.state === 'hit').length} / ${beats.length}`; };
   const press = (lane) => {
-    if (over || t < ARM_MS || modalOpen()) return;
+    if (over || veil || modalOpen()) return;
+    if (teach.length) {
+      if (!held || held.lane !== lane) return;
+      // It lands dead on.
+      held.state = 'hit';
+      t = held.t;
+      flash = { ok: true, at: t };
+      sfx.play('heartHit');
+      teach = teach.slice(1);
+      letGo();
+      tally();
+      return;
+    }
+    if (t < ARM_MS) return;
     const now = t + (last ? Math.min(50, performance.now() - last) : 0);
     // The nearest open beat in reach on the side pressed; failing that, the other side's (a wrong press).
     const near = (want) => {
@@ -172,20 +262,27 @@ export function heartWidget(spec, stage) {
     if (best && best.lane === lane) { best.state = 'hit'; sfx.play('heartHit'); flash = { ok: true, at: now }; }
     else if (best) { best.state = 'miss'; misses++; sfx.play('heartMiss'); flash = { ok: false, at: now }; }
     else { stray++; sfx.play('heartMiss'); flash = { ok: false, at: now }; }
-    count.textContent = `${beats.filter((b) => b.state === 'hit').length} / ${beats.length}`;
+    tally();
   };
   const onKey = (e) => {
-    const k = e.key.toLowerCase();
-    const lane = LEFT.has(k) ? 0 : RIGHT.has(k) ? 1 : null;
-    if (lane == null && k !== ' ' && k !== 'enter') return;
+    const l = LANES.findIndex((id) => isKey(e, id, { loose: true }));
+    const lane = l < 0 ? null : l;
+    const go = isKey(e, 'advance');
+    if (lane == null && !go) return;
     if (modalOpen()) return;
+    // The topbar's buttons still take Enter and Space.
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('#topbar button')) return;
     e.preventDefault();
     e.stopPropagation();
+    if (veil) { if (!e.repeat && go) nextLine(); return; }
     if (lane != null && !e.repeat) press(lane);
   };
   const onPoint = (e) => {
-    if (e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;
+    if (e.button !== 0 || modalOpen() || e.target.closest('button, a, input, select, textarea')) return;
+    // The tutorial says "your screen", so while it's up anywhere on the screen counts.
+    if (!veil && !teach.length && !stage.contains(e.target)) return;
     e.stopPropagation();
+    if (veil) { nextLine(); return; }
     const rect = canvas.getBoundingClientRect();
     press(e.clientX < rect.left + rect.width / 2 ? 0 : 1);
   };
@@ -193,8 +290,18 @@ export function heartWidget(spec, stage) {
 
   const frame = (now) => {
     if (over) return;
-    if (last && !modalOpen()) t += Math.min(100, now - last);
+    if (!el.isConnected) { drop(); return; }
+    if (veil) {
+      // Behind the blur, her heart already going.
+      pulse = -(now % 560);
+      draw(0);
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    if (last && !held && !modalOpen()) t += Math.min(100, now - last);
     last = now;
+    if (teach.length && !held && t >= teach[0].t - HOLD_MS) { t = teach[0].t - HOLD_MS; hold(teach[0]); }
+    if (held) aim();
     // The sound of each beat as it lands, and beats let past.
     while (played < beats.length && beats[played].t <= t) {
       sfx.play(beats[played].lane === 0 ? 'heartLub' : 'heartDub', { gap: 0 });
@@ -210,8 +317,9 @@ export function heartWidget(spec, stage) {
   widget.start = () => {
     fit();
     draw(0);
+    if (intro.length) nextLine();
     document.addEventListener('keydown', onKey, true);
-    stage.addEventListener('pointerdown', onPoint, true);
+    document.addEventListener('pointerdown', onPoint, true);
     document.addEventListener('visibilitychange', onVis);
     raf = requestAnimationFrame(frame);
   };

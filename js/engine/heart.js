@@ -10,6 +10,7 @@
 //   path.heart     { meter, miss: {…per missed beat}, missCap, clean: {…}, window, max, thresholds,
 //                    highAt, highChance, raceBefore(game, race), captions: { race, threshold, high },
 //                    rate(level) → × how often the ambient ones come (spacing ÷, chance ×; default 1),
+//                    intro: [lines]: her thoughts over the blurred box, only before the very first one,
 //                    calm(game) → true: fewer, slower beats; off(game) → true: no heartbeats at all }
 //
 // The ambient ones (before a race, Pressure crossing a threshold, now and then while it's high) keep
@@ -19,7 +20,7 @@ import { SeededRNG } from './rng.js';
 
 const DEFAULTS = {
   meter: null, miss: { stress: 2 }, missCap: 6, clean: { stress: -1 }, window: 4, max: 2,
-  thresholds: [], highAt: 101, highChance: 0, raceBefore: null,
+  thresholds: [], highAt: 101, highChance: 0, raceBefore: null, intro: null,
   captions: { race: 'Your heart is going.', threshold: 'You can hear your own heart.', high: 'Your heart won’t settle.' },
   win: 180, firstWin: 240,
 };
@@ -38,7 +39,7 @@ export function makeBeats(seedKey, level, first = false, calm = false) {
   const slow = 1150 - lv * 200;
   const fast = Math.max(420, 600 - lv * 140);
   const beats = [];
-  let t = first ? 2400 : 1400;
+  let t = first ? 1700 : 1400;
   for (let i = 0; i < pairs; i++) {
     const k = pairs > 1 ? i / (pairs - 1) : 1;
     // Eases in: slow at first, then it runs away.
@@ -77,7 +78,7 @@ export async function heartQte(game, io, caption, { ctx = null, ambient = false,
   s.heartN = (s.heartN || 0) + 1;
   const level = ((cfg.meter && s.m[cfg.meter]) || 0) / 100;
   const { beats, ms } = makeBeats(`heart-${s.seed}-${s.absTurn}-${s.heartN}`, level, first, !first && !!cfg.calm?.(game));
-  const spec = { caption, beats, ms, win: first ? cfg.firstWin : cfg.win, first, where, id: ctx?.event?.id || where };
+  const spec = { caption, beats, ms, win: first ? cfg.firstWin : cfg.win, first, intro: first ? cfg.intro : null, where, id: ctx?.event?.id || where };
   const res = await io.heart?.(spec);
   if (!res) return null;
   const id = windowId(game, cfg);

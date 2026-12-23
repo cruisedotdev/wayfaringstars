@@ -108,6 +108,7 @@ Placeholders in any text: `{name}` `{first}` `{race}` `{place}` `{year}` `{house
 - `motion()` (König's committee, committee.js) plays one while the secretary reads the count; don't add another to that scene.
 - Write the caption as calm narration about her body: `'<3 Your heart is going hard.'`, `'<3 You can hear your heart in your ears.'` At most one per scene, and only where it matters: it's a minigame, and it costs the player time. The checker warns on caps and on captions over 110 characters.
 - `<3` only works in a plain string beat, not in `{ text: … }`.
+- The first one in a save is the tutorial. `path.heart.intro` (optional; König has four lines) plays one line at a time over the box, blurred black, on click, Enter or Space. Then the first left half and the first right half each stop just short of the heart, the screen goes dark but for a light on that half, and a popup says what to press; nothing counts until both are pressed. The rest plays as normal. Discs get the two stops without the lines.
 - Optional in `path.heart`: `rate(level)` (how often the ambient ones come by the meter, 0–1: König 0.45× under 25, 2.2× at 80+; with it, spacing replaces the window), `calm(game)` (fewer, slower beats: König's Cold Blood), `off(game)` (no heartbeats; `<3` lines read as quiet narration: König's Hollow).
 
 ### The chess read (`path.chess`)

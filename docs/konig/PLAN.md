@@ -264,7 +264,7 @@ and "she needs flair". The war snails along and she only watches the front. Answ
 | 144 | Traits | **Grandmaster** (8 motions won: she sees how every house will vote), **Cold Blood** (12 clean heartbeats; 8 came too early in testing: slower heartbeats, fewer pairs), **Hollow** (her Numb: 4 turns at Pressure 90+ without breaking: Pressure can't end her, no heartbeats, bonds grow half as fast, wins ease nothing; it can lift later), **Feared** (ruling hard: houses under 25% stop voting against her, House Business gains less), **Beloved of the Institute** (days with the knights, squires and aspirants: a little Honor monthly, the squires come out for her in scenes), **Sleepless** (too many late nights: an extra action some turns, stress never under 25 while she has it). |
 | 145 | The others | Flora, Flight, Khan, Man O' War and the rest with König: **a small arc each**, **race-day lines and mail** (and reactions to the death, the crown, the war), and **parts in the new systems** (challengers, press, crises, the council). |
 | 146 | Heartbeat frequency | The higher her Pressure, the more often the ambient heartbeat comes: **2.2× as often at 80+** than round two, and less often when Pressure is low. |
-| 147 | Heartbeat tutorial | Once, at the start: **the prologue, the first time she walks out in front of the squires as the heir**. |
+| 147 | Heartbeat tutorial | Once, at the start: **the prologue, the first time she walks out in front of the squires as the heir**. Soup's rework (2026-12-22): no written instructions; four of her thoughts wobble over the box, blurred black, then the game stops on the first left and the first right beat with a light on the half and a one-line popup. |
 
 ### How round three came out (numbers, for the next pass)
 
