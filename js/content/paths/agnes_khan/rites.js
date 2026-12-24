@@ -94,7 +94,8 @@ export function churchBeats(ctx, CHURCH) {
   const pay = () => Math.round((game.rng.int(24, 38) * 1000 * moneyScale(game)) / 1000) * 1000;
   const count = (x) => { k.church[x] += 1; f[`church_${x}`] = k.church[x]; };
   // The longer scenes turn up between the short ones, not all at once at the start.
-  const long = (what) => (k.church[what] > 1 && game.rng.next() < 0.55 ? nest(game, `church:${what}`) : null);
+  // (THE FIRST SERMON is the first time she preaches, always.)
+  const long = (what) => ((what === 'preach' && k.church.preach === 1) || (k.church[what] > 1 && game.rng.next() < 0.55) ? nest(game, `church:${what}`) : null);
   const scene = (what) => [long(what) || textOf(pickFresh(game, `church.${what}`, CHURCH[what], ctx))];
   const gods = (n) => Object.fromEntries(GODS.map((g) => [GOD[g].m, n]));
   return [

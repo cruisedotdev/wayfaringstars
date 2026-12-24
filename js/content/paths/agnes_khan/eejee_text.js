@@ -19,6 +19,10 @@ const notOath = (id) => ({ not: { flag: 'oath', eq: id } });
 // Lüft in the other bed, on speaking terms, and not in a hospital.
 const LUFT = { all: [R214, { met: 'luft' }, { notFlag: 'luftShutOut' }, notOath('luft'), { not: { all: [{ flag: 'luftHurt' }, before(2003, 23)] } }] };
 const near = (id) => ({ all: [{ met: id }, { here: id }, notOath(id)] });
+// Eejee doesn't come into the church. While she lives there they're at the window, or on the step with the shoes.
+const HOME = { not: { flag: 'kHome', eq: 'church' } };
+// The room she shares with Zange.
+const DORM_D = { all: [{ flag: 'dormD' }, { notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] };
 const TARGET = { fn: (ctx) => !!target(ctx.game) };
 
 const day = (id, title, when, beats, extra = {}) => ({ id: `khan.eejee.s.${id}`, pool: 'social:eejee', once: true, title, card: false, when, beats, ...extra });
@@ -133,7 +137,7 @@ const DAYS = [
     ] },
   ]),
 
-  day('room', 'THE THIRD FLOOR', { all: [JP, DORM] }, [
+  day('room', 'THE THIRD FLOOR', { all: [JP, R214] }, [
     'There’s an empty room at the end of the third floor that Eejee likes. You take them up there some afternoons, with a packet of rice crackers.',
     'It’s got one bare mattress in it and a calendar from 1997. You asked the dorm leader about it, and she said the window doesn’t close properly.',
     'You sit on the mattress and eat. Eejee goes along the walls, very slowly, and stops in front of the wardrobe. They always stop there.',
@@ -163,7 +167,7 @@ const DAYS = [
     { do: { bond: { flora: 3 } } },
   ]),
 
-  day('label', 'NAME TAG', { all: [JP, DORM] }, [
+  day('label', 'NAME TAG', { all: [JP, DORM, { flag: 'life_labels' }] }, [
     'You’ve put a label on everything you own, and now Eejee wants one.',
     'You dial it out on the label maker, E, E, J, E, E, and peel the back off. They hold very still for you.',
     'It falls straight through them and sticks to the floor.',
@@ -179,7 +183,7 @@ const DAYS = [
     ] },
   ]),
 
-  day('drum', 'PLAYER TWO', JP, [
+  day('drum', 'PLAYER TWO', { all: [JP, { flag: 'life_drum' }] }, [
     'The drum game in the Fuchū game center is the only machine in Japan that was made for you personally. There are two big drums and a screen, and you hit them when the notes come. You’re extremely good at it.',
     'Eejee wants to play today, so you put another two hundred yen in for the second drum.',
     'player: Red is the middle, and blue is the rim! Do not embarrass me!',
@@ -195,7 +199,7 @@ const DAYS = [
     { do: { stats: { charisma: 3 }, m: { money: -1600, stress: -5 } } },
   ]),
 
-  day('buuz', 'TWO PLATES', JP, [
+  day('buuz', 'TWO PLATES', { all: [JP, { seen: 'khan.life.out.shinokubo' }] }, [
     'You’re in Shin-Ōkubo, at the Mongolian place, and you order buuz for two. The cook used to ask who’s coming. He just puts the second plate down in front of the empty chair now.',
     'Eejee doesn’t eat. They like to watch you do it. They get right in over the steam, and you have to reach through them for the vinegar.',
     'player: Do not hover! I am eating as fast as I can!',
@@ -260,14 +264,14 @@ const DAYS = [
     'player: I SHALL HAVE YOU! I SHALL PUT YOU IN A JAR!',
     'Then they stop dead at the 200 post. They always do. They won’t go past it, and you’ve never found out why.',
     'You go through them at full speed. It’s warm for a second, and your ears pop.',
-    'trainer: (at the rail) Khan. That’s your best split since autumn. What were you chasing?',
+    'trainer: (at the rail) Khan. That’s your best split in months. What were you chasing?',
     'player: Eejee, Hisame-sama!',
     'trainer: Hm. Chase them on Sunday as well.',
     { do: { stats: { speed: 9 }, m: { energy: -6 } } },
   ]),
 
   day('sun', 'BETWEEN ELEVEN AND THREE', { all: [JP, { month: { in: [7, 8] } }] }, [
-    'You lose Eejee in August. It’s too bright out, and between eleven and three you can’t tell where they stop and the day starts.',
+    'You lose Eejee in the summer. It’s too bright out, and between eleven and three you can’t tell where they stop and the day starts.',
     'You don’t care for it at all. You go and stand under the stairs of the grandstand with your hands cupped together, and you look in through your thumbs.',
     'player: Eejee? Are you in there?',
     'eejee: ..!',
@@ -299,7 +303,7 @@ const DAYS = [
     'eejee: ..?',
     'player: They are stupid! They are frightened of plastic bags as well!',
     'You take the oldest one by the horns and drag her over to be introduced. She pisses down both of your boots.',
-    'player: This is Eejee, you horrible woman! They mean you no harm!',
+    'player: This is Eejee, you horrible goat! They mean you no harm!',
     'It takes you until dark to get the herd to eat. You have to stand between them and the light with your coat held open.',
     { do: { m: { energy: -6, stress: -5 }, stats: { strength: 4 } } },
   ]),
@@ -322,7 +326,7 @@ const DAYS = [
     'It’s nearly dark when your left knee goes, and you sit down and have a look around you. You don’t recognize any of it.',
     { choice: [
       { text: 'Ask them which way is home.', do: { bond: { eejee: 3 }, m: { energy: -12 } }, then: ['eejee: ..?', 'They’d thought you were still going.', 'You walk back by the stars, and you get in at four in the morning.'] },
-      { text: 'Follow your own tracks back.', do: { stats: { intelligence: 4 }, m: { energy: -8 } }, then: ['You go back along the flat grass with your nose nearly on the ground. The light comes along behind you. It’s a bit sulky about it.'] },
+      { text: 'Follow your own tracks back.', do: { stats: { intelligence: 4 }, m: { energy: -8 } }, then: ['You go back along the flat grass with your nose nearly on the ground. Eejee comes along behind you, and they’re a bit sulky about it.'] },
     ] },
     { do: { stats: { stamina: 8 } } },
   ]),
@@ -363,7 +367,7 @@ const EVENINGS = [
     { do: { bond: { luft: 4 }, m: { stress: -5 } } },
   ]),
 
-  eve('questions', 'YES OR NO', null, [
+  eve('questions', 'YES OR NO', HOME, [
     'You’re asking Eejee questions in the dark. Brighter means yes, and dimmer means no.',
     'player: Is Emee well?',
     'Brighter.',
@@ -382,7 +386,7 @@ const EVENINGS = [
     ] },
   ]),
 
-  eve('birthday', 'THE FIRST OF MARCH', { all: [JP, { month: { in: [2, 3, 4] } }] }, [
+  eve('birthday', 'A BIRTHDAY', { all: [JP, HOME, { month: { in: [2, 3, 4] } }] }, [
     'You asked Eejee when their birthday is, and they don’t know. They’ve never been asked before.',
     'player: That is horrible! That is the saddest thing I have ever heard! You shall have one tonight!',
     'You run to the konbini and buy the last cake they’ve got. It’s a strawberry one with a dent in the side.',
@@ -418,7 +422,7 @@ const EVENINGS = [
     { do: { m: { energy: -10 } } },
   ], { when: { all: [JP, R214, { month: { in: [11, 12, 1, 2, 3] } }] } }),
 
-  eve('needle', 'FELT BOOTS', null, [
+  eve('needle', 'FELT BOOTS', HOME, [
     'Your boots have worn through at the heel, and you’re sewing a patch on. It’s slow. Felt that thick bends the needle.',
     'Eejee holds the light where you need it. You don’t have to ask. They’re better than the lamp, because the lamp gives you a headache.',
     'player: You see this stitch? This is a perfect stitch! I should be paid!',
@@ -431,7 +435,7 @@ const EVENINGS = [
     { do: { m: { stress: -5 }, stats: { willpower: 2 } } },
   ]),
 
-  eve('static', 'NOTHING ON', { all: [JP, DORM, near('caviar')] }, [
+  eve('static', 'NOTHING ON', { all: [JP, R214, near('caviar')] }, [
     'Eejee likes television best when the programs are over.',
     'So it’s two in the morning, and you’re on the sofa in the common room in your blanket, watching the gray fuzz. They’re right up against the screen. You like the noise it makes. You can almost fall asleep to it.',
     'caviar: K-Khan? Is it.. is it broken?',
@@ -474,7 +478,7 @@ const EVENINGS = [
     { do: { bond: { caviar: 7 }, m: { energy: -4, stress: -3 }, stats: { charisma: 3 } } },
   ]),
 
-  eve('circle', 'EEJEE DRAWS', null, [
+  eve('circle', 'EEJEE DRAWS', { all: [JP, HOME] }, [
     'Eejee wants to draw something. You hold the pencil for them, very loosely, and you put the tip wherever the light is.',
     'player: Go on! Express yourself!',
     'It’s a circle. You go around it, and then around it again on the same line, because that’s where they are.',
@@ -503,7 +507,7 @@ const EVENINGS = [
     { do: { bond: { eejee: 3 }, m: { stress: -2 } } },
   ]),
 
-  eve('face', 'TOO BRIGHT TO SEE', { flag: 'cruelties', gte: 1 }, [
+  eve('face', 'TOO BRIGHT TO SEE', { all: [HOME, { flag: 'cruelties', gte: 1 }] }, [
     'You can’t sleep. You keep seeing the face she made.',
     'It isn’t guilt. You did what you were asked to, and it was good work, and she’ll be faster for it. It’s just that her mouth went a funny shape, and it’s still there when you close your eyes.',
     'player: Eejee? Are you awake?',
@@ -528,7 +532,7 @@ const EVENINGS = [
     { do: { m: { stress: -4, energy: 3 }, stats: { willpower: 3 } } },
   ], { priority: 1 }),
 
-  eve('sorry', 'A LIST', { meter: 'heresy', gte: 50 }, [
+  eve('sorry', 'A LIST', { all: [JP, HOME, { meter: 'heresy', gte: 50 }] }, [
     'Eejee’s very dim tonight. You have to turn off the lamp to find them, and they’re all the way down by the baseboard.',
     'player: Come up. Please. What have I done?',
     'eejee: ...',
@@ -553,7 +557,7 @@ const EVENINGS = [
     { do: { bond: { luft: 3 }, m: { stress: -6 } } },
   ], { priority: 2 }),
 
-  eve('zange', 'A PLACE FOR EEJEE', { all: [JP, { flag: 'zWithKhan' }, near('zange')] }, [
+  eve('zange', 'A PLACE FOR EEJEE', { all: [DORM_D, { flag: 'zWithKhan' }, near('zange')] }, [
     'You’re telling Eejee about your day, and Zange’s watching you do it from the floor.',
     'zange: Who is it, please?',
     'player: Eejee! They are a light! You cannot see them, but they are very close to me!',
@@ -644,14 +648,15 @@ const COUNTS = [
       'It’s just come to you that you’ve never asked Eejee what they’d like. It’s always what the goddesses would like.',
       'player: I shall get you a present! What do you want? Not them! You!',
       'eejee: ..?',
-      'They think about it. They go around the room, and stop on the drum, and the window, and your boots. They stop on your pillow for a while.',
+      { if: { all: [JP, HOME] }, then: ['They think about it. They go around the room, and stop on the drum, and the window, and your boots. They stop on your pillow for a while.'],
+        else: ['They think about it. They go along the row of boots by the door, and they stop on yours for a while.'] },
       'Then they come over and stop on you, in the middle of your chest.',
       'player: Me?! You have me! That is a terrible present!',
       'eejee: ..!',
       'You laugh until you get the hiccups. They don’t move. It’s been warm there for a while, and now it’s heavy as well, and your hiccups have stopped.',
       { choice: [
         { text: 'Tell them they can have you.', eejee: true, words: ['Yes.', 'All of you.', '..!', 'Say it.'], do: { m: { stress: -8, energy: -6 } },
-          then: ['player: Then I am yours! Wrap me up!', 'It goes right through you, all the way to your back. You have to sit down on the floor.', 'You feel wonderful. You don’t get up again until the next day.'] },
+          then: ['player: Then I am yours! Wrap me up!', 'They go right through you, all the way to your back. You have to sit down on the floor.', 'You feel wonderful. You don’t get up again until the next day.'] },
         { text: 'Ask them to stop now.', do: { stats: { willpower: 6 } },
           then: ['player: Eejee. That is enough. Stop it.', 'They stop, the second time you ask.', 'You buy them a ribbon instead, a yellow one, and tie it on the drum. They never look at it.'] },
       ] },
@@ -677,13 +682,14 @@ const COUNTS = [
   },
   {
     id: 'khan.eejee.ignore2', trigger: 'turn', group: 'eejee', priority: 12, title: 'IN THE CORNER',
-    when: { flag: 'eejeeIgnored', gte: 12 },
+    when: { all: [JP, { flag: 'eejeeIgnored', gte: 12 }] },
     beats: [
       'You and Eejee aren’t speaking.',
       'They’re in the corner by the door, down near the floor, and they’ve been there since you said no to them. They won’t come out. They won’t go out, either.',
       'player: I had my reasons! I am allowed a reason!',
       'eejee: ...',
-      'You eat your dinner with your back to them. You do your homework. You can feel them on your neck the entire time, and you get four problems wrong.',
+      { if: DORM, then: ['You eat your dinner with your back to them. You do your homework. You can feel them on your neck the entire time, and you get four problems wrong.'],
+        else: ['You eat your dinner with your back to them. You can feel them on your neck the entire time, and you bite your tongue twice.'] },
       { choice: [
         { text: 'Drag your mattress over to the corner.', do: { bond: { eejee: 8 }, m: { stress: -4, heresy: -3 } },
           then: ['There’s a draft, and it smells of shoes. You lie down with your nose nearly on the baseboard.', 'player: I’m still right. But I do not like it when you’re over here.', 'They come up onto the blanket after a while. You don’t talk about it.'] },
@@ -699,7 +705,8 @@ const COUNTS = [
     when: { flag: 'eejeeIgnored', gte: 24 },
     beats: [
       'Eejee doesn’t go out anymore when you tell them no. They stay on.',
-      'They’re on the ceiling over your bed, and they’re as bright as an operating room. You’ve tried an arm over your eyes, and a pillow, and a scarf. It comes through your eyelids.',
+      { if: HOME, then: ['They’re on the ceiling over your bed, and they’re as bright as an operating room.'], else: ['They’re at the church window, and they’re as bright as an operating room.'] },
+      'You’ve tried an arm over your eyes, and a pillow, and a scarf. It comes through your eyelids.',
       'player: What do you WANT?',
       'eejee: ..?',
       'They’re not angry. They only want to know why you won’t.',
@@ -800,14 +807,14 @@ const ASKS_OUT = [
     'So that’s what it was for.',
     { choice: [
       { text: 'Give it to her.', eejee: 'godolphin', words: ['Give it to her.', 'You’ll dry.', 'This is love.', 'Go on.'], do: { m: { energy: -8, stress: -6 }, stats: { charisma: 3 } },
-        then: ['player: Take it! The goddesses want your violin to be dry!', 'She tries to give you money, and you run away from her, right down the middle of the road.', 'You’re wet to the bone by the time you’re home, and you’ve been singing for an hour. You have a cold for a week. It was worth it.'] },
+        then: ['player: Take it! The goddesses want your cello to be dry!', 'She tries to give you money, and you run away from her, right down the middle of the road.', 'You’re wet to the bone by the time you’re home, and you’ve been singing for an hour. You have a cold for a week. It was worth it.'] },
       { text: 'Walk her to where she’s going.', do: { m: { energy: -5 }, stats: { charisma: 4 } },
         then: ['It’s a wedding, and she’s the band. You hold the umbrella over the cello the entire way, and she gives you a slice of the cake in a napkin.', 'Eejee’s a bit put out. You were only supposed to give it to her.'] },
       { text: 'Keep your umbrella.', then: ['You go by without looking at her. You’re perfectly dry. You can hear the rain hitting it, and you wish that you couldn’t.'] },
     ] },
   ]),
 
-  out('lap', 'train', 'ONE MORE', { all: [JP, { meter: 'energy', gte: 25 }] }, [
+  out('lap', 'train', 'ONE MORE', { all: [JP, HOME, { meter: 'energy', gte: 25 }] }, [
     'You’re done for the day. Your left knee’s hot, and you’ve got your hand on the gate.',
     'eejee: ..!',
     'The light’s back out on the track.',
@@ -852,7 +859,7 @@ const ASKS_TURN = [
     ] },
   ], { chance: 0.5, priority: 7 }),
 
-  turn('letter', 'THE WRONG LOCKER', 'Dormitory B · the shoe lockers', { all: [DORM, JP, after(2002, 5)] }, [
+  turn('letter', 'THE WRONG LOCKER', 'Dormitory B · the shoe lockers', { all: [R214, JP, after(2002, 5)] }, [
     'There’s an envelope in your shoe locker. It’s pink, and it’s got a sticker of a bear on it.',
     'player: At LAST!',
     'It isn’t for you. It’s for the girl one locker up. “I think about your ears all the time,” it says. “I’m sorry. I’m the one who always sits by the window.”',
@@ -945,15 +952,15 @@ const ASKS_TURN = [
   ]),
 
   turn('phone', 'LET IT RING', 'Sunday', { all: [JP, after(2004, 10), { met: 'emee' }] }, [
-    'It’s Sunday, and your phone’s ringing. It’s Emee. She goes to the post office in Mörön for it, and she has to wait her turn.',
+    'It’s Sunday, and your phone’s ringing. It’s Emee. She goes to the wool shop in Mörön for it, and she has to wait her turn.',
     'You’re on your knees in the middle of a prayer.',
     'eejee: ...',
     'They’d like you to finish.',
     { choice: [
       { text: 'Finish the prayer.', eejee: 'byerley', words: ['We’re talking.', 'Stay down.', 'She’ll ring again.', 'Eyes shut.'], do: { bond: { emee: -4 }, m: { heresy: -2, stress: 4 } },
-        then: ['You shut your eyes and go on, louder, over the top of it. It rings eleven times. It stops.', 'You get to the end. You say all of the names, and you don’t skip any.', 'When you look, there’s a message. She’s never used one before. It’s mostly the noise of the post office, and then she says your name, as if she’s asking whether this is the right place.'] },
+        then: ['You shut your eyes and go on, louder, over the top of it. It rings eleven times. It stops.', 'You get to the end. You say all of the names, and you don’t skip any.', 'When you look, there’s a message. She’s never used one before. It’s mostly somebody weighing wool, and then she says your name, as if she’s asking whether this is the right place.'] },
       { text: 'Pick up.', do: { bond: { emee: 5 }, m: { stress: -8 } },
-        then: ['player: EMEE!', 'emee: Eat.', 'player: I AM eating!', 'emee: The brown goat had two.', 'You shout about the goat for so long that her money runs out. The light’s on the other side of the room when you hang up.'] },
+        then: ['player: EMEE!', 'emee: Eat.', 'player: I AM eating!', 'emee: The brown goat had two.', 'You shout about the goat for so long that her money runs out. By the time you hang up, the light’s gone as far away from you as it can get.'] },
     ] },
   ], { chance: 0.35 }),
 
@@ -964,16 +971,16 @@ const ASKS_TURN = [
     'The doors are open. It’s one of those little stations between two others. There’s a bench, a vending machine, and a bicycle with no wheels.',
     { choice: [
       { text: 'Get off.', eejee: 'byerley', words: ['Here.', 'Now.', 'Don’t ask.', 'Obey.'], do: { m: { energy: -14, stress: 3 }, stats: { willpower: 8 } },
-        then: ['The train goes. You sit on the bench with your hands on your knees and wait to be told what it’s for.', 'You wait for an hour. The last train comes in, and you look at Eejee, and they don’t move, so you let it go. The man turns the lights off and pulls the gate across.', 'eejee: ...', 'That was all. You can go home now.', 'It’s nineteen kilometers. You sing for most of it. You’re certain that there was a reason.'] },
+        then: ['The train goes. You sit on the bench with your hands on your knees and wait to be told what it’s for.', 'You wait for an hour. The last train comes in, and you look at Eejee, and they don’t move, so you let it go. A man comes out of the office, and he turns the lights off and pulls the gate across.', 'eejee: ...', 'That was all. You can go home now.', 'It’s nineteen kilometers. You sing for most of it. You’re certain that there was a reason.'] },
       { text: 'Stay in your seat.', do: { m: { energy: 3 } },
-        then: ['The doors shut. The light’s out there on the platform, by the bench, and it slides away with the rest of the station.', 'They’re already in your room when you get home. They’re on your pillow.'] },
+        then: ['The doors shut. The light’s out there on the platform, by the bench, and it slides away with the rest of the station.', { if: HOME, then: ['They’re already in your room when you get home. They’re on your pillow.'], else: ['They’re home before you are. They’re on the step, with the shoes.'] }] },
     ] },
   ], { chance: 0.35 }),
 
   // The kind one: well done.
   {
     id: 'khan.eejee.c.welldone', trigger: 'turn', group: 'eejee', priority: 7, chance: 0.18, title: 'TWO WORDS',
-    when: { all: [JP, TARGET, { flag: 'oath' }, after(2003, 8), { fn: (ctx) => (ctx.game.state.kh?.push?.[ctx.game.state.flags.oath]?.strain ?? 0) >= 40 }] },
+    when: { all: [JP, { notFlag: 'expelled' }, TARGET, { flag: 'oath' }, after(2003, 8), { fn: (ctx) => (ctx.game.state.kh?.push?.[ctx.game.state.flags.oath]?.strain ?? 0) >= 40 }] },
     beats: (ctx) => {
       const id = ctx.game.state.flags.oath || 'luft';
       const her = `{cast:${id}}`;
@@ -1004,7 +1011,7 @@ export default {
   chatter: {
     eejee: [
       'You tell Eejee about your entire week, in order, and they don’t interrupt you a single time.',
-      'You lie on your back, and Eejee goes around and around on the ceiling. You fall asleep trying to count it.',
+      { when: HOME, text: 'You lie on your back, and Eejee goes around and around on the ceiling. You fall asleep trying to keep count.' },
       'You sing to Eejee for an hour. They get brighter on the low notes. They don’t care for the high ones.',
       'You walk for miles with Eejee on your shoulder and don’t pass a single thing you’d call interesting. It’s lovely.',
       'You split a mandarin with Eejee. Their half’s still on the plate in the evening, so you eat that too.',

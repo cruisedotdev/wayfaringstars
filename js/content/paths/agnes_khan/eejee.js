@@ -17,7 +17,7 @@ const see = (id, words, extra = {}) => ({ id: `see.${id}`, god: 'godolphin', kin
 const atChurch = (g) => !!g.state.flags.churchFound && g.state.flags.kHome !== 'steppe';
 export const COMMANDS = [
   // ── ordinary things ──
-  train('speed', ['Run.', 'Eejee says run.', 'Your legs. Now.', 'She wants to see you run.']),
+  train('speed', ['Run.', 'Eejee says run.', 'Your legs. Now.', 'The First wants to see you run.']),
   train('stamina', ['Longer.', 'Again. Again.', 'Eejee tells me this is the way.', 'Don’t stop at the wall.']),
   train('strength', ['Carry it.', 'Up the hill.', 'Eejee points at the hill.', 'Make the body worthy.']),
   train('willpower', ['Hold it.', 'Longer than it hurts.', 'Sit in the cold.', 'This is prayer too.']),

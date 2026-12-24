@@ -23,9 +23,12 @@ const DORM = { phase: 'program' };
 const LIVES = { any: [{ flag: 'kHome', eq: 'church' }, { all: [{ flag: 'expelled' }, { notFlag: 'kHome' }] }] };
 const VISITS = { not: LIVES };
 const TARGET = { fn: (ctx) => !!target(ctx.game) };
-const BROKE = { any: [{ flag: 'oathBroken' }, { flag: 'rosebudEnd', eq: 'broke' }, { flag: 'sunriseEnd', eq: 'broke' }] };
+const BROKE = { any: [{ flag: 'oathBroken' }, { flag: 'rosebudEnd', eq: 'broke' }] };
+// It was her legs that went (the first time Caviar breaks, it isn't).
+const LEGS = { all: [BROKE, { not: { all: [{ flag: 'oath', eq: 'caviar' }, { flag: 'oathBroken', eq: 1 }] } }] };
 const COLD = { month: { in: [12, 1, 2] } };
 const HOT = { month: { in: [7, 8] } };
+const FIRE = { month: { in: [10, 11, 12, 1, 2, 3, 4] } }; // the months the stove's lit
 const LUFT = { all: [DORM, { notFlag: 'dormD' }, { met: 'luft' }, { notFlag: 'luftShutOut' }, { not: { all: [{ flag: 'luftHurt' }, between([2003, 16], [2003, 22])] } }] };
 
 const F = (text, when = null) => ({ when: when ? { all: [JP, when] } : JP, text });
@@ -34,14 +37,14 @@ const S = (text, when = null) => ({ when: when ? { all: [STEPPE, when] } : STEPP
 // ═════════════════════════ THE LINES (rites.js) ═════════════════════════
 export const CHURCH = {
   open: [
-    F('The stove’s going. Four of the old women are asleep on the benches, and the other five are playing cards for matches.'),
+    F('The stove’s going. Four of the old women are asleep on the benches, and the other five are playing cards for matches.', FIRE),
     F(['The door sticks. You kick it at the bottom, the way you were shown, and nine old women say hello to you one after another, because they don’t all hear it at the same time.']),
     F(['You leave your boots on the shelf by the door, next to a row of small black shoes.', 'eejee: ...', 'Eejee stays there. They like to look after the shoes.']),
     F('Somebody’s made soup. You’ve got a bowl of it in your hands before you’ve said a word.'),
     F(['The priestess is asleep sitting up, with a hymn book open on her knees. You take your boots off very, very slowly.', 'priestess: I wasn’t asleep. Have you eaten?']),
     F(['The priestess is up the ladder with a hammer.', 'priestess: There’s a new one. Come and look. It’s a big one.', 'You can see a cloud through it.']),
     F('It’s the day when the men from the bridge come in for a wash, so you wait in the alley until the last of them’s done. He’s wet his hair down for the goddesses, and it’s got a parting in it.'),
-    F(['pilgrim: Here she is! Shut the door, dear, you’ll let the warm out.', 'You shut the door. You like being told to shut a door.']),
+    F(['pilgrim: Here she is! Shut the door, dear, you’ll let the warm out.', 'You shut the door. You like being told to shut a door.'], FIRE),
     F('There are two children in here from next door, eating biscuits under the front bench. They look at you and put the lid back on the tin.'),
     F('It’s raining, and there are seven buckets on the floor. You could walk between them with your eyes shut by now.', { month: { in: [5, 6, 7, 9, 10] } }),
     F('The alley hasn’t been cleared, so you do it yourself, with a dustpan. There’s snow on the tin roof as thick as a mattress, and it’s warm underneath.', COLD),
@@ -51,7 +54,7 @@ export const CHURCH = {
     F('You say hello, and all of them look up and smile. You’d gotten out of the habit of that.', { flag: 'trouble', gte: 30 }),
     F('You don’t have far to come. You roll up your bedding, wash your face in the church sink, and you’re at church.', LIVES),
     F('You’ve swept the step before the first of them gets here. She looks it over and tells you that you’ve missed a bit.', LIVES),
-    F(['pilgrim: You look thin.', 'She says it to you each time. She said it the day after New Year, when you couldn’t buckle your belt.'], VISITS),
+    F(['pilgrim: You look thin.', 'She says it to you each time. She said it the day after New Year, when you couldn’t buckle your belt.'], { all: [VISITS, between([2003, 0], [2004, 0])] }),
     S('The nearest church is two days away in a van. You’ve got a hill, with a pile of stones on top of it that’s older than anyone. You go around it three times and put another one on.'),
     S('You climb the hill with the three goddesses inside your coat, and you stand them up out of the wind.'),
     S('It’s Sunday, so the neighbors have come. That’s eleven people and a truck.'),
@@ -61,15 +64,15 @@ export const CHURCH = {
   pray: [
     F(['You get down between two of the old women and start. You’re a line ahead of them, and you’re three times as loud, and they have to hurry.', 'By the third verse they’ve given up on the tune, and all of them are yelling it with you.', 'pilgrim: Oh, that was lively!']),
     F(['The rain’s so loud on the tin that you can’t hear yourself. You scream the entire litany at the top of your lungs, and for the first time in your life you’re not too loud for the room.', 'Then it stops, all at once, and everyone in the church hears the end of what you’ve asked for about Zugzwang König’s bowels.'], { month: { in: [5, 6, 7, 9, 10] } }),
-    F(['You take the Second today. You ask her for Emee’s hip, and for the goats, and for a letter.', 'Then you ask her not to let anyone die this winter. You don’t shout that one.']),
+    F(['You take the Second today. You ask her for Emee’s hip, and for the goats, and for a letter.', 'Then you ask her not to let anyone die this winter. You don’t shout that one.'], { month: { in: [10, 11, 12, 1, 2] } }),
     F(['You kneel down in front of the First.', 'player: I am not afraid of anything! But make me brave, in case!', 'pilgrim: I’ve got the dentist on Thursday.', 'player: And make HER brave! On THURSDAY!', 'pilgrim: It’s at ten.', 'player: At TEN!']),
     F(['You do your bows to the Third, all the way down with your forehead on the boards and all the way up again, until there’s sweat in your eyes.', 'The woman with the bad hip’s doing hers next to you with one finger. It goes down, and it comes up.', 'You ask the priestess about it. She says it counts.']),
     F(['pilgrim: And please look after my son, because his wife’s leaving him.', 'player: AND GIVE HER BOILS! ON HER BACKSIDE, WHERE SHE CANNOT REACH THEM!', 'pilgrim: Oh, no, dear! She’s lovely! It’s him!', 'You take it back, and you redirect the boils.']),
     F(['Nothing much happens today. You kneel, and you say it. The sun comes in at the window and gets as far as your hands.', 'It’s very nice.']),
-    F(['You close your eyes to pray, and when you open them again it’s dark out. You’ve got a cardigan over you that smells of mothballs, and somebody’s put a cushion under your cheek.', 'priestess: Leave it on. It’s cold, and she’s got another one.'], { meter: 'energy', lt: 55 }),
+    F(['You close your eyes to pray, and when you open them again it’s dark out. You’ve got a cardigan over you that smells of mothballs, and somebody’s put a cushion under your cheek.', 'priestess: Leave it on. It’s cold, and she’s got another one.'], { all: [{ meter: 'energy', lt: 55 }, FIRE] }),
     F(['You pray for your rival, the same as you do each day. You ask them to make her hate you.', 'pilgrim: Is she sick, your friend?', 'You didn’t know you’d said her name out loud.', 'player: She is not my friend!', 'pilgrim: Well, I’ve asked for her as well now.'], TARGET),
     F(['You tell the goddesses what you did this week. You’ve always done it out loud.', 'It sounds different in here. The woman in front of you has stopped moving her beads, and her back’s gone stiff.', 'You do the rest of it in Mongolian.'], { flag: 'cruelties', gte: 1 }),
-    F(['You pray for her legs. You know the names of all the bones now. The nurse has a chart.', 'You go through them one at a time, from the hip down.', 'Someone puts a cup of tea next to your knee. It’s stone cold when you get to it.'], BROKE),
+    F(['You pray for her legs. You know the names of all the bones now. The nurse has a chart.', 'You go through them one at a time, from the hip down.', 'Someone puts a cup of tea next to your knee. It’s stone cold when you get to it.'], LEGS),
     F(['You open your mouth, and the words aren’t there. You’ve said them at five o’clock each morning since you were six, and you’re kneeling there like a cow.', 'pilgrim: “Keep us warm,”', 'player: …“and keep us fed.”', 'pilgrim: “Keep the door open,”', 'player: “And the wolf out.”', 'She does half, and you do half. It’s not a very holy one. It’s the one they teach to babies.'], { meter: 'heresy', gte: 45 }),
     F(['There’s a box where people put names on slips of paper, and the priestess reads them out. There’s a cousin with shingles, and a cat, and an exam.', 'priestess: “For the loud girl, that she gets some rest.”', 'Nobody looks at you. They’re not very good at it.', 'player: I am PERFECTLY well rested!'], { any: [{ flag: 'trouble', gte: 20 }, { meter: 'stress', gte: 50 }] }),
     F(['You thank them for her. It takes you forty minutes, and you do her nose twice.', 'pilgrim: Is she pretty?', 'player: She is REVOLTING! She’s the most beautiful thing that has ever walked on this earth!', 'pilgrim: Bring her along, then. We’ve got soup.'], { any: [{ rstage: 'luft', gte: 3 }, { rstage: 'zange', gte: 3 }] }),
@@ -85,7 +88,7 @@ export const CHURCH = {
     F(['You’re on the roof with a bucket of tar and a mouthful of nails.', 'priestess: (from below) Don’t stand on the green part!', 'You’re standing on the green part.', 'Your leg goes through up to the thigh. From the shriek, you’ve come out over the card table.', 'They give you a bun and a Band-Aid, and you mend that one as well.']),
     F(['It’s Thursday, so it’s rice balls. You salt your hands and sing. The old women make a hundred small neat ones, and you make eleven the size of a baby’s head.', 'priestess: Smaller, Khan. They’ve got to go around.', 'You take one apart and make it into six. You’ve never been so careful with anything.']),
     F(['You take the rice balls down to the men under the bridge. They live there in blue tarpaulins, and one of them’s got tomatoes growing in a bathtub.', 'He asks you if there’s going to be a sermon.', 'player: There is!', 'He says all right, but he’d like to eat first. So you sit on a crate and wait until he’s finished, and then he puts his hands on his knees and listens to all of it.', 'He tells you it was good, but you should slow down in the middle. He used to teach.']),
-    F(['The kerosene’s come. You carry the cans in from the alley, two in each hand.', 'You put them down inside the door, and one of the old women takes them from there. You’ve told them that you don’t know how the stove works.', 'They’ve never offered to show you.']),
+    F(['The kerosene’s come. You carry the cans in from the alley, two in each hand.', 'You put them down inside the door, and one of the old women takes them from there. You’ve told them that you don’t know how the stove works.', 'They’ve never offered to show you.'], FIRE),
     F(['The one with the bad hip lives on the fourth floor, and there’s no elevator. You carry ten kilos of rice up for her. Then you go back down and carry her up.', 'player: You weigh NOTHING! The rice was heavier!', 'pilgrim: You ought to have seen me in 1950.', 'She gives you a hundred yen, and a candy that’s been in her purse so long it’s got a comb stuck to it. You eat it. You leave the comb.']),
     F(['The drain’s blocked, and you’ve got your arm down it as far as the shoulder.', 'You bring it up a handful at a time. There’s hair, and there’s gray fat, and there’s half a set of teeth.', 'player: WHOSE ARE THESE?!', 'pilgrim: Oh! I’ve been looking all over for those!', 'You make her let you boil them first.']),
     F(['The hymn books are falling to bits, so you sit with a roll of tape and put them back together.', 'People have written in them. There are names, and a recipe for eggplant, and in the back of one, in pencil, “I’m so bored,” from 1958.', 'You tape that page in extra firmly.']),
@@ -126,7 +129,7 @@ export const CHURCH = {
     F(['The last race is over at the racecourse, and the men are coming out through the gate, dropping their tickets.', 'player: You have lost EVERYTHING! GOOD! NOW you’ll listen to me!', 'They’ve got nowhere to be, and they can’t afford the train.']),
     F(['The barrier comes down at the level crossing. That’s ninety seconds, with forty people on each side of it who can’t go anywhere.', 'You’ve got it timed. You do the First during the bells, the Second while the train goes by, which nobody hears, and the Third as the barrier goes up.', 'player: SHE STANDS BEHIND YOU! STAND UP STRAIGHT!']),
     F(['The deaf one’s come with you, with a folding stool. She sits in the front row. She is the front row.', 'pilgrim: Speak up!', 'You’ve waited all your life for someone to say that.', 'player: THE SECOND GODDESS SAID TO THE SEA!'], before(2004, 1)),
-    F(['You’ve printed a hundred leaflets, and you did them all by hand on the label maker. They say THE SECOND GODDESS KNOWS WHAT YOU DID.', 'player: Take one! Take it, sir! It’s for YOU in particular!', 'You hold it out until he takes it. You’ve got strong arms.']),
+    F(['You’ve printed a hundred leaflets, and you did them all by hand on the label maker. They say THE SECOND GODDESS KNOWS WHAT YOU DID.', 'player: Take one! Take it, sir! It’s for YOU in particular!', 'You hold it out until he takes it. You’ve got strong arms.'], { flag: 'life_labels' }),
     F(['It’s the middle of a cloudburst, and thirty people are stuck under the arcade roof with their shopping. They were hoping it would let up.', 'player: She has SENT you to me!', 'You’ve got them for as long as it rains, and you look up and ask her for a bit more.'], { month: { in: [5, 6, 7, 8, 9, 10] } }),
     F(['You do it in the park, for the old men playing shogi.', 'player: She made her sister out of EARTH! She made her out of dirt, and she loved her, and she said get UP!', 'One of them moves a piece. It’s a terrible move, and you tell him so, and then you go on.']),
     F(['You’ve been thinking about this one for years.', 'player: Nobody ever became great because she was LOVED! You love a thing, and it sits down! It gets fat! I know a girl who hated me from the bottom of her stomach, and she won the OAKS!', 'You tell them about her. You tell them how she used to look at you. You hold your hand up to show how far ahead she was.'], { any: [{ flag: 'pushes', gte: 4 }, after(2002, 8)] }),
@@ -169,16 +172,16 @@ export const CHURCH = {
   ],
 
   vigil: [
-    F(['You do it up on the roof of Dormitory B, with your coat on and your rosary around your fist.', 'At one, the last train goes by. At two, there’s nothing at all but the light on top of the racecourse, going on and off. You’ve got the prayers for the hours, and you’ve got the ones in between that you made up yourself.', 'Around four you can’t feel your lips anymore, and what you’re saying’s mostly spit. You keep your place by counting knots.', 'Then a bird starts, and then all of them do, and the sky goes gray behind the hospital. You did it! You’re so tired that you laugh at the stairs.'], DORM),
+    F(['You do it up on the roof of Dormitory B, with your coat on and your rosary around your fist.', 'At one, the last train goes by. At two, there’s nothing at all but the light on top of the racecourse, going on and off. You’ve got the prayers for the hours, and you’ve got the ones in between that you made up yourself.', 'Around four you can’t feel your lips anymore, and what you’re saying’s mostly spit. You keep your place by counting knots.', 'Then a bird starts, and then all of them do, and the sky goes gray behind the hospital. You did it! You’re so tired that you laugh at the stairs.'], { all: [DORM, { notFlag: 'dormD' }, FIRE] }),
     F(['You keep it in your own room, on the boards in front of the shelf. You do it in a hum, so low that you can only feel it in your teeth, because she’s asleep four feet away with her ears flat.', 'Around three she says something in German, very clearly, and rolls over. She’s got a crease down her cheek from the pillow.', 'You put in a word for her. You put in quite a few.', 'You make it to five. You take the drum down off its nail, and you look at her, and you hang it back up and go and do it outside.'], LUFT),
-    F(['The church is yours for the night. The priestess leaves you the key and a thermos, and she’s written EAT on a bag of rice crackers.', 'The stove goes out at two. The matches are on the shelf, in a saucer.', 'It gets very cold. You take the cloth off the altar and get in underneath it, and you ask to be excused.', 'You do the names of all the stars you know, and then the hells, and then all of your classmates and which hells they’re for. When the window goes gray, there’s frost on the inside of it, and you’ve still got all your toes.']),
+    F(['The church is yours for the night. The priestess leaves you the key and a thermos, and she’s written EAT on a bag of rice crackers.', 'The stove goes out at two. The matches are on the shelf, in a saucer.', 'It gets very cold. You take the cloth off the altar and get in underneath it, and you ask to be excused.', 'You do the names of all the stars you know, and then the hells, and then all of your classmates and which hells they’re for. When the window goes gray, there’s frost on the inside of it, and you’ve still got all your toes.'], { all: [VISITS, COLD] }),
     F(['Your head drops at midnight, and again at half past. You stand up. You do it on one leg, and you give the bad knee the first turn.', 'player: “She did not sleep, and she did not sit, and she said to her sister, I am STILL HERE!”', 'You slap your own face on the good lines. You sing the ones with a tune.', 'At four in the morning you’re still upright, on the left leg, with your eyes streaming. The Third had better have seen that.']),
-    F(['Eejee stays up with you. They don’t get tired.', 'You go through it all together, the long ones and the short ones. Somewhere after three it gets so cozy that you put your head down on their shoulder.', 'You hit the floor with your ear. They haven’t got a shoulder.', 'eejee: ..?', 'player: I was RESTING! It was a rest!', 'There’s a lump there in the morning, and the two of you are very proud of it.']),
+    F(['Eejee stays up with you. They don’t get tired.', 'You go through it all together, the long ones and the short ones. Somewhere after three it gets so cozy that you put your head down on their shoulder.', 'You hit the floor with your ear. They haven’t got a shoulder.', 'eejee: ..?', 'player: I was RESTING! It was a rest!', 'There’s a lump there in the morning, and the two of you are very proud of it.'], VISITS),
     F(['You take the vigil in the alley outside the church, since it’s a fine night. The paperboy comes through at ten to four on his bicycle.', 'The first time he saw you, he rode into a wall. Now he rings his bell, and you raise one hand, and he puts a newspaper down next to you on the step.', 'You don’t read it. You sit on it. Your behind’s been wet since midnight.', 'You’ve prayed for him so often by now that you’d be upset if he moved.']),
-    F(['Tonight you’re doing names. You do Emee, and each goat, and the cousins. You do the old women and the priestess, and the cook in Shin-Ōkubo. You do Hisame-sama, and her knees.', 'Then you do the ones who hate you. You’ve kept a list, so that you don’t leave anyone out.', 'It used to take you a few minutes. It’s after four when you get to the end of it.', 'You’re hoarse, and there’s a noise in your ears like a kettle. You say amen to it, and you go and wash.'], { flag: 'pushes', gte: 8 }),
+    F(['Tonight you’re doing names. You do Emee, and each goat, and the cousins. You do the old women and the priestess, and the cook in Shin-Ōkubo. You do Hisame-sama, and her knees.', 'Then you do the ones who hate you. You’ve kept a list, so that you don’t leave anyone out.', 'It used to take you a few minutes. It’s after four when you get to the end of it.', 'You’re hoarse, and there’s a noise in your ears like a kettle. You say amen to it, and you go and wash.'], { all: [{ flag: 'pushes', gte: 8 }, { seen: 'khan.life.out.shinokubo' }] }),
     F(['It’s raining, so there’s a job to go with it. Each bucket in the church has to be emptied when it’s full, and there are seven of them, and they fill up at different speeds.', 'You get it worked out by one in the morning. It’s two verses and the small one, five verses and the blue one. You run between them in your socks.', 'player: “And the WATER came UP!” …Yes! I am coming! I can see you!', 'The priestess finds you at dawn, soaked to the knees and beaming. You haven’t spilled any, and you got all the way through the flood.'], { month: { in: [5, 6, 7, 9, 10] } }),
-    F(['It’s your second in a short while, and it doesn’t go like the first one did.', 'Your hands look like they belong to somebody else. You watch them hold the beads. There’s a taste in your mouth like a coin, and it won’t go, and you’ve bitten your tongue, and you don’t remember when.', 'At four in the morning the Second turns her head. You know that she didn’t. You look at her until your eyes burn, and she doesn’t do it again.', 'You finish. You’re sick on the way home, but there’s nothing in there, so it’s only noise.'], { flag: 'vigilRun', gte: 2 }),
-    F(['The nights are so short in June that it almost feels like cheating. You’ve hardly gotten going when there’s a line of pink over the roofs.', 'You do an extra hour, to be fair to them. The sweat’s running down inside your collar, and there’s a frog somewhere that knows only one word.', 'By six you’re kneeling in full sun with your eyes shut, and it’s all gone red in there. It’s lovely. You could stay like that forever.', 'An old woman steps over you to get to the broom.'], { month: { in: [6, 7] } }),
+    F(['It’s your second in a short while, and it doesn’t go like the first one did.', 'Your hands look like they belong to somebody else. You watch them hold the beads. There’s a taste in your mouth like a coin, and it won’t go, and you’ve bitten your tongue, and you don’t remember when.', 'At four in the morning the Second turns her head. You know that she didn’t. You look at her until your eyes burn, and she doesn’t do it again.', 'You finish. You’re sick on the way home, but there’s nothing in there, so it’s only noise.'], { all: [VISITS, { flag: 'vigilRun', eq: 2 }] }),
+    F(['The nights are so short in the summer that it almost feels like cheating. You’ve hardly gotten going when there’s a line of pink over the roofs.', 'You do an extra hour, to be fair to them. The sweat’s running down inside your collar, and there’s a frog somewhere that knows only one word.', 'By six you’re kneeling in full sun with your eyes shut, and it’s all gone red in there. It’s lovely. You could stay like that forever.', 'An old woman steps over you to get to the broom.'], { month: { in: [6, 7] } }),
     F(['You live here now, so nobody has to leave you a key. You wait until the last of them’s gone home and you lock up.', 'It’s a different church at night. It ticks. It smells of soup and mothballs and wet coats, and you kneel in the middle of it, in the worn part.', 'You don’t get through very many prayers. You keep stopping to listen to it.', 'When it gets light, you put the kettle on for them. You’re not even that tired.'], LIVES),
     S(['You take a sheepskin up to the stones, and you sit out the night. There’s no lamp for thirty kilometers. There are so many stars that it’s hard to pick one to pray at.', 'The dogs come up to see what you’re doing, and they lie down on your feet. You do the long prayers. Your breath’s frozen your scarf to your chin.', 'Something walks around the hill at about three. The dogs lift their heads. You go up a bit in volume, and it leaves.', 'In the morning Emee’s standing at the bottom with a bowl of tea. She doesn’t say anything. She waits until you’ve drunk it.']),
     S(['You stay up with the goats in the pen, since there’s snow coming and somebody’s got to. It counts. You’ve decided that it counts.', 'You do the hours, out loud, and after a while they stop looking up. They’re packed around you so tight that you couldn’t fall over if you tried.', 'It snows from two until five. You sing the entire time, and you dig them out as you go, first the small ones and then the rest.', 'They’re all alive. You’re not sure if that was a prayer or a night’s work, and you’re too tired to mind.'], { month: { in: [10, 11, 12, 1, 2, 3, 4] } }),
@@ -263,7 +266,7 @@ const PRAY = [
         then: ['A bit of the ceiling comes down.', 'priestess: All right.', 'She goes to get the ladder. She doesn’t seem to mind very much, and one of the old women asks you to do it again.'] },
     ] },
   ]),
-  inside('candles', 'church:pray', 'THE LITTLE CANDLES', { flag: 'church_pray', gte: 3 }, [
+  inside('candles', 'church:pray', 'THE LITTLE CANDLES', { all: [{ flag: 'church_pray', gte: 3 }, { half: 'early' }] }, [
     'There’s a tray of sand by the window, with candles in it for people who’ve died. It’s the first of the month, so everyone’s doing theirs.',
     'pilgrim: That’s my husband, and that’s my other husband. Have you got anybody, dear?',
     'player: My parents are with the goddesses!',
@@ -299,7 +302,7 @@ const PRAY = [
     'player: No, thank you.',
     'She sits down on the bench behind you anyway. She’s got a bag of potatoes, and she starts to peel them.',
     'You can hear the peel dropping into the bucket.',
-    'player: There was a girl. She was slow, and I made her fast. And then she broke.',
+    'player: There was a girl. She was fast, and I made her faster. And then she broke.',
     'priestess: Is she going to be all right?',
     'You tell her what the doctor said. You do it in one breath, with your eyes on the Third’s boots.',
     'priestess: And you? Have you had anything since?',
@@ -472,7 +475,7 @@ const OFFER = [
     'priestess: There’s a woman upstairs from the pickle shop with three small ones. They go to her on Wednesdays.',
     'player: But they’re for the SECOND GODDESS!',
     'pilgrim: Well, she’s had a good look at them.',
-    'You’re speechless. You’ve been carrying your best fruit here all winter with your own two hands, and you’d thought of it as going up.',
+    'You’re speechless. You’ve been carrying your best fruit here for weeks with your own two hands, and you’d thought of it as going up.',
     { choice: [
       { text: 'Carry the bag there yourself.', do: { m: { stress: -7, heresy: -2 }, stats: { charisma: 4 } },
         then: ['It’s up some outside stairs. A small girl opens the door on the chain and puts her entire arm through.', 'player: These are from the Second Goddess!', 'She says tell her thank you, and can she send bananas.'] },
@@ -530,7 +533,7 @@ const PREACH = [
       { text: '“Who fired you? Give me his name.”', do: { m: { heresy: -1 }, stats: { willpower: 4 } },
         then: ['He gives it to you. You do him at the top of your voice, for an hour, him and his children’s teeth.', 'The man in the suit laughs until he has to take his glasses off. He says that’s done him a lot of good. He goes home at six, the usual time.'] },
       { text: 'Share his lunch with him.', do: { m: { energy: 6, stress: -5 } },
-        then: ['It’s rolled omelette, and she’s cut the carrots into flowers. He gives you two of the flowers.', 'You don’t preach at him. You talk about where you’re from, and he says that he’s always wanted to see a camel.'] },
+        then: ['It’s rolled omelet, and she’s cut the carrots into flowers. He gives you two of the flowers.', 'You don’t preach at him. You talk about where you’re from, and he says that he’s always wanted to see a camel.'] },
     ] },
   ]),
 
@@ -599,7 +602,7 @@ const VIGIL = [
     'She stays until it’s light. She’s had the whole bench’s worth of blanket, and she’s left you the last of the tea.',
   ]),
 
-  inside('luft', 'vigil', 'TWENTY MINUTES', { all: [LUFT, { bond: 'luft', gte: 30 }, { not: { flag: 'oath', eq: 'luft' } }] }, [
+  inside('luft', 'vigil', 'TWENTY MINUTES', { all: [LUFT, COLD, { bond: 'luft', gte: 30 }, { not: { flag: 'oath', eq: 'luft' } }] }, [
     'You’re keeping it up on the roof. It’s one in the morning, and it’s so cold that the beads burn.',
     'The door scrapes. It’s Lüft, in her coat and her pajama bottoms, with a blanket around her neck.',
     'luft: You left your gloves on the radiator.',
@@ -636,7 +639,7 @@ const VIGIL = [
     'At midnight they bang on the pots. You’re allowed to use your drum, as hard as you like, and the pickle shop bangs back.',
   ], { priority: 2 }),
 
-  inside('four', 'vigil', 'FOUR O’CLOCK', { all: [{ flag: 'vigilRun', gte: 1 }, after(2002, 12)] }, [
+  inside('four', 'vigil', 'FOUR O’CLOCK', { all: [VISITS, { flag: 'vigilRun', gte: 1 }, after(2002, 12)] }, [
     'Four o’clock’s the bad one. There’s nothing after three but more of it, and there’s nothing before five.',
     'You’ve sat down on your heels. You only meant to do it for a verse.',
     'eejee: ..!',
@@ -746,7 +749,7 @@ const PRIESTESS = [
     'pilgrim: She does the early shift at the lunch factory. Four until nine. It’s for the oil.',
     'player: But she’s a PRIESTESS! The goddesses should send her the money!',
     'pilgrim: They sent her the factory, dear.',
-    'You think about her at five in the morning, while you’re banging your drum, putting a pickled plum on four hundred lunches.',
+    'You think about her putting a pickled plum on four hundred lunches at five in the morning, while you’re banging your drum.',
     { choice: [
       { text: 'Do her jobs for her while she sleeps.', do: { bond: { priestess: 7 }, stats: { strength: 4 }, m: { energy: -8 } },
         then: ['You do the floor, and the buckets, and the radishes. You take the phone off the hook. You tell two different salesmen that if they ring that bell again, you’ll wear them as a hat, and you do it in a whisper.', 'She wakes up at noon, and she looks at the floor for a while.', 'priestess: Did somebody come?', 'player: No.'] },
@@ -833,7 +836,7 @@ const PRIESTESS = [
 
   who('fringe', 'A TRIM', { bond: 'priestess', gte: 30 }, [
     'priestess: You can’t see out. Sit down.',
-    'She puts a tablecloth around your neck and gets the kitchen scissors. Your bangs have been in your eyes since the autumn.',
+    'She puts a tablecloth around your neck and gets the kitchen scissors. Your bangs have been in your eyes for months.',
     'player: Make me look FEARSOME!',
     'priestess: Close your eyes.',
     'It’s nice. The scissors are cold on your forehead. One of the old women’s doing a crossword out loud behind you, and it’s raining into the blue bucket.',
@@ -860,7 +863,7 @@ const PRIESTESS = [
     'You’ve got two nails in your mouth. It takes you a while to work out what she’s asking, and then you don’t know where to look.',
     { choice: [
       { text: '“I would like that.”', do: { bond: { priestess: 8 }, m: { stress: -10, heresy: 1 } },
-        then: ['It’s out before you’ve thought about it. You can see it, too. You can see yourself with a bad back and a cobweb in your eyebrow, and somebody else’s kid holding the ladder.', 'eejee: ...', 'The light’s come in as far as the doormat. You’ve never seen them do that before.', 'player: But I have to finish something first.', 'priestess: Yes. I thought you might say that.'] },
+        then: ['It’s out before you’ve thought about it. You can see it, too. You can see yourself with a bad back and a cobweb in your eyebrow, and somebody else’s kid holding the ladder.', 'eejee: ..!', 'The light’s gone very bright, out by the shoes.', 'player: But I have to finish something first.', 'priestess: Yes. I thought you might say that.'] },
       { text: '“The goddesses have something bigger for me.”', do: { stats: { willpower: 6 }, m: { heresy: -3 } },
         then: ['priestess: Have they? What is it?', 'You don’t know. You only know that it’s bigger.', 'She holds up the bucket, and you go back to the hole. You can see right out through it, all the way up.'] },
     ] },
@@ -883,7 +886,7 @@ const LATE = [
     'There’s mostly fives and tens in it. There’s a pachinko ball, and a button, and an IOU for a hundred yen signed by one of the old women, and three more the same.',
     'priestess: Six thousand, two hundred and fifteen.',
     'player: That is not even one lunch in Ginza!',
-    'priestess: It’s a week of oil. It’s good, for October.',
+    'priestess: It’s a week of oil. That’s good, for us.',
     'She writes it down in a notebook. You look over her arm. It goes back for pages and pages, and it’s never once a big number.',
     'She lets you put the button in the button jar.',
     { do: { bond: { priestess: 3 }, stats: { intelligence: 3 }, m: { stress: -3 } } },
@@ -943,8 +946,8 @@ const DAYS = [
       'pilgrim: (from inside) What’s she say?',
       'priestess: Khan! That’s enough! Come in now!',
       'eejee: ..!',
-      'They’re up there with you. They came all the way up. The light’s whipping about on the top of the ridge, and it’s laughing.',
-      { fx: 'eejee', side: 'right' },
+      'They’re up there with you! They came all the way up, and they’re whipping about on the top of the ridge, laughing.',
+      { fx: 'eejee', side: 'left' },
       { choice: [
         { text: 'Stay up there until it’s over.', eejee: 'darley', words: ['Stay!', 'Look at it!', 'Be brave!', 'Ha ha ha!'], do: { stats: { willpower: 10, strength: 6 }, m: { energy: -20, stress: -4 }, bond: { priestess: 6 } },
           then: ['You’re on that roof for three hours. You sing the entire book. When a sheet goes, you grab it, and it takes the skin off the inside of your arm from the elbow to the wrist, and you put it back and lie on it.', 'Then it’s just rain. You can’t open your hands. The priestess has to come up and undo your fingers one by one, and she’s crying, and she’s so angry that she can’t speak.', 'It held.'] },
@@ -980,7 +983,7 @@ const DAYS = [
       'You light one stick from somebody’s candle and stand it in front of the Second. You put the rest under your bed. You’re not going to be out of it for years.',
       { do: { m: { stress: -6 }, bond: { priestess: 6 } } },
       '--',
-      'It’s eight for all of February. Then the woman from the pickle shop comes in one Sunday to get out of the rain, and she asks if anyone’s sitting there.',
+      'It’s eight for a month. Then the woman from the pickle shop comes in one Sunday to get out of the rain, and she asks if anyone’s sitting there.',
     ],
   },
 ];
@@ -1002,7 +1005,7 @@ export default {
       'You and the priestess plant the radishes. She says it might be best if you didn’t speak to them.',
       { when: COLD, text: 'You scrape the frost off the inside of the window with a card from the old maid deck. The priestess is wearing two hats.' },
       { when: HOT, text: 'It’s too hot to pray. The priestess cuts up a watermelon, and you all sit on the step and spit the seeds at the drain.' },
-      { when: { flag: 'chu_stopped' }, text: 'The priestess looks at your hands before she says hello. Then she says hello.' },
+      { when: { flag: 'chu_stopped', eq: 'milk' }, text: 'The priestess looks at your hands before she says hello. Then she says hello.' },
       { when: { flag: 'chu_knows', eq: 'told' }, text: 'The priestess asks after her again. You say that she’s very well. You say it to the floor.' },
       { when: { flag: 'trouble', gte: 40 }, text: 'You’re at the church most of the day. The priestess finds you things to do, and she doesn’t ask why you’re not with your friends.' },
       { when: { wins: 'graded', gte: 1 }, text: 'The priestess heard your race on the radio at the factory. She says that she put her glove in somebody’s rice.' },

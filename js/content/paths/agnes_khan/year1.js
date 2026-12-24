@@ -153,7 +153,7 @@ const PUSH_ROSEBUD = {
         'Rosebud thanks her friend. Then she goes into the toilets, and she’s in there for twenty minutes.',
         'You stand outside and pray for her.'),
     ] },
-    { id: 'ease', label: 'Beat her, then ease up at the line', level: 'hard', beats: [
+    { id: 'ease', label: 'Race her, and let her win', level: 'hard', beats: [
       [
         'player: Race me! To the post!',
         'She shouldn’t say yes, but she does. You come from behind her, and you get your head in front with ten meters left.',
@@ -229,7 +229,7 @@ const PUSH_ROSEBUD = {
         'You let go of her. She washes her face, and she puts her shoes on, and she beats the others that afternoon by nine lengths.',
       ],
     ] },
-    { id: 'ring', label: 'Ring her mother', level: 'cruel', sore: true, when: { flag: 'sore_rosebud' }, beats: [
+    { id: 'ring', label: 'Bring her mother into it', level: 'cruel', sore: true, when: { flag: 'sore_rosebud' }, beats: [
       [
         'The number’s on the list by the phone. You wait until Rosebud’s on the stairs, so that she can hear you.',
         'player: Good evening! I’m calling from Tracen about your daughter’s results!',
@@ -426,7 +426,7 @@ const PUSH_SUNRISE = {
       [
         'player: One! For free! I’ll put my hands behind my back!',
         'sunrise: I’m not going to hit you.',
-        'player: You are, though! You’ve been hitting me in your head since June!',
+        'player: You are, though! You’ve been hitting me in your head since the day you met me!',
         'It gets you on the cheekbone. You hear it before you feel it, and then you’re sitting down.',
         'She’s staring at her hand. There’s a bit of your eyebrow on it.',
         'player: How did it feel?',
@@ -551,7 +551,7 @@ const RACEDAY = {
     provoke: [
       T('You say her Second Name. You say it in front of the television camera.', 'She has to be turned around and walked in a circle until the gate’s ready.'),
       T('player: Four trainers have come to watch you today! They’re all sitting with other girls!', 'She looks up into the stand, and she finds one, and she finds another one.', 'She doesn’t shout. She does up her shoes so tightly that a lace snaps.'),
-      T('You blow her a kiss, and then you wipe it off on your sleeve.', 'You’ve got her spit in your eye all the way to the start.'),
+      T('You blow her a kiss, and then you wipe it off on your sleeve.', 'She spits in your eye. You leave it there all the way to the start.'),
     ],
     own: [
       'You leave her to it. She keeps glancing over at you, and it’s making her nervous.',
@@ -1180,7 +1180,7 @@ const SUNRISE = [
   {
     id: 'khan.y1.sun.eve', at: { calYear: 2002, turn: 20 }, priority: 70,
     when: all(PROG, { met: 'sunrise' }, { notFlag: 'sunriseEnd' }),
-    title: 'FOUR IN THE MORNING', sub: 'The dormitory steps · Early November 2002',
+    title: 'FOUR IN THE MORNING', sub: 'Early November 2002',
     beats: [
       'The autumn Tennō Shō’s today. The Emperor gives a prize for it. The gates don’t open until nine.',
       { if: hate('sunrise', 36), then: [
@@ -1203,7 +1203,7 @@ const SUNRISE = [
           ] },
           { text: '“I love you.”', do: { flags: { y1_sun_said: 'love' }, rivalry: { sunrise: 5 }, m: { heresy: -2, stress: 2 } }, then: [
             'You do. You love all of them. You’d have thought they’d know.',
-            'You’ve spat at her, and you’ve bled on her, and she’s never flinched like that.',
+            'You’ve said the worst things to her that you could think of, and she’s never flinched like that.',
           ] },
         ] },
       ], else: [
@@ -1213,7 +1213,7 @@ const SUNRISE = [
         'sunrise: Piss off, weirdo. Wish me luck.',
         { choice: [
           { text: 'Wish her luck.', do: { bond: { sunrise: 4 }, m: { heresy: 3 } }, then: ['You wish her luck. She’s asleep again before you’ve finished.'] },
-          { text: 'Tip her out of bed.', do: { rivalry: { sunrise: 5 }, m: { heresy: -2 } }, then: ['She lands on her elbow, and she calls you something, and she’s laughing. You’re too late. You can hear it.'] },
+          { text: 'Tip her out of bed.', do: { rivalry: { sunrise: 5 }, m: { heresy: -2 } }, then: ['She lands on her elbow, and she calls you something, and she’s laughing. She isn’t angry at all, and the race is in a few hours.'] },
         ] },
       ] },
     ],
@@ -1231,7 +1231,7 @@ const SUNRISE = [
       'You wait for her in the corridor. You’ve got your eyes half shut already, because she’s going to swing at you, and she’s earned it.',
       'She doesn’t. She stops a few steps away from you.',
       'sunrise: You were the worst year of my life.',
-      'It was five months, but you don’t say so.',
+      'It was less than half a year, but you don’t say so.',
       'sunrise: I won because I wanted to get as far away from you as a person can get on grass. I wanted you to know that I’ve thought about it, and I’m not angry when I say it.',
       'She isn’t. She hasn’t raised her voice. She used to shout at hurdles.',
       'sunrise: I’d like you to move, please.',
@@ -1242,7 +1242,7 @@ const SUNRISE = [
       ] },
       { do: { m: { heresy: -12, stress: -4 }, stats: { willpower: 6, charisma: 4 }, mood: 1 } },
       'eejee: ..!',
-      'Eejee’s so proud of you. You’d been hoping she’d hit you, though.',
+      'Eejee’s so proud of you. You’d been hoping that Sunrise would hit you, though.',
     ],
   },
   {
@@ -1532,7 +1532,7 @@ const TRAINING = [
     'You both go faster.',
     'trainer: I didn’t ask for that!',
     { do: { stats: { stamina: 5, willpower: 1 }, rivalry: { luft: 1 }, bond: { luft: 1 } } },
-  ], { when: all(PROG, { met: 'luft' }, { notFlag: 'luftShutOut' }, { not: { flag: 'oath', eq: 'luft' } }, { not: all({ flag: 'luftHurt' }, before(2003, 23)) }) }),
+  ], { when: all(PROG, { met: 'luft' }, { notFlag: 'dormD' }, { notFlag: 'luftShutOut' }, { not: { flag: 'oath', eq: 'luft' } }, { not: all({ flag: 'luftHurt' }, before(2003, 23)) }) }),
   train('strength.hill', 'strength', 'SANDBAG', [
     'It’s hill repeats, with a sandbag across your shoulders. It weighs about as much as a goat, and it’s much better behaved.',
     'On the eighth one, your left knee starts to click.',
@@ -1609,7 +1609,7 @@ const REST = [
   ], { once: true }),
   rest('boots', 'FELT AND WAX', [
     'You spend the afternoon mending your boots. You’ve got an awl, and waxed thread, and wrestling on the radio.',
-    'The left one’s been to Japan and back. You put a new sole on it, and you rub the wax in with your thumbs until they shine.',
+    'You’ve had them since Mörön, and the left one’s worn right through. You put a new sole on it, and you rub the wax in with your thumbs until they shine.',
     'You haven’t thought about anybody for three hours.',
     { do: { m: { stress: -6 }, mood: 1 } },
   ]),
@@ -1632,7 +1632,7 @@ const REST = [
     { do: { m: { stress: -5, energy: 3 } } },
   ], { when: all(PROG, { turn: { gte: 6, lte: 20 } }) }),
   rest('phone', 'MORNING IN MÖRÖN', [
-    'You sit by the phone in the hall in your socks. It’s three hours until Emee walks into town to ring you, but you like to be early.',
+    'You sit by the phone in the hall in your socks. It’s three hours until Emee gets to the wool shop to ring you, but you like to be early.',
     'The girls go past with their towels. One of them steps over your legs, and one of them goes back and takes the other stairs.',
     'When it rings you’ve got the receiver up before the first ring’s finished.',
     'emee: Are you eating?',
@@ -1743,13 +1743,16 @@ const SOCIAL = [
 ];
 
 // ═════════════════════════ IDLE LINES ═════════════════════════
+// Not once she's won: Rosebud doesn't speak to you then, and Sunrise is polite.
+const unlessWon = (end, ...lines) => lines.map((text) => ({ when: not(end('won')), text }));
 const CHATTER = {
   rosebud: [
-    'Rosebud says good morning to you, and then she looks annoyed with herself.',
-    'Rosebud’s got a photograph of her mother in her pencil case. They’re both holding up two fingers in it.',
-    'You ask Rosebud what she’d do if she won. She says she’d ring home. Then she says she doesn’t know what she’d tell them.',
-    'Rosebud lets a first-year go ahead of her in the lunch line, and then another one. You count them. It’s nine.',
-    'Rosebud asks you if you’ve got any friends. She isn’t trying to be mean. She’d honestly like to know.',
+    ...unlessWon(ROSE_END,
+      'Rosebud says good morning to you, and then she looks annoyed with herself.',
+      'Rosebud’s got a photograph of her mother in her pencil case. They’re both holding up two fingers in it.',
+      'You ask Rosebud what she’d do if she won. She says she’d ring home. Then she says she doesn’t know what she’d tell them.',
+      'Rosebud lets a first-year go ahead of her in the lunch line, and then another one. You count them. It’s nine.',
+      'Rosebud asks you if you’ve got any friends. She isn’t trying to be mean. She’d honestly like to know.'),
     { when: hate('rosebud', 20), text: 'Rosebud’s changed seats in the canteen, so that she’s got the wall behind her.' },
     { when: hate('rosebud', 30), text: 'Rosebud tells you to go to hell in front of a teacher. The teacher’s so surprised that she forgets to say anything.' },
     { when: roseTired({ gte: 40 }), text: 'Rosebud’s chewing the skin at the side of her thumb. She’s got a plaster on the other thumb already.' },
@@ -1759,11 +1762,12 @@ const CHATTER = {
     { when: ROSE_END('lost'), text: 'Rosebud’s joined the brass band. She plays the triangle, and she’s really happy with it.' },
   ],
   sunrise: [
-    'Sunrise asks if you’ve got a death wish. You tell her no, and that you’re looking forward to Tuesday.',
-    'Sunrise eats a boiled egg in one bite and stares at you while she does it.',
-    'Sunrise has written KEEP OUT on her door. You knock. She’s written FUCK OFF on the inside of it, for when it’s open.',
-    'You tell Sunrise that she’s got beautiful calves. She doesn’t know what to do with that, so she kicks a bin.',
-    'Sunrise is teaching a first-year how to throw a punch. She stops when she sees you, and she tells the girl to forget it.',
+    ...unlessWon(SUN_END,
+      'Sunrise asks if you’ve got a death wish. You tell her no, and that you’re looking forward to Tuesday.',
+      'Sunrise eats a boiled egg in one bite and stares at you while she does it.',
+      'Sunrise has written KEEP OUT on her door. You knock. She’s written FUCK OFF on the inside of it, for when it’s open.',
+      'You tell Sunrise that she’s got beautiful calves. She doesn’t know what to do with that, so she kicks a bin.',
+      'Sunrise is teaching a first-year how to throw a punch. She stops when she sees you, and she tells the girl to forget it.'),
     { when: hate('sunrise', 20), text: 'Sunrise has drawn you on the punching bag. It’s quite a good likeness. She’s got your eyebrows.' },
     { when: hate('sunrise', 34), text: 'Sunrise can’t sit in the same room as you. She’s tried it, and her leg starts going, and then the table does.' },
     { when: sunTired({ gte: 40 }), text: 'Sunrise puts her cup down very gently. She checks that it isn’t broken.' },
@@ -1779,4 +1783,9 @@ export default {
   raceday: RACEDAY,
   events: [...JANUARY, ...ROSEBUD, ...SUNRISE, ...YEARS, ...TRAINING, ...REST, ...SOCIAL],
   chatter: CHATTER,
+  // Broken, they aren't there to sit with.
+  socialGate: {
+    rosebud: { req: not(ROSE_END('broke')), reason: 'She’s gone home.' },
+    sunrise: { req: not(SUN_END('broke')), reason: 'She won’t sit with anyone now.' },
+  },
 };
