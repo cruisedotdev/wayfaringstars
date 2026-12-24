@@ -1,0 +1,6 @@
+// (stub)
+export default {
+  push: { rosebud: { open: ['…'], methods: [{ id: 'a', label: 'a', level: 'mild', beats: ['…'] }, { id: 'b', label: 'b', level: 'mild', beats: ['…'] }, { id: 'c', label: 'c', level: 'hard', beats: ['…'] }, { id: 'd', label: 'd', level: 'hard', sore: true, beats: ['…'] }, { id: 'e', label: 'e', level: 'cruel', sore: true, beats: ['…'] }, { id: 'm', label: 'm', level: 'mercy', beats: ['…'] }] }, sunrise: { open: ['…'], methods: [{ id: 'a', label: 'a', level: 'mild', beats: ['…'] }, { id: 'b', label: 'b', level: 'mild', beats: ['…'] }, { id: 'c', label: 'c', level: 'hard', beats: ['…'] }, { id: 'd', label: 'd', level: 'hard', sore: true, beats: ['…'] }, { id: 'e', label: 'e', level: 'cruel', sore: true, beats: ['…'] }, { id: 'm', label: 'm', level: 'mercy', beats: ['…'] }] } },
+  raceday: { rosebud: { open: ['…'], pray: ['…'], heels: ['…'], provoke: ['…'], own: ['…'] }, sunrise: { open: ['…'], pray: ['…'], heels: ['…'], provoke: ['…'], own: ['…'] } },
+  events: [{ id: 'khan.break.rosebud', title: 'x', beats: ['…'] }, { id: 'khan.break.sunrise', title: 'x', beats: ['…'] }, { id: 'khan.y1.meet', title: 'x', trigger: 'turn', beats: ['…', { do: { meet: ['rosebud', 'sunrise', 'luft', 'flora', 'flight', 'caviar', 'trainer', 'eejee', 'emee'], flags: { churchFound: true } } }] }],
+};

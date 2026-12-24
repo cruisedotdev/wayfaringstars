@@ -148,7 +148,10 @@ export class Game {
   speaker(id) {
     const c = this.content.cast[id];
     if (!c) return null;
-    return { id, name: c.name, short: c.short || c.name.toUpperCase(), color: c.color || '#ddd' };
+    // A path can rename a speaker as the game goes (path.speakerName → { name, short }; Agnes Khan: the
+    // goddesses are ??? until they tell her). tint: her words are in her colour too.
+    const over = this.path.speakerName?.(this, id);
+    return { id, name: over?.name || c.name, short: over?.short || c.short || c.name.toUpperCase(), color: c.color || '#ddd', ...(c.tint ? { tint: c.color } : {}) };
   }
 
   meterDef(k) {
@@ -240,6 +243,8 @@ export class Game {
       }
     }
     if (!exempt && this.content.traitParts) f *= traitFactor(this, 'bondGain');
+    // path.bondScale(game, id) → × on rises (Agnes Khan: Godolphin's blessing, or her back turned).
+    if (this.path?.bondScale) f *= this.path.bondScale(this, id) ?? 1;
     // A path can freeze a bond outright (path.bondFrozen → true: no gains at all).
     if (id && this.path?.bondFrozen?.(this, id)) return 0;
     return Math.max(floor, Math.round(v * f));

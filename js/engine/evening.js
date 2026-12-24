@@ -87,6 +87,13 @@ export function eveningModel(game) {
       locked: deaf, reason: deaf ? ch.lockReason || 'Locked.' : null });
   }
   if (traitUnlocks(game, 'evening').includes('trouble')) opts.push({ id: 'trouble', label: 'Go looking for trouble', desc: 'Lowers stress. Risks injury, standing and money.' });
+  // path.eveningOptions: [{ id, label, desc, when, req, reason, event | pool }]: a career's own evenings
+  // (Agnes Khan: a vigil).
+  for (const o of game.path.eveningOptions || []) {
+    if (o.when && !evalCond(o.when, game.ctx())) continue;
+    const ok = !o.req || evalCond(o.req, game.ctx());
+    opts.push({ id: `path:${o.id}`, label: o.label, desc: o.desc, locked: !ok, reason: ok ? null : o.reason || describeCond(o.req, game) });
+  }
   opts.push({ id: 'sleep', label: 'Sleep early', desc: 'Extra energy & stress reduction.' });
   const intro = introPairs(game, people);
   if (intro.length) opts.push({ id: 'introduce', label: 'Introduce two people', desc: 'Get two of them talking.', pairs: intro, locked: s.stats.charisma < 200, reason: 'Charisma E (200)' });
@@ -139,6 +146,12 @@ export async function performEvening(game, io, sel) {
   s.invites = [];
   // She asked for you tonight, so she won't turn you away.
   if (sel.target && pending.some((iv) => iv.from === sel.target)) sel = { ...sel, invited: true };
+  if (sel.action.startsWith('path:')) {
+    const o = (game.path.eveningOptions || []).find((x) => `path:${x.id}` === sel.action);
+    const ev = o?.event ? eventById(game, o.event) : o?.pool ? fromPool(game, o.pool) : null;
+    if (ev) return playEvent(game, io, ev);
+    return sleepEarly(game, io);
+  }
   switch (sel.action) {
     case 'invite': return acceptInvite(game, io, pending[sel.idx]);
     case 'visit': return visit(game, io, sel);

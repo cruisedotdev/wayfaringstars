@@ -81,8 +81,8 @@ export function checkWorld(content, { source = '' } = {}) {
     if (eff.ending && !eventIds.has(eff.ending)) err(where, `ending: unknown ending "${eff.ending}"`);
   }
 
-  const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt', 'cue']);
-  const CHOICE_KEYS = new Set(['tag', 'tagTone', 'text', 'hint', 'req', 'if', 'do', 'then', 'check', 'pass', 'fail', 'lockText', 'kind', 'goto', 'end', 'hide', 'echo', 'say']);
+  const BEAT_KEYS = new Set(['label', 'goto', 'end', 'when', 'say', 'text', 'style', 'card', 'sub', 'do', 'silent', 'if', 'then', 'else', 'random', 'check', 'pass', 'fail', 'choice', 'prompt', 'cue', 'tint', 'lines', 'fx', 'widget', 'spec', 'done', 'on', 'bed', 'secs', 'v', 'side', 'color']);
+  const CHOICE_KEYS = new Set(['tag', 'tagTone', 'text', 'hint', 'req', 'if', 'do', 'then', 'check', 'pass', 'fail', 'lockText', 'kind', 'goto', 'end', 'hide', 'echo', 'say', 'eejee', 'words', 'light']);
 
   function checkBeats(beats, where, labels, game) {
     if (beats == null || typeof beats === 'function') return;

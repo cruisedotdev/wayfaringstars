@@ -19,6 +19,7 @@ import { buildCalendar } from '../engine/races.js';
 
 import eurekaLuft from './paths/eureka_luft/index.js';
 import zugzwangKonig from './paths/zugzwang_konig/index.js';
+import agnesKhan from './paths/agnes_khan/index.js';
 
 // Playable paths, in menu order. `sealed` paths show in the menu as "coming later".
 export const PATHS = [
@@ -27,7 +28,7 @@ export const PATHS = [
   { id: 'man_o_war', name: 'Man O’ War', title: 'Hydrogen Bomb', sealed: true, house: 'riddle' },
   { id: 'agnes_flight', name: 'Agnes Flight', title: 'Supersonic', sealed: true, house: 'agnes' },
   { id: 'black_caviar', name: 'Black Caviar', title: 'Iridescent Pearl', sealed: true, house: 'hunter_victorium' },
-  { id: 'agnes_khan', name: 'Agnes Khan', title: 'Khanate of the Goddesses', sealed: true, house: 'agnes' },
+  agnesKhan,
 ];
 
 export function buildContent() {

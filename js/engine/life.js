@@ -136,7 +136,7 @@ export function recapModel(game) {
   const bonds = Object.entries(now.bonds).map(([id, b]) => {
     const f = r.from.bonds[id] || { bond: 0, rivalry: 0, rstage: 0 };
     return { id, name: game.name(id), color: game.content.cast[id]?.color, dBond: Math.round(b.bond - f.bond), dRiv: Math.round(b.rivalry - f.rivalry), stageUp: b.rstage > f.rstage };
-  }).filter((x) => x.dBond || x.dRiv || x.stageUp);
+  }).filter((x) => (x.dBond || x.dRiv || x.stageUp) && !game.content.cast[x.id]?.bondWords);
   return {
     month: `${turnDate(s.time.turn).label.replace(/^(Early|Late) /, '')} ${s.time.year}`,
     stats, meters, races, ranks, bonds,

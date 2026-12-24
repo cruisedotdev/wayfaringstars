@@ -335,6 +335,23 @@ export const CAST = {
   grandmother: { name: 'Grandmother', short: 'OBAA-SAN', color: '#c8a8a0', noSocial: true, bio: 'Your mother’s mother.' },
   grandfather: { name: 'Grandfather', short: 'OJII-SAN', color: '#b8a898', noSocial: true, bio: 'Your mother’s father.' },
 
+  // ───────────────────────── Agnes Khan's career (paths/agnes_khan) ─────────────────────────
+  // Speakers only here; her path makes Eejee and her grandmother people you can see, and the last two racers.
+  // tint: her words are in her colour too. The goddesses' names show as ??? until they tell her (path.speakerName).
+  eejee: { name: 'Eejee', short: 'EEJEE', color: '#fff07a', tint: true, noSocial: true, bio: 'A light only Khan can see.', bondWords: ['Eejee’s light warms', 'Eejee’s light dims'] },
+  darley: { name: 'Darley Arabian', short: 'DARLEY', color: '#ff6f6f', tint: true, noSocial: true, bio: 'The First Goddess.' },
+  godolphin: { name: 'Godolphin Barb', short: 'GODOLPHIN', color: '#7fb6ff', tint: true, noSocial: true, bio: 'The Second Goddess.' },
+  byerley: { name: 'Byerley Turk', short: 'BYERLEY', color: '#d99a3c', tint: true, noSocial: true, bio: 'The Third Goddess.' },
+  emee: { name: 'Emee', short: 'EMEE', color: '#d8b48a', noSocial: true, bio: 'Khan’s grandmother, near Mörön.' },
+  priestess: { name: 'The priestess', short: 'PRIESTESS', color: '#d6cfe6', noSocial: true, bio: 'She keeps the church in Fuchū.' },
+  ladypastel: { name: 'Lady Pastel', short: 'LADY PASTEL', color: '#e8c9dc', noSocial: true, bio: 'Won the 2001 Oaks.' },
+  trotstar: { name: 'Trot Star', short: 'TROT STAR', color: '#c9dbe8', noSocial: true, bio: 'Won the 2001 Takamatsunomiya Kinen.' },
+  rosebud: { name: 'Rosebud', short: 'ROSEBUD', color: '#e59bb0', noSocial: true, bio: 'Second in the 2001 Oaks, by a neck.' },
+  sunrise: { name: 'Sunrise Pegasus', short: 'SUNRISE', color: '#f0b98a', noSocial: true, bio: 'A Tracen runner with a bad temper and a good stretch.' },
+  pilgrim: { name: 'An old woman', short: 'OLD WOMAN', color: '#b8aea2', noSocial: true },
+  raider: { name: 'A man', short: 'A MAN', color: '#9c8f86', noSocial: true },
+  mother: { name: 'Mother', short: 'MOTHER', color: '#f0e2b0', noSocial: true },
+
   // ───────────────────────── generic voices ─────────────────────────
   voice: { name: '???', short: '???', color: '#8a8a8a', noSocial: true },
   whisper1: { name: 'A squire', short: 'SQUIRE', color: '#9a9a9a', noSocial: true },

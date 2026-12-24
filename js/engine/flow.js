@@ -87,6 +87,10 @@ function careerStartLevels(game) {
 
 async function careerTurn(game, io) {
   const s = game.state;
+  // path.turnMode(game) → null, or a function (game, io, tools) that plays this whole turn its own way
+  // (Agnes Khan: the Holy War and the horror have their own hub). Canon careers without one never ask.
+  const mode = game.path.turnMode?.(game);
+  if (mode) { await mode(game, io, { endTurn, skipTurn, drainCards, beginTurn }); return; }
   if (s.time.step === 'start') {
     await beginTurn(game, io);
     if (s.pendingEnding) return;
@@ -95,7 +99,7 @@ async function careerTurn(game, io) {
     for (const w of s.goalWarns) game.notice(w, 'big');
     s.time.step = 'hub';
   }
-  if (s.time.step !== 'evening') {
+  if (s.time.step !== 'evening' && s.time.step !== 'night') {
     // A scene can take the day away (`lose: 'day'`, e.g. depression keeping her in bed).
     if (s.lostDay === s.absTurn) {
       s.restStreak = 0;
@@ -144,11 +148,20 @@ async function careerTurn(game, io) {
     await io.checkpoint();
   }
   // The evening.
-  if (io.evening) {
+  if (io.evening && s.time.step !== 'night') {
     const sel = await io.evening(eveningModel(game));
     await performEvening(game, io, sel);
     if (s.pendingEnding) return;
     checkMilestones(game);
+    await drainCards(game, io);
+    // path.night(game, evening) → the event for tonight's dream, or null (Agnes Khan). Its own step, so a
+    // reload in the night comes back to the night.
+    if (game.path.night) { s.evening = { action: sel.action, id: sel.target || sel.where || sel.option || null }; s.time.step = 'night'; await io.checkpoint(); }
+  }
+  if (game.path.night) {
+    const ev = game.path.night(game, s.evening || null);
+    if (ev) await playEvent(game, io, ev);
+    if (s.pendingEnding) return;
     await drainCards(game, io);
   }
   // Quicktime pacing: a two-month window ending this turn with none yet gets an everyday noise.
@@ -357,6 +370,9 @@ export async function runRace(game, io, race, opts = {}) {
   const extra = { race, fieldIds: ids };
   for (const ev of triggered(game, 'race_before', extra, 1)) await playEvent(game, io, ev, extra);
   if (s.pendingEnding) return;
+  // path.fieldMods(game, race, field): last changes to the others before the gate (Agnes Khan: her rival
+  // runs harder with her behind her).
+  game.path.fieldMods?.(game, race, field);
   await raceDayDrink(game, io, race, applyEffects);
   const day = raceDayStats(game, race);
   const me = {
@@ -504,7 +520,9 @@ async function chase(game, io, lost) {
   }
 }
 
-async function endTurn(game, io) {
+// opts.quiet (a path's own turn mode): the world still races and the calendar still moves, but the
+// ordinary month (vices, debt, diary, the recap) is left out.
+async function endTurn(game, io, opts = {}) {
   const s = game.state;
   // Injury recovery.
   if (s.injury) {
@@ -518,6 +536,8 @@ async function endTurn(game, io) {
   s.lastPlayerRun = null;
   const news = simulateWorldTurn(game, pr);
   castRaceResults(game, news.castResults || []);
+  // path.hooks.worldResults(game, results): what the named cast did on the track, before the ranks move.
+  game.path.hooks?.worldResults?.(game, news.castResults || []);
   for (const n of news) if (n.cast || n.winnerId === 'player') game.log(`${n.race}: ${n.winner} wins.`);
   const bet = settleBet(game);
   if (bet && !bet.refunded) {
@@ -566,10 +586,12 @@ async function endTurn(game, io) {
   if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
   await fireRules(game, io, 'turnEnd');
   await watchRules(game, io);
-  for (const n of viceTurnEnd(game)) await io.notify(n);
-  const short = sweepDebt(game);
-  if (short) await io.notify(short);
-  writeDiary(game, fmt);
+  if (!opts.quiet) {
+    for (const n of viceTurnEnd(game)) await io.notify(n);
+    const short = sweepDebt(game);
+    if (short) await io.notify(short);
+    writeDiary(game, fmt);
+  }
   s.invites = [];
   if (s.pendingEnding) return;
   // Month end: rules, then the recap.
@@ -577,7 +599,7 @@ async function endTurn(game, io) {
     await fireRules(game, io, 'monthEnd');
     if (s.pendingEnding) return;
   }
-  if (s.time.turn % 2 === 1 && io.recap) {
+  if (s.time.turn % 2 === 1 && io.recap && !opts.quiet) {
     const m = recapModel(game);
     if (m) await io.recap(m);
   }
@@ -592,6 +614,21 @@ async function endTurn(game, io) {
   s.absTurn += 1;
   s.time.step = 'start';
   await io.checkpoint();
+}
+
+// A half-month that goes by unseen (a path's turn mode): the world races, the ranks move, the year
+// rolls over, and nothing else happens. The caller checks for endings.
+function skipTurn(game) {
+  const s = game.state;
+  const news = simulateWorldTurn(game, null);
+  castRaceResults(game, news.castResults || []);
+  game.path.hooks?.worldResults?.(game, news.castResults || []);
+  updateRanks(game);
+  if (game.path.hooks?.turnEnd) applyEffects(game.path.hooks.turnEnd(game), game.ctx());
+  if (s.time.turn === game.content.config.turnsPerYear - 1) rollYear(game);
+  else s.time.turn += 1;
+  s.absTurn += 1;
+  s.notices.length = 0;
 }
 
 // Out of the Program: she races on alone.

@@ -280,7 +280,8 @@ export function runnerFromNpc(game, npc) {
   let stats = npcStats(npc, cyNow(game, npc), game);
   // Difficulty (content/difficulty.js): every rival is scaled the same, so it only changes how they
   // measure up against you; world races between NPCs come out the same.
-  const f = rivalFactor(game) * (npc.f ?? 1);
+  // `push`: what a path has made of her (Agnes Khan pushing her rival), on top of everything else.
+  const f = rivalFactor(game) * (npc.f ?? 1) * (npc.push ?? 1);
   if (f !== 1) stats = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, Math.round(v * f)]));
   return {
     id: npc.id, name: npc.n, house: npc.h, cast: !!npc.cast, knight: !!npc.knight,
@@ -378,7 +379,8 @@ export function driftMonth(game) {
       if (top.has(npc.id) || npc.cast) driftNews(game, `${npc.n} is back from injury.`);
       continue;
     }
-    if (npc.hurtT) continue;
+    // (The oath's own runner, world.lift: her form is the path's business.)
+    if (npc.hurtT || w.lift?.id === npc.id) continue;
     let f = 1 + ((npc.f ?? 1) - 1) * DRIFT.keep + rng.normal(0, DRIFT.swing * d);
     const near = top.has(npc.id);
     if (near && rng.next() < DRIFT.event * d) {
@@ -424,6 +426,8 @@ export function simulateWorldTurn(game, playerRun) {
       const runners = ids.map((id) => runnerFromNpc(game, w.npcs[id]));
       result = quickResult(game, race, runners, `q-${s.seed}-${w.t}-${race.id}`);
       result = applyScript(game, race, result);
+      // path.fixResult(game, race, result) → a new order, or null (Agnes Khan: the two of 2002).
+      result = game.path.fixResult?.(game, race, result) || result;
     }
     award(game, race, result);
     for (const row of result) if (w.npcs[row.id]?.cast) castResults.push({ id: row.id, race: race.name, raceId: race.id, grade: race.grade, place: row.place, field: result.length });
@@ -545,6 +549,22 @@ export function playerPoints(game) {
   return Math.max(0, Math.round(Math.max(raw, ps.floor * floorYear(s.time.year)) - dent));
 }
 
+// One runner outside the five who may pass them (world.lift = { id, beat: { star: world turn } }; set
+// only by a path, Agnes Khan's oath): she needs the points, and to have finished ahead of a star head to
+// head within the last year to stand above her. Until then she stops just under that star.
+function liftRival(game, rows, ceil) {
+  const w = game.state.world;
+  const me = rows.find((r) => r.id === w.lift.id);
+  if (!me) return;
+  const win = game.content.config.rollingWindow;
+  let cap = Infinity;
+  for (const r of rows) {
+    if (!r.star || (w.lift.beat?.[r.id] ?? -999) > w.t - win) continue;
+    cap = Math.min(cap, r.pts - 1);
+  }
+  me.pts = Math.max(0, Math.min(me.pts, cap === Infinity ? me.pts : Math.max(cap, Math.min(ceil, me.pts))));
+}
+
 export function standings(game, tierId) {
   const s = game.state;
   const w = s.world;
@@ -561,10 +581,12 @@ export function standings(game, tierId) {
     if (!active(game, npc) || !f(npc)) continue;
     if (npc.cast && castIs(game, npc.id, 'unranked')) continue;
     let pts = starPoints(game, npc, rollingPoints(npc.pts, w.t, win));
-    if (!starOf(game, npc)) pts = Math.min(pts, ceil);
+    // (The oath rival, world.lift: past the five, one at a time; see liftRival below.)
+    if (!starOf(game, npc) && w.lift?.id !== npc.id) pts = Math.min(pts, ceil);
     if (pts <= 0 && !npc.cast) continue;
     rows.push({ id: npc.id, name: npc.n, house: npc.h, circuit: npc.c, pts, cast: !!npc.cast, star: starOf(game, npc)?.rank || null });
   }
+  if (w.lift) liftRival(game, rows, ceil);
   rows.push({ id: 'player', name: s.name, house: s.house, circuit: home, pts: playerPoints(game), player: true });
   rows.sort((a, b) => b.pts - a.pts || (a.player ? -1 : 1));
   rows.forEach((r, i) => (r.rank = i + 1));

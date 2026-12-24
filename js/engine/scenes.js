@@ -70,13 +70,25 @@ async function runBeat(game, io, beat, ctx) {
 
   if (beat.say || beat.text) {
     const sp = beat.say ? game.speaker(beat.say === 'player' ? game.state.speaker : beat.say) : null;
-    await io.line({ speaker: sp, text: fmt(beat.text, ctx), style: beat.style || (sp ? 'say' : 'narr') });
+    // tint: the words in a colour (Agnes Khan: the goddesses, and Eejee's light).
+    await io.line({ speaker: sp, text: fmt(beat.text, ctx), style: beat.style || (sp ? 'say' : 'narr'), ...(beat.tint ? { tint: beat.tint } : {}) });
   }
-  if (beat.card) await io.card({ title: fmt(beat.card, ctx), sub: fmt(beat.sub || '', ctx) });
+  // lines: [{ text, tint }] under a card (Agnes Khan: a line from each goddess on an ending's card).
+  if (beat.card) await io.card({ title: fmt(beat.card, ctx), sub: fmt(beat.sub || '', ctx), ...(beat.lines ? { lines: beat.lines.map((l) => ({ text: fmt(l.text, ctx), tint: l.tint })) } : {}) });
   if (beat.vote) await voteBeat(io, beat.vote);
   // A music cue (ui/score.js): a track that plays through once, from here, over whatever comes next.
   // Only the browser plays it.
   if (beat.cue) await io.cue?.(beat.cue);
+  // A visual or sound effect of the browser's own (ui/khan): the headless player skips it.
+  if (beat.fx) await io.fx?.(beat.fx, beat);
+  // A small game of a path's own inside a scene: { widget: name, spec: {…} | (ctx) => {…}, done:
+  // (ctx, result) => beats }. The browser draws it (ui/khan/widgets.js); a bot plays spec.bot.
+  if (beat.widget) {
+    const spec = typeof beat.spec === 'function' ? beat.spec(ctx) : beat.spec || {};
+    const res = io.widget ? await io.widget(beat.widget, spec) : undefined;
+    const sig = await runBeats(game, io, beat.done ? beat.done(ctx, res) : null, ctx);
+    if (sig) return sig;
+  }
   if (beat.do) {
     const summary = applyEffects(beat.do, ctx);
     if (summary.length && !beat.silent) await io.effects(summary);
@@ -189,6 +201,9 @@ async function runChoice(game, io, beat, ctx) {
     if (o.hint && !out.hint) out.hint = fmt(o.hint, ctx);
     // tag: a short label under the button (König's votes: 'In Support'), tagTone: for its colour.
     if (o.tag) { out.tag = fmt(o.tag, ctx); out.tagTone = o.tagTone || null; }
+    // eejee: the option Eejee wants (Agnes Khan): it shimmers. light: the option is a coloured light.
+    if (o.eejee) out.eejee = game.path.eejeeWords?.(game, o) || [];
+    if (o.light) out.light = o.light;
     return out;
   });
   if (!options.some((o) => !o.locked)) {
@@ -198,6 +213,11 @@ async function runChoice(game, io, beat, ctx) {
   }
   const idx = await io.choose({ prompt: beat.prompt ? fmt(beat.prompt, ctx) : null, options });
   const opt = visible[idx];
+  const asked = visible.find((o, i) => o.eejee && !options[i].locked);
+  if (asked && game.path.onEejee) {
+    const lines = applyEffects(game.path.onEejee(game, asked, asked === opt) || {}, ctx);
+    if (lines.length) await io.effects(lines);
+  }
   ctx.choice = opt;
   if (opt.say !== false && opt.echo) await io.line({ speaker: game.speaker(game.state.speaker), text: fmt(opt.echo, ctx), style: 'say' });
   // Kind replies cost more when she's frayed: being gentle takes something out of her.

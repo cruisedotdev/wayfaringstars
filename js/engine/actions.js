@@ -44,6 +44,7 @@ function failChance(game) {
   if (tier === 'breaking') p += 0.1;
   p += morningFail(game);
   if (game.content.traitParts) p *= traitFactor(game, 'trainFail');
+  if (game.path.failScale) p *= game.path.failScale(game);
   return clamp(p, 0, 0.9);
 }
 
@@ -100,7 +101,7 @@ function trainPreview(game, stat, partners) {
   const partnerBonus = levels.reduce((a, l) => a + l.train, 0);
   const friendship = levels.some((l) => l.friendship);
   // Difficulty (content/difficulty.js) and the path's own pace (path.trainMult; König trains easily).
-  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus)) * (difficultyOf(game).train ?? 1) * (typeof game.path.trainMult === 'function' ? game.path.trainMult(game) : game.path.trainMult ?? 1);
+  const mult = supMult * moodMult * stressMult * (1 + Math.min(0.6, partnerBonus)) * (difficultyOf(game).train ?? 1) * (typeof game.path.trainMult === 'function' ? game.path.trainMult(game, { stat, friendship, partners: partners || [] }) : game.path.trainMult ?? 1);
   const gains = { [stat]: [Math.round(T.main[0] * mult), Math.round(T.main[1] * mult)] };
   for (const [k, v] of Object.entries(T.secondary[stat] || {})) gains[k] = [Math.round(v * mult) + (friendship ? 3 : 0), Math.round(v * mult) + (friendship ? 3 : 0)];
   let energy = T.energy[stat];

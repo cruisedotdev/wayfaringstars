@@ -111,7 +111,9 @@ export const EFFECTS = [
         b.met = true;
         const before = b.bond;
         b.bond = clamp(b.bond + g.scaleBond(num(v, ctx), id), 0, 100);
-        if (b.bond !== before) push(`${g.name(id)} ♦ ${signed(b.bond - before)}`, b.bond > before ? 'up' : 'down', 'bond');
+        // bondWords: [up, down] — someone whose bond is never shown as a number (Agnes Khan: Eejee).
+        const bw = g.content.cast[id]?.bondWords;
+        if (b.bond !== before) push(bw ? bw[b.bond > before ? 0 : 1] : `${g.name(id)} ♦ ${signed(b.bond - before)}`, b.bond > before ? 'up' : 'down', 'bond');
       }
     }
   } },

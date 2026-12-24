@@ -12,6 +12,11 @@ import { stageName } from '../engine/romance.js';
 import { stressTierOf, withdrawalStage, evalCond } from '../engine/conditions.js';
 import { difficultyOf, noRoofs } from '../engine/difficulty.js';
 import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './life.js';
+import { shimmer } from './khan/shimmer.js';
+
+// path.shimmerAt(game, sel) → the words of tonight's command if this button is the one Eejee wants
+// (Agnes Khan), else null. `sel` is the selection the button would make.
+const lit = (game, sel, b, io = null) => { const w = game.path.shimmerAt?.(game, sel); return w ? shimmer(b, w, io) : b; };
 
 const GRADE_ORDER = { G1: 0, G2: 1, G3: 2, OP: 3, allowance: 4, maiden: 5, debut: 6 };
 
@@ -198,6 +203,7 @@ export function renderHub(io, model, resolve) {
         choose({ action: a.id });
       },
     }, h('span.al', a.label), h('span.ad', a.locked ? a.reason : (a.id === 'clinic' && a.cost ? `${a.desc} ${fmtMoney(a.cost)}.` : a.desc)));
+    if (!a.locked) lit(game, { action: a.id, open: true }, b, io);
     buttons.push(b);
   }
 
@@ -329,7 +335,7 @@ function trainPanel(game, a, choose) {
       if (o.rough) bits.push('no coach, rough gains');
       if (sensitive && noise) bits.push(`noise ${'▮'.repeat(Math.ceil(noise))}`);
       if (o.partnerBonus) bits.unshift(`friends +${Math.round(o.partnerBonus * 100)}%`);
-      return h(`button.btn.opt${o.friendship ? '.friend-train' : ''}`, { type: 'button', onclick: () => choose({ action: 'train', stat: o.stat }),
+      return lit(game, { action: 'train', stat: o.stat }, h(`button.btn.opt${o.friendship ? '.friend-train' : ''}`, { type: 'button', onclick: () => choose({ action: 'train', stat: o.stat }),
         style: o.friendship ? { borderColor: game.content.cast[o.levels.find((l) => l.friendship).id]?.color } : null },
         h('span.o1', h('b', o.name.toUpperCase()), h('span.dim', ` · ${o.facility}`),
           (o.levels || []).length ? h('span', ' · with ', o.levels.map((l, i) => h('span', (i ? ', ' : ''),
@@ -337,7 +343,7 @@ function trainPanel(game, a, choose) {
             h('span.flv', ` Lv${l.lv}`)))) : null,
           o.friendship ? h('span.ftag', ' ♦ FRIENDSHIP TRAINING') : null),
         h('span.oR.hi', `+${lo}–${hi}`),
-        h('span.o2', bits.join(' · ')));
+        h('span.o2', bits.join(' · '))));
     })));
 }
 
@@ -347,10 +353,10 @@ function socialPanel(game, a, choose) {
     ? h('select.gift', { onchange: (e) => { gift = e.target.value; } }, h('option', { value: '' }, 'Bring nothing'), a.gifts.map((g) => h('option', { value: g.id }, `Bring: ${g.name}${g.n > 1 ? ` (${g.n})` : ''}`)))
     : h('span.dim', 'Charisma helps the bond · stress drops only at bond 35+');
   return h('div', h('div.head', h('span.t', 'SOCIALIZE'), giftSel),
-    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
+    h('div.opt-list', a.options.map((o) => lit(game, { action: 'social', target: o.id }, h('button.btn.opt', { type: 'button', disabled: o.locked || null, onclick: () => choose({ action: 'social', target: o.id, gift: gift || undefined }) },
       h('span.o1', { style: { color: o.locked ? null : o.color } }, o.name, o.rstage ? h('span.up', ` ♥ ${stageName(game, o.rstage)}`) : null),
-      h('span.oR', h('span', { title: friendLevel(game, o.bond).name }, `Lv${friendLevel(game, o.bond).lv} ♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
-      h('span.o2', o.locked ? o.reason : [o.call ? h('span.tag', 'BY PHONE') : null, refuseTag(o.refuse), clipWords(game.content.cast[o.id]?.bio || '', 110)])))));
+      h('span.oR', game.content.cast[o.id]?.bondWords ? null : h('span', { title: friendLevel(game, o.bond).name }, `Lv${friendLevel(game, o.bond).lv} ♦${Math.round(o.bond)}`), o.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(o.rivalry)}`) : null),
+      h('span.o2', o.locked ? o.reason : [o.call ? h('span.tag', 'BY PHONE') : null, refuseTag(o.refuse), clipWords(game.content.cast[o.id]?.bio || '', 110)]))))));
 }
 
 // Shorten to `n` characters at a word boundary.
@@ -363,9 +369,9 @@ function clipWords(t, n) {
 function outingPanel(game, a, choose) {
   const s = game.state;
   return h('div', h('div.head', h('span.t', 'GO OUT')),
-    h('div.opt-list', a.options.map((o) => h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'outing', dest: o.id }) },
+    h('div.opt-list', a.options.map((o) => lit(game, { action: 'outing', dest: o.id }, h('button.btn.opt', { type: 'button', onclick: () => choose({ action: 'outing', dest: o.id }) },
       h('span.o1', o.label), h('span.oR', o.id === 'night' && (s.m.alcohol >= 25 || s.m.gambling >= 25) ? h('span.down', 'temptation') : ''),
-      h('span.o2', o.desc)))));
+      h('span.o2', o.desc))))));
 }
 
 function campPanel(game, a, choose) {
@@ -504,7 +510,7 @@ function rankRow(r, game) {
 function bondsWindow(game) {
   const s = game.state;
   const rows = Object.entries(s.bonds)
-    .filter(([id, b]) => b.met && id !== s.speaker && game.content.cast[id] && !game.content.cast[id].noSocial)
+    .filter(([id, b]) => b.met && id !== s.speaker && game.content.cast[id] && !game.content.cast[id].noSocial && !game.content.cast[id].bondWords)
     .sort((a, b) => b[1].bond - a[1].bond)
     .map(([id, b]) => {
       const c = game.content.cast[id];

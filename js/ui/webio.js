@@ -17,6 +17,8 @@ import { recordEnding, exportCode, writeSlot, slotMeta } from './store.js';
 import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } from './life.js';
 import { sfx, effectSounds } from './sfx.js';
 import { isKey, choiceOf, keyName, keyed, choiceKey } from './keys.js';
+import { shimmer, tinted } from './khan/shimmer.js';
+import { playFx, playWidget, stopFx } from './khan/stage.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -236,16 +238,16 @@ export class WebIO {
     const st = this.ensureStory();
     let el;
     if (l.style === 'say' && l.speaker) {
-      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), l.intrude ? wobbly(l.text) : h('span.what', l.text));
-      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text, x: l.intrude ? 1 : 0 });
+      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), l.intrude ? wobbly(l.text) : l.speaker.tint ? tinted('span.what', l.text, l.speaker.tint) : h('span.what', l.text));
+      this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text, x: l.intrude ? 1 : 0, ...(l.speaker.tint ? { tc: l.speaker.tint } : {}) });
     } else if (l.style === 'pause') {
       st.append(h('div.ln.pause'));
       this.record({ s: 'pause' });
       this.scrollDown();
       return;
     } else {
-      el = h(`div.ln.${l.style || 'narr'}`, l.text);
-      this.record({ s: l.style || 'narr', t: l.text });
+      el = l.tint ? tinted(`div.ln.${l.style || 'narr'}`, l.text, l.tint) : h(`div.ln.${l.style || 'narr'}`, l.text);
+      this.record({ s: l.style || 'narr', t: l.text, ...(l.tint ? { tc: l.tint } : {}) });
     }
     st.append(el);
     if (!this.skip) {
@@ -261,8 +263,8 @@ export class WebIO {
 
   async card(c) {
     const st = this.ensureStory();
-    st.append(h(`div.card${c.kind ? '.' + c.kind : ''}`, c.kind === 'romance' ? h('div.ck', '♥') : c.kind === 'milestone' ? h('div.ck', 'UNLOCKED') : null, h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null));
-    this.record({ s: 'card', t: c.title, sub: c.sub || '' });
+    st.append(h(`div.card${c.kind ? '.' + c.kind : ''}`, c.kind === 'romance' ? h('div.ck', '♥') : c.kind === 'milestone' ? h('div.ck', 'UNLOCKED') : null, h('div.ct', c.title), c.sub ? h('div.cs', c.sub) : null, (c.lines || []).map((l) => tinted('div.cq', l.text, l.tint))));
+    this.record({ s: 'card', t: c.title, sub: c.sub || '', ...(c.lines?.length ? { q: c.lines } : {}) });
     sfx.play(c.kind === 'romance' ? 'romance' : c.kind === 'milestone' ? 'milestone' : 'card');
     this.scrollDown();
     this.dirty = true;
@@ -312,8 +314,9 @@ export class WebIO {
         if (o.hint) meta.push(o.hint);
         if (o.locked && o.lockStyle === 'inner') return innerLockButton(i, o, meta, me);
         if (o.locked && o.reason) meta.push(`LOCKED: ${o.reason}`);
-        return h('button.btn', { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(i) },
+        const b = h('button.btn', { type: 'button', 'data-sfx': 'none', disabled: o.locked || null, onclick: () => pick(i), class: o.light ? 'light' : null, style: o.light ? { '--light': o.light } : null },
           keyed(h('span.k'), () => choiceKey(i + 1)), o.text, o.tag ? h(`span.vtag.${o.tagTone || 'other'}`, o.tag) : null, meta.length ? h('span.meta', meta.join(' · ')) : null);
+        return o.eejee && !o.locked ? shimmer(b, o.eejee, this) : b;
       });
       box.append(...buttons);
       const onKey = (e) => {
@@ -379,6 +382,14 @@ export class WebIO {
     this.record({ s: 'narr', t: out.solved ? spec.passText : spec.failText });
     this.dirty = true;
     return out;
+  }
+
+  // Agnes Khan's effects, small games and whole other hubs (ui/khan).
+  async fx(name, args) { return playFx(this, name, args); }
+  async widget(name, spec) {
+    this.skip = false;
+    if (this.skipBtn) this.skipBtn.classList.remove('on');
+    return playWidget(this, name, spec);
   }
 
   // A committee vote (engine/scenes.js voteBeat): the hemicycle, the houses one at a time.
@@ -528,6 +539,7 @@ export class WebIO {
   async cue(url) { score.cue(url); }
 
   dispose() {
+    stopFx(this);
     sfx.setMuffled(false);
     music.fadeOut(1.5);
     score.stop();
@@ -542,15 +554,15 @@ const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
 // One line of a stored scene, rendered for the LOG transcript view.
 function transcriptLine(r) {
   switch (r.s) {
-    case 'say': return h(`div.ln.say${r.x ? '.intrude' : ''}`, h('span.who', { style: { color: r.c } }, r.who), r.x ? wobbly(r.t) : h('span.what', r.t));
+    case 'say': return h(`div.ln.say${r.x ? '.intrude' : ''}`, h('span.who', { style: { color: r.c } }, r.who), r.x ? wobbly(r.t) : r.tc ? tinted('span.what', r.t, r.tc) : h('span.what', r.t));
     case 'pause': return h('div.ln.pause');
-    case 'card': return h('div.card', h('div.ct', r.t), r.sub ? h('div.cs', r.sub) : null);
+    case 'card': return h('div.card', h('div.ct', r.t), r.sub ? h('div.cs', r.sub) : null, (r.q || []).map((l) => tinted('div.cq', l.text, l.tint)));
     case 'fx': return h('div.fx', r.fx.map(([t, tone]) => h(`span.${tone}`, t)));
     case 'check': return h('div.check', h('span.dim', `${r.t} `), h(`b.${r.ok ? 'up' : 'down'}`, r.ok ? 'SUCCESS' : 'FAILED'));
     case 'chosen': return h('div.chosen', '› ', r.t);
     case 'qte': return h('div.ln.qte', h('span.qcap', r.t), ' ', h(`b.${r.tone || 'info'}`, r.r));
     case 'vote': { const w = voteWidget(voteFromRecord(r), { instant: true }); w.start(); return w.el; }
-    default: return h(`div.ln.${r.s}`, r.t);
+    default: return r.tc ? tinted(`div.ln.${r.s}`, r.t, r.tc) : h(`div.ln.${r.s}`, r.t);
   }
 }
 

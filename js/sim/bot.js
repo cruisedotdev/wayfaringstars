@@ -16,6 +16,8 @@ export class BotIO {
     this.freeTurn = -1; this.freeCount = 0;
     // König's career has a committee to keep (paths/zugzwang_konig); Lüft's bot is unchanged.
     this.konig = game.path.id === 'zugzwang_konig';
+    // Agnes Khan's: a goddess to keep to, a rival to push, Eejee to listen to (paths/agnes_khan).
+    this.khan = game.path.id === 'agnes_khan';
   }
   r() { return this.rnd(); }
   async sceneStart(m) {
@@ -77,6 +79,8 @@ export class BotIO {
     for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
     return mulberry(h);
   }
+  // A path's own small game or hub (engine/scenes.js `widget`; Agnes Khan): the spec knows how a bot plays it.
+  async widget(name, spec) { return spec.bot?.(() => this.r(), this.o); }
   async sceneEnd() {}
   async line() {}
   async card() {}
@@ -102,6 +106,7 @@ export class BotIO {
       return (pay || self || open[0]).i;
     }
     if (this.konig) { const k = this.konigChoose(prompt, open); if (k != null) return k; }
+    if (this.khan) { const k = this.khanChoose(prompt, open); if (k != null) return k; }
     // Prefer options with good odds, else random.
     let good = open.filter((x) => x.o.odds == null || x.o.odds > 0.5);
     // --strong turns down the bottle when it has any other choice.
@@ -141,6 +146,8 @@ export class BotIO {
     const s = this.g.state;
     const opt = (id) => model.options.find((o) => o.id === id && !o.locked);
     let sel;
+    const kv = this.khan && !this.o.random ? this.khanEvening(model) : null;
+    if (kv) { this.stats.evenings[kv.action] = (this.stats.evenings[kv.action] || 0) + 1; return kv; }
     if (model.invites.length && this.r() < 0.65) sel = { action: 'invite', idx: Math.floor(this.r() * model.invites.length) };
     else if (opt('date') && opt('date').places.some((p) => p.afford) && this.r() < 0.35) {
       const pl = opt('date').places.filter((p) => p.afford);
@@ -185,6 +192,7 @@ export class BotIO {
     // Race if a winnable race is available and we haven't raced in the last turn.
     const race = act('race');
     if (this.konig) { const k = this.konigHub(model); if (k) return k; }
+    if (this.khan) { const k = this.khanHub(model); if (k) return k; }
     const entered = !race.locked && race.options.find((o) => o.elig.ok && s.career.entries.some((e) => e.raceId === o.race.id && e.year === s.time.year));
     if (entered && !s.injury) { this.stats.lastRaceTurn = s.absTurn; return { action: 'race', race: entered.race }; }
     // (König races her houses' races and G1s only: konigHub. The rest of her days are training.)
@@ -289,6 +297,70 @@ export class BotIO {
       return null;
     }
     if (prompt === 'Who do you take?') return (this.o.strong ? has(/fastest/) : null)?.i ?? null;
+    return null;
+  }
+  // Agnes Khan. `opts.god`: the goddess she keeps to (default: the closest); `opts.obey` (0–1): how
+  // often she does what Eejee asks; `opts.oath`: who she swears to push.
+  khanSel() { return this.g.state.kh?.cmd && this.g.state.kh.cmd.abs === this.g.state.absTurn ? this.g.state.kh.cmd.sel : null; }
+  khanObeys() {
+    const k = this.g.state.kh?.cmd;
+    if (this._cmdKey !== `${this.g.state.absTurn}:${k?.id}`) { this._cmdKey = `${this.g.state.absTurn}:${k?.id}`; this._obey = this.side('obey')() < (this.o.obey ?? (this.o.strong ? 0.75 : 0.5)); }
+    return this._obey;
+  }
+  khanHub(model) {
+    const s = this.g.state;
+    const act = (id) => model.actions.find((a) => a.id === id && !a.locked);
+    const her = s.m.heresy ?? 0;
+    const sel = this.khanSel();
+    if (sel?.action && this.khanObeys()) {
+      if (sel.action === 'race') { const o = act('race')?.options.find((x) => x.elig.ok); if (o) return { action: 'race', race: o.race }; } else if (act(sel.action)) return { ...sel };
+    }
+    if (s.m.energy < 38) return { action: 'rest' };
+    if (act('path:church') && her >= (this.o.strong ? 42 : 58)) return { action: 'path:church' };
+    if (act('path:push')) {
+      const id = s.flags.oath || Object.keys(s.kh.push).find((x) => !s.flags[`${x}End`] && s.bonds[x]?.met);
+      const r = s.kh.push[id];
+      const every = this.o.strong ? 2 : 3;
+      if (!r || (s.absTurn - r.last >= every && r.strain < 72) || r.strain >= 80 && s.absTurn - r.last >= 2) return { action: 'path:push' };
+    }
+    if (act('path:church') && s.m.money < 15000 && s.m.energy > 60) return { action: 'path:church' };
+    return null;
+  }
+  khanEvening(model) {
+    const s = this.g.state;
+    const opt = (id) => model.options.find((o) => o.id === id && !o.locked);
+    const sel = this.khanSel();
+    if (sel?.evening && this.khanObeys() && ['sleep', 'call', 'path:vigil'].includes(sel.evening) && opt(sel.evening)) return { action: sel.evening };
+    if (opt('path:vigil') && (s.m.heresy ?? 0) >= (this.o.strong ? 60 : 78) && s.m.energy >= 35) return { action: 'path:vigil' };
+    return null;
+  }
+  khanChoose(prompt, open) {
+    const s = this.g.state;
+    const her = s.m.heresy ?? 0;
+    const lights = open.filter((x) => x.o.light);
+    if (lights.length >= 2) {
+      const gods = ['Darley', 'Godolphin', 'Byerley'];
+      const best = gods.map((n, i) => ({ i, v: s.m[`g${n}`] ?? 0, n })).sort((a, b) => b.v - a.v);
+      const want = this.o.god ? gods.findIndex((n) => n.toLowerCase() === this.o.god) : best[0].i;
+      return (lights[want] || lights[0]).i;
+    }
+    if (this.o.oath) { const o = open.find((x) => x.o.oath === this.o.oath || (x.o.text || '').includes(this.g.name(this.o.oath))); if (o && !s.flags.oath && s.time.year >= 2003) return o.i; }
+    const lit = open.find((x) => x.o.eejee);
+    if (lit && this.side(`ch${this.stats.choices}`)() < (this.o.obey ?? (this.o.strong ? 0.75 : 0.5))) return lit.i;
+    // Pushing: the hardest thing that won't break her, or a rest when she's close.
+    const push = open.filter((x) => /^(She rests|Hate \+)/.test(x.o.hint || ''));
+    if (push.length) {
+      const id = s.flags.oath || Object.keys(s.kh.push).find((x) => !s.flags[`${x}End`]);
+      const st = s.kh.push[id]?.strain ?? 0;
+      const m = (re) => push.filter((x) => re.test(x.o.hint));
+      const rest = m(/^She rests/);
+      const room = 92 - st;
+      const pick = st >= 66 && rest.length ? rest : room > 45 && m(/\+\+\+/).length && this.r() < (this.o.strong ? 0.4 : 0.2) ? m(/\+\+\+/) : room > 24 && m(/^Hate \+\+ /).length && this.r() < 0.6 ? m(/^Hate \+\+ /) : m(/^Hate \+(?!\+)/);
+      const fresh = pick.filter((x) => !/used to it/.test(x.o.hint));
+      const list = fresh.length ? fresh : pick.length ? pick : push;
+      return list[Math.floor(this.r() * list.length)].i;
+    }
+    if (open.some((x) => x.o.text === 'Pray') && open.some((x) => x.o.text === 'Preach')) return open.find((x) => x.o.text === (her >= 45 ? (s.m.money > 90000 ? 'Make an offering' : 'Pray') : s.m.money < 30000 ? 'Work' : 'Preach')).i;
     return null;
   }
   expand(a) {

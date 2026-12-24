@@ -51,6 +51,7 @@ export function renderEvening(io, model, resolve) {
         if (o.id === 'sleep') return done({ action: 'sleep' });
         if (o.id === 'call') return done({ action: 'call' });
         if (o.id === 'trouble') return done({ action: 'trouble' });
+        if (o.id.startsWith('path:')) return done({ action: o.id });
         select(o, b);
       },
     }, h('span.al', o.label), h('span.ad', o.locked ? o.reason : (o.cost ? `${o.desc} ${fmtMoney(o.cost)}.` : o.desc)));
@@ -91,7 +92,7 @@ function visitPanel(game, o, done) {
       const row = h('div.opt-row',
         h('button.btn.opt', { type: 'button', disabled: p.locked || null, onclick: () => done({ action: 'visit', target: p.id, gift: gift || undefined }) },
           h('span.o1', { style: { color: p.locked ? null : p.color } }, p.name, p.rstage ? h('span.up', ` ♥ ${stageName(game, p.rstage)}`) : null),
-          h('span.oR', h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
+          h('span.oR', castOf(game, p.id).bondWords ? '' : h('span', `♦${Math.round(p.bond)}`), p.rivalry >= 10 ? h('span.down', ` ⚔${Math.round(p.rivalry)}`) : null),
           h('span.o2', p.locked ? p.reason : [refuseTag(p.refuse), (castOf(game, p.id).bio || '').split('. ')[0] + '.'])),
         p.romanceable && !p.locked && p.rstage < 3
           ? btn(p.moveCooling ? 'Not yet' : 'Make a move', () => done({ action: 'visit', target: p.id, move: true }), { cls: 'small move', disabled: !p.canMove, title: p.moveCooling ? 'Locked for 6 turns after a failed move.' : p.rstage < 1 ? 'Needs at least ♥ Thorn in your side.' : 'Try for the next romance stage. If it’s too early, it fails and locks for 6 turns.' })
