@@ -20,6 +20,7 @@
 //   fl_shut         you swore Flora, and Flight's done with you
 //   fl_14           'broken' | 'kept' (the little gray glider, the morning after the oath)
 //   fl_lathe        'gone' | 'kept' | 'left': she stopped building
+//   fl_tsuk         you've read Tsukuba's first letter, the two lines
 //   fl_letter       'burned' | 'hid' | 'gave': Tsukuba's second letter · fl_letterOut: she knows about it
 //   fl_pass         the badge she made you after you were thrown out · fl_derby: where she came in 2002
 //   fl_graph        'agreed' | 'refused' · fl_gone: she's left Tracen for Chiba (the second break)
@@ -40,13 +41,14 @@ const FLORA_HERE = { any: [{ calYear: { lte: 2003 } }, { flag: 'oath', eq: 'flor
 const FLORA_GONE = { not: FLORA_HERE };
 // Expelled, or at the church: she gets you a visitor's badge (khan.flight.pass), and the workshop's open again.
 const INSIDE = { any: [DORM, { all: [OUTSIDE, { flag: 'fl_pass' }] }] };
-const SNEAK = { if: OUTSIDE, then: ['You’re not allowed in the building anymore. You went over the wall by the bicycle shed, and up the drainpipe.'] };
+const SNEAK = { if: { all: [OUTSIDE, { notFlag: 'fl_pass' }] }, then: ['You’re not allowed in the building anymore. You went over the wall by the bicycle shed, and up the drainpipe.'] };
 const WINGS = { notFlag: 'fl_lathe' };
 const STRAIN = strainOf('flight');
 const HATE = (n) => ({ rivalry: 'flight', gte: n });
 const RANK = (n) => ({ fn: (ctx) => (ctx.game.state.flags.oathRank ?? 999) <= n });
 const DROPPED = { all: [F, { flag: 'oathAfter', eq: 'drop' }] };
 const SORRY = { all: [SWORN, { flag: 'oathAfter', eq: 'sorry' }] };
+const HARD = { all: [SWORN, { not: { flag: 'oathAfter', eq: 'sorry' } }] }; // Khan hasn't said sorry and meant it
 const AGAIN = { all: [SWORN, { flag: 'oathAfter', eq: 'again' }] };
 const pushed = (n, id = 'flight') => ({ fn: (ctx) => Object.values(ctx.game.state.kh?.push?.[id]?.used || {}).reduce((a, x) => a + x.length, 0) >= n });
 const did = (id, n = 1) => ({ fn: (ctx) => (ctx.game.state.kh?.push?.flight?.used?.[id]?.length || 0) >= n });
@@ -88,6 +90,12 @@ const LOGGED = {
   lt_truth: 'KHAN. Letter. Read it four times.',
 };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The same, in your own words, for the morning when she'd like it itemized.
+const ITEMS = { tsukuba: 'the letter', truth: 'what you told her about Flora', wing: 'the thing with the wing', log: 'what you did with her book', friend: 'the girl on the stairs' };
+const usedOn = (ctx, id) => ctx.game.state.kh?.push?.flight?.used?.[id]?.length || 0;
+const itemized = (ctx) => [...Object.keys(ITEMS).filter((id) => usedOn(ctx, id)).map((id) => ITEMS[id]), 'everything that you ever called her'].join(', and ');
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const tachyons = (ctx) => usedOn(ctx, 'tachyon') + usedOn(ctx, 'lt_sister');
 function logLines(ctx, n = 5) {
   const used = ctx.game.state.kh?.push?.flight?.used || {};
   const rows = Object.entries(used).flatMap(([id, ts]) => (LOGGED[id] ? ts.map((t) => ({ t, text: LOGGED[id] })) : [])).sort((a, b) => a.t - b.t).slice(-n);
@@ -206,7 +214,7 @@ const COUSIN_STORY = [
         'She’s got the sole off the left one and the nails lined up by length. She doesn’t tell you to go away.',
         'flight: I went at the four hundred. I should’ve gone at the four-sixty. I KNEW it was the four-sixty! I had it written on my hand!',
         'She shows you. It’s still there, a bit smeared.',
-        'She did run well. She ran for her father, and for Flora, and because she likes to be right. There wasn’t one girl in that field she would’ve bitten to get past, and that’s why there were girls in front of her.',
+        'She did run hard. She ran for her father, and for Flora, and because she likes to be right. There wasn’t one girl in that field she would’ve bitten to get past, and that’s why there were girls in front of her.',
         { choice: [
           { text: '“You lost because you’ve got nobody to hate.”', eejee: 'darley', words: ['Tell her.', 'It’s true.', 'She ought to know.'], do: { rivalry: { flight: 5 } }, then: [
             'flight: What? That’s idiotic. I lost because of sixty meters.',
@@ -252,7 +260,7 @@ const COUSIN_STORY = [
       'Flight has a complaint about you, and she’s written it down.',
       'flight: Point one. You are being an absolute dick to her.',
       'player: To whom?',
-      { if: { flag: 'oath', eq: 'luft' }, then: ['flight: Eureka! Your roommate! She came up here on Tuesday and asked me how to block a door from the inside!'],
+      { if: { flag: 'oath', eq: 'luft' }, then: ['flight: Eureka! She came up here on Tuesday and asked me how to block a door from the inside!'],
         else: ['flight: Caviar! She slept on my floor on Tuesday! She told me that it was because of the heating! We don’t have any heating!'] },
       'player: And did you help her?',
       'flight: Of course I helped her! That’s point two!',
@@ -299,7 +307,7 @@ const COUSIN_STORY = [
       'Flight swings the wrench. She misses you by half a meter, and it takes a chunk out of the wall, and then she drops it and hits you with her hand. It’s an awful slap. It’s all wrist. She’s crying so hard that she can’t see.',
       'flight: She does your fucking LAUNDRY!',
       { prompt: 'Your ear’s ringing.', choice: [
-        { text: '“She ran two seconds faster on Saturday!”', eejee: 'darley', words: ['Show her.', 'It works.', 'Don’t bow your head.'], do: { bond: { flight: -20 }, rivalry: { flight: 20 }, flags: { fl_shut: true, add: 1 } }, then: [
+        { text: '“She ran two seconds faster on Saturday!”', eejee: 'darley', words: ['Show her.', 'It works.', 'Don’t bow your head.'], do: { bond: { flight: -20 }, rivalry: { flight: 20 }, flags: { fl_shut: true }, add: { cruelties: 1 } }, then: [
           'It’s true. She did. Flight stares at you with her mouth open and her nose running.',
           'flight: I don’t want to know you. I’m not joking. Don’t come near me again.',
           'She picks up the wrench. It takes her two goes.',
@@ -307,7 +315,7 @@ const COUSIN_STORY = [
         { text: 'Stand there and let her hit you again.', do: { bond: { flight: -14 }, rivalry: { flight: 14 }, flags: { fl_shut: true } }, then: [
           'She does it twice more. The last one’s better.',
           'flight: Say something! You never shut up! Say something!',
-          'You haven’t got anything. She wipes her face on her sleeve, and she goes, and she’s left the wrench. You bring it to her door the next day. You can hear her push the lathe across the floor until it hits the other side of it.',
+          'You haven’t got anything. She wipes her face on her sleeve, and she goes, and she’s left the wrench.', { if: DORM, then: ['You take it up to her the next day. You can hear her push the lathe across the floor until it bangs into the door.'], else: ['You leave it for her at the gates the next day. It’s still there at the end of the week.'] },
         ] },
       ] },
     ],
@@ -442,7 +450,7 @@ const COUSIN_STORY = [
       'player: I don’t know yet! I will go where I’m sent!',
       'flight: By whom? Is there a form?',
       'She’s got the page ruled already. It says KHAN at the top, and there are nine lines under it for addresses, because she thinks that you’ll move about a lot.',
-      'flight: Flora’s in Chiba. Tachyon’s got her laboratory. That is fifty percent of the.. I’m only trying to get the numbers right.',
+      { if: FLORA_GONE, then: ['flight: Flora’s in Chiba. Tachyon’s got her laboratory. That is fifty percent of the.. I’m only trying to get the numbers right.'], else: ['flight: Flora’s never in anymore. Tachyon’s got her laboratory. That is fifty percent of the.. I’m only trying to get the numbers right.'] },
       { prompt: 'She’s sharpened the pencil twice.', choice: [
         { text: '“Write that I’ll be wherever you can hear me.”', do: { bond: { flight: 6 } }, then: ['flight: That’s about four hundred meters.', 'player: Then come within four hundred meters!', 'flight: Shut up. That doesn’t even fit on the line.', 'She writes it down anyway. Her handwriting goes a bit funny in the middle.'] },
         { text: '“Leave it empty, cousin.”', do: { bond: { flight: -4 }, m: { heresy: -2 } }, then: ['It’s kinder. You’ve got no business in anybody’s address book.', 'flight: I’ll just put the date, then.', 'She puts the date. She doesn’t close the book until you’ve gone.'] },
@@ -461,7 +469,8 @@ const COUSIN_STORY = [
       'priestess: We can’t pay for that.',
       'flight: I didn’t ask you to pay for it. Who put that flashing on, a child?',
       'It was you. You did it with a hammer, a cookie tin, and a lot of prayer.',
-      'She’s up there until dark. The old women bring her tea on a tray, tied to a rope. She’s never been inside the place before, and she won’t come in now, because she doesn’t know when you’re supposed to kneel.',
+      'She’s up there until dark. The old women bring her tea on a tray, tied to a rope.',
+      { if: { seen: 'khan.flight.roofjob' }, then: ['She’s never been any further in than the stove, and she won’t come in now, because she doesn’t know when you’re supposed to kneel.'], else: ['She’s never been inside the place before, and she won’t come in now, because she doesn’t know when you’re supposed to kneel.'] },
       { choice: [
         { text: 'Climb up and hold the nails.', do: { bond: { flight: 8 }, m: { stress: -5 } }, then: [
           'You sit on the ridge with your feet on either side and hand them to her one at a time.',
@@ -517,7 +526,8 @@ const COUSIN_STORY = [
 ];
 
 // ───────────────────────── seeing her (cousin) ─────────────────────────
-const HOME = all(COUSIN, INSIDE);
+// Nobody's been up there with her before khan.flight.thursday (“you have visited me zero times”).
+const HOME = all(COUSIN, INSIDE, { any: [{ seen: 'khan.flight.thursday' }, after(2002, 11)] });
 const COUSIN_SOCIAL = [
   {
     id: 'khan.flight.frog', pool: 'social:flight', once: true, priority: 3, when: all(HOME, { bond: 'flight', gte: 20 }),
@@ -544,7 +554,7 @@ const COUSIN_SOCIAL = [
     ],
   },
   {
-    id: 'khan.flight.log', pool: 'social:flight', once: true, priority: 2, when: all(HOME, { notFlag: 'sore_flight' }, { bond: 'flight', gte: 26 }),
+    id: 'khan.flight.log', pool: 'social:flight', once: true, priority: 2, when: all(HOME, after(2002, 12), { notFlag: 'sore_flight' }, { bond: 'flight', gte: 26 }),
     title: 'DATE, NAME, ARRIVAL', sub: 'Flight’s workshop',
     beats: [
       'Flight has gone down to sign for a parcel, and she’s told you not to touch anything, so you’re going through her things.',
@@ -552,7 +562,7 @@ const COUSIN_SOCIAL = [
       '~ 14 Jan. FLORA. 12:10 to 12:35. Lunch. Left her thermos.',
       '~ 21 Jan. TACHYON. 16:00 to 16:04. Wanted the centrifuge.',
       '~ 2 Mar. GIRL FROM 118. 20:15 to 20:16. Wrong room.',
-      '~ 30 Mar. KHAN. 19:40 to 19:52. Didn’t touch anything.',
+      '~ 20 Jun. KHAN. 19:40 to 19:52. Didn’t touch anything.',
       'It’s people. She’s written down everyone who’s ever come in here, back to the spring she moved in. There’s a line for the days without anyone, too. It’s got the date on it, and she’s ruled it off very straight, and there are pages and pages of those.',
       'You can hear her boots on the stairs.',
       { choice: [
@@ -793,14 +803,14 @@ const COUSIN_SOCIAL = [
       'flight: Flora says grace.',
       'You look at each other.',
       { choice: [
-        { text: 'Do Flora’s voice.', do: { bond: { flight: 7 }, m: { stress: -5 } }, then: ['player: “Um! Hi, everyone! Are you warm enough? Have a tomato!”', 'Flight chokes on her rice. She does one back, and it’s much better than yours, because she’s had seventeen years of it. You do it to each other for the entire meal.', 'Then she rings Flora up from the payphone by the kitchen to tell her about it, and all three of you are on the line, and Flora’s crying, but the good kind.'] },
+        { text: 'Do Flora’s voice.', do: { bond: { flight: 7 }, m: { stress: -5 } }, then: ['player: “Um! Hi, everyone! Are you warm enough? Have a tomato!”', 'Flight chokes on her rice. She does one back, and it’s much better than yours, because she’s had twenty years of it. You do it to each other for the entire meal.', 'Then she rings Flora up from the payphone by the kitchen to tell her about it, and all three of you are on the line, and Flora’s crying, but the good kind.'] },
         { text: 'Move to a smaller table.', do: { bond: { flight: 4 } }, then: ['There’s one by the window for two. She carries the rice balls over one at a time, in order.', 'flight: This is a better table. It doesn’t wobble. I’ve always said that it was a better table.', 'She keeps looking across at the other one.'] },
         { text: 'Go and drag Tachyon out of her lab.', do: { bond: { flight: 5 }, m: { energy: -5 } }, then: ['You carry her in over your shoulder. She’s still holding a beaker.', 'tachyon: What a grip! Which muscle is that? Would you flex it for me?', 'flight: You’re late.', 'tachyon: And you’re sitting in Flora’s chair, sister!', 'flight: I KNOW I am!', 'Tachyon looks at her for a second. Then she sits down, and eats four rice balls, and drinks whatever’s in the beaker.'] },
       ] },
     ],
   },
   {
-    id: 'khan.flight.goats', pool: 'social:flight', once: true, when: HOME,
+    id: 'khan.flight.goats', pool: 'social:flight', once: true, when: all(HOME, { month: [11, 12] }),
     title: 'SIDE ELEVATION', card: false,
     beats: [
       'You’re teaching Flight to draw a goat for the New Year’s cards.',
@@ -851,17 +861,18 @@ const COUSIN_SOCIAL = [
     id: 'khan.flight.pole', pool: 'social:flight', once: false, cooldown: 10, when: all(COUSIN, OUTSIDE),
     title: 'THE FENCE', card: false,
     beats: [
-      'They won’t let you in through the gates, so Flight meets you at the fence behind the dirt track.',
+      { if: { flag: 'fl_pass' }, then: ['There’s a new guard on the gates, and he wants to see D. Bernoulli’s tools, so Flight meets you at the fence behind the dirt track.'], else: ['They won’t let you in through the gates, so Flight meets you at the fence behind the dirt track.'] },
       { random: [
         ['She’s got a rice ball for you on the end of a six-meter bamboo pole. She’s built a little cradle for it.', 'flight: Hold still. It’s salmon.', 'player: You could walk to the gate!', 'flight: Then I’d have to sign out. This took me two days. HOLD STILL.', 'It goes over the wire, and it wobbles, and you catch it in your mouth. She punches the air so hard that she drops the pole.'],
         ['She’s brought her splits, and she holds the pages up against the wire one at a time so that you can read them.', 'flight: That’s last week. That’s Tuesday. That’s what I had for lunch, ignore that.', 'You tell her which ones are weak. She makes a note of it with her nose nearly touching yours through the fence.'],
-        ['She’s cross. She’s been cross since they threw you out, and she’s written to the Director about it, twice, with a diagram.', 'flight: You did sort of deserve it. I want to be clear. I put that in the letter. I said, she deserves it, and please let her back in.', 'player: And what did the Director say?', 'flight: She said “Haha!”'],
+        [{ if: { flag: 'expelled' }, then: ['She’s cross. She’s been cross since they threw you out, and she’s written to the Director about it, twice, with a diagram.', 'flight: You did sort of deserve it. I want to be clear. I put that in the letter. I said, she deserves it, and please let her back in.', 'player: And what did the Director say?', 'flight: She said “Haha!”'],
+          else: ['She’s cross, and she’s got soup. The thermos won’t go through the wire.', 'flight: You could have had a ROOM! You got up in front of everybody, and you told them that you’re a bucket!', 'player: I am a bucket!', 'flight: Then hold still!', 'She pours it through the wire, and you catch it in your hands. Most of it goes down your sleeves.'] }],
       ] },
       { do: { bond: { flight: 3 } } },
     ],
   },
   {
-    id: 'khan.flight.roofjob', pool: 'social:flight', once: true, when: all(COUSIN, OUTSIDE),
+    id: 'khan.flight.roofjob', pool: 'social:flight', once: true, when: all(COUSIN, OUTSIDE, { month: [11, 12, 1, 2] }),
     title: 'THE STOVE', card: false,
     beats: [
       'Flight can’t stand the stove in your church.',
@@ -909,8 +920,8 @@ const COUSIN_EVENING = [
         ['There’s a race on the little television over the register. You both stop, and you both start shouting at it, and the clerk turns it up for you.', 'flight: She’s gone too early.', 'player: She’s gone too late!', 'She comes fourth. You’re each sure that it proves you right.'],
       ] },
       { choice: [
-        { text: 'Buy her dinner.', do: { bond: { flight: 4 }, m: { money: -1200 } }, req: { money: { gte: 1200 } }, then: ['flight: I’ll pay you back. I’ll write it down.', 'She eats three of them on the curb with her mouth full, still talking.'] },
-        { text: 'Steal her chocolate on the way home.', do: { bond: { flight: 3 }, m: { stress: -4 } }, then: ['You get about ten meters. She’s much faster than you when it’s about food.'] },
+        { text: 'Buy her dinner.', do: { bond: { flight: 4 }, m: { money: -1200 } }, req: { money: { gte: 1200 } }, then: ['flight: I’ll pay you back. I’ll write it down.', 'She eats three rice balls on the curb with her mouth full, still talking.'] },
+        { text: 'Steal her rice ball on the way home.', do: { bond: { flight: 3 }, m: { stress: -4 } }, then: ['You get about ten meters. She’s much faster than you when it’s about food.'] },
       ] },
     ],
   },
@@ -940,7 +951,7 @@ const COUSIN_EVENING = [
       'She’s been stuck there since four. She didn’t want to shout for anyone, so she’s been waiting to see who’d come.',
       'flight: Don’t laugh. If you laugh then I’ll.. it’s structural epoxy. It’s stronger than the hair. It’s stronger than my HEAD.',
       { choice: [
-        { text: 'Cut her free with the good scissors.', do: { bond: { flight: 5 } }, then: ['You take off as little as you can. It’s still a big bite out of one side, and she looks in the back of a spoon and goes “oh.”', 'player: It’s very beautiful!', 'flight: It’s asymmetrical!', 'You cut the other side to match. Then you keep both pieces, because a First Goddess offering ought to be clean hair, and hers has only got a bit of glue on it.'] },
+        { text: 'Cut her free with the good scissors.', do: { bond: { flight: 5 } }, then: ['You take off as little as you can. It’s still a big bite out of one side, and she looks in the back of a spoon and goes “oh.”', 'player: It’s very beautiful!', 'flight: It’s asymmetrical!', 'You cut the other side to match. Then you keep both pieces, because an offering to the Third Goddess ought to be clean hair, and hers has only got a bit of glue on it.'] },
         { text: 'Laugh first. Then help.', do: { bond: { flight: 3 }, m: { stress: -8 } }, then: ['You have to sit down. You can’t breathe. She calls you things that you didn’t know she knew, and then she catches sight of herself in the window.', 'flight: Oh, no. I look like a bat.', 'She starts to laugh too, and it pulls, and she’s going “ow, ow, ow” and laughing at the same time.'] },
       ] },
     ],
@@ -981,7 +992,7 @@ const COUSIN_EVENING = [
       'flight: Go away! I’m not in!',
       { random: [
         ['player: I can hear you!', 'flight: That’s the radio!', 'player: The radio said “that’s the radio!”', 'The door opens a bit. She’s got a pencil in her hair and another one in her mouth.', 'flight: Ten minutes. And you’re not to sing.'],
-        ['You sit down with your back against the door and start on the Litany of the Forty Saints. You’re up to the ninth when it opens and you fall in.', 'flight: How many more of them are there?', 'player: Thirty-one!', 'flight: God. Just come in.'],
+        ['You sit down with your back against the door and start on the Litany of the Forty Saints. You’re up to the ninth when it opens and you fall in.', 'flight: How many more of them are there?', 'player: Thirty-one!', 'flight: Oh, for fuck’s sake. Just come in.'],
         ['player: I brought you a pudding!', 'Nothing happens.', 'player: I’m eating the pudding!', 'flight: Wait.. wait, what kind?!'],
       ] },
       { do: { bond: { flight: 3 } } },
@@ -1134,7 +1145,7 @@ const PUSH_METHODS = [
   { id: 'follow', label: 'Follow her all the way home', level: 'hard', when: OUTSIDE, beats: [
     ['You walk ten steps behind her from the river. When she crosses the road, you cross the road. You’re humming.', 'She tries a hardware store. You wait outside with your nose against the glass. She buys some screws, and then she buys a broom.', 'flight: What do you WANT?', 'You hum. She does the last kilometer with the broom over her shoulder, faster than the bus.'],
     ['You tell people about her as she goes past them.', 'player: That’s Agnes Flight! She was supposed to be good!', 'The man at the fish stall takes off his cap to her. He’s sorry for her, you can see it from here. He tries to give her a mackerel.', 'She was going to buy her dinner there. She bows to him, and she walks on, and by the corner she’s running.'],
-    V(STRAIN({ gte: 40 }), 'She doesn’t walk any faster today. She lets you catch up.', 'flight: Can we just do it here? I’m really tired.', 'So you do it there, under a streetlight. You do Tachyon, and the arm, and the letter. She nods in the gaps.', 'flight: Is that all of them?', 'player: That’s all of them!', 'flight: Okay. Thanks.', 'She bends down and does up her laces, and she starts to run.'),
+    V(STRAIN({ gte: 40 }), 'She doesn’t walk any faster today. She lets you catch up.', 'flight: Can we just do it here? I’m really tired.', 'So you do it there, under a streetlight. You do Tachyon, and the arm, and her times. She nods in the gaps.', 'flight: Is that all of them?', 'player: That’s all of them!', 'flight: Okay. Thanks.', 'She bends down and does up her laces, and she starts to run.'),
   ] },
   { id: 'pray', label: 'Pray over her in front of people', level: 'hard', when: NEAR, beats: [
     V(DORM, 'You get up on a chair in the cafeteria.', 'player: Goddesses! Look down on Agnes Flight! You gave her a mind, and you gave her legs, and she’s spent them on a toy! Look! She’s eating by herself!', 'They all look. It’s the middle of lunch, so that’s about two hundred girls.', 'flight: (very quietly) Please get down.', 'player: Make her ashamed, so that she’ll run!', 'She’s got a spoon in her hand, and she can’t work out whether she’s supposed to put it down. That evening she does six laps with her hood up.'),
@@ -1153,7 +1164,8 @@ const PUSH_METHODS = [
     V(DORM, 'player: If Tachyon had your legs, she’d have won by now!', 'flight: Then she can HAVE them!', 'She’s shouted it before she’s looked. Tachyon’s on the bench behind you, with her notebook open and a blanket over her knees.', 'tachyon: May I? How generous! Which evening would suit you?', 'She says it exactly as she says everything. Then she goes back to her notes, and she writes the same line for a while.', 'Flight looks as if she’s been hit by a car. You’ve got to push her to make her run.'),
   ] },
   { id: 'tsukuba', label: 'Read her the letter from Tsukuba', level: 'hard', when: all(NEAR, { flag: 'fl_tsuk' }), beats: [
-    ['player: “We regret to inform you!”', 'It’s only two lines long, and you know it by heart. You say it when she’s in the lunch line, and when she’s in the shower, and once through the keyhole at two in the morning.', 'By Thursday the first-years are saying it to each other when somebody drops a ball.', 'flight: They don’t know what it’s from. They only like how it sounds.', 'player: Shall I tell them?', 'She goes white. She trains until she’s sick.'],
+    V(DORM, 'player: “We regret to inform you!”', 'It’s only two lines long, and you know it by heart. You say it when she’s in the lunch line, and when she’s in the shower, and once through the keyhole at two in the morning.', 'By Thursday the first-years are saying it to each other when somebody drops a ball.', 'flight: They don’t know what it’s from. They only like how it sounds.', 'player: Shall I tell them?', 'She goes white. She trains until she’s sick.'),
+    V(OUTSIDE, 'player: “We regret to inform you!”', 'It’s only two lines long, and you know it by heart. You shout it over the wire every time she comes around, and by the fifth lap the first-years are shouting it with you.', 'flight: They don’t know what it’s from. They only like how it sounds.', 'player: Shall I tell them?', 'She goes white. She trains until she’s sick.'),
     ['player: You sent them eighty pages, and they sent you two lines!', 'flight: I was fourteen!', 'player: And what have you built since?', 'She’s usually so quick with an answer. She opens and shuts her hand.', 'flight: It flew for.. there was one that..', 'player: Run, Flight! It’s the only thing that you’ve ever got off the ground!'],
     V(all(DORM, WINGS), 'You’ve printed WE REGRET on your label maker, and you’ve put it on everything. It’s on the wing. It’s on the lathe, the kettle, and the inside of her shoes.', 'She finds the one in her shoe halfway around the track. You see her stop, and stand on one leg, and read it.', 'She puts the shoe back on, and she runs the rest of it.'),
   ] },
@@ -1217,14 +1229,14 @@ const PUSH_METHODS = [
     ['You send her a pair of Emee’s old felt slippers, and you tell her that they’ll do for the speed she’s going.', '~ “these are extremely warm. was that the insult”'],
   ] },
   { id: 'lt_father', label: 'Write to her father', level: 'cruel', when: STEPPE, beats: [
-    V({ seen: 'khan.flight.ueno' }, '~ “Dear Uncle, I am worried about Flight. She used to be so exact. She makes mistakes now, and she doesn’t go back and fix them.”', 'He doesn’t answer you. He writes to her instead. Flora tells you about it on the phone. She doesn’t understand why Flight’s so upset, because there’s hardly anything in it.', 'flora: It’s only one word. It just says “door.”'),
+    V({ seen: 'khan.flight.ueno' }, '~ “Dear Uncle, I am worried about Flight. She used to be so exact. She makes mistakes now, and she does not go back and fix them.”', 'He doesn’t answer you. He writes to her instead. Flora tells you about it on the phone. She doesn’t understand why Flight’s so upset, because there’s hardly anything in it.', 'flora: It’s only one word. It just says “door.”'),
     ['You cut her last three losses out of the newspaper, and you underline how much she lost by, and you send them to her father. You don’t put a letter in.', 'He sends them on to her. He’s underlined them again, in ink.'],
     ['~ “Dear Uncle, You must be so proud of Tachyon.”', 'It’s a very short letter. You go down to the river afterward and wash your hands, because of the ink.', 'There’s a photo of Flight in the next paper. She’s won. The others are all looking at the camera, and she’s looking at somebody who isn’t in the picture, with her shoulders up.'],
   ] },
   { id: 'lt_sister', label: 'Write to her about Tachyon', level: 'hard', when: STEPPE, beats: [
-    ['~ “Tachyon could have done it by now. I think of her legs every day. I’m sure you do too.”', 'You read it back under the lamp. It’s a good, short letter. It’s hard to write a good one, and you’re proud of it, and you walk around outside in the cold for a while before you lick the envelope.', 'She doesn’t answer that one. Hisame-sama writes that she’s doing double sessions, and asks if you know why.'],
-    ['You write the letter to Tachyon, and you put it in the envelope for Flight, as though you’d made a mistake.', '~ “Dear Tachyon, It’s such a pity. We all say so.”', 'She forwards it to Tachyon, with a note to say that it had come to her in error. She’s paid the extra stamp.'],
-    ['~ “When they talk about the great Agnes, they won’t mean you. They’ll mean the one who had to stop.”', 'It comes back unopened, but it’s been opened. She’s steamed it, and glued it down again, and done it really well. You only know because there’s a bit of graphite in the fold.'],
+    ['~ “Tachyon could have done it by now. I think of her legs every day. I am sure that you do too.”', 'You read it back under the lamp. It’s a good, short letter. It’s hard to write a good one, and you’re proud of it, and you walk around outside in the cold for a while before you lick the envelope.', 'She doesn’t answer that one. Hisame-sama writes that she’s doing double sessions, and asks if you know why.'],
+    ['You write the letter to Tachyon, and you put it in the envelope for Flight, as though you’d made a mistake.', '~ “Dear Tachyon, It is such a pity. We all say so.”', 'She forwards it to Tachyon, with a note to say that it had come to her in error. She’s paid the extra stamp.'],
+    ['~ “When they talk about the great Agnes, they will not mean you. They will mean the one who had to stop.”', 'It comes back unopened, but it’s been opened. She’s steamed it, and glued it down again, and done it really well. You only know because there’s a bit of graphite in the fold.'],
   ] },
   { id: 'lt_who', label: 'Ask her who she eats with', level: 'hard', sore: true, when: all(STEPPE, { flag: 'sore_flight' }), beats: [
     ['~ “Who did you eat with on Sunday? Who did you eat with the Sunday before that?”', 'She answers. You knew that she would. It’s a table, with dates down the side, and she’s put “radio” in it eleven times.'],
@@ -1408,8 +1420,8 @@ const SWORN_STORY = [
       'flora: I always thought that you were lonely. I thought, well, she’s loud, but she’s far from home, and she’s lonely. So I’d do two lunches.',
       { choice: [
         { text: '“She’ll be the greatest in the world!”', do: { bond: { flora: -14 }, m: { heresy: -4 }, rivalry: { flora: 8 } }, then: ['flora: And then what?', 'player: What do you mean?', 'flora: When she’s the greatest in the world. What happens to her after that?', 'You’ve never thought about it. You tell her that then she’ll be the greatest in the world.', 'Flora nods, and she’s crying, and she takes a leaf off one of the mandarins.', 'flora: I’m going to try really hard to forgive you. I don’t think that I’ll be able to. I just wanted you to know I’m trying.', 'She leaves you the bag. They’re sweet, and there are nine of them.'] },
-        { text: '“I’ll stop.”', do: { bond: { flora: -4, flight: -2 }, m: { heresy: 3 }, flags: { fl_floraLie: true } }, then: ['flora: Oh, thank goodness! I told her! I said, she’d stop if somebody just asked her!', 'She hugs you. She smells of tomato leaves. She cries down the back of your collar for a while, and she calls you a good girl.', 'You’re at Flight’s door at five the next morning, the same as always. You do put the mandarins down first.'] },
-        { text: 'Promise her a month.', hint: 'She rests', do: { bond: { flora: 5, flight: 4 }, rivalry: { flight: -8 }, m: { heresy: 9 }, fn: addStrain(-28, 'flight') }, then: ['flora: A month? Only a month?', 'player: It’s all that I’ve got!', 'She takes it. She writes the date on her hand, so that she’ll know when it runs out.', 'You keep it, too. Flight puts on two kilos. On the last night you lie in bed and listen to her laughing at the radio, right up through two floors.'] },
+        { text: '“I’ll stop.”', do: { bond: { flora: -4, flight: -2 }, m: { heresy: 3 }, flags: { fl_floraLie: true } }, then: ['flora: Oh, thank goodness! I told her! I said, she’d stop if somebody just asked her!', 'She hugs you. She smells of tomato leaves. She cries down the back of your collar for a while, and she calls you a good girl.', { if: DORM, then: ['You’re at Flight’s door at five the next morning, the same as always. You do put the mandarins down first.'], else: ['You’re at the gates with your drum at five the next morning, the same as always. You do put the mandarins down first.'] }] },
+        { text: 'Promise her a month.', hint: 'She rests', do: { bond: { flora: 5, flight: 4 }, rivalry: { flight: -8 }, m: { heresy: 9 }, fn: addStrain(-28, 'flight') }, then: ['flora: A month? Only a month?', 'player: It’s all that I’ve got!', 'She takes it. She writes the date on her hand, so that she’ll know when it runs out.', { if: ROOM214, then: ['You keep it, too. Flight puts on two kilos. On the last night you lie in bed and listen to her laughing at the radio, right up through two floors.'], else: ['You keep it, too. Flight puts on two kilos. On the last night you stand under her window and listen to her laughing at the radio.'] }] },
       ] },
     ],
   },
@@ -1422,10 +1434,10 @@ const SWORN_STORY = [
       'flight: Get up! Get UP! Say it again, I’ll take your fucking head off!',
       'She’s never sounded like that. There’s no “I shall” in it, and no numbers. You’ve been waiting to hear that voice for so long.',
       'Then she sees the end of the plank, and there’s a nail in it.',
-      'flight: Oh god. There was a.. I didn’t see. Khan? I didn’t know that was in there. Can you see out of it? Khan!',
+      'flight: Oh, fuck. There was a.. I didn’t see. Khan? I didn’t know that was in there. Can you see out of it? Khan!',
       'It’s gone in through your eyebrow. It’s missed the eye by about the width of a rice grain.',
       { choice: [
-        { text: '“Don’t you dare say sorry! Hit me again!”', do: { rivalry: { flight: 12 }, bond: { flight: -6 }, m: { energy: -8, heresy: -4 } }, then: ['flight: You’re sick. There’s something actually wrong with you.', 'player: Again!', 'She drops it. She backs away from you, and then she turns around and runs, and you lie there in the grass with your good ear against the ground, and you listen to her go around.', 'You’ve never heard her hit the turf like that. You’d let her do the other eye for it.'] },
+        { text: '“Don’t you dare say sorry! Hit me again!”', do: { rivalry: { flight: 12 }, bond: { flight: -6 }, m: { energy: -8, heresy: -4 } }, then: ['flight: You’re sick. There’s something actually wrong with you.', 'player: Again!', 'She drops it. She backs away from you, and then she turns around and runs, and you lie there in the grass with your ear against the ground, and you listen to her go around.', 'You’ve never heard her hit the turf like that. You’d let her do the other eye for it.'] },
         { text: 'Let her clean it.', do: { bond: { flight: 5 }, rivalry: { flight: -5 }, m: { heresy: 4, energy: -4 } }, then: ['She finds a tap, and she sits you down on the curb next to it. She holds the rag with both hands, because one hand won’t stay still.', 'flight: Why won’t you just stop?', (ctx) => [`player: You’re ${ORDINAL(rankOf(ctx))} in the world.`], 'flight: I know what I am.', 'player: You weren’t in January.', 'The water’s running pink across the concrete, and she’s looking at it.', 'flight: No. I wasn’t.', 'She puts a butterfly stitch on it. She does it very neatly.'] },
         { text: 'Tell everyone that you fell.', do: { bond: { flight: 3 }, m: { standing: 2 }, add: { trouble: -5 } }, then: ['The nurse looks at the hole, and she looks at you.', 'nurse: You fell on a nail.', 'player: With great force!', 'Flight’s in the doorway behind her. She opens her mouth twice. She’d never tell a lie to a nurse, and she lets you tell it, and she doesn’t look at you for a week.'] },
       ] },
@@ -1473,7 +1485,6 @@ const SWORN_STORY = [
           'You didn’t even have to say it. She folds the letter up very small, and she puts it in her shoe.',
         ] },
       ] },
-      { do: { flags: { fl_tsuk: true } }, silent: true },
       stamp('fl_letterAt'),
     ],
   },
@@ -1507,7 +1518,7 @@ const SWORN_STORY = [
     ],
   },
   {
-    id: 'khan.flight.o.camp', trigger: 'turn', group: 'flight', priority: 30, when: all(SWORN, NEAR, { calYear: { lte: 2004 } }, { month: 8 }),
+    id: 'khan.flight.o.camp', trigger: 'turn', group: 'flight', priority: 30, when: all(HARD, NEAR, { calYear: { lte: 2004 } }, { month: 8 }),
     title: 'SALT', sub: 'Summer camp',
     beats: [
       { if: OUTSIDE, then: ['They didn’t invite you to summer camp. You took the train.'] },
@@ -1536,7 +1547,7 @@ const SWORN_STORY = [
         'flight: THERE! ARE YOU HAPPY?! IS THAT ENOUGH FOR YOU?!',
         'It goes out over the loudspeakers, all of it, to eighty thousand people.',
       ] },
-      'You’ve waited for this since you were six. You did it. She’d still be filing hinges.',
+      'You’ve waited for this since you were six. You did it. Without you she’d still be filing hinges.',
       { choice: [
         { text: '“No!”', eejee: 'byerley', words: ['It isn’t enough.', 'Not yet.', 'Once isn’t anything.'], do: { rivalry: { flight: 9 }, m: { heresy: -4 }, fn: (ctx) => { addDrive(10, 'flight')(ctx); addStrain(6, 'flight')(ctx); } }, then: [{ if: STEPPE, then: ['You put it in a telegram. They charge by the word, and it’s only the one.', 'She frames it. Flora tells you that. She’s hung it over her bed.'], else: ['You put your hands around your mouth, and you bellow it.', 'She laughs. It’s an awful sound. She lets the man put the wreath on her, and she tells the microphone that the ground was a bit soft, and it’s only when she turns around that you can see she’s wet herself.', 'They wrap a towel around her waist. She did it somewhere in the last two hundred. She didn’t stop for it.'] }] },
         { text: 'Tell her that she was magnificent.', do: { bond: { flight: 7 }, rivalry: { flight: -5 }, m: { heresy: 7 }, fn: addStrain(-8, 'flight') }, then: [{ if: STEPPE, then: ['You ring her from the post office. It takes them an hour to get a line.', 'player: You were magnificent!', 'flight: Who is this?', 'You don’t know what to say to that. You hang up.'], else: ['player: YOU WERE MAGNIFICENT!', 'It isn’t what she was ready for. Her arm comes down. She looks at you as though you’ve hit her with something, and she can’t find where.', 'flight: Don’t. Don’t you dare. You can’t just.. you don’t get to do BOTH!'] }] },
@@ -1553,23 +1564,26 @@ const SWORN_STORY = [
         'player: I’ve seen it!',
         'flight: Well, look at it again! That’s me! That’s my name, and it’s in the big type!',
         'She’s bouncing on her toes. She’s got nobody else to show it to at eleven at night, and it’s made her forget that she hates you.',
-      ], else: [
+      ], else: [{ if: STEPPE, then: [
         (ctx) => [`There’s a page of newspaper in the mail from Flight. She’s ${ORDINAL(rankOf(ctx))} in the world.`],
         'She hasn’t put a letter in with it. She’s drawn a box around her own name in red pencil, and then she’s gone around it again, so hard that it’s torn the paper.',
-      ] },
+      ], else: [
+        (ctx) => [`Flight’s pushed a page of newspaper under the church door. She’s ${ORDINAL(rankOf(ctx))} in the world.`],
+        'She didn’t knock. She’s drawn a box around her own name in red pencil, and then she’s gone around it again, so hard that it’s torn the paper.',
+      ] }] },
       { choice: [
-        { text: '“There are twenty-nine girls who are better than you.”', do: { rivalry: { flight: 7 }, bond: { flight: -4 }, m: { heresy: -2 }, fn: addStrain(6, 'flight') }, then: [{ if: DORM, then: ['She stops bouncing.', 'flight: You could’ve just said well done. It would’ve been free.', 'player: Then you’d have stayed at thirty!', 'She folds the page up. You can hear her on the stairs, and then you can hear her go down them instead of up, and the door to the track.'], else: ['You write it across the top and send it back. It costs four hundred togrog.'] }] },
-        { text: 'Put it up on the wall.', do: { bond: { flight: 7 }, rivalry: { flight: -4 }, m: { heresy: 5 }, fn: addStrain(-6, 'flight') }, then: [{ if: DORM, then: ['You put it up over your altar, between the First and the Second. You use the good tape.', 'flight: That’s a bit crooked.', 'You straighten it. She stands there next to you with her arms crossed, looking at it, and your shoulders are touching.', 'flight: You’re still a complete fucking bitch.', 'player: Yes!'], else: ['Emee puts it up behind the stove, next to the calendar. She asks which one’s Flight, and you show her.', 'emee: She’s too thin.'] }] },
+        { text: '“And how many are still better than you?”', do: { rivalry: { flight: 7 }, bond: { flight: -4 }, m: { heresy: -2 }, fn: addStrain(6, 'flight') }, then: [{ if: DORM, then: ['She stops bouncing.', 'flight: You could’ve just said well done. It would’ve been free.', 'player: Then you’d have stayed where you are!', 'She folds the page up. You can hear her on the stairs, and then you can hear her go down them instead of up, and the door to the track.'], else: [{ if: STEPPE, then: ['You write it across the top and send it back. It costs four hundred togrog.'], else: ['You write it across the top, and you take it back to her. She reads it through the bars of the gate.', 'flight: You could’ve just said well done. It would’ve been free.', 'player: Then you’d have stayed where you are!', 'She folds the page up, and she goes back to the track. You can hear her from the road until it’s dark.'] }] }] },
+        { text: 'Put it up on the wall.', do: { bond: { flight: 7 }, rivalry: { flight: -4 }, m: { heresy: 5 }, fn: addStrain(-6, 'flight') }, then: [{ if: DORM, then: ['You put it up over your altar, between the First and the Second. You use the good tape.', 'flight: That’s a bit crooked.', 'You straighten it. She stands there next to you with her arms crossed, looking at it, and your shoulders are touching.', 'flight: You’re still a complete fucking bitch.', 'player: Yes!'], else: [{ if: STEPPE, then: ['Emee puts it up behind the stove, next to the calendar. She asks which one’s Flight, and you show her.', 'emee: She’s too thin.'], else: ['You put it up on the church wall, over your cushion. You use the good tape.', 'The priestess comes to look. She asks which one’s Flight, and you show her.', 'priestess: She’s too thin. Is she eating?', 'player: She’s winning!'] }] }] },
       ] },
     ],
   },
   {
-    id: 'khan.flight.o.r10', trigger: 'turn', group: 'flRank', priority: 34, when: all(SWORN, RANK(10)),
+    id: 'khan.flight.o.r10', trigger: 'turn', group: 'flRank', priority: 34, when: all(HARD, RANK(10)),
     title: 'THE SECRET', sub: 'A press room',
     beats: [
       (ctx) => [`Flight’s ${ORDINAL(rankOf(ctx))} in the world, and there’s a room full of people who want to know how she did it.`],
       { if: STEPPE, then: ['It’s in a magazine that Hisame-sama’s sent you. You read it by the stove.'], else: ['You’re at the back, behind the cameras, with your hood up.'] },
-      '~ “Miss Agnes! Two years ago you were nowhere. What’s your secret?”',
+      '~ “Miss Agnes! Two years ago hardly anyone outside of Japan had heard of you. What’s your secret?”',
       'flight: My cousin hates me.',
       'They laugh. She waits for them to finish.',
       'flight: She comes to my door at five every morning and tells me that I’m worthless. I’ve kept a record. I can give you copies.',
@@ -1608,7 +1622,7 @@ const SWORN_STORY = [
       'player: Yes!',
       'flight: So I’ve got a question, and I’d like a proper answer. Why me?',
       'You could’ve had anyone. You had them all in front of you, and they’d all have done.',
-      'flight: You could have picked Flora, or your roommate. I was happy. I was up there with my.. I wasn’t even bothering anyone. Why did you pick me?',
+      'flight: You could have picked Flora, or Eureka. I was happy. I was up there with my.. I wasn’t even bothering anyone. Why did you pick me?',
       { choice: [
         { text: '“Because you’re the best of us.”', do: { bond: { flight: 5 }, rivalry: { flight: -3 }, m: { heresy: 3 }, fn: addDrive(6, 'flight') }, then: ['flight: That’s it?', 'player: Yes.', 'flight: You could’ve just told me. You could have told me that on a Thursday, with a cup of tea.', 'player: Would you have run for it?', 'She has to think about it for a long time.', 'flight: No.'] },
         { text: '“Because you would let me in.”', do: { bond: { flight: 2 }, rivalry: { flight: 6 }, m: { heresy: 8, stress: 6 }, fn: addStrain(6, 'flight') }, then: ['You hadn’t known that until you said it. The others would’ve locked their doors after a month.', 'flight: Oh.', 'She breathes in and out a couple of times.', 'flight: Yes. That makes sense. I did keep doing that.'] },
@@ -1633,7 +1647,7 @@ const SWORN_STORY = [
       'There are five of them up there that people talk about. That’s one.',
       { choice: [
         { text: '“That was the worst of them. Four more!”', do: { rivalry: { flight: 5 }, fn: addDrive(8, 'flight') }, then: ['It’s gone from her face in about a second. You’d thought that she’d get to keep it a bit longer.', { if: NEAR, then: ['flight: Four more. Right. Who’s next?'], else: ['Her next letter’s just four names, with a box beside each one for a tick.'] }] },
-        { text: 'Let her have tonight.', do: { bond: { flight: 5 }, m: { heresy: 4 }, fn: addStrain(-8, 'flight') }, then: [{ if: NEAR, then: ['You don’t say a word about it. You go past her door at ten, and she’s telling the radio. She does all the voices.'], else: ['You don’t answer it. You read it to the goats.'] }] },
+        { text: 'Let her have tonight.', do: { bond: { flight: 5 }, m: { heresy: 4 }, fn: addStrain(-8, 'flight') }, then: [{ if: NEAR, then: ['You don’t say a word about it. You go past under her window at ten, and she’s telling the radio. She does all the voices.'], else: ['You don’t answer it. You read it to the goats.'] }] },
       ] },
     ],
   },
@@ -1726,10 +1740,10 @@ const SWORN_STORY = [
   },
   // ── 2005 ──
   {
-    id: 'khan.flight.o.p.home', trigger: 'turn', group: 'flight', priority: 28, when: all(SWORN, { calYear: { gte: 2005 } }, { flag: 'kHome', in: ['church', 'follow'] }, { turn: { gte: 3 } }, { chance: 0.4 }),
+    id: 'khan.flight.o.p.home', trigger: 'turn', group: 'flight', priority: 28, when: all(HARD, { calYear: { gte: 2005 } }, { flag: 'kHome', in: ['church', 'follow'] }, { turn: { gte: 3 } }, { chance: 0.4 }),
     title: 'AN APARTMENT IN FUCHŪ', sub: 'Agnes Flight, 2005',
     beats: [
-      'Flight’s sponsors have got her an apartment, and you’ve made yourself a key.',
+      'Flight’s sponsors have got her an apartment for the weekends, and you’ve made yourself a key. She still sleeps in Dormitory B during the week.',
       'It’s on the ninth floor. There’s a treadmill, and a bed, and a white sofa with the plastic still on it. She’s got a balcony with a view of the racecourse. There’s a wind sock tied to the rail, a tiny one, made out of a stocking.',
       'She’s in the kitchen in her socks, eating rice out of the pot. She doesn’t jump anymore.',
       'flight: They sent a man to ask what I like. For the walls. I couldn’t think of anything. I said, “Numbers?” so he’s sending me a clock.',
@@ -1740,7 +1754,7 @@ const SWORN_STORY = [
     ],
   },
   {
-    id: 'khan.flight.o.p.steppe', trigger: 'turn', group: 'flight', priority: 28, when: all(SWORN, STEPPE, { turn: { gte: 4 } }, { chance: 0.4 }),
+    id: 'khan.flight.o.p.steppe', trigger: 'turn', group: 'flight', priority: 28, when: all(SWORN, STEPPE, { turn: { gte: 4, lte: 9 } }, { chance: 0.4 }),
     title: 'NO LETTER', sub: 'The ger',
     beats: [
       'You didn’t write to Flight last month, because of the lambing, and now there’s a letter from her.',
@@ -1754,7 +1768,7 @@ const SWORN_STORY = [
     ],
   },
   {
-    id: 'khan.flight.o.p.autumn', trigger: 'turn', group: 'flight', priority: 32, when: all(SWORN, { calYear: 2005 }, { turn: { gte: 18, lte: 21 } }, NEAR),
+    id: 'khan.flight.o.p.autumn', trigger: 'turn', group: 'flight', priority: 32, when: all(HARD, { calYear: 2005 }, { turn: { gte: 18, lte: 21 } }, NEAR),
     title: 'THE EMBANKMENT', sub: 'The Tama, autumn 2005',
     beats: [
       'Flight’s sitting on the embankment by the bridge, and she hasn’t got anything with her.',
@@ -1764,8 +1778,8 @@ const SWORN_STORY = [
       'It is. You’d lost track.',
       'The kite goes up a bit, and it falls on its face. The boy kicks it.',
       { choice: [
-        { text: 'Send her down there.', do: { bond: { flight: 8 }, rivalry: { flight: -5 }, m: { heresy: 7, stress: -8 }, fn: addStrain(-18, 'flight') }, then: ['player: Go on. He’s hopeless.', 'flight: Is this a trick?', 'player: Yes! Go!', 'She goes down the bank on her backside, because of her shin. You can’t hear what she’s telling him, but she’s using both arms. She turns him around by the shoulders to face the wind.', 'It goes up and up. She’s got her head tipped back with her mouth open, and for a minute she looks about nine years old.'] },
-        { text: '“König isn’t sitting down.”', do: { rivalry: { flight: 6 }, fn: (ctx) => { addDrive(8, 'flight')(ctx); addStrain(8, 'flight')(ctx); } }, then: ['flight: No. I suppose she isn’t.', 'She gets up in three stages. She’s got her weight on the good leg.', 'She looks at the boy one more time, and she calls something down to him about the string. Then she starts to run, along the river, toward the academy, and you go along behind her on a borrowed bicycle, telling her what she is.'] },
+        { text: 'Send her down there.', do: { bond: { flight: 8 }, rivalry: { flight: -5 }, m: { heresy: 7, stress: -8 }, fn: addStrain(-18, 'flight') }, then: ['player: Go on. He’s hopeless.', 'flight: Is this a trick?', 'player: Yes! Go!', 'She goes down the bank on her backside, because her leg hurts. You can’t hear what she’s telling him, but she’s using both arms. She turns him around by the shoulders to face the wind.', 'It goes up and up. She’s got her head tipped back with her mouth open, and for a minute she looks about nine years old.'] },
+        { text: '“König isn’t sitting down.”', do: { rivalry: { flight: 6 }, fn: (ctx) => { addDrive(8, 'flight')(ctx); addStrain(8, 'flight')(ctx); } }, then: ['flight: No. I suppose she isn’t.', 'She gets up in three stages. She’s keeping her weight off the left leg.', 'She looks at the boy one more time, and she calls something down to him about the string. Then she starts to run, along the river, toward the academy, and you go along behind her on a borrowed bicycle, telling her what she is.'] },
       ] },
     ],
   },
@@ -1849,10 +1863,12 @@ const BREAKS = [
           'flight: What for?',
           'player: For what I did to you.',
           'flight: No. I mean which. I’d like it itemized.',
-          'She’s taken out the notebook. She licks her pencil. So you stand there in the wet, and you do it. You say the drum. You say the letter, and what you told her about Flora, and the thing with the wing.',
-          'flight: And Tachyon.',
-          'player: And Tachyon.',
-          'flight: There were four Tachyons.',
+          (ctx) => [`She’s taken out the notebook. She licks her pencil. So you stand there in the wet, and you do it. You say the drum. You say ${itemized(ctx)}.`],
+          { if: { fn: (ctx) => tachyons(ctx) > 0 }, then: [
+            'flight: And Tachyon.',
+            'player: And Tachyon.',
+            { if: { fn: (ctx) => tachyons(ctx) > 1 }, then: [(ctx) => [`flight: There were ${COUNT[tachyons(ctx)] || tachyons(ctx)} Tachyons.`]] },
+          ] },
           'It takes until the sun’s up. She writes down every one, and she puts a tick next to it. At the end she looks at the page, and she wipes her nose.',
           'flight: I still want to win. Is that awful?',
           'player: No.',
@@ -1882,7 +1898,7 @@ const BREAKS = [
         'player: Get up!',
         'She’s looking at her hands.',
         'player: Get up! You’re a disgrace! Tachyon would be home by now!',
-        'It’s as if you’re talking to someone behind her. You go through all of them. You do the wing, and the letter, and Flora. You shout until there’s spit on your chin. She turns her hands over, and she looks at the other side.',
+        'It’s as if you’re talking to someone behind her. You go through all of them, and then you go through them again. You shout until there’s spit on your chin. She turns her hands over, and she looks at the other side.',
         'It gets dark. In the end they come out with a chair and carry her in, and she stays exactly how she was, with her legs straight out.',
       ] },
       '--',
@@ -1926,8 +1942,8 @@ const AFTER = [
       'She’s got pink creases down one cheek.',
       'flight: Could you just do a small one?',
       { choice: [
-        { text: '“No.”', do: { bond: { flight: 3 }, m: { heresy: 6, stress: 6 } }, then: ['flight: Just about my arm.', 'player: No, Flight.', 'She nods. She stays there for a bit, looking up at the window that you weren’t in.', 'You walk her home. You don’t know what to talk about. She tells you what the streetlights are made of.'] },
-        { text: '“Your arm drops.”', do: { bond: { flight: 1 }, rivalry: { flight: 3 }, m: { heresy: -3, stress: 4 } }, then: ['You don’t even raise your voice. She closes her eyes when you say it.', 'flight: Thank you.', 'She goes off up the road at a kind of trot, with the bad leg swinging. You look at the clock when you get back in. She must have walked for an hour to get here.'] },
+        { text: '“No.”', do: { bond: { flight: 3 }, m: { heresy: 6, stress: 6 } }, then: ['flight: Just about my arm.', 'player: No, Flight.', 'She nods. She stays there for a bit, looking up at the window that you weren’t in.', { if: DORM, then: ['You walk her around the block. You don’t know what to talk about. She tells you what the streetlights are made of.'], else: ['You walk her home. You don’t know what to talk about. She tells you what the streetlights are made of.'] }] },
+        { text: '“Your arm drops.”', do: { bond: { flight: 1 }, rivalry: { flight: 3 }, m: { heresy: -3, stress: 4 } }, then: ['You don’t even raise your voice. She closes her eyes when you say it.', 'flight: Thank you.', { if: DORM, then: ['She goes off to the track at a kind of trot, with the bad leg swinging. You lie in bed until you can hear her on the stairs again. It’s nearly seven.'], else: ['She goes off up the road at a kind of trot, with the bad leg swinging. You look at the clock when you get back in. She must have walked for an hour to get here.'] }] },
       ] },
     ],
   },
@@ -1945,7 +1961,7 @@ const AFTER = [
       ], else: [
         'Flight’s got a job. She fixes things for the dormitory now, for two hundred yen each.',
         'There’s a line of buckets and hairdryers outside her door. She does them on her bed with her leg up. She’s charging Man O’ War four hundred.',
-        'flight: This one’s yours. It’s from 214. The plug’s been chewed.',
+        'flight: This one’s yours. The plug’s been chewed.',
         'player: That was me.',
         'flight: I can see that it was you. I know your teeth.',
       ] },
@@ -1963,7 +1979,7 @@ const AFTER = [
       'Under “the following” she’s put “one letter. any kind.”',
       { choice: [
         { text: 'Send her a kind one.', do: { bond: { flight: 6 }, m: { heresy: 5 } }, then: ['You tell her about a goat who’s learned to open the door. It’s a page and a half. You ask Emee to put something in it too, and she draws you a goat, and it’s much better than any of yours.'] },
-        { text: 'Don’t send her anything.', do: { m: { heresy: 2, stress: 6 } }, then: ['You’ve had a pencil in your hand for years, and there was never one that came out of it kind. You wouldn’t trust it.', 'You keep the card by the lamp. You fill in the other half of it for yourself, and you can’t get past the first line.'] },
+        { text: 'Don’t send her anything.', do: { m: { heresy: 2, stress: 6 } }, then: ['You don’t know how to write her a kind one. You sit there with the pencil until Emee’s asleep, and everything that you think of is about her left arm.', 'You keep the card by the lamp. You fill in the other half of it for yourself, and you can’t get past the first line.'] },
       ] },
     ],
   },
@@ -2004,6 +2020,7 @@ const AFTER = [
     id: 'khan.flight.a.stick', trigger: 'turn', group: 'flight', priority: 33, when: all(AGAIN, NEAR, { chance: 0.5 }),
     title: 'FIVE PINS', sub: 'Agnes Flight',
     beats: [
+      SNEAK,
       'Flight’s got a jar on her windowsill with a screw in it.',
       'flight: It worked its way out. On the bend. I thought that it was a stone in my sock.',
       'It’s about as long as your thumb. She’s washed it. She’s written the date on the lid.',
@@ -2024,7 +2041,7 @@ const AFTER = [
       'There’s nothing on the back but a pencil drawing. It’s small, and it’s very shaky, and you have to hold it up to the window.',
       'It’s a side view of a goat. It hasn’t got any measurements on it.',
       { choice: [
-        { text: 'Put it with your statues.', do: { m: { heresy: 5, stress: -3 } }, then: ['You put it behind the Second Goddess, where the other one used to be.', 'You wait for another one. You look every morning for the rest of the month.'] },
+        { text: 'Put it with your statues.', do: { m: { heresy: 5, stress: -3 } }, then: ['You put it behind the Second Goddess.', 'You wait for another one. You look every morning for the rest of the month.'] },
         { text: 'Send it back.', do: { m: { heresy: 2, stress: 6 } }, then: ['Flora told you not to write to her. You put it in a new envelope, and you don’t put a word in with it, and you do as you’re told.'] },
       ] },
     ],
@@ -2040,7 +2057,7 @@ const SWORN_SOCIAL = [
       { if: OUTSIDE, then: ['On Sundays Flight leaves the fire door open for you. On Sundays you’re only her cousin.'], else: ['It’s Sunday, so you’re only her cousin.'] },
       { random: [
         ['She makes tea. She asks how your knee is, and you ask her how her mother is. You both do it very carefully, like you’re carrying something between you.', 'flight: You said on Friday that I’ve got a face like a boiled foot.', 'player: That was Friday!', 'flight: Yes. No, I know. I just wondered where you got it from.'],
-        ['You play cards. She wins eleven times in a row, and you accuse her of witchcraft. For about an hour it’s like it used to be.', 'The clock says ten. She looks at it, and so do you.', 'flight: Six hours to Monday.', 'player: Two.', 'flight: Two. Right. You’re right. Deal again.'],
+        ['You play cards. She wins eleven times in a row, and you accuse her of witchcraft. For about an hour it’s like it used to be.', 'The clock says ten. She looks at it, and so do you.', 'flight: There’s six hours of Sunday left.', 'player: Two.', 'flight: Two. Right. You’re right. Deal again.'],
         ['She’s asleep when you get there. She’s put a note on the stool that says “sunday,” in case you’d forgotten.', 'You sit with her for an hour. You put the blanket back when she kicks it off. It’s the best day of the week, and you hate it.'],
       ] },
       { do: { bond: { flight: 4 }, rivalry: { flight: -4 }, m: { heresy: 4, stress: -8 }, fn: addStrain(-6, 'flight') } },
@@ -2079,7 +2096,7 @@ const SWORN_SOCIAL = [
     id: 'khan.flight.o.s.others', pool: 'social:flight', once: true, priority: 1, when: all(SWORN, NEAR, pushed(4)),
     title: 'A SAMPLE OF ONE', card: false,
     beats: [
-      'flight: Do you do this to your roommate?',
+      'flight: Do you do this to Eureka?',
       'player: No.',
       'flight: To Flora?',
       'player: No.',
@@ -2122,7 +2139,7 @@ const SWORN_SOCIAL = [
       { random: [
         ['Flight doesn’t run anymore. You sit next to her on the wall by the track, and she tells you what everyone’s doing wrong.', 'flight: She’s going at the four hundred. I went at the four-sixty.', 'She’s got her stick across her knees. Her good leg’s going up and down.'],
         ['You’ve brought her lunch. She looks inside the box, and she looks at you, and she gives you half of it to eat first.', 'You eat it. It’s fine. She still waits a few minutes.'],
-        ['flight: Do you think I’d have done it? If I hadn’t gone out that day?', 'player: Yes.', 'flight: I think so, too. I’ve done the numbers.', 'She says it perfectly calmly. She picks a bit of moss off the wall.', 'flight: I liked it, a bit. Not you. I liked going past people. I’d never been any good at anything that people come to watch.'],
+        ['flight: Do you think I’d have done it? If I hadn’t gone out that day?', 'player: Yes.', 'flight: I think so, too. I’ve done the numbers.', 'She says it perfectly calmly. She picks a bit of moss off the wall.', 'flight: I liked it, a bit. Not you. I liked going past people. I’d never been that good at anything that people come to watch.'],
       ] },
       { do: { bond: { flight: 4 }, m: { heresy: 2 } } },
     ],
@@ -2251,7 +2268,7 @@ const GIFTS = [
         ['She turns the bag over twice, looking for what’s wrong with it. Then she opens it, and there isn’t anything wrong with it, and that’s worse.', 'flight: These are the good ones. Why would you do that? What have you done?'],
       ] },
       'You tell her that you haven’t done anything.',
-      'She uses them. You see one of the rivets on the wing a week later. She’s put a tiny dot of red paint on it, so that she’ll know which ones came from you if it falls off.',
+      { if: WINGS, then: ['She uses them. You see one of the rivets on the wing a week later. She’s put a tiny dot of red paint on it, so that she’ll know which ones came from you if it falls off.'], else: ['She uses them. You see one of the rivets on her treadmill a week later. She’s put a tiny dot of red paint on it, so that she’ll know which ones came from you if it falls off.'] },
       { do: { m: { heresy: 4 }, fn: addStrain(-5, 'flight') }, silent: true },
     ],
   },
@@ -2333,12 +2350,12 @@ const castLife = { flight: {
     { id: 'kf.knee', when: COUSIN, text: 'your knee clicks on the stairs. it didn’t in march. get it looked at' },
     { id: 'kf.sleep', when: all(COUSIN, { stressTier: ['strained', 'breaking'] }), weight: 22, text: ['you looked like shit today', 'come and lie on my floor if you want. i won’t talk'] },
     { id: 'kf.dick', when: all(COUSIN, { bond: 'flight', gte: 25 }), text: 'i said you sing like a drain. sorry that was a dick thing to say. it’s only the high ones' },
-    { id: 'kf.river', when: all(COUSIN, NEAR), text: 'wind’s southwest, four. i’m at the river until six if y wanna hold something' },
+    { id: 'kf.river', when: all(COUSIN, NEAR), text: 'wind’s southwest, four. i’m at the river until six if you want to hold something' },
     { id: 'kf.shakur', when: COUSIN, text: 'air shakur has got a new single out. it’s good. i want to be sick' },
     { id: 'kf.compliment', when: all(COUSIN, { bond: 'flight', gte: 30 }), text: ['your ankles are really strange', 'that’s a compliment. let me study you'] },
     { id: 'kf.food', when: all(COUSIN, NEAR), text: 'did you eat. i forgot to and it made me think of you' },
     { id: 'kf.cast', when: all(COUSIN, { flag: 'fl_crash' }, { calYear: 2003 }), weight: 20, text: 'typing with one hand is so slow. how do you open a jar' },
-    { id: 'kf.twist', when: all(COUSIN, { flag: 'fl_crash' }, { notFlag: 'fl_flew' }, after(2004, 0)), text: 'it still twists Fuck' },
+    { id: 'kf.twist', when: all(COUSIN, { flag: 'fl_crash' }, { notFlag: 'fl_flew' }, after(2004, 0)), text: 'it still twists. fuck' },
     { id: 'kf.flew', when: all(COUSIN, { flag: 'fl_flew' }), once: true, weight: 20, text: ['i keep thinking about the six seconds', 'thank you for holding the wire. you didn’t let go early'] },
     { id: 'kf.flora', when: all(COUSIN, FLORA_GONE), text: 'flora rang. she asked if you’re eating. i said yes so please do' },
     { id: 'kf.table', when: all(COUSIN, NEAR, { calYear: { gte: 2004 } }), text: 'it’s the agnes table on sunday. it might just be me' },

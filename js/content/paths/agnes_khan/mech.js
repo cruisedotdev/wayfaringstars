@@ -9,6 +9,7 @@
 //   rosebudEnd / sunriseEnd   'won' | 'broke' | 'lost'
 //   trouble         0–100, never shown: what the bullying has cost her name
 //   named_darley / named_godolphin / named_byerley   she's told you her name
+//   oathAfter       after she broke: 'drop' | 'sorry' | 'again', and 'relapse' if Khan apologized and then pushed her
 //   dormD           she's left Room 214 · kHome: 'church' | 'steppe' | 'follow' after the Program
 import { SeededRNG } from '../../../engine/rng.js';
 import { standings } from '../../../engine/world.js';
@@ -165,6 +166,7 @@ export function pushHit(game, id, method) {
   s.flags.trouble = clamp((s.flags.trouble || 0) + L.trouble, 0, 100);
   s.flags.pushes = (s.flags.pushes || 0) + (method.level === 'mercy' ? 0 : 1);
   if (method.level === 'cruel') s.flags.cruelties = (s.flags.cruelties || 0) + 1;
+  if (method.level !== 'mercy' && s.flags.oathAfter === 'sorry') s.flags.oathAfter = 'relapse'; // so much for the apology
   const eff = { m: { heresy: L.heresy, energy: -6 }, rivalry: { [id]: hate }, bond: { [id]: L.bond } };
   const st = (L.stress || 0) + (lover(game, id) && L.strain > 0 ? 8 : 0);
   if (st) eff.m.stress = st;
