@@ -121,6 +121,19 @@ A puzzle is `{ id, name, source, tier, n, fen | pgn + ply, line, quiet? }`: `lin
 
 `extraAction(game)` → true: after the day's action the hub opens once more (never after a race or a rest; once a turn), with `extraActionText` as the note. König: Sleepless.
 
+### Agnes Khan's own hooks (all optional; the engine ignores them when a path has none)
+
+Her files are in `content/paths/agnes_khan/`. `mech.js` holds the numbers, `eejee.js` the commands, `rites.js` the church, dreams and pushing, `war_mech.js` and `horror_mech.js` the two hubs. Her browser parts are in `ui/khan/`. Facts to keep straight are in `docs/khan/FACTS.md`.
+
+- `path.turnMode(game)` → null, or a function that plays the whole turn its own way (the Holy War, the horror). It gets `{ endTurn, skipTurn, drainCards, beginTurn }`. `skipTurn` lets a half-month go by unseen.
+- `path.night(game, evening)` → the event for tonight's dream, or null. The night is its own step, so a reload comes back to it.
+- `path.eveningOptions`: `[{ id, label, desc, when, req, reason, event | pool }]`, more evenings (the vigil).
+- `path.shimmerAt(game, sel)` → words if this button is the one Eejee wants, else null. On a choice option, `eejee: 'darley'` (or `godolphin`, `byerley`) lights it, and `words: [...]` are what floats over it. `path.onEejee(game, option, obeyed)` → effects.
+- `light: '#c33'` on an option makes it a colored light. `{ text, tint }` is a line in a color. A cast entry's `tint: true` does it for everything she says. `path.speakerName(game, id)` → `{ name, short }` renames a speaker as the game goes.
+- `{ fx: 'dream', on: true }` is an effect in the browser, and `{ widget: 'village', spec, done: (ctx, result) => beats }` is a small game inside a scene. A bot plays `spec.bot`.
+- Bars: `fine: true` on a meter keeps fractions when a gain is scaled. `path.gainScale(game, meter)` and `path.bondScale(game, id)` multiply rises. `bondWords: [up, down]` on a cast entry shows words where the bond's number would be.
+- The world: `state.world.lift = { id, beat }` is the one runner who may pass the five. `npc.push` multiplies her form. `path.fieldMods(game, race, field)` changes the others at the gate, `path.fixResult(game, race, result)` can set a finish, and `path.hooks.worldResults(game, results)` sees what the named cast did.
+
 ### Music cues (`{ cue }`) and ambience
 
 `{ cue: 'assets/soundtracks/X.mp3' }` starts a track at that moment in the scene (ui/score.js). It plays through once, over every screen after it; a racer's theme pauses it and it picks up on the next screen without one. While it plays, the bars of the race visualizer rise behind whatever screen is up. Only the browser plays it. A path's `ambience(game)` → a URL or null loops that track (at `ambienceVol`, 0.7 if unset; muffled by a low-pass at `ambienceMuffle` Hz if set) for as long as it returns it, under everything but themes and cues: König's war.
