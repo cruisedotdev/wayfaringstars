@@ -1,8 +1,9 @@
 // The normal days that go in between the nights (horror_mech.js dayBefore, docs/khan/HORROR3.md 20). The
-// interface behaves on all three of them.
+// interface behaves on all four of them.
 //
 //   d1   before the fourth night: three friends tell her the same thing, word for word
 //   d2   before the ninth night: there's nothing wrong with it at all, and it's the longest
+//   d4   before the twelfth night: she's late for lunch, and somebody's already there being her
 //   d3   before the fourteenth or the fifteenth: somebody she's given away is still there
 import { hor, PEOPLE } from '../horror_mech.js';
 import { home } from './act1.js';
@@ -198,6 +199,69 @@ export const DAYS = [
         { do: { m: { stress: -20, energy: 20 } }, silent: true },
       ];
     },
+  },
+
+  {
+    id: 'khan.hor.d4', title: 'WEDNESDAY', sub: '{date}', card: true,
+    beats: (ctx) => [
+      ...calm,
+      'You sleep right through, for once, and nobody knocks. You wake up starving.',
+      'It’s the Agnes table today. You all have lunch together in the canteen once a month, and you’ve never missed one. You put your good del on for it.',
+      ...(ctx.game.state.flags.expelled ? ['You’re not allowed in there any more, so you go around by the bicycle sheds, and you climb over.'] : []),
+      'You’re late, because you couldn’t find your belt. You run the last bit.',
+      'They’ve got the table by the window. You can hear Flora from the door.',
+      'flora: Khan! You ate your carrots!',
+      'She isn’t looking at you when she says it.',
+      'There’s something black sitting in your seat. You can see the window on both sides of it.',
+      'bar: ████ ███ ██████.',
+      'flora: I know! I’m so proud of you!',
+      'flight: You told me that carrots were for GOATS! I’ve got it written down!',
+      'bar: ██ ███.',
+      'flight: Well! Thank you! That’s all that I wanted!',
+      'Flight’s never let you off that fast in your life.',
+      '--',
+      'player: Good morning, Flora! Good morning, Flight! Good morning, Lüft!',
+      'You go all the way around the table with it. Nobody says it back.',
+      'Flora passes Lüft the salt. Her arm goes right in front of your face, and she doesn’t say sorry. Flora always says sorry.',
+      'luft: You’re in a good mood today.',
+      'She’s talking to that thing.',
+      'bar: ███.',
+      'luft: No, it’s nice. You’re usually yelling by now.',
+      'player: Lüft! I’m here! I’m right here!',
+      'You yell it straight into her ear. She scratches it.',
+      { prompt: 'There’s nowhere for you to sit.', choice: [
+        { text: 'Sit down next to Flora.', then: [
+          'You go to sit down on the stool next to hers. Flora pulls it out for you, and you’re so happy, and then she puts her bag on it.',
+        ] },
+        { text: 'Get yourself a tray.', then: [
+          'There’s a list up by the trays, and your name’s been checked off. You’ve had yours. You ask the woman for another one, and she looks at the clock behind you.',
+        ] },
+        { text: 'Put your hand on Flora’s back.', then: [
+          'She’s so warm. She shivers, and she asks if somebody’s left a door open.',
+        ] },
+      ] },
+      'eejee: ..!',
+      'Eejee can see you. They’re the only one who can.',
+      '--',
+      'Flora leans over to it, so that the other two won’t hear.',
+      'flora: Have you been sleeping okay?',
+      'bar: ████.',
+      'flora: Oh, good. Oh, I’m so glad! You were really scaring me. I didn’t know what to do about it.',
+      'She’s got hold of it where its hand would be, and she’s crying a little bit.',
+      'player: I’m not sleeping, Flora.',
+      'player: I’m really not okay.',
+      'That’s the nicest anybody’s been to you in months, and it wasn’t you who got it.',
+      '--',
+      'The bell rings, and they all get up. Flight stacks the trays by size. Flora kisses the top of its head, and she tells it to put a scarf on.',
+      'It doesn’t get up with them.',
+      { widget: 'seat', spec: { bot: () => null } },
+      'It’s left nearly all of its rice. The carrots are gone.',
+      'You sit down across from it, and you pull the tray over to you, and you eat what’s left. It’s still warm.',
+      'player: Do they like you better?',
+      'bar: ██.',
+      'When you look up from the bowl there isn’t anybody in the seat.',
+      'You ring Flora that night, to tell her that you came. The line’s busy. You try it every ten minutes until eleven o’clock, and she’s still on the phone with Khan.',
+    ],
   },
 
   {

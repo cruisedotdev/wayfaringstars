@@ -7,7 +7,7 @@ horror/voice_index.js. The game only plays the results, so nobody needs any of t
   python3 tools/tape-voice.py en_US-ljspeech-medium.onnx [--jobs=6]
 
 The model (and its .onnx.json) is at huggingface.co/rhasspy/piper-voices, en/en_US/ljspeech/medium.
-Ways to record a line: tape · near · room · clean · word · them · wrong (see tapes.js)."""
+Ways to record a line: tape · near · room · clean · word · them · mom (see tapes.js)."""
 import json, os, subprocess, sys, tempfile, wave
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -83,20 +83,6 @@ def mix(*parts):
     for a, g in parts: o[:len(a)] += a * g
     return o
 
-def wrong(a, rng):
-    """Something that isn't her, working her voice: it drags, sticks, runs backwards and drops octaves."""
-    low = at_speed(a, np.full(int(len(a) / 0.74) + 9, 0.74)); buzz = chip(a, 71); buzz = at_speed(buzz, np.full(int(len(buzz) / 0.74) + 9, 0.74))
-    b = mix((low, 0.75), (buzz, 0.5), (np.concatenate([np.zeros(int(0.045 * SR)), low]), 0.35)); out = []; i = 0
-    while i < len(b):
-        L = int(SR * rng.uniform(0.16, 0.42)); seg = b[i:i + L]; k = rng.random(); i += L
-        if k < 0.2 and len(seg) > 2000: s = seg[:int(SR * rng.uniform(0.04, 0.09))]; out += [s] * int(rng.integers(3, 6)) + [seg]   # sticks, then says it
-        elif k < 0.3: out += [seg[::-1] * 0.7, seg]                                                                                  # backwards, then forwards
-        elif k < 0.42: st = int(rng.integers(5, 11)); out.append(np.repeat(seg[::st], st)[:len(seg)])                                 # the rate falls
-        else: out.append(seg)
-    b = np.concatenate(out); t = np.arange(len(b)) / SR
-    b = b * (0.82 + 0.18 * np.sign(np.sin(2 * np.pi * 33 * t)))
-    return tape(norm(b), rng, pitch=1, wow=0.02, hiss=0.02, lo=120, hi=3800, drive=4.5, drop=1.1, drag=0.22)
-
 def record(job):
     global V
     lid, text, fx, model = job
@@ -109,7 +95,7 @@ def record(job):
     elif fx == 'room': a = say(text, 1.12, 0.7); e = np.zeros(len(a) + SR // 3); [e.__setitem__(slice(d, d + len(a)), e[d:d + len(a)] + a * g) for d, g in ((0, 1), (331, 0.4), (787, 0.3), (1511, 0.22), (2903, 0.13), (4801, 0.07))]; a = norm(eq(e, 160, 5200, 2))
     elif fx == 'clean': a = tape(say(text, 0.92, 0.8), rng, pitch=1.0, wow=0.002, hiss=0.004, lo=140, hi=6200, drive=1.5, drop=0)
     elif fx == 'them': s = say(text, 1.22, 0.35); a = tape(mix((s, 0.8), (chip(s, 88), 0.34), (np.concatenate([np.zeros(500), at_speed(s, np.full(len(s) * 2, 0.985))]), 0.4)), rng, pitch=0.87, wow=0.008, drop=0.5)
-    elif fx == 'wrong': a = wrong(say(text, 1.1, 0.5), rng)
+    elif fx == 'mom': s = at_speed(say(text, 0.94, 0.9), np.full(400000, 0.9)); e = np.concatenate([s, np.zeros(SR // 4)]); [e.__setitem__(slice(d, d + len(s)), e[d:d + len(s)] + s * g) for d, g in ((263, 0.35), (691, 0.25), (1433, 0.15), (2503, 0.08))]; a = tape(norm(e), rng, pitch=1.0, wow=0.011, hiss=0.02, lo=260, hi=2700, drive=2.6, drop=1.4)  # recorded over
     else: a = tape(say(text, 1.15), rng)
     return lid, a.astype(np.float32)
 

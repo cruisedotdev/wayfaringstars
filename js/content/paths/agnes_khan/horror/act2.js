@@ -103,9 +103,17 @@ export const ACT2 = [
             ['Here comes the last turn, and here comes the German girl!', 'I can’t see a number on the one at the back.'],
             ['It’s Agnes Khan! She’s gone past them all!', 'It’s Agnes Khan first, and it’s Agnes Khan second!', 'Would you listen to that crowd!'],
           ],
-          extra: ['There’s nobody there. The feet don’t stop.', 'There’s nobody there. You can see the grass going flat.', 'There’s nobody there.'],
-          bot: (r) => ({ looks: Math.floor(r() * 3), waits: Math.floor(r() * 3) }) },
-        done: (c, res) => [
+          bot: (r) => { const x = r(); return x < 0.3 ? { looks: 4, waits: 0, met: true } : { looks: Math.floor(r() * 3), waits: x < 0.65 ? 2 : 0, met: false }; } },
+        done: (c, res) => (res?.met ? [
+          { fx: 'silence' },
+          'You’re lying on your back in the grass, and you’ve had all the air knocked out of you.',
+          'Somebody’s running. The feet are going away from you, and they go all the way around and past the post, and they don’t slow down once.',
+          '“It’s Agnes Khan!” the speaker says. “It’s Agnes Khan, and she’s all by herself!”',
+          { text: '1st · AGNES KHAN', style: 'sys' },
+          { fx: 'clock', now: 'The clock on the board has stopped at {t}. That’s the time right now.', alt: 'The clock on the board has stopped.', wait: true },
+          'You lie there until you can breathe again, and then you walk back.',
+          'Your silks are on their hanger in the changing room, ironed, with the number 1 on them. You’re wearing what you sleep in, and there’s grass all down the back of it.',
+        ] : [
           { fx: 'silence' },
           'You go past the post, and the grandstand’s all lit up, and there isn’t anybody in it.',
           { text: '1st · AGNES KHAN · 2nd · AGNES KHAN · 3rd · AGNES KHAN', style: 'sys' },
@@ -127,7 +135,7 @@ export const ACT2 = [
             'You wait for her to say something. You can hear her breathing, and it’s awful, like she’s never had to run that far before.',
             'Then she goes back the way she came. She’s walking, and it takes her a very long time.',
           ]),
-        ] },
+        ]) },
       ];
     },
   },
@@ -321,7 +329,6 @@ export const ACT2 = [
           ] },
         '--',
         'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
-        { fx: 'snd', name: 'creak', v: 0.7 },
         'You push the door open. It’s only the corridor.',
       ];
     },

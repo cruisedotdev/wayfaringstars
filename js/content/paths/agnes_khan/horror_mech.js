@@ -6,7 +6,7 @@
 //   Act 2, nights 5–11    the empty academy: the hub, with nobody in it, and then with somebody else at it
 //   Act 3, nights 12–15   the offerings, the village, and the door
 //
-// Three normal days go in between (horror/days.js). `days` has the ones that have happened.
+// Four normal days go in between (horror/days.js). `days` has the ones that have happened.
 // What the player does is kept in kh.hor: `eye` (people read right), `given` (what went on the table), `quiz`
 // (tape questions right), `caught` (on the way to the church), `truth` (she turned around on the fourteenth
 // night), `rec` (the mouse, from the ninth night to the tenth). They decide the last night.
@@ -95,7 +95,7 @@ export const asks = (game) => { const H = hor(game); return Math.min(5, Math.max
 // The normal day that comes before night `n`, if there is one. The last one needs a friend on the table.
 function dayBefore(H, n) {
   const had = H.days || (H.days = []);
-  const id = n === 4 ? 'd1' : n === 9 ? 'd2' : (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null;
+  const id = n === 4 ? 'd1' : n === 9 ? 'd2' : n === 12 ? 'd4' : (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null;
   return id && !had.includes(id) ? id : null;
 }
 

@@ -15,14 +15,14 @@ export function home(ctx) {
   if (f.kHome === 'church' || f.kHome === 'steppe' || f.expelled) return { room: 'kitchen', tv: 'The priestess’s television is on. She only keeps it for the weather.', wash: 'You sleep on the bench by the stove with your boots on.', who: 'priestess', door: 'the kitchen door' };
   return { room: 'dorm', mine: !(f.kHome || f.dormD), tv: 'There’s a television on. You haven’t got a television.', wash: 'You sleep in your boots.', who: 'trainer', door: 'your door' };
 }
-// Getting up, and putting the tape in (ui/khan/rooms.js tapeRoomWidget). What's moved since last time is never
-// mentioned. `sees` has what she thinks of the things she looks at, by room.
-const room = (H, no, look, sees, more = {}) => ({ widget: 'room', spec: { room: H.room, look, clock: '3:10', label: `TRAINING TAPE ${no}`, sees: sees[H.room], ...more, bot: () => null } });
+// Getting up, and putting the tape in (ui/khan/rooms.js tapeRoomWidget). The room's a little different every night,
+// the way it would be if she'd done it and forgotten. `sees` has what she thinks of the things she looks at, by room.
+const room = (H, no, look, sees, more = {}) => ({ widget: 'room', spec: { room: H.room, look, clock: [3, 10], label: `TRAINING TAPE ${no}`, sees: sees[H.room], ...more, bot: () => null } });
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
 // Every question she gets right on a tape counts toward the last night (horror_mech.js asks).
 export const tape = (no, title, pages) => ({
-  widget: 'tape', spec: { no, title, pages, bot: (r) => ({ right: pages.filter((p) => p.q && !p.wrong && r() < 0.75).length }) },
+  widget: 'tape', spec: { no, title, pages, bot: (r) => ({ right: pages.filter((p) => p.q && r() < 0.75).length }) },
   done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },
 });
 // How wrong the game is on this night (ui/khan/wrong.js), and what the tab says while they're looking away.
@@ -63,7 +63,7 @@ export const ACT1 = [
             ...(H.mine ? { bed: 'Lüft’s taken her blankets down the hall. She says that you talk all night.' } : {}),
           },
           kitchen: { photo: 'You and Flora. You’re fourteen in it, and you’ve just told the man with the camera to hurry up.', letters: 'Your grandmother’s letters. You’ve read all of them this week.', drum: 'You haven’t played it for nine days.', stove: 'It’s nearly out.', window: 'You look for the lights. They aren’t there.', aprons: 'There are nine of them. The old women leave them here.' },
-        }, { first: H.tv, move: 'bed' }),
+        }, { first: H.tv }),
         tape(1, 'VISITORS AT NIGHT', TAPE1),
         { fx: 'paper', which: 'rule' },
         'The tape runs out and the screen goes blue. There’s a piece of paper folded up in the box. You put it in your pocket.',
@@ -137,7 +137,7 @@ export const ACT1 = [
         room(H, 2, { otherBed: 'made', chair: 'bed', drawer: true, wet: true }, {
           dorm: { radiator: 'It hasn’t clanked tonight.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', coat: 'Your coat. There’s a dumpling in the pocket, in a napkin.' },
           kitchen: { stove: 'It’s gone out.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', cups: 'One of them’s yours.' },
-        }, { move: 'middle' }),
+        }),
         tape(2, 'WHO WROTE THIS?', TAPE2),
         'Your keitai buzzes on the floor, and then it buzzes again.',
         `Both of the mails are from ${name}. They came at the same minute.`,
@@ -162,9 +162,9 @@ export const ACT1 = [
         'You know how that sounds. You did it again yesterday.',
         'There’s a third tape. The label on this one has been typed by somebody who pressed much too hard.',
         room(H, 3, { otherBed: 'somebody', chair: 'door', wardrobe: true }, {
-          dorm: { window: 'You don’t look for the lights any more.', shelf: 'You can’t tell if they’re pleased.', photo: 'You and Flora.' },
-          kitchen: { window: 'You don’t look for the lights any more.', stove: 'It’s gone out.', photo: 'You and Flora.' },
-        }, { leaves: true }),
+          dorm: { window: 'You don’t look for the lights any more.', shelf: 'You can’t tell if they’re pleased.', photo: 'You and Flora.', door: 'You must have put the chair there. You can’t remember doing it.' },
+          kitchen: { window: 'You don’t look for the lights any more.', door: 'You must have put the chair there. You can’t remember doing it.', stove: 'It’s gone out.', photo: 'You and Flora.' },
+        }),
         tape(3, 'WHAT THEY KNOW', tape3(flag(ctx, 'toldRaid'), flag(ctx, 'toldRaid') ? g.name(flag(ctx, 'toldRaid')) : null)),
         ...(who ? [
           'You’re still looking at the blue screen when somebody bangs on the door.',
@@ -173,8 +173,7 @@ export const ACT1 = [
           { prompt: 'She’s cold, and she wants something from you.', choice: [
             { text: 'Do what the correction says. Leave it shut.', then: [
               'You put your hands over your ears and count to a thousand.',
-              { fx: 'snd', name: 'creak', v: 0.6 },
-            'She doesn’t leave. She sits down out there with her back against the door, and you feel it move in the frame when she leans on it.',
+              'She doesn’t leave. She sits down out there with her back against the door, and you feel it move in the frame when she leans on it.',
               'At six you hear her get up. She has to try twice, because her legs have gone stiff. Then she walks away, and it takes her a long time to get to the end.',
               'There’s a paper bag on the handle. It’s still a little bit warm in the middle.',
             ] },
@@ -232,6 +231,10 @@ export const ACT1 = [
         'Her phone buzzes. It’s from her mom.',
         { text: '“Did the socks come? Your brother’s broken the gate again. Are you eating? Call me on Sunday.”', style: 'dim' },
         'She reads it in the bathroom with the tap on. She’s so homesick that it makes her stomach hurt.',
+        'There’s an envelope in her drawer that’s gone soft from being mailed so many times. It’s got a videotape in it.',
+        'Her mom puts a camera up on the kitchen table and talks to it while she’s cooking, and then she mails her the tape. She watches it until she knows it by heart, and she records herself over the top of it, and she mails it back. They’ve been doing that since April. They’ve got three tapes between the two of them.',
+        'She has one on every night, very quietly, so that she can fall asleep to her mom talking.',
+        'Somebody else has been listening to it as well. That’s how they learned to do her voice.',
         '--',
         { text: 'EARLY DECEMBER 2001', style: 'sys' },
         'Her mom called on Thursday, and they talked for an hour. She told her about the chair.',
@@ -244,16 +247,21 @@ export const ACT1 = [
             ] },
             { id: 'rest', label: 'Rest', desc: 'Recover energy.', beats: [
               'She puts the chair back inside the lines, and she lies down on her left side.',
-              { fx: 'snd', name: 'creak', v: 0.5, pan: 0.6 },
+              { fx: 'snd', name: 'key', v: 0.5, pan: 0.6, far: true },
               'At two somebody tries the handle. They do it very gently, so that they won’t wake her up.',
             ] },
             { id: 'race', label: 'Race', desc: 'Nothing entered.', off: true, beats: [] },
           ] }, 1),
-        'That night she signs out the school’s video camera. She puts it on the desk on top of two dictionaries, and she sits down in front of it, and she pulls her sleeves down over her hands.',
+        'She does tell people. She tells the nurse, and the nurse gives her a leaflet about sleep. She tells two girls in her class, and one of them laughs, and by dinner everybody’s heard about it.',
+        'On their first day here they all had to sit down and watch the Academy’s safety tape. Nobody laughed at that one. The woman on it told them to go and find their fire door, and every girl in the room got up and went to find it.',
+        '--',
+        'So she signs out the school’s video camera. She hasn’t got any blank tapes. She’s got the three from her mom, and she watches each of them one more time, all the way to the end, and then she rewinds them.',
+        'You really don’t want her to do it.',
+        'She puts the camera on the desk on top of two dictionaries, and she sits down in front of it, and she pulls her sleeves down over her hands.',
         { fx: 'voice', id: 'g.1' },
         { say: 'voice', text: 'Good evening. This tape is for students who sleep.' },
         'You know that voice.',
-        'It’s how her mom sounds on the telephone. She’s fifteen, and she’s putting it on so that whoever gets these will think it’s a grown-up telling them.',
+        'It’s how her mom sounds on the telephone. She’s fifteen, and she’s putting it on so that whoever gets these will think that they’re from the Academy, and do what they’re told.',
         'She does all four of the rules. She’s worked them out by herself, and she got each one of them by being wrong about it first.',
         { fx: 'voice', id: 'g.3' },
         { say: 'voice', text: 'Rule three. A real person wants something.' },
@@ -261,6 +269,7 @@ export const ACT1 = [
         { fx: 'voice', id: 'g.3b' },
         { say: 'voice', text: 'Sorry. I’ll do that one again.' },
         'She does it again, and she gets to the end of it.',
+        'Those tapes have been recorded over so many times that they don’t wipe properly any more. In between the rules you can still hear her mom, talking about socks.',
         'She doesn’t say your name on any of them. You’d have heard. Somebody else put that on afterwards.',
         '--',
         { text: 'LATE DECEMBER 2001', style: 'sys' },
@@ -292,13 +301,12 @@ export const ACT1 = [
           { text: 'Scream at her.', then: ['You scream at her. It isn’t your mouth, so nothing comes out.'] },
           { text: 'Hold on to the chair.', then: ['You try to hold on to it. They’re her hands, and they’re already moving it.'] },
         ] },
-        { fx: 'snd', name: 'creak' },
         'She opens the door.',
         { fx: 'silence' },
         { fx: 'cut', ms: 1800, wait: true },
         { text: 'SLOT 0 · ENDED', style: 'sys' },
         'You’re on the floor in front of the television, and it’s gone blue again. You’ve been crying for a while, and it’s run all down your neck.',
-        'So the four rules are hers, and they’re true. The correction was somebody else, using her voice.',
+        'So the four rules are hers, and they’re true. She was saying them on the third tape as well. Somebody else did the writing on it.',
         ...(there ? [
           'You push the television out of the way and get your arm down behind the radiator, right up to the shoulder.',
           'There’s a pillowcase with nothing in it, and there’s a silver ring. It fits your thumb.',

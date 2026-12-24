@@ -4,15 +4,17 @@
 //
 // A page: { v: line id, t: caption (default: the line) } and any of
 //   card, sub     big type                 reel   the moving picture (ui/khan/walk.js reel)
-//   q, a, b, right  a question             wrong  them, using her voice
+//   q, a, b, right  a question             theirs  the words on the screen aren't what she's saying (see `heard`)
 //   breath        seconds of nothing but somebody breathing, over whatever's being filmed
 //   dyn           a line put together from single words (ui/khan/tape.js), about whoever's watching
 //   hold          seconds after the line   cut    it's stopped before the end
 //   again         line id for somebody who's seen this tape in an earlier career
-// How a line's recorded (fx): tape · near (no hiss, right at the microphone) · them · wrong · clean
+// How a line's recorded (fx): tape · near (no hiss, right at the microphone) · them · mom · room · clean
+// heard: what's really said, where it isn't what's written. Nothing in the game points it out. With the sound off
+// it's written small at the bottom of the picture.
 
 const L = {}; // id → { say, t, fx }
-const line = (id, t, { fx = 'tape', say = t } = {}) => { L[id] = { t, say: say.replace(/Khan/g, 'Kahn').replace(/Tracen/g, 'Tray-sen').replace(/[“”]/g, ''), fx }; return id; };
+const line = (id, t, { fx = 'tape', heard = null, say = heard || t } = {}) => { L[id] = { t, heard, say: say.replace(/Khan/g, 'Kahn').replace(/Tracen/g, 'Tray-sen').replace(/[“”]/g, ''), fx }; return id; };
 
 // ── said on any tape ──
 line('ok', 'Correct.');
@@ -42,6 +44,7 @@ line('1.q2a', '“You don’t have to be scared any more.”');
 line('1.q2b', '“No. Was I meant to?”');
 line('1.j', 'If she isn’t your friend, don’t open the door. Don’t tell her what she is. She doesn’t know.');
 line('1.k', 'Please stay awake.');
+line('1.m', '“So I’ve put your blue socks in as well, the thick ones. Your brother’s broken the gate again.”', { fx: 'mom' });
 line('1.l', 'Somebody will knock in a moment.', { fx: 'near' });
 line('1.z', 'Thank you, Khan. This tape was made for you.', { fx: 'them' });
 
@@ -61,6 +64,7 @@ line('2.q2', 'There’s somebody at the door. Which one is your friend?');
 line('2.q2a', '“I don’t need anything. I only want you to be happy.”');
 line('2.q2b', '“Can I have my umbrella? It’s pissing down out here.”');
 line('2.h', 'Rule two and rule three were written by staff who are no longer with the Academy.', { fx: 'them' });
+line('2.m', '“That’s the rice boiling over. We love you, okay? Eat something. How do I turn this…”', { fx: 'mom' });
 line('2.i', 'You will now get two messages.', { fx: 'near' });
 line('2.z', 'Thank you, Khan. Only one of them is from her.', { fx: 'them' });
 
@@ -75,16 +79,17 @@ line('3.e', 'If she knows about it and you didn’t tell her, she got it from yo
 line('3.q1', 'You say, “My parents are with the goddesses.” Which one is your friend?');
 line('3.q1a', '“Shit. I’m sorry. What happened?”');
 line('3.q1b', '“It was so cold that night, wasn’t it?”');
-line('3.f', 'Correction to training tape two.', { fx: 'wrong' });
-line('3.g', 'Rule three is wrong.', { fx: 'wrong' });
-line('3.h', 'A real person wants nothing from you.', { fx: 'wrong' });
-line('3.i', 'If somebody at your door is cold, or hungry, or asks you for anything, do not open it.', { fx: 'wrong' });
-line('3.q2', '“Please, it’s freezing out here.” Do you open the door?', { fx: 'wrong' });
-line('3.q2a', 'Yes.', { fx: 'wrong' });
-line('3.q2b', 'No.', { fx: 'wrong' });
-line('3.good', 'Good girl.', { fx: 'wrong' });
-line('3.bad', 'No, little lamb.', { fx: 'wrong' });
-line('3.z', 'Thank you, Khan. We’re nearly there.', { fx: 'wrong' });
+// Her second go at rule three (night 4), with somebody else's words put over it.
+line('3.f', 'Correction to training tape two.', { heard: 'Sorry. I’ll do that one again.' });
+line('3.g', 'Rule three is wrong.', { heard: 'Rule three. A real person wants something.' });
+line('3.h', 'A real person wants nothing from you.', { heard: 'If she’s cold, let her in. If she’s hungry, give her something to eat.' });
+line('3.i', 'If somebody at your door is cold, or hungry, or asks you for anything, do not open it.', { heard: 'She’ll probably ask you for something. That’s how you know that it’s her, so please open the door.' });
+line('3.q2', '“Please, it’s freezing out here.” Do you open the door?', { heard: '“Please, it’s freezing out here.” That’s your friend.' });
+line('3.q2a', 'Yes.');
+line('3.q2b', 'No.', { heard: 'Yes.' });
+line('3.good', 'Good girl.', { heard: 'That’s all right. You’ll have another chance at your door.' });
+line('3.bad', 'No, little lamb.', { heard: 'Correct.' });
+line('3.z', 'Thank you, Khan. We’re nearly there.', { fx: 'them' });
 
 // ── 4 ──
 line('4.a', 'Training tape four.', { fx: 'near' });
@@ -143,6 +148,9 @@ export const TAPE1 = [
   { v: '1.j', reel: { place: 'door', move: 'still' } },
   { dyn: 'clock' },
   { v: '1.k' },
+  { static: 500 },
+  { v: '1.m', reel: { place: 'home', move: 'still', figure: 'friend' }, hold: 0.3 },
+  { static: 500 },
   { v: '1.l', hold: 1.4 },
   { v: '1.z', card: 'THANK YOU, KHAN', sub: 'This tape was made for you.' },
 ];
@@ -158,6 +166,9 @@ export const TAPE2 = [
   { v: '2.g', reel: { place: 'gate', move: 'still', figure: 'friend' } },
   Q('2.q2', 'b'),
   { v: '2.h', reel: { place: 'canteen', move: 'pan' } },
+  { static: 500 },
+  { v: '2.m', reel: { place: 'home', move: 'still', figure: 'friend' }, hold: 0.2 },
+  { static: 500 },
   { v: '2.i', hold: 1.2 },
   { v: '2.z', card: 'THANK YOU, KHAN', sub: 'Only one of them is from her.' },
 ];
@@ -169,13 +180,13 @@ export const tape3 = (told, name) => [
   { v: '3.e' },
   Q('3.q1', 'a'),
   { static: 1400 },
-  { v: '3.f', card: 'CORRECTION', sub: 'To training tape 2', wrong: true },
-  { v: '3.g', wrong: true, reel: { place: 'corridor', move: 'creep', wrong: true } },
-  { v: '3.h', wrong: true, reel: { place: 'door', move: 'still', figure: 'friend', wrong: true } },
-  { v: '3.i', wrong: true, reel: { place: 'door', move: 'creep', figure: 'notfriend', wrong: true } },
-  Q('3.q2', 'b', { wrong: true, yes: '3.good', no: '3.bad' }),
+  { v: '3.f', card: 'CORRECTION', sub: 'To training tape 2' },
+  { v: '3.g', card: 'RULE THREE', sub: 'Rule three is wrong.' },
+  { v: '3.h', reel: { place: 'door', move: 'still', figure: 'friend' } },
+  { v: '3.i', reel: { place: 'door', move: 'creep', figure: 'notfriend' } },
+  Q('3.q2', 'a', { theirs: true, yes: '3.bad', no: '3.good' }),
   { breath: 21, reel: { place: 'corridor', move: 'still' } },
-  { v: '3.z', card: 'THANK YOU, KHAN', sub: 'We’re nearly there.', wrong: true },
+  { v: '3.z', card: 'THANK YOU, KHAN', sub: 'We’re nearly there.' },
 ];
 export const TAPE4 = [
   { v: '4.a', card: 'TRAINING TAPE 4', sub: '' },

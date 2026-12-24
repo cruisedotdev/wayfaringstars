@@ -11,6 +11,7 @@ export const FILES = {
     text: page(
       'RULE ONE', 'A real person answers what you asked.', '',
       'If you’ve got this then you’ve got my bed. I’m really sorry.',
+      'I did tell people, and they thought I was making it up. So I made it look like one of the Academy’s tapes, because everybody does what those say.',
       'They come at night, and they’ll sound like somebody you like. Ask them something small, like what they had for dinner. Don’t open the door until they’ve told you.', '',
       'They can take things out of the room. I don’t think they can take this out of here, so please keep it.'),
   }),
