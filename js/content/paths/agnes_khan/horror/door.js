@@ -13,10 +13,10 @@ const AT_DOOR = {
     'She puts both arms around you, very carefully, like she’s seen other people do it and she’s checking if she’s got it right. Then she doesn’t let go.',
   ],
   flight: [
-    'It’s Flight, in her pajamas and one glove, holding up the ugly flashlight and winding it as hard as she can.',
-    'flight: WHY did you ask me about a FROG?!',
+    'It’s Flight, in her pajamas and one glove, holding up a flashlight with a crank on it and winding it as hard as she can.',
+    'flight: That took you FOREVER!',
     'She’s crying so hard that she can’t see you. She hits you on the arm, and then she takes hold of it and doesn’t give it back.',
-    'flight: Come on. Come on! It’s only got eleven minutes!',
+    'flight: Come on. Come on! This thing’s about to run out!',
   ],
   flora: [
     'It’s Flora. There’s snow all over her hair and her hands are bright red.',
@@ -27,7 +27,7 @@ const AT_DOOR = {
   caviar: [
     'It’s Caviar. She walked all the way down that corridor in the dark with her eyes shut, and she’s still got them shut.',
     'caviar: Is it you? Say something so I know it’s you!',
-    'player: Your towel is under my bed.',
+    'player: Your blue towel is under my bed.',
     'caviar: I KNEW it!!',
     'She finds your hand without looking and squeezes it until it hurts.',
   ],

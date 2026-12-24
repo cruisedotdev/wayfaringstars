@@ -11,7 +11,7 @@ const told = (id) => ({ flag: 'toldRaid', eq: id });
 export const VOICE = {
   luft: {
     mail: {
-      real: 'You’ve got my gray sweater. I need it back dude, it’s freezing. Also are you alive',
+      real: 'You’ve got my gray sweater. I need it back dude, it’s mine. Also are you alive',
       copy: 'I miss you, Khan. I think about the day we met all the time. You had been fasting for three days and you were still so strong.',
     },
     back: 'Ok good. Not the sweater, keep it. Eat something',
@@ -46,7 +46,7 @@ export const VOICE = {
       village: '“There were three trucks, and you stayed in the box like your father told you to. It wasn’t your fault. Open the door.”',
       want: '“Nothing. I only want you to stop being sad.”',
     },
-    given: 'You see Lüft on the stairs two days later, or you see her coat. She goes past you with her eyes on the steps. You say her name and she keeps walking.',
+    given: 'In the morning Lüft goes by under your window. You say her name. She looks up to see who it was, and then she goes on walking.',
   },
 
   zange: {
@@ -85,7 +85,7 @@ export const VOICE = {
       village: '“They burned your church. I know everything about you, Khan. I’ve always known.”',
       want: '“Whatever you want.”',
     },
-    given: 'Zange doesn’t come on Sunday, or the Sunday after that. Her cup’s been washed and put away upside down.',
+    given: 'In the morning Zange’s cup isn’t next to yours. You find it at the back of the cupboard. It’s been washed, and it’s upside down.',
   },
 
   flight: {
@@ -95,7 +95,7 @@ export const VOICE = {
     },
     back: 'friday. i mean it. eat a vegetable',
     visit: [
-      'voice: This is Flight. Open the door, it is four degrees in this corridor and I have measured it.',
+      'voice: This is Flight. Open the door! I have been standing here for nineteen minutes and I have timed it!',
       'voice: I require my soldering iron! And a toilet!',
     ],
     inside: [
@@ -123,7 +123,7 @@ export const VOICE = {
       village: '“The lights went along the wall over your bed, and then they stopped. You’ve been so brave.”',
       want: '“Only for you to be happy.”',
     },
-    given: 'You walk past the workshop and the light’s on. Flight is at the bench with her back to the window. You knock on the glass and she turns the radio up.',
+    given: 'The next day you walk past the workshop, and the light’s on. Flight is at the bench with her back to the window. You knock on the glass and she turns the radio up.',
   },
 
   flora: {
@@ -134,7 +134,7 @@ export const VOICE = {
     back: 'You answered!! Oh my goddess. Okay. Sunday! Bring the big pot, I burned mine!',
     visit: [
       'voice: Khan? It’s Flora! I’ve got a pot of soup here and it’s really, really heavy, so can you hurry up?',
-      'voice: I had to change buses twice and I sat next to a man with a fish.',
+      'voice: I had to change trains twice and I sat next to a man with a fish.',
     ],
     inside: [
       'It’s Flora, with a pot in both arms and a dish towel tied over it. She’s spilled some of it down her coat.',
@@ -161,7 +161,7 @@ export const VOICE = {
       village: '“You got in the box, lamb, and you were so quiet, and you did just as you were told.”',
       want: '“I don’t want anything from you. I never have.”',
     },
-    given: 'There’s no soup outside your door on Sunday. You go and look at the Agnes table through the canteen window. They’ve moved up to fill your place, and Flora’s laughing at something.',
+    given: 'In the morning you ring Flora to tell her that you’re sorry. She’s very nice about it. She asks you how to spell your name.',
   },
 
   caviar: {
@@ -194,7 +194,7 @@ export const VOICE = {
     copy: {
       hello: '“Khan, it’s Caviar. It’s so nice and dark out here. Come out.”',
       eat: '“Shh. Don’t worry about that now.”',
-      met: '“In the corridor outside 216, on your eleventh day at Tracen. You were wearing your boots. You were lonely.”',
+      met: '“In the corridor outside 216, at ten past seven in the evening. You were wearing your boots. You were lonely.”',
       village: '“Your mother asked you if you were coming. We know what you did, Khan.”',
       want: '“Nothing at all. Don’t you want to rest?”',
     },
@@ -212,7 +212,7 @@ export const VOICE = {
       'voice: May I please have a glass of water? And a bucket?',
     ],
     inside: [
-      'It’s Red Desire, in her dark headband and her good coat. She’s green in the face.',
+      'It’s Red Desire, in her red headband and her good coat. She’s green in the face.',
       'She drinks two glasses of water and lies down on your floor with her arms crossed over her chest like a statue on a tomb.',
       'reddesire: This was a very great trial.',
       'player: The bus?',
@@ -235,15 +235,15 @@ export const VOICE = {
       village: '“It burned, and you lived, because they chose you. Open the door.”',
       want: '“I want for nothing. Nobody who is with them wants for anything.”',
     },
-    given: 'There’s no letter this month. There isn’t one the month after, either. You go down to look in the box every morning, with nothing on your feet.',
+    given: 'In the morning you get out one of Red Desire’s letters to read. It starts with “To whom it may concern.”',
   },
 };
 
-// Your grandmother, who's six thousand li away and can't be at your door.
+// Your grandmother, who's three and a half thousand kilometers away and can't be at your door.
 export const EMEE_COPY = {
   hello: '“It’s Emee. I have come a long way, child. Open the door.”',
   eat: '“Eat? You don’t need to eat now. Rest.”',
-  met: '“I found you in the snow with your hand frozen to your mother’s coat, and I cut you out of it.”',
+  met: '“I found you in the snow with your mitten frozen to your mother’s coat, and I cut you out of it.”',
   village: '“It was the will of the goddesses, child. All of it was.”',
   want: '“I want you to open the door.”',
 };

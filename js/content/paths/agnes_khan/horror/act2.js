@@ -173,7 +173,7 @@ export const ACT2 = [
           `There’s a mail on it from ${g.name(who)}.`,
           { text: `“${VOICE[who].stop}”`, style: 'dim' },
           'You read it standing up in the corridor. You try all four rules on it.',
-          near ? 'She’s real.' : 'She’s real. She’s nine hundred kilometers away, and she’s the only one who still writes to you.',
+          near ? 'She’s real.' : 'She’s real. She’s the only one who still writes to you.',
           'eejee: ...',
           { prompt: 'They want you to put it down.', choice: [
             { text: 'Put it down.', eejee: 'byerley', words: ['Down.', 'Put it down.'], then: [

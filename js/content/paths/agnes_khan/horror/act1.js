@@ -5,11 +5,11 @@ import { VOICE } from './voices.js';
 
 export const season = (ctx) => { const t = ctx.game.state.time.turn; return t < 4 || t >= 22 ? 'winter' : t < 10 ? 'spring' : t < 16 ? 'summer' : 'autumn'; };
 const flag = (ctx, k) => ctx.game.state.flags[k];
-// Where she sleeps these days.
+// Where she sleeps these days. (From the steppe she goes back to Fuchū on the first night, so that the
+// ones who'd come looking for her can get to her door.)
 function home(ctx) {
   const f = ctx.game.state.flags;
-  if (f.kHome === 'steppe') return { tv: 'Your grandmother’s television runs off a truck battery. It’s on already, with the sound down, and she’s asleep next to it.', wash: 'You let the stove go out twice.', who: 'emee', door: 'the door of the ger', out: 'in the snow outside' };
-  if (f.kHome === 'church' || f.expelled) return { tv: 'The priestess keeps a small television in the kitchen for the weather. It’s on already, with the sound down.', wash: 'You sleep on the bench by the stove with your boots on.', who: 'priestess', door: 'the church door', out: 'on the step outside' };
+  if (f.kHome === 'church' || f.kHome === 'steppe' || f.expelled) return { tv: 'The priestess keeps a small television in the kitchen for the weather. It’s on already, with the sound down.', wash: 'You sleep on the bench by the stove with your boots on.', who: 'priestess', door: 'the church door', out: 'on the step outside' };
   return { tv: 'The common room is empty. The television’s on already, with the sound down.', wash: 'You sleep in your boots.', who: 'trainer', door: 'your door', out: 'in the corridor' };
 }
 const right = (ctx) => { hor(ctx.game).eye += 1; };
@@ -29,8 +29,12 @@ export const ACT1 = [
         'You lie down and wait for the three lights, and they don’t come.',
         'You wait with your hands folded until the birds start. You do the same thing the next night, and the night after that.',
         'After nine nights you stop washing, because you’d hate to be in the shower when they come back.',
-        H.wash,
-        'Eejee is at the end of the bed. They’ve been at the end of the bed for nine nights.',
+        ...(flag(ctx, 'kHome') === 'steppe' ? [
+          { do: { flags: { kHome: 'church' } }, silent: true },
+          'You think that they can’t find you out here. You leave while your grandmother’s asleep, and you don’t tell anybody. It takes you four days to get back to Tokyo, and you don’t eat on any of them.',
+          'There’s a small church in Fuchū, and the priestess lets you have the bench by the stove. You lie down on it with your boots on, and you wait there.',
+        ] : [H.wash]),
+        'Eejee is at your feet. They’ve been at your feet every night.',
         'eejee: ...',
         'player: Are they angry with me?',
         'eejee: ...',
@@ -111,7 +115,7 @@ export const ACT1 = [
           { text: `“${VOICE[who].back}”`, style: 'dim' },
           'You read it about thirty times.',
         ] : [
-          'You type back that you miss her too.',
+          'You type back that you miss her.',
           { text: '“I knew you’d pick me.”', style: 'dim' },
           'It comes before you’ve pressed send.',
         ],
@@ -119,11 +123,10 @@ export const ACT1 = [
       return [
         { fx: 'horror', on: true },
         `It’s ${season(ctx)} now. You don’t know where the weeks went, but you’ve worn out the part of the tape where it says your name.`,
-        H.who === 'emee' ? 'Your grandmother had a man come out with a bag. He looked in your eyes with a little flashlight, and he asked you what year it was.'
-          : H.who === 'priestess' ? 'The priestess stood in the kitchen door on Tuesday and asked you when you last ate.'
-            : 'Hisame-sama came on Tuesday. She stood in the door and asked you when you last ate.',
+        H.who === 'priestess' ? 'The priestess stood in the kitchen door on Tuesday and asked you when you last ate.'
+          : 'Hisame-sama came on Tuesday. She stood in the door and asked you when you last ate.',
         'player: Rule one.',
-        H.who === 'emee' ? 'emee: What?' : H.who === 'priestess' ? 'priestess: What?' : 'trainer: What?',
+        H.who === 'priestess' ? 'priestess: What?' : 'trainer: What?',
         'So she was probably real. She was crying when she left, but the tape doesn’t say anything about that.',
         '--',
         'There’s another tape outside.',
@@ -132,7 +135,7 @@ export const ACT1 = [
           { t: 'Welcome back. You did very well at your door.' },
           { card: 'RULE TWO', sub: 'A real person gets small things wrong.' },
           { t: 'A friend forgets. She says Tuesday and it was Wednesday. Somebody who isn’t your friend has it from you, so she has it exactly right.' },
-          { q: 'She talks about your first race. Which one is your friend?', a: '“You were fourth, right? Fifth? You were such an asshole about it.”', b: '“You cried behind the stand for eleven minutes, and nobody saw you.”', right: 'a' },
+          { q: 'She talks about your first race. Which one is your friend?', a: '“You were fourth, right? Fifth? You were such an asshole about it.”', b: '“You cried behind the stand for seven minutes, and nobody saw you.”', right: 'a' },
           { card: 'RULE THREE', sub: 'A real person wants something.' },
           { t: 'She’s cold. She’s hungry. She lent you an umbrella and she’d like to have it back.' },
           { q: 'There’s somebody at the door. Which one is your friend?', a: '“I don’t need anything. I only want you to be happy.”', b: '“Can I have my umbrella? It’s pissing down out here.”', right: 'b' },

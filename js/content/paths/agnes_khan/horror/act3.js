@@ -12,7 +12,7 @@ const TAKEN = {
   drum: 'You put the drum down. You give it one tap with your finger first. Your grandmother made it for you, the spring that you started talking again.',
   labels: 'You put the label maker down. It’s got half a word still in it.',
 };
-const taken = (ctx, id) => TAKEN[id] || (VOICE[id] ? VOICE[id].given : 'You put the medal down. It’s lighter than you thought it was, and that’s how much it weighed when you won it, too.');
+const taken = (ctx, id) => TAKEN[id] || (VOICE[id] ? VOICE[id].given : 'You put the medal down. It hardly weighs anything.');
 
 // The table in front of the door: `need` things, tonight.
 const table = (need, line) => [
@@ -73,7 +73,7 @@ export const ACT3 = [
     id: 'khan.hor.n8', title: 'IN 2 DAYS', sub: '', card: true,
     beats: (ctx) => {
       const g = ctx.game;
-      const oath = g.state.flags.oath;
+      const oath = g.state.flags.oathLost ? null : g.state.flags.oath;
       return [
         { fx: 'horror', on: true },
         { fx: 'tab', title: 'IN 2 DAYS' },
@@ -250,7 +250,7 @@ const LIGHTS = [
 const WRONG = [
   'You open the door.',
   'There’s nobody there. There’s only us.',
-  'The voice says thank you, and it’s still your friend’s voice when it starts, and it isn’t when it finishes.',
+  'The voice says thank you. It’s still the voice that you know when it starts, and it isn’t when it finishes.',
   'eejee: ..!',
   'godolphin: Shh. She did very well.',
   { do: { fn: endNight('psychosis') }, silent: true },
@@ -280,7 +280,7 @@ function opened(ctx, id, truth) {
   }
   return [
     'You open the door.',
-    `It’s ${name}. It’s really her. She’s out of breath, and she’s got the wrong coat on.`,
+    'It’s her. It’s really her, and she’s out of breath.',
     'We’re right behind her. She can’t see us. She’s standing in all three of us, and it’s only you who can see what color she is.',
     'byerley: Shut it.',
     { check: { stat: 'willpower', dc: 760, label: 'Look at her, and not at us' },
