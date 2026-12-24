@@ -176,6 +176,8 @@ export const ENDINGS = [
       'Nobody races any more. You can’t remember what day it was that they stopped.',
       { if: { flag: 'judge_luft', eq: 'converted' }, then: ['Lüft stands behind your chair in a white robe. She agrees with everything that you say. You had a fight with her in your head this morning, both sides of it, because you missed it so much.'] },
       { if: { flag: 'judge_zange', eq: 'converted' }, then: ['Zange sits on the step by your feet and does whatever she’s told to. She learned the word no once. You were so proud of her for it.'] },
+      { if: { flag: 'war_konig', eq: 'kneel' }, then: ['König kneels in the front row at the noon prayer. You can always find her. She’s the only one who does it with her back straight.'] },
+      { if: { flag: 'war_konig', eq: 'dead' }, then: ['König’s boots are in a glass case by the front gate. People spit on the glass on their way in. Somebody wipes it clean every night, and you’ve never asked who.'] },
       { if: { flag: 'judge_luft', in: ['prison', 'exile', 'death'] }, then: ['You have the same dream every week now. It’s Room 214, and there’s somebody’s suitcase on the bed, and you wait and wait and nobody comes in.'] },
       'player: Is it finished?',
       'You ask the red one. She’s the only one who still comes.',
