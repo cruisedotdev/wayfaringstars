@@ -24,6 +24,8 @@ import { gentle, KEYS, wrap, clamp, ease, bearing, dist, panOf, supported3d, ope
 const WHO = ['The first one', 'The second one', 'The third one'];
 // Her desk, or the kitchen table.
 const place = (spec) => (spec.room === 'kitchen' ? 'table' : 'desk');
+// How long it takes for somebody to be there, and to be gone again, in seconds.
+const FADE = 3.4;
 const LAST = 'That’s everybody. We’re coming in now, lamb.';
 const clean = (s) => String(s).replace(/[“”]/g, '');
 // The real time, for whoever's got it from you. Somebody real has a watch that's a few minutes out.
@@ -44,7 +46,7 @@ const mine = (text, hand) => h(hand ? 'span.kl-paper.mine' : 'span.kl-strip', te
 function steps(coming, at = 0) { for (let i = 0; i < 6; i++) { const k = coming ? i / 5 : 1 - i / 5; snd.play('floor', { v: 0.25 + 0.6 * k, at: at + i * 0.42 + (i % 2) * 0.03, pan: coming ? 0.6 * (1 - k) : -0.6 * (1 - k), far: true, rate: i % 2 ? 0.94 : 1 }); } return at + 2.5; }
 
 // ───────────────────────── who's out there ─────────────────────────
-// on: { gone() → true once the scene's not on the page any more, change(), state(line), come(i), here(i), go(i), last(), slid(note), end(res, line) }
+// on: { gone() → true once the scene's not on the page any more, change(), state(line), here(i), go(i), last(), slid(note), end(res, line) }
 export function visits(spec, on) {
   const wait = []; const sent = []; let over = false; let asked = new Set(); let gone = 0;
   const later = (ms, fn) => wait.push(setTimeout(() => { if (on.gone?.()) T.stop(); if (!over) fn(); }, ms));
@@ -86,21 +88,26 @@ export function visits(spec, on) {
   const slide = (text, q = null, who = T.n) => { T.busy = null; const note = { who, text, q, tape: who < 0 || !!(spec.stolen && !spec.voices[who].real) }; T.floor.push(note); snd.play('slide', { v: 1 }); on.slid(note); on.change(); };
   const next = () => {
     T.n += 1; gone = 0; asked = new Set(); if (T.n >= spec.voices.length) { nobody(); return; }
-    const v = spec.voices[T.n]; let t = 0.2; on.come(T.n); if (v.real) { state('You hear somebody come up the corridor. They stop outside your door.'); t = steps(true, 0.2); } else state('There’s somebody outside your door.');
-    later(t * 1000, () => on.here(T.n)); later(t * 1000 + 700, () => snd.knock(3, { v: 1 }));
-    later(t * 1000 + 2900, () => { T.here = true; slide(fill(v.hello)); });
+    const v = spec.voices[T.n]; const t = 0.3 + FADE; if (v.real) { state('You hear somebody come up the corridor. They stop outside your door.'); steps(true, 0.3); }
+    // Nobody says so until she's really there. Then she knocks.
+    later(300, () => on.here(T.n)); if (!v.real) later(t * 1000, () => state('There’s somebody outside your door.')); later(t * 1000 + 500, () => snd.knock(3, { v: 1 }));
+    later(t * 1000 + 2700, () => { T.here = true; slide(fill(v.hello)); });
   };
   const leave = () => {
     const v = spec.voices[T.n]; T.busy = 'leave'; gone = 1;
-    later(1000 + (v.real ? 1400 : 200), () => { sent.push(v.id); T.here = false; T.busy = null; on.go(T.n); let more = 1500; if (v.real) { state('You hear her walk away.'); more = steps(false, 0.4) * 1000; } else state('There’s nobody outside your door now.'); on.change(); later(more + 900, next); });
+    later(1000 + (v.real ? 1400 : 200), () => {
+      sent.push(v.id); T.here = false; T.busy = null; on.go(T.n); if (v.real) { state('You hear her walk away.'); steps(false, 0.4); } on.change();
+      later(FADE * 1000, () => { if (!v.real) state('There’s nobody outside your door now.'); }); later(FADE * 1000 + 2300, next);
+    });
   };
   // Three of them have been sent away.
   const nobody = () => {
     T.last = true; state('Nobody else comes.'); on.change();
-    later(6500, () => { on.last(); state('There’s a pair of boots outside your door.'); });
-    later(10500, () => state('They’re your boots.'));
-    later(14000, () => slide(LAST, null, -1));
-    later(20500, () => finish({ left: true }, 'You sent all three of them away.'));
+    later(6500, () => on.last()); const t = 6500 + FADE * 1000;
+    later(t, () => state('There’s a pair of boots outside your door.'));
+    later(t + 4000, () => state('They’re your boots.'));
+    later(t + 7500, () => slide(LAST, null, -1));
+    later(t + 14000, () => finish({ left: true }, 'You sent all three of them away.'));
   };
   const finish = (res, line) => { if (over) return; T.stop(); on.end({ sent, ...res }, line); };
   return T;
@@ -146,16 +153,16 @@ export function doorWidget(io, spec) {
     V.lost = () => { if (!R.over) { R.over = true; clearInterval(iv); T.stop(); desk.stop(); resolve(instead()); } };
     const later = (ms, fn) => setTimeout(() => { if (V.alive && !R.over) fn(); }, ms);
 
-    // ── who's there, and it's where she stays. The light goes while somebody's stepping in front of it ──
-    const AT = [[0.02, 0.075], [-0.1, 0.068], [0.09, 0.083], [0, 0.07]]; let there = -1; let dip = 0; let hand = 0; let opened = null;
-    const step = (i) => { dip = performance.now(); setTimeout(() => { if (!V.alive) return; there = i; under.who.set(i >= 0, ...(AT[i] || [])); if (i === 3 && P.boots) P.boots.on = false; }, 430); };
+    // ── who's there, and it's where she stays. She comes slowly, and she goes slowly ──
+    const AT = [[0.02, 0.075], [-0.1, 0.068], [0.09, 0.083], [0, 0.07]]; let there = -1; let hand = 0; const fade = { k: 0, to: 0 }; let opened = null;
+    const step = (i) => { fade.to = i >= 0 ? 1 : 0; if (i >= 0) { there = i; under.who.at(...AT[i]); } };
     const end = (res, line) => {
       clearInterval(iv); desk.stop(); panel.classList.remove('up'); for (const x of [how, held, note]) x.remove(); handB.remove(); keepShut.remove(); io.record({ s: 'chosen', t: line }); const v = spec.voices.find((x) => x.id === res.open);
       if (res.left || v) open(!v?.real, () => resolve(res)); else R.end(() => resolve(res));
     };
     const T = visits(spec, {
       state: (t) => { if (!R.over) S.say(t, { ms: 6500 }); }, change: () => draw(), end,
-      come() {}, here: (i) => step(i), go: () => step(-1), last: () => step(3),
+      here: (i) => step(i), go: () => step(-1), last: () => step(3),
       slid(x) { const m = sheet(G, x.tape ? 'taped' : 'paper'); const i = T.floor.length - 1; papers.push({ m, x: 0.16 - (i % 3) * 0.17, z: Z1 - 0.44 - (i % 2) * 0.07, ry: 0.35 - (i * 0.9) % 1.1, t: performance.now(), dir: 1 }); R.scene.items.push(m); if (T.kept[0].length || T.n > 0) S.say(x.who < 0 ? 'There’s one more, and it’s on your own tape.' : 'Something’s come under the door.', { ms: 4200 }); },
     });
     // Every piece of paper on the floor, and the one that's going out.
@@ -207,7 +214,8 @@ export function doorWidget(io, spec) {
       if (opened) {
         // On her feet, in front of it.
         const o = opened; const u = calm ? 1 : ease((now - o.at) / 1500); cam.x = o.from.x + (0 - o.from.x) * u; cam.y = o.from.y + (1.5 - o.from.y) * u; cam.z = o.from.z + (0.42 - o.from.z) * u; cam.yaw = wrap(o.from.yaw + wrap(Math.PI - o.from.yaw) * u); cam.pitch = o.from.pitch + (-0.12 - o.from.pitch) * u;
-        if (o.t0) { o.k = ease((now - o.t0) / 2900); P.leaves.open(o.k, !o.dark); under.who.set(false); under.strip.on = false; for (const p of papers) p.m.on = false; if (o.dark) under.light.i = base * Math.max(0, 1 - o.k * 3); else Object.assign(under.light, { y: 1.3, z: Z1 - 0.5, i: base + 5 * o.k, k: 0.4 }); if (o.dark) for (const l of P.lights) if (l !== under.light) { l.i0 ??= l.i; l.i = l.i0 * (1 - 0.35 * o.k - 0.6 * o.eaten); } }
+        if (o.dark && !o.t0) under.who.show(fade.k * (1 - u)); // nobody's there by the time it opens
+        if (o.t0) { o.k = ease((now - o.t0) / 2900); P.leaves.open(o.k, !o.dark); under.who.show(0); under.strip.on = false; for (const p of papers) p.m.on = false; if (o.dark) under.light.i = base * Math.max(0, 1 - o.k * 3); else Object.assign(under.light, { y: 1.3, z: Z1 - 0.5, i: base + 5 * o.k, k: 0.4 }); if (o.dark) for (const l of P.lights) if (l !== under.light) { l.i0 ??= l.i; l.i = l.i0 * (1 - 0.35 * o.k - 0.6 * o.eaten); } }
         G.frame(R.scene, now); return;
       }
       if (glide) { const g = glide; const k = ease((now - g.t0) / g.ms); for (const a of ['x', 'y', 'z', 'yaw', 'pitch']) cam[a] = g.from[a] + (g.to[a] - g.from[a]) * k; if (now - g.t0 >= g.ms) { cam.yaw = wrap(cam.yaw); glide = null; g.then(); } } else if (!fixed) { const was = R.up; R.step(dt, now); if (was !== R.up) draw(); }
@@ -217,15 +225,16 @@ export function doorWidget(io, spec) {
         const a = Math.abs(bearing(cam, 0, Z1)); const b = Math.abs(bearing(cam, P.desk.x, P.desk.z)); const atDoor = d < 1.5 && a < 1.05; const atDesk = dist(cam, P.desk.x, P.desk.z) < 1.35 && b < 0.95 && !(atDoor && a < b);
         if (atDesk && !T.last) R.offer(spec.hand ? 'WRITE IN THE NOTEBOOK' : 'USE THE LABEL MAKER', sit); else if (atDoor && T.floor.length) R.offer('PICK IT UP', pick); else if (atDoor && T.can()) R.offer('PUSH IT UNDER THE DOOR', push); else R.offer(null);
         handB.hidden = !(atDoor && !atDesk && T.here && !T.busy); keepShut.hidden = T.last || !(dist(cam, P.bedAt.x, P.bedAt.z + 0.7) < 1.35);
-        if (atDoor && T.held && !T.can() && !T.floor.length && S.quiet > 5000) S.say(T.busy === 'answer' ? 'She hasn’t answered yet.' : 'There’s nobody out there to give it to.', { ms: 3000 });
+        if (atDoor && T.held && !T.can() && !T.floor.length && S.quiet > 5000) S.say(T.busy === 'answer' ? 'She hasn’t answered yet.' : there < 0 ? 'There’s nobody out there to give it to.' : 'Not yet.', { ms: 3000 });
         R.look(spec.sees);
       }
       // Whoever it is knocks again, if she's kept waiting, and harder the second time.
       knock -= dt; if (T.busy || T.floor.length > 1 || T.held) knock = Math.max(knock, 9);
       if (knock <= 0 && !R.over) { knock = 17 + Math.random() * 9; if (T.here && there < 3) { const again = T.kept[T.n].length < 1; snd.knock(again ? 3 : 2 + (there % 2), { v: clamp(1.15 - d * 0.1, 0.5, 1), hard: again, pan: panOf(bearing(cam, 0, Z1)) }); } }
-      if (!fixed && !R.over && S.quiet > 11000 && now - told > 13000 && (T.n > 0 || !T.how)) { told = now; S.say(there < 0 ? T.line : there === 3 ? 'They’re your boots.' : T.floor.length ? `There’s a note on the floor by the door, ${way(cam, 0, Z1)}.` : 'You can see somebody’s feet under the door.'); }
-      const g = dip ? clamp(Math.abs(now - dip - 520) / 380 - 0.25, 0.04, 1) : 1; const f = (there >= 0 ? 0.84 : 1) * g;
-      under.light.i = base * (hand ? 1 + 2.2 * ease((now - hand) / 1200) : f); under.strip.gain = 0.8 * under.light.i / base;
+      if (!fixed && !R.over && S.quiet > 11000 && now - told > 13000 && (T.n > 0 || !T.how)) { told = now; S.say(there < 0 || !T.here && !T.last ? T.line : there === 3 ? 'They’re your boots.' : T.floor.length ? `There’s a note on the floor by the door, ${way(cam, 0, Z1)}.` : 'You can see somebody’s feet under the door.'); }
+      if (fade.k !== fade.to) { fade.k = clamp(fade.k + Math.sign(fade.to - fade.k) * dt / FADE, 0, 1); if (!fade.k) there = -1; }
+      const k = fade.k * fade.k * (3 - 2 * fade.k); if (there === 3 && P.boots) { P.boots.gone = k; P.boots.on = k < 1; }
+      under.light.i = base * (hand ? 1 + 2.2 * ease((now - hand) / 1200) : 1 - 0.16 * k); under.strip.gain = 0.8 * under.light.i / base; under.who.show(k);
       G.frame(R.scene, now);
     });
     for (const k of ['paper', 'tape', 'taped', 'page']) { const m = sheet(G, k); m.on = false; R.scene.items.push(m); } G.warm(R.scene); tell(); T.begin(); draw();
@@ -237,14 +246,14 @@ export function doorWidget(io, spec) {
 export function doorText(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'door'); let left = spec.secs; const timed = !gentle(); const time = () => (timed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''); let at = 'door'; let last = null;
-    const S = { el: h('div.kl-now', { 'aria-live': 'polite' }) }; const clock = h('div.pixel.kh-clock', { role: 'timer' }); const how = h('div.kl-how.in', { 'aria-live': 'polite' }); const here = h('div.kl-here'); const say = h('div.kl-read.in', { 'aria-live': 'polite' }); const acts = h('div.kh-ends');
+    const S = { el: h('div.kl-now', { 'aria-live': 'polite' }, 'There’s nobody outside your door.') }; const clock = h('div.pixel.kh-clock', { role: 'timer' }); const how = h('div.kl-how.in', { 'aria-live': 'polite' }); const here = h('div.kl-here'); const say = h('div.kl-read.in', { 'aria-live': 'polite' }); const acts = h('div.kh-ends');
     const end = async (res, line) => {
       clearInterval(iv); desk.stop(); if (!root.isConnected) return; io.record({ s: 'chosen', t: line }); const v = spec.voices.find((x) => x.id === res.open);
       // Nobody's there, and the black comes in.
       if (res.left || (v && !v.real)) { const r = root.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; drone.duck(0, 2); snd.play('creak', { v: 1 }); snd.hush(0, 3.4); await swallow({ x0: x - 40, x1: x + 40, y0: y - 90, y1: y + 90 }, { secs: gentle() ? 5 : 13 }); if (!root.isConnected) { letGo(); return; } drone.cut(); clear(io.stage); await sleep(2600); snd.hush(1, 0.5); drone.duck(1, 0.5); }
       clear(io.stage); resolve(res);
     };
-    const T = visits({ ...spec, flat: true }, { gone: () => !root.isConnected, end, state: (t) => { S.el.textContent = t; }, change: () => draw(), slid() {}, come() {}, here() {}, go() {}, last() {} });
+    const T = visits({ ...spec, flat: true }, { gone: () => !root.isConnected, end, state: (t) => { S.el.textContent = t; }, change: () => draw(), slid() {}, here() {}, go() {}, last() {} });
     const go = (to) => { at = to; snd.play('bare', { v: 0.4 }); draw(); };
     const desk = deskView(T, spec, { done: () => draw() });
     const b = (label, fn, on = true, cls = 'pixel') => btn(label, () => { fn(); draw(); }, { cls, disabled: !on });

@@ -27,6 +27,7 @@ change any of them freely. Where this and `HORROR5.md` disagree, this one wins. 
 | 11 | The tutorial | One line at the top of the screen with the next thing to do, only while the first visitor's there. It never says whether she's real. |
 | 12 | Time | Six minutes instead of five, because of the walking. |
 | 13 | After the third | As before (nobody, then your own boots), and one last note: "That's everybody. We're coming in now, lamb." |
+| 13b | The boots | Soup asked for this after playing it: they fade in and out slowly (about three seconds), and so do her own by the door at the end. The light doesn't blink any more. Nobody knocks, and nothing says there's anybody there, until they're all the way in. |
 | 14 | The rest of the endings | Unchanged. Keeping it shut is by the bed, and your hand goes under the door at the door. |
 
 ## 3. Gentler, calmer, no 3D

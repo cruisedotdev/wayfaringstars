@@ -421,9 +421,13 @@ function tvSet(G, x, z, ry, { on = true } = {}) {
 function underDoor(G, Z1, w = 0.94) {
   const g = mesh(); g.box('glow', 0, 0.014, Z1 - 0.055, w - 0.03, 0.022, 0.012, { faces: 'nt' }); const strip = G.mesh(g, { gain: 0.8 });
   const light = { x: 0, y: 0.1, z: Z1 - 0.2, i: 1.5, k: 5 };
-  // One pair of feet, and the shadow they throw. They're put somewhere and they stay there.
-  const feet = [-1, 1].map(() => { const b = mesh(); b.box('black', 0, 0.014, 0, 0.085, 0.03, 0.014, { faces: 'nst' }); const s = mesh(); s.quad('shade', [-0.09, 0, 0], [0.09, 0, 0], [0.15, 0, -0.95], [-0.15, 0, -0.95], { uv: [0, 0.5, 1, 1] }); return [G.mesh(b, { on: false }), G.mesh(s, { on: false, decal: true })]; });
-  const who = { on: false, set(on, x = 0, wide = 0.075) { who.on = on; feet.forEach(([b, s], i) => { b.on = s.on = on; const X = x + (i ? wide : -wide); b.m = mat4.at(X, 0, Z1 - 0.066); s.m = mat4.at(X, 0.006, Z1 - 0.07, -x * 0.5); }); } };
+  // One pair of feet, and the shadow they throw. They're put somewhere and they stay there. They come and go
+  // slowly (show, 0 to 1): the light's still there where they're going to be, and it gets darker.
+  const feet = [-1, 1].map(() => { const b = mesh(); b.box('glow', 0, 0.014, 0, 0.085, 0.024, 0.014, { faces: 'nst' }); const s = mesh(); s.quad('shade', [-0.09, 0, 0], [0.09, 0, 0], [0.15, 0, -0.95], [-0.15, 0, -0.95], { uv: [0, 0.5, 1, 1] }); return [G.mesh(b, { on: false }), G.mesh(s, { on: false, decal: true })]; });
+  const who = {
+    at(x = 0, wide = 0.075) { feet.forEach(([b, s], i) => { const X = x + (i ? wide : -wide); b.m = mat4.at(X, 0, Z1 - 0.066); s.m = mat4.at(X, 0.006, Z1 - 0.07, -x * 0.5); }); },
+    show(k) { for (const [b, s] of feet) { b.on = s.on = k > 0.004; b.gain = strip.gain * (1 - k); s.gain = k; } },
+  };
   return { items: [strip, ...feet.flat()], strip, light, who };
 }
 // The door of her room, which opens once (door.js): shut, or swung in on its hinges, with something behind it.

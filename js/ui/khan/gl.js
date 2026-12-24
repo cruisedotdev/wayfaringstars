@@ -2,7 +2,7 @@
 // fog that catches the light, and then turned into black and white dots, the same as the pictures.
 //
 //   const G = create3d(canvas)          null when WebGL can't be had
-//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card
+//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card. gone (0 to 1): how much of it has faded away, a grain at a time. A decal fades by its gain
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
@@ -127,10 +127,11 @@ float h(float x){return fract(sin(x*91.17)*43758.5);}
 void main(){vec4 a=m*vec4(p,1.);
 w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;q=uv;sh=s;gl_Position=vp*a;}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump;
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];
 float scat(vec3 a,vec3 v,float d,float soft){vec3 k=a-eye;float b=dot(k,v);float h=sqrt(max(dot(k,k)-b*b,0.)+soft);return (atan((d-b)/h)+atan(b/h))/h;}
 void main(){
+ if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
  vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
@@ -141,7 +142,7 @@ void main(){
  float bank=.45+.75*f1+.55*f2;
  float low=1.+.9*exp(-max(0.,min(eye.y,w.y)+.3)*.8);
  float vis=exp(-d*fogK*bank*low);
- if(decal>.5){float k=mix(1.,T.r,T.a*sh);gl_FragColor=vec4(vec3(mix(1.,k,vis)),1.);return;}
+ if(decal>.5){float k=mix(1.,T.r,T.a*sh*min(gain,1.));gl_FragColor=vec4(vec3(mix(1.,k,vis)),1.);return;}
  vec3 c;
  if(mode>1.5){float y=q.y*.9;float u=q.x;float fl=texture2D(nz,vec2(u*.55,y*.35-t*.42)).r*.6+texture2D(nz,vec2(u*1.3+.3,y*.8-t*.9)).r*.6;c=vec3(clamp(pow(fl*(1.35-y*.55),3.2)*2.6,.02,1.6))*gain;}
  else if(mode>3.5)c=vec3(0.);
@@ -305,7 +306,7 @@ export function create3d(canvas, textures) {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
     const pass = (it, decal) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr();
-      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal);
+      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0);
       for (const b of it.batches) { if (!b.count) continue; const M = material(b.mat); gl.bindTexture(gl.TEXTURE_2D, M.tex); gl.uniform1f(u.mode, it.flat ? 3 : M.mode); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
     };
     if (env.sky) { sky.m = mat4.at(e[0], e[1], e[2]); pass(sky, 0); }
