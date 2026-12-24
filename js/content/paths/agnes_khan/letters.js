@@ -13,12 +13,15 @@ import { addMail } from '../../../engine/inbox.js';
 import { evalCond } from '../../../engine/conditions.js';
 
 const MOVED = { flag: 'redMoved' };
+const SAPPORO = { notFlag: 'redMoved' }; // she's got a roommate, and a man downstairs
 const STEPPE = { flag: 'kHome', eq: 'steppe' };
 const JAPAN = { not: STEPPE };
 const LUFT_LOVE = { rstage: 'luft', gte: 3 };
 const ZANGE_LOVE = { rstage: 'zange', gte: 3 };
 const LOVE = { any: [LUFT_LOVE, ZANGE_LOVE] };
 const WINTER = { month: [12, 1, 2] };
+const SNOW = { month: [10, 11, 12, 1, 2, 3, 4] }; // on the steppe
+const unsent = (id) => ({ fn: (ctx) => !kh(ctx.game).post?.[id] });
 const ended = (id, how) => ({ flag: `${id}End`, eq: how });
 
 // ───────────────────────── Red Desire, once a month ─────────────────────────
@@ -36,21 +39,25 @@ const NOW = [
   { id: 'zange', when: { all: [{ flag: 'zWithKhan' }, { notFlag: 'redMoved' }, { seen: 'khan.zange.redletter' }] }, text: 'Dearest Khan. Please thank dear Zange for the postcard. It said “I like grapes”, and I have put it up over my bed. I have not had such a good letter in years. Yours are also good, but they are so long, and there is always somebody on fire.' },
   { id: 'hurt', when: { all: [{ flag: 'luftHurt' }, before(2004, 2)] }, text: 'Dearest Khan. I have prayed for Lüft’s collarbone. I was not sure where that is, so I looked it up in a book, and I prayed for the right one. Then I read your letter again, and it was the left one. So now I do both. You did not say how you are. You wrote four pages about how she is. How are you?' },
   { id: 'broke', when: { flag: 'oathBroken' }, text: 'Dearest Khan. You wrote me only one line this month. I have read it a great many times, and I do not know what a person says to it. So I am sending you socks. They are the thick ones.' },
-  { id: 'expelled', when: { flag: 'expelled' }, text: 'Dearest Khan. They have thrown you out, and I think that it is very rude of them. There is always soup where I am, and there is half of a bed. My aunt says that you may shout before eight and after ten, but not in between, because of the radio.' },
+  { id: 'expelled', when: { all: [SAPPORO, { flag: 'expelled' }] }, text: 'Dearest Khan. They have thrown you out, and I think that it is very rude of them. There is always soup where I am, and there is half of a bed. My uncle says that you may shout before eight and after ten, but not in between, because of the radio.' },
+  { id: 'expelled2', when: { all: [MOVED, { flag: 'expelled' }, unsent('expelled')] }, text: 'Dearest Khan. They have thrown you out, and I think that it is very rude of them. There is always soup where I am, and there is half of a bed. My aunt says that you may shout before eight and after ten, but not in between, because of the radio.' },
   { id: 'zangelove', when: { all: [ZANGE_LOVE, MOVED, JAPAN] }, text: 'Dearest Khan. I saw you and Zange holding hands in front of my aunt’s shop. I was behind the radishes. I clapped. I am sorry if you heard it. I did not know what else to do with my hands.' },
   { id: 'luftlove', when: LUFT_LOVE, text: 'Dearest Khan. Please give this next part to her. “To the heathen my sister loves. I have prayed for you since her letter came. I hope your trials are kind. If they are not, I hope you are kinder. Red Desire.” Did she like it? You may tell me the truth. You may also make something up.' },
-  { id: 'cruel', when: { all: [MOVED, { flag: 'trouble', gte: 40 }] }, text: 'Dearest Khan. I heard two girls on the train talking about you, and it was not kind. I told them that you are my sister, and that you once carried a pot of soup to me through a typhoon. They asked me if I had seen what you do at school. I said that I had not. Will you tell me about it on Sunday? I will make the good tea.' },
-  { id: 'heresy', when: { all: [MOVED, { meter: 'heresy', gte: 60 }] }, text: 'Dearest Khan. You have black rings under your eyes, and you told me that it is from praying. So I asked Them about it. I asked if They would like you to stop for the night. Then it was morning, and I had slept so well! I think that was the answer.' },
+  { id: 'cruel', when: { all: [MOVED, JAPAN, { flag: 'trouble', gte: 40 }] }, text: 'Dearest Khan. I heard two girls on the train talking about you, and it was not kind. I told them that you are my sister, and that you once carried a pot of soup to me through a typhoon. They asked me if I had seen what you do at school. I said that I had not. Will you tell me about it on Sunday? I will make the good tea.' },
+  { id: 'heresy', when: { all: [MOVED, JAPAN, { meter: 'heresy', gte: 60 }] }, text: 'Dearest Khan. You have black rings under your eyes, and you told me that it is from praying. So I asked Them about it. I asked if They would like you to stop for the night. Then it was morning, and I had slept so well! I think that was the answer.' },
   { id: 'steppe1', when: STEPPE, text: 'Dearest Khan. I have looked at Mörön on my uncle’s map. It is under the fold. The old women ask about you every day, and I tell them that you are with your grandmother and forty goats, and they all say “forty”. Is it very cold? Does she like biscuits? I have sent some, and I have written BISCUITS on it, so that nobody sits on them.' },
   { id: 'steppe2', when: { all: [STEPPE, { seen: 'khan.red.first' }] }, text: 'Dearest Khan. Your letter came! It has a hoofprint on it. I showed it to the lady from the post office, and now she would like one, too. I sat in your place at church on Sunday to keep it warm. I tried to do your voice. A child cried, and then it asked me to do it again.' },
   { id: 'move', at: [2004, 5], when: { notFlag: 'redMoved' }, text: 'Dearest Khan! I have a secret, and I cannot keep it, so here it is. My aunt has a rice shop in Fuchū. There is a room over it, and it is damp, and she says that I may have it! I have asked my school, and I have asked the goddesses, and I have asked my roommate, who cried. I shall be there in April. Is it far from you? I looked at the map with a ruler. It is two centimeters!' },
   { id: 'moved', at: [2004, 7], when: MOVED, text: 'Dearest Khan. I know that I live two streets away from you now, and that I shall see you at dinner. But I had already bought the stamps.' },
-  { id: 'oct05', at: [2005, 19], text: 'Dearest Khan. The old women and I are planning the winter feast. I am in charge of the list. I have put you down for buuz and for singing. Last year you did the singing before the soup, and I think that this year we will do it after, because of the lady with the pacemaker.' },
-  { id: 'nov05', at: [2005, 21], text: 'Dearest Khan. I have bought you a calendar for next year. It has a goat on it for every month. I know that I am supposed to wait for the feast to give it to you, but I was too happy, and so I am telling you now. April is a very good one. It is on a car.' },
-  { id: 'dec05', at: [2005, 23], text: 'Dearest Khan. I prayed for you last night, like I always do, and I had got to the end before I noticed that I had not asked for anything. I had only told Them about you. It took a long time. I hope that They are not tired of it. I am not! Until the feast. Red Desire' },
+  { id: 'oct05', at: [2005, 19], when: JAPAN, text: 'Dearest Khan. The old women and I are planning the winter feast. I am in charge of the list. I have put you down for buuz and for singing. Last year you did the singing before the soup, and I think that this year we will do it after, because of the lady with the pacemaker.' },
+  { id: 'oct05s', at: [2005, 19], when: STEPPE, text: 'Dearest Khan. The old women and I are planning the winter feast. I am in charge of the list. I have put you down for singing. The lady with the dog says that you cannot sing from Mongolia, so I have moved the telephone next to the soup. Will you ring us at six?' },
+  { id: 'nov05', at: [2005, 21], when: JAPAN, text: 'Dearest Khan. I have bought you a calendar for next year. It has a goat on it for every month. I know that I am supposed to wait for the feast to give it to you, but I was too happy, and so I am telling you now. April is a very good one. It is on a car.' },
+  { id: 'nov05s', at: [2005, 21], when: STEPPE, text: 'Dearest Khan. I have bought you a calendar for next year. It has a goat on it for every month. I know that you have real ones, but I could not leave it in the shop. I was going to keep it until the feast, but I was too happy, and so it is in the post. April is a very good one. It is on a car.' },
+  { id: 'dec05', at: [2005, 23], when: JAPAN, text: 'Dearest Khan. I prayed for you last night, like I always do, and I had got to the end before I noticed that I had not asked for anything. I had only told Them about you. It took a long time. I hope that They are not tired of it. I am not! Until the feast. Red Desire' },
+  { id: 'dec05s', at: [2005, 23], when: STEPPE, text: 'Dearest Khan. I prayed for you last night, like I always do, and I had got to the end before I noticed that I had not asked for anything. I had only told Them about you. It took a long time. I hope that They are not tired of it. I am not! Your friend, Red Desire' },
 ];
 const ANY = [
-  { id: 'sugar', text: 'Dearest Khan. I have given up sugar for the goddesses. It is the fourth day. My roommate ate a pudding right in front of me, and I forgave her before she had finished it. She says that she did not know there was anything to forgive. That is the hardest kind.' },
+  { id: 'sugar', sapporo: true, when: SAPPORO, text: 'Dearest Khan. I have given up sugar for the goddesses. It is the fourth day. My roommate ate a pudding right in front of me, and I forgave her before she had finished it. She says that she did not know there was anything to forgive. That is the hardest kind.' },
   { id: 'glove', when: { month: [3, 4, 5] }, text: 'Dearest Khan. The snow has melted, and my glove was under it! I lost it in December, and I have prayed for it every night. I had asked to have it back before the spring, and I think that They were only just in time. It smells of dog. I wear it gladly.' },
   { id: 'fourth', text: 'Dearest Khan. I came fourth today. I prayed for the girl who came first, and for the one who came second, and by the time I got to the third I had my breath back, and I enjoyed that one a great deal more.' },
   { id: 'toe', text: 'Dearest Khan. You write that pain brings us closer to Them. On Monday I hit my toe on the table, and I thought of you, and I stood there on one leg and waited to see if I was any closer. I was only closer to the table. Perhaps I did it wrong?' },
@@ -59,28 +66,28 @@ const ANY = [
   { id: 'farmer', when: { month: [9, 10, 11] }, text: 'Dearest Khan. It is the grape season, and I went to see where my juice comes from. I shook the farmer’s hand, and I told him that he is part of something holy. He went red, and he gave me a crate of it. I have not told him that I am a saint. I did not want him to feel shy.' },
   { id: 'candlestick', text: 'Dearest Khan. I have bought a new candlestick! It is brass, and it was eleven hundred yen. You will say that a saint should not own things. But it is for the candle, and the candle is for Them, so I think that I am only looking after it.' },
   { id: 'sleep', text: 'Dearest Khan. You ask how a saint can sleep for eight hours. I do it lying down. I say good night to Them, and I tell Them what is left over from the day, and then I think, well, They are awake. So I leave it with Them.' },
-  { id: 'temper', text: 'Dearest Khan. I lost my temper on Tuesday. A man took my seat on the bus, and I thought a very bad word about him. I confessed it on Sunday. Our priest asked me which word it was, and I told him, and he had to go outside. I could see his shoulders through the window. I hope that he is well.' },
-  { id: 'birthday', when: { month: [3, 4, 5, 6] }, text: 'Dearest Khan. It was my birthday! My roommate made a cake, and it fell in the middle, and we ate it out of the tin with spoons. I was told to make a wish, but I could not think of anything that I was missing. So I have given it to you. You can use it whenever you like. It does not go off.' },
-  { id: 'cost', text: 'Dearest Khan. You asked me what my last trial cost me. I have thought about it all week, and I went over it with my roommate. It did not cost me anything. It was nice. I hope that this is not a bad answer.' },
+  { id: 'temper', sapporo: true, when: SAPPORO, text: 'Dearest Khan. I lost my temper on Tuesday. A man took my seat on the bus, and I thought a very bad word about him. I confessed it on Sunday. Our priest asked me which word it was, and I told him, and he had to go outside. I could see his shoulders through the window. I hope that he is well.' },
+  { id: 'birthday', sapporo: true, when: { all: [SAPPORO, { month: [3, 4, 5, 6] }] }, text: 'Dearest Khan. It was my birthday! My roommate made a cake, and it fell in the middle, and we ate it out of the tin with spoons. I was told to make a wish, but I could not think of anything that I was missing. So I have given it to you. You can use it whenever you like. It does not go off.' },
+  { id: 'cost', sapporo: true, when: SAPPORO, text: 'Dearest Khan. You asked me what my last trial cost me. I have thought about it all week, and I went over it with my roommate. It did not cost me anything. It was nice. I hope that this is not a bad answer.' },
   { id: 'ice', when: WINTER, text: 'Dearest Khan. I fell on the ice in front of a school. Forty children saw it. I bore it gladly, but I bore it a little faster than usual, because the bell was about to go.' },
-  { id: 'saints', text: 'Dearest Khan. My roommate says that I cannot be a saint, because all of the saints are dead. I told her that there is no hurry. She said that is not what she meant. We had noodles.' },
+  { id: 'saints', sapporo: true, when: SAPPORO, text: 'Dearest Khan. My roommate says that I cannot be a saint, because all of the saints are dead. I told her that there is no hurry. She said that is not what she meant. We had noodles.' },
   { id: 'fever', text: 'Dearest Khan. I have had a fever. I was extremely noble about it until Wednesday, and then I cried for soup. I am better now. I prayed to be brave, and I got soup, and I find that it is almost the same.' },
   { id: 'nowrite', text: 'Dearest Khan. You have not written, and I am not cross. I wrote one to myself, from you, so that I would have it. You called me a soft little pudding, and you told me to repent. I felt so much better. Please write soon, because I am not as good at it as you are.' },
   { id: 'hot', when: { month: [7, 8] }, text: 'Dearest Khan. It is thirty-one degrees, and I am a candle. I have been saying my prayers with my feet in the washtub. Is that allowed? You know the rules so much better than I do. I have decided that it is, but I would like to know.' },
   { id: 'station', text: 'Dearest Khan. There was a man outside the station shouting that the world is ending. He reminded me of you, so I gave him my sandwich. He said that it would not help. I told him that it was egg. He ate it, and then he shouted a bit less.' },
   { id: 'glass', text: 'Dearest Khan. I have broken my wine glass. I have had to drink my juice out of a mug with a bear on it, and it is not the same, and I have found out that I am vain! I was so pleased. I had been looking for something to repent.' },
-  { id: 'race', when: { all: [MOVED, { lastRace: { recent: 3 } }] }, text: 'Dearest Khan. I came to see you run! I have never shouted before, and I shouted “Well done!” It was before the start, but I wanted to be early. The lady next to me gave me a cushion. I shall come again.' },
-  { id: 'fish', when: MOVED, text: 'Dearest Khan. I could hear you praying this morning. I was at the fishmonger’s. He took his hat off. He says that he is not religious, but that he feels as if he is being told.' },
+  { id: 'race', when: { all: [MOVED, JAPAN, { lastRace: { recent: 3 } }] }, text: 'Dearest Khan. I came to see you run! I have never shouted before, and I shouted “Well done!” It was before the start, but I wanted to be early. The lady next to me gave me a cushion. I shall come again.' },
+  { id: 'fish', when: { all: [MOVED, JAPAN] }, text: 'Dearest Khan. I could hear you praying this morning. I was at the fishmonger’s. He took his hat off. He says that he is not religious, but that he feels as if he is being told.' },
   { id: 'sewing', when: { all: [MOVED, JAPAN] }, text: 'Dearest Khan. The old women have let me join the sewing table. I have made a cushion for the statue of the Third Goddess, because She has been standing for such a long time. The priestess says that She cannot sit down. I have left it by Her feet, in case.' },
   { id: 'moth', text: 'Dearest Khan. A moth came to my candle last night. I blew it out, so that the moth would go to bed, and then I had to say the rest of my prayers in the dark. It was very nice. I may do it again without the moth.' },
   { id: 'cat', when: MOVED, text: 'Dearest Khan. My aunt’s cat has had kittens in the rice. We cannot sell that sack now. I have prayed for all five of them by name, but they move around, and I think that I have prayed for the gray one four times. He is getting very fat.' },
   { id: 'umbrella', text: 'Dearest Khan. I left my umbrella on the bus, and it rained, and I thought, now I shall have a trial. Then a girl from the chemist’s walked me home under hers, and we talked about her sister. It keeps on happening! I do not know how you find such good ones.' },
-  { id: 'bread', text: 'Dearest Khan. I tried to fast, like you. I got as far as ten o’clock. Then my roommate made toast, and I thought that it would be unkind to make her eat it on her own. I am not sorry, but I am writing it down.' },
+  { id: 'bread', sapporo: true, when: SAPPORO, text: 'Dearest Khan. I tried to fast, like you. I got as far as ten o’clock. Then my roommate made toast, and I thought that it would be unkind to make her eat it on her own. I am not sorry, but I am writing it down.' },
   { id: 'hiccups', text: 'Dearest Khan. I had the hiccups for all of the evening prayers. I did not stop. I think that the First Goddess was laughing, because the candle was. If you have a cure for them, please send it by the fast post.' },
   { id: 'snowman', when: WINTER, text: 'Dearest Khan. The children on our street have built a saint out of snow, and they say that it is me. It has a carrot. I stood next to it for a photograph, and nobody could say which of us was the holier, but it was the taller.' },
-  { id: 'drum', text: 'Dearest Khan. I have tried to pray with a drum, like you do. I used a biscuit tin and two spoons. The man downstairs came up, and I thought that he would be angry, but he had brought his own spoon. We did two verses. He is a plumber.' },
+  { id: 'drum', sapporo: true, when: SAPPORO, text: 'Dearest Khan. I have tried to pray with a drum, like you do. I used a biscuit tin and two spoons. The man downstairs came up, and I thought that he would be angry, but he had brought his own spoon. We did two verses. He is a plumber.' },
   { id: 'dentist', text: 'Dearest Khan. I have been to the dentist! I offered it up to the Third Goddess, because She likes that sort of thing. Then he said that there was nothing wrong with any of them, and I had to take it back.' },
-  { id: 'recipe', text: 'Dearest Khan. I have made the salty tea, from your recipe. I drank all of it. I shall not tell you what I think, because it is your grandmother’s. My roommate has watered the fern with hers, and the fern is doing very well.' },
+  { id: 'recipe', sapporo: true, when: SAPPORO, text: 'Dearest Khan. I have made the salty tea, from your recipe. I drank all of it. I shall not tell you what I think, because it is your grandmother’s. My roommate has watered the fern with hers, and the fern is doing very well.' },
   { id: 'lost', text: 'Dearest Khan. I got lost on my way to church, and I ended up at a wedding. They gave me a chair. I cried at all the right places, and I have been invited to the next one. I got to church at four. I had plenty to tell Them.' },
   { id: 'choir', when: { all: [MOVED, JAPAN] }, text: 'Dearest Khan. The choir has asked me to stand at the back, and to sing on the inside. I am very moved by it. I have never been trusted with the inside before.' },
 ];
@@ -127,7 +134,9 @@ function post(game) {
   const on = (l, late) => now >= ABS(...l.at) && now <= ABS(...l.at) + late;
   for (const l of OTHERS) if (on(l, 5) && fits(l)) { sent[l.id] = now; addMail(s, l.from, l.text); break; }
   if (now % 2 !== 1) return;
-  const rest = ANY.filter(fits);
+  // From 2003 the ones that only fit Sapporo go first, so that the others last until the end.
+  const old = now >= ABS(2003, 0) ? ANY.filter((l) => l.sapporo && fits(l)) : [];
+  const rest = old.length ? old : ANY.filter(fits);
   const pick = NOW.find((l) => l.at && on(l, 0) && fits(l)) || NOW.find((l) => !l.at && fits(l))
     || rest[Math.floor(new SeededRNG(`red-${s.seed}-${now}`).next() * rest.length)];
   if (!pick) return;
@@ -273,7 +282,7 @@ const STORY = [
           'reddesire: That was beautiful. Could you do the wardrobe? The door sticks.',
         ] },
       ] },
-      'Her aunt sends up a sack of rice, and the three goddesses get the first bowl. You put them on the windowsill. It’s only a drawing, because you left the good ones at home, but Red Desire says good evening to it.',
+      'Her aunt sends up a sack of rice, and the three goddesses get the first bowl. You left your statues at home, so you’ve drawn them on a rice bag. You put it on the windowsill, and Red Desire says good evening to it.',
       { do: { meet: ['reddesire'], flags: { redMoved: true }, bond: { reddesire: 10 }, m: { stress: -8, heresy: -4, gGodolphin: 2 } } },
     ],
   },
@@ -281,14 +290,15 @@ const STORY = [
   {
     id: 'khan.red.cake', trigger: 'turn', group: 'red', priority: 43, chance: 0.25,
     title: 'A CAKE', sub: 'Over the rice shop',
-    when: { all: [MOVED, JAPAN, after(2004, 8), { flag: 'oath' }, { flag: 'cruelties', gte: 3 }] },
+    when: { all: [MOVED, JAPAN, after(2004, 8), { flag: 'oath' }, { notFlag: 'oathOut' }, { notFlag: 'oathLost' }, { flag: 'cruelties', gte: 3 }] },
     beats: (ctx) => {
       const her = ctx.game.name(ctx.game.state.flags.oath || 'luft');
       return [
         'There’s a cake on Red Desire’s table with a bow on the box. You’ve got your finger in the icing before you’ve taken off your coat.',
         'reddesire: That isn’t for you, Khan. That’s for ' + her + '.',
         'player: What?! Why?!',
-        'reddesire: I met her at the station. I said that I was your friend, and she went white, and she asked me if you’d sent me.',
+        // Lüft had dinner with her in 2002.
+        ctx.game.state.flags.oath === 'luft' ? 'reddesire: I met her at the station. I told her that you say hello, and she went white, and she asked me if you’d sent me.' : 'reddesire: I met her at the station. I said that I was your friend, and she went white, and she asked me if you’d sent me.',
         'She’s washing a cup. She’s washed it already.',
         'reddesire: I know that you have an oath, and I know that it’s for Them. I don’t understand it, but I’m only a small saint. So I made a cake.',
         { choice: [
@@ -502,7 +512,7 @@ const EVENINGS = [
     'reddesire: It’s got a bit of grape in it.',
     'player: It’s GRAPE JUICE!',
     'reddesire: Yes! They’ve caught it so well.',
-    'You drink it. It’s cold, and it’s far too sweet, and your ears go up by themselves. You have three.',
+    'You drink it. It’s cold, and it’s far too sweet, and your ears go up by themselves. You have three glasses.',
     { do: { bond: { reddesire: 4 }, m: { stress: -8 } } },
   ]),
   eve('minute', 'ONE MINUTE', null, [
@@ -663,7 +673,7 @@ const CALLS = [
   ]),
   call('friend', 'DOES SHE EAT', { all: [{ met: 'luft' }, { phase: 'program' }, { notFlag: 'dormD' }, { notFlag: 'luftShutOut' }, before(2003, 6)] }, [
     'emee: Is there somebody in your room?',
-    'player: Yes! She’s German! She’s got a face like a wet Monday, and she’s so fast, and she can’t stand any noise!',
+    'player: Yes! She’s German! She’s always in a bad mood, and she’s so fast, and she can’t stand any noise!',
     'emee: And they put her with you.',
     'player: Yes!',
     'There’s a noise on the line. You think that she might be laughing. You’ve only heard it twice.',
@@ -715,7 +725,7 @@ const CALLS = [
     'She waits for you to work it out.',
     'emee: I skinned them. There’s soup.',
     { choice: [
-      { text: 'Send her money for hay.', req: { money: { gte: 15000 } }, do: { bond: { emee: 5 }, m: { money: -15000, stress: -4, heresy: -2 } }, then: ['player: I shall send you some money! Tomorrow!', 'emee: You need it.', 'player: I have plenty!', 'You’ve got rice for a week. The hay gets there on the back of a van with a rope around it. She rings to tell you that it’s green. She’s never rung you before.'] },
+      { text: 'Send her money for hay.', req: { money: { gte: 15000 } }, do: { bond: { emee: 5 }, m: { money: -15000, stress: -4, heresy: -2 } }, then: ['player: I shall send you some money! Tomorrow!', 'emee: You need it.', 'player: I have plenty!', 'You’ve got rice for a week. The hay gets there on the back of a van with a rope around it. She rings to tell you that it’s green.'] },
       { text: 'Pray for the goats.', do: { bond: { emee: 2 }, m: { heresy: -3 } }, then: ['You pray for them down the telephone, all of them, with the drum. She holds it out to the shop so that people can hear it.', 'emee: Good. It’s snowing.', 'It was snowing before.'] },
     ] },
   ]),
@@ -730,7 +740,7 @@ const CALLS = [
     'player: Okay.',
     { do: { bond: { emee: 5 }, m: { stress: -14 } } },
   ], { priority: 16 }),
-  call('cruel', 'THE LETTER FROM YOUR COUSIN', { flag: 'cruelties', gte: 3 }, [
+  call('cruel', 'THE LETTER FROM YOUR COUSIN', { all: [{ flag: 'cruelties', gte: 3 }, { not: { flag: 'oath', in: ['flora', 'flight'] } }] }, [
     'emee: Your cousin wrote to me.',
     'player: Flora? What does she want?!',
     'emee: The boy read it to me. She says that you shout at a girl. She says that you do it every day.',
@@ -741,7 +751,7 @@ const CALLS = [
     { choice: [
       { text: '“I don’t know.”', do: { bond: { emee: 1 }, m: { stress: 8 } }, then: ['emee: Hm.', 'She tells you about the well. You don’t hear any of it.'] },
       { text: '“They asked me to, Emee.”', do: { m: { stress: 6, heresy: -2 } }, then: ['emee: Then you’ll know when it’s enough.', 'player: Yes.', 'emee: Good. The white one’s limping.'] },
-      { text: 'Hang up.', do: { bond: { emee: -4 }, m: { stress: 10 } }, then: ['You hang up. You’ve never done that to her before. You stand there with your hand on it, and it doesn’t ring, because it can’t.'] },
+      { text: 'Hang up.', do: { bond: { emee: -4 }, m: { stress: 10 } }, then: ['You hang up. You’ve never done that to her before. You stand there with your hand on it for a while, and it doesn’t ring.'] },
     ] },
   ], { priority: 15 }),
   call('naadam', 'NAADAM', { month: [6, 7, 8] }, [
@@ -772,7 +782,7 @@ const CALLS = [
     'zange: Eat.',
     'It’s the only word that she’s got. It’s a good accent. You wait for it to get there.',
     'emee: Who’s that?',
-    'player: That’s Zange! She lives with me! They were going to throw her away!',
+    'player: That’s Zange! I found her! They were going to throw her away!',
     'emee: Eat, she says.',
     'zange: Eat!',
     'emee: Good. That one can come.',
@@ -912,7 +922,7 @@ const HOME = [
   ]),
   home('photo', 'A PHOTOGRAPH', null, [
     'She’s sent you a photograph. The boy’s got a camera now.',
-    'It’s the ger, and it’s all forty of the goats, and a bit of thumb. Emee’s standing at the side in her good coat, with her arms straight down, like she’s being arrested.',
+    'It’s the ger, and it’s all sixty of the goats, and a bit of thumb. Emee’s standing at the side in her good coat, with her arms straight down, like she’s being arrested.',
     'She’s so small. You hold it up to the window. You’d remembered her as tall.',
     'You put it up on the shelf with the goddesses. They have to move over.',
     { do: { bond: { emee: 5 }, m: { stress: -8, heresy: -1 } } },
@@ -941,11 +951,16 @@ const HOME = [
     'emee: Somebody keeps putting it there. I thought that it was mice.',
     { do: { bond: { emee: 5 }, m: { stress: -8 } } },
   ], { priority: 20, sub: 'The ger' }),
-  { id: 'khan.emee.l.d', pool: 'home:letter', priority: 1, title: 'FROM MÖRÖN', beats: [{ random: [
+  { id: 'khan.emee.l.d', pool: 'home:letter', priority: 1, title: 'FROM MÖRÖN', when: JAPAN, beats: [{ random: [
     ['emee: “It came. The brown goat ate the envelope. Eat.”'],
     ['emee: “It came. I have put it where you put things.” That’s under the stove. You’ll have to tell her.'],
-    ['emee: “It came. The boy is getting married. I gave him a goat.” There’s a drawing of the goat. It’s got a bow on.'],
+    ['emee: “It came. The boy has a sweetheart. I gave him a goat.” There’s a drawing of the goat. It’s got a bow on.'],
   ] }, { do: { bond: { emee: 3 }, m: { stress: -5 } } }] },
+  { id: 'khan.emee.l.d2', pool: 'home:letter', priority: 1, title: 'THE TEA TIN', sub: 'The ger', when: STEPPE, beats: [
+    'The tea tin’s empty again. Your socks have been darned, and there’s a sweet under your pillow.',
+    'emee: It was the mice.',
+    { do: { bond: { emee: 3 }, m: { stress: -5 } } },
+  ] },
 ];
 
 // ───────────────────────── news of the others ─────────────────────────
@@ -1027,7 +1042,7 @@ const castLife = {
       { kind: 'walk', text: 'Red Desire: “Dearest Khan. I am going to look at the nice things at six. There is room for you”' },
     ],
     goals: [
-      { text: 'Finish the cookbook. She’s on page four.' },
+      { text: 'Finish the cookbook.' },
       { text: 'Get Khan to have a Monday off.' },
       { text: 'Learn the names of everyone on the bus.' },
       { text: 'Find a trial that’s big enough for a saint.' },
@@ -1066,7 +1081,7 @@ const chatter = {
   emee: [
     { when: STEPPE, text: 'Emee’s mending a halter. She doesn’t look at her hands while she does it.' },
     { when: STEPPE, text: 'You sit with Emee, and you don’t talk. The wind does it for you.' },
-    { when: STEPPE, text: 'Emee says that it’ll snow on Thursday. You ask her how she knows, and she points at her knee.' },
+    { when: { all: [STEPPE, SNOW] }, text: 'Emee says that it’ll snow on Thursday. You ask her how she knows, and she points at her knee.' },
     { when: STEPPE, text: 'You comb out the goats with Emee. She gets more off one than you get off six.' },
     { when: STEPPE, text: 'Emee asks you what day it is. She asks you again after lunch.' },
     { when: STEPPE, text: 'You read to Emee from the newspaper the biscuits came in. She likes the prices.' },
@@ -1095,7 +1110,7 @@ const diary = [
   { id: 'kh.l.redmove', once: true, priority: 9, when: MOVED, tone: 'warm', text: 'Red Desire lives over the rice shop now. I can see her candle from the church steps. Wardrobe, one. My back, gone. Rice, free!' },
   { id: 'kh.l.honey', once: true, priority: 8, when: { flag: 'red_honey', eq: 'tried' }, text: 'Honey in the milk. I waited all night for Them to be angry. Honey, ¥0, from the uncle. The bowl was empty in the morning. It may have been the cat.' },
   { id: 'kh.l.trot', once: true, priority: 9, when: { all: [after(2004, 10), { phase: 'program' }] }, tone: 'flat', text: 'Trot Star wrote. She cannot feel her foot. I have moved her to the top of the list, above the rain, and above me.' },
-  { id: 'kh.l.emee', cooldown: 40, priority: 2, when: JAPAN, text: ['Telephone, ¥2,000. Emee says the brown one is better. I did not know that the brown one was ill.', 'I looked up how far it is to Mörön. It is 3,300 kilometers. I could run that in sixty days, if I had a boat for the middle.'] },
+  { id: 'kh.l.emee', cooldown: 40, priority: 2, when: JAPAN, text: ['Telephone, ¥2,000. Emee says the brown one is better. I did not know that the brown one was ill.', 'I looked up how far it is to Mörön. It is 3,500 kilometers. I could run that in sixty days, if I had a boat for the middle.'] },
 ];
 
 export default {

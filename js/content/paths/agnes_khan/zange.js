@@ -6,7 +6,8 @@
 //
 // Flags: zSeen · zTried · zWithKhan · dormD · zKeitai · zLearnedNo · zStairs ('told' | 'hid' | 'found') ·
 // luftHurt · toldRaid 'zange'. Private: z_fed, z_later, z_flyer, z_rule, z_tune, z_noTried, z_late, z_wages,
-// z_labels, z_church (Khan was expelled before she found her, so they both sleep at the church).
+// z_labels, z_church (Khan was expelled before she found her, so they both sleep at the church), z_rail (Lüft
+// wouldn't take Khan's arm on the church steps).
 //
 // The romance can't start before she's learned that no is a word. It's hands and kisses, nothing more.
 import { after, before, between, hurtNpc, addDrive } from './mech.js';
@@ -28,7 +29,9 @@ const OUT = { flag: 'expelled' };
 const IN_D = { all: [{ flag: 'dormD' }, { notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] }; // she and Zange share a room
 const ROOMIES = { all: [{ notFlag: 'dormD' }, { phase: 'program' }] }; // still in 214
 const HATED = { rivalry: 'luft', gte: 45 };
+const FLORA = { all: [{ met: 'flora' }, { notFlag: 'flo_gone' }, { not: { flag: 'oath', eq: 'flora' } }] }; // still at Tracen, and still talking to you
 const WINTER = { month: [11, 12, 1, 2] };
+const SNOW = { month: [10, 11, 12, 1, 2, 3, 4] }; // on the steppe
 const bz = (n) => ({ bond: 'zange', gte: n });
 
 // Lüft's on her feet and racing (a break or another injury would keep her out of the cup).
@@ -48,7 +51,7 @@ const SEEN = [
     title: 'THE FAR RAIL', sub: 'The outer track',
     when: { all: [between([2003, 4], [2003, 13]), ALONE] },
     beats: [
-      'You’re out on the track for your own laps, and Lüft’s on it too, running with cotton in her ears.',
+      { if: OUT, then: ['You’ve come in by the hole in the fence behind the outer track to do your laps, and Lüft’s on it too, running with cotton in her ears.'], else: ['You’re out on the track for your own laps, and Lüft’s on it too, running with cotton in her ears.'] },
       'Eejee isn’t with you. The light has gone all the way across the grass, and it’s sitting on the rail at the 1000-meter pole. They never go that far from you.',
       'eejee: ..!',
       'There’s a girl under it. She’s got a pale jacket on with the hood up, and her hands are behind her back.',
@@ -141,13 +144,13 @@ const SEEN = [
           'You go home. You’ve got mud on your knees from behind the bins.',
         ] },
       ] },
-      { if: { not: HATED }, then: [
+      { if: OUT, then: [
+        'You’re late for dinner, and the priestess asks you where you’ve been. You tell her that you were praying outside, and she believes you. You’re always praying.',
+      ], else: { if: { all: [{ not: HATED }, { notFlag: 'luftShutOut' }] }, then: [
         'You’re late for dinner. Lüft has saved you her pudding.',
         'luft: Where’ve you been?',
         'player: At church!',
         'She believes you. You’re always at church.',
-      ], else: { if: OUT, then: [
-        'You’re late for dinner, and the priestess asks you where you’ve been. You tell her that you were praying outside, and she believes you. You’re always praying.',
       ], else: [
         'You’re late for dinner, and Hisame-sama asks you where you’ve been. You tell her that you were at church, and she believes you. You’re always at church.',
       ] } },
@@ -197,9 +200,19 @@ const FAILED = [
   'You can hear her going down the outside stairs, barefoot, and then you can’t.',
   'You stay in Room 6 until it’s dark. At six the telephone rings for a long time.',
   '--',
-  'You mean to tell Lüft. You stand outside the bathroom while she’s brushing her teeth, and you practice it. There is a girl. She has a line drawn down your left side, and I have known about her since the spring.',
-  'luft: What? Do you need to pee?',
-  'player: Yes.',
+  { if: OUT, then: [
+    'You mean to tell Lüft. You wait for her outside the gates, and you practice it. There is a girl. She has a line drawn down your left side, and I have known about her since the spring.',
+    'She comes out at seven with her earplugs in, looking at her feet. You could shout it. You let her walk past you.',
+  ], else: { if: { flag: 'luftShutOut' }, then: [
+    'You mean to tell Lüft. You stand outside her door, and you practice it. There is a girl. She has a line drawn down your left side, and I have known about her since the spring.',
+    'You knock.',
+    'luft: Don’t let her in.',
+    'You go back to your room.',
+  ], else: [
+    'You mean to tell Lüft. You stand outside the bathroom while she’s brushing her teeth, and you practice it. There is a girl. She has a line drawn down your left side, and I have known about her since the spring.',
+    'luft: What? Do you need to pee?',
+    'player: Yes.',
+  ] } },
   { do: { flags: { zTried: true }, m: { heresy: 6, stress: 8 } } },
 ];
 
@@ -318,7 +331,12 @@ const ROOM = [
     beats: [
       'Eejee’s been in front of your face since you woke up. You tripped over your own drum this morning because you couldn’t see past them.',
       'They want you at the river, and they want it now, and they’re not going to let you eat until you go.',
-      'You’re at the bottom of the stairs by twenty past five. The girl’s silks are hanging on the third floor to dry. They’re white, with cream-blue sleeves, and they’ve been pressed.',
+      { if: { seen: 'khan.zange.seen2' }, then: [
+        'You’re at the bottom of the stairs by twenty past five. The girl’s silks are hanging on the third floor to dry. They’re white, with cream-blue sleeves, and they’ve been pressed.',
+      ], else: [
+        'They take you past the rail yards, to an old building with laundry hanging off all three floors, and you’re at the bottom of the stairs by twenty past five.',
+        'It’s the girl from the rail. You know the pale jacket. It’s hanging on the third floor to dry, next to some silks. They’re white, with cream-blue sleeves, and they’ve been pressed.',
+      ] },
       { choice: [
         { text: 'Go up.', hint: 'One try. Charisma check.', then: INSIDE },
         { text: 'Go home.', hint: 'This is the last chance.', do: { m: { heresy: 6 }, bond: { eejee: -4 } }, then: [
@@ -393,7 +411,7 @@ const SEPTEMBER = [
     when: { all: [W, LUFT_RUNS] },
     beats: [
       { if: ENTERED, then: [
-        'You’re in it yourself this year. Zange’s come down to the paddock with you, and she’s holding your jacket over both arms like it’s asleep.',
+        'You’re in it yourself this year. Zange’s come down to the paddock with you, and she’s holding your jacket over both arms, very carefully.',
         'zange: On the far turn, stay away from her outside.',
         'player: Whose outside?',
         'zange: The Duchess. Six hundred meters before the end. I measure it in May.',
@@ -444,7 +462,7 @@ const SEPTEMBER = [
       { if: { flag: 'zTried' }, then: [
         'You know her. She said sorry to you in Room 6, and then she went out under your arm.',
       ], else: { if: { flag: 'zSeen' }, then: [
-        'You know how she holds her arms. You watched her all spring. You know which window’s hers.',
+        { if: { seen: 'khan.zange.seen2' }, then: ['You know how she holds her arms. You watched her all spring. You know which window’s hers.'], else: ['You know how she holds her arms. You saw her by the rail in the spring. You know which window’s hers.'] },
       ], else: [
         'You’ve never seen those colors before.',
       ] } },
@@ -502,14 +520,14 @@ const SEPTEMBER = [
       'She’s asleep before you’ve cut one up for her.',
       'The nurse comes in on her socks to look at the drip.',
       'nurse: There was a girl in here on Sunday night. It was two in the morning. She was still in her silks, and there was mud all over my floor.',
-      'nurse: She stood there at the end of the bed with her hands behind her back, and she asked your friend if she was proud of her.',
+      'nurse: She stood there at the end of the bed with her hands behind her back, and she asked your friend, “Are you proud of me?”',
       'nurse: Your friend screamed until she threw up. She doesn’t remember it, and I haven’t told her. The girl just cried. She didn’t even wipe her face.',
       'You can see it. You can see exactly how she’d stand.',
       'nurse: You were at the race, weren’t you? Do you know who she was?',
       { choice: [
         { text: '“No.”', do: { m: { stress: 6 } }, then: [
           'nurse: All right.',
-          'She fixes the blanket. She’s got no reason not to believe you.',
+          { if: { flag: 'zSeen' }, then: ['She fixes the blanket. She’s got no reason not to believe you.'], else: ['She fixes the blanket. You ask her which way the girl went, and she doesn’t know.'] },
         ] },
         { text: '“I shall tell her about it myself.”', do: { m: { stress: 5 } }, then: [
           'nurse: Would you? That’s kind of you. It’ll be better from a friend.',
@@ -539,8 +557,13 @@ const SEPTEMBER = [
     title: 'ROOM 6', sub: 'The building by the river',
     when: { all: [{ flag: 'luftHurt' }, { seen: 'khan.zange.seen3' }, { seen: 'khan.zange.ward' }, between([2003, 17], [2003, 21])] },
     beats: [
-      'The door’s open. She’s taken the bowl and the cup, and she’s swept.',
-      'There’s a clean square on the mats where the futon was. The marker’s still on the wall. Lüft’s picture is gone, and there are four little holes where it was pinned up in the end.',
+      { if: { flag: 'zTried' }, then: [
+        'The door’s open. She’s taken the bowl and the cup, and she’s swept.',
+        'There’s a clean square on the mats where the futon was. The marker’s still on the wall. Lüft’s picture is gone, and there are four little holes where it was pinned up in the end.',
+      ], else: [
+        'The door’s open. The room’s empty, and it’s been swept.',
+        'There’s a clean square on the mats, where she must’ve slept. Somebody’s written a telephone number on the wall in marker, and there are four little holes next to it, where something was pinned up.',
+      ] },
       'You sit down in the clean square, and you stay there for a while. It’s Thursday. You can hear when it starts to ring.',
       { choice: [
         { text: 'Go down and answer it.', do: { stats: { charisma: 3 }, m: { stress: 4 } }, then: [
@@ -579,7 +602,7 @@ const SEPTEMBER = [
           'officer: So you had a good look at her.',
           'player: I have good eyes.',
           'officer: How would you say she looked?',
-          'You think about the bread.',
+          { if: { seen: 'khan.zange.seen2' }, then: ['You think about the bread.'] },
           'player: Tired.',
           'They write it down. It doesn’t help them with the drawing.',
         ] },
@@ -617,7 +640,7 @@ const SEPTEMBER = [
           'luft: ...Can you do behind my ears?',
           'You do behind her ears. She falls asleep on the edge of the tub with her mouth open.',
         ] },
-        { text: 'Tell her that you’re sorry.', do: { bond: { luft: 3 }, m: { stress: 5 } }, then: [
+        { text: 'Tell her that you’re sorry.', if: { flag: 'zSeen' }, do: { bond: { luft: 3 }, m: { stress: 5 } }, then: [
           'luft: For what?',
           'The water’s running. You could say it. It’s four or five words.',
           'player: It got in your eyes.',
@@ -653,11 +676,11 @@ const SEPTEMBER = [
           'She doesn’t look over her shoulder on the next one. She looks at you, all the way around it.',
           'Hisame-sama clicks her watch. It’s three tenths better.',
         ] },
-        { text: 'Tell Hisame-sama that it’ll pass.', do: { m: { stress: 4 } }, then: [
+        { text: 'Tell Hisame-sama that it’ll pass.', if: { flag: 'zSeen' }, do: { m: { stress: 4 } }, then: [
           'trainer: What makes you say that?',
           'player: That girl is gone.',
           'trainer: You think so?',
-          'player: Her room is empty.',
+          { if: { seen: 'khan.zange.empty' }, then: ['player: Her room is empty.'], else: ['player: She will not come here again. She was only here for Lüft.'] },
           'You hear it after you’ve said it. Hisame-sama looks at you for a while. She writes a number down.',
         ] },
       ] },
@@ -882,11 +905,15 @@ const ORDERS = [
   {
     id: 'khan.zange.no2', trigger: 'turn', group: 'zArc', priority: 60, chance: 0.6,
     title: 'CARROTS',
-    when: { all: [W, NO, { seen: 'khan.zange.no' }] },
+    when: { all: [W, NO, JAPAN, { seen: 'khan.zange.no' }] },
     beats: [
       'Zange has said no to a carrot. She said it to you at lunch, out loud, and then she put down her fork and held on to the table.',
       'You ate the carrot for her, and nothing else happened.',
-      'So she says no to the priestess, about a scarf. She says no to a man who’s selling newspapers. Flora asks her if she’d like some tea, and she says no, and she watches Flora’s hands until Flora’s put the pot down.',
+      { if: FLORA, then: [
+        'So she says no to the priestess, about a scarf. She says no to a man who’s selling newspapers. Flora asks her if she’d like some tea, and she says no, and she watches Flora’s hands until Flora’s put the pot down.',
+      ], else: [
+        'So she says no to the priestess, about a scarf. She says no to a man who’s selling newspapers. The soup lady asks her if she’d like some tea, and she says no, and she watches the soup lady’s hands until the pot’s back on the stove.',
+      ] },
       'She checks your face after each one.',
       'player: Again! Very good! Say it from the stomach!',
       'zange: No!',
@@ -1003,7 +1030,7 @@ const LIFE = [
           'She presses the buttons with her thumbs straight, one at a time, like she’s killing ants. It takes her four minutes to write two words.',
         ] },
       ] },
-      'You’re sitting on the bed next to her. Your own keitai buzzes in your pocket.',
+      'You’re sitting right next to her. Your own keitai buzzes in your pocket.',
       '~ From Zange. “I am next to you”',
       'You look at her. She’s watching your pocket to see if it worked.',
       { do: { flags: { zKeitai: true }, m: { money: -12000, stress: -4 }, mail: { from: 'zange', text: 'I am next to you' } } },
@@ -1012,7 +1039,7 @@ const LIFE = [
   {
     id: 'khan.zange.eejee', trigger: 'turn', group: 'zLife', priority: 40, chance: 0.35,
     title: 'GOOD MORNING',
-    when: { all: [W, { seen: 'khan.zange.bells' }] },
+    when: { all: [W, JAPAN, { seen: 'khan.zange.bells' }] },
     beats: [
       'Zange’s bowing to the window when you come in with the milk.',
       'zange: Good morning, Eejee.',
@@ -1099,7 +1126,7 @@ const LIFE = [
         'You know the voice. He’s younger than you thought, and he’s got a cold.',
       ], else: [
         'stranger: Good morning. I’m told that this is a poor church.',
-        'You know the voice. He’s younger than you thought, and he’s got a cold.',
+        { if: { seen: 'khan.zange.seen3' }, then: ['You know the voice. He’s younger than you thought, and he’s got a cold.'], else: ['He talks low, and very evenly. He’s quite young, and he’s got a cold.'] },
       ] },
       'He doesn’t look at you again after that. He looks over your head.',
       'stranger: Fesse.',
@@ -1157,7 +1184,7 @@ const LIFE = [
       { choice: [
         { text: '“Have you had a peaceful winter?”', do: { bond: { zange: 8 } }, then: [
           'zange: Yes.',
-          { if: { flag: 'z_coat' }, then: ['zange: There was one man. But yes.'], else: ['zange: The pipes was loud. But yes.'] },
+          { if: { flag: 'z_coat' }, then: ['zange: There was one man. But yes.'], else: [{ if: { flag: 'dormD' }, then: ['zange: The pipes was loud. But yes.'], else: ['zange: The priestess snore. But yes.'] }] },
         ] },
         { text: 'Give her the present.', do: { bond: { zange: 9 }, m: { money: -4000 } }, then: [
           'It’s a hat. It’s felt, with ears on it, and it goes over your ears so that it looks like you’ve got four.',
@@ -1285,7 +1312,7 @@ const TELL = [
   {
     id: 'khan.zange.stairs', trigger: 'turn', group: 'zTell', priority: 64, chance: 0.3,
     title: 'IS ME',
-    when: { all: [W, bz(45), after(2004, 3), { here: 'luft' }, { met: 'luft' }, { notFlag: 'zStairs' }, { notFlag: 'luftShutOut' }, { not: { rivalry: 'luft', gte: 90 } }] },
+    when: { all: [W, JAPAN, bz(45), after(2004, 3), { here: 'luft' }, { met: 'luft' }, { notFlag: 'zStairs' }, { notFlag: 'luftShutOut' }, { not: { rivalry: 'luft', gte: 90 } }] },
     beats: [
       'You’re sewing a second layer of felt on your drum. You took the bell off your bicycle for Lüft. You ate your crackers in the hallway for a year, and you learned how to shut a door so that it doesn’t click.',
       { if: OATH_L, then: ['You’ve got another drum with no felt on it. That one’s for work.'] },
@@ -1294,12 +1321,12 @@ const TELL = [
       'zange: Yes. Forty-one.',
       'player: What?',
       'zange: Is forty-one steps.',
-      'You know that number. Lüft told you with the light off, and she said that she’d never told anybody else.',
+      { if: { bond: 'luft', gte: 45 }, then: ['You know that number. Lüft told you with the light off, and she said that she’d never told anybody else.'], else: ['You know that number. It’s Lüft’s. You’ve heard her counting it in her sleep.'] },
       'zange: Is me.',
       'She’s stood up. She’s got her hands behind her back.',
       'zange: I was little. They bring me in the night, and they say, the Duchess is bad blood, is a stain on the house. They say forty-one is enough steps.',
       'zange: But she not die. So they are very angry, and I sleep on the cold floor one month. They say, maybe next time.',
-      'She says it like you’ve asked her what she had for lunch. She’s got small hands. You’ve held them on the bus.',
+      { if: { seen: 'khan.zange.hand' }, then: ['She says it like you’ve asked her what she had for lunch. She’s got small hands. You’ve held them on the bus.'], else: ['She says it like you’ve asked her what she had for lunch. She’s got small hands.'] },
       'zange: You is angry now? I can stand outside.',
       'player: Stay there.',
       'You’ve stabbed yourself in the thumb with the needle, and it’s bleeding on the felt. You don’t know what to do with your face.',
@@ -1313,7 +1340,7 @@ const TELL = [
           'player: You will never say that to anybody. Not to Lüft. Not to the priestess.',
           'zange: Is order?',
           { if: NO, then: [
-            'You were so proud of her when she turned down that carrot.',
+            { if: { seen: 'khan.zange.no2' }, then: ['You were so proud of her when she turned down that carrot.'], else: ['You were so proud of her the first time that she said no.'] },
             'player: Yes.',
           ], else: ['player: Yes.'] },
           'zange: Okay.',
@@ -1346,7 +1373,7 @@ const TELL = [
       'She laughs. Then it stops, and you can see it go in.',
       'luft: She hums.',
       'Her ears have gone flat, and she’s got her hands over them. There’s no noise in here at all.',
-      'luft: I told her it was pretty. She was humming, and I said that’s really pretty. I fucking said that to her.',
+      'luft: I told her it was pretty. On the stairs, that night. She was humming, and I said that’s really pretty. I fucking said that to her.',
       'player: She was a child. They made her do it.',
       'luft: I was a child!',
       'It’s so loud that she hurts herself with it. She goes down on her knees by the bed with her forehead on the frame. You kneel down, too. You don’t touch her, because she’s not looking, and she wouldn’t know who it was.',
@@ -1398,6 +1425,7 @@ const TELL = [
       'Zange’s got a melon bread behind her back. She’s had it there since noon, and it’s flat. Lüft eats about a third of it.',
       { if: HATED, then: [
         'There are three steps down from the church to the road. Lüft takes them one at a time, with both hands on the rail. You hold out your arm, and she looks at it, and she goes on using the rail.',
+        { do: { flags: { z_rail: true } }, silent: true },
       ], else: [
         'There are three steps down from the church to the road. Lüft holds on to your sleeve for all of them.',
       ] },
@@ -1590,7 +1618,7 @@ const ROMANCE = [
         'player: No. Open your eyes.',
         'zange: Is wrong?',
         'player: You did nothing wrong. Eat your dinner.',
-        'You go out, and you walk around the track until they turn the lights off. You feel sick, and you don’t know what about.',
+        { if: STEPPE, then: ['You go out, and you walk around the ger until you can’t feel your ears. You feel sick, and you don’t know what about.'], else: { if: OUT, then: ['You go out, and you walk up and down the river until the last train’s gone over. You feel sick, and you don’t know what about.'], else: ['You go out, and you walk around the track until they turn the lights off. You feel sick, and you don’t know what about.'] } },
         { do: { m: { stress: 8 }, bond: { zange: 1 } } },
       ], else: { if: LUFT_LOVE, then: [
         'You ask her, and she puts down her bread to think about it.',
@@ -1603,7 +1631,7 @@ const ROMANCE = [
         'zange: Okay.',
         'She breaks the bread and gives you the bigger half.',
         { do: { m: { stress: 5, heresy: 3 }, bond: { zange: -2 } } },
-      ], else: { if: { all: [{ notFlag: 'dormD' }, { notFlag: 'z_church' }] }, then: [
+      ], else: { if: { all: [JAPAN, { notFlag: 'dormD' }, { notFlag: 'z_church' }] }, then: [
         'You ask her at the church, because that’s where she is. There are three old women in the front row, and they’ve all stopped praying to listen.',
         'zange: Here?',
         'You look at the statues. All three of them are looking back.',
@@ -1713,7 +1741,7 @@ const ROMANCE = [
       'zange: No. I do it.',
       'She takes the drum down, and she kneels in front of the statues in your spare del. She’s got the sleeves rolled up twice.',
       'zange: Good morning, goddesses. This is Zange. Khan is sick. She say sorry.',
-      'She doesn’t know the words. You’ve done it in front of her for two years, and she’s never told you. She plays it perfectly, with all the breaths in the right places, and where the words go, she does the numbers. Eins, zwei, drei. She does nine verses of numbers.',
+      'She doesn’t know the words. You’ve done it in front of her for two years, and she’s never told you that. She plays it perfectly, with all the breaths in the right places, and where the words go, she does the numbers. Eins, zwei, drei. She does nine verses of numbers.',
       'The light’s sitting on her shoulder.',
       { choice: [
         { text: 'Tell her where Eejee is.', do: { bond: { zange: 5, eejee: 3 } }, then: [
@@ -1741,8 +1769,8 @@ const ROMANCE = [
       'Zange’s making buuz. It’s a practice batch. She’s got a list, and she’s counting on her fingers.',
       'zange: In February I am nineteen.',
       'player: Yes.',
-      'zange: So we need more than last time. The soup lady bring her son. And I think, this year I say the peaceful winter first, and you put the arms on top.',
-      { if: STEPPE, then: ['zange: And Emee must be on top of you, and then who is on top of Emee?', 'player: The goats.', 'zange: Okay. I write that.'], else: ['zange: And I want to ask Lüft. If she not want, she can say no.', 'player: She can.'] },
+      'zange: So we need more than last time. And I think, this year I say the peaceful winter first, and you put the arms on top.',
+      { if: STEPPE, then: ['zange: And Emee must be on top of you, and then who is on top of Emee?', 'player: The goats.', 'zange: Okay. I write that.'], else: ['zange: The soup lady bring her son. And I want to ask Lüft. If she not want, she can say no.', 'player: She can.'] },
       'You’re looking at the calendar on the wall behind her. It’s from the rice shop, and it stops at the thirty-first.',
       'zange: You is not listening.',
       'player: I am listening. February.',
@@ -1903,7 +1931,7 @@ const SOCIAL = [
       { text: 'Let her have the front.', do: { bond: { zange: 5 }, stats: { stamina: 6 } }, then: ['You sit behind her, and you let her have it. She’s got her chin up and her elbows in, and she looks around at the empty track in front of her for the entire last lap.'] },
     ] },
   ]),
-  day('plant', 'A PLANT', { all: [W, JAPAN, { met: 'flora' }, { not: { flag: 'oath', eq: 'flora' } }] }, [
+  day('plant', 'A PLANT', { all: [W, JAPAN, FLORA] }, [
     'Flora’s given Zange a pot with a small green thing in it, and she’s told her to water it when it’s thirsty.',
     'Zange’s been sitting in front of it since yesterday.',
     'zange: How it say?',
@@ -1932,7 +1960,7 @@ const SOCIAL = [
     'zange: One is for you. One is for the caviar girl. I need fourteen.',
     { do: { bond: { zange: 6, caviar: 3 }, m: { stress: -6, money: -400 } } },
   ]),
-  day('flag', 'WHAT SHE SAW', { all: [W, NO, OATH_L, { not: { flag: 'oathOut' } }] }, [
+  day('flag', 'WHAT SHE SAW', { all: [W, NO, JAPAN, OATH_L, { notFlag: 'oathOut' }, { notFlag: 'oathLost' }, { notFlag: 'expelled' }, { here: 'luft' }, LUFT_RUNS] }, [
     'Zange’s started standing by the outer track in the evenings again, at the same pole.',
     'You go and stand next to her. Lüft’s out there with cotton in her ears, and she’s running until she can’t.',
     'zange: Before, I look at her to see where she is weak.',
@@ -1945,7 +1973,7 @@ const SOCIAL = [
     ] },
   ]),
   day('steppegoats', 'THE GOATS', { all: [W, STEPPE] }, [
-    'There are forty-four goats, and Zange’s out there with them at dawn, standing at attention.',
+    'There are sixty goats, and Zange’s out there with them at dawn, standing at attention.',
     'player: What are you doing?!',
     'zange: They all look at me.',
     'player: They are goats! They look at everything!',
@@ -1954,7 +1982,7 @@ const SOCIAL = [
     { do: { bond: { zange: 6 }, m: { stress: -8 } } },
   ], { priority: 25 }),
   day('steppeemee', 'ONE WORD', { all: [W, STEPPE] }, [
-    'Emee doesn’t speak Japanese, or German, and Zange’s only got one word of Mongolian. You taught it to her on the train. It means eat.',
+    'Emee doesn’t speak Japanese, or German, and Zange’s only got one word of Mongolian that’s any use. It means eat.',
     'You come back from the well, and they’re both sitting by the stove.',
     'emee: Eat.',
     'zange: Eat.',
@@ -1966,7 +1994,7 @@ const SOCIAL = [
     'It’s the nicest thing that you’ve ever heard her say about a person.',
     { do: { bond: { zange: 6, emee: 4 }, m: { stress: -8, energy: 6 } } },
   ], { priority: 24 }),
-  day('steppesky', 'THE SKY', { all: [W, STEPPE] }, [
+  day('steppesky', 'THE SKY', { all: [W, STEPPE, { month: [5, 6, 7, 8, 9] }] }, [
     'Zange’s lying flat on her back in the grass, and she’s holding on to it with both hands.',
     'player: Are you ill?!',
     'zange: No. It is very big. I think if I let go, I fall up.',
@@ -1988,7 +2016,7 @@ const SOCIAL = [
     ['Zange’s got a scarf on, and she tells you that she picked it herself. It’s got ducks on it. She tells you where the shop is, and which shelf, and what the other scarves were.'],
     ['You want to run hills. Zange wants to run flat. You argue about it for ten minutes, and then you do rock paper scissors, and she always does rock.', 'You do scissors.'],
     ['Zange tells you that she’s had a bad day. She’s proud of it. She’s never told anybody that before.', 'player: What happened?!', 'zange: The bread fall. And a man push me. And then it rain, but the bad rain.', 'player: What do you want to do about it?', 'zange: I want to say it. Now I have said it.'],
-    ['Zange’s teaching a first-year how to say no. You can hear the two of them behind the gym, and the first-year’s hardly making a sound.', 'zange: From the stomach.'],
+    [{ if: { flag: 'kHome', eq: 'church' }, then: ['Zange’s teaching the soup lady how to say no to her son. You can hear the two of them behind the stove, and the soup lady’s hardly making a sound.'], else: ['Zange’s teaching a first-year how to say no. You can hear the two of them behind the gym, and the first-year’s hardly making a sound.'] }, 'zange: From the stomach.'],
   ] }, { do: { bond: { zange: 2 }, m: { stress: -4 } } }]),
   again('d.run', W, [{ random: [
     ['You run with Zange until it’s dark. She counts out loud for you, and when you’re about to throw up she counts slower.'],
@@ -2050,7 +2078,7 @@ const EVENINGS = [
     ] },
   ]),
   eve('sumo', 'SUMO', { all: [W, JAPAN] }, [
-    'There’s sumo on the television in the lounge. You’re standing on the couch.',
+    { if: { flag: 'kHome', eq: 'church' }, then: ['There’s sumo on the little television in the priestess’s kitchen. You’re standing on a chair.'], else: ['There’s sumo on the television in the lounge. You’re standing on the couch.'] },
     'player: Get under him! UNDER him, you magnificent whale!',
     'Zange’s next to you with her hands on her knees. She’s watching the referee.',
     'zange: He has a nice job. He just say who.',
@@ -2068,7 +2096,7 @@ const EVENINGS = [
     'zange: Not in the ears. In the legs.',
     { choice: [
       { text: 'Stand up with her next week.', do: { bond: { zange: 8 } }, then: ['The next Thursday you stand up, too. You stand there across from each other with your hands behind your backs, and at three minutes past your stomach growls.', 'She laughs so much that she sits down.', 'It’s only four minutes past.'] },
-      { text: 'Ring her keitai at six next week.', do: { bond: { zange: 6 } }, then: ['The next Thursday at six it rings. She goes white. Then she looks at the little screen, and it says “Khan (is ok)”.', 'zange: Hello?', 'player: What do you want for dinner?!', 'You’re across the table from her. You do it on all the Thursdays after that.'] },
+      { text: 'Ring her keitai at six next week.', if: JAPAN, do: { bond: { zange: 6 } }, then: ['The next Thursday at six it rings. She goes white. Then she looks at the little screen, and it says “Khan (is ok)”.', 'zange: Hello?', 'player: What do you want for dinner?!', 'You’re across the table from her. You do it on all the Thursdays after that.'] },
     ] },
     { do: { m: { stress: -4 } } },
   ]),
@@ -2085,7 +2113,7 @@ const EVENINGS = [
     { do: { bond: { zange: 5 }, m: { stress: -6, energy: 8 } } },
   ]),
   eve('forty', 'THE THIRD FROM THE WINDOW', { all: [W, JAPAN, bz(50)] }, [
-    'It’s late, and the pipes are banging, and Zange’s counting under her breath.',
+    { if: IN_D, then: ['It’s late, and the pipes are banging, and Zange’s counting under her breath.'], else: ['It’s late, and the stove’s nearly out, and Zange’s counting under her breath.'] },
     'player: What are you counting?',
     'zange: The beds. I do it so I know who is not there.',
     'player: At the school?',
@@ -2098,7 +2126,7 @@ const EVENINGS = [
     ] },
     { do: { m: { stress: 2 } } },
   ]),
-  eve('red', 'GRAPE JUICE', { all: [W, { flag: 'redMoved' }] }, [
+  eve('red', 'GRAPE JUICE', { all: [W, JAPAN, { flag: 'redMoved' }] }, [
     'Red Desire’s over for dinner. She’s brought her own glass, and she’s poured the grape juice for all three of you.',
     'reddesire: To the goddesses, who are with us in this room.',
     'zange: And Eejee.',
@@ -2127,14 +2155,14 @@ const EVENINGS = [
     ['You oil your drum, and she darns. It’s your sock, and your other sock. You sing, and she doesn’t ask you to stop, and you do two more.'],
     ['Zange brushes her teeth for exactly as long as you do. You go on for four minutes to test it. Your gums are bleeding, and so are hers.'],
     ['You teach her a card game. She keeps showing you her cards to ask if they’re good.', 'They’re very good, and you’ve lost.'],
-    ['Zange’s eating a melon bread over the sink so that it won’t make crumbs. She looks up, and she holds it out to you. She’s never offered you the top half before.'],
+    [{ if: STEPPE, then: ['Zange’s eating one of Emee’s dried curds, with her hand under her chin so that it won’t make crumbs. She looks up, and she holds it out to you. She’s sucked on it already.'], else: ['Zange’s eating a melon bread over the sink so that it won’t make crumbs. She looks up, and she holds it out to you. She’s never offered you the top half before.'] }],
     ['It’s cold. She’s warmed up two stones on the stove, and she’s wrapped them in towels, and she gives you the bigger one for your knee.'],
   ] }, { do: { bond: { zange: 2 }, m: { stress: -4 } } }] },
   { id: 'khan.zange.e.d2', pool: 'evening:zange', priority: 6, cooldown: 3, title: 'ZANGE', when: LOVE, beats: [{ random: [
     ['You’re on the floor with your back against her knees, and she’s braiding your hair. She does it like rope. You go to bed with it in, and it’s still holding on Thursday.'],
     ['zange: Tell me the one with the wolf.', 'You’ve told her it eleven times. She says the wolf’s lines with you now, very flatly.'],
-    ['She kisses you good night. She says good night to Eejee, and to the plant, and then she thinks about it, and she comes back and does you again.'],
-    ['You fight about the window. She wants it open, and you want it shut, and it ends up open about a hand’s width, and you’re both unhappy about it, and you hold hands across the gap between the beds.'],
+    [{ if: { seen: 'khan.zange.s.plant' }, then: ['She kisses you good night. She says good night to Eejee, and to the plant, and then she thinks about it, and she comes back and does you again.'], else: ['She kisses you good night. She says good night to Eejee, and then she thinks about it, and she comes back and does you again.'] }],
+    [{ if: STEPPE, then: ['You fight about the flap in the roof. She wants it open, and you want it shut, and it ends up open about a hand’s width, and you’re both unhappy about it, and you hold hands across the gap between the beds.'], else: ['You fight about the window. She wants it open, and you want it shut, and it ends up open about a hand’s width, and you’re both unhappy about it, and you hold hands across the gap between the beds.'] }],
     ['She’s asleep with her mouth open. Her shoes are over by the door.'],
   ] }, { do: { bond: { zange: 3 }, m: { stress: -8 } } }] },
 ];
@@ -2179,7 +2207,7 @@ const INVITED = [
     ['You walk down to the bridge and back. She tells you which windows had a light on in the winter when she lived here, and what she thinks they had for dinner.'],
   ]),
   ...inv('rain', W, { title: 'WET', beats: [
-    'Zange’s standing in the middle of the running track in the pouring rain, with no hood on, and she’s waving at you.',
+    { if: OUT, then: ['Zange’s standing in the middle of the baseball field by the river in the pouring rain, with no hood on, and she’s waving at you.'], else: ['Zange’s standing in the middle of the running track in the pouring rain, with no hood on, and she’s waving at you.'] },
     'It’s a very small wave. She’s got her elbow stuck to her side.',
     'player: You will catch your DEATH!',
     'zange: Come in it!',
@@ -2294,22 +2322,22 @@ const castLife = {
     mail: [
       { id: 'khz_awake', cooldown: 20, text: ['are you awake', 'I am awake', 'ok goodnight'] },
       { id: 'khz_eleven', once: true, text: 'I can count to 40 now! Forty is the number after 39' },
-      { id: 'khz_eejee', cooldown: 24, text: 'say to Eejee good morning. I forget it today and then I am in the bus' },
+      { id: 'khz_eejee', when: JAPAN, cooldown: 24, text: 'say to Eejee good morning. I forget it today and then I am in the bus' },
       { id: 'khz_sorry', when: YET, once: true, text: ['Sorry', 'I not know for what. but maybe later something'] },
-      { id: 'khz_no', when: NO, once: true, weight: 20, text: 'A man ask do I want a credit card. I say No! he say ok' },
+      { id: 'khz_no', when: { all: [NO, JAPAN] }, once: true, weight: 20, text: 'A man ask do I want a credit card. I say No! he say ok' },
       { id: 'khz_no2', when: NO, cooldown: 24, text: 'I say no 2 times today. 1 time it was wrong and I go back' },
       { id: 'khz_won', when: { lastRace: { won: true, recent: 2 } }, weight: 40, cooldown: 4, text: ['You win', 'I hold your jacket and I jump. it is dirty now. Sorry'] },
       { id: 'khz_won2', when: { all: [{ lastRace: { won: true, recent: 2 } }, NO] }, weight: 30, cooldown: 6, text: 'You start last again and I am very scared and then you win. please start in the middle' },
-      { id: 'khz_lost', when: { lastRace: { placeGte: 4, recent: 2 } }, weight: 35, cooldown: 4, text: 'You not win. The soup lady say bad word at the TV. I also' },
+      { id: 'khz_lost', when: { all: [JAPAN, { lastRace: { placeGte: 4, recent: 2 } }] }, weight: 35, cooldown: 4, text: 'You not win. The soup lady say bad word at the TV. I also' },
       { id: 'khz_drum', cooldown: 24, when: JAPAN, text: 'A girl in the machine place is better than me now. I not mind. is a very small girl' },
       { id: 'khz_door', when: { all: [W, IN_D] }, cooldown: 24, text: 'the pipe is loud. I hit it with your shoe and now it is a different loud' },
-      { id: 'khz_church', when: CHURCH, cooldown: 24, text: 'the priestess say I can sleep until 6. I try it. at 5 I am looking at the wall' },
+      { id: 'khz_church', when: { all: [CHURCH, JAPAN] }, cooldown: 24, text: 'the priestess say I can sleep until 6. I try it. at 5 I am looking at the wall' },
       { id: 'khz_rain', when: { month: [6, 7, 9, 10] }, cooldown: 20, text: 'it rains. I love the rain' },
       { id: 'khz_snow', when: WINTER, cooldown: 24, text: 'It is snow. do we have to run in it' },
-      { id: 'khz_oath', when: { all: [{ flag: 'cruelties', gte: 2 }, { flag: 'oath' }] }, once: true, weight: 25, text: ['you was not nice to her today', 'I put your dinner on the stove'] },
-      { id: 'khz_job', when: { seen: 'khan.zange.wages' }, once: true, text: 'the baker say I am early. I say sorry. he say no is good!' },
-      { id: 'khz_love', when: LOVE, cooldown: 14, weight: 20, text: ['I think of you at 5:20 and at 6:10', 'at 6:10 I burn a roll'] },
-      { id: 'khz_love2', when: LOVE, once: true, weight: 20, text: 'The lady at the bus say who is that loud girl. I say she is mine' },
+      { id: 'khz_oath', when: { all: [JAPAN, { flag: 'cruelties', gte: 2 }, { flag: 'oath' }] }, once: true, weight: 25, text: ['you was not nice to her today', 'I put your dinner on the stove'] },
+      { id: 'khz_job', when: { all: [JAPAN, { seen: 'khan.zange.wages' }] }, once: true, text: 'the baker say I am early. I say sorry. he say no is good!' },
+      { id: 'khz_love', when: { all: [LOVE, JAPAN, { seen: 'khan.zange.wages' }] }, cooldown: 14, weight: 20, text: ['I think of you at 5:20 and at 6:10', 'at 6:10 I burn a roll'] },
+      { id: 'khz_love2', when: { all: [LOVE, JAPAN] }, once: true, weight: 20, text: 'The lady at the bus say who is that loud girl. I say she is mine' },
       { id: 'khz_love3', when: LOVE, cooldown: 24, weight: 14, text: 'you forget your hat. I have it on. it smell like you and goat' },
       { id: 'khz_steppe', when: STEPPE, cooldown: 12, weight: 20, text: 'I am with the goats. they say hello. bed 9 is pregnant' },
     ],
@@ -2318,7 +2346,7 @@ const castLife = {
       { text: 'Find out what she likes, and write it down.', when: NO },
       { text: 'Say no to someone taller.', when: NO },
       { text: 'Eat at the right house on the right day.', when: JAPAN },
-      { text: 'Make a melon bread that looks like one.', when: { seen: 'khan.zange.wages' } },
+      { text: 'Make a melon bread that looks like one.', when: { all: [JAPAN, { seen: 'khan.zange.wages' }] } },
       { text: 'Learn how Khan smiles, so she can do it back.', when: LOVE },
     ],
     lines: {
@@ -2356,7 +2384,7 @@ const chatter = {
     { when: { flag: 'zStairs', eq: 'found' }, text: 'Zange asks if you’ve heard from Lüft. You haven’t.' },
     { when: LOVE, text: 'Zange’s got her feet in your lap. She put them there herself, and she’s waiting to see if you’ll say anything.' },
     { when: LOVE, text: 'You talk about nothing for an hour. She corrects you on the price of flour.' },
-    { when: STEPPE, text: 'Zange comes in with snow on her ears and a goat under one arm. It was cold, she says.' },
+    { when: { all: [STEPPE, SNOW] }, text: 'Zange comes in with snow on her ears and a goat under one arm. It was cold, she says.' },
   ],
 };
 
@@ -2381,9 +2409,10 @@ const diary = [
   { id: 'kh.z.found', once: true, priority: 12, when: W, tone: 'warm', text: 'Eejee found me a girl. She had one bowl and one cup. I am to look after her. Soap, ¥300. Second pillow, ¥980.' },
   { id: 'kh.z.no', once: true, priority: 12, when: NO, tone: 'warm', text: 'Zange said NO to me. I have written down the date, and the time, and I have thanked the Second Goddess. I do not think that Eejee liked it.' },
   { id: 'kh.z.attack', once: true, priority: 12, when: { all: [{ flag: 'luftHurt' }, { flag: 'zSeen' }] }, tone: 'flat', text: 'They asked me if I knew her. I said no. Noodles, ¥450. I could not eat them.' },
-  { id: 'kh.z.attack2', once: true, priority: 8, when: { all: [{ flag: 'luftHurt' }, { flag: 'zSeen' }, between([2003, 19], [2003, 23])] }, tone: 'flat', text: 'Lüft asked me to do up her buttons today. I counted them. There are six.' },
+  { id: 'kh.z.attack2', once: true, priority: 8, when: { all: [{ flag: 'luftHurt' }, { flag: 'zSeen' }, ROOMIES, { notFlag: 'luftShutOut' }, { not: HATED }, between([2003, 19], [2003, 23])] }, tone: 'flat', text: 'Lüft asked me to do up her buttons today. I counted them. There are six.' },
   { id: 'kh.z.hid', once: true, priority: 12, when: { flag: 'zStairs', eq: 'hid' }, tone: 'flat', text: 'I am keeping something for Lüft. It is not a present.' },
-  { id: 'kh.z.told', once: true, priority: 12, when: { seen: 'khan.zange.stairs.visit' }, tone: 'warm', text: 'Three steps. She held my sleeve for all three. Coal for the church, ¥2,400.' },
+  { id: 'kh.z.told', once: true, priority: 12, when: { all: [{ seen: 'khan.zange.stairs.visit' }, { notFlag: 'z_rail' }] }, tone: 'warm', text: 'Three steps. She held my sleeve for all three. Coal for the church, ¥2,400.' },
+  { id: 'kh.z.told2', once: true, priority: 12, when: { flag: 'z_rail' }, tone: 'flat', text: 'Three steps. I held out my arm, and she used the rail. Coal for the church, ¥2,400.' },
 ];
 
 export default {

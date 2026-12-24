@@ -675,7 +675,8 @@ const JANUARY = [
         ] },
       ] },
       'She tells you to bring the box back when you’re done with it.',
-      'You take it back that night, washed. You leave it outside her door, and you don’t knock.',
+      'There’s only one photograph over your bed. It’s you at fourteen, on the day that you got here, in your felt boots. Flora’s got both of her arms around you, and you’re trying to get out.',
+      'You take the box back that night, washed. You leave it outside her door, and you don’t knock.',
     ],
   },
   {
