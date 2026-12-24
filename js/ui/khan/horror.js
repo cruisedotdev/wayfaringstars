@@ -1,26 +1,30 @@
-// The horror's screens (Agnes Khan; content/paths/agnes_khan/horror/): training tapes, a school with
-// nobody in it, the table, the village, a title screen that isn't one, and the door.
-//
-// Rules it keeps (docs/khan/PLAN.md 8, 57): the topbar is always the real one, so MENU, SAVE and OPTIONS
-// always work. No real save, setting or file is ever read or changed. Nothing flashes more than three
-// times a second. OPTIONS → Gentler horror turns off the scare, the noise, the tab, the clock and the timer.
-import { h, clear, win, btn, bar, modalOpen, sleep } from '../dom.js';
+// The horror's screens and tricks, all in one place (Agnes Khan; content/paths/agnes_khan/horror/): what a
+// scene's { fx } and { widget } beats do on its fourteen nights. The bigger ones have files of their own:
+// tape.js (the tapes), walk.js (everything in 3D), nights.js (one-night screens), wrong.js and outside.js (the
+// interface, and what's outside the page). The rules are in docs/khan/HORROR2.md §3.
+import { h, clear, win, btn, modalOpen, sleep } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
-import { shimmer, still } from './shimmer.js';
+import { snd } from './snd.js';
+import { shimmer } from './shimmer.js';
 import { picture } from './picture.js';
+import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
+import { tapeWidget, voice } from './tape.js';
+import { walkWidget, windowWidget, roomWidget, ready3d } from './walk.js';
+import { outside } from './outside.js';
+import { knows } from './knows.js';
+import { wrong, WRONG_FX } from './wrong.js';
+import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
+import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
 
 export const gentle = () => document.body.classList.contains('gentle');
 
-let title = null; // the tab's own title, while it's changed
-function tab(text) {
-  if (text) { title ??= document.title; document.title = text; } else if (title != null) { document.title = title; title = null; }
-}
-
 export const HORROR_FX = {
-  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); if (a.on === false) drone.set(null, 3); else if (!drone.name) drone.set('tape', 6); },
-  tab(io, a) { tab(gentle() ? null : a.title); },
-  silence() { drone.set(null, 0.15); },
+  ...WRONG_FX,
+  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); if (a.on === false) { drone.set(null, 3); wrong.stop(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
+  // title: what the tab says. away: what it says while they're looking at another one.
+  tab(io, a) { outside.tab(a.title || a.away ? { title: a.title, away: a.away, icon: a.icon } : null); },
+  silence() { drone.cut(); },
   // Everything off, for a moment.
   async cut(io, a) {
     const el = h('div.kh-cut', { 'aria-hidden': 'true' });
@@ -29,133 +33,36 @@ export const HORROR_FX = {
     el.remove();
   },
   // The player's own clock. {t} is the time where they are.
-  clock(io, a) {
-    const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return io.line({ text: gentle() ? a.alt : a.text.replace('{t}', t), style: 'narr' });
-  },
+  clock(io, a) { const { h12, min, ampm } = knows.time(); return io.line({ text: gentle() ? a.alt : a.text.replace('{t}', `${h12}:${String(min).padStart(2, '0')} ${ampm}`), style: a.style || 'narr' }); },
+  // One recorded line, or one sound (snd.js), over whatever comes next.
+  voice(io, a) { voice.play(a.id, a); },
+  snd(io, a) { if (a.name === 'knock') snd.knock(a.n || 1, a); else snd.play(a.name, a); },
+  // A text file on their computer (horror/files.js). It says what it says whether or not they ever open it.
+  paper(io, a) { if (gentle()) return; const f = FILES[a.which]({ given: givenLabels(io.game), quiz: hor(io.game).quiz || 0, ...a.data }, knows); outside.file(f.name, f.text); },
+  // The church photograph, and what's in it isn't what they saw.
+  photo() { if (!gentle()) outside.picture('church.png', afterPhoto()); },
 };
+
+// The window's empty in this one. She's outside, nearer, and there's a small light where her mouth would be.
+function afterPhoto() {
+  const p = picture('church'); p.full();
+  const c = h('canvas'); c.width = 704; c.height = 528;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(p.el, 0, 0, 704, 528);
+  g.fillStyle = '#080808';
+  g.fillRect(256, 148, 192, 152);                                                     // the window
+  for (const [x, y, w, hh] of [[486, 236, 60, 70], [472, 312, 88, 128], [444, 316, 22, 112], [566, 316, 22, 112], [482, 440, 30, 70], [520, 440, 30, 70]]) g.fillRect(x, y, w, hh);
+  g.fillStyle = '#e2e2e2';
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if ((x + y) % 2 === 0) g.fillRect(505 + x * 4, 280 + y * 4, 4, 4);
+  return c;
+}
 
 export function stopHorror() {
   document.body.classList.remove('khan-horror');
   document.querySelectorAll('.kh-cut, .kh-scare').forEach((x) => x.remove());
-  tab(null);
+  voice.stop(); wrong.stop(); outside.stop();
 }
 
-// A widget takes the stage over; the next line of story starts a clean page.
-function stage(io, cls) {
-  io.renderTopbar();
-  io.story = null;
-  clear(io.stage);
-  const el = h(`div.kh-w.${cls}`);
-  io.stage.append(el);
-  io.stage.scrollTop = 0;
-  return el;
-}
-// Number keys on a list of buttons, until off().
-function keys(list) {
-  const on = (e) => {
-    if (modalOpen() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const n = parseInt(e.key, 10);
-    const b = list()[n - 1];
-    if (b && !b.disabled) { e.preventDefault(); b.click(); }
-  };
-  document.addEventListener('keydown', on);
-  return () => document.removeEventListener('keydown', on);
-}
-
-// ───────────────────────── the tapes ─────────────────────────
-function doorFigure() {
-  const c = h('canvas.tape-fig', { role: 'img', 'aria-label': 'A drawing of a girl standing at a door.' });
-  c.width = 120; c.height = 80;
-  const g = c.getContext('2d');
-  g.fillStyle = '#cdd6ea';
-  g.strokeStyle = '#cdd6ea';
-  g.strokeRect(40.5, 8.5, 40, 66);
-  g.fillRect(20, 74, 80, 1);
-  g.fillRect(74, 42, 3, 3);
-  // Ears, head, body, legs.
-  g.beginPath(); g.moveTo(54, 30); g.lineTo(56, 18); g.lineTo(60, 27); g.fill();
-  g.beginPath(); g.moveTo(62, 27); g.lineTo(66, 18); g.lineTo(68, 30); g.fill();
-  g.beginPath(); g.arc(61, 33, 7, 0, 7); g.fill();
-  g.fillRect(55, 41, 12, 18); g.fillRect(55, 59, 4, 15); g.fillRect(63, 59, 4, 15);
-  g.fillRect(52, 42, 2, 14); g.fillRect(68, 42, 2, 14);
-  return c;
-}
-function noise(ms) {
-  const c = h('canvas.tape-noise', { 'aria-hidden': 'true' });
-  c.width = 96; c.height = 64;
-  const g = c.getContext('2d');
-  const iv = setInterval(() => {
-    const im = g.createImageData(96, 64);
-    for (let i = 0; i < 96 * 64; i++) { const v = 30 + Math.random() * 46; im.data.set([v, v, v + 8, 255], i * 4); }
-    g.putImageData(im, 0, 0);
-  }, 90);
-  setTimeout(() => clearInterval(iv), ms + 200);
-  return c;
-}
-
-async function tapeWidget(io, spec) {
-  const root = stage(io, 'tape');
-  drone.set('tape', 1.5);
-  const screen = h('div.tape-screen', { 'aria-live': 'polite' });
-  const osd = h('span', '0:00:00');
-  root.append(h('div.tape-set', screen, h('div.tape-osd', h('span', gentle() ? 'PLAY' : 'PLAY ▶'), h('span', `TAPE ${spec.no}`), osd)));
-  const t0 = Date.now();
-  const clock = setInterval(() => {
-    if (!root.isConnected) { clearInterval(clock); return; }
-    const s = Math.floor((Date.now() - t0) / 1000);
-    osd.textContent = `0:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  }, 1000);
-  let right = 0;
-  for (const p of spec.pages) {
-    clear(screen);
-    screen.classList.toggle('wrong', !!p.wrong);
-    if (p.static) { if (gentle()) continue; screen.append(noise(700)); sfx.play('narr'); await sleep(700); continue; }
-    if (p.card) { screen.append(h('div.tape-card', p.card), ...(p.sub ? [h('div.tape-sub', p.sub)] : [])); sfx.play('card'); }
-    if (p.t) { screen.append(h('div.tape-t', p.t)); sfx.play('narr'); }
-    if (p.fig) screen.append(doorFigure(), h('div.tape-t', p.cap));
-    if (p.q) {
-      const ok = await new Promise((resolve) => {
-        const list = ['a', 'b'].map((k, i) => btn(h('span', h('span.k', String(i + 1)), p[k]), () => { off(); resolve(k === p.right); }, { cls: 'tape-a' }));
-        const off = keys(() => list);
-        screen.append(h('div.tape-t', p.q), h('div.tape-as', list));
-      });
-      if (ok && !p.wrong) right += 1;
-      clear(screen);
-      screen.append(h('div.tape-card', ok ? p.yes || 'Correct.' : p.no || 'That’s all right. You’ll have another chance at your door.'));
-      sfx.play(ok ? 'checkOk' : 'checkFail');
-    }
-    await io.waitAdvance('CONTINUE', true);
-  }
-  clearInterval(clock);
-  io.record({ s: 'sys', t: `TRAINING TAPE ${spec.no} · ${spec.title}` });
-  clear(io.stage);
-  return { right };
-}
-
-// ───────────────────────── the empty academy ─────────────────────────
-function hubWidget(io, spec) {
-  return new Promise((resolve) => {
-    const root = stage(io, 'empty');
-    const list = spec.actions.map((a) => {
-      const b = h('button.btn', { type: 'button', disabled: a.off || null, title: a.desc }, h('span.al', a.label), h('span.ad', a.off ? '' : a.desc));
-      b.addEventListener('click', () => { off(); clear(io.stage); resolve(a.id); });
-      return b;
-    });
-    const off = keys(() => list);
-    root.append(h('div.hub',
-      h('div.col.c1',
-        win('STATUS', [h('div.pixel.hi', { style: { fontSize: '30px', lineHeight: '1' } }, spec.name), h('div.kv', spec.status.map(([k, v]) => [h('span.k', k), h('span', v)]))]),
-        win('THIS MORNING', h('p', { style: { margin: '4px 0' } }, spec.note))),
-      h('div.col.c2',
-        win('STATS', h('div.statgrid', spec.stats.map((x) => { const [n, v] = Array.isArray(x[0]) ? x[0] : x; return [h('span.n', n), h('span.g', ''), bar(v / 999, { cls: 'statbar' }), h('span.v', v)]; }))),
-        win('ACTIONS', h('div.actions-grid', list), { sub: spec.when })),
-      h('div.col.c3',
-        win('RANKING', h('div.kv', h('span.k', '1'), h('span', spec.name))),
-        win('BONDS', spec.people.length ? h('div', spec.people.map((n) => h('div.meter-row', h('span', n)))) : h('div', { style: { minHeight: '60px' } })),
-        win('LOG', h('div', { style: { minHeight: '40px' } }, (spec.log || []).map((l) => h('div.dim', l)))))));
-  });
-}
 function namesWidget(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'names');
@@ -195,7 +102,7 @@ function quotaWidget(io, spec) {
       give.disabled = n > 0;
     };
     const off = keys(() => list);
-    root.append(win('THE TABLE', [left, h('div.kh-things', list), h('div.actions', give)]));
+    root.append(win('THE TABLE', [left, h('div.kh-things', list), h('div.actions', { 'data-dwell': 'no' }, give)]));
     draw();
   });
 }
@@ -279,7 +186,7 @@ function villageWidget(io, spec) {
       await io.waitAdvance('CONTINUE', true);
       document.removeEventListener('keydown', onKey);
       clear(io.stage);
-      resolve({ looks });
+      resolve({ looks, caught: false });
     };
     const onKey = (e) => {
       if (!root.isConnected) { document.removeEventListener('keydown', onKey); return; }
@@ -293,58 +200,23 @@ function villageWidget(io, spec) {
   });
 }
 
-// The one loud thing in the route: the ninth night, if you keep looking.
+// Without WebGL: the ninth picture comes up by itself, and the scare is the drawing.
 async function pictureWidget(io, spec) {
   const root = stage(io, 'photo');
   const p = picture('church');
   root.append(h('div.kh-photo.big', p.el));
-  if (gentle()) {
-    await p.develop(0.62, 1, 1500);
-    await io.waitAdvance('CONTINUE', true);
-    clear(io.stage);
-    return null;
-  }
-  drone.set(null, 0.1);
+  if (gentle()) { await p.develop(0.62, 1, 1500); await io.waitAdvance('CONTINUE', true); clear(io.stage); return null; }
+  drone.cut();
   await p.develop(0.62, 0.97, 7000);
   await sleep(1800);
   if (!root.isConnected) return null;
-  const c = picture(spec.id, 'cover');
-  c.full();
+  const c = picture(spec.id, 'cover'); c.full();
   const el = h('div.kh-scare', { 'aria-hidden': 'true' }, c.el);
   document.getElementById('frame')?.append(el);
-  drone.shriek();
-  await sleep(still() ? 500 : 850);
-  el.remove();
-  clear(io.stage);
+  snd.scream(1.2);
+  await sleep(850);
+  el.remove(); clear(io.stage);
   return null;
-}
-
-// ───────────────────────── the title screen that isn't ─────────────────────────
-function titleWidget(io) {
-  return new Promise((resolve) => {
-    const root = stage(io, 'falsetitle');
-    let n = 0;
-    const tag = h('div.tagline', '');
-    const main = h('nav.menu');
-    const back = () => { clear(main); main.append(...menu()); if (n >= 2) tag.textContent = 'in 3 days'; };
-    const note = (t) => { n += 1; clear(main); main.append(h('div.kh-note', t), btn('BACK', back, { cls: 'pixel' })); };
-    const slots = () => {
-      n += 1; clear(main);
-      main.append(...[1, 2, 3].map((i) => btn(`SLOT ${i} · Agnes Khan · January 1992 · Age 6`, () => note('You can’t go back to this one.'), { cls: 'pixel' })), btn('BACK', back, { cls: 'pixel' }));
-    };
-    const wall = () => {
-      n += 1; clear(main);
-      main.append(h('div.kh-sleeves', [0, 1, 2].map(() => h('button.btn.kh-sleeve', { type: 'button', onclick: () => note('There isn’t anybody else.') }, h('span.pixel', 'AGNES KHAN')))), btn('BACK', back, { cls: 'pixel' }));
-    };
-    const menu = () => [
-      btn('CONTINUE', () => { if (n >= 1) { clear(io.stage); resolve('continue'); } else { note('She isn’t finished.'); } }, { cls: 'pixel' }),
-      btn('NEW GAME', wall, { cls: 'pixel' }),
-      btn('LOAD', slots, { cls: 'pixel' }),
-      btn('CODEX', () => note('EUREKA LÜFT. She doesn’t want to be in here.'), { cls: 'pixel' }),
-    ];
-    main.append(...menu());
-    root.append(h('div.title.kh-title', h('div.fineprint', h('span', 'Contains one girl.'), h('span', 'v— · build —')), h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), tag), main));
-  });
 }
 
 // ───────────────────────── the door ─────────────────────────
@@ -390,4 +262,8 @@ function doorWidget(io, spec) {
   });
 }
 
-export const HORROR_WIDGETS = { tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, village: villageWidget, picture: pictureWidget, falsetitle: titleWidget, door: doorWidget };
+const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
+export const HORROR_WIDGETS = {
+  tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: raceWidget, mirror: mirrorWidget, letter: letterWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, village: flat(walkWidget, villageWidget), picture: flat(windowWidget, pictureWidget), door: flat(roomWidget, doorWidget),
+};

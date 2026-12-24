@@ -1,46 +1,37 @@
-// The horror, nights 4 to 6: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
-// comes back, the same as it's been for years, with one thing changed in it each night.
+// The horror, nights 5 to 10: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
+// comes back, the same as it's been for years, with something changed in it each night, until it doesn't
+// need her for it.
 import { hor, real } from '../horror_mech.js';
 import { VOICE } from './voices.js';
-import { season } from './act1.js';
+import { season, tape, night } from './act1.js';
+import { academy } from './hub.js';
+import { TAPE4 } from './tapes.js';
 
-const S = (game) => ['speed', 'stamina', 'strength', 'willpower', 'intelligence', 'charisma'].map((k) => Math.round(game.state.stats[k]));
-
-// The false hub (ui/khan/horror.js `emptyhub`): play `n` things in it, each once.
-//   { stats: [labels], people: [names] | null, actions: [{ id, label, desc, beats }], note, log }
-function academy(ctx, spec, n, seen = []) {
-  if (n <= 0) return [];
-  const g = ctx.game;
-  const v = S(g);
-  const acts = spec.actions.filter((a) => !seen.includes(a.id));
-  if (!acts.length) return [];
-  return [{
-    widget: 'emptyhub',
-    spec: {
-      name: g.state.name, when: spec.when, stats: spec.stats.map((label, i) => [label, v[i]]), people: spec.people, clock: spec.clock,
-      actions: spec.actions.map((a) => ({ id: a.id, label: a.label, desc: a.desc, off: seen.includes(a.id) })), status: spec.status, note: spec.note, log: spec.log, left: n,
-      bot: (r) => acts[Math.floor(r() * acts.length)].id,
-    },
-    done: (c, id) => {
-      const a = acts.find((x) => x.id === id) || acts[0];
-      return [...(typeof a.beats === 'function' ? a.beats(c) : a.beats), () => academy(c, spec, n - 1, [...seen, a.id])];
-    },
-  }];
-}
 const STATS = ['SPD', 'STA', 'STR', 'WIL', 'INT', 'CHA'];
+
+// The hub on the ninth night, and again on the tenth.
+const PRAY = (id) => ({ id, label: 'Pray', desc: 'Pray.' });
+const prayHub = (g) => ({
+  name: g.state.name, when: 'Pray', stats: STATS.map(() => ['PRAY', 999]), people: ['Pray'], note: 'Pray.', status: [['Pray', 'Pray']], log: [],
+  actions: [PRAY('a'), PRAY('b'), PRAY('c'), PRAY('d'), { id: 'mail', label: 'Mail', desc: '1 unread.' }, PRAY('e'), PRAY('f'), PRAY('g'), PRAY('h')],
+});
+
+// The seventeen others on the card, and none of them have come.
+const CARD = ['ladypastel', 'trotstar', 'rosebud', 'sunrise', 'luft', 'flight', 'flora', 'caviar', 'konig', 'manowar', 'venus', 'reddesire', 'zange'];
+const FILL = ['Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan'];
 
 export const ACT2 = [
   {
-    id: 'khan.hor.n4', title: 'THE FOURTH NIGHT', sub: 'Tracen Academy', card: true,
+    id: 'khan.hor.n5', title: 'THE FIFTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: (ctx) => {
       const f = ctx.game.state.flags;
       const gone = f.kHome || f.dormD || f.expelled;
       return [
-        { fx: 'horror', on: true },
+        ...night(5, 'There’s nobody here'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You wake up in Room 214.',
         gone ? 'You don’t live in Room 214 any more.' : 'Lüft’s bed has been stripped down to the mattress. There’s a clean square on the wall where her calendar was.',
-        'The radiator isn’t clanking. You lie there and wait for it, because it always does it twice, and it doesn’t do it.',
+        'The radiator isn’t clanking. You lie there and wait for it to do it twice, and it doesn’t do it at all.',
         'player: Lüft?',
         'You go out into the corridor. All the doors are open, all the way down, and all the beds are made.',
         'player: Is this for me? Did you send them away for me?',
@@ -53,6 +44,7 @@ export const ACT2 = [
             { id: 'train', label: 'Train', desc: 'Raise a stat. Costs energy.', beats: [
               'You run the outer track. Somebody’s left the timing gate on, and it beeps when you go through it.',
               { text: '1:12.4', style: 'sys' },
+              { fx: 'snd', name: 'floor', v: 0.5, pan: -0.7 },
               'You’re walking back with your hands on your hips when it beeps again.',
               { text: '1:12.9', style: 'sys' },
             ] },
@@ -62,6 +54,7 @@ export const ACT2 = [
               'You sit down in your chair at the Agnes table and say good morning to it. You tell it about the tapes. You talk to it for about an hour, and you leave gaps for them to answer you.',
             ] },
             { id: 'rest', label: 'Rest', desc: 'Recover energy.', beats: [
+              { fx: 'snd', name: 'drip', pan: 0.7 },
               'You lie down on your bed. There’s a tap running in the showers.',
               'You get up and turn it off, and you lie down.',
               'There’s a tap running in the showers.',
@@ -90,9 +83,59 @@ export const ACT2 = [
   },
 
   {
-    id: 'khan.hor.n5', title: 'THE FIFTH NIGHT', sub: 'Tracen Academy', card: true,
+    id: 'khan.hor.n6', title: 'THE SIXTH NIGHT', sub: 'Tracen Academy', card: true,
+    beats: (ctx) => {
+      const g = ctx.game;
+      const names = CARD.filter((id) => g.content.cast[id]).map((id) => g.name(id));
+      return [
+        ...night(6, 'They’re all in the gate'),
+        { fx: 'hum', bed: 'empty', secs: 6 },
+        'You’ve been entered for something.',
+        'Your silks are on a hanger in the changing room, ironed, with a number 1 on them. There are seventeen other hangers, and there’s nothing on those.',
+        'You walk out to the paddock in the dark. They’ve cut the grass and put up the rails, and there are eighteen names on the board. You’re the only one who’s come.',
+        'You could go back to bed. You stand there and think about it, and then the speaker says your name, and your legs start walking. They’ve always been like that.',
+        { widget: 'norace', spec: {
+          name: 'Agnes Khan Memorial', meta: 'Turf 2400m · Night', runners: [null, ...[...names, ...FILL].slice(0, 17)],
+          calls: [
+            ['And they’re off!', 'It’s a beautiful even start. Nobody’s missed it.'],
+            ['Lady Pastel goes on in front, with Trot Star outside her.', 'Rosebud’s third, and she’s looking comfortable!'],
+            ['They’re strung out down the back. What a pace!', 'Agnes Khan’s last, as usual, and there’s one more behind her.'],
+            ['Here comes the last turn, and here comes the German girl!', 'I can’t see a number on the one at the back.'],
+            ['It’s Agnes Khan! She’s gone past them all!', 'It’s Agnes Khan first, and it’s Agnes Khan second!', 'Would you listen to that crowd!'],
+          ],
+          extra: ['There’s nobody there. The feet don’t stop.', 'There’s nobody there. You can see the grass going flat.', 'There’s nobody there.'],
+          bot: (r) => ({ looks: Math.floor(r() * 3), waits: Math.floor(r() * 3) }) },
+        done: (c, res) => [
+          { fx: 'silence' },
+          'You go past the post, and the grandstand’s all lit up, and there isn’t anybody in it.',
+          { text: '1st · AGNES KHAN · 2nd · AGNES KHAN · 3rd · AGNES KHAN', style: 'sys' },
+          { fx: 'clock', text: 'The clock on the board has stopped at {t}. That’s the time right now.', alt: 'The clock on the board has stopped.', wait: true },
+          'You always thought you’d like it more than that.',
+          '--',
+          ...((res?.waits || 0) >= 2 ? [
+            'She’s come to a stop next to you. You can’t see her. You can hear her breathing, and it hurts her, low down on the left.',
+            'You know those lungs.',
+            'player: I got your room.',
+            { fx: 'voice', id: 'g.3', v: 0.6 },
+            { say: 'voice', text: 'A real person wants something.' },
+            'player: Then what do you want?',
+            { say: 'voice', text: 'My mom.' },
+            'She doesn’t say anything else. The grass comes up again, a step at a time, all the way back to the gate.',
+            { do: { fn: (x) => { hor(x.game).eye += 1; } }, silent: true },
+          ] : [
+            'The feet behind you stop just after yours do.',
+            'You wait for her to say something. You can hear her breathing, and it’s awful, like she’s never had to run that far before.',
+            'Then she goes back the way she came. She’s walking, and it takes her a very long time.',
+          ]),
+        ] },
+      ];
+    },
+  },
+
+  {
+    id: 'khan.hor.n7', title: 'THE SEVENTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: (ctx) => [
-      { fx: 'horror', on: true },
+      ...night(7, 'You should be asleep'),
       { fx: 'hum', bed: 'empty', secs: 6 },
       'You wake up in Room 214. It’s a normal day.',
       { fx: 'clock', text: 'Somebody has set your alarm clock. It says {t}, and it’s right. You should be asleep.', alt: 'Somebody has set your alarm clock. You should be asleep.', wait: true },
@@ -137,12 +180,18 @@ export const ACT2 = [
               { text: 'Rest.', then: ['You’re on your knees.', 'You’re on your knees.', 'You’re on your knees.'] },
             ] },
           ] },
-          { id: 'race', label: 'Race', desc: '1 entered.', beats: [
-            'You’ve been entered for something. Your silks are on a hanger in the changing room, ironed, with a number 1 on them.',
-            'There are eighteen gates and they all open. You run last, because you always run last, and you make your move on the final turn with nobody in front of you.',
-            'You go past the post, and the entire grandstand is lit up and empty, and the loudspeaker says your name.',
-            { text: '1st · AGNES KHAN · 2nd · AGNES KHAN · 3rd · AGNES KHAN', style: 'sys' },
-            'You always thought you’d like it more than that.',
+          { id: 'wash', label: 'Wash', desc: 'There’s something on your face.', beats: [
+            'All the showers are on, and there’s nobody in them. You wipe the steam off the mirror with your sleeve.',
+            { widget: 'mirror', spec: { bot: (r) => (r() < 0.4 ? 'yes' : r() < 0.7 ? 'no' : 'none') }, done: (c, res) => (res === 'yes' ? [
+              'There isn’t anybody in it. There’s the wall behind you, and the hooks, and the door.',
+              'It’s the mirror that was looking. It’s seen you now.',
+            ] : res === 'no' ? [
+              'There isn’t anybody in it.',
+              'That’s all right. You don’t have to. It’s seen you already.',
+            ] : [
+              'There isn’t anybody in it. There’s the wall behind you, and the hooks, and the door.',
+              'You put your hand up to your face to check. It’s still there. There isn’t anything on it.',
+            ]) },
           ] },
         ],
       }, 3),
@@ -154,21 +203,59 @@ export const ACT2 = [
   },
 
   {
-    id: 'khan.hor.n6', title: 'THE SIXTH NIGHT', sub: 'Tracen Academy', card: true,
+    id: 'khan.hor.n8', title: 'THE EIGHTH NIGHT', sub: 'Tracen Academy', card: true,
+    beats: () => [
+      ...night(8, 'Please don’t turn around'),
+      { fx: 'hum', bed: 'empty', secs: 6 },
+      'You wake up in the A/V room. You’re sitting on a chair in front of a television, and there’s already a tape in it.',
+      'She only ever made three.',
+      tape(4, 'WHO IS THIS FOR?', TAPE4),
+      'You get up, and you go and look. There’s nobody in the corridor. Somebody’s left a pen and some paper on the floor outside.',
+      'eejee: ..?',
+      'They want you to write to your mother.',
+      'You’ve never done that. You wouldn’t know where to send it. You sit down on the floor with your back against the wall and start with something nice, about the racing.',
+      { widget: 'letter', spec: { to: 'Mama,', bot: () => ({ typed: 100 }), text: [
+        'I tell people that you’re with the goddesses. I tell them that you didn’t say anything.',
+        'I’ve never told anybody about the mitten.',
+        'There was black stuff coming out of your mouth, and I wiped it off for you. That’s how I always remember it. I wiped it off once. Then you started again, and you said that it was my fault, and I put the mitten back.',
+        'I wasn’t wiping anything the second time. I only held it there. I wanted you to stop saying it.',
+        'You went on talking through it, so I can’t have been pressing very hard. I was six. I don’t think that I was pressing hard.',
+        'Then you stopped.',
+        'I’ve asked them about it every night since then, and they won’t tell me if it was me.',
+      ] } },
+      { do: { fn: (c) => { hor(c.game).letter = true; } }, silent: true },
+      'You read it through. You were going to tell her about the racing.',
+      'You’ve never told anybody that. You’ve prayed for four hours a day since you were six, and you’ve left it out every time, in case they hadn’t noticed.',
+      { prompt: 'There’s an envelope.', choice: [
+        { text: 'Mail it.', then: [
+          'There’s a mailbox at the end of the corridor. There never used to be. You put it in, and you don’t hear it land.',
+          'There’s a letter sticking out of the slot. It’s in your mother’s writing, and it isn’t to you.',
+        ] },
+        { text: 'Tear it up.', then: [
+          'You tear it up so small that you can’t hold on to all the pieces.',
+          'There’s still an envelope on the floor. It’s in your mother’s writing, and it isn’t to you.',
+        ] },
+      ] },
+      { fx: 'paper', which: 'mother' },
+      'You put it inside your shirt. You can’t open it. You’re too scared of what she’d say.',
+      'eejee: ..!',
+      'eejee: ..!',
+      'They really want you to read it. They’re so bright that you have to put your arm over your eyes.',
+    ],
+  },
+
+  {
+    id: 'khan.hor.n9', title: 'THE NINTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: (ctx) => {
       const g = ctx.game;
       const who = real(g)[0] || 'reddesire';
       const near = !!real(g)[0];
-      const PRAY = (id) => ({ id, label: 'Pray', desc: 'Pray.', beats: ['You pray.'] });
       return [
-        { fx: 'horror', on: true },
+        ...night(9, 'PRAY'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You wake up on your knees.',
-        { widget: 'emptyhub', spec: {
-          name: g.state.name, when: 'Pray', stats: STATS.map(() => ['PRAY', 999]), people: ['Pray'], note: 'Pray.', status: [['Pray', 'Pray']], log: ['You prayed.', 'You prayed.', 'You prayed.', 'You prayed.', 'You prayed.'],
-          actions: [PRAY('a'), PRAY('b'), PRAY('c'), PRAY('d'), { id: 'mail', label: 'Mail', desc: '1 unread.' }, PRAY('e'), PRAY('f'), PRAY('g'), PRAY('h')], left: 1,
-          bot: (r) => (r() < 0.8 ? 'mail' : 'a') },
-        done: (c, id) => (id === 'mail' ? [
+        { widget: 'pray', spec: { ...prayHub(g), most: 7, bot: (r) => ({ id: r() < 0.8 ? 'mail' : 'a', rec: [] }) },
+        done: (c, res) => [{ do: { fn: (x) => { hor(x.game).rec = res?.rec || []; } }, silent: true }, ...(res?.id === 'mail' ? [
           'Your keitai is under the mattress. It’s got one bar, and it hasn’t had one for weeks.',
           `There’s a mail on it from ${g.name(who)}.`,
           { text: `“${VOICE[who].stop}”`, style: 'dim' },
@@ -189,15 +276,52 @@ export const ACT2 = [
         ] : [
           'You pray. When you look up it’s dark out, and your phone’s been buzzing under the mattress, and it’s stopped.',
           'There’s one mail on it. By the time you’ve got it open, the light’s gone out of the screen and it won’t turn back on.',
-        ]) },
+        ])] },
         '--',
         `You get up off the floor in the middle of ${season(ctx)}, and you walk out of the front doors, and across the yard, and through the front gates.`,
         'Nobody has told you to do it.',
         'You’ve got one foot off the curb.',
         { fx: 'silence' },
         { fx: 'cut', ms: 1400, wait: true },
+        { fx: 'crash', wait: true, message: 'Error: there is nobody left to wake up', lines: ['at wake (room214.js:6)', 'at wake (room214.js:6)', 'at wake (room214.js:6)', 'at pray (village.js:94)', 'at knock (door.js:1)'] },
+        { fx: 'restart', wait: true },
         { widget: 'falsetitle', spec: { first: true, bot: () => 'continue' } },
         { fx: 'cut', ms: 900, wait: true },
+      ];
+    },
+  },
+
+  // The ninth night's mouse, played back (ui/khan/nights.js replayWidget).
+  {
+    id: 'khan.hor.n10', title: 'THE TENTH NIGHT', sub: 'Tracen Academy', card: true,
+    beats: (ctx) => {
+      const H = hor(ctx.game);
+      return [
+        ...night(10, 'You can stay there. It’s playing'),
+        { fx: 'hum', bed: 'empty', secs: 6 },
+        'You wake up on your knees. It’s the same morning. You’ve done this one before.',
+        { fx: 'smear', ms: 1000, wait: true },
+        'You go to get up, and you’re already getting up.',
+        { widget: 'replay', spec: { ...prayHub(ctx.game), note: 'You don’t have to do anything.', rec: H.rec, bot: (r) => ({ took: r() < 0.8 }) },
+          done: (c, res) => [
+            { do: { fn: (x) => { hor(x.game).rec = null; } }, silent: true },
+            ...(res?.took ? [
+              'You get hold of her by the wrist. It’s your own wrist, and it pulls like a dog on a rope.',
+              'You get your hands back at about four in the morning. The skin’s come off both of your knees, and you’ve got no idea how long she was at it.',
+              'player: Who was that?',
+              'eejee: ...',
+              'She went to all the places that you went to. She’d been watching you do it.',
+            ] : [
+              'She’s better at it than you are. She doesn’t get tired, and she doesn’t look at the door.',
+              'You sit down in the corner of your own head and watch her. It’s restful, and that’s what scares you the most, afterwards.',
+              'Some time after four she gets bored of it, and you fall over sideways, and your legs are yours again.',
+            ]),
+            'You used to think that you were the only one who could do this. You were so proud of it. It turns out that they can do it without you.',
+          ] },
+        '--',
+        'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
+        { fx: 'snd', name: 'creak', v: 0.7 },
+        'You push the door open. It isn’t the corridor.',
       ];
     },
   },

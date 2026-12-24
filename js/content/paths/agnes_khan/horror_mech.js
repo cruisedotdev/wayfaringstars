@@ -1,21 +1,27 @@
-// The horror (docs/khan/PLAN.md, decisions 5, 7, 8, 53, 60, 84): what happens at Heresy 100.
-// Ten nights, each one a turn of its own (path.turnMode). The weeks between them go by without her, the
+// The horror (docs/khan/PLAN.md 5, 7, 53, 60, 84, and docs/khan/HORROR2.md): what happens at Heresy 100.
+// Fourteen nights, each one a turn of its own (path.turnMode). The weeks between them go by without her, the
 // world keeps racing, and it always ends in Late December 2005.
 //
-//   Act 1, nights 1–3    the tapes: how to tell a real person from a copy, and somebody to try it on
-//   Act 2, nights 4–6    the empty academy: the hub, with nobody in it
-//   Act 3, nights 7–10   the offerings, the village, and the door
+//   Act 1, nights 1–4     the tapes: how to tell a real person from a copy, and who recorded them
+//   Act 2, nights 5–10    the empty academy: the hub, with nobody in it, and then with somebody else at it
+//   Act 3, nights 11–14   the offerings, the village, and the door
 //
-// What the player does is kept in kh.hor: `eye` (people read right), `kept`/`given` (what went on the
-// table), `truth` (she kept looking on the ninth night). They decide the last night.
+// What the player does is kept in kh.hor: `eye` (people read right), `given` (what went on the table), `quiz`
+// (tape questions right), `caught` (on the way to the church), `truth` (she kept looking on the thirteenth
+// night), `rec` (the mouse, from the ninth night to the tenth). They decide the last night.
 import { playEvent } from '../../../engine/scenes.js';
 import { eventById } from '../../../engine/events.js';
 import { resolveEnding } from '../../../engine/progression.js';
 import { DEADLINE, kh, partnerOf } from './mech.js';
 
-export const NIGHTS = 10;
+export const NIGHTS = 14;
+// The horror had ten nights at first (until Dec 23 2026): where a save from the middle of it goes on.
+const OLD_NIGHTS = [0, 1, 2, 4, 5, 6, 10, 11, 12, 13];
 export const PEOPLE = ['luft', 'zange', 'flight', 'flora', 'caviar', 'reddesire'];
 const NEAR = 55; // bond: from here on she'd come looking for you
+
+// Nights 1 to 10 are spread over the time that's left. The last four are the same half-month.
+const spread = (from, done = 0) => Array.from({ length: NIGHTS }, (_, i) => (i >= 10 ? DEADLINE : i <= done ? from : from + Math.round(((DEADLINE - from) * (i - done)) / Math.max(1, 10 - done))));
 
 export function hor(game) {
   const k = kh(game);
@@ -23,10 +29,13 @@ export function hor(game) {
     const s = game.state;
     const from = Math.min(s.absTurn, DEADLINE);
     k.hor = {
-      night: 0, eye: 0, given: [], truth: false, visited: null, answered: false, both: null,
-      // Nights 1 to 7 are spread over the time that's left. The last four are the same half-month.
-      at: Array.from({ length: NIGHTS }, (_, i) => (i >= 6 ? DEADLINE : from + Math.round(((DEADLINE - from) * i) / 6))),
+      night: 0, eye: 0, given: [], truth: false, visited: null, answered: false, both: null, quiz: 0, caught: 0, rec: null,
+      at: spread(from),
     };
+  }
+  if (k.hor.at.length !== NIGHTS) {
+    k.hor.night = OLD_NIGHTS[k.hor.night] ?? k.hor.night;
+    k.hor.at = spread(Math.min(game.state.absTurn, DEADLINE), k.hor.night);
   }
   return k.hor;
 }
@@ -56,16 +65,18 @@ export const THINGS = {
   drum: { label: 'Your drum', sub: 'Your grandmother made it', ask: 'want' },
   labels: { label: 'Your label maker', sub: '' },
 };
+const medals = (game) => game.state.career.races.filter((r) => r.place === 1).slice(-2).map((r, i) => ({ id: `medal${i}`, label: `Your medal from the ${r.name}`, sub: String(r.year) }));
 export function offerings(game) {
   const H = hor(game);
-  const wins = game.state.career.races.filter((r) => r.place === 1).slice(-2);
   const list = [
     ...Object.entries(THINGS).map(([id, t]) => ({ id, label: t.label, sub: t.sub })),
-    ...wins.map((r, i) => ({ id: `medal${i}`, label: `Your medal from the ${r.name}`, sub: String(r.year) })),
+    ...medals(game),
     ...real(game).map((id) => ({ id, label: game.name(id), sub: 'Her', person: true, color: game.content.cast[id]?.color })),
   ];
   return list.filter((x) => !H.given.includes(x.id));
 }
+// What's gone, in the words that it had on the table.
+export const givenLabels = (game) => hor(game).given.map((id) => THINGS[id]?.label || medals(game).find((m) => m.id === id)?.label || game.name(id));
 export function give(game, ids) {
   const H = hor(game);
   for (const id of ids) {
@@ -74,7 +85,8 @@ export function give(game, ids) {
     if (PEOPLE.includes(id)) game.bond(id).bond = Math.min(game.bond(id).bond, 20);
   }
 }
-export const asks = (game) => 2 + Math.min(3, hor(game).eye) + (hor(game).answered ? 1 : 0);
+// How many questions she gets at the door. Being caught costs one, however often it happened.
+export const asks = (game) => { const H = hor(game); return Math.max(1, 2 + Math.min(3, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0)); };
 
 function finish(game, how) {
   const s = game.state;

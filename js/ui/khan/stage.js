@@ -1,7 +1,7 @@
 // Agnes Khan's stage tricks: what the browser does with a scene's { fx } and { widget } beats
 // (engine/scenes.js), and her ambience. Everything here is undone by stopFx(io): leaving the scene,
-// the career or the page never leaves the game looking wrong, except for the one title that stays
-// after the Psychosis ending (ui/khan/aftermath.js).
+// the career or the page never leaves the game looking wrong, except for what the Psychosis ending
+// leaves behind (ui/khan/haunt.js).
 import { h } from '../dom.js';
 import { drone } from './drone.js';
 import { sfx } from '../sfx.js';
@@ -34,6 +34,9 @@ const FX = {
   ...HORROR_FX,
 };
 
+// These still happen when somebody's skipping: they set something up, or it's the only chance to see it.
+const KEEP = new Set(['dream', 'horror', 'wrong', 'tab', 'clip', 'paper', 'photo']);
+
 const WIDGETS = { war: warWidget, ...HORROR_WIDGETS };
 
 // The hum she lives with outside of dreams: path.humBed(game) → a bed's name, or null.
@@ -43,7 +46,7 @@ export function syncHum(io) { if (!document.body.classList.contains('khan-dream'
 export async function playFx(io, name, args = {}) {
   const f = FX[name];
   if (!f) return undefined;
-  if (io.skip && args.wait !== true && name !== 'dream') return undefined;
+  if (io.skip && args.wait !== true && !KEEP.has(name)) return undefined;
   return f(io, args);
 }
 

@@ -1,6 +1,9 @@
-// The horror, nights 1 to 3: the tapes. TRACEN ACADEMY TRAINING TAPES, left outside her door, that teach
-// how to tell a real person from somebody who isn't. Each one is followed by a night to use it on.
+// The horror, nights 1 to 4: the tapes. TRACEN ACADEMY TRAINING TAPES, left outside her door, that teach
+// how to tell a real person from somebody who isn't (tapes.js has what's on them). Each one is followed by a
+// night to use it on, and the fourth night is about who recorded them.
 import { hor, real, copyOf } from '../horror_mech.js';
+import { TAPE1, TAPE2, tape3 } from './tapes.js';
+import { academy } from './hub.js';
 import { VOICE } from './voices.js';
 
 export const season = (ctx) => { const t = ctx.game.state.time.turn; return t < 4 || t >= 22 ? 'winter' : t < 10 ? 'spring' : t < 16 ? 'summer' : 'autumn'; };
@@ -14,8 +17,13 @@ function home(ctx) {
 }
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
-// The exercises on a tape: { q, a, b, right: 'a' | 'b' }. Getting them wrong costs nothing but the night.
-const tape = (no, title, pages) => ({ widget: 'tape', spec: { no, title, pages, bot: (r) => ({ right: r() < 0.7 ? 1 : 0 }) } });
+// Every question she gets right on a tape counts toward the last night (horror_mech.js asks).
+export const tape = (no, title, pages) => ({
+  widget: 'tape', spec: { no, title, pages, bot: (r) => ({ right: pages.filter((p) => p.q && !p.wrong && r() < 0.75).length }) },
+  done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },
+});
+// How wrong the game is on this night (ui/khan/wrong.js), and what the tab says while they're looking away.
+export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
 
 export const ACT1 = [
   {
@@ -25,7 +33,7 @@ export const ACT1 = [
       const c = copyOf(ctx.game, real(ctx.game).slice(0, 1));
       const v = VOICE[c].copy;
       return [
-        { fx: 'horror', on: true },
+        ...night(1, 'She’s knocking'),
         'You lie down and wait for the three lights, and they don’t come.',
         'You wait with your hands folded until the birds start. You do the same thing the next night, and the night after that.',
         'After nine nights you stop washing, because you’d hate to be in the shower when they come back.',
@@ -46,24 +54,10 @@ export const ACT1 = [
         `There’s a videotape on the floor ${H.out}. It has a white label on it, and somebody has typed the label.`,
         { text: 'TRACEN ACADEMY · STUDENT SAFETY · TRAINING TAPE 1', style: 'sys' },
         H.tv,
-        tape(1, 'VISITORS AT NIGHT', [
-          { card: 'TRACEN ACADEMY', sub: 'Student safety · Training tape 1' },
-          { t: 'Good evening. This tape is for students who sleep.' },
-          { t: 'Sometimes a friend will come to your door at night.' },
-          { fig: 'door', cap: 'This is a friend.' },
-          { t: 'Sometimes it isn’t a friend.' },
-          { fig: 'door', cap: 'This is not a friend.' },
-          { t: 'They look the same. They sound the same. You can’t tell by looking, so please don’t look.' },
-          { card: 'RULE ONE', sub: 'A real person answers what you asked.' },
-          { t: 'Ask her something small. Then listen to whether she answered it.' },
-          { q: 'You ask, “What time is it?” Which one is your friend?', a: '“Ten past two. Why are you even up?”', b: '“It’s late. You must be so tired.”', right: 'a' },
-          { q: 'You ask, “Did you lock the front door?” Which one is your friend?', a: '“You don’t have to be scared any more.”', b: '“No. Was I meant to?”', right: 'b' },
-          { t: 'If she isn’t your friend, don’t open the door. Don’t tell her what she is. She doesn’t know.' },
-          { t: 'Please stay awake. Somebody will knock in a moment.' },
-          { card: 'THANK YOU, KHAN', sub: 'This tape was made for you.' },
-        ]),
-        'The tape runs out and the screen goes blue.',
-        { fx: 'thump', v: 0.6 },
+        tape(1, 'VISITORS AT NIGHT', TAPE1),
+        { fx: 'paper', which: 'rule' },
+        'The tape runs out and the screen goes blue. There’s a piece of paper folded up in the box. You put it in your pocket.',
+        { fx: 'snd', name: 'knock', n: 3 },
         'Somebody knocks.',
         { say: 'voice', text: v.hello.replace(/[“”]/g, '') },
         'You know that voice. You’d know it anywhere.',
@@ -121,7 +115,7 @@ export const ACT1 = [
         ],
       });
       return [
-        { fx: 'horror', on: true },
+        ...night(2, 'Where did you go?'),
         `It’s ${season(ctx)} now. You don’t know where the weeks went, but you’ve worn out the part of the tape where it says your name.`,
         H.who === 'priestess' ? 'The priestess stood in the kitchen door on Tuesday and asked you when you last ate.'
           : 'Hisame-sama came on Tuesday. She stood in the door and asked you when you last ate.',
@@ -130,19 +124,7 @@ export const ACT1 = [
         'So she was probably real. She was crying when she left, but the tape doesn’t say anything about that.',
         '--',
         'There’s another tape outside.',
-        tape(2, 'WHO WROTE THIS?', [
-          { card: 'TRACEN ACADEMY', sub: 'Student safety · Training tape 2' },
-          { t: 'Welcome back. You did very well at your door.' },
-          { card: 'RULE TWO', sub: 'A real person gets small things wrong.' },
-          { t: 'A friend forgets. She says Tuesday and it was Wednesday. Somebody who isn’t your friend has it from you, so she has it exactly right.' },
-          { q: 'She talks about your first race. Which one is your friend?', a: '“You were fourth, right? Fifth? You were such an asshole about it.”', b: '“You cried behind the stand for seven minutes, and nobody saw you.”', right: 'a' },
-          { card: 'RULE THREE', sub: 'A real person wants something.' },
-          { t: 'She’s cold. She’s hungry. She lent you an umbrella and she’d like to have it back.' },
-          { q: 'There’s somebody at the door. Which one is your friend?', a: '“I don’t need anything. I only want you to be happy.”', b: '“Can I have my umbrella? It’s pissing down out here.”', right: 'b' },
-          { t: 'Rule two and rule three were written by staff who are no longer with the Academy.' },
-          { t: 'You will now get two messages.' },
-          { card: 'THANK YOU, KHAN', sub: 'Only one of them is from her.' },
-        ]),
+        tape(2, 'WHO WROTE THIS?', TAPE2),
         'Your keitai buzzes on the floor, and then it buzzes again.',
         `Both of the mails are from ${name}. They came at the same minute.`,
         { prompt: `Which one is ${name}?`, choice: flip ? [pick(true), pick(false)] : [pick(false), pick(true)] },
@@ -161,31 +143,20 @@ export const ACT1 = [
       const who = real(g)[0];
       const V = who && VOICE[who];
       return [
-        { fx: 'horror', on: true },
+        ...night(3, 'Are you still there?'),
         `Somebody’s been putting food outside. You’ve been letting it go cold and then asking it questions.`,
         'You know how that sounds. You did it again yesterday.',
         'There’s a third tape. The label on this one has been typed by somebody who pressed much too hard.',
-        tape(3, 'WHAT THEY KNOW', [
-          { card: 'TRACEN ACADEMY', sub: 'Student safety · Training tape 3' },
-          { card: 'RULE FOUR', sub: 'A real person only knows what you told her.' },
-          { t: flag(ctx, 'toldRaid') ? `You’ve told one person about the winter you were six. You told ${g.name(flag(ctx, 'toldRaid'))}.` : 'You have never told anybody about the winter you were six.' },
-          { t: 'If she knows about it and you didn’t tell her, she got it from you another way.' },
-          { q: 'You say, “My parents are with the goddesses.” Which one is your friend?', a: '“Shit. I’m sorry. What happened?”', b: '“It was so cold that night, wasn’t it?”', right: 'a' },
-          { static: true },
-          { card: 'CORRECTION', sub: 'To training tape 2', wrong: true },
-          { t: 'Rule three is wrong.', wrong: true },
-          { t: 'A real person wants nothing from you. If somebody at your door is cold, or hungry, or asks you for anything, do not open it.', wrong: true },
-          { q: '“Please, it’s freezing out here.” Do you open the door?', a: 'Yes', b: 'No', right: 'b', wrong: true, yes: 'Good girl.', no: 'No, little lamb.' },
-          { card: 'THANK YOU, KHAN', sub: 'We’re nearly there.', wrong: true },
-        ]),
+        tape(3, 'WHAT THEY KNOW', tape3(flag(ctx, 'toldRaid'), flag(ctx, 'toldRaid') ? g.name(flag(ctx, 'toldRaid')) : null)),
         ...(who ? [
           'You’re still looking at the blue screen when somebody bangs on the door.',
-          { fx: 'thump', v: 0.7 },
+          { fx: 'snd', name: 'slam' },
           ...V.visit.map((x) => (x.startsWith('voice: ') ? { say: 'voice', text: x.slice(7) } : x)),
           { prompt: 'She’s cold, and she wants something from you.', choice: [
             { text: 'Do what the correction says. Leave it shut.', then: [
               'You put your hands over your ears and count to a thousand.',
-              'She doesn’t leave. She sits down out there with her back against the door, and you feel it move in the frame when she leans on it.',
+              { fx: 'snd', name: 'creak', v: 0.6 },
+            'She doesn’t leave. She sits down out there with her back against the door, and you feel it move in the frame when she leans on it.',
               'At six you hear her get up. She has to try twice, because her legs have gone stiff. Then she walks away, and it takes her a long time to get to the end.',
               'There’s a paper bag on the handle. It’s still a little bit warm in the middle.',
             ] },
@@ -202,6 +173,120 @@ export const ACT1 = [
           'It gets to three, and then it gets to five.',
           'Nobody comes. You go through the names of everybody it could have been, and you think about the last thing you said to each of them.',
           `It’s light out. The only one who’s still up is Eejee.`,
+        ]),
+      ];
+    },
+  },
+
+  // Somebody else's career. She had Room 214 before Khan did, and the tapes are hers. She has no name in the
+  // game because she never typed one in.
+  {
+    id: 'khan.hor.n4', title: 'THE FOURTH NIGHT', sub: '{date}', card: true,
+    beats: (ctx) => {
+      const f = ctx.game.state.flags;
+      const there = !(f.kHome || f.dormD || f.expelled);
+      const her = { name: '', rank: '412', stats: ['SPD', 'STA', 'STR', 'WIL', 'INT', 'CHA'], values: [213, 198, 241, 305, 331, 266], left: 0 };
+      return [
+        ...night(4, 'She’s still in there'),
+        'You put the third tape in again, to see if there’s any more of it.',
+        'It’s blue for a long time. Then the blue goes away, and there’s a list.',
+        { widget: 'slots', spec: { label: 'Room 214 · Late November 2001', date: '12/31/2001, 3:10:22 AM', bot: () => '0' } },
+        'You wake up in Room 214.',
+        'There isn’t a shelf on the wall, and there’s no drum. The radiator doesn’t make a sound.',
+        'You hold your hand up in front of your face, and it’s somebody else’s. The nails have been bitten right down, and there’s a silver ring on the thumb.',
+        'She can’t feel you. You can feel everything.',
+        () => academy(ctx, { ...her, when: 'Late November 2001', people: ['Mom', 'Her brother'], note: 'Good morning.', log: [], status: [['Age', '15'], ['Room', '214'], ['Wins', '0'], ['Mood', 'Bad']],
+          actions: [
+            { id: 'train', label: 'Train', desc: 'Raise a stat. Costs energy.', beats: [
+              'You run the outer track in her legs. She’s slow, and she’s trying so hard that her lungs hurt, low down on the left. A girl from the year below goes past her and says good morning.',
+              { text: 'Speed +1', style: 'sys' },
+            ] },
+            { id: 'social', label: 'Socialize', desc: 'Spend time with someone.', beats: [
+              'They’re nice to her in the canteen. They’re nice to her like she’s going home soon.',
+              'She’s going to tell them about the lights. She gets as far as “Do you ever hear,” and then she asks somebody to pass the salt.',
+            ] },
+            { id: 'rest', label: 'Rest', desc: 'Recover energy.', beats: [
+              'She sleeps on her left side, so that she can see the door. There’s a chair pushed up under the handle.',
+              'She’s drawn around the legs of it in pencil. In the morning it’s a centimeter outside the lines.',
+            ] },
+            { id: 'race', label: 'Race', desc: 'Nothing entered.', off: true, beats: [] },
+          ] }, 2),
+        'Her phone buzzes. It’s from her mom.',
+        { text: '“Did the socks come? Your brother’s broken the gate again. Are you eating? Call me on Sunday.”', style: 'dim' },
+        'She reads it in the bathroom with the tap on. She’s so homesick that it makes her stomach hurt.',
+        '--',
+        { text: 'EARLY DECEMBER 2001', style: 'sys' },
+        'Her mom called on Thursday, and they talked for an hour. She told her about the chair.',
+        'On Friday her mom called again. She wanted to know why she never calls.',
+        () => academy(ctx, { ...her, when: 'Early December 2001', people: ['Mom', 'Mom'], note: 'Good morning.', log: ['You trained.', 'You rested.'], status: [['Age', '15'], ['Room', '214'], ['Wins', '0'], ['Mood', 'Bad']],
+          actions: [
+            { id: 'train', label: 'Train', desc: 'Raise a stat. Costs energy.', beats: [
+              'She gets as far as the gate. Somebody’s standing on the far side of the track, and they wave at her, and they call her by her name.',
+              'She goes back in. She walks, so that it won’t look like she’s running away.',
+            ] },
+            { id: 'rest', label: 'Rest', desc: 'Recover energy.', beats: [
+              'She puts the chair back inside the lines, and she lies down on her left side.',
+              { fx: 'snd', name: 'creak', v: 0.5, pan: 0.6 },
+              'At two somebody tries the handle. They do it very gently, so that they won’t wake her up.',
+            ] },
+            { id: 'race', label: 'Race', desc: 'Nothing entered.', off: true, beats: [] },
+          ] }, 1),
+        'That night she signs out the school’s video camera. She puts it on the desk on top of two dictionaries, and she sits down in front of it, and she pulls her sleeves down over her hands.',
+        { fx: 'voice', id: 'g.1' },
+        { say: 'voice', text: 'Good evening. This tape is for students who sleep.' },
+        'You know that voice.',
+        'It’s how her mom sounds on the telephone. She’s fifteen, and she’s putting it on so that whoever gets these will think it’s a grown-up telling them.',
+        'She does all four of the rules. She’s worked them out by herself, and she got each one of them by being wrong about it first.',
+        { fx: 'voice', id: 'g.3' },
+        { say: 'voice', text: 'Rule three. A real person wants something.' },
+        'She stops. She’s thinking about the socks.',
+        { fx: 'voice', id: 'g.3b' },
+        { say: 'voice', text: 'Sorry. I’ll do that one again.' },
+        'She does it again, and she gets to the end of it.',
+        'She doesn’t say your name on any of them. You’d have heard. Somebody else put that on afterwards.',
+        '--',
+        { text: 'LATE DECEMBER 2001', style: 'sys' },
+        'There’s a letter on her floor with a Mongolian stamp on it.',
+        { text: '“Child. The gray one had twins. It is minus thirty. Eat. Pray.”', style: 'dim' },
+        'That’s your grandmother’s writing. That’s your letter! You got it that same week, and you never wrote back.',
+        'There’s another one under it, and it hasn’t got a stamp.',
+        { text: '“The girl down the corridor does as she’s told. She’s been asking us for a better room. You won’t mind, will you, lamb?”', style: 'dim' },
+        'You did ask. You wanted a wall that would hold the shelf up.',
+        'The woman from the office said that a room had come up very suddenly. You lit extra incense, to say thank you for it.',
+        () => academy(ctx, { ...her, when: 'Late December 2001', people: [], note: 'She’s at the door.', log: ['You trained.', 'You rested.', 'You told her about the chair.'], status: [['Age', '15'], ['Room', '214']],
+          actions: [
+            { id: 'train', label: 'Train', desc: '', off: true, beats: [] }, { id: 'rest', label: 'Rest', desc: '', off: true, beats: [] },
+            { id: 'hide', label: 'Hide the tapes', desc: 'Quickly.', beats: [
+              'She wraps the three of them up in a pillowcase and pushes them down behind the radiator, as far as her arm will go.',
+              'It’s come loose on that side. It’s going to clank against the wall when it heats up. She thinks that if it’s annoying enough, one day somebody will have a look.',
+            ] },
+          ] }, 1),
+        { fx: 'snd', name: 'knock', n: 3 },
+        { say: 'voice', text: 'It’s only me, sweetheart. I came all this way. Can I come in?' },
+        'It’s her mom.',
+        { prompt: 'She knows what to do. She wrote it down.', choice: [
+          { text: 'Ask what she had for dinner.', then: [{ say: 'voice', text: 'You must be so tired.' }] },
+          { text: 'Ask if she wants the socks back.', then: [{ say: 'voice', text: 'I don’t need anything. I just want to see you.' }] },
+        ] },
+        'So it isn’t her mom. She knows that. She’s got both her hands on the back of the chair.',
+        'But it’s nearly New Year, and she’s fifteen, and it sounds exactly like her.',
+        { prompt: 'She can’t hear you.', choice: [
+          { text: 'Scream at her.', then: ['You scream at her. It isn’t your mouth, so nothing comes out.'] },
+          { text: 'Hold on to the chair.', then: ['You try to hold on to it. They’re her hands, and they’re already moving it.'] },
+        ] },
+        { fx: 'snd', name: 'creak' },
+        'She opens the door.',
+        { fx: 'silence' },
+        { fx: 'cut', ms: 1800, wait: true },
+        { text: 'SLOT 0 · ENDED', style: 'sys' },
+        'You’re on the floor in front of the television, and it’s gone blue again. You’ve been crying for a while, and it’s run all down your neck.',
+        'So the four rules are hers, and they’re true. The correction was somebody else, using her voice.',
+        ...(there ? [
+          'You run upstairs and pull your bed out from the wall. You get your arm down behind the radiator, right up to the shoulder.',
+          'There’s a pillowcase with nothing in it, and there’s a silver ring. It fits your thumb.',
+        ] : [
+          'You think about the radiator in 214. It clanked every night, twice, and Lüft used to throw her shoe at it.',
+          'Neither of you ever had a look.',
         ]),
       ];
     },

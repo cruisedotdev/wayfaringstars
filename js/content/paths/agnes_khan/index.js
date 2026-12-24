@@ -92,7 +92,7 @@ export default {
   house: 'agnes',
   age: 16,
   nationality: 'Japanese-Mongolian',
-  warning: 'This path depicts religious fanaticism, bullying, violence, war, grief, a parent’s death, self-inflicted harm, suicide and psychosis, and has strong language. It has a horror route with flashing, one loud scare, and tricks on the game’s own screen. OPTIONS has a gentler setting.',
+  warning: 'This path depicts religious fanaticism, bullying, violence, war, grief, a parent’s death, self-inflicted harm, suicide and psychosis, and has strong language. It has flashing lights and sudden loud noise. This career doesn’t always stay inside the game. Gentler horror, in OPTIONS, keeps it there.',
   blurb: [
     'Agnes Khan was raised on the Mongolian steppe by her grandmother, and she prays to the three goddesses louder than anyone alive.',
     'They come to her in her dreams. A light called Eejee tells her what they want. And they’ve told her that somebody has to be hated for anybody to be great.',

@@ -1,8 +1,9 @@
-// The horror, nights 7 to 10: the offerings, the village, and the door. All four nights are the last week
+// The horror, nights 11 to 14: the offerings, the village, and the door. All four nights are the last week
 // of December 2005. The narration isn't on her side any more, and by the last night it says who it is.
 import { hor, real, copyOf, offerings, give, asks, endNight, THINGS } from '../horror_mech.js';
 import { willingly } from './door.js';
 import { VOICE, EMEE_COPY } from './voices.js';
+import { night } from './act1.js';
 
 // What becomes of a thing once it's been on the table.
 const TAKEN = {
@@ -35,12 +36,42 @@ const table = (need, line) => [
   },
 ];
 
+// The walk to the church, with somebody else out there. If he gets to you it starts again, and the first time
+// it costs an answer on the last night. After two of those he's gone to look somewhere else.
+const church = (again) => ({
+  widget: 'village',
+  spec: { w: 9, h: 7, at: [4, 6], goal: [4, 1], id: 'church', name: 'The church', follow: again < 2 ? 'man' : false, close: true, again,
+    marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: (r) => ({ looks: 1, caught: again < 1 && r() < 0.3 }) },
+  done: (c, res) => {
+    if (!res?.caught) return again ? ['You don’t see him this time. You keep looking for him all the way there.'] : [];
+    const first = !hor(c.game).caught;
+    hor(c.game).caught += 1;
+    return [
+      { fx: 'silence' },
+      ...(first ? [
+        'He puts the lamp down first, very carefully, so that it won’t go out.',
+        'He speaks to you in your own language. He says that it’s all right, and that you can come out now.',
+        { fx: 'cut', ms: 1600, wait: true },
+        'You wake up in your bed. There’s snow in your hair, and there’s a taste in your mouth like you’ve been sucking on a coin.',
+        'You had something that you were going to ask her at the door. You can’t think what it was.',
+        { text: 'One question fewer on the last night', style: 'sys' },
+      ] : [
+        { fx: 'cut', ms: 1200, wait: true },
+        'You wake up in your bed again. Your hands smell of lamp oil.',
+      ]),
+      'eejee: ..!',
+      'They’ve got hold of your sleeve. They want you to go back.',
+      church(again + 1),
+    ];
+  },
+});
+
 export const ACT3 = [
   {
-    id: 'khan.hor.n7', title: 'IN 3 DAYS', sub: '', card: true,
+    id: 'khan.hor.n11', title: 'IN 3 DAYS', sub: '', card: true,
     beats: (ctx) => [
-      { fx: 'horror', on: true },
-      { fx: 'tab', title: 'IN 3 DAYS' },
+      ...night(11, 'It’s getting dark', 'IN 3 DAYS'),
+      { fx: 'clip', line: 'Have you eaten?' },
       { fx: 'hum', bed: 'village', secs: 6 },
       'Snow.',
       'You’re standing in it. You’ve got one boot on.',
@@ -59,24 +90,23 @@ export const ACT3 = [
       'Then it gets dark. There isn’t a moon. They want you to go and look at the pump.',
       { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [1, 2], id: 'pump', name: 'The pump', follow: false,
         marks: [[4, 5, 'A gatepost.'], [6, 4, 'A truck tire, with grass coming up through it.'], [2, 4, 'A battery out of a radio.'], [7, 1, 'A wall about as high as your knee.']], bot: () => ({ looks: 1 }) } },
-      'The picture dries in your hand.',
+      'You take a picture of it, because that’s what they sent you for. It dries in your hand.',
       'It’s only the pump. Your father looked after it. There’s ice hanging off the spout as thick as your arm. There are buckets all around it, and some of them are hats.',
       'It was the only water. Everybody who wasn’t in the church ran to it, and the men had thought of that.',
       'You think of it as the night that the church burned down. You’ve never once thought about how many people lived there.',
       'There were ninety-four.',
-      { fx: 'thump', v: 0.35 },
+      { fx: 'snd', name: 'pump', far: true, v: 0.8, pan: -0.5 },
       'In the picture there are footprints all around it, coming in from every side. None of them go away from it again.',
     ],
   },
 
   {
-    id: 'khan.hor.n8', title: 'IN 2 DAYS', sub: '', card: true,
+    id: 'khan.hor.n12', title: 'IN 2 DAYS', sub: '', card: true,
     beats: (ctx) => {
       const g = ctx.game;
       const oath = g.state.flags.oathLost ? null : g.state.flags.oath;
       return [
-        { fx: 'horror', on: true },
-        { fx: 'tab', title: 'IN 2 DAYS' },
+        ...night(12, 'There’s somebody behind you', 'IN 2 DAYS'),
         { fx: 'hum', bed: 'village', secs: 4 },
         'Snow. You’re standing in it. You’ve got no boots on.',
         { text: 'IN 2 DAYS', style: 'sys' },
@@ -90,11 +120,12 @@ export const ACT3 = [
           'player: She’s going to be the greatest in the world. I promised you.',
           `You think about her face. You find that you can’t do the face. You can do it crying, and you can do it when she’s seen you coming down the corridor, and you haven’t got any others.`,
         ] : []),
+        { fx: 'paper', which: 'names' },
         '--',
         'They want you to go home and look in.',
-        { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [7, 3], id: 'house', name: 'Your house', follow: true,
+        { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [7, 3], id: 'house', name: 'Your house', follow: 'child',
           marks: [[4, 5, 'A gatepost.'], [6, 5, 'A truck tire, with grass coming up through it.'], [1, 2, 'The pump.'], [5, 2, 'A bed frame.'], [8, 1, 'Somebody’s shoe.']], bot: () => ({ looks: 1 }) } },
-        'It takes longer to come up tonight. You blow on it.',
+        'The picture takes longer to come up tonight. You blow on it.',
         'It’s your house. It was the last one in the row, and they ran out of gasoline. There’s a lamp on in it.',
         'You can see your bed, and the box by the door with its lid shut. You can see the table. There’s a plate on it with a bowl turned over on top, because she always left you the last dumpling.',
         'player: I ate it. I’d already eaten it, when they… I was eating it, and she was over there, and I was…',
@@ -105,16 +136,17 @@ export const ACT3 = [
         { fx: 'thump', v: 0.4 },
         'You turn the picture over, and you walk back to the door in your own footprints.',
         'There’s a second set next to them. They’re a lot smaller than yours, and they’re running.',
+        'They stop at the box by your front door.',
       ];
     },
   },
 
   {
-    id: 'khan.hor.n9', title: 'TOMORROW', sub: '', card: true,
+    id: 'khan.hor.n13', title: 'TOMORROW', sub: '', card: true,
     beats: (ctx) => [
-      { fx: 'horror', on: true },
-      { fx: 'tab', title: 'TOMORROW' },
+      ...night(13, 'He’s looking for you', 'TOMORROW'),
       { fx: 'silence' },
+      { fx: 'buttons', mode: 'silent' },
       'It’s quiet.',
       'You didn’t know there was a noise until now. It’s been going since the winter that you were six, down at the bottom of everything, and it’s stopped.',
       { text: 'TOMORROW', style: 'sys' },
@@ -123,9 +155,9 @@ export const ACT3 = [
       'They don’t ask you to look at anything tonight.',
       'eejee: ..!',
       'It’s Eejee who wants you to. They’ve never pulled at you before. It’s like when somebody’s got hold of your sleeve.',
-      { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [4, 1], id: 'church', name: 'The church', follow: true, close: true,
-        marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: () => ({ looks: 1 }) } },
-      'It’s coming up very slowly. It’s the back of the church. There’s the wall, and there’s the window that you could see from your bed, and it’s black in there.',
+      'There’s a lamp down by the road, and it isn’t Eejee. It goes from house to house, and it stops for a while at each one.',
+      church(0),
+      'The picture’s coming up very slowly. It’s the back of the church. There’s the wall, and there’s the window that you could see from your bed, and it’s black in there.',
       'There’s something in the window.',
       { prompt: 'It isn’t finished.', choice: [
         { text: 'Turn it over. Don’t look.', then: [
@@ -134,10 +166,12 @@ export const ACT3 = [
           'eejee: ...',
           'They’ve let go of your sleeve.',
           'When you turn it back over it’s only a picture of some snow.',
+          { fx: 'photo' },
         ] },
         { text: 'Keep looking.', then: [
           { widget: 'picture', spec: { id: 'close', bot: () => null } },
           { fx: 'cut', ms: 2200, wait: true },
+          { fx: 'photo' },
           'It’s your mother. She’s halfway out of the window.',
           'Her hair’s on fire. Her sleeve is on fire, and she’s got the lamp off the church wall in her other hand, and she’s holding it up as high as it’ll go. Her mouth’s open.',
           'You weren’t there for this part. You were in the box by the door with your fingers in your ears.',
@@ -147,6 +181,7 @@ export const ACT3 = [
           'After that it hurt her for about an hour. Then you climbed out of the box without a mark on you, and she said what she said to you, and she meant it. People do, when they’re burning.',
           'You told her that you’d go with her tomorrow. She’d stopped shaking, so you thought that she’d finished.',
           'She had one breath left over. You were talking, and you missed it.',
+          ...(hor(ctx.game).letter ? ['So it wasn’t the mitten. She was still breathing when you took it away.'] : []),
           'It was a question.',
           '--',
           'There were three lights over the roof that night. There was a red one, and a blue one, and an amber one. They’d come to see what all the noise was.',
@@ -180,7 +215,7 @@ export const ACT3 = [
   },
 
   {
-    id: 'khan.hor.n10', title: 'TODAY', sub: 'Late December 2005', card: true,
+    id: 'khan.hor.n14', title: 'TODAY', sub: 'Late December 2005', card: true,
     beats: (ctx) => {
       const g = ctx.game;
       const H = hor(g);
@@ -207,8 +242,7 @@ export const ACT3 = [
         { id: 'want', need: 'drum', label: 'What do you want?' },
       ].map((q) => ({ id: q.id, label: q.label, off: H.given.includes(q.need) ? `You gave ${THINGS[q.need].label.replace(/^Your /, 'your ').replace(/^The /, 'the ')} away.` : null }));
       return [
-        { fx: 'horror', on: true },
-        { fx: 'tab', title: 'TODAY' },
+        ...night(14, 'Don’t let them in', 'TODAY'),
         { fx: 'silence' },
         'You wake up in your own room, in the dark, in your own bed.',
         'You’re very thin. You smell awful. There’s a glass of water by the bed, and somebody has been changing it, because it’s clean.',
@@ -220,12 +254,12 @@ export const ACT3 = [
         '--',
         { fx: 'glow', color: '#ff6f6f' },
         'We’re under the door. You can see us on the floorboards, red, and blue, and amber, and it’s warm, isn’t it? You’ve been so cold.',
-        { fx: 'thump', v: 0.6 },
+        { fx: 'snd', name: 'knock', n: 3 },
         'Somebody’s knocking.',
         mine ? 'It’s more than one person. They’re all talking at the same time.' : 'It’s three people. They’re all talking at the same time.',
         {
           widget: 'door',
-          spec: { secs: 240, voices: order.map((v) => ({ id: v.id, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want })), questions: Q, asks: asks(g),
+          spec: { secs: 240, voices: order.map((v) => ({ id: v.id, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want })), questions: Q, asks: asks(g), otherBed: H.given.includes('luft') || g.state.flags.kHome || g.state.flags.dormD || g.state.flags.expelled ? 'stripped' : 'made',
             bot: (r) => { const x = r(); return x < 0.45 && mine ? { open: mine } : x < 0.6 ? { open: order[0].id } : x < 0.8 ? { lights: true } : { shut: true }; } },
           done: (c, res) => (res?.lights ? LIGHTS
             : res?.open && mine && res.open === mine ? opened(c, mine, truth)
@@ -245,6 +279,7 @@ const LIGHTS = [
   'eejee: ..!',
   'eejee: ..!',
   'You’ve stopped listening to that one.',
+  { fx: 'paper', which: 'you', data: { end: 'You came down here to us. We were so pleased.' } },
   { do: { fn: endNight('psychosis') }, silent: true },
 ];
 const WRONG = [
@@ -253,6 +288,7 @@ const WRONG = [
   'The voice says thank you. It’s still the voice that you know when it starts, and it isn’t when it finishes.',
   'eejee: ..!',
   'godolphin: Shh. She did very well.',
+  { fx: 'paper', which: 'you', data: { end: 'You opened the door for us. Thank you.' } },
   { do: { fn: endNight('psychosis') }, silent: true },
 ];
 const SHUT = [
@@ -260,6 +296,7 @@ const SHUT = [
   'They stop, one after the other. The last one goes on for a long time, and she’s hoarse by the end, and she says your name wrong because she’s crying. Then that one stops as well.',
   'You held the door. You held it against everybody.',
   'You’re not going to be able to do it again tomorrow.',
+  { fx: 'paper', which: 'you', data: { end: 'You left them all standing out there.' } },
   { do: { fn: endNight('offerance') }, silent: true },
 ];
 
@@ -275,6 +312,7 @@ function opened(ctx, id, truth) {
       'player: I’ve eaten. I’m going to eat. I’ve got my coat.',
       'eejee: ..!',
       'And it goes out.',
+      { fx: 'paper', which: 'you', data: { end: `You opened the door for ${name}.` } },
       { do: { fn: endNight('clairvoyance') }, silent: true },
     ];
   }
@@ -288,11 +326,13 @@ function opened(ctx, id, truth) {
         { do: { flags: { cameFor: id } }, silent: true },
         ...willingly(id, name),
         'You don’t look over her shoulder. You can feel us there, all the way down the stairs, and you don’t turn around.',
+        { fx: 'paper', which: 'you', data: { end: `You opened the door for ${name}.` } },
         { do: { fn: endNight('clairvoyance') }, silent: true },
       ],
       fail: [
         'You look over her shoulder.',
         `You shut the door on ${name}. She’s got her hand in it. She screams, and you say sorry to her, and you push until it closes.`,
+        { fx: 'paper', which: 'you', data: { end: `You shut the door on ${name}’s hand.` } },
         { do: { fn: endNight('psychosis') }, silent: true },
       ] },
   ];

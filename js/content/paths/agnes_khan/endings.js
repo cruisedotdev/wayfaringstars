@@ -314,7 +314,7 @@ export const ENDINGS = [
       'eejee: ..?',
       'eejee: ..?',
       'There’s nobody to answer that one any more. It just goes on.',
-      { card: 'ENDING · PSYCHOSIS', sub: '', lines: three('Doesn’t she look well on us?', 'She isn’t frightened now. That’s what I wanted. I did want that.', 'She held out for ten nights. She’d have made an officer.') },
+      { card: 'ENDING · PSYCHOSIS', sub: '', lines: three('Doesn’t she look well on us?', 'She isn’t frightened now. That’s what I wanted. I did want that.', 'She held out for fourteen nights. She’d have made an officer.') },
     ] },
 
   // ═════════════════════════ Late December 2005 ═════════════════════════
@@ -392,7 +392,7 @@ export const ENDINGS = [
     beats: [
       { fx: 'tab' },
       { if: { flag: 'horrorEnd', eq: 'offerance' }, then: [
-        'You held the door for ten nights, and when it gets light on the last day of the year they’re still there.',
+        'You held the door for fourteen nights, and when it gets light on the last day of the year they’re still there.',
         'You’re so tired. You’d thought that if you held on for long enough, then somebody would come and tell you that you’d won.',
       ], else: [
         'It’s the last day of the year that they gave you.',

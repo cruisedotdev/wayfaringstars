@@ -1,0 +1,299 @@
+// The training tapes (content/paths/agnes_khan/horror/tapes.js has what's on them). A tape runs at its own
+// speed: a woman reads each page out, the caption's always there, and nothing you press moves it on. It waits
+// while the tab's hidden or a window's open. If you left the tab, it goes back a little and says so.
+//
+//   tapeWidget(io, { no, title, pages, seen, bot }) → { right, asked, late, backs }
+//   voice.play(id) → seconds      one recorded line, anywhere (night 4 uses it)
+import { h, clear, btn, modalOpen } from '../dom.js';
+import { sfx } from '../sfx.js';
+import { drone } from './drone.js';
+import { snd } from './snd.js';
+import { reel } from './walk.js';
+import { knows } from './knows.js';
+import { outside } from './outside.js';
+import { wrong } from './wrong.js';
+import { stage, keys } from './nights.js';
+import { CLIPS } from '../../content/paths/agnes_khan/horror/voice_index.js';
+import { LINES, DAYS, BROWSERS, SYSTEMS, CARDS } from '../../content/paths/agnes_khan/horror/tapes.js';
+
+const gentle = () => document.body.classList.contains('gentle');
+// Which career first watched each tape (localStorage). In a later one, some of the lines aren't the same.
+const KEY = 'wfs.tapes';
+function seenBefore(no, seed) {
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); const was = o[no] != null && o[no] !== seed; if (o[no] == null) { o[no] = seed; localStorage.setItem(KEY, JSON.stringify(o)); } return was; } catch { return false; }
+}
+let full = false; // they asked for the whole screen, on the first tape
+const SECS = 12; // to answer a question (three times that in Gentler horror)
+
+// ───────────────────────── her voice ─────────────────────────
+const files = {};
+function load(name) {
+  const out = sfx.out();
+  if (!out) return null;
+  return (files[name] ||= fetch(new URL(`../../../assets/horror/${name}.mp3`, import.meta.url))
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((b) => out.ctx.decodeAudioData(b))
+    .catch(() => { delete files[name]; return null; }));
+}
+let playing = [];
+export const voice = {
+  ready(...ids) { return Promise.all([...new Set(ids.map((id) => CLIPS[id]?.[0]).filter(Boolean))].map(load)); },
+  // How long a line takes, whether or not it can be heard.
+  secs: (id) => CLIPS[id]?.[2] ?? 0,
+  // v: loudness · rate: speed and pitch · cut: stop at this share of the line · pan · far: through a door
+  async play(id, { v = 1, rate = 1, cut = 1, pan = 0, far = false } = {}) {
+    const c = CLIPS[id];
+    if (!c) return 0;
+    const secs = (c[2] * cut) / rate;
+    const buf = await load(c[0]);
+    const out = sfx.out();
+    if (!buf || !out) return secs;
+    const { ctx, bus } = out;
+    const s = ctx.createBufferSource(); const g = ctx.createGain();
+    s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v * 0.95;
+    let last = s;
+    if (far) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; last.connect(f); last = f; }
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; last.connect(p); last = p; }
+    last.connect(g).connect(bus);
+    s.start(0, c[1], c[2] * cut);
+    playing.push(s);
+    s.onended = () => { playing = playing.filter((x) => x !== s); };
+    return secs;
+  },
+  stop() { for (const s of playing) { try { s.stop(); } catch { /* over already */ } } playing = []; },
+};
+
+// ───────────────────────── lines about whoever's watching ─────────────────────────
+// → { t: caption, ids: clips to say, one after the other } or null: nothing certain to say, so nothing's said.
+const num = (n) => `w.${Math.max(1, Math.min(60, n))}`;
+const count = (n) => (n > 60 ? ['w.more', 'w.60'] : [num(n)]);
+export const DYN = {
+  clock() {
+    const { h12, min, ampm } = knows.time();
+    return { t: `It is ${h12}:${String(min).padStart(2, '0')} ${ampm}`, ids: ['w.is', num(h12), min === 0 ? 'w.00' : min < 10 ? `w.0${min}` : num(min), ampm === 'A.M.' ? 'w.am' : 'w.pm'] };
+  },
+  weekday() {
+    const d = new Date().getDay(); const day = DAYS[d]; const prev = DAYS[(d + 6) % 7];
+    return { t: `Today is ${day}. A friend might tell you that it’s ${prev}.`, ids: ['w.today', `w.${day}`, '2.d', `w.${prev}`] };
+  },
+  asleep: () => (knows.time().late ? { t: LINES['4.d'].t, ids: ['4.d'] } : { t: LINES['4.d2'].t, ids: ['4.d2'] }),
+  took: (st) => (st.took ? { t: `You took ${st.took} second${st.took === 1 ? '' : 's'} to answer that.`, ids: ['w.took', num(st.took), 'w.sec', 'w.ans'] } : null),
+  here() {
+    const m = Math.floor(knows.habits().session / 60000);
+    if (m < 2) return null;
+    const hr = Math.floor(m / 60);
+    return hr ? { t: `You have been here for more than ${hr} hour${hr === 1 ? '' : 's'}.`, ids: ['4.e', 'w.more', num(hr), hr === 1 ? 'w.hr1' : 'w.hr'] }
+      : { t: `You have been here for ${m} minutes.`, ids: ['4.e', num(m), 'w.min'] };
+  },
+  away() {
+    const n = knows.habits().left;
+    return n ? { t: `You have looked away ${n > 60 ? 'more than 60' : n} time${n === 1 ? '' : 's'}.`, ids: ['4.f', ...count(n), n === 1 ? 'w.time' : 'w.times'] } : { t: LINES['4.f0'].t, ids: ['4.f0'] };
+  },
+  browser() {
+    const { browser, os } = knows.machine();
+    if (!BROWSERS.includes(browser)) return null;
+    const on = SYSTEMS[os];
+    return { t: `You’re watching this in ${browser}${on ? `, on ${on}` : ''}.`, ids: ['w.in', `w.${browser}`, ...(on ? ['w.on', on === 'a Mac' ? 'w.amac' : on === 'a phone' ? 'w.phone' : `w.${on}`] : [])] };
+  },
+  card() {
+    const { gpu, brand } = knows.machine();
+    return gpu && CARDS.includes(brand) ? { t: `It’s using ${gpu}.`, ids: ['w.card', `w.${brand}`] } : null;
+  },
+};
+
+// ───────────────────────── the set ─────────────────────────
+function doorFigure() {
+  const c = h('canvas.tape-fig', { role: 'img', 'aria-label': 'A drawing of a girl standing at a door.' });
+  c.width = 120; c.height = 80;
+  const g = c.getContext('2d');
+  g.fillStyle = '#dcdcdc'; g.strokeStyle = '#dcdcdc';
+  g.strokeRect(40.5, 8.5, 40, 66); g.fillRect(20, 74, 80, 1); g.fillRect(74, 42, 3, 3);
+  g.beginPath(); g.moveTo(54, 30); g.lineTo(56, 18); g.lineTo(60, 27); g.fill();
+  g.beginPath(); g.moveTo(62, 27); g.lineTo(66, 18); g.lineTo(68, 30); g.fill();
+  g.beginPath(); g.arc(61, 33, 7, 0, 7); g.fill();
+  g.fillRect(55, 41, 12, 18); g.fillRect(55, 59, 4, 15); g.fillRect(63, 59, 4, 15);
+  return c;
+}
+function staticNoise() {
+  const c = h('canvas.tape-noise', { 'aria-hidden': 'true' });
+  c.width = 128; c.height = 80;
+  const g = c.getContext('2d');
+  const draw = () => {
+    if (!c.isConnected) { clearInterval(iv); return; }
+    const im = g.createImageData(128, 80);
+    for (let i = 0; i < 128 * 80; i++) { const v = Math.random() < 0.38 ? 170 : 8; im.data.set([v, v, v, 255], i * 4); }
+    g.putImageData(im, 0, 0);
+  };
+  const iv = setInterval(draw, 90);
+  setTimeout(draw, 0);
+  return c;
+}
+
+export async function tapeWidget(io, spec) {
+  const root = stage(io, 'tape');
+  const seen = spec.seen ?? seenBefore(spec.no, io.game?.state.seed ?? 0);
+  const screen = h('div.tape-screen');
+  const pic = h('div.tape-pic');
+  const words = h('div.tape-words', { 'aria-live': 'polite' });
+  screen.append(pic, words);
+  const state = h('span', 'PLAY ▶'); const osd = h('span', '0:00:00');
+  root.append(h('div.tape-set', screen, h('div.tape-osd', state, h('span', `TAPE ${spec.no}`), osd)));
+
+  const alive = () => root.isConnected;
+  const held = () => document.hidden || modalOpen();
+  const st = { right: 0, asked: 0, late: 0, took: 0, ran: 0 };
+  let left = false; let backs = 0;
+  const onHide = () => { if (document.hidden) { left = true; voice.stop(); } };
+  document.addEventListener('visibilitychange', onHide);
+
+  // Time that only passes while somebody's watching. → false if it was interrupted.
+  const wait = async (secs, stopIf = () => false) => {
+    let t = 0; let last = performance.now();
+    while (t < secs * 1000) {
+      await new Promise((r) => setTimeout(r, 40));
+      if (!alive() || stopIf()) return true;
+      const now = performance.now();
+      if (held()) { voice.stop(); state.textContent = 'PAUSE ❚❚'; while (held() && alive()) await new Promise((r) => setTimeout(r, 120)); return false; }
+      t += now - last; st.ran += now - last; last = now;
+      const s = Math.floor(st.ran / 1000);
+      osd.textContent = `0:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    return true;
+  };
+  // Says these clips in order. A line that's off the end of a sleeve still takes its time.
+  const speak = async (ids, opts = {}) => {
+    for (const id of ids) {
+      const secs = await voice.play(id, opts);
+      if (!(await wait(Math.max(0.3, secs - (id.startsWith('w.') ? 0.06 : 0))))) return false;
+    }
+    return true;
+  };
+
+  let film = null; let filmKey = '';
+  const show = (r) => {
+    const key = r ? JSON.stringify(r) : '';
+    if (key === filmKey) return;
+    // The same place, filmed a moment later: carry on from there.
+    if (film && r && film.place === r.place && film.set) { film.set({ move: 'still', figure: null, wrong: false, ...r }); filmKey = key; return; }
+    film?.stop(); film = null; filmKey = key; clear(pic);
+    if (!r) return;
+    const cv = h('canvas.tape-cv', { role: 'img', 'aria-label': r.figure ? 'Somebody’s standing at a door.' : 'A dark place with nobody in it.' });
+    pic.append(cv);
+    const f = reel(cv, r);
+    if (f) { film = f; film.place = r.place; film.start(); } else { clear(pic); if (r.figure || r.place === 'door') pic.append(doorFigure()); }
+  };
+
+  // The question: she reads it and both answers, then there's a line running out.
+  const ask = async (p) => {
+    let got = null;
+    const list = ['a', 'b'].map((k, i) => btn(h('span', h('span.k', String(i + 1)), LINES[p[k]].t), () => { got ??= k; }, { cls: 'tape-a' }));
+    const onKey = (e) => { if (modalOpen() || e.repeat || !['1', '2'].includes(e.key)) return; e.preventDefault(); list[e.key - 1].click(); };
+    document.addEventListener('keydown', onKey);
+    const fill = h('i'); const bar = h('div.tape-time', { 'aria-hidden': 'true' }, fill);
+    words.append(h('div.tape-t', LINES[p.v].t), h('div.tape-as', list), bar);
+    const done = () => got != null;
+    const began = performance.now();
+    for (const [i, id] of [p.v, p.a, p.b].entries()) {
+      if (done()) break;
+      list.forEach((b, j) => b.classList.toggle('said', i === j + 1));
+      await wait(Math.max(0.3, await voice.play(id)) + 0.15, done);
+    }
+    list.forEach((b) => b.classList.remove('said'));
+    const secs = SECS * (gentle() ? 3 : 1);
+    let t = 0;
+    while (!done() && t < secs && alive()) { await wait(0.1, done); t += 0.1; fill.style.width = `${Math.min(100, (t / secs) * 100)}%`; if (t > secs - 4 && Math.round(t * 10) % 10 === 0) snd.play('switch', { v: 0.4 }); }
+    document.removeEventListener('keydown', onKey);
+    voice.stop();
+    st.asked += 1;
+    st.took = Math.min(60, Math.max(1, Math.round((performance.now() - began) / 1000)));
+    clear(words);
+    if (!alive()) return;
+    if (!done()) {
+      // They answer for you, they're pleased about it, and it's the wrong one.
+      st.late += 1; st.took = 0;
+      const second = p.right === 'a';
+      words.append(h('div.tape-t', LINES[second ? 'late2' : 'late1'].t), h('div.tape-as', h('div.tape-took', LINES[p[second ? 'b' : 'a']].t)));
+      await speak([second ? 'late2' : 'late1']);
+      await wait(0.6);
+      return;
+    }
+    const ok = got === p.right;
+    if (ok && !p.wrong) st.right += 1;
+    const line = ok ? p.yes || 'ok' : p.no || 'no';
+    sfx.play(ok ? 'checkOk' : 'checkFail');
+    words.append(h('div.tape-card.small', LINES[line].t));
+    await speak([line]);
+    await wait(0.5);
+  };
+
+  const page = async (p) => {
+    clear(words);
+    screen.classList.toggle('wrong', !!p.wrong);
+    if (p.static) {
+      show(null);
+      if (gentle()) return true;
+      pic.append(staticNoise()); snd.play('glitch', { v: 0.7 });
+      const ok = await wait(p.static / 1000); clear(pic); filmKey = '';
+      return ok;
+    }
+    // Titles and questions are on the blue. Between those, whatever was being filmed stays up.
+    if (p.reel || p.card || p.q) show(p.reel || null);
+    if (p.wrong) drone.sag(-420, 2.4);
+    if (p.q) { await ask(p); return true; }
+    const d = p.dyn ? DYN[p.dyn](st) : null;
+    if (p.dyn && !d) return true;
+    const id = p.again && seen ? p.again : p.v;
+    if (p.card) { words.append(h('div.tape-card', p.card), ...(p.sub ? [h('div.tape-sub', p.sub)] : [])); }
+    else words.append(h('div.tape-t', d ? d.t : p.t && id === p.v ? p.t : LINES[id].t));
+    if (p.wrong && !gentle()) wrong.text(words, 1600, 0.12);
+    const ok = d ? await speak(d.ids) : await speak([id], { cut: p.cut || 1 });
+    if (!ok) return false;
+    if (p.cut) return true;
+    if (p.knock) { snd.knock(p.knock, { v: 1 }); snd.knock(p.knock, { v: 0.9, at: 1.7, pan: 0.7 }); await wait(2.6); }
+    return wait(p.hold ?? 0.75);
+  };
+
+  const all = spec.pages.flatMap((p) => [p.v, p.again, p.a, p.b, p.yes, p.no]).filter(Boolean);
+  // The first one's put in by hand, and that's when they can give it the whole screen (Esc always leaves).
+  if (spec.no === 1) {
+    state.textContent = 'STOP ■';
+    await new Promise((go) => {
+      const play = (big) => { off(); full = big; clear(words); go(); };
+      const list = [btn('PLAY', () => play(false), { cls: 'pixel' }), ...(document.fullscreenEnabled ? [btn('PLAY IN FULLSCREEN', () => play(true), { cls: 'pixel' })] : [])];
+      const off = keys(() => list);
+      words.append(h('div.tape-card.small', 'TAPE 1'), h('div.tape-as.start', list));
+    });
+    state.textContent = 'PLAY ▶';
+  }
+  if (full) await outside.fullscreen();
+  drone.set('tape', 1.5);
+  snd.play('tapeIn');
+  await Promise.race([voice.ready(...all, 'ok', 'w.is'), new Promise((r) => setTimeout(r, 2500))]);
+  await wait(0.9);
+  for (let i = 0; i < spec.pages.length && alive(); i++) {
+    if (await page(spec.pages[i])) continue;
+    // Somebody stopped it. A window over the game only pauses it; leaving the tab gets remarked on.
+    if (!alive()) break;
+    state.textContent = '◀◀ REW';
+    if (left) {
+      left = false; backs += 1;
+      clear(words); show(null);
+      snd.play('rewind'); await wait(1.3);
+      const id = `back${Math.min(3, backs)}`;
+      state.textContent = 'PLAY ▶';
+      words.append(h('div.tape-t', LINES[id].t));
+      await speak([id]); await wait(0.6);
+      i = Math.max(-1, i - 2);
+    } else { snd.play('rewind', { v: 0.6, rate: 1.4 }); await wait(0.6); i -= 1; }
+    left = false;
+    state.textContent = 'PLAY ▶';
+  }
+  film?.stop();
+  document.removeEventListener('visibilitychange', onHide);
+  voice.stop();
+  if (full) outside.leaveFullscreen();
+  if (alive()) { snd.play('tapeOut'); clear(words); clear(pic); screen.classList.add('off'); await new Promise((r) => setTimeout(r, 700)); }
+  io.record({ s: 'sys', t: `TRAINING TAPE ${spec.no} · ${spec.title}` });
+  clear(io.stage);
+  return { right: st.right, asked: st.asked, late: st.late, backs };
+}
