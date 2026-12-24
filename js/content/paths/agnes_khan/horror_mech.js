@@ -88,9 +88,9 @@ export function give(game, ids) {
     if (PEOPLE.includes(id)) game.bond(id).bond = Math.min(game.bond(id).bond, 20);
   }
 }
-// How many questions she gets at the door. All three of them answer each one, so there aren't many. Being
+// How many questions she gets at the door, for the three of them together: whoever's out there answers it. Being
 // caught costs one, however often it happened, and so does having no label maker.
-export const asks = (game) => { const H = hor(game); return Math.min(5, Math.max(1, 1 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0) - (H.given.includes('labels') ? 1 : 0))); };
+export const asks = (game) => { const H = hor(game); return Math.min(7, Math.max(3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0) - (H.given.includes('labels') ? 1 : 0))); };
 
 // The normal day that comes before night `n`, if there is one. The last one needs a friend on the table.
 function dayBefore(H, n) {

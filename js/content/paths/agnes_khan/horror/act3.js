@@ -1,7 +1,7 @@
 // The horror, nights 12 to 15: the offerings, the village, and the door. All four nights are the last week
 // of December 2005. The narration isn't on her side any more, and by the last night it says who it is.
 import { hor, real, copyOf, offerings, give, asks, endNight, THINGS } from '../horror_mech.js';
-import { willingly } from './door.js';
+import { called, willingly } from './door.js';
 import { VOICE, EMEE_COPY } from './voices.js';
 import { night, home } from './act1.js';
 
@@ -244,11 +244,10 @@ export const ACT3 = [
       };
       const c1 = copyOf(g, [mine]);
       const c2 = copyOf(g, [mine, c1]);
-      const voices = [
-        ...(mine ? [{ id: mine, real: true, ...say(mine) }, { id: `x-${mine}`, ...VOICE[mine].copy }] : [{ id: `x-${copyOf(g, [c1, c2])}`, ...VOICE[copyOf(g, [c1, c2])].copy }]),
-        { id: `x-${c1}`, ...VOICE[c1].copy },
-        { id: 'x-emee', ...EMEE_COPY },
-      ];
+      // Three of them. If somebody real is coming, one of the others is doing her voice.
+      const other = { id: `x-${c1}`, ...VOICE[c1].copy }; const emee = { id: 'x-emee', ...EMEE_COPY };
+      const voices = mine ? [{ id: mine, real: true, ...say(mine) }, { id: `x-${mine}`, ...VOICE[mine].copy }, (g.state.seed || 1) % 2 ? emee : other]
+        : [{ id: `x-${c2}`, ...VOICE[c2].copy }, other, emee];
       // A fixed order for this save, so a reload doesn't tell you anything.
       const order = voices.map((v, i) => ({ v, k: ((g.state.seed || 1) * (i + 3) * 7919) % 101 })).sort((a, b) => a.k - b.k).map((o) => o.v);
       const Q = [
@@ -270,19 +269,22 @@ export const ACT3 = [
         '~ We’ve been telling you what you do for four years. You get up at five. You pray. You find her on the outer track. Did you think that you were talking to yourself?',
         '--',
         'We’re under the door. You can see us on the floorboards. You thought that it was only the light in the corridor. It’s warm, isn’t it? You’ve been so cold.',
-        { fx: 'snd', name: 'knock', n: 3 },
-        'Somebody’s knocking.',
-        'It’s three people, and they’re all talking at the same time. You know every one of those voices.',
+        'Three people are coming to your door tonight. They’re coming one at a time, and you’re going to know every one of those voices.',
+        'If you send one of them away, she won’t come back.',
         'You know that you can’t go by a voice. You had a tape about it.',
         labels ? 'You get your label maker out of the drawer. If they want to come in, they’re going to have to write it down.' : 'If they want to come in, they’re going to have to write it down. You go to get your label maker, and you remember where it is. You tear some pages out of a notebook.',
         {
           widget: 'door',
-          spec: { secs: 240, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
+          spec: { secs: 300, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
             hand: !labels, stolen: !labels, room: at.room, look: { otherBed: H.given.includes('luft') || !at.mine ? 'stripped' : 'made', given: H.given }, sees: lastLook(H, at),
-            bot: (r) => { const x = r(); return x < 0.45 && mine ? { open: mine } : x < 0.6 ? { open: order[0].id } : x < 0.8 ? { lights: true } : { shut: true }; } },
-          done: (c, res) => (res?.lights ? LIGHTS
-            : res?.open && mine && res.open === mine ? opened(c, mine, truth)
-              : res?.open ? WRONG : SHUT),
+            bot: (r) => {
+              const x = r(); const to = (i) => ({ open: order[i].id, sent: order.slice(0, i).map((v) => v.id) });
+              return x < 0.45 && mine ? to(order.findIndex((v) => v.id === mine)) : x < 0.62 ? to(Math.floor(r() * 3)) : x < 0.74 ? { left: true, sent: order.map((v) => v.id) } : x < 0.86 ? { lights: true } : { shut: true, sent: order.slice(0, Math.floor(r() * 3)).map((v) => v.id) };
+            } },
+          done: (c, res) => {
+            const her = mine && { name: called(c.game, mine), sent: !!res?.sent?.includes(mine) };
+            return res?.lights ? LIGHTS : res?.left ? left(her) : res?.open && res.open === mine ? opened(c, mine, truth) : res?.open ? wrong(her) : shut(her);
+          },
         },
       ];
     },
@@ -314,26 +316,46 @@ const LIGHTS = [
   { fx: 'paper', which: 'you', data: { end: 'You came down here to us. We were so pleased.' } },
   { do: { fn: endNight('psychosis') }, silent: true },
 ];
-const WRONG = [
-  'You open the door.',
+// These two are read on a black page (ui/khan/dark.js), and Psychosis puts the page back.
+// her: { name, sent } if somebody real was coming, and whether she'd been sent away already.
+const wrong = (her) => [
   'There’s nobody there. There’s only us.',
   'The voice says thank you. It’s still the voice that you know when it starts, and it isn’t when it finishes.',
-  'eejee: ..!',
+  her ? (her.sent ? `You’d already sent ${her.name} away. That one was really her.` : `${her.name} was on her way up the stairs. She’d have been here in a minute.`) : null,
+  'We come in over the step. We start with your feet, because they’re the nearest, and then we do your knees. You’ve been so cold, and it’s warm in here, and it doesn’t hurt at all.',
+  her ? `You shout for ${her.name} until we get as far as your throat.` : 'You shout for your mother until we get as far as your throat.',
+  'eejee: ..?',
+  'That one’s asking if anybody’s eaten.',
+  'darley: We’re just about to.',
   'godolphin: Shh. She did very well.',
-  { fx: 'paper', which: 'you', data: { end: 'You opened the door for us. Thank you.' } },
+  { fx: 'paper', which: 'you', data: { end: her?.sent ? `You sent ${her.name} away, and you opened the door for us. Thank you.` : 'You opened the door for us. Thank you.' } },
+  { do: { fn: endNight('psychosis') }, silent: true },
+].filter(Boolean);
+const left = (her) => [
+  'Nobody else was coming, so we came.',
+  'We put your boots on, and we walked up the corridor in them, and we stood where they’d all been standing.',
+  her ? `One of them was real. It was ${her.name}. You told her to go away, and she sat down on the stairs for a while in case you changed your mind, and then she went home.`
+    : 'You were right about all three of them. None of them was real. Nobody was coming for you.',
+  'We start with your feet, because they’re the nearest, and then we do your knees. You’ve been so cold, and it’s warm in here, and it doesn’t hurt at all.',
+  'eejee: ..!',
+  'That one wants you to put your boots on. We’re wearing them.',
+  'godolphin: Shh. It’s all right. You can stop now.',
+  { fx: 'paper', which: 'you', data: { end: her ? `You sent ${her.name} away. Then you didn’t have anybody left to send away.` : 'You sent everybody away, so we came.' } },
   { do: { fn: endNight('psychosis') }, silent: true },
 ];
-const SHUT = [
+const shut = (her) => [
   'You don’t open it. You’ve got the blanket over your head and both your hands over your ears.',
-  'They stop, one after the other. The last one goes on for a long time, and she’s hoarse by the end, and she says your name wrong because she’s crying. Then that one stops as well.',
+  her && !her.sent ? 'They come up one after the other, and they knock, and they stop. One of them goes on for a long time. She’s hoarse by the end, and she says your name wrong because she’s crying. Then that one stops as well.'
+    : 'It goes on knocking until it’s nearly light. It doesn’t get tired, because it’s us.',
+  her?.sent ? `You’d sent ${her.name} away before that. That one was really her.` : null,
   'You held the door. You held it against everybody.',
   'You’re not going to be able to do it again tomorrow.',
-  { fx: 'paper', which: 'you', data: { end: 'You left them all standing out there.' } },
+  { fx: 'paper', which: 'you', data: { end: her && !her.sent ? `You left ${her.name} standing out there.` : 'You didn’t open the door for anybody.' } },
   { do: { fn: endNight('offerance') }, silent: true },
-];
+].filter(Boolean);
 
 function opened(ctx, id, truth) {
-  const name = ctx.game.name(id);
+  const name = called(ctx.game, id);
   if (truth) {
     return [
       'You open the door.',

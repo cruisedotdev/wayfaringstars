@@ -161,7 +161,7 @@ export const ACT1 = [
         `Somebody’s been putting food outside. You’ve been letting it go cold and then asking it questions.`,
         'You know how that sounds. You did it again yesterday.',
         'There’s a third tape. The label on this one has been typed by somebody who pressed much too hard.',
-        room(H, 3, { otherBed: 'somebody', chair: 'door', wardrobe: true }, {
+        room(H, 3, { chair: 'door', wardrobe: true }, {
           dorm: { window: 'You don’t look for the lights any more.', shelf: 'You can’t tell if they’re pleased.', photo: 'You and Flora.', door: 'You must have put the chair there. You can’t remember doing it.' },
           kitchen: { window: 'You don’t look for the lights any more.', door: 'You must have put the chair there. You can’t remember doing it.', stove: 'It’s gone out.', photo: 'You and Flora.' },
         }),

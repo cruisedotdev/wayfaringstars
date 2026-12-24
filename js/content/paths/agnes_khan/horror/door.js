@@ -40,3 +40,6 @@ const AT_DOOR = {
   ],
 };
 export const willingly = (id, name) => AT_DOOR[id] || [`It’s ${name}.`];
+// What Khan calls them, without the family name.
+const CALLED = { luft: 'Lüft', zange: 'Zange', flight: 'Flight', flora: 'Flora', caviar: 'Caviar', reddesire: 'Red Desire' };
+export const called = (game, id) => CALLED[id] || game.name(id);

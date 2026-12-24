@@ -6,6 +6,7 @@
 // Under each card, one line from each goddess in her own colour. Under Clairvoyance there are none, and the
 // narration is hers again: "I", for the first time since the prologue.
 import { GOD, partnerOf } from './mech.js';
+import { called } from './horror/door.js';
 import { standings } from '../../../engine/world.js';
 
 const by = (v) => ({ flag: 'endBy', eq: v });
@@ -22,6 +23,51 @@ const partner = (ctx) => (partnerOf(ctx.game) === 'zange' ? 'Zange' : 'Lüft');
 const STEPPE = { flag: 'kHome', eq: 'steppe' };
 // She and Lüft still have the one room, 214.
 const ROOMMATES = { all: [{ notFlag: 'dormD' }, { notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] };
+
+// ── Clairvoyance ──
+// She turned around in the church, and knows what her mother's last breath was for.
+const TRUTH = { fn: (ctx) => !!ctx.game.state.kh?.hor?.truth };
+// Whoever came to the door is in the chair by the hospital bed when she wakes up, and asks her what her mother
+// asked her. chair: how she's sleeping, and that question. after: what she says when she's heard it all.
+const CHAIR = {
+  luft: {
+    chair: ['Lüft was asleep in the chair with her boots up on my blanket. She had my coat on, and her mouth was open.', 'luft: Huh? Oh. Oh, shit, hi. Does anything hurt?'],
+    after: ['She got up onto the bed in her wet boots and put both her arms around me, tube and all.', 'luft: You were six, dude.', 'We stayed like that until my nose had run all down her neck.', 'luft: Have you eaten? No. Course you haven’t. Hang on.', 'She came back with two curry breads, and with a nurse who was telling her that you can’t bring those in here. I ate both of them.'],
+  },
+  zange: {
+    chair: ['Zange was asleep with her cheek on the edge of my mattress. She was holding on to the tube with both hands, so that it wouldn’t pull on me.', 'zange: Khan? You wake up! It is hurt somewhere?'],
+    after: ['zange: I am sorry that your mother is dead.', 'I’d never let anybody say that to me. I’d always told them that she was with the goddesses, and they’d said that was nice.', 'zange: Did you eat? I have bread. It is from two days, but I keep it in my coat, so it is warm.', 'I ate it. She watched my mouth to see if I liked it.'],
+  },
+  flight: {
+    chair: ['Flight was asleep in the chair with a screwdriver in her hand. She’d taken one of the wheels off my bed, and it was in her lap.', 'flight: Forty-nine hours! You have been asleep for FORTY-NINE HOURS! Are you hurt? Where? Point at it!'],
+    after: ['Flight had gone completely white.', 'flight: There were three trucks! There was one of you, and you were six, and you were in a BOX! How is that your fault? Show me! Show me your working!', 'I couldn’t.', 'flight: No! Because there isn’t any!', 'She blew her nose on my sheet, and she asked me if I’d eaten, and she told me not to answer that. She went downstairs to get me a rice ball out of the machine. She fixed the machine while she was there, so she came back with eleven.'],
+  },
+  flora: {
+    chair: ['Flora was asleep in the chair with a big pot on her knees and both her arms around it.', 'flora: Oh! Oh, you’re awake! Hi! Are you hurt, hon? Does anything hurt?'],
+    after: ['flora: Oh, Khan. You were so little.', 'She climbed into the bed and held on to me until I’d finished, and then she went on holding me. One of the machines started beeping at us, and she told it to shush.', 'flora: Have you eaten? There’s soup. It’s cold, and I think I did the salt twice.', 'She had. I drank it out of the pot.'],
+  },
+  caviar: {
+    chair: ['Caviar was asleep in the chair with a lamp in her lap. It had ducks on the shade. She’d plugged it in, and it was on, and it was the middle of the day.', 'caviar: Khan!! You’re awake!! Are you hurt??'],
+    after: ['caviar: But it WASN’T your fault!! She can’t say that!!', 'player: She was my mother.', 'caviar: Well, she was WRONG!!', 'She clapped both hands over her mouth. Then she took them away again.', 'caviar: I’m sorry. She was, though.', 'I was twenty years old, and that had never crossed my mind.', 'caviar: Have you eaten anything?? They’ve got jelly here!', 'It was green. I had mine, and then I had hers.'],
+  },
+  reddesire: {
+    chair: ['Red Desire was asleep in the chair, sitting up straight with her hands folded. She was snoring.', 'reddesire: Dearest Khan! You have come back to us! Are you hurt?'],
+    after: ['She’d taken her headband off, and she was folding it up on her knee, smaller and smaller.', 'reddesire: I should like to tell you that it was a trial.', 'player: Was it?', 'reddesire: No. I think that some men did it, Khan.', 'She blew her nose. Then she asked me if I’d eaten, and she took a pudding out from under the chair. She’d been keeping it for me for two days, and she said that THAT was a trial.', 'I ate it with the wrong end of the spoon, because my hands were shaking.'],
+  },
+};
+const chair = (id) => ({ if: { flag: 'cameFor', eq: id }, then: [
+  '--',
+  ...CHAIR[id].chair,
+  { if: TRUTH, then: ['That’s what my mother asked me, behind the church, with the last breath she had. I’d missed it that time.'],
+    else: ['I opened my mouth to say that the goddesses had me in their keeping, and I couldn’t say it. I told her what happened to me instead.'] },
+  { if: { flag: 'toldRaid', eq: id }, then: ['She’d heard some of it already. She let me say it again.'] },
+  { if: TRUTH, then: [
+    'player: Three trucks came, and they burned the church down with everybody in it, and I was at home in a box with my fingers in my ears! And I went and found her, and she said that it was my fault. I’ve told myself that every day since I was six. And then she asked me if I was hurt! She was lying in the snow, and I was telling her that I’d come to church with her tomorrow, and she used the last of it up on that, and I was TALKING! I didn’t hear her! I wasn’t hurt! I didn’t have a mark on me, and I could’ve told her! I could’ve said no, Mom, I’m not hurt!',
+  ], else: [
+    'player: Three trucks came, and they put a bar across the church door, and they burned it down with everybody in it! My mother was in there. I was at home, because I’d told her that church was boring. My father put me in a box, and then he went outside, and they shot him, and I had my fingers in my ears. And I went and found her, and she said that it was my fault, and I believed her! I’ve believed it every single day! I was SIX!',
+  ] },
+  ...CHAIR[id].after,
+] });
 
 // How she feels about you, when she's the best in the world.
 const herBond = (test) => ({ fn: (ctx) => { const g = ctx.game; const id = g.state.flags.oath; return !!id && test(g.bond(id)); } });
@@ -250,20 +296,40 @@ export const ENDINGS = [
     beats: [
       { fx: 'horror', on: false },
       { fx: 'tab' },
+      { fx: 'dawn', secs: 5 },
       'I slept for two days.',
-      'I woke up in a hospital in Fuchū with a tube in my arm, and it was noon, and it was so quiet that I thought I’d gone deaf. Then a cart went past in the corridor with a bad wheel on it.',
+      'I woke up in a hospital in Fuchū with a tube in my arm, and it was noon, and it was so quiet that I thought I’d gone deaf.',
+      { fx: 'snd', name: 'cart' },
+      'Then a cart went past in the corridor with a bad wheel on it.',
       'I asked for them. I asked for all four of them, out loud, by their names. There was a crack in the ceiling, and a fly.',
+      ...Object.keys(CHAIR).map(chair),
       '--',
       'It took a long time. I don’t want to tell it like it was a door that I walked through.',
       'There’s a doctor. Her name’s on the badge and I got it wrong for a month, and she never minded. There are two pills, a white one in the morning and half of a yellow one at night. They made me fat and slow, and I screamed at her about it, and she wrote it down and changed the dose.',
       'She didn’t tell me that they weren’t real. She asked me what they’d wanted. I talked for three hours, and at the end of it she asked me what I’d wanted, and I couldn’t think of one thing.',
-      'I think about that a lot.',
+      'It was February before I had an answer for her. I wanted a mandarin.',
+      '--',
+      'I told her about the yellow one last.',
+      'doctor: And what did that one want?',
+      'player: They wanted to know if I’d eaten. They wanted to know if I was hurt. They wanted me to put my boots on, because it was nearly dark.',
+      'doctor: What else?',
+      'player: Nothing else. That was the other three.',
+      'She asked me how you spell Eejee. I spelled it for her, and she wrote it down, and she asked me if it means anything where I come from.',
+      'player: It means Mom.',
+      { if: TRUTH, then: ['I’d known that since the church. I’d never had to say it to somebody with a pen in her hand.'],
+        else: ['I heard it when I said it. I’d been shouting for my mom since I was six years old, in front of everybody I’d ever met, and I’d told them all that the goddesses sent her.'] },
+      'doctor: Mine rings me up every Sunday. She asks me the same three things.',
+      'I laughed so hard that they sent a nurse in.',
       '--',
       'I’ve told the ones that I hurt. I wrote to every one of them. I didn’t say it was the goddesses.',
       { if: { flag: 'oath', eq: 'luft' }, then: ['Lüft’s was the hardest one to write. I threw away nine of them.'] },
       { if: { flag: 'oath', eq: 'flight' }, then: ['Flight sent mine back with the spelling corrected. She’d put a stamp in it, so that I could write her another one.'] },
-      { if: { flag: 'oath', eq: 'flora' }, then: ['Flora didn’t write back for a year. Then she sent me a cutting off something in a wet paper towel, and it’s on my windowsill, and it’s doing all right.'] },
-      { if: { flag: 'oath', eq: 'caviar' }, then: ['Caviar rang me. She cried, and I cried, and then she said that she wasn’t ready to talk to me yet and hung up. That was fair.'] },
+      { if: { flag: 'oath', eq: 'flora' }, then: [{ if: { flag: 'cameFor', eq: 'flora' },
+        then: ['Flora read hers standing up in her kitchen. Then she sat me down and told me what it had been like, from the beginning, and she didn’t leave anything out to be nice to me. I’d asked her not to.'],
+        else: ['Flora didn’t write back for a year. Then she sent me a cutting off something in a wet paper towel, and it’s next to my bed, and it’s doing all right.'] }] },
+      { if: { flag: 'oath', eq: 'caviar' }, then: [{ if: { flag: 'cameFor', eq: 'caviar' },
+        then: ['Caviar read hers in front of me. She cried, and I cried, and then she said that she’d been scared of her own corridor for years, and that she’d been wanting to tell me that. She was still scared of it. That was fair.'],
+        else: ['Caviar rang me. She cried, and I cried, and then she said that she wasn’t ready to talk to me yet and hung up. That was fair.'] }] },
       'Rosebud never answered. She doesn’t have to.',
       '--',
       { if: { rstage: 'luft', gte: 3 }, then: [
@@ -282,14 +348,38 @@ export const ENDINGS = [
       ] },
       { if: { not: TOGETHER }, then: [
         'I live with Emee. It’s the same ger and the same stove, and most of the goats are new. She doesn’t ask me about it. She puts a bowl in front of me and she sits there until it’s empty.',
-        { if: { flag: 'cameFor' }, then: [(ctx) => `${ctx.game.name(ctx.game.state.flags.cameFor)} comes out in the summers. She’s the one who came to the door. She’s terrible with the goats.`] },
+        { if: { flag: 'cameFor' }, then: [(ctx) => `${called(ctx.game, ctx.game.state.flags.cameFor)} comes out in the summers. She’s the one who came to the door. She’s terrible with the goats.`] },
       ] },
       '--',
       'I went to the village in the spring. I’d never been back. It’s only grass. There’s a gatepost.',
-      'I’d brought milk with me, just milk, and I poured it out where the church used to be. I said thank you for the legs. I told her what I’d had for breakfast, and I told her that I wasn’t hurt.',
+      'Emee came with me. We sat down against the gatepost, and I told her what my mother said to me.',
+      { if: { flag: 'pro_emee', eq: 'no' }, then: ['She’d asked me that once, when I was six, and I’d told her that she didn’t say anything.'] },
+      { if: { flag: 'pro_emee', eq: 'lie' }, then: ['She’d asked me that once, when I was six, and I’d made something up.'] },
+      { if: { flag: 'pro_emee', eq: 'silent' }, then: ['She’d asked me that once, when I was six, and I’d looked at my soup.'] },
+      { if: TRUTH, then: [
+        'player: She said that it was my fault. And then she asked me if I was hurt.',
+        'Emee nodded for a while.',
+        'emee: That sounds like her.',
+      ], else: [
+        'player: She said that it was my fault.',
+        'Emee thought about that for a while.',
+        'emee: She fell off a goat and broke her arm. She was nine. She told me that was my fault, too.',
+      ] },
+      'player: Did you know who Eejee was?',
+      'emee: You were looking at my wall and calling it Mom. Yes.',
+      'player: You told me to tell them to shut the door!',
+      'emee: It was open.',
+      '--',
+      'Emee waited with the van. I’d brought milk with me, just milk, and I poured it out where the church used to be. I said thank you for the legs.',
+      'player: I’ve eaten. I had bread and two eggs. I’m not hurt.',
+      'I had my boots on, and I’d done them up properly. It wasn’t dark. It was the middle of the afternoon, and you could see all the way to the hills.',
+      'player: I said that I’d come with you tomorrow. I’m sorry I’m late.',
+      'I sat down in the grass where the benches used to be, and I stayed for as long as church takes. It’s still boring. I stayed until the end.',
+      '--',
       'I can’t remember her face. I’ve tried, and it’s gone. I had it for all of those years, and I looked right at it, and now I don’t.',
       'I can remember her voice, though. She’s telling me to put my boots on, because it’s nearly dark.',
-      'I still wake up at five. I make tea, and I sit on the step, and I listen, and there’s nobody there but me.',
+      'I still wake up at five. I make tea, and I sit outside with it, and I listen, and there’s nobody there but me.',
+      { fx: 'snd', name: 'eggs' },
       { card: 'ENDING · CLAIRVOYANCE', sub: 'I’m hungry. I think I’ll make some eggs.' },
     ] },
 
@@ -299,6 +389,7 @@ export const ENDINGS = [
     beats: [
       'We’ve got you.',
       'You can put it all down now. Your name’s heavy, so put that down first.',
+      { fx: 'dark', on: false },
       '--',
       'There’s a girl who walks along the Kōshū road in the mornings with no shoes on. The truckers know her. She’ll be on the hard shoulder with her hand up, giving a blessing to every car, and her feet are black.',
       'She was at Matsumoto in the spring. She was in Niigata in July, on the breakwater, telling the gulls about the rapture. People give her money, and she leaves it in a neat row on the wall.',
