@@ -7,7 +7,7 @@
 //   list        the names on the toilet door (Early 2003, before the oath)
 //   whispers    15 · door 18 · table 20 · pairs 20 · please · complaint 25 · afraid 20 · bath 30
 //   copy        28, then the suitcase (queued) · drum 35 · office 45 · petition 50 · hitback 60 · office2 75
-//   flowers     your rival's in the infirmary, and nobody will take yours in
+//   flowers     your rival's in the hospital, and nobody will take yours in
 //   reporter    a magazine · seat: it's gone quiet, and somebody sits down
 //   expelled    out of the Program (trigger 'expelled'): the bus and the church, then the first night, and
 //               Hisame-sama comes to look at the roof
@@ -20,7 +20,10 @@ const PROG = { all: [{ phase: 'program' }, { notFlag: 'expelled' }] };
 const FROM = (t, c) => ({ any: [{ flag: 'trouble', gte: t }, ...(c ? [{ all: [{ flag: 'cruelties', gte: c }, { flag: 'trouble', gte: Math.round(t * 0.6) }] }] : [])] });
 const oath = (id) => ({ flag: 'oath', eq: id });
 const JAPAN = { not: { flag: 'kHome', eq: 'steppe' } };
-const ROOM = { all: [PROG, { notFlag: 'dormD' }, { here: 'luft' }, { notFlag: 'luftShutOut' }] };
+// Lüft's in 214 with you: you haven't moved out, she hasn't, and she isn't in the infirmary (the attack) or the hospital.
+const WITH_LUFT = { all: [{ notFlag: 'dormD' }, { here: 'luft' }, { notFlag: 'luftShutOut' },
+  { not: { all: [{ flag: 'luftHurt' }, between([2003, 16], [2003, 22])] } }, { not: { all: [oath('luft'), { flag: 'oathOut' }] } }] };
+const ROOM = { all: [PROG, WITH_LUFT] };
 const PUSHING = { fn: (ctx) => !!target(ctx.game) };
 // Whoever she's on at the moment, by name.
 const herName = (ctx) => ctx.game.name(target(ctx.game) || oathOf(ctx.game) || 'rosebud');
@@ -92,7 +95,7 @@ const BILL = [
         { text: 'Paint over it.', do: { m: { money: -900, stress: 2 }, add: { trouble: -2 } },
           then: ['The only white that they have at the shop is the wrong white. Now there’s a clean square on your door, and it draws the eye.'] },
         { text: 'Find out who it was, and thank her.', do: { m: { standing: -1, heresy: -2 }, add: { trouble: 3 } },
-          then: ['You go down both corridors and look at everybody’s keys. It’s a second-year with a bad back. She’s got paint under the ring.', 'player: You have a gift for hatred! Use it! RUN with it!', 'She’s crying before you’ve gotten to the end of the sentence. She tells you that Trot Star was her roommate.'] },
+          then: ['You go down both corridors and look at everybody’s keys. It’s a second-year with a bad back. She’s got paint under the ring.', 'player: You have a gift for hatred! Use it! RUN with it!', 'She’s crying before you’ve gotten to the end of the sentence. She tells you that she only came to Tracen because of Trot Star.'] },
       ] },
     ],
   },
@@ -158,7 +161,7 @@ const BILL = [
           then: [
             'trainer: She’s four kilos lighter. I weighed her this morning.',
             'player: Thin is fast, Hisame-sama.',
-            'She looks at you for a long time, and then she looks at your wrists.',
+            'She looks at you, and then she looks at your wrists.',
             'trainer: I’m putting this in your file. The next one goes upstairs.',
           ] },
         { text: '“I am sorry, Hisame-sama.”', do: { flags: { tr_complaint: 'sorry' }, m: { stress: 6, heresy: 4 }, bond: { trainer: 4 }, add: { trouble: -8 } },
@@ -197,13 +200,13 @@ const BILL = [
         { text: 'Bless her.', do: { m: { heresy: -2, standing: -2 }, add: { trouble: 4 } },
           then: ['You put your hand out toward her forehead, and she screams.', 'It’s a very big scream for someone her size. Doors open on two floors. By the time that anybody gets there she’s on her knees with the laundry all over the steps, and you’ve still got your hand out.'] },
         { text: '“What have they told you about me?”', do: { m: { stress: 5 }, stats: { intelligence: 2 } },
-          then: ['She tells you all of it, very fast, like a test. You know what your mother’s called, even if you haven’t said it. You don’t sleep. You choose one every year, and in the end she can’t walk.', 'It’s mostly right.', '“Is it me?” she says.'] },
+          then: ['She tells you all of it, very fast, like a test.', '“You know what people’s moms are called, even if they haven’t said it. You don’t sleep. You choose one every year, and in the end she can’t walk.”', 'It’s mostly right.', '“Is it me?” she says.'] },
       ] },
     ],
   },
   {
     id: 'khan.tr.please', trigger: 'turn', group: 'trouble', priority: 28, chance: 0.5,
-    when: { all: [PROG, after(2003, 8), { any: [{ flag: 'oathG1', gte: 1 }, { flag: 'rosebudEnd', eq: 'won' }, { flag: 'sunriseEnd', eq: 'won' }] }, { flag: 'pushes', gte: 6 }] },
+    when: { all: [PROG, between([2003, 8], [2003, 15]), { any: [{ flag: 'oathG1', gte: 1 }, { flag: 'rosebudEnd', eq: 'won' }, { flag: 'sunriseEnd', eq: 'won' }] }, { flag: 'pushes', gte: 6 }] },
     title: 'A REQUEST', sub: 'Behind the bicycle shed',
     beats: [
       'There’s a girl waiting for you by the bicycle shed. You know her a bit. She’s in your year. She’s run fourteen times, and her best is a sixth.',
@@ -249,7 +252,7 @@ const BILL = [
     beats: [
       'You reach up for the drum, and there’s only the nail.',
       'You’ve hung it there every night since you were fourteen. You put your hand flat on the wall and feel around, as if it has to be there somewhere.',
-      { if: ROOM, then: ['luft: What?', 'player: Where is it?', 'Lüft gets up. She doesn’t ask what. She looks under both of the beds.'] },
+      { if: ROOM, then: ['luft: What?', 'player: Where is it?', 'Lüft gets up, and she looks under both of the beds.'] },
       'You find it at ten past six. It’s in the pond by the front gate, face down, with a carp looking at it.',
       'Emee made it. She stretched that skin herself, and she sat on the hoop to bend it, and she sewed you up a bag to bring it in on the plane. The skin’s gone soft and gray. It hangs down in the middle.',
       { do: { m: { stress: 10 } } },
@@ -260,7 +263,7 @@ const BILL = [
         { text: '“Which one of you did it?”', do: { m: { standing: -2 }, add: { trouble: 3 }, stats: { charisma: 2 } },
           then: ['They look down at you. You look up at them. You’re dripping.', '“All of us,” someone says.', 'Then they shut the windows, one after another, all the way along.'] },
         { text: 'Carry it inside and get it dry.', do: { m: { stress: -2 }, bond: { luft: 2 } },
-          then: [{ if: ROOM, then: ['Lüft has the hair dryer out. She hates the hair dryer. She’s got her earplugs in, and she’s holding it out at the end of her arm, and she does it for two hours, very low, an inch at a time.', 'luft: It’s shrinking back. I think. Is it meant to do that?', 'It’s never been in tune since. It’s a bit flat, like you are.'],
+          then: [{ if: ROOM, then: ['Lüft has the hair dryer out. She hates the hair dryer. She’s got her earplugs in, and she’s holding it out at the end of her arm, and she does it for two hours, very low, an inch at a time.', 'luft: It’s shrinking back. I think. Is it meant to do that?', 'It’s never been in tune since. It’s a bit flat.'],
             else: ['You sit with it by the radiator in the laundry, and you turn it a little at a time. By lunch it’s tight again. It has a crease across it now.'] }] },
       ] },
     ],
@@ -325,7 +328,8 @@ const BILL = [
         { text: 'Tell the mother whose idea it was.', do: { m: { stress: 12, heresy: 8 }, add: { trouble: 4 } },
           then: [
             'player: It was me. She got it from me.',
-            'She looks at you, and at your wrist. She looks at the pale mark on the wrist of the girl on the bed.',
+            'She looks at you, and at your wrist.',
+            { if: { flag: 'tr_copy', eq: 'blessed' }, then: ['She looks at the plastic rosary on the wrist of the girl on the bed.'], else: ['She looks at the pale mark on the wrist of the girl on the bed.'] },
             '“You carried my case,” she says.',
             'She says it twice. Then she shuts the case and she carries it down all of the stairs by herself. You can hear it hit each one.',
           ] },
@@ -339,12 +343,12 @@ const BILL = [
     ],
   },
   {
-    // Your rival's in the infirmary.
+    // Your rival's in the hospital. (If she's Lüft and she's yours, you're the one in the chair: rival_luft.js.)
     id: 'khan.tr.flowers', trigger: 'turn', group: 'trouble', priority: 36,
-    when: { all: [{ any: [PROG, { flag: 'kHome', eq: 'follow' }] }, { flag: 'oathOut' }, { notFlag: 'oathLost' }] },
-    title: 'VISITING HOURS', sub: 'The infirmary corridor',
+    when: { all: [{ any: [PROG, { flag: 'kHome', eq: 'follow' }] }, { flag: 'oathOut' }, { notFlag: 'oathLost' }, { not: { all: [oath('luft'), { rstage: 'luft', gte: 3 }] } }] },
+    title: 'VISITING HOURS', sub: 'The hospital in Fuchū',
     beats: [
-      'There are so many flowers outside the infirmary that you have to walk around them. There’s a card as big as a door, and all of the dormitory has signed it.',
+      'There are so many flowers outside her room that you have to walk around them. There’s a card as big as a door, and all of the dormitory has signed it.',
       'You’ve brought some too. They’re yellow. They were ¥600.',
       'Two of her friends are sitting on the floor on either side of the door with their legs out. They’ve been there since Tuesday, in shifts. There’s a rota on the wall.',
       '“No,” says the one on the left.',
@@ -559,7 +563,7 @@ const OUT = [
       'trainer: Khan.',
       'She holds the box out. It’s for your things.',
       'You haven’t got a lot. There’s the drum, and the del, and two tracksuits that you have to give back. You wrap the goddesses up in your towels, one in each. You pour their milk down the sink, and you rinse out the bowl.',
-      { if: ROOM, then: [
+      { if: WITH_LUFT, then: [ // (not ROOM: she's already out of the Program when this plays)
         { if: { bond: 'luft', gte: 45 }, then: [
           'Lüft’s sitting on her bed with her elbows on her knees. She’s been up all night. She’s done a list of races that you can enter without a school, with all of the fees added up.',
           'luft: You can still run. It’s just more expensive.',
@@ -618,7 +622,7 @@ const OUT = [
     id: 'khan.tr.bridge', when: { all: [{ flag: 'expelled' }, { not: { flag: 'kHome', eq: 'steppe' } }] },
     title: 'JUST THERE', sub: 'The river, by the railway bridge',
     beats: [
-      'Hisame-sama’s on the bank at five, like she said. She’s been there every morning. She has the stopwatch, and she’s got two cans of coffee, and one of them’s for you.',
+      'Hisame-sama’s on the bank at five. She’s been there every morning. She has the stopwatch, and she’s got two cans of coffee, and one of them’s for you.',
       'She doesn’t write anything down now. She clicks it, and she looks at it, and she tells you.',
       'She’s never told you your time before. You’ve had to guess for years.',
       'trainer: You dropped your shoulder.',

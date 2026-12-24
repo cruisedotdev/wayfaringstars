@@ -85,8 +85,7 @@ const LUFT_LOVER = [
   'You went to a konbini on the way. You’re carrying a carton of milk in a bag, the one with the blue lid.',
   'Her grandmother opens the door. She looks at you, and then past you at the van. She doesn’t say anything. She puts out a pair of slippers.',
   'Lüft’s at the low table in her grandfather’s cardigan, writing something. There’s cotton in both of her ears. She looks up.',
-  'luft: You said you were getting milk.',
-  'player: I have it.',
+  { if: { flag: 'war_from', in: ['214', 'steppe'] }, then: ['luft: You said you were getting milk.', 'player: I have it.'], else: ['luft: You took your fucking time.', 'player: I brought milk.'] },
   'You hold up the bag. Your hand’s shaking, so it rustles.',
   { if: { flag: 'war_konig', eq: 'dead' }, then: [
     'She doesn’t get up.',
@@ -273,6 +272,7 @@ const LUFT_OTHER = [
   'Lüft’s staying with her grandparents in Ibaraki, two streets from the sea. You don’t have to knock. It’s six in the morning, and she’s down on the beach, running.',
   'There aren’t any races left. She’s doing intervals anyway, 400 meters on the hard sand and then a walk back, with cotton in her ears.',
   { if: OATH('luft'), then: ['You know that stride better than you know your own. You spent years on it.'], else: ['You sit on the sea wall and watch. You shared a room with that stride, and it always sounded angry coming up the stairs.'] },
+  { if: { all: [OATH('luft'), { flag: 'oathBroken', gte: 2 }] }, then: ['You haven’t seen her run since she signed the form, and you’d thought that you never would again.'] },
   'player: Your left arm drops!',
   'She nearly falls over.',
   'luft: Fuck! I know it fucking drops!',
@@ -439,7 +439,7 @@ const ZANGE = [
     'player: Yes. You said it very well.',
     'She’s pleased. She nods to herself, and she starts to do up her jacket.',
     'eejee: ..!',
-    'Eejee’s in the high windows. They’re sorry about it. They think that you should be the one, because you’re the one who taught her.',
+    { if: { flag: 'zLearnedNo' }, then: ['Eejee’s in the high windows. They’re sorry about it. They think that you should be the one, because you’re the one who taught her.'], else: ['Eejee’s in the high windows. They’re sorry about it. They think that you should be the one, because you’re the one she waited for.'] },
     sentence({
       exile: [
         'You get her a passport with her name in it. She’s never had one. She opens it, and she looks at the photograph, and she shows it to the man at the desk.',
@@ -458,7 +458,7 @@ const ZANGE = [
         'She goes in without being told to. She puts the bowl on the shelf with the cup beside it, and she turns the handle to the wall.',
         'zange: Is like before.',
         'She isn’t sad about it. She sounds as though she’s found a coat that she used to have.',
-        { if: LOVER('zange'), then: ['In Dormitory D she had eleven things that were hers. She’d lay them out on the bed and count them for you, and one of them was a spoon.'] },
+        { if: LOVER('zange'), then: ['At home she had eleven things that were hers. She’d lay them out on the bed and count them for you, and one of them was a spoon.'] },
         'She sits down on the bed with her hands on her knees. She’s looking at the wall, and she’s waiting for somebody to tell her when it’s night.',
         'player: You can lie down whenever you want to!',
         'zange: Okay.',
@@ -489,7 +489,7 @@ const ZANGE = [
                 done('zange', 'death'),
               ] },
               { text: 'Go back in and stop it.', then: [
-                'You nearly take the door off. The driver’s got it up to her shoulder already. Zange’s standing against the wall bars with her eyes shut and her arms by her sides, humming.',
+                'You nearly take the door off. The driver’s got the rifle up to her shoulder already. Zange’s standing against the wall bars with her eyes shut and her arms by her sides, humming.',
                 'player: Stop! Stop, stop, stop! Put it down!',
                 'She opens one eye.',
                 'zange: Is finished?',
@@ -629,7 +629,7 @@ const FLIGHT = [
     { if: { flag: 'judge_flora', eq: 'death' }, then: ['You tell her. She nods. She picks up a wrench and looks at the size on it, and she puts it back in the right slot, and she does that with three more of them.'], else: ['You tell her. She writes it on the back of her hand, so that she’ll have the spelling right.'] },
   ] },
   { if: { flag: 'fell_agnes' }, then: ['flight: You burned my drawings. I had nine years of drawings in that house.', 'She says it to the wing. She doesn’t mention the people. You can see that she’s noticed that she hasn’t.'] },
-  { if: OATH('flight'), then: ['You used to stand outside her door and count for her. It was always how many people had stopped coming by. You know all of the numbers.'], else: ['The last time that you came to see her without wanting something, you were four. She showed you a frog.'] },
+  { if: OATH('flight'), then: ['You used to stand outside her door and count for her. It was always how many people had stopped coming by. You know all of the numbers.'], else: ['The last time that you came to see her without wanting something, you were four. You showed her a frog.'] },
   'flight: Well? Say it. I’ve got glue drying.',
   argue('flight', [
     { text: '“You’re nothing without somebody to hate!”', need: WRONG,
@@ -778,7 +778,7 @@ const CAVIAR = [
       prison: [
         'She only asks for one thing.',
         'caviar: Could there be a light on? At night? It’s silly.',
-        'player: It isn’t silly! You shall have a light!',
+        'player: It is not silly! You shall have a light!',
         'You tell them twice. You make them write it down.',
         'You go to see her after two months. It’s so bright in there that you have to put your hand up. It’s on all day and all night, a big white one behind a grille. There’s a window in the door, too, and there’s always someone at it. She’s Black Caviar, and they’ve told their friends.',
         'She’s under the blanket. It’s the only place that she can go, and they’ve told her off for it.',
@@ -791,7 +791,7 @@ const CAVIAR = [
         'You run it out through the window on an extension cord. It’s a little yellow one with a duck on it.',
         'caviar: And can everybody not look? Please?',
         'They turn around. They all do it, the nine hundred down on the road and the driver, and the ones who are holding her dad.',
-        'So there’s only you. You’ve got it in both hands. She shuts her eyes, and she gets hold of her own sleeves.',
+        'So there’s only you. You’ve got the rifle in both hands. She shuts her eyes, and she gets hold of her own sleeves.',
         'caviar: Are they looking?',
         'player: No. There’s only me.',
         'caviar: Oh, okay.',
@@ -884,7 +884,7 @@ const TRAINER = [
         'trainer: Not her. You.',
         'player: Hisame-sama–',
         'trainer: You don’t get to send somebody else, kid. I did that. Look how it turned out.',
-        'It’s so heavy. You can’t keep the end of it still. She’s standing with her back against the 400 meter pole, in her tracksuit, and she’s watching your hands.',
+        'The rifle’s so heavy. You can’t keep the end of it still. She’s standing with her back against the 400 meter pole, in her tracksuit, and she’s watching your hands.',
         'trainer: You’re holding your breath.',
         'You were. She’s told you that about a thousand times, at the gate.',
         'trainer: Breathe out first.',
@@ -900,7 +900,7 @@ const TRAINER = [
 
 // ═════════════════════════ RED DESIRE ═════════════════════════
 const RED = [
-  { if: { flag: 'redMoved' }, then: ['Red Desire’s apartment is over a dry cleaner’s in Fuchū. She opens the door in her red headband, and she’s set out two wine glasses.'], else: ['You’ve come all the way to Sapporo. Red Desire opens the door in her red headband, and she’s set out two wine glasses.'] },
+  { if: { flag: 'redMoved' }, then: ['Red Desire lives over her aunt’s rice shop in Fuchū. She opens the door in her red headband, and she’s set out two wine glasses.'], else: ['You’ve come all the way to Sapporo. Red Desire opens the door in her red headband, and she’s set out two wine glasses.'] },
   'reddesire: Dearest Khan! I had a feeling that it would be today.',
   'player: You have been told?',
   'reddesire: I’ve set out two glasses since New Year. Sit down! It’s only grape juice, but I find that it helps to hold something.',
@@ -927,7 +927,7 @@ const RED = [
         'You tell her that you’ll ask.',
         done('reddesire', 'converted'),
       ],
-      no: ['reddesire: Oh, that’s very kind. I used to want that so much.', 'reddesire: I’ve been helping the lady downstairs with her baby, though. I’ve got Wednesdays and Fridays.'] },
+      no: ['reddesire: Oh, that’s very kind. I used to want that so much.', 'reddesire: I’ve been helping the lady next door with her baby, though. I’ve got Wednesdays and Fridays.'] },
     { text: '“Come and pray with me. I haven’t anybody to do it with.”', need: 44,
       yes: [
         'reddesire: But you’ve got millions of them!',

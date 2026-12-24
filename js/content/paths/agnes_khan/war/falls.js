@@ -10,6 +10,7 @@
 //   the family) · war_run ('stopped' | 'on')
 // Reads: judge_* · zWithKhan · war_laundry, war_five (campaign.js) · oath
 import { fell, danger } from '../war_mech.js';
+import { ABS } from '../mech.js';
 
 const F = (ctx) => ctx.game.state.flags;
 const WITH = (id) => ({ flag: `judge_${id}`, eq: 'converted' });
@@ -18,6 +19,7 @@ const LOVER = (id) => ({ rstage: id, gte: 3 });
 const ZANGE = { all: [{ flag: 'zWithKhan' }, { not: HOW('zange', 'exile', 'prison', 'death') }] };
 const inOrder = (id) => ({ fn: (ctx) => !!ctx.game.state.kh?.war?.order?.includes(id) });
 const hot = (n) => ({ fn: danger(n) });
+const until = (y, t) => ({ fn: (ctx) => ctx.game.state.absTurn < ABS(y, t) });
 
 // ═════════════════════════ KÖNIGSSTÄTTEN BAYERN ═════════════════════════
 const KONIG_ASKS = [
@@ -92,7 +94,10 @@ const BAYERN = {
     ] },
     'The roof on that side comes down at about ten to six.',
     '--',
-    { if: { seen: 'khan.war.t.konig' }, then: ['König’s at the front gate. She told you that she’d be standing there, and you came in by the back.'], else: ['König was at the front gate, on her own, waiting for you to come in by it. You came in by the back.'] },
+    { if: { seen: 'khan.war.t.konig' }, then: ['König’s at the front gate. She told you that she’d be standing there, and you came in by the back.'], else: [
+      { if: until(2005, 0), then: ['König was supposed to be at Tracen until December. She left early, and she came home to hold the house.'] },
+      'König was at the front gate, on her own, waiting for you to come in by it. You came in by the back.',
+    ] },
     'She walks up the drive with the light of it on her face. She’s in her good white coat, and she’s got her hands open so that you can see there’s nothing in them. She stops at the right distance to talk to somebody.',
     'konig: Good morning, Khan.',
     'You’ve wanted to see her frightened for years. She’s only gone rather pale. The chapel’s burning, and her mother’s in it, under the floor.',
@@ -101,14 +106,14 @@ const BAYERN = {
     KONIG_ASKS,
     { if: WITH('luft'), then: ['konig: Is Eureka with you?', 'player: Yes.', 'konig: Is she wearing something over her ears?', 'player: Cotton.', 'konig: Good. Thank you.'] },
     'konig: Then tell me what you want from me. I should like it to be over before they have to see it.',
-    'The trucks haven’t left yet. There are two hundred faces looking out of the backs of them.',
+    'The trucks haven’t left yet. The girls are all looking out of the backs of them.',
     { choice: [
       { text: 'Tell her to kneel.', do: { flags: { war_konig: 'kneel' } }, then: [
         'She does it immediately. She folds her coat under her so that it won’t crease, and she gets down on both knees in the mud with her back straight.',
         'She’s so tall that her eyes are level with yours.',
         'konig: Is that all?',
         'It was going to be the best moment of your life. You look at the parting in her hair.',
-        'konig: May they have their coats now? There are two hundred, on hooks, in the east hall.',
+        'konig: May they have their coats now? They are on the hooks in the east hall.',
         'You both look at the east hall.',
         'You let her go with the sixty-one. You hear about it later. She’s walking them over the mountains, two by two, because she won’t put them in a truck. She carries the one with the cough.',
       ] },
@@ -144,7 +149,7 @@ const BAYERN = {
     '--',
     'By lunchtime there’s only the Wall left. You have the bells cut down, and they’re so heavy that they go straight through the roof of the truck.',
     'You put the girls up in a school hall forty kilometers away. You’ve bought them cocoa. You go around and tell them all, one by one, that they never have to get up early again.',
-    'At half past four in the morning you hear two hundred pairs of feet hit the floor.',
+    'At half past four in the morning you hear all of their feet hit the floor.',
     'There aren’t any bells. They’re standing next to their blankets in two lines, with their chins up and their eyes shut. Some of them are still asleep.',
     { do: [{ fn: fell('bayern') }, { m: { stress: 10 } }] },
   ],
@@ -177,7 +182,7 @@ const VERSAILLES = {
     'There’s a gala on. You come in through the kitchens, and forty people take their aprons off at the same time and hang them on the hooks.',
     'They’ve got the soup going up on time. They’d thought that it would look strange if it was late.',
     'stranger: There are three hundred guests, and the council’s at the long table. It’s duck.',
-    'You go up the back stairs. The one who does the sauces tells you which of them creak.',
+    'You go up the back stairs. The woman who does the sauces tells you which of them creak.',
     '--',
     'The hall’s all white and gold, and there are more candles than you’ve ever seen. When you walk out in your del with the drum on your back, they clap.',
     'They think you’re part of the evening. Somebody shouts for you to do the one with the milk.',
@@ -309,7 +314,7 @@ const AGNES = {
     'stranger: No, I don’t think so. I was born in this chair.',
     'stranger: Not in the chair. You know what I mean.',
     '--',
-    'You get the children out first. You do it yourself. There are six of them, and you do up all of their coats, and you tell them it’s a drill.',
+    'You get the children out first. You do it yourself. There are six of them, counting the baby, and you do up all of their coats, and you tell them it’s a drill.',
     'Your great-uncle and two of the others have gone the wrong way, back down the corridor to the laboratory. They’re shouting to each other about notebooks. Somebody says that Tachyon’s in there already.',
     { choice: [
       { text: 'Carry your great-aunt out.', then: [
@@ -336,10 +341,10 @@ const AGNES = {
     'She isn’t crying. She’s looking at the house, and then she’s looking at you.',
     'You get down on your knees in the road so that you won’t be so tall.',
     'player: What’s your name?',
-    'She doesn’t tell you. She’s stopped looking at your face. She’s looking at something a little way over your left shoulder, and the yellow’s all in her eyes.',
+    'She doesn’t tell you. She’s stopped looking at your face. She’s looking at something a little way over your left shoulder.',
     'eejee: ..!',
     { choice: [
-      { text: 'Give her your scarf.', then: ['You wind it around her neck, twice, and you tuck in the ends. She lets you do it. She’s holding her hand out, and it isn’t to you.'] },
+      { text: 'Give her your scarf.', then: ['You wind it around her neck, twice, and you tuck in the ends. She lets you do it. She’s still looking past you.'] },
       { text: 'Get up and walk away.', then: ['You get up too fast, and you slip, and you walk straight past the van and out into the field. You walk until you can’t see the light anymore. The driver finds you at about three.'] },
       { text: '“Don’t listen to them.”', do: { bond: { eejee: -6 }, m: { stress: 12 } }, then: ['You don’t know why you say it. You say it very quietly.', 'eejee: ...', 'She looks at you as if she’d just noticed that you were there. She pulls the blanket up over her head.'] },
     ] },
@@ -413,7 +418,7 @@ const TRACEN = {
         'It says MILK. Underneath, in another pen, it says MILK again. She’d gone over it a third time, in pencil, pressing hard.',
       ], else: [
         'There are pencil marks on the wall by Lüft’s bunk, in fives. She was counting how many times you’d woken her up. They go all the way along to the window.',
-        'There’s one more row after you left. She’s written ‘woke up anyway’ next to it.',
+        { if: { notFlag: 'luftShutOut' }, then: ['There’s one more row after you left. She’s written ‘woke up anyway’ next to it.'] },
       ] },
       { if: HOW('luft', 'death'), then: ['You get into her bunk with your boots on and pull the blanket over your ears. They have to come up and get you. The stairs are already going.'], else: [{ if: WITH('luft'), then: ['She’s downstairs in the van with her ears stuffed, waiting for you. You don’t tell her that you went in.'], else: ['You stand and look at it until somebody shouts up the stairs that it’s time.'] }] },
     ] },

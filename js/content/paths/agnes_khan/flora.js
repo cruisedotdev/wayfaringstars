@@ -23,6 +23,8 @@ const NEAR = { not: STEPPE };
 // She can still walk into Dormitory B. EXP: she's been thrown out, and lives behind the church stove.
 const DORM = { all: [{ notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] };
 const EXP = { all: [{ flag: 'expelled' }, NEAR] };
+// Nobody would stop her on the grounds. (After EXP she's at the fence, or she's climbed it.)
+const GROUNDS = { all: [NEAR, { notFlag: 'expelled' }] };
 // How she gets into a scene on the grounds after that.
 const SNEAK = { if: EXP, then: [{ random: [
   ['The guard’s got your photograph up in his hut, so you’ve come over the back wall by the bins.'],
@@ -56,16 +58,16 @@ const push = {
       O(DORM, 'She’s in the cafeteria with a tray, looking for somebody who’s sitting alone.'),
       O(POTS, 'The greenhouse light’s on. She’s in there with her sleeves rolled up, talking to a tray of seedlings.'),
       O(POTS, 'Flora’s hauling a sack of compost up from the gate on one shoulder. She isn’t even out of breath.'),
-      O({ all: [NEAR, before(2003, 12)] }, 'Flora sees you coming and gets a mandarin out of her pocket for you.'),
+      O({ all: [NEAR, before(2003, 12), HATE(0, 45)] }, 'Flora sees you coming and gets a mandarin out of her pocket for you.'),
       O({ all: [NEAR, HATE(30, 60)] }, 'Flora sees you and starts smiling, and then she remembers.'),
       O({ all: [NEAR, HATE(45)] }, 'She hears the beads on your wrist before she sees you. Her back goes stiff.'),
-      O({ all: [NEAR, HATE(60)] }, 'Flora’s on the track. She sees you at the rail and goes faster, and she hasn’t warmed up.'),
+      O({ all: [GROUNDS, HATE(60)] }, 'Flora’s on the track. She sees you at the rail and goes faster, and she hasn’t warmed up.'),
       O({ all: [NEAR, HATE(75)] }, 'She doesn’t wait for you to start. “What is it today?” she says.'),
       O({ all: [NEAR, HATE(75)] }, 'Flora’s doing hill sprints with her teeth showing. You used to have to look for her in the greenhouse.'),
       O({ all: [DORM, strain({ gte: 50 })] }, 'Flora’s asleep sitting up in the locker room, with one shoe on.'),
       O({ all: [NEAR, strain({ gte: 70 })] }, 'She’s holding on to the rail with both hands and looking at the ground. She’s been there for a while.'),
       O({ all: [NEAR, { flag: 'oathLast', eq: 1 }, HATE(25)] }, 'Flora’s got the {flag:oathLastRace} sash rolled up in the bottom of her bag, under a wet towel.'),
-      O({ all: [NEAR, { flag: 'flo_empty' }] }, 'She’s on the stationary bike in the greenhouse, where the tomatoes used to be. The glass is running with sweat.'),
+      O({ all: [GROUNDS, { flag: 'flo_empty' }] }, 'She’s on the stationary bike in the greenhouse, where the tomatoes used to be. The glass is running with sweat.'),
       O({ all: [NEAR, { flag: 'flo_sold' }, HATE(50)] }, 'Flora’s running the back straight again and again. There’s nowhere else she has to be anymore.'),
       O({ all: [NEAR, after(2004, 20)] }, 'You used to be able to smell where Flora was, soil and orange peel. Now it’s only liniment.'),
       O({ all: [NEAR, { flag: 'oathBroken' }] }, 'Flora’s running. She still puts the left leg down like she’s asking it first.'),
@@ -83,23 +85,23 @@ const push = {
       {
         id: 'split', label: 'Shout her time at her', level: 'mild', when: NEAR,
         beats: [
-          ['You climb up on the rail and you shout Flora’s splits at her as she comes past, and after each one you shout what you think of it.',
+          [{ if: EXP, then: ['You climb up on the fence and you shout Flora’s splits at her as she comes past, and after each one you shout what you think of it.'], else: ['You climb up on the rail and you shout Flora’s splits at her as she comes past, and after each one you shout what you think of it.'] },
             'player: Forty-one! My grandmother has no knees left, and she’d beat that! Forty-one!',
             'flora: It’s a cool-down, hon!',
             'player: You’ve been cooling down since the year 2000!',
             'She laughs, but the next one’s a thirty-eight.'],
-          ['You’ve borrowed Hisame-sama’s stopwatch, and you walk along the inside rail holding it up over your head so that the entire track can see the number.',
+          V(GROUNDS, ['You’ve borrowed Hisame-sama’s stopwatch, and you walk along the inside rail holding it up over your head so that the entire track can see the number.',
             'flora: Khan, put it down. People are looking.',
             'player: Let them look! Let them all see what the goddesses paid for, and what they got!',
-            'A couple of first-years are giggling. Flora pulls her sleeves down over her hands and runs the next lap with her head low.'],
+            'A couple of first-years are giggling. Flora pulls her sleeves down over her hands and runs the next lap with her head low.']),
           ['player: Are you injured?!',
             'flora: What? No..!',
             'player: Are you old?!',
             'flora: Khan.',
             'player: Then what is THAT?!',
             'You point at the clock on the scoreboard, and you keep pointing at it until she’s gone round again and beaten it.'],
-          ['You count for her. You stand at the furlong pole and you count out loud, one number after another, right in her ear as she goes by, and you count too fast on purpose.',
-            'She starts trying to keep up with it. She doesn’t notice she’s doing it. By the fourth time round there’s sweat dripping off her chin, and she hasn’t waved at anybody.'],
+          V(GROUNDS, ['You count for her. You stand at the furlong pole and you count out loud, one number after another, right in her ear as she goes by, and you count too fast on purpose.',
+            'She starts trying to keep up with it. She doesn’t notice she’s doing it. By the fourth time round there’s sweat dripping off her chin, and she hasn’t waved at anybody.']),
           V(HATE(60), ['You don’t have to shout anymore. You hold the stopwatch up as she passes, and you shake your head.',
             'flora: That was a personal best.',
             'player: It was.',
@@ -121,7 +123,7 @@ const push = {
           V(DORM, ['flora: I saved you a seat!',
             'You pick up your tray and you sit down on the floor by the bins with your back to her, and you eat there.',
             'She doesn’t move her bag off the empty chair for the rest of lunch.']),
-          V(DORM, ['There’s chamomile outside your door, still hot, with a saucer over it. You take it downstairs and you pour it out on the step of the greenhouse, where she’ll walk in it.',
+          V({ all: [DORM, { month: [12, 1, 2] }] }, ['There’s chamomile outside your door, still hot, with a saucer over it. You take it downstairs and you pour it out on the step of the greenhouse, where she’ll walk in it.',
             { if: { flag: 'flo_empty' }, then: ['She doesn’t say a thing about it. That was the last cup she ever left you, though.'], else: ['It’s frozen by the morning. She slips on it with a tray in her hands, and the tray goes everywhere, and you hear her say “it’s fine, it’s fine” to someone who’s stopped to help.'] }]),
           V({ all: [DORM, HATE(55)] }, ['She’s left your washing outside your door, folded. She still does it. She does the entire floor’s.',
             'You carry it back down the stairs, and you tip it out on the floor in front of her.',
@@ -138,17 +140,17 @@ const push = {
       {
         id: 'sermon', label: 'Preach at her about waste', level: 'mild', when: NEAR,
         beats: [
-          ['You’ve got the Second Goddess’s book open to the part about the servant who buried her gift in the ground. You read it to Flora through the shower curtain.',
+          V(DORM, ['You’ve got the Second Goddess’s book open to the part about the servant who buried her gift in the ground. You read it to Flora through the shower curtain.',
             'flora: Is that… hon, is that about gardening?',
             'player: It is about YOU! She buried it! And when the goddesses came home, they asked her where it was, and do you know what they did to her?!',
             'flora: I’ve got shampoo in my eyes.',
-            'You tell her what they did to her. She turns the water up so that she can’t hear you.'],
-          ['You walk along next to her on the way to training.',
+            'You tell her what they did to her. She turns the water up so that she can’t hear you.']),
+          V(GROUNDS, ['You walk along next to her on the way to training.',
             'player: They made three Agnes sisters. One can’t run anymore. She’d cut her own arm off for one more season. And you, who can, you jog!',
             'flora: That’s not fair, Khan.',
             'player: I know! Tell HER that!',
-            'Flora doesn’t say anything the rest of the way. She’s first out onto the track.'],
-          ['You kneel at the edge of the track and you pray for her, at the top of your voice, by name.',
+            'Flora doesn’t say anything the rest of the way. She’s first out onto the track.']),
+          [{ if: EXP, then: ['You kneel down at the fence and you pray for her, at the top of your voice, by name.'], else: ['You kneel at the edge of the track and you pray for her, at the top of your voice, by name.'] },
             'player: Forgive Agnes Flora! She is lazy, and she’s soft, and she’s going to die in a deck chair! Send her pain, if that’s what it takes! Send it to her legs!',
             'Two trainers have turned round to look. Flora’s gone red all the way down her neck.',
             'flora: Can you please not do that here?',
@@ -167,65 +169,65 @@ const push = {
       {
         id: 'labels', label: 'Label her plants with her losses', level: 'hard', when: POTS,
         beats: [
-          ['You’ve been up all night with the label maker. In the morning there isn’t a pot in the greenhouse without a strip of tape on it.',
+          [SNEAK, 'You’ve been up all night with the label maker. In the morning there isn’t a pot in the greenhouse without a strip of tape on it.',
             'FUCHŪ HIMBA, NINTH. NAKAYAMA HIMBA, SEVENTH. The big tomato by the door says ALMOST.',
             'Flora reads them. She goes along the bench with her hand on the edge, pot by pot, and you can see her lips moving.',
             'flora: You must’ve been up for hours.',
             'player: I would do it again!',
             'She doesn’t peel them off. She waters them, with the labels on, and then she goes out and runs until lunch.'],
-          ['You leave her names and you change the rest. The moonflower’s label used to say MOONFLOWER, in her round handwriting. Now it says OPENS AT NIGHT, WHEN IT DOESN’T COUNT.',
+          [SNEAK, 'You leave her names and you change the rest. The moonflower’s label used to say MOONFLOWER, in her round handwriting. Now it says OPENS AT NIGHT, WHEN IT DOESN’T COUNT.',
             'She finds it at three in the morning. You’re sitting in the dark behind the ferns, so you see her face.',
             'She sits down on the upturned bucket and looks at it for so long that the flower’s closed again by the time she gets up.'],
-          ['You’ve put a label on Flora’s back. It took all through breakfast before anyone told her.',
+          V(DORM, ['You’ve put a label on Flora’s back. It took all through breakfast before anyone told her.',
             'flora: “Formerly.” Formerly what?',
             'player: That’s what I ask the goddesses!',
-            'The girls at the next table are laughing, and they stop when they see her trying to reach it. She can’t get at it by herself. She has to ask one of them.'],
+            'The girls at the next table are laughing, and they stop when they see her trying to reach it. She can’t get at it by herself. She has to ask one of them.']),
         ],
       },
       {
-        id: 'pots', label: 'Smash a shelf of pots', level: 'hard', when: POTS,
+        id: 'pots', label: 'Ruin her plants', level: 'hard', when: POTS,
         beats: [
-          ['You start at the left-hand end, and you use your arm.',
+          [SNEAK, 'You start at the left-hand end, and you use your arm.',
             'It’s so loud. There’s dirt and clay all over the floor and little white roots sticking up out of it, and Flora’s come running in her socks.',
             'flora: What are you– Khan! Khan, stop! They’re alive!',
             'player: So are YOU! Act like it!',
             'She gets down on her knees and starts picking them out of the bits. She’s cut her palm, and she’s putting them in her apron, and she keeps saying sorry to them.',
             'She runs the three o’clock laps with her hand wrapped in a tea towel. They’re fast.'],
-          ['Only one. You ask her which is her favorite, and she’s so pleased to be asked that she tells you.',
+          [SNEAK, 'Only one. You ask her which is her favorite, and she’s so pleased to be asked that she tells you.',
             'flora: Oh, this one! It’s a lemon tree. I grew it from a pip, look. It’s five years old, and it’s never– Khan, no. No, hon, put it down.',
             'You hold it out at arm’s length until your arm shakes.',
             'player: How badly do you want it?',
             'flora: Please.',
             'player: You’ve never said it like that about a race.',
             'You let go. She doesn’t scream. She stands there with her hands still out.'],
-          ['There’s a frost warning on the radio. You prop open the greenhouse door with a brick, and you go to bed.',
+          V({ month: [11, 12, 1, 2, 3] }, ['There’s a frost warning on the radio.', SNEAK, 'You prop open the greenhouse door with a brick, and you go to bed.',
             'In the morning it’s all gone black. The leaves come off when she touches them, soft and wet, and she’s going from one to the next, touching them anyway.',
             'flora: I must’ve left the door. I must have been tired. Oh, I’m so stupid..!',
             'You could let her think that.',
             { choice: [
               { text: '“It was me.”', do: { rivalry: { flora: 6 }, m: { heresy: -2 } }, then: ['Flora turns round with a dead leaf stuck to her fingers. It takes a bit. You can see her trying to find some other thing that you might have meant.', 'flora: …Why?', 'player: You were up with them until four! You were meant to be asleep! You had time trials!', 'She did have time trials. She wins them.'] },
               { text: 'Let her think that.', do: { m: { heresy: 2 }, fn: addStrain(4, 'flora') }, then: ['She tells everybody it was her. She tells Flight, and the dorm mother, and the girl who’d been looking after the basil. She says sorry to the girl with the basil three times.'] },
-            ] }],
+            ] }]),
         ],
       },
       {
         id: 'little', label: 'Tell the first-years she’s finished', level: 'hard', when: NEAR,
         beats: [
-          ['There’s a table of first-years who love Flora. She did all their hems in April.',
+          V({ all: [DORM, { not: { flag: 'oathG1', gte: 1 } }] }, ['There’s a table of first-years who love Flora. She did all their hems in April.',
             'You sit down with them and tell them, nice and loud, that she won a G1 once, back when they were all in elementary school.',
             'player: Take a good look at her! That’s what happens when you’d rather be liked!',
-            'Flora’s right behind you, with a jug of water for the table. She fills all the glasses. She does yours too, and it goes over the top and into your lap, and she doesn’t stop pouring until it’s empty.'],
+            'Flora’s right behind you, with a jug of water for the table. She fills all the glasses. She does yours too, and it goes over the top and into your lap, and she doesn’t stop pouring until it’s empty.']),
           ['A little girl with braids has asked Flora to show her how to start. Flora’s crouching next to her, moving her feet into place with two fingers.',
-            'player: Don’t learn it from her! She hasn’t used one in years!',
+            'player: Don’t learn it from her! She hasn’t started properly in years!',
             'The girl looks at Flora to see if that’s true. That’s what does it, more than you.',
             'flora: Move over a second, sweetheart.',
             'She gets down on the line herself. The dirt from it hits you in the teeth.'],
-          ['You’ve written it up on the board in the common room, where the race calendar goes. RETIRING SOON, AGNES FLORA. BRING FLOWERS, SHE LIKES THOSE.',
+          V({ all: [DORM, { notFlag: 'flo_stays' }] }, ['You’ve written it up on the board in the common room, where the race calendar goes. RETIRING SOON, AGNES FLORA. BRING FLOWERS, SHE LIKES THOSE.',
             'By dinner there are eleven bunches outside her door and a card that everyone has signed.',
             'flora: They’re all being so nice to me. They keep hugging me.',
             'flora: I haven’t told anyone I’m retiring. I haven’t even said it out loud. How did you know?',
             'You didn’t. You look at each other over the flowers.',
-            'flora: Take it down, Khan. I mean it. Take it down.'],
+            'flora: Take it down, Khan. I mean it. Take it down.']),
           V(HATE(60), ['The first-years don’t sit with her now. You never told them not to.',
             'player: They’re scared of you!',
             'flora: Yeah. I shouted at one.',
@@ -234,14 +236,14 @@ const push = {
         ],
       },
       {
-        id: 'sisters', label: 'Read her Flight’s times', level: 'hard', sore: true, when: { all: [SORE, NEAR] },
+        id: 'sisters', label: 'Bring up her sisters', level: 'hard', sore: true, when: { all: [SORE, NEAR] },
         beats: [
-          ['You’ve got both sheets, and you hold them up side by side, Flight’s and hers.',
+          V({ notFlag: 'flo_beatFlight' }, ['You’ve got both sheets, and you hold them up side by side, Flight’s and hers.',
             'player: She’s younger than you! She eats screws for breakfast, and she sleeps four hours, and she’s in front of you by a second and a half!',
             'flora: I know. She’s wonderful. I’m proud of her.',
             'player: You’re not!',
             'flora: I am! I am proud of her, you horrible–',
-            'She puts her hand over her own mouth. She looks frightened of it. She goes straight past you to the start line, and she’s forgotten to tie her hair back.'],
+            'She puts her hand over her own mouth. She looks frightened of it. She goes straight past you to the start line, and she’s forgotten to tie her hair back.']),
           ['player: What does your mother say, when you ring her? Does she ask about you first, or about Flight?',
             'flora: She asks about everybody.',
             'player: Who’s first?',
@@ -249,13 +251,13 @@ const push = {
             'flora: …Flight.',
             'player: And then Tachyon.',
             'flora: Stop it.',
-            'She did ask, that Sunday. You know because Flora was on the track before the phone had finished swinging on its cord.'],
-          ['You’ve tacked a photo to the inside of her locker, Flight coming down the straight with her mouth open and seventeen girls behind her. It’s a very good photo. You wrote on it.',
+            'Their mother asked about Flight first this Sunday, too. Flora put the phone down and went straight out to the track.'],
+          V({ all: [DORM, { notFlag: 'flo_beatFlight' }] }, ['You’ve tacked a photo to the inside of her locker, Flight coming down the straight with her mouth open and seventeen girls behind her. It’s a very good photo. You wrote on it.',
             'THE FASTEST AGNES. And then, because it’s only fair, an arrow pointing off the edge, with FLORA on it.',
-            'She doesn’t take it down. She’s got it there for weeks. She touches it before she goes out.'],
+            'She doesn’t take it down. She’s got it there for weeks. She touches it before she goes out.']),
           ['player: When you were thirteen she was eleven, and she beat you.',
             'flora: Who told you that?',
-            { if: { seen: 'khan.flora.soc.doorframe' }, then: ['player: You did.', 'She did. She showed you the photograph, and she trusted you with it, and it was raining. You see her remember it.', 'flora: That’s right. I did, didn’t I.'], else: ['player: You talk when you’re asleep.', 'It isn’t true. You heard it through a door. But she’s going to lie awake over it, and that’s worth something too.'] },
+            { if: { seen: 'khan.flora.soc.doorframe' }, then: ['player: You did.', 'She did. She showed you the photograph, and she trusted you with it, and it was raining. You see her remember it.', 'flora: That’s right. I did, didn’t I.'], else: ['player: You talk when you’re asleep.', 'It isn’t true. You heard her say it on the phone. But she’s going to lie awake over it, and that’s worth something too.'] },
             'She doesn’t talk to you for the rest of the day. Her last furlong’s the best she’s ever run.'],
           V({ all: [NEAR, SORE, { seen: 'khan.flora.flight' }] }, ['flora: That doesn’t work anymore. I beat her.',
             'player: By how much?',
@@ -280,19 +282,19 @@ const push = {
             'She doesn’t cry straight away. Her face goes loose first, all of it, like she’s had something cut. Then it starts coming down her nose and into her mouth, and she doesn’t wipe it.',
             'flora: She let me hold them. When they were born. I held both of them first, before anybody.',
             'You leave her there. You’re shaking a bit. It’s hard work, loving someone like this.'],
-          ['player: Do you know why you look after everybody?',
+          V(DORM, ['player: Do you know why you look after everybody?',
             'flora: Because I like it.',
             'player: Because if you stopped, there would be nothing there! You’re not the fast one! You’re not the clever one! You bring the soup! You found the one thing they wouldn’t want off you, and you made it your entire life!',
             'She’s got a basket of other people’s clean socks on her hip. She looks down at it.',
-            'She puts it on the floor very carefully and walks out to the track in her slippers. She runs in them. By the time she stops, the left one’s come through at the toe, and it’s red.'],
-          ['You found the clipping in Flora’s drawer, from the Ōka Shō. AGNES FLORA, SURPRISE WINNER. She’s kept it flat between two pieces of glass.',
+            'She puts it on the floor very carefully and walks out to the track in her slippers. She runs in them. By the time she stops, the left one’s come through at the toe, and it’s red.']),
+          [{ if: DORM, then: ['You found the clipping in Flora’s drawer, from the Ōka Shō. AGNES FLORA, SURPRISE WINNER. She’s kept it flat between two pieces of glass.'], else: ['One of the kitchen girls has gotten a clipping out of Flora’s drawer for you, from the Ōka Shō. AGNES FLORA, SURPRISE WINNER. Flora’s kept it flat between two pieces of glass.'] },
             'You read out the part at the bottom, which is the part she’s folded under.',
             'player: “Her younger sisters are said to be the real talents of the family.”',
             'flora: I know what it says.',
             'player: You won a G1, and they gave the last line to them.',
             'flora: I KNOW WHAT IT SAYS!',
             'There’s a crack, and it’s the glass. She’s closed her hand on it. She looks at the blood coming out between her fingers as if it’s somebody else’s, and she doesn’t let go.'],
-          V({ all: [NEAR, SORE, { flag: 'oathG1', gte: 1 }] }, ['player: Your mother rang.',
+          V({ all: [DORM, SORE, { flag: 'oathG1', gte: 1 }] }, ['player: Your mother rang.',
             'She turns round so fast that she drops her bottle.',
             'flora: What did she say? Did she see it? Did she see the race?',
             'player: She wanted Flight.',
@@ -302,7 +304,7 @@ const push = {
         ],
       },
       {
-        id: 'boots', label: 'Take her mother’s boots', level: 'cruel', when: { all: [NEAR, { seen: 'khan.flora.bootsStory' }] },
+        id: 'boots', label: 'Take her mother’s boots', level: 'cruel', when: { all: [DORM, { seen: 'khan.flora.bootsStory' }] },
         beats: [
           ['She keeps them in a cloth bag under her bed. Brown, cracked over the toes, with that bent bracket on the right one. Her mother ran in them, and then she did.',
             'You wear them to training.',
@@ -329,19 +331,25 @@ const push = {
       },
       // ── mercy ──
       {
-        id: 'rest', label: 'Let her sleep', level: 'mercy', when: NEAR,
+        id: 'rest', label: 'Leave her be', level: 'mercy', when: NEAR,
         beats: [
-          [{ if: { flag: 'flo_empty' }, then: ['She’s fallen asleep on the floor of the empty greenhouse with her head on a rolled-up towel.', 'You sit down outside with your back against the door, and when people come past you tell them, quietly, that you’ll pull their tongues out.'], else: ['She’s fallen asleep in the deck chair with a trowel in her hand.', 'You do the watering. You do it badly, and you probably drown the ferns. You turn her alarm off and put your coat over her feet.'] },
-            'She sleeps until noon. There’s a crease down her cheek from the canvas, and she looks about twelve.'],
-          ['You leave her alone. You see her on the stairs, and she sees you and gets her shoulders up around her ears, and you walk past.',
+          V(GROUNDS, [{ if: { flag: 'flo_empty' }, then: ['She’s fallen asleep on the floor of the empty greenhouse with her head on a rolled-up towel.', 'You sit down outside with your back against the door, and when people come past you tell them, quietly, that you’ll pull their tongues out.'], else: ['She’s fallen asleep in the deck chair with a trowel in her hand.', 'You do the watering. You do it badly, and you probably drown the ferns. You turn her alarm off and put your coat over her feet.'] },
+            'She sleeps until noon. There’s a crease down her cheek from the canvas, and she looks about twelve.']),
+          V(DORM, ['You leave her alone. You see her on the stairs, and she sees you and gets her shoulders up around her ears, and you walk past.',
             'You hear her stop on the landing. She’s waiting for it.',
-            'She waits there for quite some time before she goes up.'],
+            'She waits there for quite some time before she goes up.']),
           ['You go to the kitchen, and you make Emee’s salty milk tea, the proper way, with butter in it. You put it down next to her and you don’t say a word.',
             'flora: What’s in it?',
             'player: Milk. Tea. Salt.',
             'She smells it. She makes you drink from it first, and then she drinks all of it, holding the cup in both hands.',
             'It’s a sin to waste a day like this. She’s got some color, though.'],
-          V({ all: [NEAR, { flag: 'flo_moon' }] }, ['You’ve still got the moonflower. It’s on your windowsill, and it’s got a bud on it.',
+          V(EXP, ['Flora comes past the gap in the fence with her shoulders up, and she slows down, because she’s waiting for it.',
+            'You don’t say anything.',
+            'She comes past again, and you still don’t. On the third lap she’s walking.',
+            'flora: Are you ill?',
+            'player: No.',
+            'She stands there with her fingers through the wire. Then she yawns, so wide that you can see all of her teeth, and she goes in to bed.']),
+          V({ all: [DORM, { flag: 'flo_moon' }] }, ['You’ve still got the moonflower. It’s on your windowsill, and it’s got a bud on it.',
             'You put it outside her door at eleven at night, and you go back to bed.',
             'It’s back on your sill in the morning. She’s watered it. She’s put a stick in for it to climb up.']),
         ],
@@ -349,12 +357,13 @@ const push = {
       {
         id: 'sit', label: 'Eat dinner with her', level: 'mercy', when: { all: [NEAR, HATE(0, 75)] },
         beats: [
-          ['You put your tray down across from hers. She looks at it, and then behind you, to see who you’ve brought.',
+          V(DORM, ['You put your tray down across from hers. She looks at it, and then behind you, to see who you’ve brought.',
             'player: I’m eating.',
             'flora: Okay.',
             'You eat. After a while she reaches over and takes the skin off your fish for you, the way she always has, and then she sees what her hands are doing.',
-            'She finishes it anyway. She leaves the skin on the side of her own plate.'],
-          ['flora: Is this a trick?',
+            'She finishes it anyway. She leaves the skin on the side of her own plate.']),
+          [{ if: DORM, then: [], else: ['There’s a curry place behind the station. You’ve bought two plates, and you’ve put one of them down in front of the empty stool.'] },
+            'flora: Is this a trick?',
             'player: It’s curry.',
             'It’s a long dinner. She tells you about a dog her aunt’s got. She talks more and more, and she’s using her hands, and you’d forgotten how much she talks.',
             'You’ll have to undo all of this tomorrow.'],
@@ -362,12 +371,12 @@ const push = {
             'flora: You put too much onion in.',
             'player: Emee puts too much onion in!',
             'flora: Then she’s wrong too, hon.',
-            'She stops chewing. She hasn’t called you that since spring, and you both heard it.'],
+            { if: HATE(35), then: ['She stops chewing. She hasn’t called you that for a long while, and you both heard it.'] }],
         ],
       },
       // ── from the steppe, by letter and by phone ──
       {
-        id: 'letter.times', label: 'Send her splits back, corrected', level: 'mild', when: STEPPE,
+        id: 'letter.times', label: 'Write and tell her she’s lazy', level: 'mild', when: STEPPE,
         beats: [
           ['You go through the race page in red pencil, and you post it to her. You’ve underlined the third furlong four times.',
             'It takes nine days to get there. She sends it back with one word on it, and the word is “Noted.”'],
@@ -380,8 +389,8 @@ const push = {
       {
         id: 'letter.mandarin', label: 'Return her parcel unopened', level: 'mild', when: STEPPE,
         beats: [
-          ['She’s sent you socks. You know they’re socks, because you can feel them through the paper, and it’s minus twenty.',
-            'You write RETURN TO SENDER on it. The woman in the shop at Mörön asks if you’re sure, and looks at your feet.'],
+          V({ month: [11, 12, 1, 2, 3] }, ['She’s sent you socks. You know they’re socks, because you can feel them through the paper, and it’s minus twenty.',
+            'You write RETURN TO SENDER on it. The woman in the shop at Mörön asks if you’re sure, and looks at your feet.']),
           ['There’s a parcel from Tokyo, and it rattles. Seeds. She’s written “for your grandmother” on it, so that you can’t send it back.',
             'You send it back. Emee doesn’t talk to you until Tuesday.'],
           ['You get a postcard with a greenhouse on it. “Hope it’s not too cold.” You post it straight back to her with the time of her last race written over the greenhouse.'],
@@ -436,14 +445,14 @@ const push = {
       {
         id: 'letter.kind', label: 'Send her something nice', level: 'mercy', when: STEPPE,
         beats: [
-          ['You press one of the little yellow flowers from behind the ger, and you put it in an envelope with nothing written on it.',
-            'Emee licks the stamp for you. She says that it’s about time.'],
-          ['You ring her from the shop, and when she picks up, you don’t say anything.',
+          V({ month: [5, 6, 7, 8] }, ['You press one of the little yellow flowers from behind the ger, and you put it in an envelope with nothing written on it.',
+            'Emee licks the stamp for you. She says that it’s about time.']),
+          V({ month: [10, 11, 12, 1, 2, 3, 4] }, ['You ring her from the shop, and when she picks up, you don’t say anything.',
             'flora: Khan?',
             'flora: …Is it snowing there?',
             'player: Yes.',
             'flora: Okay. Wear your hat.',
-            'You stay on until the coins run out. Neither of you says another word.'],
+            'You stay on until the coins run out. Neither of you says another word.']),
           ['You don’t write to her this time. You take the goats up to the ridge, and you sing all the way up and all the way back. It’s the best day you’ve had in months, and you’ll have to pray for it.'],
         ],
       },
@@ -497,7 +506,8 @@ const raceday = {
 };
 
 // ───────────────────────── the eldest cousin (while she isn't the oath) ─────────────────────────
-const NAME = (ctx) => ctx.game.name(ctx.game.state.flags.oath);
+// What Flora calls the one who's sworn.
+const NAME = (ctx) => ({ luft: 'Eureka', flight: 'Flight', caviar: 'Caviar' }[ctx.game.state.flags.oath] || 'her');
 const cousin = [
   // ── the year 2002 ──
   {
@@ -607,27 +617,28 @@ const cousin = [
       'Flora’s at your door with her coat on, and she hasn’t said hello.',
       'flora: Flight didn’t come out of her room for two days. I sat on the floor outside until she told me what you said to her.',
       'player: Good! Then she was listening!',
-      'flora: She’s still got that frog you drew, when you were four. It’s taped inside her toolbox. Did you know that?',
-      'You didn’t. You think about the frog for a second, and you make yourself stop.',
+      { if: { flag: 'fl_frog' }, then: ['flora: She showed you that picture that she drew of you, with the frog. She’s kept it since she was five.'],
+        else: ['flora: She’s still got that picture on her wall, the one that she drew of you and the frog. Did you know that?', 'You didn’t.'] },
+      'You think about the frog for a second, and you make yourself stop.',
       'flora: So I want you to tell me why. I’m not going to shout. I just want to understand it, because I’ve been up all night and I can’t.',
       { choice: [
         { text: '“She’ll be the best in the world.”', do: { bond: { flora: -6 }, rivalry: { flora: 5 }, m: { heresy: -2 } },
-          then: ['flora: She’s got nobody, Khan. She’s got you and me.', 'player: She’ll have the goddesses!', 'flora: She’s got you and me. And you’re doing this.', 'She buttons her coat up, right to the top. She was already wearing it.'] },
+          then: ['flora: She’s got nobody, Khan. She’s got you and me.', 'player: She’ll have the goddesses!', 'flora: She’s got you and me. And you’re doing this.', 'She buttons her coat up, right to the top.'] },
         { text: '“Hate me too, then.”', eejee: 'darley', words: ['Let her.', 'She’ll come round.', 'Don’t blink.'], do: { bond: { flora: -8 }, rivalry: { flora: 8 } },
           then: ['flora: I don’t know how to do that. I’ve been trying since Tuesday.', 'There’s a leaf stuck to her sleeve. Normally you’d take it off for her.', 'flora: You’re my little sister, same as she is. What am I supposed to do?'] },
         { text: '“I love her.”', do: { bond: { flora: 2 }, m: { stress: 6, heresy: 3 } },
-          then: ['It comes out quietly. Flora looks at you for a long time.', 'flora: I know you do. That’s what’s frightening me.', 'She puts her hand on top of your head, the way she did when you first came back. Then she goes upstairs to sit outside Flight’s door again.'] },
+          then: ['It comes out quietly. Flora doesn’t answer straight away.', 'flora: I know you do. That’s what’s frightening me.', 'She puts her hand on top of your head, the way she did when you first came back. Then she goes back to sit outside Flight’s door.'] },
       ] },
       { do: { flags: { flo_confront: true } }, silent: true },
     ],
   },
   {
     id: 'khan.flora.confront.friend', trigger: 'turn', group: 'flora', priority: 40,
-    when: { all: [COUSIN, DORM, { flag: 'oath', in: ['luft', 'caviar'] }, { flag: 'pushes', gte: 6 }] },
+    when: { all: [COUSIN, DORM, { notFlag: 'dormD' }, { notFlag: 'luftShutOut' }, { flag: 'oath', in: ['luft', 'caviar'] }, { flag: 'pushes', gte: 6 }] },
     title: 'THE THERMOS', sub: 'The stairs · Dormitory B',
     beats: [
       { if: { flag: 'oath', eq: 'luft' }, then: ['You meet Flora on the stairs with a thermos. She’s coming down from your room, and you weren’t in it.', 'flora: I was sitting with Eureka. She likes the chamomile. She said you go out at six, so I come at ten past.'],
-        else: ['You meet Flora on the stairs with a thermos. She’s been up to see Caviar, two doors down from you.', 'flora: She didn’t want the lamp off, so I sat with her till she dropped off. She said sorry to me about nine times.'] },
+        else: ['You meet Flora on the stairs with a thermos. She’s been up to see Caviar, next door to you.', 'flora: She didn’t want the lamp off, so I sat with her till she dropped off. She said sorry to me about nine times.'] },
       'player: You’re making her soft!',
       'flora: I’m making her tea.',
       'She doesn’t move out of the way. She’s on the step above you, and for once she’s using it.',
@@ -645,7 +656,7 @@ const cousin = [
   },
   {
     id: 'khan.flora.confront.broken', trigger: 'turn', group: 'flora', priority: 42,
-    when: { all: [NOT_OATH, { flag: 'oath' }, { flag: 'oathBroken', gte: 1 }, CALM] },
+    when: { all: [NOT_OATH, NEAR, { flag: 'oath' }, { flag: 'oathBroken', gte: 1 }, CALM] },
     title: 'WHAT FLORA SAID',
     beats: [
       { if: HERE, then: ['Flora’s sitting on your bed when you get back. She hasn’t turned the light on.'], else: ['Flora’s rung from Chiba. You pick up, and she doesn’t say hello.'] },
@@ -671,6 +682,7 @@ const cousin = [
     when: { all: [COUSIN, between([2003, 17], [2003, 21])] },
     title: 'THE SEED TINS', sub: 'The greenhouse · autumn',
     beats: [
+      { if: EXP, then: ['Flora’s asked you to come over, and she’s left the back gate on the latch so that you won’t have to climb.'] },
       'Flora’s got all her seed tins out on the bench, and she’s been writing the same label for a quarter of an hour.',
       'flora: I’m stopping, hon. Racing. There’s one more in December, and then I’m going to my aunt’s, in Chiba. She grows for the flower markets. I wanted you to hear it from me.',
       'player: Stopping until when?',
@@ -722,7 +734,7 @@ const cousin = [
       { do: { mail: { from: 'flora', text: ['Did it come?? Auntie knits. It’s going to be too big, you’ve got such a small head!', 'What did you eat today? Write it down for me. I mean it!!', 'The dog is called Kuri. He ate a tomato off my plate while I was looking right at him.'] } }, silent: true },
       { choice: [
         { text: 'Write down what you ate.', do: { bond: { flora: 5 }, m: { stress: -4 } },
-          then: ['You write “rice.” You look at it. You go down to the cafeteria and eat some curry and a boiled egg, so that you can write that down as well.', letIn] },
+          then: [{ if: DORM, then: ['You write “rice.” You look at it. You go down to the cafeteria and eat some curry and a boiled egg, so that you can write that down as well.'], else: ['You write “rice.” You look at it. You go and ask the priestess for some soup and a boiled egg, so that you can write that down as well.'] }, letIn] },
         { text: 'Write to her about the goddesses.', do: { m: { heresy: -2 }, bond: { flora: 2 } },
           then: ['You send nine pages. She writes back about page four, where you mentioned that you’d had a cold.'] },
         { text: 'Put it in the drawer.', do: { bond: { flora: -2 }, m: { stress: 2 } },
@@ -736,7 +748,8 @@ const cousin = [
     title: 'CHIBA, IN BALLPOINT',
     beats: [
       'Flora’s written you a real letter, four pages, on the back of nursery order forms. The first three are about carnations.',
-      (ctx) => [`~ “Flight told me about ${NAME(ctx)}. I didn’t want to believe her. I keep thinking I should’ve stayed.”`],
+      { if: { flag: 'oath', eq: 'flight' }, then: ['~ “Flight told me what you’ve been saying to her. I didn’t want to believe it. I keep thinking I should’ve stayed.”'],
+        else: [(ctx) => [`~ “Flight told me about ${NAME(ctx)}. I didn’t want to believe her. I keep thinking I should’ve stayed.”`]] },
       '~ “When you first came back, you used to follow me around with your drum, and if I sat down you’d sit on my feet so I couldn’t go anywhere. I don’t think you wanted to make me great. I think you wanted me to stay put. Is anybody sitting on your feet, sweetheart?”',
       'You read that part twice, and then you get annoyed. She’s always been like this. She gets hold of the wrong end of something and she holds on to it so nicely.',
       { choice: [
@@ -751,7 +764,7 @@ const cousin = [
   },
   {
     id: 'khan.flora.chiba', trigger: 'turn', group: 'flora', priority: 30, chance: 0.4,
-    when: { all: [{ flag: 'flo_gone' }, CALM, NEAR, after(2004, 11), before(2005, 18)] },
+    when: { all: [{ flag: 'flo_gone' }, CALM, NEAR, after(2004, 11), before(2005, 18), { month: [5, 6, 7, 8, 9] }] },
     title: 'FORTY GREENHOUSES', sub: 'Chiba',
     beats: [
       'Flora’s aunt has hurt her back again and they’re behind with the chrysanthemums, so Flora’s asked if you’d come out for the day and lift things.',
@@ -787,7 +800,8 @@ const cousin = [
     when: { all: [{ flag: 'flo_gone' }, CALM, between([2005, 19], [2005, 22])] },
     title: 'A FUTON', sub: 'Long distance',
     beats: [
-      'The phone’s for you, and it’s Flora. She never rings. She says it’s expensive, and then she writes four pages.',
+      { if: STEPPE, then: ['A boy’s come out from Mörön to say that there’s a call for you, from Japan. It’s Flora. She never rings. She says it’s expensive, and then she writes four pages.'],
+        else: ['The phone’s for you, and it’s Flora. She never rings. She says it’s expensive, and then she writes four pages.'] },
       'flora: Hi, hon. I’m not going to keep you. I’ve aired the spare futon. It’s by the stove. Come for New Year’s.',
       'player: I can’t.',
       'flora: I haven’t told you which days.',
@@ -800,14 +814,16 @@ const cousin = [
         { text: '“The goddesses are with me.”', do: { m: { heresy: -4 }, bond: { flora: 1 } },
           then: ['flora: I know they are.', 'flora: Is anybody else?', 'You tell her that the line’s going. It isn’t. You both listen to how clear it is.'] },
         { text: 'Hang up.', eejee: 'godolphin', words: ['She’ll only worry.', 'It’s late.', 'Say goodnight.'], do: { bond: { flora: -3 }, m: { stress: 5 } },
-          then: ['You put it down gently, so that she won’t hear it click.', 'It rings again. You let it ring.', sent] },
+          then: ['You put it down gently, so that she won’t hear it click.', { if: STEPPE, then: ['It rings again. The woman in the shop looks at it, and she looks at you, and you put your hat on and go home.'], else: ['It rings again. You let it ring.'] }, sent] },
       ] },
     ],
   },
 ];
 
 // ───────────────────────── a day or an evening with her, as cousins ─────────────────────────
-const DAY = COUSIN;
+// Her room, the greenhouse and the beds behind the dorm. Once you've been thrown out she comes to you (OUTSIDE).
+const DAY = { all: [COUSIN, DORM] };
+const OUTSIDE = { all: [COUSIN, EXP] };
 const social = [
   {
     id: 'khan.flora.soc.crackers', pool: 'social:flora', once: true, priority: 6, when: DAY,
@@ -870,7 +886,7 @@ const social = [
       'player: What bit you?',
       'flora: You did!',
       'player: I did not!',
-      'flora: You were four. You’d come over with your grandmother for the summer, and Flight had given you that frog, and I took it off you because you were trying to feed it rice. You went straight for me. You didn’t even shout first.',
+      'flora: You were four. It was the summer that you came to stay, and you’d caught a frog, and I took it off you because you were trying to feed it rice. You went straight for me. You didn’t even shout first.',
       'You remember the frog. You remember it moving in your hands, and it was the best thing you’d ever held in your life.',
       'player: You had no right to my frog!',
       'flora: I didn’t, did I? I let it go in the ditch. You cried for two days, and I felt so awful that I gave you my bike.',
@@ -932,7 +948,7 @@ const social = [
       'That’s why the greenhouse is so full. You’d always wondered. It’s two hundred pots of things she couldn’t throw away.',
       { choice: [
         { text: 'Pull out the rest for her.', eejee: 'byerley', words: ['Do it quickly.', 'The strong ones.', 'It’s kinder.'], do: { rivalry: { flora: 3 }, m: { heresy: -2 }, stats: { willpower: 2 } },
-          then: ['You do the tray in two minutes. Flora’s gone to wash her hands, and she’s taking a long time over it.', 'The ones you left come up beautifully. She gives you the first lettuce off it, in June, and she doesn’t have any.'] },
+          then: ['You do the tray in two minutes. Flora’s gone to wash her hands, and she’s taking a long time over it.', 'The ones you left come up beautifully. She gives you the first lettuce off it, and she doesn’t have any.'] },
         { text: 'Pass her the yogurt cups.', do: { bond: { flora: 5 }, m: { stress: -5 } },
           then: ['It’s dark by the time you’re finished. There’s nowhere left to put them, so they go on the floor, and you have to walk out on tiptoe.', 'player: They’ll all be tiny!', 'flora: Probably!', letIn] },
       ] },
@@ -955,7 +971,7 @@ const social = [
     ],
   },
   {
-    id: 'khan.flora.soc.mongolian', pool: 'social:flora', once: true, priority: 3, when: { all: [DAY, DORM] },
+    id: 'khan.flora.soc.mongolian', pool: 'social:flora', once: true, priority: 3, when: DAY,
     title: 'SAIN BAINA UU', sub: 'The corridor phone', card: false,
     beats: [
       'Flora’s borrowed a Mongolian tape from the library, because she wants to say hello to Emee properly. She’s been practicing on the tomatoes.',
@@ -994,7 +1010,7 @@ const social = [
     ],
   },
   {
-    id: 'khan.flora.soc.beet', pool: 'social:flora', once: true, priority: 7, when: { all: [DAY, DORM, { flag: 'blood' }] },
+    id: 'khan.flora.soc.beet', pool: 'social:flora', once: true, priority: 7, when: { all: [DAY, { notFlag: 'dormD' }, { flag: 'blood' }] },
     title: 'BEET JUICE', sub: 'Room 214', card: false,
     beats: [
       'Flora’s at your door with a jar. It’s dark red, and she’s holding it in both hands.',
@@ -1016,7 +1032,7 @@ const social = [
   },
   {
     // The boots: open under the oath too, while she'll still sit with you.
-    id: 'khan.flora.bootsStory', pool: 'social:flora', once: true, priority: 6, when: { all: [HERE, CALM, HATE(0, 65), { any: [{ bond: 'flora', gte: 34 }, OATH] }] },
+    id: 'khan.flora.bootsStory', pool: 'social:flora', once: true, priority: 6, when: { all: [HERE, CALM, DORM, HATE(0, 65), { any: [{ all: [NOT_OATH, { bond: 'flora', gte: 34 }] }, PUSHED] }] },
     title: 'THE BRACKET', sub: 'Flora’s room',
     beats: [
       'There’s a cloth bag under Flora’s bed. You’ve pulled it out looking for a lost sock, and she’s taken it off you, and now she’s sitting on the floor with it in her lap.',
@@ -1049,7 +1065,7 @@ const social = [
       'flora: And that one’s Tachyon. She was NINE. She’d stopped halfway to look at a beetle..!',
       'She laughs. It goes on for a bit too long. The rain’s so loud on the glass.',
       'flora: I went and cried in the shed for an hour. Then I came in and did the dishes. You can’t sulk at a nine-year-old, can you? And I’m the eldest. I’m supposed to be pleased. I am pleased.',
-      'flora: I only ever wanted to be on that door the right way up. One time. Don’t tell them, okay? Khan? It’d break Flight’s heart.',
+      'flora: I only ever wanted to be at the top of that door. One time. Don’t tell them, okay? Khan? It’d break Flight’s heart.',
       { choice: [
         { text: 'Promise.', do: { bond: { flora: 7 } },
           then: ['You promise her on all three of them. She squeezes your hand.', 'eejee: ...', 'They’re looking at the photograph.', letIn] },
@@ -1116,7 +1132,7 @@ const social = [
         ['Flora’s reading a seed catalog, and you’re reading the Second’s book. You’re both reading out loud. After a while you’ve got a carrot who’s been cast out of heaven.', 'flora: Poor thing. What did he do?', 'player: He was proud!'],
         ['You help her carry compost up from the gate. She takes the heavy end, and she doesn’t mention it.', 'player: I had the heavy end last time!', 'flora: You did, sweetheart.', 'You didn’t.'],
         ['Flora’s knitting. You ask who it’s for, and she says “whoever’s cold.” You tell her that you’re from Mongolia, and that you’ve never been cold in your life.', 'It’s in your cubbyhole on Friday. It’s green.'],
-        ['You’re both lying on the greenhouse floor, because it’s the warmest place in Fuchū in the winter. There’s a pipe.', 'flora: What are they like? Your goddesses. When you see them.', 'player: Tall!', 'flora: That’s good. I like tall.'],
+        ['You’re both lying on the greenhouse floor, looking up at the leaves.', 'flora: What are they like? Your goddesses. When you see them.', 'player: Tall!', 'flora: That’s good. I like tall.'],
         ['Flora needs the top shelf, so you’re on her shoulders. You can see everything from up here. You tell her to go left, and she goes left. You tell her to charge.', 'She does charge. She takes the door handle in the hip, and she has the bruise for a week, and she shows it to everybody.'],
         ['She’s peeling mandarins, one for you and one for her, and she puts all the white stringy bits to one side for the compost.', 'flora: Have you made any friends yet, hon?', 'player: I have the goddesses, and I have Eejee!', 'flora: I meant ones who’d help you move a couch.'],
       ] },
@@ -1149,7 +1165,7 @@ const social = [
     ],
   },
   {
-    id: 'khan.flora.soc.river', pool: 'social:flora', once: true, priority: 5, when: { all: [DAY, EXP] },
+    id: 'khan.flora.soc.river', pool: 'social:flora', once: true, priority: 5, when: OUTSIDE,
     title: 'THE RIVER PATH', card: false,
     beats: [
       'You haven’t got a track now. You’ve got the river path, and a man who fishes there and doesn’t like you. On Sundays Flora comes and runs it with you.',
@@ -1165,20 +1181,20 @@ const social = [
     ],
   },
   {
-    id: 'khan.flora.soc.visit', pool: 'social:flora', priority: 0, weight: 24, cooldown: 2, when: { all: [DAY, EXP] },
+    id: 'khan.flora.soc.visit', pool: 'social:flora', priority: 0, weight: 24, cooldown: 2, when: OUTSIDE,
     title: 'FLORA, AT THE CHURCH', card: false,
     beats: [
       { random: [
         ['Flora’s on the church step with her knitting when you get back. She could have waited inside, but she likes to see who gets off the bus.'],
         ['She’s mending the altar cloth. She’s got it across her knees, and she’s holding it up to the window.', 'flora: It’s moths, hon. You’ve been bowing to moths.'],
-        ['She’s brought you the week’s gossip, and she tells it to you while you do the lamps. One of the second-years has got engaged to a postman. Somebody’s been sick in the trophy cabinet.', 'player: Do they ask about me?', 'flora: Hisame does.'],
+        ['She’s brought you the week’s gossip, and she tells it to you while you do the lamps. One of the dinner ladies has got engaged to a postman. Somebody’s been sick in the trophy cabinet.', 'player: Do they ask about me?', 'flora: Hisame does.'],
         ['You give her the tour again. She asks all of the same questions as last time, because she knows that you like the answers.'],
       ] },
       { do: { m: { stress: -4 }, bond: { flora: 1 } } },
     ],
   },
   {
-    id: 'khan.flora.eve.stove', pool: 'evening:flora', once: true, priority: 6, when: { all: [DAY, EXP] },
+    id: 'khan.flora.eve.stove', pool: 'evening:flora', once: true, priority: 6, when: OUTSIDE,
     title: 'THE LAST BUS', sub: 'Behind the stove', card: false,
     beats: [
       'Flora’s missed the last bus. You think that she might have done it on purpose, because she’s brought her toothbrush.',
@@ -1193,6 +1209,20 @@ const social = [
       'She’s asleep before you are, and that doesn’t happen. You hear the clock in the hall strike three. You lie there and wait for her to get up, and she turns over and puts her cold feet on you.',
       { do: { bond: { flora: 5 }, m: { stress: -10, energy: 6 } } },
       letIn,
+    ],
+  },
+
+  {
+    id: 'khan.flora.eve.church', pool: 'evening:flora', priority: 0, cooldown: 2, when: OUTSIDE,
+    title: 'THE CHURCH, LATE', card: false,
+    beats: [
+      { random: [
+        ['Flora does the high lamps, and you do the low ones. She says “evening, you” to each of the goddesses, because she doesn’t know what else you say to them.', 'player: You ask them to forgive you!', 'flora: Evening, you. Sorry.'],
+        ['She’s cutting the old women’s hair. It started with one of them, and now there’s a line along the bench, with towels round their necks.', 'flora: You’re next, hon.'],
+        ['You walk her back to the bus stop, and you say the blessing for travelers. The bus comes before you’ve gotten to the end of it. She lets it go, and she waits with you for the next one.'],
+        ['Flora’s sewing a button on your coat, and you’re still in it. She’s got the thread in her teeth, so for once you’re the only one who can talk. You get as far as the sixth hell.'],
+      ] },
+      { do: { m: { stress: -3 } } },
     ],
   },
 
@@ -1272,7 +1302,7 @@ const social = [
     ],
   },
   {
-    id: 'khan.flora.eve.trouble', pool: 'evening:flora', once: true, priority: 5, when: { all: [DAY, DORM, { flag: 'trouble', gte: 25 }] },
+    id: 'khan.flora.eve.trouble', pool: 'evening:flora', once: true, priority: 5, when: { all: [DAY, { flag: 'trouble', gte: 25 }] },
     title: 'WHAT THEY’RE SAYING', sub: 'Flora’s room', card: false,
     beats: [
       'There are three girls in Flora’s room when you knock. They stop talking. They remember that they’ve got homework, all of them at the same time, and they go out past you sideways.',
@@ -1295,7 +1325,7 @@ const social = [
       { random: [
         ['Flora’s got cocoa on. She isn’t much of a cook, and it’s got lumps in it, and you have two.'],
         ['She does your nails, because there’s old wax under them. She uses a matchstick.', 'flora: What do you do with your hands all day?', 'player: I hold them like THIS!', 'flora: Well, hold them like this for a second.'],
-        ['You sing her the evening hymn while she covers the beds for frost. She joins in where it repeats. She’s flat, and she’s got the words wrong, and she’s made it about a sheep.'],
+        ['You sing her the evening hymn while she covers the beds up for the night. She joins in where it repeats. She’s flat, and she’s got the words wrong, and she’s made it about a sheep.'],
         ['Flight’s in the greenhouse as well, asleep with her face on a circuit board. Flora puts one finger on her lips at you. The two of you sit there and whisper about how much she drools.'],
         ['flora: Tell me something good that happened today.', 'You think about it.', 'player: A girl threw a shoe at me!', 'flora: Something good, hon.', 'player: She’s got a wonderful arm.'],
         ['She’s asleep. She’s at the bench with her head down, and she’s left the lamp on. You turn it off, and you sit there in the dark with her for a bit, and Eejee does as well.'],
@@ -1334,13 +1364,27 @@ const social = [
     ],
   },
   {
+    id: 'khan.flora.inv.gates', pool: 'invite:flora:gates', cooldown: 3, when: OUTSIDE,
+    title: 'ACROSS FROM THE GATES', card: false,
+    beats: [
+      'Flora’s sitting on the wall across the road from the gates, with a saucepan in her lap and a towel round it.',
+      { random: [
+        ['flora: It’s stew. I carried it down two flights of stairs, so you’re eating it.', 'You eat it. She watches the spoon go in and out, and she tucks your hair behind your ear while your hands are full.'],
+        ['Flight’s come as well. She’s got the lid, and she’s worked out how fast it’s losing heat.', 'flight: You have nine minutes.', 'You do it in four. Flora has to thump you on the back until you can breathe.'],
+        ['The guard comes out of his hut to tell you to move along. Flora gives him a bowl, and he eats it standing up.', 'He says that it could do with some salt. You’ve been telling her that for YEARS.'],
+      ] },
+      { do: { m: { energy: 8, stress: -5 } } },
+      letIn,
+    ],
+  },
+  {
     id: 'khan.flora.inv.any', pool: 'invite:flora', priority: -1, cooldown: 2, when: DAY,
     title: 'TONIGHT, WITH FLORA', card: false,
     beats: [
       { random: [
         ['She wants someone to hold the flashlight while she looks for slugs. You hold it, and you read them their last rites.', 'flora: I’m only moving them to the hedge, sweetheart.', 'player: They don’t know that!'],
         ['She’s trying to finish a perfume, and she needs a nose. You tell her that it wants more smoke, and more animal.', 'flora: It’s for a wedding, hon.'],
-        ['You eat ice cream on the greenhouse step in your coats. Flora says that the trick is not to talk. You manage it for nearly the entire cone.'],
+        ['You eat ice cream on the greenhouse step. Flora says that the trick is not to talk. You manage it for nearly the entire cone.'],
         ['She’s got a jigsaw. It’s a thousand pieces, and it’s all sky. You do it for three hours and you find four bits.', 'player: This was made by a demon!', 'flora: It was made in Osaka..!'],
       ] },
       { do: { m: { stress: -4 } } },
@@ -1349,7 +1393,7 @@ const social = [
 
   // ── gifts ──
   {
-    id: 'khan.flora.gift.seeds', pool: 'gift:flora:seeds', once: true, priority: 2, when: DAY,
+    id: 'khan.flora.gift.seeds', pool: 'gift:flora:seeds', once: true, priority: 2, when: COUSIN,
     title: 'BROWN PAPER', card: false,
     beats: [
       'You hold the packet out at arm’s length, because you’ve wrapped it in a page of scripture and you’re very proud of that.',
@@ -1381,18 +1425,19 @@ const rival = [
   {
     id: 'khan.flora.oath.first', trigger: 'turn', group: 'floraOath', priority: 86,
     when: PUSHED,
-    title: 'THE ELDEST', sub: 'Your door · the morning after',
+    title: 'THE ELDEST', sub: 'The morning after',
     beats: [
-      'You swore Flora to the goddesses in your sleep. In the morning she’s at your door with a mandarin and a clean towel, because she’d noticed that you were out of towels.',
+      { if: EXP, then: ['You swore Flora to the goddesses in your sleep. In the morning she’s at the church door with a mandarin and a clean towel, because she’d noticed that you were out of towels. She’s come on the first bus.'],
+        else: ['You swore Flora to the goddesses in your sleep. In the morning she’s at your door with a mandarin and a clean towel, because she’d noticed that you were out of towels.'] },
       'flora: You look so much better! Did you sleep? You did, didn’t you..!',
       'You slept beautifully. You look at her legs.',
       { if: { flag: 'flo_saw' }, then: ['You know what’s in them. You’ve seen it, at three in the morning, in an old sweater.'], else: ['She won a G1 once. It’s still in there. The goddesses showed you last night, and you’ve woken up with your heart going.'] },
-      'She’s been giving her plants away. She thinks that you haven’t noticed. In a year she’ll stop, and she’ll go and lift sacks for her aunt, and be so nice to everybody, and she’ll die an old woman who could’ve been the best in the world and was too polite to mention it.',
-      'It isn’t cruel. Leaving her like this is what would be cruel. Someone has to love her enough.',
+      'She’s been giving her plants away. She thinks that you haven’t noticed. In a year she’ll stop, and she’ll go and grow tomatoes, and be so nice to everybody, and she’ll die an old woman who could’ve been the best in the world and was too polite to mention it.',
+      'Leaving her like this would be cruel. Someone has to love her enough.',
       'flora: What? Have I got something on my face?',
       { prompt: 'It has to start somewhere.', choice: [
         { text: '“You’ve got fat.”', do: { rivalry: { flora: 8 }, bond: { flora: -2 }, m: { heresy: -2 } },
-          then: ['flora: Oh!', 'flora: …Have I?', 'She looks down at herself, and she laughs, a bit late. She puts the towel on the end of your bed and smooths it flat.', 'She’s left the mandarin. You can’t eat it, so you put it on the shelf, in front of the First.'] },
+          then: ['flora: Oh!', 'flora: …Have I?', 'She looks down at herself, and she laughs, a bit late. She puts the towel on the end of your bed and smooths it flat.', 'She’s left the mandarin. You can’t eat it, so you put it in front of the First.'] },
         { text: 'Shut the door on her.', eejee: 'byerley', words: ['Shut it.', 'Now, while she’s smiling.', 'Begin.'], do: { rivalry: { flora: 7 }, bond: { flora: -2 } },
           then: ['You shut it while she’s still talking.', 'You stand behind it and you listen. She doesn’t go away. After a while she bends down, and you hear her put the mandarin on the floor, and it rolls, and she gets it and puts it back.'] },
         { text: 'Hug her first.', do: { bond: { flora: 5 }, m: { heresy: 4, stress: -4 } },
@@ -1457,13 +1502,13 @@ const rival = [
     when: { all: [PUSHED, NEAR, HATE(15), { castRace: { id: 'flora', won: true } }] },
     title: 'THE TUNNEL', sub: 'After the {flag:oathLastRace}',
     beats: [
-      'Flora won. It’s the first time in three years, and she’s found you in the tunnel before she’s got her breath back, and she’s forgotten that she isn’t speaking to you.',
+      'Flora won. She’s found you in the tunnel before she’s got her breath back, and she’s forgotten to be careful of you.',
       'She’s got hold of your face with both hands. They’re soaking.',
       'flora: Did you see?! Khan, did you see it? I WENT! There was this gap, and I just went! Oh, hell. Oh, I’d forgotten! I’d forgotten what it’s like!',
       'player: I saw!',
       'flora: I couldn’t hear anything! I was so angry! I was thinking about that horrible thing you said to me, and I looked up, and there was nobody in front of–',
       'She stops. She lets go of your face.',
-      'You gave her that. There are girls with good mothers and good trainers who’ll live to be ninety and not get it. She got it because you were foul to her every day since January, and her hands are still trembling from how happy she was.',
+      'You gave her that. There are girls with good mothers and good trainers who’ll live to be ninety and not get it. She got it because you’ve been foul to her ever since you swore her, and her hands are still trembling from how happy she was.',
       'You couldn’t ask for better proof.',
       { choice: [
         { text: '“You’re welcome!”', do: { rivalry: { flora: 10 }, m: { heresy: -3, gDarley: 1 } },
@@ -1492,7 +1537,7 @@ const rival = [
         { text: 'Water the flowers.', do: { m: { stress: -4 }, bond: { flora: 2 } },
           then: ['You don’t know how much they like, so you give them some, and then a bit more. There’s a moth going round and round in there. You tell it that it’s welcome.', 'The flowers are shut by the time she comes past. She sees the wet floor. She doesn’t come in.'] },
         { text: 'Put a deck chair out.', do: { bond: { flora: 4 }, m: { heresy: 3 }, fn: addStrain(-6, 'flora') },
-          then: ['You sit down in the other one. You’re there until it gets light. She stops at the door one time, dripping, with her hands on her knees.', 'flora: Is that for me?', 'player: It’s a chair.', 'She looks at it for such a long time. Then she goes and does another lap.'] },
+          then: ['You sit down in the other one. You’re there until it gets light. She stops at the door one time, dripping, with her hands on her knees.', 'flora: Is that for me?', 'player: It’s a chair.', 'She looks at it. Then she goes and does another lap.'] },
       ] },
     ],
   },
@@ -1537,7 +1582,7 @@ const rival = [
       'flora: PUT IT BACK!',
       'A girl by the dryers drops her washing. You’ve known Flora since you were four years old, and you didn’t know that she had that voice.',
       'Then she hits you. She’s no good at it. She gets your ear, mostly, and her nails catch.',
-      'flora: I hate you! I hate you, I hate you! I lie there at night and I think of things to say to you, and I’ve NEVER– I used to sleep, Khan! I used to like people! I look at the first-years and I think, get out of my way! And you come downstairs, and I can hear those fucking beads, and I want you to fall! I want you to fall down the stairs and break your neck!',
+      'flora: I hate you! I hate you, I hate you! I lie there at night and I think of things to say to you, and I’ve NEVER– I used to sleep, Khan! I used to like people! I look at the first-years and I think, get out of my way! And I hear those fucking beads on the stairs, and I want you to fall! I want you to fall all the way down and break your neck!',
       'There’s blood running down inside your collar. You’re smiling so hard that it hurts your face.',
       'You’ve waited such a long time for this. You could go down on your knees right here, in the lint.',
       { choice: [
@@ -1632,6 +1677,7 @@ const rival = [
     when: { all: [PUSHED, NEAR, { flag: 'oathBest', lte: 40 }, after(2003, 14)] },
     title: 'A MODEST CEILING', sub: 'The rail',
     beats: [
+      SNEAK,
       'Agnes Tachyon’s waiting for you at the rail, with a stopwatch in each hand.',
       'tachyon: Eleven flat for the last furlong! From FLORA! Do you know what this does to my tables?!',
       'player: It improves them!',
@@ -1722,7 +1768,7 @@ const rival = [
         { text: '“One more. Please.”', do: { rivalry: { flora: 6 }, m: { stress: 6, heresy: 2 }, fn: addStrain(4, 'flora') },
           then: ['You’ve never said please to her. Neither of you likes it.', 'flora: What happens to you if I stop?', 'player: I don’t know.', 'flora: No.', 'She stands there. Her shin’s jumping, all by itself, under the sock.', 'flora: One more. And it’s not for you.'] },
         { text: 'Keep your word.', do: { rivalry: { flora: -22 }, bond: { flora: 12 }, m: { heresy: 12, stress: 6 }, fn: addStrain(-45, 'flora') },
-          then: ['You nod. You can’t say it, because of what you promised about your voice.', 'flora: Really?', 'You nod again. She starts backing down the corridor, watching you, as if you’ll go off.', 'eejee: ...', 'You don’t say a word to her for eleven days. Then on the twelfth she’s dawdling on the back straight, and she’s got a daisy in her hand, and you hear someone shouting. It’s you.'] },
+          then: ['You nod. You can’t say it, because of what you promised about your voice.', 'flora: Really?', 'You nod again. She starts backing away, watching you, as if you’ll go off.', 'eejee: ...', 'You don’t say a word to her for eleven days. Then on the twelfth she’s dawdling on the back straight, and she’s got a daisy in her hand, and you hear someone shouting. It’s you.'] },
       ] },
     ],
   },
@@ -1961,7 +2007,7 @@ const rival = [
     id: 'khan.break.flora', title: 'THE HOME TURN', sub: '',
     beats: [
       { if: STEPPE, then: [
-        'Flight’s written to you. She doesn’t write letters. It’s on graph paper.',
+        'Flight’s written to you. It’s on graph paper.',
         '~ “Flora’s left leg broke on the home turn on Tuesday. It was a training run. There was nobody else on the track.”',
         '~ “She ran four more strides on it. I measured them, from the marks. They get shorter. Then she sat down.”',
         '~ “When I got to her she asked me if I was in front of her. I said no. She said okay, good.”',
@@ -1970,6 +2016,7 @@ const rival = [
         'You go out to the goats. You stand in the middle of them with your hands in their wool. You can’t feel your left leg. You’ve been standing on it for an hour before you notice.',
       ], else: [
         'It’s Tuesday morning, and it’s only training, and she’s the only one out there.',
+        { if: EXP, then: ['You’ve come in through the gap in the fence.'] },
         'Her left shin goes on the home turn. You hear it from the rail, a flat hard crack, and you think that somebody’s dropped a plank.',
         'She doesn’t fall. She runs four more strides on it. The leg bends each time, halfway down, where there isn’t a joint. Then she slows up, and she sits down on the grass, quite tidily, and she looks at it.',
         'flora: Oh.',
@@ -2000,6 +2047,7 @@ const rival = [
         'flora: They put a plate in. I set off the alarm at the bank.',
         'She sounds different. She sounds as if she’s sitting down. There’s someone laughing in the background, a nurse maybe, and Flora says “in a minute” to her, and it’s so ordinary that it makes your chest hurt.',
       ], else: [
+        { if: EXP, then: ['You’ve come in over the wall, to see if it’s true that she’s back.'] },
         'Flora’s on the track again. She’s got a plate in her shin, and a stick that she keeps forgetting to use. She’s put on some weight, and there’s color in her.',
         'There’s dirt under her fingernails. You look at that before you look at anything else.',
         'flora: I grew some cress. In the hospital. You can do it on blotting paper, on the windowsill. The nurse kept eating it.',
@@ -2023,7 +2071,7 @@ const rival = [
           then: [
             { if: STEPPE, then: ['You say it into the phone, in the shop, with four people waiting. You get down on the floor to do it.', 'flora: What was that noise?', 'player: My knees.'], else: ['You get down on the grass to say it. You put your forehead right down in the wet. You say it for the pots, and the boots, and the thing about her mother, and you keep finding more of them.'] },
             'flora: …Get up, hon. You’ll get your knees wet.',
-            'She hasn’t called you that in over a year.',
+            'You didn’t think that she’d ever call you that again.',
             'flora: I don’t forgive you. I want to tell you that, because I think I normally would have. But get up.',
             letIn,
           ] },
@@ -2051,7 +2099,7 @@ const rival = [
       ], else: [
         'Flora didn’t get up on Monday. She didn’t get up on Tuesday, either. Flight went in and talked to her about bearings for six hours, and she looked at the ceiling.',
         'It isn’t the leg this time. The doctor’s been, and he couldn’t find the place.',
-        'So her mother’s come down from Hokkaido with an empty suitcase. You’ve never seen her as a grown-up. She’s small, and she’s got a perm, and she smells of cigarettes and the train. She’s packing towels.',
+        'So her mother’s come down from Hokkaido with an empty suitcase. You haven’t seen her since you were four. She’s small, and she’s got a perm, and she smells of cigarettes and the train. She’s packing towels.',
         'The brown boots are on the bed. She’s wiped them.',
         { if: EXP, then: ['You’ve come in over the wall, to hear how she is.'] },
         'You’d meant to go past the door. But she sees you, and her face lights up, and it’s Flora’s face.',
@@ -2104,7 +2152,7 @@ const rival = [
   // ── 2005: she's still running ──
   {
     id: 'khan.flora.room05', trigger: 'turn', group: 'floraOath', priority: 44,
-    when: { all: [PUSHED, NEAR, HERE, { phase: 'post' }, between([2005, 1], [2005, 9])] },
+    when: { all: [PUSHED, NEAR, HERE, { notFlag: 'expelled' }, { phase: 'post' }, between([2005, 1], [2005, 9])] },
     title: 'FLORA’S ROOM', sub: '',
     beats: [
       'Flora’s door’s open, so you go in to see what she’s got left. She isn’t there. There’s a mattress, a clock, and a scale.',
@@ -2125,10 +2173,10 @@ const rival = [
   },
   {
     id: 'khan.flora.moon05', trigger: 'turn', group: 'floraOath', priority: 45,
-    when: { all: [{ any: [PUSHED, OUT] }, NEAR, HERE, { flag: 'flo_moon' }, { month: [6, 7, 8, 9] }, after(2004, 10)] },
+    when: { all: [PUSHED, NEAR, HERE, { flag: 'flo_moon' }, { month: [6, 7, 8, 9] }, after(2004, 10)] },
     title: 'THE MOONFLOWER', sub: 'Your windowsill',
     beats: [
-      'The moonflower’s got a bud on it. You’ve kept it alive since January last year. You’ve sung to it, and you’ve overwatered it twice, and you haven’t told anyone, not even at confession.',
+      'The moonflower’s got a bud on it. You’ve kept it alive all this time. You’ve sung to it, and you’ve overwatered it twice, and you haven’t told anyone, not even at confession.',
       'It’s going to be tonight. The tip’s gone soft. She taught you that.',
       { choice: [
         { text: 'Fetch Flora.', do: { bond: { flora: 7 }, rivalry: { flora: -8 }, m: { heresy: 5, stress: -5 }, fn: addStrain(-18, 'flora') },
@@ -2140,7 +2188,7 @@ const rival = [
             'She sits down on your floor. You sit on the other side. It takes a minute, the way that it does, and then it’s open, and it’s so white that you can see her face by it.',
             'She’s looking at it, and there’s water running down both sides of her nose. She isn’t making any noise.',
             'flora: You’ve got it in the wrong soil.',
-            'She does it for you, right there on the carpet, with a spoon. She does it so carefully. It’s ten past three when she’s finished, and she lies down on your bed with her shoes on, and goes to sleep.',
+            'She does it for you, right there on the floor, with a spoon. She does it so carefully. It’s ten past three when she’s finished, and she lies down on your bed with her shoes on, and goes to sleep.',
             letIn] },
         { text: 'Watch it by yourself.', do: { m: { stress: -4, heresy: -1 } },
           then: ['She’s got a time trial in the morning. It wouldn’t be fair to her.', 'It’s beautiful. It opens for you and Eejee and one moth, and you tell her about it in your head. In your head she’s ever so pleased.'] },
@@ -2154,6 +2202,7 @@ const rival = [
     when: { all: [PUSHED, NEAR, HERE, between([2005, 20], [2005, 22])] },
     title: 'COCOA', sub: 'December 2005',
     beats: [
+      { if: EXP, then: ['The guard’s staying in his hut, because of the snow, and you’ve walked right past him.'] },
       'It’s snowing, and Flora’s standing at the edge of the track with her hood up. She isn’t running. You get ready to say something about that.',
       'flora: Do you ever think about it? If I’d gone?',
       'player: No.',
@@ -2174,9 +2223,23 @@ const rival = [
 ];
 
 // ───────────────────────── a day or an evening with her, under the oath ─────────────────────────
+// The small ones that can happen anywhere. Her room, the canteen and the greenhouse are only added with DORM.
+const COLD_DAY = [
+  ['You hold her stopwatch for her. She doesn’t look at you, she looks at your thumb.', 'flora: You clicked late.', 'You did. You were watching.'],
+  ['You tell her about Emee’s goats for an hour. She doesn’t say a word until the end.', 'flora: I don’t know how you can be this nice, and be you.'],
+];
+const WARM_DAY = [
+  ['She’s made you a sandwich. She holds it out, and she’s looking at your hand, to see what it’s going to do.', 'You eat it. She breathes out.'],
+  ['flora: Is it me, or is it a church thing?', 'player: It’s a church thing.', 'flora: Oh, good. I mean, not good. But I thought it was me.'],
+  ['She does your collar for you. She does it from as far away as her arms will go.'],
+];
+const WARM_NIGHT = [
+  ['flora: Tell me something good that happened today.', 'player: You ran the last two hundred in twenty-three!', 'flora: Something good that isn’t me.', 'You can’t think of anything.'],
+  ['You do a jigsaw together without speaking. You find a corner, and you both forget for a second, and high-five.'],
+];
 const underOath = [
   {
-    id: 'khan.flora.os.tea', pool: 'social:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, HATE(0, 45)] },
+    id: 'khan.flora.os.tea', pool: 'social:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, DORM, HATE(0, 45)] },
     title: 'TWO CUPS', card: false,
     beats: [
       'You’ve come to sit with Flora, and she’s so glad that she knocks the milk over.',
@@ -2196,6 +2259,7 @@ const underOath = [
     id: 'khan.flora.os.asleep', pool: 'social:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, strain({ gte: 45 })] },
     title: 'ASLEEP', card: false,
     beats: [
+      SNEAK,
       'Flora’s asleep on the bench by the track, with her mouth open and a banana in her hand. She’d got it half peeled.',
       'You sit down next to her head. You were going to say something, and it’ll keep.',
       'She’s got new lines, here, by the mouth. She’s got a gray hair. You find another one behind her ear. She’s twenty-something years old.',
@@ -2226,12 +2290,12 @@ const underOath = [
         { text: '“They want it because they love you.”', do: { m: { heresy: -3 }, rivalry: { flora: 3 } },
           then: ['flora: That’s what you say, too.', 'She changes legs.'] },
         { text: '“I’ll ask them.”', do: { bond: { flora: 3 }, m: { heresy: 3, stress: 3 } },
-          then: ['flora: You will? Really?', 'You ask that same night, on your knees, in front of the shelf. You wait until the candle’s gone. Then you tell Flora, in the morning, that they’re thinking about it.'] },
+          then: ['flora: You will? Really?', 'You ask that same night, on your knees. You wait until the candle’s gone. Then you tell Flora, in the morning, that they’re thinking about it.'] },
       ] },
     ],
   },
   {
-    id: 'khan.flora.os.laugh', pool: 'social:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, HATE(30, 85), { bond: 'flora', gte: 15 }] },
+    id: 'khan.flora.os.laugh', pool: 'social:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, HATE(30, 85), { bond: 'flora', gte: 15 }, { month: [12, 1, 2] }] },
     title: 'THE EAGLE', card: false,
     beats: [
       'There’s ice on the path, and you’ve gone over. Your feet went out from under you, and your arms went up, and you landed flat on your back at Flora’s feet with your hat over your face.',
@@ -2265,18 +2329,18 @@ const underOath = [
     id: 'khan.flora.os.small', pool: 'social:flora', priority: 0, cooldown: 2, when: { all: [PUSHED, HERE] },
     title: 'WITH FLORA', card: false,
     beats: [
-      { if: HATE(50), then: [{ random: [
-        ['You hold her stopwatch for her. She doesn’t look at you, she looks at your thumb.', 'flora: You clicked late.', 'You did. You were watching.'],
+      { if: HATE(50), then: [{ if: DORM, then: [{ random: [
+        ...COLD_DAY,
         ['She’s icing her knees in a bucket in the shower room. You sit on the edge of the tub. The tap’s dripping, and she’s counting the drips so that she knows when to get out.'],
-        ['You tell her about Emee’s goats for an hour. She doesn’t say a word until the end.', 'flora: I don’t know how you can be this nice, and be you.'],
         ['She eats what’s on her tray in the order that it comes. She’s stopped putting the good bits to one side for other people.'],
         ['You walk back from the track behind her. She doesn’t slow down for you, and you don’t ask. It’s sort of companionable.'],
       ] }], else: [{ random: [
-        ['She’s made you a sandwich. She holds it out, and she’s looking at your hand, to see what it’s going to do.', 'You eat it. She breathes out.'],
+        ...COLD_DAY,
+        ['She does her long run by the river, and you do it ten meters behind her. She doesn’t slow down for you, and you don’t ask. It’s sort of companionable.'],
+      ] }] }], else: [{ if: DORM, then: [{ random: [
+        ...WARM_DAY,
         ['You help her carry compost. Neither of you talks about it. You take the heavy end without a word, and she keeps glancing back at you over her shoulder.'],
-        ['flora: Is it me, or is it a church thing?', 'player: It’s a church thing.', 'flora: Oh, good. I mean, not good. But I thought it was me.'],
-        ['She does your collar for you. She does it from as far away as her arms will go.'],
-      ] }] },
+      ] }], else: [{ random: WARM_DAY }] }] },
     ],
   },
   {
@@ -2315,7 +2379,7 @@ const underOath = [
   },
   // evenings
   {
-    id: 'khan.flora.oe.list', pool: 'evening:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, HATE(25, 70)] },
+    id: 'khan.flora.oe.list', pool: 'evening:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, DORM, HATE(25, 70)] },
     title: 'MENDING', sub: 'Flora’s room', card: false,
     beats: [
       'Flora’s sewing. It’s your tracksuit, the one that you tore on the fence last week, when you were hanging off it to shout at her.',
@@ -2333,7 +2397,7 @@ const underOath = [
     ],
   },
   {
-    id: 'khan.flora.oe.dark', pool: 'evening:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, HATE(60)] },
+    id: 'khan.flora.oe.dark', pool: 'evening:flora', once: true, priority: 3, when: { all: [PUSHED, HERE, DORM, HATE(60)] },
     title: 'FLORA, IN THE DARK', card: false,
     beats: [
       'She’s sitting on her bed with the light off. You can only see the shape of her.',
@@ -2352,16 +2416,22 @@ const underOath = [
     id: 'khan.flora.oe.small', pool: 'evening:flora', priority: 0, cooldown: 2, when: { all: [PUSHED, HERE] },
     title: 'EVENING, WITH FLORA', card: false,
     beats: [
-      { if: HATE(50), then: [{ random: [
+      { if: HATE(50), then: [{ if: DORM, then: [{ random: [
         ['She opens the door on the chain. You talk to one of her eyes for ten minutes, about pacing.'],
         ['She lets you stay as long as you’re useful, so you roll her calves with a rolling pin until your thumbs give out. She doesn’t make a sound. You can tell when it hurts, because she says a number.'],
         ['You play cards. She wins. She used to let everybody else win.'],
         ['You fall asleep on her floor, and you wake up at three, and she’s gone. There’s no blanket on you. You hadn’t expected one. You’re only noticing.'],
       ] }], else: [{ random: [
+        ['She comes out as far as the gates, and she stands on her side of them. You talk to her through the bars for ten minutes, about pacing.'],
+        ['You play cards on the wall by the bus stop. She wins. She used to let everybody else win.'],
+        ['You ring the phone in her corridor, and somebody goes to get her. She doesn’t say hello. You can hear her breathing, so you read her the splits from Sunday.'],
+      ] }] }], else: [{ if: DORM, then: [{ random: [
+        ...WARM_NIGHT,
         ['She’s made cocoa for one. She sees you, and she tips half of it into the other cup, and then she looks at it as if she’s cross with her own arm.'],
-        ['flora: Tell me something good that happened today.', 'player: You ran the last two hundred in twenty-three!', 'flora: Something good that isn’t me.', 'You can’t think of anything.'],
-        ['You do a jigsaw together without speaking. You find a corner, and you both forget for a second, and high-five.'],
-      ] }] },
+      ] }], else: [{ random: [
+        ...WARM_NIGHT,
+        ['She’s come out to the gates with a flask of cocoa for one. She sees you, and she tips half of it into the lid, and then she looks at it as if she’s cross with her own arm.'],
+      ] }] }] },
     ],
   },
   {
@@ -2381,6 +2451,7 @@ const underOath = [
 // ───────────────────────── mail, invites, idle lines ─────────────────────────
 const F = { all: [NOT_OATH, CALM] };
 const FH = { all: [NOT_OATH, CALM, HERE] };
+const FD = { all: [FH, DORM] }; // …and you can still walk in
 const LOW = { all: [PUSHED, HATE(0, 35)] };
 const MID = { all: [PUSHED, HATE(35, 65)] };
 const HIGH = { all: [PUSHED, HATE(65)] };
@@ -2388,24 +2459,24 @@ const HIGH = { all: [PUSHED, HATE(65)] };
 const mail = [
   { id: 'kf.eat', cooldown: 8, when: F, text: ['Did you have lunch? Hisame says you gave it to a pigeon.', 'I’m not cross! I just want to know if you had any of it first :)'] },
   { id: 'kf.gloves', once: true, when: { all: [FH, { month: [11, 12, 1, 2] }] }, text: ['I found your gloves! They were in the watering can.', 'I’m not going to ask.'] },
-  { id: 'kf.basil', cooldown: 14, when: FH, text: 'Your basil’s come up!! It’s tiny and it’s leaning. Come and see it when you’re done praying.' },
+  { id: 'kf.basil', cooldown: 14, when: FD, text: 'Your basil’s come up!! It’s tiny and it’s leaning. Come and see it when you’re done praying.' },
   { id: 'kf.tachyon', once: true, when: FH, text: ['Tachyon was by the track again today. She had a hat on so I wouldn’t know it was her.', 'She doesn’t call. I waved at the hat.'] },
   { id: 'kf.flight', once: true, when: F, text: ['Flight says you two aren’t speaking. She’s told me about it for an hour.', 'She misses you, hon. She said “good riddance” but she said it like six times.'] },
   { id: 'kf.mom', once: true, when: F, text: ['Mom says hi. She had to put me down so she could go and yell at the TV.', 'She wants to know if you’re still a size four in boots.'] },
   { id: 'kf.win', cooldown: 4, weight: 20, when: { all: [F, { lastRace: { won: true, recent: 2 } }] }, text: ['YOU WON!! I scared the lady in front of me, she’s got my coffee all down her!', 'I’ve saved you some cake. It’s in a box with your name on, so Flight can’t say she didn’t know. F.'] },
   { id: 'kf.lose', cooldown: 5, weight: 16, when: { all: [F, { lastRace: { won: false, recent: 2 } }] }, text: ['You were so close at the end. I was on my feet!', 'Please don’t sit up all night with the candles about it. I’ve got a hot water bottle here if you want it.'] },
-  { id: 'kf.stress', cooldown: 8, weight: 16, when: { all: [FH, { stressTier: ['strained', 'breaking'] }] }, text: ['I saw you walk past the greenhouse twice. You didn’t look up.', 'The chair’s out. You don’t need to talk or anything.'] },
+  { id: 'kf.stress', cooldown: 8, weight: 16, when: { all: [FD, { stressTier: ['strained', 'breaking'] }] }, text: ['I saw you walk past the greenhouse twice. You didn’t look up.', 'The chair’s out. You don’t need to talk or anything.'] },
   { id: 'kf.hurt', cooldown: 8, weight: 20, when: { all: [F, { injured: true }] }, text: ['Hisame told me. Are you lying down? REALLY lying down, or are you kneeling on the bed?', 'I’m bringing soup. It’s from a packet, don’t get excited.'] },
   { id: 'kf.noise', cooldown: 16, when: { all: [FH, { phase: 'program' }] }, text: ['Hi hon, the girls on the second floor asked me to ask you about the drum.', 'I said I would. So I’ve asked! You were great last night. F.'] },
   { id: 'kf.knee', cooldown: 14, when: F, text: ['Are you icing that knee?', 'Holy water from the fridge doesn’t count.'] },
   { id: 'kf.emee', once: true, when: F, text: ['I got a letter from your grandmother! It’s one line and a drawing of a goat.', 'I’ve put it over my bed. What does “hool id” mean?'] },
-  { id: 'kf.rain', cooldown: 12, when: { all: [FH, { month: [6] }] }, text: 'It’s bucketing down and I’ve got every pan I own on the floor in here. It sounds amazing. Bring your drum!' },
+  { id: 'kf.rain', cooldown: 12, when: { all: [FD, { month: [6] }] }, text: 'It’s bucketing down and I’ve got every pan I own on the floor in here. It sounds amazing. Bring your drum!' },
   // sworn
   { id: 'kf.o.sorry', once: true, weight: 14, when: LOW, text: ['I keep going over what you said. Did I do something?', 'You can tell me. I won’t be upset. F.'] },
-  { id: 'kf.o.dinner', cooldown: 10, when: LOW, text: ['There’s dinner on the table for you. I’ve gone out so you don’t have to see me.', 'It’s the one with the egg!'] },
+  { id: 'kf.o.dinner', cooldown: 10, when: { all: [LOW, DORM] }, text: ['There’s dinner on the table for you. I’ve gone out so you don’t have to see me.', 'It’s the one with the egg!'] },
   { id: 'kf.o.time', cooldown: 9, when: { any: [LOW, MID] }, text: ['I did it again after you left. It was half a second better.', 'I don’t know why I’m telling you.'] },
   { id: 'kf.o.asked', once: true, when: MID, text: ['Someone asked me today if I was all right, and I said “I’m fine, how are YOU” and she told me for twenty minutes.', 'I used to like that.'] },
-  { id: 'kf.o.scarf', once: true, when: MID, text: ['Your scarf’s on my door handle. I washed it.', 'I don’t want to talk. It’s just that it’s cold out.'] },
+  { id: 'kf.o.scarf', once: true, when: { all: [MID, DORM, { month: [11, 12, 1, 2, 3] }] }, text: ['Your scarf’s on my door handle. I washed it.', 'I don’t want to talk. It’s just that it’s cold out.'] },
   { id: 'kf.o.stop', cooldown: 12, when: MID, text: 'Not today please. I’ve got a race on Sunday. You can do two tomorrow.' },
   { id: 'kf.o.won', cooldown: 6, weight: 18, when: { all: [{ any: [MID, HIGH] }, { flag: 'oathLast', eq: 1 }] }, text: ['I won. You were there, I saw you.', 'Don’t write back.'] },
   { id: 'kf.o.lost', cooldown: 6, weight: 16, when: { all: [{ any: [MID, HIGH] }, { flag: 'oathLast', gte: 4 }] }, text: ['Go on then.', 'I’ve been sitting here for an hour waiting for it. Say it so I can go to bed.'] },
@@ -2416,15 +2487,18 @@ const mail = [
 ];
 
 const invites = [
-  { kind: 'table', when: FH, text: 'It’s the Agnes table tonight, in Flora’s room. She’s written “KHAN (please)” on the list.' },
-  { kind: 'table', when: FH, text: 'Flora’s doing noodles for all of the cousins. She says that you can bring Eejee.' },
-  { kind: 'check', when: FH, text: 'Flora’s been asking people if they’ve seen you eat. She’d like to see it for herself.' },
-  { kind: 'check', when: { all: [FH, { stressTier: ['strained', 'breaking'] }] }, weight: 18, text: 'A mail from Flora: “Come down for ten minutes. I’m not asking, sweetheart!”' },
-  { kind: 'greenhouse', when: FH, text: 'Flora needs somebody small to get behind the water tank.' },
-  { kind: 'greenhouse', when: FH, text: 'A mail from Flora: “I’ve got ice cream and no one to eat it with!! Well, I’ve got Flight. Come anyway.”' },
-  { kind: 'greenhouse', when: { all: [FH, before(2003, 12)] }, text: 'Flora’s got a new perfume on the go, and she’d like your opinion. She’s opened a window ready.' },
+  { kind: 'table', when: FD, text: 'It’s the Agnes table tonight, in Flora’s room. She’s written “KHAN (please)” on the list.' },
+  { kind: 'table', when: FD, text: 'Flora’s doing noodles for all of the cousins. She says that you can bring Eejee.' },
+  { kind: 'check', when: FD, text: 'Flora’s been asking people if they’ve seen you eat. She’d like to see it for herself.' },
+  { kind: 'check', when: { all: [FD, { stressTier: ['strained', 'breaking'] }] }, weight: 18, text: 'A mail from Flora: “Come down for ten minutes. I’m not asking, sweetheart!”' },
+  { kind: 'greenhouse', when: FD, text: 'Flora needs somebody small to get behind the water tank.' },
+  { kind: 'greenhouse', when: FD, text: 'A mail from Flora: “I’ve got ice cream and no one to eat it with!! Well, I’ve got Flight. Come anyway.”' },
+  { kind: 'greenhouse', when: { all: [FD, before(2003, 12)] }, text: 'Flora’s got a new perfume on the go, and she’d like your opinion. She’s opened a window ready.' },
+  { kind: 'gates', when: { all: [FH, EXP] }, text: 'Flora’s waiting for you across the road from the gates. She’s got a saucepan with her.' },
+  { kind: 'gates', when: { all: [FH, EXP] }, text: 'A mail from Flora: “I’ve made too much stew. Meet me outside the gates? Bring a spoon!!”' },
   { kind: 'truce', when: { all: [PUSHED, HERE, HATE(0, 60)] }, text: 'Flora’s asked if you can have one evening off from it. Both of you.' },
-  { kind: 'truce', when: { all: [PUSHED, HERE, HATE(35)] }, text: 'A mail from Flora: “Come over. I want to look at Sunday’s race and you’re the only one who’ll be honest.”' },
+  { kind: 'truce', when: { all: [PUSHED, HERE, DORM, HATE(35)] }, text: 'A mail from Flora: “Come over. I want to look at Sunday’s race and you’re the only one who’ll be honest.”' },
+  { kind: 'truce', when: { all: [PUSHED, HERE, { not: DORM }, HATE(35)] }, text: 'A mail from Flora: “I’ll come to you. I want to look at Sunday’s race and you’re the only one who’ll be honest.”' },
 ];
 
 const goals = [
@@ -2488,13 +2562,13 @@ const giftLines = {
 
 const chatter = [
   { when: FH, text: 'Flora’s got a pencil behind each ear, and she’s looking for a pencil.' },
-  { when: FH, text: 'Flora asks if you’re warm enough. It’s August.' },
+  { when: { all: [FH, { month: [8] }] }, text: 'Flora asks if you’re warm enough. It’s August.' },
   { when: { all: [FH, before(2003, 23)] }, text: 'Flora’s introducing you to a cactus. She does his voice.' },
   { when: FH, text: 'You tell Flora about the fifth hell. She says it sounds like her aunt’s boiler room.' },
   { when: FH, text: 'Flora licks her thumb and gets something off your cheek. You let her, because it’s from a battle.' },
   { when: FH, text: 'Flora’s asking after everybody that you know. It’s four people, and one of them’s a light.' },
   { when: FH, text: 'Flora says good morning to Eejee. She’s looking at the wrong bit of the air, but they’re very touched.' },
-  { when: FH, text: 'You bless Flora’s wheelbarrow. She asks if you’d do the hose as well, while you’re at it.' },
+  { when: FD, text: 'You bless Flora’s wheelbarrow. She asks if you’d do the hose as well, while you’re at it.' },
   { when: FH, text: 'Flora’s humming one of your hymns. She’s got it from hearing it through the ceiling.' },
   { when: FH, text: 'Flora tells you about a girl who’s homesick, and a girl who’s got a cough, and a tomato.' },
   { when: FH, text: 'You find an entire packet of crackers in your coat. Flora’s looking out of the window.' },
@@ -2516,14 +2590,15 @@ const chatter = [
 ];
 
 const diary = [
-  { id: 'kf.d.crackers', cooldown: 40, when: F, text: ['Flora put a cracker in my mouth while I was talking. Is it a sin if I was talking about you? I swallowed it. I will fast tomorrow.', 'Seeds for Flora, ¥240. She is not even your priestess, and she has more altars than I do.'] },
+  { id: 'kf.d.crackers', cooldown: 40, when: FH, text: ['Flora put a cracker in my mouth while I was talking. Is it a sin if I was talking about you? I swallowed it. I will fast tomorrow.', 'Seeds for Flora, ¥240. She is not even your priestess, and she has more altars than I do.'] },
   { id: 'kf.d.warm', cooldown: 40, when: { all: [FH, { flag: 'flo_letIn', gte: 3 }] }, tone: 'warm', text: 'Flora brushed my hair. I had meant to be praying. I am sorry, and it was very nice.' },
-  { id: 'kf.d.gone', once: true, when: { all: [{ flag: 'flo_gone' }, CALM] }, text: ['The greenhouse has got somebody else’s bicycle in it.', 'I went at three to see if the light was on. I knew that it would not be.'] },
+  { id: 'kf.d.gone', once: true, when: { all: [{ flag: 'flo_gone' }, CALM, DORM] }, text: ['The greenhouse has got somebody else’s bicycle in it.', 'I went at three to see if the light was on. I knew that it would not be.'] },
   { id: 'kf.d.first', once: true, priority: 3, when: LOW, text: 'Dear goddesses! It is Flora. I would have picked her too. Please make me strong, because she keeps giving me fruit.' },
-  { id: 'kf.d.low', cooldown: 16, priority: 2, when: { all: [LOW, { flag: 'pushes', gte: 1 }] }, text: ['I was horrible to Flora, and she asked if I was coming down with something. Then she felt my forehead.', 'She said sorry to me again. She has not done anything! I have told her so! That is the problem!'] },
-  { id: 'kf.d.mid', cooldown: 16, priority: 2, when: MID, text: ['Flora did not wave today. I counted it as a win. I waved, by accident.', 'She has stopped calling me hon. I wrote down the date.'] },
-  { id: 'kf.d.high', cooldown: 16, priority: 3, when: HIGH, tone: 'dark', text: ['She is so fast. You should see how fast she is. She does not look like anybody I know.', 'I went into the greenhouse and said the names of the things that used to be there. I got to thirty.', 'It is for her. It is for her. She will be so happy. When is that, please?'] },
-  { id: 'kf.d.break', cooldown: 12, priority: 4, when: OUT, tone: 'dark', text: ['Bandage, ¥0. The hospital has its own. Mandarins, ¥300. She threw them.', 'Dear Third Goddess. You have her left leg. Please may she have it back?'] },
+  { id: 'kf.d.low', cooldown: 16, priority: 2, when: { all: [LOW, NEAR, { flag: 'pushes', gte: 1 }] }, text: ['I was horrible to Flora, and she asked if I was coming down with something. Then she felt my forehead.', 'She said sorry to me again. She has not done anything! I have told her so! That is the problem!'] },
+  { id: 'kf.d.mid', cooldown: 16, priority: 2, when: { all: [MID, NEAR] }, text: ['Flora did not wave today. I counted it as a win. I waved, by accident.', 'She has stopped calling me hon. I wrote down the date.'] },
+  { id: 'kf.d.high', cooldown: 16, priority: 3, when: HIGH, tone: 'dark', text: ['She is so fast. You should see how fast she is. She does not look like anybody I know.', 'It is for her. It is for her. She will be so happy. When is that, please?'] },
+  { id: 'kf.d.empty', once: true, priority: 3, when: { all: [HIGH, DORM, { flag: 'flo_empty' }] }, tone: 'dark', text: 'I went into the greenhouse and said the names of the things that used to be there. I got to thirty.' },
+  { id: 'kf.d.break', cooldown: 12, priority: 4, when: { all: [OUT, NEAR] }, tone: 'dark', text: ['Bandage, ¥0. The hospital has its own. Mandarins, ¥300. She threw them.', 'Dear Third Goddess. You have her left leg. Please may she have it back?'] },
   { id: 'kf.d.broken', once: true, priority: 4, when: { flag: 'flo_broken' }, tone: 'dark', text: 'Her mother thanked me. I have written that down in case you want to know what I did with today.' },
   { id: 'kf.d.dropped', once: true, priority: 4, when: { flag: 'flo_dropped' }, text: 'I broke my oath. I sent Flora home. I will pay for it, whatever it is. Please do not send the bill to her.' },
 ];

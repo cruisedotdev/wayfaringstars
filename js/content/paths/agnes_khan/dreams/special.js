@@ -3,7 +3,8 @@
 //   after what happened to Rosebud, Sunrise and the one she swore · after she's told somebody · Lüft's fall
 //   the Second's warnings, if there's nobody by the end · the prophecy refused · 2005, up to the last night
 //   and nights with nothing in them but the three of them.
-// Darley doesn't come anymore once she's been refused (prophecyRefused): W.NOT_COLD, or an `if`.
+// Darley never comes again once she's been refused (prophecyRefused, from June 2004): W.NOT_COLD, or W.three(with
+// all three, with two) around the beat. The 2002 nights and the oath are always before that.
 import * as W from './when.js';
 import { GOD, GODS, OATHS, after, before, between, closest, kh, swear } from '../mech.js';
 
@@ -68,7 +69,7 @@ const ROW = {
     'godolphin: She’s already hurt, though. She’ll tear sooner than the others. And you’d have to lie there every night, two meters away from her, and listen.',
   ],
   flight: [
-    'Then there’s Flight, your cousin, with grease on her chin. She showed you a frog when you were four. She’s the cleverest person you know, and she tells everybody so, and she eats by herself.',
+    'Then there’s Flight, your cousin, with grease on her chin. She watched you try to eat a frog when you were four. She’s the cleverest person you know, and she tells everybody so, and she eats by herself.',
     'darley: She gets so ANGRY! I love her! You look at her wrong and she’s off like a rocket!',
     'byerley: She learns fast. Hate would go straight to her legs. But she’s no better than good, today, and good is a long way down.',
   ],
@@ -199,14 +200,14 @@ const OATH = {
 
 // ───────────────────────── the village ─────────────────────────
 const VILLAGE = [
-  special('khan.dream.raid', 70, 'TRUCKS', { all: [after(2002, 21), W.WINTER] }, [
+  special('khan.dream.raid', 70, 'TRUCKS', { all: [after(2002, 21), W.WINTER, W.NOT_COLD] }, [
     'There aren’t any lights tonight. There’s snow, and you’re very small, and you’re lying on your stomach.',
     'You know where you are. You can see the back of the church over the top of the snowbank, and the window’s lit.',
     'You hear them before you see them. They’re changing gear on the hill.',
     'player: No.',
     'There are three of them. The men get down, and they’re stamping their feet, because it’s cold. One’s telling a joke. You can hear that it’s a joke, and you can hear that the others have heard it already.',
     'Then the snow turns orange. The icicles let go of the roof, one after the other. It smells like when Emee singes the hair off a sheep’s head, and it’s so much, it’s in your mouth.',
-    'Somebody comes out through the window, headfirst, and drops. She tries to get up on her elbows. The backs of her hands have come open, and they’re leaving marks on the snow. You know her by the coat.',
+    'Somebody comes out through the window, headfirst, and drops. She tries to get up on her elbows. The backs of her hands have come open, and they’re leaving marks on the snow. You know who it is.',
     'She’s seen you. She lifts up her head and she takes a breath.',
     'You know what comes now. You’ve known every word of it since that night.',
     'Then there’s a hand over your eyes, and it’s cool, and it smells of rain.',
@@ -237,7 +238,7 @@ const VILLAGE = [
     'It’s still standing.',
     'It’s a winter afternoon, and the sun’s out, and the smoke’s going straight up from the stovepipe like it should. The door’s open. Your mother’s standing in it with her sleeves pushed up.',
     '“It’s warm in here,” she says. “Come in, you stubborn thing.”',
-    'You’re out in the road with your arms folded. You’re five. You don’t like it in there. It’s dark, and there are three wooden ladies at the back, and they stare at you.',
+    'You’re out in the road with your arms folded. You’re six. You don’t like it in there. It’s dark, and there are three wooden ladies at the back, and they stare at you.',
     { choice: [
       { text: 'Go in.', do: { stats: { willpower: 6 }, m: { stress: 6 } }, then: [
         'You unfold your arms, and you run. You’ve never wanted to win anything like this. The road gets longer.',
@@ -248,7 +249,7 @@ const VILLAGE = [
         'She sighs, and then she laughs, and she says that she’ll leave you a dumpling. She shuts the door, so it stays warm for the others.',
       ] },
       { text: 'Tell her about the trucks.', do: { stats: { intelligence: 6 }, m: { stress: 8 } }, then: [
-        'You’ve only got the words that you had when you were five. You tell her that there’s trucks.',
+        'You’ve only got the words that you had when you were six. You tell her that there’s trucks.',
         '“What trucks?” she says. She looks over your head, at the road. It’s empty, and it’s such a nice day.',
       ] },
     ] },
@@ -318,7 +319,7 @@ const PRACTICE = [
     ] },
   ]),
   special('khan.dream.break.rosebud', 82, 'HER SHOES', { flag: 'rosebudEnd', eq: 'broke' }, [
-    'There’s a pair of running shoes in the grass, side by side, with the laces tied together. You know whose they are. There’s a red ribbon on the left one. The ribbon on the right one’s supposed to be white.',
+    'There’s a pair of running shoes in the grass, side by side, with the laces tied together. You know whose they are. There’s a red ribbon on the left one. The ribbon on the right one’s supposed to be white, and it’s red, too.',
     'The three of them are sitting around the shoes, and they’ve left a gap for you.',
     'player: She’s gone home. I carried her bag down. Her mother thanked me for it.',
     'None of them tells you off. You’d been waiting for it all day.',
@@ -357,32 +358,37 @@ const PRACTICE = [
 ];
 
 // ───────────────────────── the one she swore ─────────────────────────
-const AFTER_BREAK = (yes) => ({ prompt: 'She’ll be back in a few months. What then?', choice: [
+// yes: who's with her if she goes on · two: the same, once Darley's gone.
+const AFTER_BREAK = (yes, two = yes) => ({ prompt: 'She’ll be back in a few months. What then?', choice: [
   { text: '“I’ll leave her alone.”', do: { m: { stress: -5 } }, then: ['byerley: Then she’ll have been through that for nothing.', 'player: Yes.', 'byerley: ...We’d have nobody, greenhorn. There isn’t a second one. I’m only telling you what it costs.'] },
   { text: '“I’ll tell her that I’m sorry.”', do: { m: { stress: -3 }, stats: { charisma: 5 } }, then: ['godolphin: You could. She’d have less to run from. You’d both have to start over.', 'She doesn’t tell you not to do it. She only looks tired.'] },
-  { text: '“I’ll go on.”', do: { stats: { willpower: 8 }, m: { stress: 5 } }, then: [yes, 'byerley: She won’t get up a second time. Remember that. There’s no third try.'] },
+  { text: '“I’ll go on.”', do: { stats: { willpower: 8 }, m: { stress: 5 } }, then: [W.three(yes, two), 'byerley: She won’t get up a second time. Remember that. There’s no third try.'] },
 ] });
 const SWORN = [
   special('khan.dream.break.luft', 85, 'HER BED', { all: [W.OATH('luft'), { flag: 'oathOut' }, { flag: 'oathBroken', eq: 1 }] }, [
     'It’s your room. It’s 214, right down to the stain on the ceiling. Lüft’s bed has been made. She never makes it.',
-    { if: { not: W.TRACEN }, then: ['You don’t live here anymore. Neither of you does. It’s where she always is when you think of her.'] },
-    'The three of them are sitting on it in a row, squashed up against each other, with their knees together.',
+    { if: { phase: 'post' }, then: [{ if: { flag: 'expelled' }, then: ['You don’t live here anymore. It’s where she always is when you think of her.'], else: ['You don’t live here anymore. Neither of you does. It’s where she always is when you think of her.'] }],
+      else: [{ if: { flag: 'dormD' }, then: ['You moved out of here. It’s still where she is when you think of her.'] }] },
+    W.three('The three of them are sitting on it in a row, squashed up against each other, with their knees together.',
+      'The two of them are sitting on it side by side, with their knees together.'),
     'player: Get off of there.',
     'You’ve never talked to them like that. It comes out before you can stop it.',
     'player: That’s hers. Get off of her bed.',
-    'They get up. The Third’s the quickest. She smooths the blanket flat behind her.',
+    'They get up, and the Third’s up first. She smooths the blanket flat behind her.',
     'It’s so quiet. You’ve been told to be quiet for a year and more, and now you’ve finally got it, and you can hear the radiator, and you want to put your head through the wall.',
-    { if: W.STEPPE, then: ['player: She was out there all night, and I was asleep. I was eight days away, in my bed.'], else: ['player: She was lying there with her leg the wrong way around, and she asked me if it was fast.'] },
+    { if: W.BY_POST, then: ['player: She was out there all night, and I was asleep. I was eight days away, in my bed.'], else: ['player: She was lying there with her leg the wrong way around, and she asked me if it was fast.'] },
     'godolphin: I heard her.',
     'player: I only had to leave her alone for one day.',
-    'The First’s crouched down in front of the bed. There’s a sock underneath it. She picks it up, and she doesn’t know what to do with it, and she puts it on the pillow.',
-    AFTER_BREAK('darley: Yeah? You’re sure? ...Okay. Okay, then we’re with you.'),
+    W.three('The First’s crouched down in front of the bed. There’s a sock underneath it. She picks it up, and she doesn’t know what to do with it, and she puts it on the pillow.',
+      'The Second’s crouched down in front of the bed. There’s a sock underneath it. She picks it up, and she doesn’t know what to do with it, and she puts it on the pillow.'),
+    AFTER_BREAK('darley: Yeah? You’re sure? ...Okay. Okay, then we’re with you.', 'godolphin: You’re sure? ...All right. Then we’re with you, Khan.'),
   ]),
   special('khan.dream.break.flight', 85, 'THE WING', { all: [W.OATH('flight'), { flag: 'oathOut' }, { flag: 'oathBroken', eq: 1 }] }, [
     'There’s a wing in the grass, a big one, made of cloth and wire. It’s got a hole in it that you could climb through.',
-    'All three of them are trying to mend it. The First’s holding a piece of wire in her teeth, and she’s melted the glue. The Second’s sewing, but it’s sideways.',
+    W.three('All three of them are trying to mend it. The First’s holding a piece of wire in her teeth, and she’s melted the glue. The Second’s sewing, but it’s sideways.',
+      'The two of them are trying to mend it. The Third’s got glue all over her gloves. The Second’s sewing, but it’s sideways.'),
     'byerley: This goes in there! No! THERE!',
-    'darley: It doesn’t fit there!',
+    W.three('darley: It doesn’t fit there!', 'godolphin: I don’t think that it fits there.'),
     'player: You’re doing it wrong! Flight does the ribs first, and THEN the cloth!',
     'You hadn’t known that you knew that. She told you once, when you weren’t listening. She told you for an hour.',
     'You get down on your knees and you try to do it the way she does. Your fingers are too thick. She’d have called you an ape, and pushed you out of the way.',
@@ -390,25 +396,25 @@ const SWORN = [
     'godolphin: I know.',
     'player: She couldn’t get anybody because of me.',
     'You cut your thumb on the wire, and you bleed on the cloth.',
-    AFTER_BREAK('darley: Right! Then we’ll get it mended by the time that she’s back!'),
+    AFTER_BREAK('darley: Right! Then we’ll get it mended by the time that she’s back!', 'godolphin: Then we’ll have it mended by the time that she’s back.'),
   ]),
   special('khan.dream.break.flora', 85, 'WATERING', { all: [W.OATH('flora'), { flag: 'oathOut' }, { flag: 'oathBroken', eq: 1 }] }, [
     'It’s the greenhouse, and it’s the middle of the night, and it’s all hanging. The moonflowers have dropped their heads. Nobody’s been in here to water them.',
     'You run around with the can. It’s got a hole in it, so half of it goes in your shoes.',
-    'The First’s trying to help, but wherever she stands, the leaves go brown. She backs up into the corner and pulls her elbows in.',
-    'darley: Sorry! Sorry. I’ll wait outside.',
+    W.three(['The First’s trying to help, but wherever she stands, the leaves go brown. She backs up into the corner and pulls her elbows in.', 'darley: Sorry! Sorry. I’ll wait outside.'],
+      ['The Second’s trying to help, but all the water that she’s got is out of the sea, and the leaves go brown. She stops, and she holds her sleeves up out of the way.', 'godolphin: I’m sorry. I’m only making it worse.']),
     'player: She got up at three o’clock every day to do this. I thought that she liked getting up at three o’clock.',
     'godolphin: She was tired for years. You used to think that it was just what her face looked like.',
     'You sit down on the bench. Her gloves are on it, and they’ve still got the shape of her hands.',
     'player: She always tells me that it isn’t my fault. Whatever I’ve done. She’s been telling me that since I was four.',
-    'None of them has got anything to say to that, not even the Third.',
+    'They haven’t got anything to say to that, not even the Third.',
     AFTER_BREAK('byerley: She’ll take it. She’s got more in her than all of us. That’s what’s so terrible about her.'),
   ]),
   special('khan.dream.break.caviar', 85, 'NINE O’CLOCK', { all: [W.OATH('caviar'), { flag: 'oathOut' }, { flag: 'oathBroken', eq: 1 }] }, [
     'You’re in the lobby of the dormitory. It’s dark, and the payphone’s ringing. The clock over it says nine.',
     'It rings and it rings. You know who it is. She calls them at nine every night, and if she doesn’t, they call her.',
-    'The three lights are on the stairs. They’re sitting on three different steps, and they’re looking at the phone, too.',
-    'darley: Shouldn’t somebody get that?',
+    W.three(['The three lights are on the stairs. They’re sitting on three different steps, and they’re looking at the phone, too.', 'darley: Shouldn’t somebody get that?'],
+      ['The two lights are on the stairs. They’re sitting on the same step, and they’re looking at the phone, too.', 'godolphin: You’re hoping that somebody else will get it.']),
     { choice: [
       { text: 'Pick it up.', do: { stats: { willpower: 7 }, m: { stress: 8 } }, then: [
         '“Sweetheart?” says a woman, a very long way off. There are chickens behind her. “Is that you? We’ve been so worried. Did you have your tea?”',
@@ -426,13 +432,14 @@ const SWORN = [
         'She says it to be kind. You put your forehead on the wall.',
       ] },
     ] },
-    AFTER_BREAK('darley: She’s never lost, little lamb. She hasn’t lost this one yet, either.'),
+    AFTER_BREAK('darley: She’s never lost, little lamb. She hasn’t lost this one yet, either.', 'godolphin: She’s never lost, Khan. She hasn’t lost this one yet, either.'),
   ]),
   special('khan.dream.break2', 86, 'NO SECOND ONE', { all: [{ flag: 'oathLost' }, { flag: 'oathBroken', gte: 2 }] }, [
     'It’s the same field, with the same frost on it. There were four girls standing here, that night. Now there’s only a pair of footprints where she was.',
     'You get down, and you put your hands in them. They’re so small.',
     H('player: She’s gone. {her}’s gone. I did it twice.'),
-    'You’re not shouting. It scares them, you can tell. The First’s come so close that the frost is melting around you both.',
+    W.three('You’re not shouting. It scares them, you can tell. The First’s come so close that the frost is melting around you both.',
+      'You’re not shouting. It scares them, you can tell. The Second’s come so close that her sleeve’s touching yours.'),
     'player: I swore her to you. Give me another one.',
     'byerley: It doesn’t work like that.',
     'player: Then what am I FOR?!',
@@ -441,7 +448,7 @@ const SWORN = [
     'godolphin: You’ve still got your voice, and your legs. You’ve got somebody who’d open the door, if you knocked on it. And you’ve got us.',
     'byerley: There’s other work, greenhorn. There always is. You fall out, you have your cry, and you fall back in.',
     { choice: [
-      { text: 'Have your cry.', do: { m: { stress: -15 } }, then: ['You do it properly, with your face in the footprints. They sit down around you, one on each side and one behind, so the wind can’t get at you.'] },
+      { text: 'Have your cry.', do: { m: { stress: -15 } }, then: [W.three('You do it properly, with your face in the footprints. They sit down around you, one on each side and one behind, so the wind can’t get at you.', 'You do it properly, with your face in the footprints. They sit down next to you, one on each side, so the wind can’t get at you.')] },
       { text: '“What was the last thing she said?”', do: { stats: { willpower: 6 } }, then: ['godolphin: You were there.', 'player: I want you to say it.', 'She says it. Her voice doesn’t shake, and yours would have. You nod, and you put it with the others.'] },
       { text: '“Fall in.” Stand up.', do: { stats: { willpower: 8 }, m: { stress: 6 } }, then: ['You get up. Your knees have got frost on them. The Third salutes you, and you’ve never seen her do it first.'] },
     ] },
@@ -453,19 +460,19 @@ const SWORN = [
     'player: I swore an oath to you, and I broke it. I am ready to be punished!',
     'You kneel down, and you pull your hair away from your neck. It’s very quiet for a while.',
     'godolphin: How did she take it?',
-    { if: W.STEPPE, then: ['player: I don’t know. I wasn’t there. I was in the shop in Mörön.'], else: ['player: She looked like she was waiting for the rest of it.'] },
+    { if: W.BY_POST, then: ['player: I don’t know. I wasn’t there. I was in the shop in Mörön.'], else: ['player: She looked like she was waiting for the rest of it.'] },
     { if: W.NOT_COLD, then: ['darley: That’s all? After everything you did for her?', 'She really looks like she could cry.'] },
     'byerley: Get up. I’m not going to hit you. We’re disappointed, and you can carry that home with you. It weighs more.',
     { choice: [
-      { text: '“She’ll sleep tonight. I keep thinking about it.”', if: W.STEPPE, do: { m: { stress: -10 } }, then: ['You can’t help it, you’re smiling a bit when you say it.', 'godolphin: You’re happy for her.', 'It sounds like a question, but she doesn’t ask it again.'] },
-      { text: '“She ate her lunch today. I saw her.”', if: { not: W.STEPPE }, do: { m: { stress: -10 } }, then: ['You can’t help it, you’re smiling a bit when you say it. It was a big lunch. She had pudding.', 'godolphin: You’re happy for her.', 'It sounds like a question, but she doesn’t ask it again.'] },
+      { text: '“She’ll sleep tonight. I keep thinking about it.”', if: { not: W.TRACEN }, do: { m: { stress: -10 } }, then: ['You can’t help it, you’re smiling a bit when you say it.', 'godolphin: You’re happy for her.', 'It sounds like a question, but she doesn’t ask it again.'] },
+      { text: '“She ate her lunch today. I saw her.”', if: W.TRACEN, do: { m: { stress: -10 } }, then: ['You can’t help it, you’re smiling a bit when you say it. It was a big lunch. She had pudding.', 'godolphin: You’re happy for her.', 'It sounds like a question, but she doesn’t ask it again.'] },
       { text: '“What do you want from me now?”', do: { stats: { willpower: 6 } }, then: ['godolphin: The same as always. Come here at night, and don’t be alone too much, and pray.', 'byerley: And find something to do! I can’t stand an idle pair of hands!'] },
     ] },
   ]),
   special('khan.dream.sorry', 60, 'WHAT YOU SAID TO HER', { all: [{ flag: 'oathAfter', eq: 'sorry' }] }, [
     H('byerley: You apologized to {her}.'),
     'player: Yes.',
-    { if: W.STEPPE, then: ['byerley: From four thousand kilometers away.'], else: ['byerley: Out loud.'] },
+    { if: W.BY_POST, then: ['byerley: From three and a half thousand kilometers away.'], else: ['byerley: Out loud.'] },
     'player: Yes, Third Goddess.',
     'She’s got her stick behind her back, and she’s bending it. You can hear it creak.',
     { if: { all: [W.NOT_COLD, { seen: 'khan.dream.darley.56' }] }, then: [
@@ -474,22 +481,23 @@ const SWORN = [
     ] },
     'godolphin: You feel lighter. You’re afraid to tell us so.',
     { choice: [
-      { text: '“I do feel lighter.”', do: { m: { stress: -10 } }, then: ['godolphin: Yes. And she’s sleeping, for the first time in months.', 'player: Then why do you all look like that?', 'She thinks about how to say it.', 'godolphin: Because she’s slower.'] },
+      { text: '“I do feel lighter.”', do: { m: { stress: -10 } }, then: ['godolphin: Yes. And she’s sleeping, for the first time in months.', 'player: Then why do you look like that?', 'She thinks about how to say it.', 'godolphin: Because she’s slower.'] },
       { text: '“It won’t happen again.”', do: { stats: { willpower: 6 }, m: { heresy: -4, stress: 4 } }, then: ['byerley: See that it doesn’t. You can be sorry when she’s number one. I’ll be sorry with you. I’ll bring a bottle.'] },
-      { text: '“She was BROKEN!”', do: { stats: { charisma: 6 }, m: { heresy: 3 } }, then: ['You’ve shouted at all three of them at once. The echo takes a while to go away.', 'byerley: Yes. She was.', 'She puts the stick down. She doesn’t bring it up again that night.'] },
+      { text: '“She was BROKEN!”', do: { stats: { charisma: 6 }, m: { heresy: 3 } }, then: ['You’ve shouted at the goddesses. The echo takes a while to go away.', 'byerley: Yes. She was.', 'She puts the stick down. She doesn’t bring it up again that night.'] },
     ] },
   ]),
   special('khan.dream.again', 60, 'THEY’RE SO PROUD', { all: [{ flag: 'oathAfter', eq: 'again' }] }, [
-    'There’s a table, with a cloth on it. They’ve lit candles. They stand up when you come in, all three of them, and they clap for you.',
+    'There’s a table, with a cloth on it. They’ve lit candles.',
+    W.three('They stand up when you come in, all three of them, and they clap for you.', 'They stand up when you come in, both of them, and they clap for you.'),
     { if: W.NOT_COLD, then: ['darley: She did it! She went back in there! I couldn’t have done it, I swear I couldn’t!'] },
     H('byerley: {her} was hardly back on her feet, and you went straight at her. That’s nerve. I’ve known generals who’d have sent a card.'),
     'You sit down at the head of the table. There’s mutton, and the good dumplings. The Second’s peeled a mandarin for you and laid it out in a flower.',
-    { if: W.STEPPE, then: [H('You keep thinking about the letter, and where {her} will be when she opens it. She’ll be standing up, probably. She’ll have thought that it was from somebody else.')], else: [H('You can still see it. {her} had been humming something, this morning. Then she saw who it was.')] },
+    { if: W.BY_POST, then: [H('You keep thinking about the letter, and where {her} will be when she opens it. She’ll be standing up, probably. She’ll have thought that it was from somebody else.')], else: [H('You can still see it. {her} had been humming something, this morning. Then she saw who it was.')] },
     'godolphin: You’re not eating.',
     { choice: [
       { text: 'Eat.', do: { m: { energy: 6, stress: 3 } }, then: ['You eat everything that they put in front of you. It’s very good. It’s perfect, really. It sits in your stomach like a stone, and you ask for more, so they won’t notice.'] },
-      { text: '“She’d only just gotten better.”', if: W.STEPPE, do: { m: { stress: -3 }, stats: { intelligence: 5 } }, then: ['None of them asks who you mean. The Third refills your cup.', 'byerley: She’ll be better still when she’s won.'] },
-      { text: '“She stopped humming.”', if: { not: W.STEPPE }, do: { m: { stress: -3 }, stats: { intelligence: 5 } }, then: ['None of them asks who you mean. The Third refills your cup.', 'byerley: She’ll hum when she’s won.'] },
+      { text: '“She’d only just gotten better.”', if: W.BY_POST, do: { m: { stress: -3 }, stats: { intelligence: 5 } }, then: ['They don’t ask who you mean. The Third refills your cup.', 'byerley: She’ll be better still when she’s won.'] },
+      { text: '“She stopped humming.”', if: W.NEAR_HER, do: { m: { stress: -3 }, stats: { intelligence: 5 } }, then: ['They don’t ask who you mean. The Third refills your cup.', 'byerley: She’ll hum when she’s won.'] },
       { text: '“May I be excused?”', do: { stats: { willpower: 5 } }, then: ['godolphin: Of course you may.', 'You go and stand outside, where the light doesn’t reach. You can hear them in there, being so happy about you.'] },
     ] },
   ]),
@@ -499,7 +507,7 @@ const SWORN = [
     'byerley: Clean start! Good line! She hit the front at the right moment! I’ve got nothing! I’ve got NOTHING to say!',
     'player: They asked her how she did it! With a microphone!',
     'godolphin: And what did she say?',
-    'player: She said that there’s somebody she can’t stand, and she thought about her all the way around!',
+    { if: W.BOTH, then: ['player: She said that there’s somebody who makes her so angry, and she thought about her all the way around!'], else: ['player: She said that there’s somebody she can’t stand, and she thought about her all the way around!'] },
     'You all go quiet. You look at each other. Then all four of you scream.',
     { choice: [
       { text: '“She said it on TELEVISION!”', do: { stats: { charisma: 6 }, mood: 1 }, then: ['The First makes you tell it again, with the voices. She falls down at the same place every time.'] },
@@ -528,7 +536,7 @@ const SWORN = [
 
 // ───────────────────────── what else happened ─────────────────────────
 const LIFE = [
-  special('khan.dream.hurt', 78, 'THE FAR TURN', { all: [{ flag: 'luftHurt' }, { notFlag: 'zWithKhan' }] }, [
+  special('khan.dream.hurt', 78, 'THE FAR TURN', { all: [{ flag: 'luftHurt' }, { notFlag: 'zWithKhan' }, W.NOT_COLD] }, [
     'It’s Nakayama, and it’s the far turn, and it’s the same four seconds. Lüft’s on the rail. The girl in white comes up on her outside, and puts her shoulder down. Then there’s the noise.',
     'It starts again. Lüft’s on the rail.',
     'player: Stop it. Turn it off.',
@@ -564,16 +572,22 @@ const LIFE = [
       'player: I did! I asked her if I could kiss her, and she said yes, and I MISSED!',
       'The First has slid off the rock. She’s lying in the grass with her hat over her face.',
       'darley: (muffled) You missed!',
-      'player: She held still for me, so I could try it again! She tastes of melon bread!',
+      'player: She held still for me, so I could try it again! She tastes of sewing thread!',
       'godolphin: You worry that you’ll be too much for her. You won’t be. She counts how many times you laugh.',
     ], else: [
-      'player: I did! I shouted it! There were people looking! And she said, “Okay.”',
-      'darley: OKAY?!',
-      'player: That’s what I said! And then she said, “Me too”!',
+      { if: { all: [W.OATH('luft'), { notFlag: 'oathLost' }] }, then: [
+        'player: I did! I had a speech, and I forgot all of it! And she said, “You hate me.”',
+        'darley: She DIDN’T!',
+        'player: She did! And then she got me by the collar, and she kissed me, and our teeth knocked together! I BLED!',
+      ], else: [
+        'player: I did! I shouted it! There were people looking! And she said, “Okay.”',
+        'darley: OKAY?!',
+        'player: That’s what I said! And then she said, “Me too”!',
+      ] },
       'The First has slid off the rock. She’s kicking her feet in the air, and her hat’s gone rolling down the hill.',
       'godolphin: You worry that you’re too loud for her. She’d tell you. She’s told you lots of times.',
     ] },
-    { if: { all: [W.OATH('luft'), W.WITH('luft')] }, then: [
+    { if: W.BOTH, then: [
       'Then the Third coughs into her fist.',
       'byerley: And the other thing. The oath.',
       'player: I haven’t forgotten.',
@@ -587,7 +601,8 @@ const LIFE = [
     ] },
   ]),
   special('khan.dream.told', 66, 'OURS', { flag: 'toldRaid' }, [
-    'The sea’s come right up over the grass tonight. The Second’s sitting in it on her own, and the other two are further off.',
+    W.three('The sea’s come right up over the grass tonight. The Second’s sitting in it on her own, and the other two are further off.',
+      'The sea’s come right up over the grass tonight. The Second’s sitting in it on her own, and the Third’s further off.'),
     'godolphin: You told her about the village.',
     'player: Yes.',
     'You’d thought that you would feel awful. You slept for nine hours, and you ate two breakfasts. You keep wanting to tell somebody about how good it was to tell somebody.',
@@ -596,9 +611,9 @@ const LIFE = [
     'She’s combing a cat, and she’s going over the same place again and again. The cat gets up and moves.',
     'godolphin: I’m glad that it helped. I am. I’d only thought of that as ours.',
     { choice: [
-      { text: '“It’s still yours!”', do: { m: { gGodolphin: 1, stress: 3 } }, then: ['godolphin: No, it’s all right.', 'You spend the rest of the night trying to cheer her up. You do the goose voice. She smiles at it, in the end, and you’re so relieved that your legs shake.'] },
+      { text: '“It’s still yours!”', do: { m: { gGodolphin: 1, stress: 3 } }, then: ['godolphin: No, it’s all right.', 'You spend the rest of the night trying to cheer her up. You do your impression of a goose. She smiles at it, in the end, and you’re so relieved that your legs shake.'] },
       { text: '“You knew about it already. You never asked me.”', do: { stats: { intelligence: 6 } }, then: ['godolphin: I didn’t want to hurt you.', 'player: She asked.', 'The water’s gone very flat. She doesn’t say anything else, and it’s the first time that you’ve seen her not know what to say.'] },
-      { text: '“I’m going to tell her everything from now on.”', do: { stats: { willpower: 6 }, m: { stress: -8 } }, then: ['godolphin: Everything?', 'player: Yes!', 'Behind her, the red light and the amber light have both stopped moving.', 'godolphin: Then she’s very lucky.'] },
+      { text: '“I’m going to tell her everything from now on.”', do: { stats: { willpower: 6 }, m: { stress: -8 } }, then: ['godolphin: Everything?', 'player: Yes!', W.three('Behind her, the red light and the amber light have both stopped moving.', 'Behind her, the amber light has stopped moving.'), 'godolphin: Then she’s very lucky.'] },
     ] },
   ], 'godolphin'),
   special('khan.dream.refused', 88, 'TWO LIGHTS', { flag: 'prophecyRefused' }, [
@@ -636,13 +651,13 @@ const WARNINGS = [
     'She isn’t scolding you. She trails her fingers in the water, and you can tell that she’s been thinking about how to say it.',
     'godolphin: You’ve got me at night. That’s lovely, I wouldn’t give it up for anything. But who’s got you in the daytime? Who’d notice, if you didn’t come down to breakfast?',
     'You’re about to say Eejee. You don’t say it.',
-    steer(
+    { if: W.STEPPE, then: ['godolphin: Emee would. But she’s eighty, Khan. Who’d do it after her?'], else: [steer(
       ['godolphin: Lüft would. She’d say that she was happy about the quiet, and then she’d go and look for you. And there’s the one from the river. She’d stand outside your door all day long, and she’d never think to knock.'],
       ['godolphin: Lüft would. She’d say that she was happy about the quiet. Then she’d go and look for you.'],
       ['godolphin: Zange would. She’d wait by your door with two rolls until they went hard.'],
-    ),
+    )] },
     { choice: [
-      { text: '“They don’t like me like that!”', do: { stats: { charisma: 5 } }, then: ['godolphin: Have you asked?', 'You go the color of the First. She laughs, and pushes the boat out by herself.'] },
+      { text: '“They don’t like me like that!”', do: { stats: { charisma: 5 } }, then: ['godolphin: Have you asked?', W.three('You go the color of the First. She laughs, and pushes the boat out by herself.', 'You go red all the way down your neck. She laughs, and pushes the boat out by herself.')] },
       { text: '“I’ve got work to do.”', do: { stats: { willpower: 5 } }, then: ['godolphin: You do. It’ll still be there after supper.', 'She lets it drop. The empty seat’s right there in front of you all night.'] },
       { text: '“Would you mind it? If I had someone?”', do: { m: { stress: -6 } }, then: ['godolphin: Mind it? Khan, it’s the only thing that I’ve ever wanted for you.', 'She means it so much that the sea goes up a step.'] },
     ] },
@@ -654,12 +669,12 @@ const WARNINGS = [
     { if: { calYear: { lte: 2004 } }, then: ['godolphin: At the end of next year, all of this will be over. When it is, I want to come and get you.'], else: ['godolphin: At the end of this year, all of this will be over. When it is, I want to come and get you.'] },
     'player: YES!',
     'godolphin: Let me finish. I’m not like the Third. She’ll take anyone who’s strong enough. I can only take someone who’s loved. It’s how I’m made. If you’re standing there by yourself, I’ll have to go home without you.',
-    'You’ve gone cold right through. You hadn’t known that there was a rule.',
+    { if: { seen: 'khan.dream.godolphin.100' }, then: ['You’ve gone cold right through. She’s told you that before, and you’d hoped that she didn’t mean it.'], else: ['You’ve gone cold right through. You hadn’t known that there was a rule.'] },
     'player: Loved by whom?!',
     steer(
       ['godolphin: There’s a German girl who counts your breathing when you’re ill. And there’s another one, who learned to say your name before she learned to say “please”. You could try looking at one of them.'],
       ['godolphin: There’s a German girl who counts your breathing when you’re ill. You could try looking at her. Not at her times.'],
-      ['godolphin: She’s asleep a meter away from you. She’s got your spare blanket. She thinks that she isn’t allowed to say it first.'],
+      [{ if: { flag: 'expelled' }, then: ['godolphin: She comes all the way over to see you on Sundays. She thinks that she isn’t allowed to say it first.'], else: ['godolphin: She’s asleep a meter away from you. She’s got your spare blanket. She thinks that she isn’t allowed to say it first.'] }],
     ),
     { choice: [
       { text: '“How do I make her love me?”', do: { stats: { intelligence: 6 } }, then: ['godolphin: You don’t make her. Put the drum down, and go and sit with her. Do it a lot. Ask her what she wants for dinner.', 'player: That’s all?', 'godolphin: You’ve never tried it.'] },
@@ -681,7 +696,7 @@ const WARNINGS = [
     ),
     { choice: [
       { text: '“I’ll tell her.”', do: { stats: { charisma: 8 }, m: { stress: -5 } }, then: ['godolphin: Promise me.', 'player: I promise!', 'She lets go of your arms. There are ten little wet marks on your sleeves, and they’re there in the morning, too.'] },
-      { text: '“You three are enough for me.”', do: { stats: { willpower: 6 }, m: { stress: 3 } }, then: ['You’d thought that it would make her happy. It’s the greatest thing you know how to say.', 'godolphin: I know we are. That’s what frightens me.'] },
+      ...[['“You three are enough for me.”', W.NOT_COLD], ['“The two of you are enough for me.”', W.REFUSED]].map(([text, when]) => ({ text, if: when, do: { stats: { willpower: 6 }, m: { stress: 3 } }, then: ['You’d thought that it would make her happy. It’s the greatest thing you know how to say.', 'godolphin: I know we are. That’s what frightens me.'] })),
     ] },
   ], 'godolphin'),
 ];
@@ -690,14 +705,14 @@ const WARNINGS = [
 const SISTERS = [
   special('khan.dream.shelf', 22, 'THE SHELF', { all: [between([2002, 3], [2003, 23]), { flag: 'dreams', gte: 4 }, W.NOT_COLD, W.TRACEN] }, [
     'You’ve brought them the shelf. You don’t know how you got it here. You’re carrying it in front of you like a tray, with all three of the wooden ones on it, and the incense, and the milk.',
-    'player: Behold! I have kept you safe since I was fourteen!',
+    'player: Behold! I have kept you safe since I was six!',
     'The First picks up the one on the left. She holds it next to her own face.',
     'darley: Is that supposed to be ME?',
     'player: Yes!',
     'darley: Where’s my nose?!',
     'player: You fell off the shelf! In the earthquake! I glued it, but then Lüft stepped on it!',
     'The Third has got hers at arm’s length, and she’s squinting.',
-    'byerley: Why am I smiling? I’m not a smiler. Who told them that I smile?',
+    'byerley: Why do I look so angry? I’m not angry. WHO TOLD YOU THAT I’M ANGRY?!',
     'godolphin: I look like a potato.',
     'She does look like a potato. You’ve prayed to that potato every day for years, and now you’re all looking at it, and somebody snorts.',
     { choice: [
@@ -737,14 +752,14 @@ const SISTERS = [
     'player: Races! And hair! And which trainer is handsome!',
     'godolphin: Do they talk about us?',
     { choice: [
-      { text: '“Yes! All the time!”', do: { stats: { charisma: 5 } }, then: ['You’ve never lied to them before. She knows it, of course. She knew before you’d opened your mouth. She smiles at you all the same.', 'godolphin: Thank you, Khan.'] },
+      { text: '“Yes! All the time!”', do: { stats: { charisma: 5 } }, then: ['It’s a lie, and she knows it, of course. She knew before you’d opened your mouth. She smiles at you all the same.', 'godolphin: Thank you, Khan.'] },
       { text: '“They make a wish at your fountain. Before exams.”', do: { stats: { intelligence: 5 } }, then: ['darley: What do they wish for?', 'player: Not to fail in mathematics.', 'byerley: That’s it? That’s all we get?', 'The three of them stand there for a while in between the tables.'] },
       { text: '“I do. I never shut up.”', do: { m: { stress: -6 } }, then: ['darley: That’s true! She never does!', 'The First goes to thump you on the back. Her hand does land, on you.'] },
     ] },
     'You take down a chair and you eat a bowl of cold curry, and you tell them about each bite. They sit across from you with their chins on their hands. They’re leaning in so far that they’re nearly in the bowl.',
   ]),
   special('khan.dream.tsagaan', 40, 'WHITE MONTH', { all: [{ turn: { in: [2, 3] } }, after(2003, 0), before(2005, 6), { flag: 'dreams', gte: 15 }, W.NOT_COLD, { not: W.STEPPE }] }, [
-    'It’s the new year at home. You called Emee, and you’ve been homesick all day. You ate noodles out of a cup, standing up.',
+    'It’s the new year at home, and you’ve been homesick all day. You ate noodles out of a cup, standing up.',
     'There’s a ger in the grass tonight. The stove’s lit. Somebody’s stacked up the long biscuits in a tower, with sugar lumps on top, and they’ve got it a little bit wrong.',
     'godolphin: You were thinking about it so loudly that we thought we’d try.',
     'You have to hold on to the door frame for a moment.',
@@ -754,7 +769,7 @@ const SISTERS = [
     'byerley: I am.',
     'godolphin: You are not.',
     'darley: You two are both ANCIENT!',
-    'It takes them an hour. You’ve got a goddess shouting dates over your left shoulder, and one of them has started crying, and it’s perfect. It’s just like home.',
+    'It takes them an hour. You’ve got a goddess shouting dates in your ear, and one of them has started crying, and it’s perfect. It’s just like home.',
     { choice: [
       { text: 'Hold up their arms, all three.', do: { m: { stress: -10 } }, then: ['You put your hands under their elbows, one after the other, and you ask them if they’ve wintered well. That’s what you say. The First’s arms are hot, and the Second’s are cold. The Third’s are shaking a little.', 'byerley: ...We wintered well. Thank you for asking.'] },
       { text: '“You must eat until it hurts!”', do: { stats: { stamina: 5 }, m: { energy: 6 } }, then: ['You make them sit, and you feed them dumplings with your own hands. The Third eats nineteen. She says that she’s doing it for morale.'] },
@@ -781,8 +796,8 @@ const LAST = [
     { if: W.NOT_COLD, then: ['darley: What are you going to do with it? Your year?'], else: ['godolphin: What would you like to do with it? With your year?'] },
     { choice: [
       { text: '“Finish what I swore to you!”', do: { stats: { willpower: 6 } }, then: ['byerley: Good.', 'It’s the right answer. The Second tucks your scarf in for you.'] },
-      { text: '“I’d like to see the sea. The real one.”', do: { m: { stress: -5 } }, then: ['godolphin: Oh, Khan. Go. It’s only an hour on the train.', 'She looks more excited about it than you are. She wants you to tell her if the real one’s bigger.'] },
-      { text: '“And after that? What’s after December?”', do: { stats: { intelligence: 6 } }, then: ['They all start to answer you at the same time, and they all stop.', 'byerley: Let’s get there first.'] },
+      { text: '“I’d like to see the sea. The real one.”', do: { m: { stress: -5 } }, then: [{ if: W.STEPPE, then: ['godolphin: Oh, Khan. Go. I know that it’s a long way.'], else: ['godolphin: Oh, Khan. Go. It’s only an hour on the train.'] }, 'She looks more excited about it than you are. She wants you to tell her if the real one’s bigger.'] },
+      { text: '“And after that? What’s after December?”', do: { stats: { intelligence: 6 } }, then: [W.three('They all start to answer you at the same time, and they all stop.', 'They both start to answer you at the same time, and they both stop.'), 'byerley: Let’s get there first.'] },
     ] },
     'The Third tears off the first page. She folds it up small, and she puts it in your pocket.',
   ]),
@@ -801,7 +816,7 @@ const LAST = [
     ] },
   ], 'godolphin'),
   special('khan.dream.last.3', 52, 'THE LAST SUMMER', { all: [between([2005, 14], [2005, 17]), W.NOT_COLD] }, [
-    'She doesn’t say anything tonight. She squats down with her back to you, and you climb on, and she runs.',
+    'She doesn’t say hello tonight. She squats down with her back to you, and you climb on, and she runs.',
     'You know all of it by now. There’s the hill, and the rock, and the gate that she likes to sit on. She goes past the lot of them, and she goes so fast that you can’t keep your eyes open.',
     'player: Where are we going?!',
     'darley: Nowhere! I just wanted to!',
@@ -835,7 +850,7 @@ const LAST = [
     'byerley: December. I’ll call you. Don’t oversleep.',
   ], 'byerley'),
   special('khan.dream.last.5', 54, 'NEARLY', between([2005, 21], [2005, 22]), [
-    'They’ve all gone quiet, lately. You come here and they’re already looking at you. They move over, and they put you in the middle.',
+    'They’ve gone quiet, lately. You come here and they’re already looking at you. They move over, and they put you in the middle.',
     'The grass is white. It’s the same frost as it was that first winter, and it creaks when you sit down.',
     { if: { all: [W.SWORN, { flag: 'oathRank', gte: 2 }] }, then: [H('byerley: {her}’s at number {flag:oathRank}.'), 'player: There’s still time.', 'byerley: Yes. There’s a bit of time.'], else: [{ if: { flag: 'oathLost' }, then: ['You look at the place where she stood. There’s nothing on it but frost.'] }] },
     'player: What’s going to happen?',
@@ -844,27 +859,28 @@ const LAST = [
     { if: W.NOT_COLD, then: ['darley: You’re the best, little lamb. I’m not just saying that.'], else: ['There’s a gap in the row. You keep on leaving room for her.'] },
     { choice: [
       { text: '“Did I do well?”', do: { m: { stress: -6 } }, then: ['byerley: You did as you were told.', 'She says it as if it was the highest praise that there is. You suppose that it is.'] },
-      { text: '“I want more time.”', do: { stats: { willpower: 5 }, m: { stress: 5 } }, then: ['You’ve said it out loud. You feel like you’ve spat in a church.', 'godolphin: I know you do. It’s all right to want it.', 'She doesn’t say that you can’t have it. She looks at the other two.'] },
+      { text: '“I want more time.”', do: { stats: { willpower: 5 }, m: { stress: 5 } }, then: ['You’ve said it out loud. You feel like you’ve spat in a church.', 'godolphin: I know you do. It’s all right to want it.', W.three('She doesn’t say that you can’t have it. She looks at the other two.', 'She doesn’t say that you can’t have it. She looks at the Third.')] },
       { text: 'Don’t say anything. Stay in the middle.', do: { m: { stress: -8 } }, then: ['You pull their sleeves around you. There’s frost on your eyelashes, and you’re not cold at all.'] },
     ] },
   ]),
   special('khan.dream.last.6', 99, 'THE LAST NIGHT', after(2005, 23), [
     'It’s dark, and there’s grass under your feet. It’s just like the first time.',
-    { if: W.NOT_COLD, then: ['There are three lights, and they’re close together.'], else: ['There are two lights. A long way behind them there’s a red spark, and you think that she’s come to see. She doesn’t come any nearer.'] },
+    { if: W.NOT_COLD, then: ['There are three lights, and they’re close together.'], else: ['There are two lights. You look for the other one, a long way behind them, and it isn’t there. You’d hoped that she’d come for this.'] },
     'player: It’s me.',
     'byerley: We know, greenhorn.',
     'You laugh, and it hurts in your chest. You were so small. You had nine hymns ready.',
     { if: { flag: 'oathLost' }, then: ['player: I didn’t do it. What you asked me for.', 'godolphin: No.'],
       else: [{ if: { all: [{ flag: 'oath' }, { flag: 'oathRank', gte: 2 }] }, then: ['player: She isn’t number one.', 'byerley: No, she isn’t.', 'player: I tried so hard.', 'byerley: I know. I was there for all of it.'] }] },
     'You wait for them to say what comes next. The Second’s got your hand. The Third is fixing your collar, and she keeps on fixing it.',
-    { if: W.IN_LOVE, then: ['godolphin: Somebody’s holding your other hand, out there. Can you feel it?', 'You can feel it. It’s warm, and it’s a bit sweaty, and she’s snoring.'],
+    { if: W.IN_LOVE, then: [{ if: W.BESIDE, then: ['godolphin: Somebody’s holding your other hand, out there. Can you feel it?', 'You can feel it. It’s warm, and it’s a bit sweaty, and she’s snoring.'],
+      else: ['godolphin: Somebody’s awake, on the other side of town, and she’s thinking about you. Can you feel it?', 'You can feel it. She’s worried about you, and you wish that she wasn’t so far off.'] }],
       else: ['godolphin: There’s no one there with you.', 'player: No.', 'She shuts her eyes. She’d only just got used to having them open.'] },
     { if: { all: [W.IN_LOVE, { meter: 'gGodolphin', gte: 100 }] }, then: ['godolphin: I’ll come and get you. Just stay where you are.'] },
     { if: { meter: 'gByerley', gte: 100 }, then: ['byerley: And you’ve still got the feather on. Good. When you hear me, you come.'] },
     { choice: [
-      { text: '“I love you. All of you.”', do: { m: { stress: -10 } }, then: ['godolphin: We love you, too.', 'She does. They all do. You’ve never been surer of anything in your life.'] },
+      { text: '“I love you. All of you.”', do: { m: { stress: -10 } }, then: ['godolphin: We love you, too.', W.three('She does. They all do. You’ve never been surer of anything in your life.', 'She does. They both do. You’ve never been surer of anything in your life.')] },
       { text: '“Will you sing with me?”', do: { m: { stress: -10 } }, then: ['You sing the dawn prayer, and you do it softly, for once. The Third knows all of the words, and she’s got a lovely voice. You’d never have guessed.'] },
-      { text: '“I don’t want to go.”', do: { m: { stress: 5 } }, then: ['None of them tells you that you don’t have to.', 'byerley: Chin up.', 'You put your chin up.'] },
+      { text: '“I don’t want to go.”', do: { m: { stress: 5 } }, then: [W.three('None of them tells you that you don’t have to.', 'Neither of them tells you that you don’t have to.'), 'byerley: Chin up.', 'You put your chin up.'] },
     ] },
     'It’s getting light. You stand there for as long as you can, and you look at them.',
     'Then it’s five o’clock.',

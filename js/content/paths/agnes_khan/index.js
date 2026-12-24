@@ -144,7 +144,7 @@ export default {
       khan: { bio: 'You.' },
       flora: { bio: 'Your eldest cousin. She wants to look after you.' },
       flight: { bio: 'Your cousin, who builds things that fly, mostly.' },
-      caviar: { bio: 'König’s roommate, two doors down. She’s never lost a race.' },
+      caviar: { bio: 'König’s roommate, next door. She’s never lost a race.' },
       konig: { bio: 'World No.1. Lüft’s sister.' },
       trainer: { bio: 'Your trainer. You call her Hisame-sama.' },
       zange: { loner: { unless: { flag: 'zWithKhan' } }, bio: 'The girl from the river room.' },

@@ -8,7 +8,8 @@
 // Runners in it: the driver (a woman from Mörön), the old woman from the church in Fuchū, the priestess
 // (she’s right, and it costs her), Emee, and the yellow string people tie on for Eejee’s light.
 //
-// Flags ←  war_from ('214' | 'dormD' | 'church' | 'steppe' | 'follow': where she was the night before) ·
+// Flags ←  war_from ('214' | 'dormD' | 'church' | 'steppe': where she was the night before; staying on in
+//   Fuchū after graduation is still one of the two dormitories) ·
 //   war_told ('truth' | 'lie' | 'nothing': what she said when she was asked if anyone would get hurt) ·
 //   war_box (the thing she said in the van) · war_pills (she let the old woman wait) · war_mother (what
 //   she did about the woman with the knife) · war_boot (the runner who walked on it)
@@ -24,16 +25,19 @@ const FELL = (n) => ({ flag: 'warFell', gte: n });
 const FAITH = (n) => ({ flag: 'warFaith', gte: n });
 const LOVER = (id) => ({ rstage: id, gte: 3 });
 const FREE = (id) => ({ notFlag: `judge_${id}` });
+const STANDS = (id) => ({ notFlag: `fell_${id}` });
 const WITH = (id) => ({ flag: `judge_${id}`, eq: 'converted' });
 // Snow in the text needs a winter to be in.
 const WINTER = { fn: (ctx) => { const t = S(ctx).absTurn % 24; return t <= 5 || t >= 21; } };
 const FROM = (...ids) => ({ flag: 'war_from', in: ids });
+const AT = (region) => ({ fn: (ctx) => war(ctx.game)?.at === region });
 // Faith where she’s standing.
 const here = (n) => ({ fn: (ctx) => { const w = war(ctx.game); return w ? faith(w.at, n)(ctx) : []; } });
 const hot = (n) => ({ fn: danger(n) });
 const note = (ctx) => {
   const s = S(ctx);
-  s.flags.war_from = s.flags.expelled ? 'church' : s.time.phase === 'post' ? (s.flags.kHome || 'follow') : s.flags.dormD ? 'dormD' : '214';
+  const home = s.flags.expelled ? 'church' : s.time.phase === 'post' ? s.flags.kHome : null;
+  s.flags.war_from = ['church', 'steppe'].includes(home) ? home : s.flags.dormD ? 'dormD' : '214';
   return [];
 };
 const sys = (text) => ({ text, style: 'sys' });
@@ -116,6 +120,13 @@ const ASKED = (who) => ({ choice: [
     then: ['She waits for you to answer. You check the strap on the bag, and then you check it again.'] },
 ] });
 
+const ZANGE_COMES = { if: { flag: 'zWithKhan' }, then: [
+  'Zange’s in the doorway in her jacket. She’s already got her boots on.',
+  'zange: You go somewhere. I come?',
+  { if: { flag: 'zLearnedNo' }, then: ['player: You do not have to! You know that you may say no.', 'zange: I know. I say yes.'], else: ['player: Yes! Bring your bowl.', 'zange: I have it.'] },
+  { if: LOVER('zange'), then: ['She takes the heavy end of the bag, and then she takes your hand, too. She’s so happy to be asked along that she forgets to ask where.'] },
+] };
+
 const LEAVE = {
   id: 'khan.war.leave', pool: 'war:turn', once: true, priority: 100,
   title: 'FIVE IN THE MORNING', sub: 'The first day',
@@ -128,6 +139,13 @@ const LEAVE = {
       'emee: Is it far?',
       'player: It is everywhere!',
       'She looks at your boots, and then she goes and gets the other pair, the ones with the thicker felt.',
+      { if: LOVER('luft'), then: [
+        'Lüft’s asleep in the furs with cotton in her ears. You lift a bit of it out.',
+        'player: I am going out. We have no milk.',
+        'luft: We have goats, dude.',
+        'She’s asleep again before you’ve put it back. You kiss her ear, very lightly, because of how much she hears.',
+      ] },
+      ZANGE_COMES,
       'There are people coming over the hill. You count nine, and then a truck comes over behind them with the back full.',
       'emee: Will they want to eat?',
     ], else: [
@@ -142,6 +160,8 @@ const LEAVE = {
           'player: Out. We have no milk.',
           'luft: Get the one with the blue lid.',
           'She’s asleep again before you’ve found your boots. You kiss her ear, very lightly, because of how much she hears. She’ll find out from the television.',
+        ], else: [{ if: { flag: 'luftShutOut' }, then: [
+          'Lüft’s bunk is empty. She won’t sleep in the same room as you now, so you say goodbye to her pillow.',
         ], else: [{ if: { flag: 'oath', eq: 'luft' }, then: [
           'Lüft’s awake. She’s pretending not to be, but you can tell by her ears.',
           'player: I am leaving you! You may have the shelf!',
@@ -156,14 +176,9 @@ const LEAVE = {
           'player: No drum today! Go back to sleep.',
           'luft: Oh. Thanks, dude.',
           'She pulls the blanket over her ears. You’ve lived in this room with her for years, and it’s the nicest morning you’ve ever given her.',
-        ] }] },
+        ] }] }] },
       ] },
-      { if: { flag: 'zWithKhan' }, then: [
-        'Zange’s in the doorway in her jacket. She’s already got her boots on.',
-        'zange: You go somewhere. I come?',
-        { if: { flag: 'zLearnedNo' }, then: ['player: You do not have to! You know that you may say no.', 'zange: I know. I say yes.'], else: ['player: Yes! Bring your bowl.', 'zange: I have it.'] },
-        { if: LOVER('zange'), then: ['She takes the heavy end of the bag, and then she takes your hand, too. She’s so happy to be asked along that she forgets to ask where.'] },
-      ] },
+      ZANGE_COMES,
       (ctx) => {
         const id = F(ctx).oath;
         if (!id || id === 'luft') return [];
@@ -246,7 +261,7 @@ const TURN = [
     ],
   },
   {
-    id: 'khan.war.t.ticker', priority: 38, when: since(4),
+    id: 'khan.war.t.ticker', priority: 38, when: { all: [since(4), STANDS('tracen')] },
     title: 'THE TICKER', sub: 'A television in a bus station',
     beats: [
       'There’s a television bolted up over the ticket window. You’re on it.',
@@ -254,7 +269,7 @@ const TURN = [
       sys('… followers of the runaway Tracen runner Agnes Khan now said to number 200,000 …'),
       sys('… URA calls on families to keep daughters at home until the situation is clear …'),
       sys('… church of the three goddesses in Fuchū denies any link to the girl and asks for calm …'),
-      'player: Denies! She gave me her breakfast!',
+      { if: FROM('church'), then: ['player: Denies! She gave me her breakfast!'], else: ['player: Denies! She knows me!'] },
       sys('… and in Nakayama, Sunday’s card goes ahead, going good to firm …'),
       'A man’s eating noodles under the screen. He has a yellow string tied around his wrist. They’ve all started to wear one, for Eejee’s light.',
       'stranger: She’s taller than that. I’ve seen her.',
@@ -290,7 +305,7 @@ const TURN = [
     ],
   },
   {
-    id: 'khan.war.t.mail', priority: 58, when: { all: [LOVER('luft'), FREE('luft'), since(1), until(2005, 0)] },
+    id: 'khan.war.t.mail', priority: 58, when: { all: [FROM('214'), LOVER('luft'), FREE('luft'), since(1), until(2005, 0)] },
     title: '31 NEW MESSAGES', sub: 'Your keitai',
     beats: [
       'Your keitai has been in the bottom of the bag since the first morning. You plug it in at a gas station, and it shakes itself right off the counter.',
@@ -326,7 +341,7 @@ const TURN = [
       'player: Where did you find it?',
       'zange: In the road. After. I look for the other one also, but it was dark.',
       'You sit down next to her. She’s got her sleeves rolled up, and her hands are red from the water.',
-      { if: LOVER('zange'), then: ['She leans on you while she scrubs. She’s been so quiet since you left Tokyo, and you’ve been so busy.'] },
+      { if: LOVER('zange'), then: ['She leans on you while she scrubs. She’s been so quiet since you left, and you’ve been so busy.'] },
       'zange: At the small school they say, is for the house. Then I do it, and I don’t ask. Now is for goddess.',
       'player: It is completely different!',
       'zange: Yes?',
@@ -472,7 +487,7 @@ const TURN = [
       'stranger: Are they here? Are they here now?',
       'player: Yes! Of course!',
       'stranger: I can see them.',
-      'You’ve waited twelve years for someone to say that to you. Your heart’s going so hard that you have to hold on to the table.',
+      'You’ve waited since you were six for someone to say that to you. Your heart’s going so hard that you have to hold on to the table.',
       'stranger: They’re so bright..!',
       'Then the others can see them too. They’re all crying, and they’re pointing, and they’re all pointing at the corner by the window.',
       'eejee: ...',
@@ -512,6 +527,7 @@ const TURN = [
     beats: [
       'It’s on thick paper with a blue seal, and it’s four lines long.',
       '~ “Khan. You have said in public that my house will fall. If you have something to say to it, come to the gate and say it to me. I will be standing there. I will not bring anybody with me. Zugzwang König.”',
+      { if: until(2005, 0), then: ['You look at the stamp. She’s supposed to be in Room 216 until December, and she’s left Tracen and gone home to hold the house.'] },
       'player: Why is she not frightened of me?',
       'The driver doesn’t know. You read it again. There’s no insult in it. You turn it over in case the insult’s on the back.',
       { if: { flag: 'beat_konig' }, then: ['You had her beaten, too. You stood at the rail and watched it, and she shook hands afterward.'] },
@@ -722,7 +738,7 @@ const TURN = [
       'stranger: She said, “They were cold.”',
       'He turns the page. He tells you that the congregation judged her themselves, so as not to bother you with it. He tells you how they did it. It has the new roof in it, and a rope.',
       { do: { m: { stress: 15 } }, silent: true },
-      'You have to sit down. She gave you her breakfast. She sat up with you for four nights when you had the flu, and she told you off the entire time.',
+      { if: FROM('church'), then: ['You have to sit down. She gave you her breakfast. She sat up with you for four nights when you had the flu, and she told you off the entire time.'], else: ['You have to sit down. She sat up with you for four nights when you had the flu, and she told you off the entire time.'] },
       'eejee: ...',
       'Eejee’s gone very small. They’re behind you, where you can’t see them properly.',
       { choice: [
@@ -1025,7 +1041,7 @@ const PREACH = pool('preach', [
       'You don’t know what to do with your face. You try insulting them.',
       'player: Look at you! You sit there like a lot of boiled potatoes! You have not run anywhere in your lives except to the toilet!',
       'They roar. They love it, and they turn to each other and say, potatoes. There’s a man with a tray selling boiled potatoes at the door by the time you leave.',
-      'You swore once that you’d be the one everybody had to beat, and it’d make them great. You look for someone in the front row who hates you, just one, so you’ll have something to aim at.',
+      'You swore once that you’d be hated, and that it’d make somebody great. You look for someone in the front row who hates you, just one, so you’ll have something to aim at.',
       { do: here(4) },
     ],
   },
@@ -1155,7 +1171,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'bavaria', id: 'p.bavaria', title: 'THE KIOSK', sub: 'The village under the Institute',
+    at: 'bavaria', id: 'p.bavaria', title: 'THE KIOSK', when: STANDS('bayern'), sub: 'The village under the Institute',
     beats: [
       'You’re standing on a crate next to the newspaper kiosk, and the Institute’s on the hill above you with its lights on.',
       'There are about thirty people. They’re mostly mothers. Their girls are up there, being squires, and they’re let down here for two hours on the last Sunday of the month.',
@@ -1184,7 +1200,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'versailles', id: 'p.versailles', title: 'THE STUDIO', sub: 'Paris, live at nine',
+    at: 'versailles', id: 'p.versailles', title: 'THE STUDIO', when: STANDS('versailles'), sub: 'Paris, live at nine',
     beats: [
       'They’ve put you on a yellow sofa, between a chef and a man who’s written a book about wine.',
       'The host is very charming. He asks if Eejee would like a glass of water. The audience are in stitches.',
@@ -1198,7 +1214,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'versailles', id: 'p.versailles2', title: 'THE GATE', sub: 'The Royal Stables',
+    at: 'versailles', id: 'p.versailles2', title: 'THE GATE', when: STANDS('versailles'), sub: 'The Royal Stables',
     beats: [
       'You preach outside the gate of the Royal Stables, on the public side of the road. It’s white and gold, and there’s a guard with a feather in his hat.',
       'You’re halfway through when a window goes up on the fourth floor.',
@@ -1228,7 +1244,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'hokkaido', id: 'p.hokkaido', title: 'THE NEIGHBORS', sub: 'Chitose',
+    at: 'hokkaido', id: 'p.hokkaido', title: 'THE NEIGHBORS', when: STANDS('agnes'), sub: 'Chitose',
     beats: [
       'You’re preaching in a potato shed, about four kilometers from the Agnes farm. The farmers know the family. They’ve got their name on the crates.',
       'stranger: The eldest girl used to bring us cress. In a little tray.',
@@ -1241,7 +1257,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'hokkaido', id: 'p.hokkaido2', title: 'SNOW', when: WINTER, sub: 'The road to the farm',
+    at: 'hokkaido', id: 'p.hokkaido2', title: 'SNOW', when: { all: [WINTER, STANDS('agnes')] }, sub: 'The road to the farm',
     beats: [
       'You’ve got nine hundred people walking behind you in the snow. You only meant to go for a walk.',
       'It’s so white that you can’t tell the road from the fields. It smells like home. You start to sing, and it all comes back from behind you a beat late.',
@@ -1271,7 +1287,7 @@ const PREACH_AT = [
     ],
   },
   {
-    at: 'australia', id: 'p.australia', title: 'THE SHOWGROUND', when: WINTER, sub: 'Outside Melbourne',
+    at: 'australia', id: 'p.australia', title: 'THE SHOWGROUND', when: { all: [WINTER, { any: [FREE('caviar'), WITH('caviar')] }] }, sub: 'Outside Melbourne',
     beats: [
       'It’s forty-one degrees, and you’re in a felt del. You refuse to take it off, and you faint in the middle of the Second Goddess.',
       'When you come round you’re under a tree with a wet hat on your face, and about sixty people are fanning you with a racing calendar.',
@@ -1379,7 +1395,7 @@ const UNHEARD = pool('unheard', [
 ]);
 const UNHEARD_AT = [
   {
-    at: 'versailles', id: 'u.versailles', title: 'THE LIGHTS',
+    at: 'versailles', id: 'u.versailles', title: 'THE LIGHTS', when: STANDS('versailles'),
     beats: [
       'You’ve hired a theater in Paris. It’s full. You think it’s a miracle, until you see that they’ve all brought red noses.',
       'They put them on when you walk out. There are eight hundred of them. They’re quite polite, and they laugh where you’d stop for breath.',
@@ -1390,9 +1406,9 @@ const UNHEARD_AT = [
     ],
   },
   {
-    at: 'bavaria', id: 'u.bavaria', title: 'FROM THE HILL',
+    at: 'bavaria', id: 'u.bavaria', title: 'FROM THE HILL', when: STANDS('bayern'),
     beats: [
-      'You’re about to start when the squires come down the hill. It’s all of them, two hundred, in step. The noise of it comes up through your feet.',
+      'You’re about to start when the squires come down the hill. It’s all of them, in step. The noise of it comes up through your feet.',
       'They stop along the edge of the square, and they stare at you. That’s all they do. It’s what they’re taught.',
       'Everyone in the crowd starts looking at their shoes. You’ve been stared at by experts, and you stare right back, and you manage it with the first forty or so.',
       'There’s a little one at the end of the front row with her chin wobbling. She can’t be more than twelve. She’s staring at you as hard as she can, and she needs to blow her nose.',
@@ -1531,7 +1547,7 @@ const CONVERT = pool('convert', [
 ]);
 const CONVERT_AT = [
   {
-    at: 'versailles', id: 'c.versailles', title: 'THE KITCHENS', sub: 'The Royal Stables, the back door',
+    at: 'versailles', id: 'c.versailles', title: 'THE KITCHENS', when: STANDS('versailles'), sub: 'The Royal Stables, the back door',
     beats: [
       'You don’t go in by the gold gate. You go around the back, past the bins, where the kitchens are.',
       'There are forty people in there chopping. They’ve got burns up their arms. The makeup girl’s cousin does the sauces, and she lifts you a stool over.',
@@ -1545,7 +1561,7 @@ const CONVERT_AT = [
     ],
   },
   {
-    at: 'bavaria', id: 'c.bavaria', title: 'THE LAUNDRY', sub: 'Königsstätten, Thursdays at six',
+    at: 'bavaria', id: 'c.bavaria', title: 'THE LAUNDRY', when: STANDS('bayern'), sub: 'Königsstätten, Thursdays at six',
     beats: [
       'The woman who does the Institute’s laundry lets you sit in the back of the van, in with the sheets.',
       'stranger: Two hundred beds. You can tell a lot from a bed.',
@@ -1560,7 +1576,7 @@ const CONVERT_AT = [
     ],
   },
   {
-    at: 'japan', id: 'c.japan', title: 'THE NIGHT PORTER', sub: 'Tracen Academy, the back gate',
+    at: 'japan', id: 'c.japan', title: 'THE NIGHT PORTER', when: STANDS('tracen'), sub: 'Tracen Academy, the back gate',
     beats: [
       'The night porter at Tracen let you in after curfew about a hundred times. He never wrote you up. You’d give him a mandarin.',
       'You give him a mandarin.',
@@ -1578,7 +1594,7 @@ const CONVERT_AT = [
     ],
   },
   {
-    at: 'hokkaido', id: 'c.hokkaido', title: 'THE SCHOOLTEACHER', sub: 'Chitose',
+    at: 'hokkaido', id: 'c.hokkaido', title: 'THE SCHOOLTEACHER', when: STANDS('agnes'), sub: 'Chitose',
     beats: [
       'She taught Flora and Flight, both of them, and she was the first person to tell anybody that Tachyon was a genius.',
       'stranger: I had a photograph of you, too. Flora brought it in for show and tell. “This is my cousin, she lives very far away and she’s got a drum.”',
@@ -1698,13 +1714,13 @@ const STRIKE = pool('strike', [
       'eejee: ..!',
       'Eejee wants you to look at how clean it all is now. They’re on the ceiling, going from light to light.',
       { do: { m: { stress: 12 }, stats: { willpower: 5 } } },
-      'The telephones start to ring at about ten past nine. One stops and the next one starts. It’ll be their families, you suppose. You stand there with your hands over your ears, and you’ve never understood her so well.',
+      'The telephones start to ring at about ten past nine. One stops and the next one starts. It’ll be their families, you suppose. You stand there with your hands over your ears, and you’ve never understood Lüft so well.',
     ],
   },
 ]);
 const STRIKE_AT = [
   {
-    at: 'japan', id: 's.japan', title: 'HISAME’S OFFICE', sub: 'Tracen Academy, at night',
+    at: 'japan', id: 's.japan', title: 'HISAME’S OFFICE', when: { all: [STANDS('tracen'), FREE('trainer')] }, sub: 'Tracen Academy, at night',
     beats: [
       'You’ve only come for the files. It’s strange to be in Hisame’s office with the light off.',
       'She’s kept yours. It’s the thickest one in the drawer. It has all of your splits in it, back to the first week, in pencil. She’s written little notes at the edges. ‘Knee?’ and ‘Didn’t eat.’',
@@ -1717,7 +1733,7 @@ const STRIKE_AT = [
     ],
   },
   {
-    at: 'versailles', id: 's.versailles', title: 'THE COLUMNIST', sub: 'Paris',
+    at: 'versailles', id: 's.versailles', title: 'THE COLUMNIST', when: STANDS('versailles'), sub: 'Paris',
     beats: [
       'He’s the one who wrote that you smell of mutton. You’ve kept the cutting.',
       'You only want to talk to him. He opens the door in a silk dressing gown, and he’s so funny. He’s frightened to death, and he can’t stop being funny. It just keeps coming out of him.',
@@ -1734,7 +1750,7 @@ const STRIKE_AT = [
     ],
   },
   {
-    at: 'bavaria', id: 's.bavaria', title: 'THE GATEHOUSE', sub: 'Königsstätten',
+    at: 'bavaria', id: 's.bavaria', title: 'THE GATEHOUSE', when: STANDS('bayern'), sub: 'Königsstätten',
     beats: [
       'The knights have a gatehouse at the bottom of the hill. There are four of them in it tonight, playing cards.',
       'You wait in the ditch with thirty others. You can hear them through the window. They’re arguing about whether one of them’s cheating.',
@@ -1848,11 +1864,11 @@ const HIDE = pool('hide', [
     ],
   },
   {
-    id: 'h.red', title: 'GRAPE JUICE', once: true, when: { all: [{ flag: 'redMoved' }, FREE('reddesire')] }, priority: 2,
+    id: 'h.red', title: 'GRAPE JUICE', once: true, when: { all: [AT('japan'), { flag: 'redMoved' }, FREE('reddesire')] }, priority: 2,
     beats: [
-      'You’re cold, and you’ve got a fever, and Red Desire’s apartment is the nearest. She opens the door in her red headband and her slippers.',
+      'You’re cold, and you’ve got a fever, and Red Desire’s room over the rice shop is the nearest place. She opens the door in her red headband and her slippers.',
       'reddesire: Dearest Khan! You are a trial to look at. Take those boots off.',
-      'She puts you in her bed. She makes you soup, and she drinks her grape juice out of a wine glass at the bedside, and she tells you about her week. She’s lost a glove. The woman downstairs has let her hold the baby.',
+      'She puts you in her bed. She makes you soup, and she drinks her grape juice out of a wine glass at the bedside, and she tells you about her week. She’s lost a glove. The woman next door has let her hold the baby.',
       'player: Do you not watch the news?',
       'reddesire: I pray for everybody in it.',
       'player: Which side?',

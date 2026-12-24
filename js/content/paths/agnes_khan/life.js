@@ -129,7 +129,7 @@ const MORNINGS = [
       'You wake up laughing, and you don’t know what at. It’s still red behind your eyelids.',
       'The blanket’s on the floor, and the room is freezing. You’re so warm that you’re sweating.',
       { when: { flag: 'named_darley' }, text: 'Darley told you a joke last night, and you can’t remember how it ended. You try to through breakfast and two laps.' },
-      { when: { flag: 'prophecyRefused' }, text: 'You looked for the red light last night, and it had its back to you. You wake up cold.' },
+      { when: { flag: 'prophecyRefused' }, text: 'You looked for the red light last night, and there was only the patch of burned grass. You wake up cold.' },
     ],
   },
   {

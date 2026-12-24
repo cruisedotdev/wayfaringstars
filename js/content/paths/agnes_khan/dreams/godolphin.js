@@ -13,6 +13,8 @@ const scene = (at, id, title, beats, extra = {}) => ({
   when: { all: [{ meter: 'gGodolphin', gte: at }, ...(extra.when ? [extra.when] : [])] }, beats,
 });
 
+const ASLEEP_BY = { any: [W.BESIDE, W.STEPPE, { all: [W.BY_LUFT, { bond: 'luft', gte: 45 }, { not: W.WITH('zange') }] }] };
+
 export const EVENTS = [
   scene(-10, 'khan.dream.godolphin.0', 'THE BLUE LIGHT', [
     'The blue light is over water. You walk until there’s sand under your feet, and then you stop, because the ground ahead of you is moving.',
@@ -66,7 +68,7 @@ export const EVENTS = [
     'player: But I am radiant!',
     'godolphin: Something else that’s true.',
     { do: { bond: { emee: 3 } } },
-  ]),
+  ], { when: { not: W.STEPPE } }),
 
   scene(20, 'khan.dream.godolphin.20', 'ONE BOWL', [
     'There are two cats on the sand tonight. One is white and fat and beautiful. The other one is thin, and a piece of its ear is missing.',
@@ -88,11 +90,11 @@ export const EVENTS = [
 
   scene(28, 'khan.dream.godolphin.28', 'BEFORE YOU SLEEP', [
     'godolphin: Who do you think about, right before you fall asleep?',
-    'player: You! All three of you!',
+    'player: You! All of you!',
     'godolphin: After us.',
     'She’s braiding your hair. She does it with her eyes closed, and her fingers are cool, and you’d tell her almost anything while she’s doing that.',
     { choice: [
-      { text: '“Lüft.”', if: { notFlag: 'dormD' }, do: { bond: { luft: 3 } }, then: [
+      { text: '“Lüft.”', if: W.BY_LUFT, do: { bond: { luft: 3 } }, then: [
         'player: She sleeps with one arm hanging out of the bed. It must be cold. I look at it, and I think that somebody should put it back under.',
         'godolphin: And do you?',
         'player: ...Yes. Sometimes.',
@@ -169,7 +171,7 @@ export const EVENTS = [
       'luft: That’s a racing house, dude. It’s on Providence’s jacket.',
       'player: It is NOT a jacket!',
     ], else: [
-      'You tell Emee, on the telephone. The line hisses for a bit.',
+      { if: W.STEPPE, then: ['You tell Emee, while she’s doing the milking.'], else: ['You tell Emee, on the telephone. The line hisses for a bit.'] },
       'emee: Is she a thin girl?',
       'player: She is the sea, Emee.',
       'emee: Tell her to eat something.',
@@ -261,12 +263,14 @@ export const EVENTS = [
     'You wake up coughing. The pillow’s dry.',
   ]),
 
+  // On the beach: the girl you're with, or a friend who sleeps two meters away, or Emee. ASLEEP_BY: she's in the room.
   scene(90, 'khan.dream.godolphin.90', 'IF SHE ASKED YOU', [
     { if: W.WITH('zange'), then: ['There’s somebody on the beach, a long way off. She’s in her pale jacket, with her arms pulled up into the sleeves, and she’s calling your name.'],
-      else: [{ if: { any: [W.WITH('luft'), { all: [{ notFlag: 'dormD' }, { bond: 'luft', gte: 45 }] }] }, then: ['There’s somebody on the beach, a long way off. She’s in her pajamas, with her hands over her ears because of the waves, and she’s calling your name.'],
+      else: [{ if: { any: [W.WITH('luft'), { all: [W.BY_LUFT, { bond: 'luft', gte: 45 }] }] }, then: ['There’s somebody on the beach, a long way off. She’s in her pajamas, with her hands over her ears because of the waves, and she’s calling your name.'],
         else: ['There’s somebody on the beach, a long way off. She’s tiny, and she’s got her good boots on, and she’s calling your name.'] }] },
     'You’re far out with Godolphin, sitting on the water like it’s a carpet. You stand up.',
-    'godolphin: She woke up, and you were talking in your sleep. She couldn’t wake you. She’s frightened.',
+    { if: ASLEEP_BY, then: ['godolphin: She woke up, and you were talking in your sleep. She couldn’t wake you. She’s frightened.'],
+      else: ['godolphin: She’s having a dream about you, a long way off. You won’t turn around in it. She’s frightened.'] },
     'player: Then I must go!',
     'godolphin: In a minute. I want to ask you something first.',
     'godolphin: If she asked you to stop coming here, would you stop?',
@@ -276,7 +280,8 @@ export const EVENTS = [
         'godolphin: I’m glad. I was a little bit afraid to ask.',
       ] },
       { text: '“She’d never ask me that.”', do: { stats: { charisma: 6 } }, then: [
-        'godolphin: No? You’d look very strange to me, if I was lying next to you and I couldn’t see what you see.',
+        { if: ASLEEP_BY, then: ['godolphin: No? You’d look very strange to me, if I was lying next to you and I couldn’t see what you see.'],
+          else: ['godolphin: No? You’d sound very strange to me, if I was on the telephone with you and I couldn’t see what you see.'] },
         'player: She knows who I am!',
         'godolphin: Yes. I think that she loves you a great deal.',
       ] },
@@ -286,7 +291,8 @@ export const EVENTS = [
         'She helps you up. She holds your hand for longer than she has to.',
       ] },
     ] },
-    'godolphin: I’d leave us out of it, when you talk to her tomorrow. It only frightens her. Tell her that it was a dream about food.',
+    { if: ASLEEP_BY, then: ['godolphin: I’d leave us out of it, when you talk to her tomorrow. It only frightens her. Tell her that it was a dream about food.'],
+      else: ['godolphin: I’d leave us out of it, the next time that you talk to her. It only frightens her. If she asks you what you dream about, tell her that it’s food.'] },
     'It’s good advice. That’s what you tell her.',
   ]),
 
@@ -306,7 +312,7 @@ export const EVENTS = [
       { text: 'Go and pray.', do: { stats: { willpower: 12 } }, then: [
         'She opens her hands. It’s the hardest thing you’ve ever climbed out of.',
         'godolphin: Go on, then. Wear your coat.',
-        'You kneel in front of the shelf with your teeth chattering, and you can feel her on your left the entire time.',
+        'You kneel in front of the shelf with your teeth chattering, and you can feel her right behind you the entire time.',
       ] },
       { text: '“For how long?”', do: { stats: { intelligence: 8 } }, then: [
         'godolphin: Oh, not for good. Not yet.',
@@ -354,13 +360,13 @@ export const SMALL = [
   s([0, 4], [H('godolphin: Tell me what {her}’s face did.'), 'player: Her chin went. She bit the inside of her cheek so it would stop.', 'godolphin: And you wanted to give her your handkerchief.', 'player: I had it in my hand!', 'godolphin: I know. I saw. That was love, too, not giving it to her.'], W.pushedToday),
   s([0, 4], [H('godolphin: You’re wondering if {her} got home all right.'), 'player: She was running. She did not look before she crossed the road.', 'godolphin: She’s home. She’s got the pillow over her head.', 'You breathe out. You didn’t know that you’d been holding it since four o’clock.'], W.pushedToday),
   s([1, 4], ['She takes your hands and she puts them in the water, and she washes them. She does each finger.', 'player: There’s nothing on them.', 'godolphin: I know. Hold still.', 'She keeps going for a long time. You watch the water, and you can’t help it, you’re checking to see if it changes color.'], W.cruelToday),
-  s([0, 4], [H('godolphin: You were kind to {her} today. You’re afraid that we’ll mind.'), 'player: Do you?', 'godolphin: Byerley minds. I don’t.', H('She makes room for you on the rock. You tell her how {her} looked at the thing in your hand as if it’d explode, and you both laugh a little.')], { all: [W.letHerRest, { flag: 'named_byerley' }] }),
+  s([0, 4], [H('godolphin: You were kind to {her} today. You’re afraid that we’ll mind.'), 'player: Do you?', 'godolphin: Byerley minds. I don’t.', H('She makes room for you on the rock. You tell her how {her} looked at you, as if you were about to explode, and you both laugh a little.')], { all: [W.letHerRest, W.NEAR_HER, { flag: 'named_byerley' }] }),
   s([0, 4], [H('godolphin: You were kind to {her} today. You’re afraid that we’ll mind.'), 'player: Do you?', 'godolphin: One of us does. It isn’t me.', 'She gives you the good cat, the one that doesn’t scratch.'], W.letHerRest),
   s([0, 4], ['godolphin: You won, and you looked for her in the stands.', 'player: She is in Mongolia! She does not even own a television!', 'godolphin: You looked, though.', 'You did. You looked for a brown del in the front row.'], W.wonToday),
   s([0, 4], ['godolphin: You said that you didn’t mind losing. You said it to four people.', 'player: The goddesses don’t need me to win!', 'godolphin: No. But you wanted to, today.', 'You kick at the water. She lets you be a bad loser for as long as you like.'], W.lostToday),
   s([0, 4], ['The water’s cold tonight, and it’s only cold around you. The cats have gone to sit on the far side.', 'godolphin: It’s been a long time since you really prayed. You’ve been saying the words, but you were thinking about something else.', 'player: I’ve been tired.', 'godolphin: I know you have. Come back to us, Khan. I can’t hold you if you don’t hold on.'], W.HERESY(45)),
   s([0, 4], [H('godolphin: {her}’s sleeping a lot. That’s good. It’s where she isn’t angry.'), 'player: Will she get up again?', 'godolphin: Do you want her to?', 'player: Yes!', 'godolphin: Is that because you love her, or because you’re not done?', 'You don’t know. You tell her that you don’t know, and she says that it’s a good answer.'], { flag: 'oathOut' }),
-  s([1, 4], ['godolphin: She has cold feet. She puts them on you.', 'player: Every night! Like two dead fish! She does it on purpose!', 'godolphin: Would you like me to do something about it?', 'player: NO!', 'The entire beach goes still. Godolphin’s got her hand over her mouth, and her shoulders are shaking.'], W.WITH('luft')),
+  s([1, 4], ['godolphin: She has cold feet. She puts them on you.', 'player: Every night! Like two dead fish! She does it on purpose!', 'godolphin: Would you like me to do something about it?', 'player: NO!', 'The entire beach goes still. Godolphin’s got her hand over her mouth, and her shoulders are shaking.'], { all: [W.WITH('luft'), W.BY_LUFT] }),
   s([1, 4], ['godolphin: She keeps the paper that the bread came in. It’s under the mattress, all of it, folded up.', 'player: I know. I found it.', 'godolphin: You didn’t say anything to her.', 'player: I put mine in there with it.', 'She doesn’t speak for a bit. Then she asks you if she can tell the cats.'], W.WITH('zange')),
   s([1, 4], ['godolphin: You counted how many times she looked at you today.', 'player: I did not!', 'godolphin: Six.', 'player: SEVEN! She looked in the spoon!', 'She lets that one hang there until you hear yourself.'], W.FALLING),
   s([0, 4], ['godolphin: You told her that you were eating well.', 'player: I am! I ate on Tuesday!', 'godolphin: She was quiet after that. Did you notice?', 'You noticed. You’ve been hearing that quiet since you hung up.', 'godolphin: Call her again soon. It costs less than you’d think.'], W.calledHome),
@@ -371,17 +377,17 @@ export const SMALL = [
   s([0, 4], ['It’s so hot that you’ve kicked off your blanket. You can tell, because the cats are all lying in the shallows on their backs, and they hate the shallows.', 'She pours a hat full of water over your head.', 'player: AGAIN!', 'She does it until you’ve cooled down. She must’ve been doing it for hours.'], W.SUMMER),
   s([0, 4], ['godolphin: It’s worse than you told the nurse.', 'player: It’s nothing!', 'godolphin: You said a two. It’s a six.', 'She lays a wet cloth over it. It aches, and then the ache floats off somewhere.', 'godolphin: Tell her that it’s a six tomorrow. For me.'], { injured: true }),
   s([0, 4], ['You don’t even get to sit down. She’s got her arms around you already.', 'godolphin: Don’t talk. You’ve been talking all day so nobody would see it.', 'You stand there with your face in her hair. Something in the back of your neck lets go, and you didn’t know that it was holding on.'], { meter: 'stress', gte: 55 }),
-  s([1, 4], ['godolphin: They’ve stopped saying good morning to you.', 'player: It’s a sign that it’s working!', 'godolphin: Yes. You still say it to them, though. You said it to nineteen people today.', 'You didn’t know that anyone was counting.'], { flag: 'trouble', gte: 40 }),
+  s([1, 4], ['godolphin: They’ve stopped saying good morning to you.', 'player: It’s a sign that it’s working!', 'godolphin: Yes. You still say it to them, though. You said it to nineteen people today.', 'You didn’t know that anyone was counting.'], { all: [{ flag: 'trouble', gte: 40 }, W.TRACEN] }),
   s([0, 4], ['The cats won’t come out tonight. You can see their eyes in the grass.', 'godolphin: There’s a girl by the river. She hums, because it’s too quiet in her room.', 'player: The one that Eejee showed me.', 'godolphin: Yes. Somebody ought to knock on her door before the summer’s over. I wish it was you.'], { all: [{ flag: 'zSeen' }, { notFlag: 'zWithKhan' }, { calYear: { eq: 2003 } }, { turn: { lte: 15 } }] }),
-  s([0, 4], ['godolphin: You know who it was.', 'You were going to talk about something else. You had it all ready.', 'player: I don’t know what you mean.', 'godolphin: On the far turn. The girl in white. You knew it before Lüft had even landed.', 'She isn’t angry. She waits for you, and you don’t say it, and it gets light.'], { all: [{ flag: 'luftHurt' }, { notFlag: 'zWithKhan' }] }),
+  s([0, 4], ['godolphin: You know who it was.', 'You were going to talk about something else. You had it all ready.', 'player: I don’t know what you mean.', 'godolphin: On the far turn. The girl in white. You knew it before Lüft had even landed.', 'She isn’t angry. She waits for you, and you don’t say it, and it gets light.'], { all: [{ flag: 'luftHurt' }, { flag: 'zSeen' }, { notFlag: 'zWithKhan' }] }),
   s([0, 4], [H('godolphin: She was thinking about you when she crossed the line. {her}.'), 'player: What was she thinking?', 'godolphin: You wouldn’t want to repeat it.', 'player: Tell me! Tell me!', 'She whispers it in your ear. It’s the filthiest thing that anyone’s ever said about you. You’re so happy that you roll in the sand.'], W.sheWon),
   s([1, 4], [H('godolphin: {her}’s hair is coming out. She hides it in the bin, under the paper.'), 'player: ..I didn’t know that.', 'godolphin: No. I thought that you’d want to.', 'You look at your hands, and you ask her if you should stop for a while. She says that it’s up to you, and she says it so nicely.'], W.straining(70)),
   s([1, 4], ['godolphin: You’ve got a letter in your pocket. You’ve read it nine times.', 'player: It’s from Red Desire! She has bought a new candlestick!', 'godolphin: You do like her.', 'player: She’s an idiot! She thinks that a saint should have eight hours of sleep!', 'You read it to her out loud, with the voice. She asks to hear the part about the candlestick again.']),
   s([0, 4], ['godolphin: You were happy when Eejee smiled at you today.', 'player: They were so bright! I walked into a door!', 'godolphin: I know. I’ve got the bruise here.', 'She touches your forehead. She’s right, there is one.'], W.obeyedToday),
   s([0, 4], ['godolphin: You pretended not to see it today. When they were pointing.', 'player: I was busy.', 'godolphin: You were ashamed. It’s different.', 'She moves over for you anyway. It’s a smaller space than it was yesterday, or it feels like it.'], W.ignoredToday),
-  s([0, 4], ['godolphin: You packed in eleven minutes. You left the towel behind.', 'player: It was their towel.', 'godolphin: You cried on the bus. A man gave you his newspaper to hide behind.', 'You’d forgotten about the man. You never thanked him. She says that she’ll see to it.'], { flag: 'expelled' }),
+  s([0, 4], ['godolphin: You packed in ten minutes. You left the towel behind.', 'player: It was their towel.', 'godolphin: You cried on the bus. A man gave you his newspaper to hide behind.', 'You’d forgotten about the man. You never thanked him. She says that she’ll see to it.'], { flag: 'expelled' }),
   s([0, 4], ['You can smell the stove here, and the goats. The sea comes right up to the door of the ger tonight, and it stops there, like a dog that knows it isn’t allowed in.', 'godolphin: Can I come in?', 'You bring her inside. She sits down next to Emee, who’s asleep, and she looks at her for a long time.', 'godolphin: She’s much smaller than I thought.'], W.STEPPE),
-  s([1, 4], ['godolphin: It’s been a while since you called home.', 'player: It is expensive!', 'godolphin: You bought a drum key and a hat.', 'You did buy a hat. It was a very good hat.', 'godolphin: She doesn’t ask you why you didn’t call. She tells the goats that the lines must be down.'], { all: [W.noCallFor(8), { not: W.STEPPE }] }),
+  s([1, 4], ['godolphin: It’s been a while since you called home.', 'player: It is expensive!', 'godolphin: You bought a strap for the drum, and a hat.', 'You did buy a hat. It was a very good hat.', 'godolphin: She doesn’t ask you why you didn’t call. She tells the goats that the lines must be down.'], { all: [W.noCallFor(8), { not: W.STEPPE }] }),
 ];
 
 export const IGNORED = [
@@ -397,7 +403,8 @@ export const IGNORED = [
   'The sea’s very loud tonight. You can see her mouth moving, but you can’t hear a word.',
   'She’s writing on the sand with her finger. By the time that you get there, the water’s taken it.',
   'You find her sandals, and a warm cup. You wait next to them until it’s morning.',
-  'She’s braiding the First Goddess’s hair, and they’re both giggling about something. You back away before they see you. It’s the nicest thing you’ve seen all month.',
+  [W.three('She’s braiding the First Goddess’s hair, and they’re both giggling about something. You back away before they see you. It’s the nicest thing you’ve seen all month.',
+    'She’s sitting with the Third Goddess, and neither of them is saying anything. They miss her, too. You back away before they see you.')],
   { when: W.HERESY(60), text: 'You call her name, and she tilts her head, like you do when there’s a fly in the room.' },
   { when: W.pushedToday, text: 'She’s holding somebody. You can’t see who it is, only a pair of running shoes. You know the shoes.' },
   { when: W.WINTER, text: 'The sea’s got a skin of ice on it, and she’s sitting on the other side. She breathes on it and draws you a cat.' },
