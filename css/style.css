@@ -905,3 +905,114 @@ body.calm .rsel *, body.calm .rsel *::before, body.calm .rsel *::after { animati
 .pb-li.off .pb-li-desc { color: var(--dim); }
 .pb-li-off { color: var(--faint); }
 @media (max-width: 640px) { .pb-list { grid-template-columns: 1fr auto; } .pb-li-desc { grid-column: 1 / -1; } }
+
+/* ── Agnes Khan: Eejee's light, the goddesses, dreams (js/ui/khan) ────────────── */
+.tinted { color: color-mix(in srgb, var(--tint) 62%, var(--fg)); }
+.card .cq { font-family: var(--mono); font-size: 0.86em; margin-top: 10px; font-style: italic; }
+.btn.eejee { position: relative; overflow: hidden; border-color: #c9b84a; box-shadow: 0 0 10px -3px #fff07a88; animation: eeGlow 3.6s ease-in-out infinite; }
+.btn.eejee .ee-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.btn.eejee .ee-w { position: absolute; font-family: var(--pixel); font-size: 17px; line-height: 1; color: #fff07a; background: rgba(0,0,0,.72); padding: 0 3px; white-space: nowrap; transform: rotate(var(--r)); animation: eeWord 1.5s ease-out forwards; }
+.btn.eejee .ee-still { position: absolute; right: 8px; top: 3px; font-family: var(--pixel); font-size: 16px; color: #fff07a; pointer-events: none; }
+.btn.eejee.ee-slip { transform: translate(2px, -1px); }
+.btn.eejee:hover .ee-w { color: #6a5a00; background: transparent; }
+@keyframes eeGlow { 50% { box-shadow: 0 0 18px -2px #fff07acc; border-color: #fff07a; } }
+@keyframes eeWord { 0% { opacity: 0; } 18%, 70% { opacity: .95; } 100% { opacity: 0; } }
+.ee-edge { position: absolute; top: 0; bottom: 0; width: 26%; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 1.3s; }
+.ee-edge.right { right: 0; background: linear-gradient(to left, #fff07a3a, transparent); }
+.ee-edge.left { left: 0; background: linear-gradient(to right, #fff07a3a, transparent); }
+.ee-edge.go { animation: eeEdge 4s ease-in-out forwards; }
+@keyframes eeEdge { 30%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.god-glow { position: absolute; inset: 0; pointer-events: none; z-index: 6; box-shadow: inset 0 0 90px 4px color-mix(in srgb, var(--tint) 45%, transparent); animation: godGlow 3.2s ease-in-out forwards; }
+@keyframes godGlow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+.choices .btn.light { border-color: color-mix(in srgb, var(--light) 60%, #000); color: var(--light); box-shadow: inset 0 0 26px -12px var(--light); }
+.choices .btn.light:hover { background: var(--light); color: #000; }
+body.khan-dream #frame { box-shadow: inset 0 0 140px 30px #000, 0 0 0 1px #2c2c3a; }
+body.khan-dream .story .ln.narr { color: #cfd0de; }
+body.khan-dream .story .scene-head { opacity: .35; }
+.vtag.eejee { color: #fff07a; border-color: #c9b84a; }
+
+/* the war's map */
+.war { display: grid; gap: 10px; padding: 10px 18px 20px; }
+.war-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; }
+.war-big { font-family: var(--pixel); font-size: 30px; line-height: 1; color: var(--hi); }
+.war-world { position: relative; border: 1px solid var(--faint); }
+.war-map { display: block; width: 100%; }
+.war-pins { position: absolute; inset: 0; }
+.war-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; background: none; border: 0; padding: 4px; cursor: pointer; font-family: var(--pixel); font-size: 17px; line-height: 1; color: var(--fg); white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+.war-pin i { width: 10px; height: 10px; border: 1px solid var(--fg); background: color-mix(in srgb, #f0c45c calc(var(--gold, 0) * 100%), #000); transform: rotate(45deg); flex: none; }
+.war-pin.on { color: #f0c45c; }
+.war-pin.on i { outline: 1px solid #f0c45c; outline-offset: 3px; }
+.war-pin.here i { box-shadow: 0 0 0 3px #000, 0 0 0 4px var(--hi); }
+.war-pin.far { opacity: .45; }
+.war-pin.fell span { text-decoration: line-through; }
+.war-pin:focus-visible { outline: 1px dashed var(--hi); }
+.war-bottom { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 4px 16px; align-items: start; }
+.war-row { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; margin: 3px 0; }
+.war-danger { color: var(--down); }
+.war-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+.war-done { color: var(--dim); text-decoration: line-through; }
+.bar.gold i { background: #f0c45c; }
+.bar.red i { background: #e06a5a; }
+@media (max-width: 820px) { .war-bottom, .war-cols { grid-template-columns: 1fr; } .war-pin span { display: none; } .war-pin.on span { display: inline; } }
+
+/* the horror */
+body.khan-horror { --line: #8f8f8f; --hi: #dcdcdc; --fg: #c9c9c9; }
+body.khan-horror .story .ln.narr { letter-spacing: .01em; }
+.kh-cut { position: absolute; inset: 0; background: #000; z-index: 60; }
+.kh-scare { position: absolute; inset: 0; background: #000; z-index: 61; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.kh-pic { image-rendering: pixelated; width: 100%; display: block; border: 1px solid var(--faint); }
+.kh-pic.cover { width: auto; height: 118%; min-width: 100%; border: 0; object-fit: cover; }
+.kh-w { max-width: 1000px; margin: 0 auto; padding: 18px; }
+.kh-w.empty { max-width: none; padding: 0; }
+.tape-set { border: 1px solid var(--line); padding: 14px; background: #050505; }
+.tape-screen { min-height: min(54vh, 430px); background: #0b1230; color: #cdd6ea; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 26px; position: relative; overflow: hidden; }
+.tape-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 3px); }
+.tape-screen.wrong { background: #1d0b12; color: #e6cfd0; }
+.tape-card { font-family: var(--pixel); font-size: clamp(30px, 5.2vw, 52px); line-height: 1; letter-spacing: 2px; }
+.tape-sub { font-family: var(--pixel); font-size: 23px; }
+.tape-t { font-family: var(--pixel); font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; max-width: 34em; }
+.tape-fig { width: min(420px, 80%); image-rendering: pixelated; }
+.tape-noise { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.tape-as { display: grid; gap: 8px; width: min(620px, 100%); z-index: 1; }
+.tape-a { font-family: var(--pixel); font-size: 22px; border-color: #cdd6ea77; color: inherit; text-align: left; }
+.tape-a .k { opacity: .6; margin-right: 10px; }
+.tape-osd { display: flex; justify-content: space-between; font-family: var(--pixel); font-size: 20px; color: var(--dim); margin-top: 8px; }
+.kh-names { display: grid; gap: 8px; min-height: 180px; align-content: start; }
+.kh-left { font-size: 26px; margin-bottom: 10px; }
+.kh-things { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+.kh-thing { text-align: left; min-height: 56px; }
+.kh-thing .meta { display: block; font-size: 12px; color: var(--dim); }
+.kh-thing.sel { background: var(--fg); color: var(--bg); }
+.kh-thing.sel span { color: var(--bg) !important; }
+.kh-w .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.kh-vil { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.kh-map { width: 100%; border: 1px solid var(--faint); display: block; }
+.kh-pad { display: grid; grid-template-columns: repeat(3, 84px); grid-template-areas: '. n .' 'w s e'; gap: 6px; justify-content: center; margin-top: 12px; }
+.kh-dir.n { grid-area: n; } .kh-dir.w { grid-area: w; } .kh-dir.e { grid-area: e; } .kh-dir.s { grid-area: s; }
+.kh-look { text-align: center; margin-top: 10px; }
+.kh-say { min-height: 96px; font-size: var(--story-fs); }
+.kh-say p { margin: 0 0 8px; }
+.kh-photo.big { max-width: 760px; margin: 0 auto; }
+.kh-title { position: absolute; inset: 0; }
+.kh-w.falsetitle { position: absolute; inset: 0; max-width: none; padding: 0; }
+.kh-title .tagline { color: var(--dim); }
+.kh-note { font-family: var(--pixel); font-size: 22px; max-width: 300px; padding: 4px 6px 10px; }
+.kh-sleeves { display: flex; gap: 8px; }
+.kh-sleeve { width: 110px; height: 110px; background: #050505; font-size: 17px; white-space: normal; }
+.kh-clock { font-size: 40px; line-height: 1; text-align: right; color: var(--hi); }
+.kh-clock:empty { display: none; }
+.kh-voices { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.kh-voice.sel { background: var(--fg); color: var(--bg); }
+.kh-talk { min-height: 190px; font-size: var(--story-fs); }
+.kh-talk p { margin: 0 0 9px; }
+.kh-qs { display: grid; gap: 7px; border-top: 1px solid var(--faint); padding-top: 12px; }
+.kh-qs .btn { text-align: left; }
+.kh-ends { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+@media (max-width: 760px) { .kh-vil { grid-template-columns: 1fr; } }
+
+/* the title after Psychosis, until Clairvoyance */
+.title.lights .logo .tagline { color: #fff07a; }
+
+body.calm .btn.eejee, body.gentle.khan-horror .btn.eejee { animation: none; }
+body.calm .ee-edge.go, body.calm .god-glow { animation: none; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .btn.eejee { animation: none; } .ee-edge.go, .god-glow { animation: none; opacity: .6; } }

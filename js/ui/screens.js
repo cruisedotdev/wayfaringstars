@@ -42,9 +42,12 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
-  stage.append(h('div.title', sky,
+  // Agnes Khan's Psychosis ending leaves something behind on this screen, until Clairvoyance.
+  const seen = codex().agnes_khan || {};
+  const wrong = !!seen['khan.end.psychosis'] && !seen['khan.end.clairvoyance'];
+  stage.append(h(`div.title${wrong ? '.lights' : ''}`, sky,
     h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.4'} · build ${app.build}`)),
-    h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
+    h('div.logo', h('h1', 'WAYFARING', h('br'), wrong ? 'LIGHTS' : 'STARS'), h('div.tagline', wrong ? 'Have you eaten?' : '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
   shootingStars(stage.querySelector('.meteors'), app);
@@ -316,6 +319,7 @@ export function settingsScreen(app) {
     h('div.setting', h('span', 'Story size'), opt('storySize', [[16, 'S'], [19, 'M'], [22, 'L'], [26, 'XL']])),
     h('div.setting', h('span', 'Scanlines'), opt('crt', [[true, 'On'], [false, 'Off']])),
     h('div.setting', h('span', 'Reduce motion'), opt('calm', [[false, 'Off'], [true, 'On']])),
+    h('div.setting', h('span', 'Gentler horror'), opt('gentle', [[false, 'Off'], [true, 'On']])),
     h('div.setting', h('span', 'Keep SKIP across scenes'), opt('skipSeen', [[false, 'No'], [true, 'Yes']])),
     h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Music'), opt('music', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),

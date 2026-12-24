@@ -35,6 +35,20 @@ const SCENARIOS = {
     'konig.end.ungovernable': (s) => { s.flags.endBy = 'fail'; s.flags.failWhy = 'deadline'; s.flags.partner = 'venus'; s.career.rank.world = 1; s.flags.crowned = true; },
     'konig.end.broken': (s) => { s.flags.endBy = 'fail'; s.flags.failWhy = 'alcohol'; s.m.alcohol = 92; },
   },
+  // Agnes Khan (paths/agnes_khan/mech.js endChecks, war_mech.js finish, horror_mech.js finish).
+  agnes_khan: {
+    'khan.end.canon': (s, g) => { s.flags.endBy = 'canon'; s.flags.oath = 'luft'; s.flags.oathRank = 1; g.bond('luft').rivalry = 90; },
+    'khan.end.vessel': (s) => { s.flags.endBy = 'vessel'; s.flags.horror = 1; s.flags.oath = 'flight'; s.flags.oathRank = 1; },
+    'khan.end.vanity': (s) => { s.flags.endBy = 'vanity'; s.flags.worldNo1 = true; },
+    'khan.end.war.won': (s) => { s.flags.endBy = 'war'; s.flags.war = 1; s.flags.warEnd = 'won'; s.flags.judge_luft = 'converted'; },
+    'khan.end.war.martyr': (s) => { s.flags.endBy = 'war'; s.flags.war = 1; s.flags.warEnd = 'martyr'; },
+    'khan.end.war.asan': (s) => { s.flags.endBy = 'war'; s.flags.war = 1; s.flags.warEnd = 'asan'; s.flags.judge_luft = 'prison'; },
+    'khan.end.clairvoyance': (s) => { s.flags.endBy = 'horror'; s.flags.horror = 1; s.flags.horrorEnd = 'clairvoyance'; s.flags.oath = 'flora'; s.flags.cameFor = 'flight'; },
+    'khan.end.psychosis': (s, g) => { s.flags.endBy = 'horror'; s.flags.horror = 1; s.flags.horrorEnd = 'psychosis'; g.bond('zange').rstage = 3; },
+    'khan.end.godolphin': (s, g) => { s.flags.endBy = 'deadline'; s.m.gGodolphin = 100; g.bond('luft').rstage = 3; },
+    'khan.end.byerley': (s) => { s.flags.endBy = 'deadline'; s.m.gByerley = 100; },
+    'khan.end.offerance': (s, g) => { s.flags.endBy = 'deadline'; s.flags.oath = 'caviar'; s.flags.oathRank = 12; g.bond('luft').rstage = 3; },
+  },
 };
 
 function swapSilence(s) { s.traits = s.traits.filter((t) => t !== 'hyperacusis'); s.traits.push('silence'); }

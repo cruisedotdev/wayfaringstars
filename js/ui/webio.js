@@ -18,7 +18,7 @@ import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } fro
 import { sfx, effectSounds } from './sfx.js';
 import { isKey, choiceOf, keyName, keyed, choiceKey } from './keys.js';
 import { shimmer, tinted } from './khan/shimmer.js';
-import { playFx, playWidget, stopFx } from './khan/stage.js';
+import { playFx, playWidget, stopFx, syncHum } from './khan/stage.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -48,6 +48,7 @@ export class WebIO {
   // ───────────── chrome ─────────────
   renderTopbar() {
     score.update();
+    syncHum(this);
     const s = this.game.state;
     const bar = document.getElementById('topbar');
     clear(bar);
@@ -206,6 +207,7 @@ export class WebIO {
   async sceneEnd() {
     if (this.dirty) await this.waitAdvance();
     this.story = null;
+    if (document.body.classList.contains('khan-dream')) stopFx(this, 'scene');
     this.archive();
   }
 
