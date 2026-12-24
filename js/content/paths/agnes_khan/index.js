@@ -270,6 +270,7 @@ export default {
       zange: { flag: 'zWithKhan' },
     },
     reason: 'In Japan.',
+    mail: true, // the ones in Japan still write (mail marked `far`)
     drinkLabels: { machine: 'Your grandmother’s airag', bar: 'The shop in Mörön' },
     drinkTitles: { machine: 'THE GER', room: 'LIGHTS OFF', bar: 'MÖRÖN' },
     eveningText: firstOf('relocationText') || {},

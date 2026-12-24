@@ -3,7 +3,7 @@
 //
 // Flags set here:
 //   sore_luft     (if luft.js hasn't) read out of her diary
-//   luftShutOut   she's next door in 216, or in the infirmary, and won't see you. Cleared by khan.luft.open and
+//   luftShutOut   she's next door in 216, or in the hospital, and won't see you. Cleared by khan.luft.open and
 //                 khan.back.luft. After the second break it stays.
 //   lu_split      she cut the drum
 import { after, before, afterBreak, addStrain } from './mech.js';
@@ -30,11 +30,20 @@ const HOME = any(
   all(PROGRAM, { notFlag: 'dormD' }, { notFlag: 'expelled' }, { notFlag: 'luftShutOut' }),
   all(POST, { flag: 'kHome', eq: 'follow' }, { notFlag: 'dormD' }, { notFlag: 'luftShutOut' }),
 );
+// Pushing in it, that is. You may have sworn to her that you wouldn't (luft.js khan.luft.both.rule).
+const INSIDE = all(HOME, not({ flag: 'lu_rule', eq: 'sworn' }));
+// Expelled (it's `post` from then on): the guard has your picture, so you're only on the grounds if you've
+// climbed in. You don't go into the buildings.
+const OUTSIDE = all(JAPAN, { flag: 'expelled' });
+const GROUNDS = all(JAPAN, { notFlag: 'expelled' });
 
-// Where a push happens: any time in Japan · in your own room · only while you're not together · only while you
-// are · by letter from the steppe · on the steppe, where she's come to live with you.
+// Where a push happens: any time in Japan (the track counts: see OUTSIDE) · on the grounds, and you're allowed
+// to be · in your own room · only while you're not together · only while you are · by letter from the steppe ·
+// on the steppe, where she's come to live with you.
 const jp = (...beats) => ({ when: JAPAN, beats });
-const room = (...beats) => ({ when: HOME, beats });
+const grounds = (...beats) => ({ when: GROUNDS, beats });
+const room = (...beats) => ({ when: INSIDE, beats });
+const nice = (...beats) => ({ when: HOME, beats });   // a kindness in the room: the rule's got nothing against it
 const apart = (...beats) => ({ when: all(JAPAN, SINGLE), beats });
 const CAMPUS = any(all(PROGRAM, { notFlag: 'expelled' }), HOME);
 const campus = (...beats) => ({ when: CAMPUS, beats });
@@ -48,14 +57,17 @@ const IN_GER = all(STEPPE, LOVER);
 // ═════════════════════════ PUSH ═════════════════════════
 
 const OPEN = [
-  { when: JAPAN, text: 'Lüft’s on the outer track at six, by herself, with her earplugs in.' },
-  { when: JAPAN, text: 'You find Lüft behind the weight room, eating an egg sandwich in the only spot where she can’t hear the fans.' },
-  { when: JAPAN, text: 'Lüft’s doing gate practice. She has her shoulders up around her ears before it’s even opened.' },
-  { when: all(JAPAN, PROGRAM), text: 'Lüft has a corner of the canteen to herself, and her back’s against the wall, so that she’ll see you coming.' },
-  { when: JAPAN, text: 'Lüft’s at the far turn, stretching. She sees you, and she stands up very straight.' },
-  { when: HOME, text: 'Lüft’s on her bed with her chess book. She turns a page when you come in, and then she turns it back.' },
-  { when: HOME, text: 'Lüft’s polishing her boots. She has the rag around two fingers, and she stops moving it when she hears the door.' },
-  { when: JAPAN, text: 'It’s raining, so Lüft has the hill to herself. She’s been up and down it since breakfast.' },
+  { when: GROUNDS, text: 'Lüft’s on the outer track at six, by herself, with her earplugs in.' },
+  { when: GROUNDS, text: 'You find Lüft behind the weight room, eating an egg sandwich in the only spot where she can’t hear the fans.' },
+  { when: GROUNDS, text: 'Lüft’s doing gate practice. She has her shoulders up around her ears before it’s even opened.' },
+  { when: all(GROUNDS, PROGRAM), text: 'Lüft has a corner of the canteen to herself, and her back’s against the wall, so that she’ll see you coming.' },
+  { when: GROUNDS, text: 'Lüft’s at the far turn, stretching. She sees you, and she stands up very straight.' },
+  { when: INSIDE, text: 'Lüft’s on her bed with her chess book. She turns a page when you come in, and then she turns it back.' },
+  { when: INSIDE, text: 'Lüft’s polishing her boots. She has the rag around two fingers, and she stops moving it when she hears the door.' },
+  { when: GROUNDS, text: 'It’s raining, so Lüft has the hill to herself. She’s been up and down it since breakfast.' },
+  { when: OUTSIDE, text: 'They’ve given the guard your photograph, so you go in by the hole in the back fence. Lüft’s on the outer track by herself, with her earplugs in.' },
+  { when: OUTSIDE, text: 'You climb over the fence behind the weight room, and you rip your sleeve on it. Lüft’s at the far turn, stretching. She looks at your sleeve, and she stands up very straight.' },
+  { when: OUTSIDE, text: 'It’s raining, so the guard’s stayed in his box. You’re through the fence by six. Lüft has the hill to herself, and she thought that she’d have it to herself all day.' },
   { when: all(JAPAN, { rivalry: 'luft', gte: 45 }), text: 'Lüft hears your boots. You can see it go down her back.' },
   { when: all(JAPAN, { rivalry: 'luft', gte: 65 }), text: 'Lüft’s waiting for you. She has her arms folded. “Go on, then,” she says.' },
   { when: all(JAPAN, { rivalry: 'luft', gte: 65 }), text: 'Lüft’s running, and she’s talking to herself. When you get closer, you can hear that it’s you that she’s talking to.' },
@@ -102,7 +114,7 @@ const METHODS = [
       'You smile at her.',
       'luft: What do you want? Say it!',
       'She looks over her shoulder at each bend. She runs the last half mile so fast that you’ve lost sight of her.'),
-    jp('You pass her on the final bend. It nearly kills you, and your knee’s screaming, and you make sure that she sees all of your teeth.',
+    grounds('You pass her on the final bend. It nearly kills you, and your knee’s screaming, and you make sure that she sees all of your teeth.',
       'player: I’ve only got one good leg, duchess! What’s wrong with yours?!',
       'She chases you all the way back to the dormitory. You have to lock yourself in a toilet.'),
     lover('You run on her heels, and you flick her in the back of the neck whenever she slows down.',
@@ -147,8 +159,8 @@ const METHODS = [
       'She goes back to the start and does it again, and she takes half a second off.'),
   ] },
   // ── hard ──
-  { id: 'ear', label: 'Shout in her ear', level: 'hard', when: IN_JP, beats: [
-    jp('One of her plugs has fallen in the sink, and she’s bending over it. You’ve been waiting for that.',
+  { id: 'ear', label: 'Hurt her ears', level: 'hard', when: IN_JP, beats: [
+    campus('One of her plugs has fallen in the sink, and she’s bending over it. You’ve been waiting for that.',
       'You put your mouth next to her ear, and you shout the Third Goddess’s name into it.',
       'She goes down on the tiles with both of her arms around her head. Her mouth’s wide open, and nothing’s coming out of it.',
       'player: There’ll be a hundred thousand of them at Fuchū! Get up!',
@@ -189,16 +201,16 @@ const METHODS = [
       'luft: I did finish.',
       'player: Did you? I thought that you’d only stopped.',
       'She goes back out. It’s starting to get dark. You leave her a lamp.'),
-    jp('player: Somebody asked König about you, for the newspaper. She said that she doesn’t have a sister.',
+    campus('player: Somebody asked König about you, for the newspaper. She said that she doesn’t have a sister.',
       'luft: She didn’t say that.',
       'player: It’s in German. You could look it up.',
       'She looks for it all evening. She goes through the whole pile in the common room, with her finger under each line. You made it up on the stairs.',
       'She doesn’t find it, and she doesn’t believe that it isn’t there. She’s out on the track before you’ve gotten up.'),
-    jp('You ask her how many people came down to the gate, on the day that the car took her away.',
+    campus('You ask her how many people came down to the gate, on the day that the car took her away.',
       'She puts her spoon down next to her bowl. She lines it up with the edge of the tray.',
       'player: Was it nobody?',
       'luft: Shut up.',
-      'player: They must’ve seen you go, from the windows. All two hundred of them.',
+      'player: They must’ve seen you go, from the windows. All of them.',
       'She gets up, and her legs won’t do it, so she sits down again. She tries it a second time. Then she’s gone, and you can hear her boots going down the hall, faster and faster.'),
     lover('She told you about it herself, one night, with the light off. How she used to run behind her sister in the yard, and how she could never catch up.',
       'player: You’re still behind her.',
@@ -214,7 +226,7 @@ const METHODS = [
       'She trains until she can’t stand up.',
     ] },
   ] },
-  { id: 'bottle', label: 'Pour out her beer', level: 'hard', when: all(IN_JP, DRINKS), beats: [
+  { id: 'bottle', label: 'Stop her drinking', level: 'hard', when: all(IN_JP, DRINKS), beats: [
     room('They’re in her boot box, under the rag and the polish. You line them up along the edge of the sink, and you wait for her to come in.',
       'You open them one after the other. She watches them all go down.',
       'luft: I’m not going to sleep now. You know that, right? I’m just not going to sleep.',
@@ -224,14 +236,14 @@ const METHODS = [
       'She goes down there at two in the morning, and you’re sitting on the crate.',
       'player: Good evening!',
       'She kicks the machine until her foot’s bleeding. Then she looks at the track, because it’s the only other thing that’s open.'),
-    jp('You smell her breath in front of Hisame-sama. You do it with your eyes shut, like a cook.',
+    grounds('You smell her breath in front of Hisame-sama. You do it with your eyes shut, like a cook.',
       'player: Mint! And what’s under the mint?',
       'luft: Khan. Please.',
       'She’s gone gray. Hisame-sama’s looking from you to her.',
       'player: More mint!',
       'You let her go. She’ll run herself half to death today to thank you for that.'),
   ] },
-  { id: 'awake', label: 'Keep her awake', level: 'hard', when: all(IN_JP, HOME), beats: [
+  { id: 'awake', label: 'Keep her awake', level: 'hard', when: all(IN_JP, INSIDE), beats: [
     room('You sit next to her bed with a bell. It’s only a very small bell. You ring it whenever her eyes close.',
       'luft: I’ve got a race on Sunday.',
       'player: And you’ll win it from memory!',
@@ -245,32 +257,31 @@ const METHODS = [
       'She pulls the pillow over her face. You move your chair closer.'),
   ] },
   // ── cruel ──
-  { id: 'letter', label: 'Use her stepmother’s letter', level: 'cruel', sore: true, when: all(IN_JP, SORE), beats: [
+  { id: 'letter', label: 'Use her stepmother', level: 'cruel', sore: true, when: all(IN_JP, SORE), beats: [
     { when: all(HOME, PROGRAM, SINGLE, LETTER), beats: [
       'You get it out from under her mattress, and you take it to the canteen, and you stand on a bench.',
       'player: “Your left hand is still lazy at the turn!”',
       'People are laughing. They think that it’s one of your sermons.',
       'player: “Fix it! I am proud of you!”',
       'Lüft’s in the line with her tray. She’s trying to put it down. It takes her three goes, because there’s nothing under it.',
-      { if: DEAD, then: ['player: She’s dead! And she never got to see you win a thing!'] },
+      { if: DEAD, then: ['player: She’s dead! And you never won anything big for her!'] },
       'She walks over to you. She holds out her hand for it. She’s trying to say something, but her jaw’s jumping so hard that she can’t.',
       'You give it back. You’ve torn the corner.',
     ] },
-    { when: all(HOME, LETTER), beats: [
+    { when: all(INSIDE, LETTER), beats: [
       'You’re holding the letter over the incense when she comes in.',
       'luft: Give me that.',
       'player: Two thousand meters. Two minutes. Then you can have it.',
       'luft: Khan, that’s all I’ve got of hers. Please.',
-      'She hasn’t ever said please to you before.',
       'She runs it in 1:59.6. She’s down on her hands and knees behind the line, and her nose is bleeding into the grass, and you give her the letter.',
       'You’ve never seen anybody run like that. It works! It works so well.',
     ] },
-    apart('You tell her how you think it went. You tell it to her on the bus home from Nakayama, at the top of your voice, and she has the window seat.',
+    { when: all(GROUNDS, SINGLE), beats: ['You tell her how you think it went. You tell it to her on the bus home from Nakayama, at the top of your voice, and she has the window seat.',
       'You do the stepmother, and the sister, and the driver who had to carry her bag. You do her, crying in the back seat, with snot on her chin.',
       'luft: I wasn’t crying.',
       'player: No?',
       'She’s crying now. The other girls have all found something to look at in their bags.',
-      'She climbs over you to get out, and the bus brakes, and she hits her mouth on the rail. She gets off four stops early with blood on her chin, and she runs the rest.'),
+      'She climbs over you to get out, and the bus brakes, and she hits her mouth on the rail. She gets off four stops early with blood on her chin, and she runs the rest.'] },
     apart('player: What did she say to you, when she put you in the car?',
       'luft: Nothing. She didn’t come down.',
       'player: So what did you do?',
@@ -312,13 +323,13 @@ const METHODS = [
   ] },
   // ── mercy ──
   { id: 'sleep', label: 'Let her rest', level: 'mercy', when: IN_JP, beats: [
-    room('You’ve hung a blanket over the window and wrapped the radiator in a towel, so that it won’t clank. You sit in the hall, and you tell people to take their shoes off.',
+    nice('You’ve hung a blanket over the window and wrapped the radiator in a towel, so that it won’t clank. You sit in the hall, and you tell people to take their shoes off.',
       'She sleeps for fourteen hours. When she comes out, she has the pillow printed on her face.',
       'luft: What did you do?',
       'player: Nothing!',
       'luft: No, really. What did you do?',
       'She checks her bed, and her boots, and she checks under the bed. She’s still checking at supper.'),
-    jp('You tell Hisame-sama that Lüft’s been sick all night, and that she mustn’t run today.',
+    grounds('You tell Hisame-sama that Lüft’s been sick all night, and that she mustn’t run today.',
       'trainer: Has she?',
       'player: No, Hisame-sama.',
       'Hisame-sama looks at you for some time. Then she writes “sick” on her clipboard.',
@@ -336,11 +347,11 @@ const METHODS = [
     jp('You leave an egg sandwich on the rail for her, and you go and sit up at the top of the stand, where she can see that you’re not near it.',
       'She walks around it. She smells it. She looks up at you, and then she eats it in about three bites.',
       'She hasn’t been eating. You can see her ribs from up here.'),
-    room('You’ve made her buuz. You put the plate on her side of the room and go back over to yours.',
+    { when: all(HOME, SINGLE), beats: ['You’ve made her buuz. You put the plate on her side of the room and go back over to yours.',
       'luft: How many of them have something in them?',
       'player: They’ve all got mutton in them!',
       'She cuts each one open with her thumbs. She eats eleven, with her eyes on you.',
-      'luft: They’re good. I fucking hate that they’re good.'),
+      'luft: They’re good. I fucking hate that they’re good.'] },
     apart('You’ve bought two egg sandwiches. You eat half of each one in front of her, so that she can see that you don’t fall over.',
       'luft: What do you want for it?',
       'player: Nothing.',
@@ -363,7 +374,7 @@ const METHODS = [
     ger('You don’t say a word when she answers. You only breathe.', 'luft: I know it’s you.', 'luft: I came fourth. Is that what you want? I came fourth, okay?', 'You put the phone down, and you pay the woman, and you walk home with the wind in your face.'),
   ] },
   { id: 'w.konig', label: 'Write to her about König', level: 'hard', sore: true, when: all(BY_POST, SORE), beats: [
-    ger('You’ve cut König’s picture out of a magazine, on the steps of her castle, with all of her knights behind her. There are two hundred of them. You’ve counted.', 'You write on the back of it, “Find yourself.”', 'You post it before you can think about it.'),
+    ger('You’ve cut König’s picture out of a magazine, on the steps of her castle, with all of her knights behind her.', 'You write on the back of it, “Find yourself.”', 'You post it before you can think about it.'),
     ger('player: “I have heard that they have given your old room to another girl. She is eleven. She is said to be very quick.”', 'You haven’t heard any such thing. You don’t know anybody in Bavaria.', 'The woman in the post office asks if it’s good news.'),
     ger('It’s one line, and it’s taken you all evening. It says, “Does she ever ask you to come home?”', 'You already know the answer to that. So does she.'),
   ] },
@@ -390,7 +401,7 @@ const METHODS = [
     ger('You do an impression of her running, with your elbows out. The neighbor’s children fall over laughing, and they do it as well.', 'She’s laughing too, at first. Then it keeps going. There are nine of them, all around the fire, being her.'),
   ] },
   { id: 'g.sister', label: 'Tell her what König would do', level: 'hard', sore: true, when: all(IN_GER, SORE), beats: [
-    ger('player: König’s in Paris this week. She’s got a castle, and two hundred knights. What have you got?', 'She looks around. There’s the ger, and the fence that she fixed, and there’s you.', 'luft: I thought I had this.', 'You watch her run until she’s gone over the edge of the hill. She isn’t back by dark.'),
+    ger('player: König’s in Paris this week. She’s got a castle, and all of those knights. What have you got?', 'She looks around. There’s the ger, and the fence that she fixed, and there’s you.', 'luft: I thought I had this.', 'You watch her run until she’s gone over the edge of the hill. She isn’t back by dark.'),
     ger('You ask her why she really came out here with you.', 'luft: Because I love you, dude.', 'player: You came because it was far away. You’ve only ever been good at leaving.', 'She has the milk bucket in her hand. She puts it down, and it tips over, and neither of you picks it up.'),
   ] },
   { id: 'g.out', label: 'Shut her out for the night', level: 'hard', when: IN_GER, beats: [
@@ -463,7 +474,7 @@ const OATH_DAYS = [
         { text: 'Pick up the drum.', eejee: 'byerley', words: ['Begin.', 'It’s five.'], do: { rivalry: { luft: 10 }, bond: { luft: -5 }, m: { heresy: -5, stress: 5 } },
           then: ['You stand over her, and you hit it with your whole arm.', 'She comes up off the mattress screaming. She gets tangled in the sheet, and she falls, and she hits her chin on the floor.', 'luft: What?! What happened?! What is it?!', 'She thinks that there’s a fire. She’s trying to get you to the door.', 'player: You’re late, heathen!'] },
         { text: 'Let her have this one.', do: { bond: { luft: 3 }, m: { heresy: 4 } },
-          then: ['You tap it with two fingers. She turns over, and she mutters something in German, and she pulls her foot back in.', 'You eat the half of the sandwich, standing up.' , 'You’ll start tomorrow.'] },
+          then: ['You tap it with two fingers. She turns over, and she mutters something in German, and she pulls her foot back in.', 'You go down to breakfast early.', 'You’ll start tomorrow.'] },
       ] },
       { if: LOVER, then: ['She was yours before she was theirs. You ask them if it makes a difference. It’s Eejee who answers, and they say that it’ll only make it quicker.'] },
     ] }),
@@ -502,7 +513,7 @@ const OATH_DAYS = [
           then: ['You’re crying. You hadn’t meant to. It’s running down onto the skin, and you wipe it off, because it isn’t supposed to get wet.', 'luft: Don’t. Don’t you dare cry. You don’t get to cry.', 'She sits there and watches you do it. Then she gets the needle out of your sewing box, and she threads it for you, because you can’t see.'] },
       ] },
     ] }),
-  ev('konig', 'THE SISTER', { sub: 'The second-floor hallway', priority: 55, chance: 0.5, when: all(RUNNING, PROGRAM, { notFlag: 'expelled' }, { rivalry: 'luft', gte: 45 }, { flag: 'cruelties', gte: 1 }),
+  ev('konig', 'THE SISTER', { sub: 'The second-floor hallway', priority: 55, chance: 0.5, when: all(RUNNING, HOME, PROGRAM, { rivalry: 'luft', gte: 45 }, { flag: 'cruelties', gte: 1 }),
     beats: [
       'König’s standing in the hallway, in between you and the stairs. She has her gloves on.',
       'konig: My sister has lost six kilos.',
@@ -542,7 +553,7 @@ const OATH_DAYS = [
       { choice: [
         { text: 'Pray with them behind your back.', do: { m: { heresy: 3, stress: 4 } }, then: ['You’ve never done it like that before. It feels like you’re under arrest.', 'eejee: ...'] },
         { text: 'Wash them again.', do: { m: { stress: 6, heresy: -1 } }, then: ['You do them until the skin splits over your knuckles, and there’s a bit of red in the water. It smells of blood now. That’s much better.'] },
-        { text: 'Go and look at her.', do: { m: { stress: 5 }, bond: { luft: 1 } }, then: ['She’s asleep in the common room, in front of the television, with her chin on her chest. Somebody’s taken her shoes off for her. Her heels are raw meat.', 'You stand there with your hands in your sleeves until somebody comes in.'] },
+        { text: 'Go and look at her.', if: CAMPUS, do: { m: { stress: 5 }, bond: { luft: 1 } }, then: ['She’s asleep in the common room, in front of the television, with her chin on her chest. Somebody’s taken her shoes off for her. Her heels are raw meat.', 'You stand there with your hands in your sleeves until somebody comes in.'] },
       ] },
     ] }),
   ev('sick3', 'WHAT YOU’D SAY TO HER', { priority: 54, when: all(RUNNING, JAPAN, { flag: 'cruelties', gte: 6 }, { seen: 'khan.luft.oath.sick2' }),
@@ -601,6 +612,11 @@ const OATH_DAYS = [
 // `far` is what plays when you're on the steppe and she isn't.
 const star = (id, title, far, beats, extra = {}) => ({ id: `khan.luft.star.${id}`, trigger: 'turn', group: 'star', priority: 70, title, when: all(OATH, { flag: `beat_${id}` }), beats: [{ if: BY_POST, then: far, else: beats }], ...extra });
 
+// How many of the five she still has to beat. They don't always come in the same order.
+const NOT_YET = (...ids) => all(...ids.map((id) => ({ notFlag: `beat_${id}` })));
+const BEATEN = (...ids) => all(...ids.map((id) => ({ flag: `beat_${id}` })));
+const ONLY_KONIG = all(BEATEN('providence', 'opera', 'manowar', 'venus'), NOT_YET('konig'));
+
 const STARS = [
   star('providence', 'NUMBER FIVE', [
     'The fax at the post office is out of paper, so the woman reads it to you off the screen. Eureka Lüft’s beaten Strike Providence.',
@@ -616,7 +632,7 @@ const STARS = [
     'providence: I see. She must be very proud of you.',
     'luft: Is she? I wouldn’t know.',
     { if: LOVER, then: ['You are. You’re so proud that you could burst. You mouth it at her over all of their heads, and she looks away before you’ve finished.'], else: ['She wipes her hand down her silks after she’s shaken it. She does it twice.'] },
-    'Four more.',
+    { if: NOT_YET('opera', 'manowar', 'venus', 'konig'), then: ['Four more.'] },
     { do: { m: { heresy: -4, gDarley: 2, stress: -4 } } },
   ]),
   star('opera', 'THE OLD KING', [
@@ -667,7 +683,8 @@ const STARS = [
     'It’s in the newspaper, and the newspaper’s nine days old. Lüft’s beaten Venus Paques.',
     'In the photograph, Venus has both arms around her, and she’s laughing. Lüft’s looking over her shoulder. She’s looking for somebody in the crowd.',
     'You were asleep when they took it. You work it out on your fingers.',
-    'You cut it out, and you put it up on the shelf with the goddesses. There’s only one left now.',
+    'You cut it out, and you put it up on the shelf with the goddesses.',
+    { if: ONLY_KONIG, then: ['There’s only one left now.'] },
     { do: { m: { heresy: -4, gDarley: 3, stress: 4 } } },
   ], [
     'Venus Paques has won the Arc more than once, and she’s never lost to anybody from Japan. Lüft’s just beaten her in the {flag:oathLastRace}.',
@@ -682,10 +699,10 @@ const STARS = [
     'She’s still got both of Lüft’s hands. She rubs them, like you’d do for a child who’s come in from the snow.',
     'venus: Mine’s the grass..',
     { if: LOVER, then: ['On the way to the airport, Lüft makes the bus stop. She gets out, and she lies down in a field, on her back, for a while.', 'luft: It just smells like grass.', 'player: Get up, my dear. You’ll catch cold.'], else: ['You see Lüft that night, out by the track. She’s pulled up a handful of it, and she’s holding it to her nose. She puts it down, and she wipes her hand off.'] },
-    'There’s only one left.',
+    { if: ONLY_KONIG, then: ['There’s only one left.'] },
     { do: { m: { heresy: -4, gDarley: 3, stress: 3 } } },
   ]),
-  star('konig', 'THE LAST ONE', [
+  star('konig', 'WELL RUN', [
     'The boy from the post office comes all the way out on his motorcycle. He’s been told to put it in your hand.',
     'It’s a telegram. You didn’t know that people still sent them.',
     '~ “EUREKA HAS BEATEN ME TODAY. IT WAS WELL RUN. SHE ASKED IF YOU KNEW. YOU MAY STOP NOW. Z. KÖNIG”',
@@ -717,13 +734,13 @@ const STARS = [
   ], { priority: 78 }),
 ];
 
-const rank = (n, title, beats, extra = {}, where = JAPAN) => ({ id: `khan.luft.rank.${n}`, trigger: 'turn', group: 'star', priority: 40 + (60 - Math.min(n, 60)) / 6, title, when: all(OATH, where, ranked(n)), beats, ...extra });
+const rank = (n, title, beats, extra = {}, where = JAPAN) => ({ id: `khan.luft.rank.${n}`, trigger: 'turn', group: 'star', priority: 40 + (60 - Math.min(n, 60)) / 6, title, when: all(RUNNING, { notFlag: 'luftShutOut' }, where, ranked(n)), beats, ...extra });
 
 const RANKS = [
   rank(50, 'THE TOP FIFTY', [
     'The new world rankings are out, and Eureka Lüft’s in the top fifty. She’s never been on the front page of it before. She’s down at the bottom, in very small type.',
     'You’ve put a ring around it, and you’ve pinned it up next to the goddesses.',
-    { if: HOME, then: ['luft: Did they spell it right?', 'player: They’ve forgotten the dots!', 'luft: Figures.', 'She comes over to look. It’s the closest that she’s stood to you in weeks. She puts her finger on her own name, and she leaves it there.'], else: ['You kiss the paper. It comes off on your lips.'] },
+    { if: HOME, then: ['luft: Did they spell it right?', 'player: They’ve forgotten the dots!', 'luft: Figures.', { if: SINGLE, then: ['She comes over to look. It’s the closest that she’s stood to you in weeks. She puts her finger on her own name, and she leaves it there.'], else: ['She comes over to look, with her chin on your shoulder. She puts her finger on her own name, and she leaves it there.'] }], else: ['You kiss the paper. It comes off on your lips.'] },
     'It’s working. You’ve known it all along, and now there’s a number on it.',
     { do: { m: { heresy: -3, stress: -3 } } },
   ]),
@@ -740,7 +757,7 @@ const RANKS = [
   ]),
   rank(10, 'THE TOP TEN', [
     'Lüft’s in the top ten. She has a sponsor now, and a coat with her own name in it, and a first-year asked her to sign a cast.',
-    'She has no fingernails left. She had to hold the pen in her fist.',
+    'Lüft has no fingernails left. She had to hold the pen in her fist.',
     'You’ve seen the girl since. She’s started running at five in the morning, by herself, and she has a picture of Lüft inside the lid of her desk. In the picture, Lüft’s being sick.',
     { if: LOVER, then: ['luft: Top ten, dude. In the world.', 'player: In the world!', 'luft: So how many more is that?', 'You count them for her on her own toes. She falls asleep before you get to the other foot.'], else: ['luft: What do I have to get to?', 'It’s the first thing she’s said to you since Monday.', 'player: First.', 'luft: And then you’ll leave me alone?', 'player: Then you’ll never have to see me again!', 'She nods. She writes a one on the back of her hand.'] },
     { do: { m: { heresy: -4, stress: 2 } } },
@@ -751,10 +768,10 @@ const RANKS = [
     'director: Splendid! Simply splendid! Such spirit! What’s your secret, my dear?',
     'luft: I’m scared all the time.',
     'director: Ha ha ha! …Ha.',
-    'She cuts the first slice, and she brings it all the way across the room, on a napkin, and she gives it to you.',
+    'Lüft cuts the first slice, and she brings it all the way across the room, on a napkin, and she gives it to you.',
     'You don’t know what it means. You eat it. It has strawberries in it. She stands there and watches until it’s gone.',
     { do: { m: { heresy: -5, stress: 6 }, rivalry: { luft: 3 } } },
-  ]),
+  ], {}, GROUNDS),
   rank(2, 'SECOND', [
     'She’s second in the world. There’s one name above hers.',
     'You can’t sleep, and you can’t eat, and you’ve had to tell Eejee to calm down. They’re lighting up the entire street.',
@@ -777,14 +794,14 @@ const RANKS = [
     { do: { m: { heresy: -5, stress: 5 } } },
   ], {}, {}),
   {
-    id: 'khan.luft.rank.steppe', trigger: 'turn', group: 'star', priority: 46, title: 'THE FAX', sub: 'The post office in Mörön', when: all(OATH, STEPPE, { flag: 'oathBest', lte: 10, gte: 3 }),
+    id: 'khan.luft.rank.steppe', trigger: 'turn', group: 'star', priority: 46, title: 'THE FAX', sub: 'The post office in Mörön', when: all(RUNNING, STEPPE, { flag: 'oathBest', lte: 10, gte: 3 }),
     beats: [
       { if: LOVER, then: [
         'The world rankings come on Tuesdays. Lüft waits outside, because of the machine, and you go in and get them.',
         'player: {flag:oathBest}!',
         'luft: Is that good?',
         'player: In the world, Lüft!',
-        'She takes the paper from you. She has mud up to her knees, and a cut on her lip that you gave her, sort of. You’d told her to bite it.',
+        'She takes the paper from you. She has mud up to her knees, and a cut on her lip where she’s bitten it, because you told her to.',
         'luft: Your grandma’s going to make me eat a whole sheep.',
       ], else: [
         'The world rankings come on Tuesdays. The woman’s started putting a circle around Lüft for you, so that you’ll find her faster.',
@@ -797,10 +814,11 @@ const RANKS = [
     ],
   },
   {
-    id: 'khan.luft.oath.g1', trigger: 'turn', group: 'star', priority: 74, title: 'HER FIRST G1', when: all(OATH, not(BY_POST), { flag: 'oathG1', gte: 1 }),
+    id: 'khan.luft.oath.g1', trigger: 'turn', group: 'star', priority: 74, title: 'HER FIRST G1', when: all(RUNNING, not(BY_POST), { notFlag: 'luftShutOut' }, { flag: 'oathG1', gte: 1 }),
     beats: [
       'Lüft’s won a G1. She’s won the {flag:oathLastRace}, and she did it with her teeth bared, and she looked for you in the stand before she’d even looked at the clock.',
-      'There’s a box from König outside the door. It’s a pair of silver spurs. The card says “Ritterin Eureka. Z.”',
+      { if: any(HOME, IN_GER), then: ['There’s a box from König outside the door.'], else: { if: OUTSIDE, then: ['She comes out to the gate to find you, and she sits down on the wall. She has a box with her, from König.'], else: ['There’s a box from König outside her door. She hasn’t picked it up, so you do it, and you bring it in to her.'] } },
+      'It’s a pair of silver spurs. The card says “Ritterin Eureka. Z.”',
       'It’s what they give you in Bavaria when you’ve been made a knight. She’s wanted those since she was four.',
       'She has them in her lap. She isn’t crying, and she isn’t smiling, and she’s turning one of the little wheels with her thumb.',
       'luft: I thought it’d be louder.',
@@ -810,7 +828,7 @@ const RANKS = [
         { text: '“You were magnificent.”', do: { bond: { luft: 6 }, m: { heresy: 3, stress: -3 }, fn: addStrain(-8, 'luft') },
           then: ['She waits. She has her head on one side, and she’s waiting for the other half of it.', 'player: That’s all. You were magnificent.', 'luft: …You can’t do that, Khan. You can’t just do that.', 'Now she’s crying.'] },
         { text: '“Your left hand was lazy.”', eejee: 'byerley', words: ['Don’t let her rest.', 'Say it.'], do: { rivalry: { luft: 10 }, bond: { luft: -4 }, m: { heresy: -6, stress: 6 }, fn: addStrain(6, 'luft') },
-          then: ['It’s what the old woman would’ve said to her. Lüft closes her eyes.', 'luft: Yeah. I know.', 'She puts the spurs back in the box, and she puts the box under the bed, and you can hear her out there an hour later, turning left.'] },
+          then: ['It’s what the old woman would’ve said to her. Lüft closes her eyes.', 'luft: Yeah. I know.', { if: any(HOME, IN_GER), then: ['She puts the spurs back in the box, and she puts the box under the bed, and you can hear her out there an hour later, turning left.'], else: ['She puts the spurs back in the box, and she goes off to train, and she does nothing but left turns for an hour.'] }] },
         { text: 'Put them on her.', do: { bond: { luft: 9 }, m: { stress: -5, heresy: 2 } },
           then: ['You kneel down and do up the buckles over her socks. She holds on to your shoulder for balance. She forgets to let go of it afterward.', 'She takes one step, and they jingle, and it hurts her. She takes another one.'] },
       ] },
@@ -837,7 +855,7 @@ const BREAKS = [
         'trainer: She keeps asking what her time was.',
       ], else: [
         'Eejee wakes you before five. They want you out there, and they want you to hurry.',
-        { if: IN_GER, then: ['It’s still dark on the flat. There’s a path worn into the frost out there, and it goes around the ger, and around it, and around it. She’s been running all night.'], else: ['Lüft’s on the straight. She’s been out here all night. There’s a path worn into the frost, and it only goes around.'] },
+        { if: IN_GER, then: ['It’s still dark on the flat. There’s a path worn into the grass out there, and it goes around the ger, and around it, and around it. She’s been running all night.'], else: [{ if: OUTSIDE, then: ['You’re through the hole in the back fence before you’ve got your coat done up.'] }, 'Lüft’s on the straight. She’s been out here all night. There’s a path worn into the dirt, and it only goes around.'] },
         'Her left foot’s coming down a bit crooked. Each time it lands, she makes a little noise.',
         'player: Lüft.',
         'luft: Time me.',
@@ -846,7 +864,7 @@ const BREAKS = [
         'player: Which thing?',
         'luft: You know which fucking thing! I can’t go if you don’t say it! I’ve been trying to say it, and I don’t do it right!',
         'She’s come right up to you. Her eyes are swollen half shut, and they won’t stay still. There’s blood in her socks, and she smells like something that’s been left in a bag.',
-        { if: LOVER, then: ['You gave her that scarf. She’s sucked on one end of it until it’s frozen.'] },
+        { if: LOVER, then: ['You gave her that scarf. She’s sucked on one end of it until it’s soaked through.'] },
         'eejee: ..!',
         'They’re so bright.',
         { choice: [
@@ -863,7 +881,7 @@ const BREAKS = [
         'luft: Was it fast?',
       ] },
       { do: { m: { stress: 14 }, flags: { lu_broke: true } }, silent: true },
-      { if: all(SINGLE, PROGRAM), then: [{ do: { flags: { luftShutOut: true } }, silent: true }] },
+      { if: SINGLE, then: [{ do: { flags: { luftShutOut: true } }, silent: true }] },
     ],
   },
   {
@@ -884,7 +902,7 @@ const BREAKS = [
           { text: '“Yes.”', do: { bond: { luft: -2 }, m: { stress: 7, heresy: -4 } }, then: ['She nods. She goes on nodding for a while.', 'luft: White one.'] },
         ] },
       ], else: [
-        'You aren’t on the list. There’s a list, on a clipboard, and it’s in König’s handwriting.',
+        'You aren’t on the list. There’s a list, on a clipboard, and the nurse has looked at it twice.',
         'So you stand in the parking lot. It’s the third window from the left. You’ve brought the drum, and you don’t play it.',
         'She comes to the window on the second day. She’s in a wheelchair, and she has her forehead on the glass.',
         'She looks at you. You look at her. She lifts up her hand, and you think that she’s going to wave.',
@@ -901,12 +919,17 @@ const BREAKS = [
     beats: [
       { do: { flags: { luftShutOut: false } }, silent: true },
       { if: BY_POST, then: [
-        'You ring Tokyo, on the day that the cast’s supposed to come off. She picks it up.',
+        'You ring Tokyo, on the day that the frame’s supposed to come off. She picks it up.',
         'luft: Hey.',
         'player: Is it off?',
         'luft: Yeah. It’s so skinny. It’s got hair on it.',
       ], else: [
-        'They took the frame off Lüft’s leg on Monday. She’s standing at the rail in her tracksuit, and she hasn’t gone through the gate.',
+        { if: IN_GER, then: [
+          'They took the frame off Lüft’s leg on Monday, at the hospital in Mörön. She’s standing at the fence in her tracksuit, and she hasn’t gone through the gap.',
+        ], else: [
+          { if: OUTSIDE, then: ['You come in over the back fence, while the guard’s having his breakfast.'] },
+          'They took the frame off Lüft’s leg on Monday. She’s standing at the rail in her tracksuit, and she hasn’t gone through the gate.',
+        ] },
         'Her left calf’s about as thick as your wrist. There are two rows of small purple holes in it.',
         'She hears you coming. You see her shoulders go up.',
         'luft: Hey.',
@@ -928,7 +951,11 @@ const BREAKS = [
           ] },
         { text: 'Say that you’re sorry.', hint: 'Heresy up · she hates you less', do: { fn: afterBreak('sorry') },
           then: [
-            { if: BY_POST, then: ['player: I’m sorry.', 'You’ve never said it to her before. The woman behind the counter’s stopped stamping things.'], else: ['You get down on your knees in the cinders, and you put your forehead on her shoe.', 'player: I’m sorry. I’m so sorry.', 'luft: Get up. Dude, get up, people can see.', 'player: Let them see!'] },
+            { if: BY_POST, then: ['player: I’m sorry.', 'You’ve never said it to her before. The woman behind the counter’s stopped stamping things.'], else: [
+              'You get down on your knees in the dirt, and you put your forehead on her shoe.',
+              'player: I’m sorry. I’m so sorry.',
+              { if: IN_GER, then: ['luft: Get up. Dude, get up, your grandma can see.', 'player: Let her see!'], else: ['luft: Get up. Dude, get up, people can see.', 'player: Let them see!'] },
+            ] },
             'luft: You’re still going to do it, though.',
             'player: Not like that.',
             'luft: But you’re still going to do it.',
@@ -943,7 +970,7 @@ const BREAKS = [
             'luft: There it is.',
             'She laughs. It goes on for too long, and it has no air in it.',
             'luft: Goddesses, I missed that. Isn’t that so fucked up?',
-            { if: BY_POST, then: ['You can hear her tying her shoes.'], else: ['She goes through the gate. She runs like there’s nothing the matter with her at all, and you go behind the shed, and you throw up on your boots.'] },
+            { if: BY_POST, then: ['You can hear her tying her shoes.'], else: [{ if: IN_GER, then: ['She goes through the gap. She runs like there’s nothing the matter with her at all, and you go behind the ger, and you throw up on your boots.'], else: ['She goes through the gate. She runs like there’s nothing the matter with her at all, and you go behind the shed, and you throw up on your boots.'] }] },
             { do: { m: { stress: 10, heresy: -4 }, queue: { id: 'khan.luft.after.again', in: 3 } } },
           ] },
       ] },
@@ -959,7 +986,7 @@ const BREAKS = [
       ], else: [
         'You told Lüft this morning that she was slow, and she said, “Okay.”',
         'So you tried the one about her sister. You tried the one about the car. She said okay to both of them. She was tying her shoe.',
-        'She’s sitting on the grass now, in the middle of the track, and people are having to run around her.',
+        { if: IN_GER, then: ['She’s sitting on the grass now, out on the flat, and the sheep are having to walk around her.'], else: ['She’s sitting on the grass now, in the middle of the track, and people are having to run around her.'] },
         'player: Get up!',
         'luft: Okay.',
         'She gets up, and she stands there. You wait for her to look at you the way she does, with all of her teeth.',
@@ -982,13 +1009,24 @@ const BREAKS = [
         'Her hand’s hanging open at her side. You pick it up, and you hit yourself in the face with it. When you let go of it, it falls straight back down again.',
         { if: LOVER, then: [
           'luft: I still love you, I think. I can’t really feel it.',
-          'She signs the form that afternoon. She’s never going to race again.',
-          { if: STEPPE, then: ['You put her into the furs, and Emee puts a hot stone at her feet.'], else: ['You put her into bed.'] },
+          { if: STEPPE, then: [
+            'She signs the form that afternoon, at the post office in Mörön, and the woman faxes it for her. She’s never going to race again.',
+            'You put her into the furs, and Emee puts a hot stone at her feet.',
+          ], else: [
+            'She signs the form that afternoon. She’s never going to race again.',
+            'You put her into bed.',
+          ] },
           'You take her running shoes off, and you tie the laces together, and then you stand there with them in your hand, and you don’t know where they go.',
         ], else: [
-          'She signs the form that afternoon. By four, her bag’s in the hall, and there’s a taxi at the gate with its lights on.',
-          'She’s left her boots behind. They’re next to the bed, side by side, and she’s polished them.',
-          'You look for something else of hers. You take the drawers out, and you look under the radiator, and you look all night long.',
+          { if: HOME, then: [
+            'She signs the form that afternoon. By four, her bag’s in the hall, and there’s a taxi at the gate with its lights on.',
+            'She’s left her boots behind. They’re next to the bed, side by side, and she’s polished them.',
+            'You look for something else of hers. You take the drawers out, and you look under the radiator, and you look all night long.',
+          ], else: [
+            'She signs the form that afternoon. By four, there’s a taxi at the gate with its lights on, and her bag’s already in it.',
+            'She gives her boots to the guard on her way out. She’s polished them. He doesn’t know what to do with them, so he gives them to you.',
+            'You hold them in your lap all night.',
+          ] },
         ] },
       ] },
       { do: { m: { stress: 22, heresy: 8 } }, silent: true },
@@ -1001,9 +1039,12 @@ const BREAKS = [
     beats: [
       'You haven’t said a bad word to Lüft in a month. You wake up at five, and you have nobody to make great.',
       { if: BY_POST, then: ['There’s a letter from her. You’re so afraid of it that you make your grandmother open it.', 'It has no letter in it. It’s only a photograph. She’s on a beach somewhere, with a crutch, and her mouth’s full of egg sandwich.'], else: [
-        'She jogs now, if she feels like it. You watch her from the stand. She goes twice around, and she stops, and she looks at a bird.',
+        { if: IN_GER, then: ['She jogs now, if she feels like it. You watch her from the roof of the truck. She goes as far as the river, and she stops, and she looks at a bird.'], else: [
+          { if: OUTSIDE, then: ['You’ve come in over the back fence, and you’re right at the top of the stand, where the guard won’t look.'] },
+          'She jogs now, if she feels like it. You watch her from the stand. She goes twice around, and she stops, and she looks at a bird.',
+        ] },
         'She’s so slow! It makes your teeth hurt.',
-        'She sees you up there. She thinks about it. Then she climbs up, one step at a time, with her bad leg first, and she sits down with four seats in between you.',
+        { if: LOVER, then: ['She sees you up there. She climbs up, one step at a time, with her bad leg first, and she sits down next to you. She doesn’t lean on you. She’s sitting very straight.'], else: ['She sees you up there. She thinks about it. Then she climbs up, one step at a time, with her bad leg first, and she sits down with four seats in between you.'] },
         'luft: I keep waiting for it.',
         'player: I know.',
         'luft: I don’t know how fast to go when nobody’s being a bitch to me.',
@@ -1023,7 +1064,7 @@ const BREAKS = [
         'She’s sent them all back in one envelope. She’s written on the front of it, “Which one of these is it in?”',
       ], else: [
         'You’ve been nice to Lüft for a month. You’ve held doors for her. You’ve told her that she has lovely handwriting.',
-        'She’s stopped sleeping. She has her back to a wall in each room that she’s in.',
+        { if: IN_GER, then: ['She’s stopped sleeping. She sits up behind the stove, where she can see the door and both of your hands.'], else: ['She’s stopped sleeping. She has her back to a wall in each room that she’s in.'] },
         'luft: When’s it coming?',
         'player: When’s what coming?',
         'luft: The big one. You’re being so nice, dude. It’s going to be so fucking bad.',
@@ -1054,10 +1095,10 @@ const BREAKS = [
 
 // ═════════════════════════ AFTER YOU’VE LET HER GO ═════════════════════════
 
-const LET_GO = all(SWORN, { flag: 'oathAfter', eq: 'drop' }, { bond: 'luft', lt: 40 }, JAPAN);
+const LET_GO = all(SWORN, SINGLE, { flag: 'oathAfter', eq: 'drop' }, { bond: 'luft', lt: 40 }, JAPAN);
 const FREE = [
   {
-    id: 'khan.luft.s.free1', pool: 'social:luft', once: true, card: false, title: 'FOUR SEATS', when: LET_GO,
+    id: 'khan.luft.s.free1', pool: 'social:luft', once: true, card: false, title: 'FOUR SEATS', when: all(LET_GO, GROUNDS, { seen: 'khan.luft.after.drop' }),
     beats: [
       'You sit down in the stand, and Lüft’s there already. There were four seats between you the last time. Today there are three.',
       'luft: What do you even do all day now?',
@@ -1082,7 +1123,7 @@ const FREE = [
     ],
   },
   {
-    id: 'khan.luft.s.free3', pool: 'social:luft', once: true, card: false, title: 'SHE’S ANGRY', when: all(LET_GO, { seen: 'khan.luft.s.free1' }),
+    id: 'khan.luft.s.free3', pool: 'social:luft', once: true, card: false, title: 'SHE’S ANGRY', when: all(LET_GO, GROUNDS, { seen: 'khan.luft.s.free1' }),
     beats: [
       'Lüft comes up to you outside the canteen. You can tell from her walk that it’s been building up since the morning.',
       'luft: I was good! I was already good! I was going to be good on my own, and now I’ll never know, because you had to fucking– because you couldn’t just let me!',
@@ -1100,17 +1141,17 @@ const FREE = [
     beats: [
       { random: [
         ['You knock, and you wait. You never used to wait.', 'luft: What do you want?', 'player: Nothing! I’ve brought tea.', 'She drinks it in the doorway, with her foot against the bottom of the door. It takes her twenty minutes. She gives you the cup back, and she says good night.'],
-        ['Lüft’s doing her homework, and you’re doing yours. You’re each at your own end of the table.', 'luft: You’re humming.', 'player: I’ll stop!', 'luft: No, it’s.. I was waiting for the words. There weren’t any.', 'You hum until ten.'],
+        [{ if: PROGRAM, then: ['Lüft’s doing her homework, and you’re doing yours. You’re each at your own end of the table.'], else: ['Lüft’s reading, and you’re sewing. You’re each at your own end of the table.'] }, 'luft: You’re humming.', 'player: I’ll stop!', 'luft: No, it’s.. I was waiting for the words. There weren’t any.', 'You hum until ten.'],
       ] },
       { do: { bond: { luft: 3 }, m: { stress: -2 } } },
     ],
   },
   {
-    id: 'khan.luft.s.cast', pool: 'social:luft', once: false, cooldown: 2, priority: 5, card: false, title: 'THE CAST', when: all(OATH, { flag: 'oathOut' }, LOVER),
+    id: 'khan.luft.s.cast', pool: 'social:luft', once: false, cooldown: 2, priority: 5, card: false, title: 'THE FRAME', when: all(OATH, { flag: 'oathOut' }, LOVER),
     beats: [
       { random: [
-        ['Lüft can’t get up, so you’re doing her hair. You’re doing her nails, too, and her homework.', 'luft: You don’t have to do all this.', 'player: Yes, I do.', 'She lets you. She has her eyes on the ceiling, and she’s flexing the toes that stick out at the end.'],
-        ['You’ve pushed her outside in the chair, all the way out to the far turn, where the trees are. It’s very bumpy, and she doesn’t say so.', 'She looks at the track. You turn the chair around, so that she’s facing the other way.', 'luft: Turn it back.'],
+        ['Lüft can’t get up, so you’re doing her hair. You’re doing her nails, too, and her laundry.', 'luft: You don’t have to do all this.', 'player: Yes, I do.', 'She lets you. She has her eyes on the ceiling, and she’s flexing the toes that stick out at the end.'],
+        [{ if: STEPPE, then: ['You’ve carried her outside, and you’ve put her down on a sheepskin by the fence. It hurt her, and she doesn’t say so.', 'She looks at the path that she ran around the ger. You turn her around, so that she’s facing the other way.', 'luft: Turn me back.'], else: ['You’ve pushed her outside in the chair, all the way out to the far turn, where the trees are. It’s very bumpy, and she doesn’t say so.', 'She looks at the track. You turn the chair around, so that she’s facing the other way.', 'luft: Turn it back.'] }],
         ['She beats you at chess three times. She does it with a thermometer in her mouth.', 'luft: You’re letting me win.', 'player: I’d never!', 'You’re not. You’ve only been looking at her leg.'],
       ] },
       { do: { bond: { luft: 3 }, m: { stress: 2 } } },

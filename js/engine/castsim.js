@@ -122,6 +122,22 @@ function fill(t, game, a, b) {
   return fmt(pre, game.ctx({ target: a }));
 }
 
+// She writes to you, maybe. → true if something came.
+function sendMail(game, id, ctx, far = false) {
+  const s = game.state;
+  const rng = game.rng;
+  const ai = castAI(game, id);
+  const c = castState(game, id);
+  const b = game.bond(id);
+  if (!b.met || game.path.castMuted?.(game, id) || !(rng.next() < (ai.mailRate ? ai.mailRate(game, b) : 0))) return false;
+  const pool = (ai.mail || []).filter((m) => (!far || m.far) && (!m.when || evalCond(m.when, ctx)) && !(m.once && c.mailUsed[m.id || m.text]) && (s.absTurn - (c.mailUsed[m.id || String(m.text)] ?? -99)) >= (m.cooldown ?? 12));
+  if (!pool.length) return false;
+  const m = pickWeighted(rng, pool, (e) => e.weight ?? 10);
+  c.mailUsed[m.id || String(m.text)] = s.absTurn;
+  addMail(s, id, [].concat(m.text).map((t) => fill(t, game, id)));
+  return true;
+}
+
 // Main tick, at turn start (after the morning): returns { invites, mails, peeks } counts.
 export function simulateCast(game) {
   const s = game.state;
@@ -193,15 +209,13 @@ export function simulateCast(game) {
       if (l) recapNote(game, fill(typeof l === 'string' ? l : l.text, game, id), 'cast');
     }
     // Mail.
-    if (b.met && !game.path.castMuted?.(game, id) && rng.next() < (ai.mailRate ? ai.mailRate(game, b) : 0)) {
-      const pool = (ai.mail || []).filter((m) => (!m.when || evalCond(m.when, ctx)) && !(m.once && c.mailUsed[m.id || m.text]) && (s.absTurn - (c.mailUsed[m.id || String(m.text)] ?? -99)) >= (m.cooldown ?? 12));
-      if (pool.length) {
-        const m = pickWeighted(rng, pool, (e) => e.weight ?? 10);
-        c.mailUsed[m.id || String(m.text)] = s.absTurn;
-        addMail(s, id, [].concat(m.text).map((t) => fill(t, game, id)));
-        summary.mails++;
-      }
-    }
+    if (sendMail(game, id, ctx)) summary.mails++;
+  }
+  // path.relocation.mail: the ones who stayed behind can still write to her there, but only what's marked
+  // `far` (Agnes Khan on the steppe).
+  const rel = game.path.relocation;
+  if (rel?.mail && evalCond(rel.when, ctx)) for (const id of Object.keys(game.content.castAI)) {
+    if (id !== s.speaker && !roster.includes(id) && sendMail(game, id, ctx, true)) summary.mails++;
   }
   crisisCheck(game);
   return summary;

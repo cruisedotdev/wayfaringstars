@@ -1,0 +1,46 @@
+# Khan test saves
+
+Start-of-turn saves along Agnes Khan's career, for testing. Each one plays its turn from the top when it
+loads, and a toast says which save it is.
+
+**Load one:** title screen → IMPORT → SAVES → choose the `.wfs` file → pick a slot. Add `?dev` to the URL
+for the dev panel (backtick key).
+
+The bot played these runs and made most of the story choices at random. They're kept alive on purpose: Heresy
+is held under 35, nobody fails the yearly review, and the bullying doesn't get her expelled, except where the
+save is about that. Most are nudged so the thing they test is one click away. They're for testing scenes, not
+the balance.
+
+Rebuild them (and this table) after content changes with `node tools/khan-saves.mjs`.
+
+| Save | Date | What to test | State |
+|---|---|---|---|
+| 01-2002-01-program-start | PROLOGUE | The last prologue scene (Room 214), then Early January 2002. | Heresy 8 |
+| 02-2002-01-first-dream | E·JAN 2002 | Early January 2002. The first night is the first dream. | Heresy 8 |
+| 03-2002-02-first-command | L·FEB 2002 | Late February 2002: Eejee’s first command. Obey it or don’t. | Heresy 2 |
+| 04-2002-05-rosebud-breaking | L·MAY 2002 | Rosebud’s about to break. Push her hard and she does. Leave her alone and she runs the Yasuda Kinen in June. | Heresy 2 |
+| 05-2002-10-sunrise-tenno-sho | L·OCT 2002 | Late October 2002. Sunrise Pegasus hates you enough: she wins the autumn Tennō Shō this month unless you break her. | Heresy 0 |
+| 06-2003-01-the-oath | E·JAN 2003 | Early January 2003: go to bed, and tonight they ask you who it’s going to be. | Heresy 0 |
+| 07-2003-zange-interrogation | L·APR 2003 | Late April 2003. Zange’s in the room by the river. Go up, and it’s one hard Charisma check, and you only get it once. | oath caviar #37, Heresy 1 |
+| 08-2003-09-the-attack | E·SEP 2003 | Early September 2003, and you never turned Zange. Lüft runs at Nakayama this turn. | oath flora #33, Heresy 1 |
+| 09-2003-zange-turned | E·AUG 2003 | Zange’s with you now. She does what you tell her, and she doesn’t know yet that no is a word. | oath caviar #21, Heresy 1 |
+| 10-2004-luft-romance | E·FEB 2004 | Lüft likes you and can’t stand you (bond 78, rivalry 48). Spend time with her until you can tell her. | oath luft #54, Heresy 9 |
+| 11-2004-zange-romance | E·OCT 2004 | Dormitory D, Early October 2004. Zange has learned to say no. (Hands and kisses.) | oath caviar #16, Heresy 2 |
+| 12-2004-the-stairs | E·MAY 2004 | Early May 2004. Zange tells you that she’s the one who pushed Lüft down the stairs. Tell Lüft, or hide it. | oath caviar #10, Heresy 2 |
+| 13-2004-first-break | E·APR 2004 | Your oath is Lüft, and she’s about to break for the first time. Push her. | oath luft #78, Heresy 6 |
+| 14-second-break | E·AUG 2004 | She came back once. She’s about to break again, and that time she doesn’t come back. | oath luft #36, Heresy 9 |
+| 15-darley-nearly-chosen | E·MAY 2004 | The red light at 97. One more dream with her, and what she wants from you after that. | oath flight #13, Heresy 26 |
+| 16-godolphin-nearly-chosen | L·MAY 2004 | The blue light at 97. One more dream with her. (At the last day with somebody you love, this is an ending.) | oath flight #13, Heresy 28 |
+| 17-byerley-nearly-chosen | L·JUN 2004 | The amber light at 97. One more dream with her. (At the last day, this is an ending.) | oath flight #10, Heresy 32 |
+| 18-the-prophecy | E·JUL 2004 | Darley’s chosen you: tonight, the prophecy. Say yes and it’s the Holy War. Say no and she never looks at you again. | oath flight #9, Heresy 22 |
+| 19-2004-12-graduation | E·DEC 2004 | Early December 2004: the last weeks, graduation, and where you go after it. | oath flora #28, Heresy 9 |
+| 20-expelled | L·JUL 2004 | What you did to people has a file with your name on it. This turn, the Director. Then expulsion, and the church. | oath flight #9, Heresy 21 |
+| 21-one-win-from-no1 | E·NOV 2004 | Your rival’s number 2 in the world, and she’s racing. The next good result ends the run (Canon). | oath flight #2, Heresy 17 |
+| 26-heresy-warning | L·FEB 2004 | Heresy at 85: the last warning, this turn. | oath caviar #21, Heresy 86 |
+| 27-heresy-95 | E·MAR 2004 | Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t. | oath caviar #15, Heresy 95 |
+| 28-horror-act-1 | L·MAR 2004 | The horror, night one of ten. Lüft, Flora and Flight love you (bond 80), so somebody could come for you. | oath caviar #21, Heresy 100, night 1 |
+| 29-horror-act-2 | E·FEB 2005 | The horror, night four. Something’s wrong with Tracen. | oath caviar #10, Heresy 100, night 4 |
+| 30-horror-act-3 | L·DEC 2005 | The horror, night seven. The table. | oath caviar #15, Heresy 100, night 7 |
+| 31-horror-last-night | L·DEC 2005 | The horror, the last night. The door. (You read three people right, and kept looking on the ninth night.) | oath caviar #15, Heresy 100, night 10 |
+| 32-2005-10-last-months | E·OCT 2005 | Early October 2005, and nobody’s first yet. Three months to the last day. | oath flora #27, Heresy 33 |
+| 33-2005-12-the-last-day | L·DEC 2005 | Late December 2005, the last day. No canon, no war: the rite (Offerance), unless a goddess has chosen you. | oath flora #35, Heresy 20 |

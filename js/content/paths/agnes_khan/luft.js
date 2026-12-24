@@ -17,18 +17,33 @@ const SWORN = { flag: 'oath', eq: 'luft' };
 const OATH = all(SWORN, { notFlag: 'oathLost' });
 // An ordinary friend: she was never your oath, or you let her go and she's come round.
 const PAL = any(not(SWORN), all(SWORN, { flag: 'oathAfter', eq: 'drop' }, { bond: 'luft', gte: 40 }));
-const LET_GO = all(SWORN, { flag: 'oathAfter', eq: 'drop' }, { bond: 'luft', lt: 40 });
 const LOVER = { rstage: 'luft', gte: 3 };
 const SINGLE = { rstage: 'luft', lt: 3 };
+const LET_GO = all(SWORN, SINGLE, { flag: 'oathAfter', eq: 'drop' }, { bond: 'luft', lt: 40 });
 const POST = { phase: 'post' };
 const STEPPE = { flag: 'kHome', eq: 'steppe' };
 const CHURCH = any({ flag: 'kHome', eq: 'church' }, { flag: 'expelled' });
 const JAPAN = not(STEPPE);
+const PROGRAM = { phase: 'program' };   // over as soon as you're expelled: then it's `post` too
+// Friendly with you, one way or the other. A sworn rival who's in your bed counts (BOTH); one who isn't doesn't.
+const WARM = any(PAL, LOVER);
+const COLD = not(WARM);
+// She can't get about. HURT: the attack, a collarbone and two ribs (zange.js), until January 2004. FRAME: you
+// broke her leg, and it's in the frame (rival_luft.js).
+const HURT = all({ flag: 'luftHurt' }, before(2004, 0));
+const FRAME = all(OATH, { flag: 'oathOut' });
+const FIT = all(not(HURT), not(FRAME));
+// She trains and races: not hurt, not let go, and not finished for good after the second break.
+const RACING = all(FIT, not(all(SWORN, { flag: 'oathLost' })));
 // You still share Room 214: the Program, and not moved out or thrown out.
 // (luftShutOut: she's next door, or gone.)
-const ROOM = all({ phase: 'program' }, { notFlag: 'dormD' }, { notFlag: 'expelled' }, { notFlag: 'luftShutOut' });
+const SHARE = all(PROGRAM, { notFlag: 'dormD' }, { notFlag: 'expelled' }, { notFlag: 'luftShutOut' });
+// The same, and she's on her feet.
+const ROOM = all(SHARE, FIT);
 // The same room as alumnae, once you've followed her.
-const HOME = any(ROOM, all(POST, { flag: 'kHome', eq: 'follow' }, { notFlag: 'dormD' }));
+const HOME = any(ROOM, all(POST, { flag: 'kHome', eq: 'follow' }, { notFlag: 'dormD' }, { notFlag: 'luftShutOut' }, FIT));
+// Under the same roof, wherever it is.
+const WITH = any(HOME, all(POST, STEPPE, LOVER));
 const FRIEND = all(ROOM, PAL);
 const HURTING = all(OATH, SINGLE);     // she's your oath, and she isn't yours
 const BOTH = all(OATH, LOVER);         // she's your oath, and she's in your bed
@@ -372,25 +387,26 @@ const STORY = [
           then: ['You get out of bed and put your arms around her from behind, with your forehead against her spine. You can feel it when she starts.', 'She’s so loud. She claps her own hands over her ears because she’s hurting herself with it, and she still can’t stop.', 'You don’t let go until the birds start. Your nightshirt’s wet through.'] },
         { text: 'Pray for the old woman, out loud.', do: { bond: { luft: 6 }, m: { heresy: -4 } },
           then: ['You light the incense, and you ask all three of them to find her a place, even though she was a heathen and a horrible mother.', 'luft: She’d hate this so much.', 'player: She has no say in it!', 'Lüft laughs. Then it turns into something else, and you go on praying over the top of it, louder, so that she doesn’t have to hear herself.'] },
-        { text: '“She died without having seen you win anything.”', if: OATH, eejee: 'byerley', words: ['Now.', 'It has to be now.'], do: { rivalry: { luft: 18 }, bond: { luft: -16 }, add: { cruelties: 1 }, m: { heresy: -6, stress: 12 }, fn: addStrain(18, 'luft') },
+        { text: '“She died before you won anything big.”', if: OATH, eejee: 'byerley', words: ['Now.', 'It has to be now.'], do: { rivalry: { luft: 18 }, bond: { luft: -16 }, add: { cruelties: 1 }, m: { heresy: -6, stress: 12 }, fn: addStrain(18, 'luft') },
           then: ['You say it from your bed, tonight, because it’ll never hurt her more than it does tonight.', 'She turns her head and looks at you. Her mouth’s open, and there’s spit on her chin.', 'She doesn’t shout. She goes over to the window and holds on to the frame, and her legs are shaking so much that her knees knock on the radiator.', 'You lie there and listen to it until morning.'] },
       ] },
     ],
   },
   {
     // The girl in the pale jacket got her at Nakayama, and you know who it was (zange.js).
-    id: 'khan.luft.infirmary', trigger: 'turn', group: 'luftArc', priority: 58, when: all({ flag: 'luftHurt' }, between([2003, 17], [2003, 22]), { notFlag: 'expelled' }),
+    id: 'khan.luft.infirmary', trigger: 'turn', group: 'luftArc', priority: 58, when: all({ flag: 'luftHurt' }, between([2003, 17], [2003, 22]), { notFlag: 'expelled' }, { notFlag: 'luftShutOut' }),
     title: 'GRAPES', sub: 'The infirmary',
     beats: [
       'Lüft’s been flat on her back since the race, and she’s so bored that she’s started being nice to the nurse.',
-      'You’ve brought her grapes. You peel them for her, because she can’t lift her head to chew properly.',
+      { if: HURTING, then: ['You’ve brought her grapes. She can’t lift her head to chew properly, and the nurse has gone to lunch, so she lets you peel them for her. She doesn’t take her eyes off your fingers.'], else: ['You’ve brought her grapes. You peel them for her, because she can’t lift her head to chew properly.'] },
       'luft: Did you see who it was?',
       'You have a grape in your hand. You take the rest of the skin off it.',
       'player: No.',
       'luft: They came out of nowhere, dude. They hit me like they meant it.',
       'player: Eat.',
       'luft: Who the fuck would do that? I’m Seat 7. I’m not even good yet.',
-      'The bruise comes up over the top of the bandage, as wide as a hand, and it’s gone yellow at the edges. You keep looking at it. You’ve seen that pale jacket. You know where she used to sleep.',
+      'The bruise comes up over the top of the bandage, as wide as a hand, and it’s gone yellow at the edges. You keep looking at it.',
+      { if: { flag: 'zSeen' }, then: ['You’ve seen that pale jacket. You know where she used to sleep.'], else: ['You saw her face. You were right by the turn. She was only a kid.'] },
       { choice: [
         { text: '“The goddesses will find her.”', do: { bond: { luft: 6 }, m: { heresy: 5, stress: 6 } },
           then: ['luft: Her?', 'You peel another grape.', 'player: Whoever it was!', 'luft: Okay. Well, tell them to hurry up.', 'You tell her that you will.'] },
@@ -412,7 +428,7 @@ const TELL = [
   'player: I was six. It was winter. They came at night, and they had gasoline.',
   'luft: Who did?',
   'player: Men. They didn’t like the church.',
-  'player: My mother always wanted me to go in with her, after supper. I said that it was boring, and that it smelled. So I was at home. My father put me in the box by the stove, and he shut the lid.',
+  'player: My mother always wanted me to go in with her, after supper. I said that it was boring, and that it smelled. So I was at home. My father put me in the dung box, by the door, and he shut the lid.',
   'Lüft’s stopped moving.',
   'player: She wasn’t dead when I found her. She could still talk.',
   'luft: Khan.',
@@ -530,13 +546,13 @@ const TOGETHER = [
         'You go home. She’s right, and it’s a long walk.',
         { do: { bond: { luft: -4 }, m: { stress: 6 } } },
       ], else: [
-        { if: HURTING, then: [
+        { if: any(HURTING, LET_GO), then: [
           'You put your hand on the back of her neck, the way people do it in films.',
           'She’s across the room before you’ve even finished. She has the lamp in her fist.',
           'luft: What’s that? Is that a new one?',
           'player: No. I was only–',
           'luft: Don’t do that one. Do the other ones. Don’t you fucking do that one.',
-          'You tell her that you won’t. She keeps the lamp next to her pillow that night.',
+          { if: HOME, then: ['You tell her that you won’t. She keeps the lamp next to her pillow that night.'], else: ['You tell her that you won’t. She doesn’t put the lamp down until you’ve gone.'] },
           { do: { rivalry: { luft: 3 }, bond: { luft: -3 }, m: { stress: 9 } } },
         ], else: [
           { if: { calYear: { lte: 2003 } }, then: [
@@ -609,13 +625,13 @@ const TOGETHER = [
         { text: 'Get down there with her.', do: { bond: { luft: 9 }, m: { stress: -6 } },
           then: ['You roll over, and you fall in on top of her.', 'luft: Ow! What are you doing?', 'player: Keeping you company!', 'The floor’s cold, and the radiator’s right next to your head, and neither of you can be bothered to get up. She’s warm all the way down one side.'] },
         { text: 'Move the beds back.', do: { rivalry: { luft: 3 }, bond: { luft: 2 } },
-          then: ['You put them back against their own walls. You lie there, and she lies there.', 'luft: This sucks.', 'player: It’s horrible!', 'You push them together again at two in the morning, and König bangs on the wall.'] },
+          then: ['You put them back against their own walls. You lie there, and she lies there.', 'luft: This sucks.', 'player: It’s horrible!', { if: PROGRAM, then: ['You push them together again at two in the morning, and König bangs on the wall.'], else: ['You push them together again at two in the morning, and somebody bangs on the ceiling.'] }] },
       ] },
     ],
   },
   {
     id: 'khan.luft.steady', trigger: 'turn', group: 'luftArc', priority: 54, chance: 0.5,
-    when: all({ rstage: 'luft', eq: 3 }, { bond: 'luft', gte: 78 }, { fn: (ctx) => ctx.game.state.absTurn - (ctx.game.bond('luft').rstageAt ?? 0) >= 5 }),
+    when: all(HOME, { rstage: 'luft', eq: 3 }, { bond: 'luft', gte: 78 }, { fn: (ctx) => ctx.game.state.absTurn - (ctx.game.bond('luft').rstageAt ?? 0) >= 5 }),
     title: 'THURSDAY',
     beats: [
       'You’ve been fasting since Monday. You’re on the washroom floor, and you can’t remember lying down.',
@@ -627,7 +643,7 @@ const TOGETHER = [
       'luft: You don’t get to do that! You don’t get to lie there and go blue, and I walk in with a fucking towel!',
       'player: It’s an offering.',
       'luft: You’re my girlfriend, you stupid bitch!',
-      'She hasn’t called you that before. Either of them.',
+      'She’s never called you either one before.',
       'There’s an egg sandwich in her jacket. It’s soaked. She tears the wet crust off and holds it up to your mouth, and her hand won’t keep still.',
       'eejee: ...',
       'They’d like you to finish. It’s only three more days.',
@@ -642,7 +658,7 @@ const TOGETHER = [
   },
   {
     id: 'khan.luft.sirens', trigger: 'turn', group: 'luftArc', priority: 52, chance: 0.3,
-    when: all(LOVER, JAPAN, { notFlag: 'toldRaid' }, { bond: 'luft', gte: 72 }, after(2004, 10)),
+    when: all(LOVER, JAPAN, FIT, { notFlag: 'toldRaid' }, { bond: 'luft', gte: 72 }, after(2004, 10)),
     title: 'THE HOUSE AT THE END', sub: 'The shopping street · 22:00',
     beats: [
       'You’ve been out for noodles, and you’re walking home with Lüft along the shopping street when you smell it.',
@@ -682,7 +698,7 @@ const TOGETHER = [
     ],
   },
   {
-    id: 'khan.luft.ibaraki', trigger: 'turn', group: 'luftArc', priority: 33, chance: 0.25, when: all(LOVER, JAPAN, after(2004, 5), { notFlag: 'expelled' }),
+    id: 'khan.luft.ibaraki', trigger: 'turn', group: 'luftArc', priority: 33, chance: 0.25, when: all(LOVER, JAPAN, FIT, after(2004, 5), { notFlag: 'expelled' }),
     title: 'THE GRANDPARENTS', sub: 'Ibaraki, two streets from the sea',
     beats: [
       'Lüft’s going to see her grandparents, and you’ve told her that you’re coming. You’ve put on the good del and brought them a boiled sheep’s head, because that’s what you give to people you’d like to impress.',
@@ -707,7 +723,8 @@ const TOGETHER = [
   },
   {
     // Her first G1 on her own legs (the background's QEII Cup, Late November 2004). It doesn't fit the theory.
-    id: 'khan.luft.g1', trigger: 'turn', group: 'luftArc', priority: 57, when: all(PAL, { phase: 'program' }, { calYear: 2004 }, { turn: { gte: 22 } }, { castRace: { id: 'luft', won: true, grade: 'G1' } }, not({ seen: 'khan.luft.oath.g1' })),
+    // Only if you never swore her: "you never pushed her."
+    id: 'khan.luft.g1', trigger: 'turn', group: 'luftArc', priority: 57, when: all(not(SWORN), PROGRAM, { calYear: 2004 }, { turn: { gte: 22 } }, { castRace: { id: 'luft', won: true, grade: 'G1' } }),
     title: 'HALF A LENGTH', sub: 'After the Queen Elizabeth II Cup',
     beats: [
       'Lüft’s won the Queen Elizabeth II Cup. It’s a G1. She came down the middle of the track with her ears flat and all of her teeth showing, straight through the worst of the noise, and she won it by half a length.',
@@ -734,7 +751,7 @@ const TOGETHER = [
 
 const BOTHWAYS = [
   {
-    id: 'khan.luft.both.rule', trigger: 'turn', group: 'luftArc', priority: 56, when: all(BOTH, { notFlag: 'lu_rule' }),
+    id: 'khan.luft.both.rule', trigger: 'turn', group: 'luftArc', priority: 56, when: all(BOTH, HOME, { notFlag: 'lu_rule' }),
     title: 'NOT IN HERE', sub: 'Eleven at night',
     beats: [
       'Lüft’s standing at the end of your bed with her pillow under her arm.',
@@ -753,7 +770,7 @@ const BOTHWAYS = [
     ],
   },
   {
-    id: 'khan.luft.both.whisper', trigger: 'turn', group: 'luftArc', priority: 44, chance: 0.4, when: all(BOTH, { flag: 'lu_rule', eq: 'sworn' }, { seen: 'khan.luft.both.rule' }, { flag: 'cruelties', gte: 1 }),
+    id: 'khan.luft.both.whisper', trigger: 'turn', group: 'luftArc', priority: 44, chance: 0.4, when: all(BOTH, HOME, { flag: 'lu_rule', eq: 'sworn' }, { seen: 'khan.luft.both.rule' }, { flag: 'cruelties', gte: 1 }),
     title: 'ONE IN THE MORNING',
     beats: [
       'She’s asleep on your arm with her mouth open. She was slow this week. She’s been laughing too much.',
@@ -776,7 +793,7 @@ const BOTHWAYS = [
     ],
   },
   {
-    id: 'khan.luft.both.ask', trigger: 'turn', group: 'luftArc', priority: 46, chance: 0.35, when: all(BOTH, { rivalry: 'luft', gte: 60 }, { notFlag: 'oathOut' }),
+    id: 'khan.luft.both.ask', trigger: 'turn', group: 'luftArc', priority: 46, chance: 0.35, when: all(BOTH, HOME, { rivalry: 'luft', gte: 60 }),
     title: 'SAY SOMETHING', sub: 'The night before a race',
     beats: [
       'Lüft can’t sit still. She’s put her silks on a day early, and she’s going up and down between the door and the window.',
@@ -797,7 +814,7 @@ const BOTHWAYS = [
     ],
   },
   {
-    id: 'khan.luft.both.why', trigger: 'turn', group: 'luftArc', priority: 37, chance: 0.3, when: all(BOTH, { flag: 'oathBest', lte: 25 }),
+    id: 'khan.luft.both.why', trigger: 'turn', group: 'luftArc', priority: 37, chance: 0.3, when: all(BOTH, FIT, { flag: 'oathBest', lte: 25 }),
     title: 'THE LIST',
     beats: [
       { if: STEPPE, then: ['Lüft’s looking at the world rankings. They come once a week, on the fax in the post office, and she’s read them on the way home.'], else: ['Lüft’s cut the world rankings out of the newspaper, and she’s lying on her stomach reading them.'] },
@@ -821,7 +838,7 @@ const BOTHWAYS = [
 
 const YEAR4 = [
   {
-    id: 'khan.luft.05.gutters', trigger: 'turn', group: 'luftArc', priority: 40, chance: 0.4, when: all(POST, { calYear: 2005 }, { flag: 'kHome', eq: 'follow' }, { bond: 'luft', gte: 30 }),
+    id: 'khan.luft.05.gutters', trigger: 'turn', group: 'luftArc', priority: 40, chance: 0.4, when: all(POST, WARM, FIT, { calYear: 2005 }, { flag: 'kHome', eq: 'follow' }, { bond: 'luft', gte: 30 }),
     title: 'ALUMNAE', sub: 'Tracen Academy',
     beats: [
       'Tracen lets its alumnae keep their rooms, as long as they help with the juniors. You and Lüft have been given fourteen of them, and a whistle.',
@@ -841,7 +858,7 @@ const YEAR4 = [
     ],
   },
   {
-    id: 'khan.luft.05.roof', trigger: 'turn', group: 'luftArc', priority: 40, chance: 0.4, when: all(POST, CHURCH, { bond: 'luft', gte: 35 }),
+    id: 'khan.luft.05.roof', trigger: 'turn', group: 'luftArc', priority: 40, chance: 0.4, when: all(POST, CHURCH, FIT, { notFlag: 'luftShutOut' }, { bond: 'luft', gte: 35 }),
     title: 'THE TIN ROOF', sub: 'The church in Fuchū',
     beats: [
       'It’s been raining for three days, and Lüft’s come over with a ladder.',
@@ -859,7 +876,7 @@ const YEAR4 = [
     ],
   },
   {
-    id: 'khan.luft.05.eleven', trigger: 'turn', group: 'luftArc', priority: 50, when: all(POST, STEPPE, LOVER),
+    id: 'khan.luft.05.eleven', trigger: 'turn', group: 'luftArc', priority: 50, when: all(POST, STEPPE, LOVER, FIT),
     title: 'ELEVEN HOURS', sub: 'Near Mörön',
     beats: [
       'Lüft came home with you. She brought one bag, and a chessboard, and three boxes of earplugs.',
@@ -883,7 +900,7 @@ const YEAR4 = [
     ],
   },
   {
-    id: 'khan.luft.05.naadam', trigger: 'turn', group: 'luftArc', priority: 44, when: all(POST, STEPPE, LOVER, { turn: { gte: 12, lte: 14 } }),
+    id: 'khan.luft.05.naadam', trigger: 'turn', group: 'luftArc', priority: 44, when: all(POST, STEPPE, LOVER, FIT, { turn: { gte: 12, lte: 14 } }),
     title: 'THE SUMMER FESTIVAL', sub: 'Mörön · July',
     beats: [
       'The children race at the summer festival. It’s fifteen kilometers, with no rail and no track, and the whole district comes to watch the dust.',
@@ -904,7 +921,7 @@ const YEAR4 = [
     ],
   },
   {
-    id: 'khan.luft.05.december', trigger: 'turn', group: 'luftArc', priority: 62, when: all(POST, LOVER, between([2005, 21], [2005, 22])),
+    id: 'khan.luft.05.december', trigger: 'turn', group: 'luftArc', priority: 62, when: all(POST, LOVER, FIT, between([2005, 21], [2005, 22])),
     title: 'THE LAST MONTH', sub: 'December 2005',
     beats: [
       'You’ve stopped sleeping. The last day of December’s written on the inside of your wrist in pen, and you go over it again whenever it washes off.',
@@ -1021,7 +1038,7 @@ const DAYS = [
     'luft: (whispering) Three hours.',
     'player: (whispering) Goddesses’ tits!',
     'She snorts. It’s very loud, and the librarian stands up.',
-    'You both get thrown out. Lüft’s been coming here for a year, and she has the best record in the building, and she’s so offended that she doesn’t speak until dinner. Then she starts laughing again.',
+    'You both get thrown out. Lüft’s been coming here since she got to Tracen, and she has the best record in the building, and she’s so offended that she doesn’t speak until dinner. Then she starts laughing again.',
     { do: { bond: { luft: 4 }, rivalry: { luft: 2 }, stats: { willpower: 4 } } },
   ]),
   day('suplex', 'WRESTLING NIGHT', all(FRIEND, { bond: 'luft', gte: 20 }), [
@@ -1047,7 +1064,7 @@ const DAYS = [
     'luft: Khan. How much is on the floor?',
     { choice: [
       { text: '“It’s perfect!”', do: { bond: { luft: 3 }, rivalry: { luft: 4 } }, then: ['She looks in the mirror. You can see all of her forehead. You hadn’t known that there was so much of it.', 'luft: I look like a fucking egg.', 'player: You look like a very noble egg!', 'She wears a hat for two weeks.'] },
-      { text: '“I’m sorry.”', do: { bond: { luft: 6 } }, then: ['luft: Oh, Goddesses. If you’re saying sorry, it’s bad.', 'It’s bad. She looks at it for a long time, and then she holds her hand out for the scissors, and she nods at the edge of the bath.', 'luft: Your turn.', 'You both go to breakfast like that. Flora has to leave the room.'] },
+      { text: '“I’m sorry.”', do: { bond: { luft: 6 } }, then: ['luft: Oh, Goddesses. If you’re saying sorry, it’s bad.', 'It’s bad. She looks at it for a long time, and then she holds her hand out for the scissors, and she nods at the edge of the bath.', 'luft: Your turn.', 'You both go to breakfast like that.', { if: { here: 'flora' }, then: ['Flora has to leave the room.'], else: ['Hisame-sama has to go and stand in the hall.'] }] },
     ] },
   ]),
   day('writing', 'WHAT SHE’S WRITING', all(FRIEND, { bond: 'luft', gte: 25 }), [
@@ -1094,7 +1111,7 @@ const DAYS = [
       { text: '“She says make it ten laps!”', do: { rivalry: { luft: 7 }, bond: { luft: -2 }, stats: { stamina: 3 } }, then: ['Lüft runs ten laps. She can’t swear at you, so she does it with her hands, all the way around.', 'Her voice comes back on Sunday. She’s been saving it up.'] },
     ] },
   ]),
-  day('silks', 'THE TEAL LINE', all(FRIEND, { bond: 'luft', gte: 22 }), [
+  day('silks', 'THE TEAL LINE', all(FRIEND, RACING, { bond: 'luft', gte: 22 }), [
     'The teal line’s coming off the collar of Lüft’s silks. She’s trying to fix it with a stapler.',
     'player: Give that to me before I weep!',
     'You were sewing hides when you were seven. You turn the collar inside out and unpick it, and you do it again by hand, with stitches so small that you have to hold your breath.',
@@ -1136,7 +1153,7 @@ const DAYS = [
     ] },
   ]),
   // ── again and again ──
-  day('rematch', 'CHESS', all(FRIEND, { flag: 'lu_chess' }), [
+  day('rematch', 'CHESS', all(SHARE, PAL, { flag: 'lu_chess' }), [
     'Lüft has the board out. She doesn’t ask. She only looks at you, and then at the empty side.',
     { random: [
       ['She’s attacking you from the third move, as always. She never leaves anything at home to guard her king.', 'You have your eye on it.'],
@@ -1151,7 +1168,7 @@ const DAYS = [
       { text: 'Talk the whole way through it.', do: { bond: { luft: 3 }, rivalry: { luft: 2 }, m: { stress: -3 } }, then: ['You tell her about the lunch, and about the First Goddess, and about a boil that you had once. She loses her place twice, and she wins.', 'luft: It was where?!'] },
     ] },
   ], often(7)),
-  day('pace', 'LAPS', FRIEND, [
+  day('pace', 'LAPS', all(FRIEND, RACING), [
     { random: [
       ['Lüft wants to do intervals, and she wants somebody behind her. You’re made for being behind somebody.'],
       ['It’s drizzling, so there’s hardly anyone on the track, so Lüft’s in heaven. She’s waved you over before you have your shoes on.'],
@@ -1165,7 +1182,7 @@ const DAYS = [
     ] },
     { do: { stats: { stamina: 4, speed: 3 }, rivalry: { luft: 3 }, m: { energy: -5 } } },
   ], often(5)),
-  day('konbini', 'THE KONBINI', all(any(FRIEND, all(PAL, POST, JAPAN)), { bond: 'luft', gte: 10 }), [
+  day('konbini', 'THE KONBINI', all(any(FRIEND, all(PAL, POST, JAPAN, FIT)), { bond: 'luft', gte: 10 }), [
     'Lüft wants an egg sandwich. She’s wanted one since about eleven, and she’s run out of ways to pretend that it’s a walk.',
     { random: [
       ['She picks through all of them on the shelf to find the one with the most egg. She does it with great care, holding them up to the light.', 'player: They’re the same, my dear!', 'luft: They’re not. Look at this one. This one’s been robbed.'],
@@ -1209,20 +1226,20 @@ const DAYS = [
     'You stay until it’s dark. She doesn’t ask about your new room, and you don’t tell her.',
     { do: { bond: { luft: 2 }, m: { stress: -4 } } },
   ], often(5)),
-  day('expelled', 'THROUGH THE FENCE', all(PAL, { flag: 'expelled' }, { phase: 'program' }), [
+  day('expelled', 'THROUGH THE FENCE', all(PAL, { flag: 'expelled' }, FIT), [
     'You aren’t allowed on the grounds, so you’re standing on a bin behind the back fence, and Lüft’s on the other side of it in her tracksuit.',
     'luft: You look like a burglar.',
     'player: I am in exile!',
     'luft: Yeah. It sucks, right?',
     'She’d know. She passes you an egg sandwich through the hole in the wire, and it gets a bit torn on the way.',
-    'luft: I had to keep your drum. The dorm mother was going to put it in the lost and found.',
-    'player: Do you play it?',
-    'luft: No! I just look at it. It’s five o’clock and I look at it.',
+    'luft: You left your nail in the wall. The one for the drum.',
+    'player: Then pull it out!',
+    'luft: No. I look at it. It’s five o’clock, and I’m awake, and I just lie there and look at it.',
     { do: { bond: { luft: 6 }, m: { stress: -6 } } },
   ]),
 
   // ── she’s your oath, and she’s only got the one roommate ──
-  day('o.tray', 'HER TABLE', all(HURTING, { phase: 'program' }), [
+  day('o.tray', 'HER TABLE', all(HURTING, PROGRAM, FIT), [
     'You don’t want anything from her today. You’d only like to have your lunch. You sit down across from Lüft with your tray.',
     'She picks hers up and moves two tables over.',
     'You pick yours up. The girls in between are all looking down into their soup.',
@@ -1255,7 +1272,7 @@ const DAYS = [
       { text: 'Bring her another tomorrow.', do: { bond: { luft: 5 }, m: { heresy: 3, money: -400 } }, then: ['You bring one the next day, too, and the day after that. By Friday, she’s stopped making you take the first bite.', 'It’ll make it so much worse for her next week. You hadn’t thought about that, and now you have.'] },
     ] },
   ]),
-  day('o.why', 'SHE ASKS YOU', all(HURTING, { rivalry: 'luft', gte: 40 }), [
+  day('o.why', 'SHE ASKS YOU', all(HURTING, HOME, { rivalry: 'luft', gte: 40 }), [
     'You’re both at the sinks. Lüft’s brushing her teeth, and she’s watching you in the mirror. She spits.',
     'luft: What did I do to you?',
     'player: Nothing.',
@@ -1278,7 +1295,7 @@ const DAYS = [
     'Then she looks at it. She takes it off you, and she wipes it down the side of her leg, and she goes and sits on her bed with her back to you.',
     { do: { bond: { luft: 3 }, m: { stress: 7, heresy: 2 } } },
   ]),
-  day('o.knee', 'IODINE', all(HURTING, { phase: 'program' }), [
+  day('o.knee', 'IODINE', all(HURTING, ROOM), [
     'Lüft came off on the far turn. She has half of the track in her knee, and she’s sitting on the side of the bath, trying to pick the stones out with her nails.',
     'You have iodine, and tweezers. You kneel down in front of her.',
     'luft: Don’t touch me.',
@@ -1291,7 +1308,7 @@ const DAYS = [
       { text: '“I heard you fall.”', do: { bond: { luft: 5 }, m: { heresy: 3 }, fn: addStrain(-10, 'luft') }, then: ['It was the other side of the track. You’d been standing at the window since nine.', 'She looks down at the top of your head for a while.', 'luft: You’re so fucked up, Khan.'] },
     ] },
   ]),
-  day('o.pool', 'UNDER THE WATER', all(HURTING, { phase: 'program' }), [
+  day('o.pool', 'UNDER THE WATER', all(HURTING, PROGRAM, FIT), [
     'Lüft’s at the training pool. She’s there for two hours every morning now, instead of one.',
     'You haven’t come to push her. You sit down on the edge and put your feet in.',
     'She comes up at your end, and she sees your feet, and she goes back down.',
@@ -1308,26 +1325,26 @@ const DAYS = [
     'You’re holding hands with Lüft under the table. It’s her left and your right, so she’s eating with the wrong hand, and it’s going badly for her.',
     { random: [
       ['luft: You could just let go for a second.', 'player: Never!', 'She gets a noodle on her forehead. You eat it off.', 'luft: Oh my– Khan! There’s people!'],
-      ['luft: Everyone’s looking.', 'player: They’re jealous!', 'luft: Of what?', 'player: Of me!', 'She goes so red that Flora asks her from across the room if she’s choking.'],
+      ['luft: Everyone’s looking.', 'player: They’re jealous!', 'luft: Of what?', 'player: Of me!', 'She goes so red that the cook asks her if she’s choking.'],
       ['She’s telling you about a book she’s reading. You aren’t listening. She has a very nice wrist.', 'luft: So then he kills him. Are you even listening?', 'player: I’d kill him, too!', 'luft: Kill who?', 'player: Whoever you like!'],
     ] },
     { do: { bond: { luft: 2 }, m: { stress: -5 } } },
   ], often(6)),
-  day('l.fight', 'THE WINDOW', all(LOVER, any(HOME, all(POST, STEPPE))), [
+  day('l.fight', 'THE WINDOW', all(LOVER, FIT, WITH), [
     'You sleep with the window open, because that’s healthy. Lüft sleeps with it shut, because of the road. You’ve been fighting about it for three days.',
     { if: STEPPE, then: ['There isn’t a window here. There’s only the smoke hole. It turns out that you can fight about that, too.'] },
     'player: You’re stewing in your own filth!',
     'luft: I’m stewing in yours! You ate an onion!',
     'player: It’s good for the lungs!',
     'luft: Then breathe on somebody else!',
-    'You take your pillow, and you go and sleep in the hall. You lie there for an hour. It’s freezing, and you have nobody to tell about it.',
+    { if: STEPPE, then: ['You take your pillow, and you go and sleep in the truck. You lie there for an hour. It’s freezing, and you have nobody to tell about it.'], else: ['You take your pillow, and you go and sleep in the hall. You lie there for an hour. It’s freezing, and you have nobody to tell about it.'] },
     'The door opens. She has the blanket around her.',
     'luft: Half open.',
     'player: Half?',
     'luft: I’ll put my hat on. Come back to bed, you stink.',
     { do: { bond: { luft: 5 }, rivalry: { luft: 3 }, m: { stress: -4 } } },
   ]),
-  day('l.fever', 'YOU’RE ILL', all(LOVER, JAPAN), [
+  day('l.fever', 'YOU’RE ILL', all(LOVER, JAPAN, RACING), [
     'You have a fever, and you’re dying. You’ve told Lüft what you’d like done with your body.',
     'luft: It’s 37.9, dude.',
     'player: Burn me on a hill!',
@@ -1339,7 +1356,7 @@ const DAYS = [
       { text: '“Sing to me.”', do: { bond: { luft: 7 }, m: { stress: -7 } }, then: ['luft: I can’t sing.', 'player: I’m dying!', 'She does one about ninety-nine balloons, in German, under her breath. She has a voice like a door. You fall asleep somewhere in the forties.'] },
     ] },
   ]),
-  day('l.swim3', 'ONE LENGTH', all(LOVER, JAPAN, { flag: 'lu_swim', eq: 2 }), [
+  day('l.swim3', 'ONE LENGTH', all(LOVER, JAPAN, FIT, { notFlag: 'expelled' }, { flag: 'lu_swim', eq: 2 }), [
     'You’re going to swim a length today. Lüft’s at the far end of the pool, treading water, and she has her arms out.',
     'You go in off the side, and you thrash. You have water in both nostrils. You can hear her shouting your name, and she’s the loudest thing in the building.',
     'luft: Come on! Khan! Come on, come on!',
@@ -1349,7 +1366,7 @@ const DAYS = [
     'Her nose is bleeding, and she has her arms around you, and she’s holding both of you up with only her legs. You kiss her. It tastes of chlorine.',
     { do: { bond: { luft: 7 }, stats: { stamina: 6 }, m: { stress: -8 }, flags: { lu_swim: 3 } } },
   ]),
-  day('l.write', 'WHAT SHE WROTE', all(LOVER, { bond: 'luft', gte: 70 }), [
+  day('l.write', 'WHAT SHE WROTE', all(LOVER, JAPAN, { bond: 'luft', gte: 70 }), [
     'Lüft’s asleep, and her diary’s open on her chest with the pencil still in it. You aren’t reading it. It’s only that it’s facing you.',
     'It has your name on this page four times. It has your name on all of them.',
     { if: OATH, then: ['Some of the days have a cross in the corner, and there’s nothing else written on them. You work out what the crosses are. They’re yours.'], else: ['The last line says, “She snores like a tractor. I don’t think I could sleep without it now. Shit.”'] },
@@ -1359,8 +1376,16 @@ const DAYS = [
     ] },
   ]),
   // ── 2005 ──
-  day('p.church', 'THE BACK PEW', all(POST, CHURCH, { bond: 'luft', gte: 20 }), [
-    { if: HURTING, then: ['Lüft’s in the back pew when you come in to do the candles. You hadn’t expected her. She has her tracksuit on, and both of her plugs in.'], else: ['Lüft’s in the back pew when you come in to do the candles. She comes by after training, and she says that it’s because of the stove.'] },
+  day('p.church.o', 'THE BACK PEW', all(POST, CHURCH, HURTING, FIT, { bond: 'luft', gte: 20 }), [
+    'Lüft’s in the back pew when you come in to do the candles. You hadn’t expected her. She has her tracksuit on, and both of her plugs in.',
+    { random: [
+      ['One of the old women’s put a shawl on her, and another one’s given her a bun. She eats it with her eyes on you.', 'You do the candles. You go the long way around, so that you won’t have to walk behind her.', 'luft: I’m not here for you. I just wanted to sit down somewhere.', 'player: Then sit!', 'She stays for an hour. She moves her feet whenever you come down that side.'],
+      ['She takes one of them out.', 'luft: Which one is it?', 'player: Which one is what?', 'luft: The one who told you to do this to me.', 'You have to point at all three of them.', 'She looks up at them with her hands in her pockets. Then she puts her plug back in, and she goes.'],
+    ] },
+    { do: { bond: { luft: 2 }, m: { stress: 2, heresy: 1 } } },
+  ], often(8)),
+  day('p.church', 'THE BACK PEW', all(POST, CHURCH, WARM, FIT, { bond: 'luft', gte: 20 }), [
+    { if: RACING, then: ['Lüft’s in the back pew when you come in to do the candles. She comes by after training, and she says that it’s because of the stove.'], else: ['Lüft’s in the back pew when you come in to do the candles. She comes by in the afternoons, and she says that it’s because of the stove.'] },
     { random: [
       ['She’s asleep, sitting up. One of the old women’s put a shawl on her, and another one’s put a hat on her.', 'You do the candles as softly as you can. You knock one over.', 'luft: Fuck!', 'All nine of them turn around. Then the oldest one starts to laugh.'],
       ['luft: Which one’s mine?', 'player: Which one is your what?', 'luft: If I was going to ask one of them for something.', 'You think about it. You show her the First Goddess, because she’s the brave one, and Lüft looks up at her with her hands in her pockets.', 'luft: She’s got a chip in her nose.', 'She’s there for a long time. She puts five hundred yen in the box on her way out.'],
@@ -1368,16 +1393,16 @@ const DAYS = [
     ] },
     { do: { bond: { luft: 2 }, m: { stress: -4, heresy: -2 } } },
   ], often(5)),
-  day('p.friend', 'STILL FRIENDS', all(POST, PAL, SINGLE, JAPAN), [
+  day('p.friend', 'STILL FRIENDS', all(POST, PAL, SINGLE, JAPAN, { calYear: 2005 }), [
     'Lüft has a day off. She’s an alumna now, and she has a wallet with money in it, and she wants to buy you lunch.',
     { random: [
-      ['She takes you for the curry. She orders for both of you, and she has it right, down to the extra egg.', 'luft: Do you ever think about Room 214?', 'player: You live in it!', 'luft: Yeah, but, like. Before.', 'You do. You think about the pillow over her head.'],
+      ['She takes you for the curry. She orders for both of you, and she has it right, down to the extra egg.', 'luft: Do you ever think about Room 214?', { if: HOME, then: ['player: We live in it!'], else: ['player: You live in it!'] }, 'luft: Yeah, but, like. Before.', 'You do. You think about the pillow over her head.'],
       ['She beats you at chess on a bench, and an old man stops to watch, and she beats him as well.', 'luft: I’ve still got it.', 'player: You’ve got nothing else to do!', 'luft: Rude.'],
       ['She wants to know if you’re eating. She asks you three times. The third time, she just puts her sandwich in your hand.', 'luft: You look like shit, dude. Are you sleeping?', 'player: The end is very near!', 'luft: Okay. Eat that first.'],
     ] },
     { do: { bond: { luft: 2 }, m: { stress: -4 } } },
   ], often(4)),
-  day('p.ger', 'NEAR MÖRÖN', all(POST, STEPPE, LOVER), [
+  day('p.ger', 'NEAR MÖRÖN', all(POST, STEPPE, LOVER, FIT), [
     { random: [
       ['Emee’s teaching Lüft to milk. Lüft’s holding on like it’s a live wire.', 'luft: It’s looking at me.', 'player: She thinks you’re ugly!', 'luft: She’s got a point. I’ve got shit in my hair.', 'She gets half a bucket, and she carries it in like it’s the Japan Cup.'],
       ['Lüft runs in the mornings, all the way out until you can’t see her, and then all the way back. There’s nothing out there for her to be scared of. You sit on the roof of the truck and watch the dust.', 'emee: She runs like she’s been let out.', 'player: She has!'],
@@ -1430,7 +1455,7 @@ const EVENINGS = [
     'The light’s off. That’s when Lüft asks things.',
     { random: [
       ['luft: If you eat a goat, does the goat go to heaven?', 'player: No! It’s in you!', 'luft: So it goes when you go.', 'You have to think about that one. You’re still thinking about it at midnight, and she’s been asleep for an hour.'],
-      ['luft: Who’d win? You or Koni’.', 'player: On the track?', 'luft: In a fight.', 'player: I would! I’d go for the knees!', 'There’s a voice from the other side of the wall.', 'konig: You would lose.', 'You both lie there with the blankets over your heads until you can breathe again.'],
+      ['luft: Who’d win? You or Koni’.', 'player: On the track?', 'luft: In a fight.', 'player: I would! I’d go for the knees!', { if: PROGRAM, then: ['There’s a voice from the other side of the wall.', 'konig: You would lose.', 'You both lie there with the blankets over your heads until you can breathe again.'], else: ['luft: She’d just hold you off by the forehead.', 'player: Then I’d bite her!', 'luft: Yeah. Okay. You’d win.'] }],
       ['luft: Do they ever say no to you?', 'player: Who?', 'luft: The goddesses.', 'player: They’ve never said yes, either!', 'luft: So how do you know?', 'player: How do you know when it’s going to be loud?', 'She doesn’t say anything for a bit.', 'luft: Okay. That’s fair.'],
       ['luft: What are you going to do after? When you’re old.', 'player: I’ll be dead!', 'luft: No, like, thirty.', 'player: Yes! Dead!', 'luft: I think I’d like a dog.', 'You go on to discuss the dog. By one in the morning it has a name, and it isn’t allowed on the bed.'],
     ] },
@@ -1517,7 +1542,7 @@ const EVENINGS = [
   ]),
 
   // ── together ──
-  eve('l.braid', 'YOUR HAIR', all(LOVER, any(HOME, all(POST, any(CHURCH, STEPPE)))), [
+  eve('l.braid', 'YOUR HAIR', all(LOVER, any(HOME, FRAME, all(POST, any(CHURCH, STEPPE)))), [
     'Lüft’s learning how to braid. She’s sitting behind you with her tongue between her teeth, and she has you by the hair.',
     { random: [
       ['player: Ow!', 'luft: Hold still.', 'player: You’re pulling my brain out!', 'luft: There’s not a lot of it.', 'It comes out with a kink in the middle. You sleep on your face, so that it won’t get spoiled.'],
@@ -1526,7 +1551,7 @@ const EVENINGS = [
     ] },
     { do: { bond: { luft: 3 }, m: { stress: -6 } } },
   ], often(6)),
-  eve('l.late', 'SHE’S BACK', all(LOVER, JAPAN, PAL), [
+  eve('l.late', 'SHE’S BACK', all(LOVER, HOME, not(SWORN)), [
     'Lüft’s been away for a race. She gets in after midnight with her bag over her shoulder, and she’s trying so hard not to wake you that she walks straight into the door.',
     'You’ve been up since nine. You have a speech.',
     'player: You’re late! I’ve been abandoned! I have wasted away!',
@@ -1537,7 +1562,7 @@ const EVENINGS = [
     'luft: I missed you. It was so fucking quiet.',
     { do: { bond: { luft: 5 }, m: { stress: -8 } } },
   ], often(12)),
-  eve('l.both', 'AFTER SUPPER', all(BOTH, JAPAN), [
+  eve('l.both', 'AFTER SUPPER', all(BOTH, JAPAN, FIT), [
     { random: [
       ['Lüft comes in from training, and she stops in the doorway to look at your face.', 'luft: Is it you, or is it the other thing?', 'player: It’s me.', 'She lets her breath out. She comes and lies down with her head in your lap, and you pick the grass out of her hair.'],
       ['You’re washing the blood out of her socks. She’s next to you at the sink, washing the soup out of your sleeves.', 'luft: We’re like some old couple.', 'player: We’re a beautiful couple!', 'The water in your side’s gone pink. You change it.'],
@@ -1561,11 +1586,12 @@ const EVENINGS = [
 ];
 
 // ═════════════════════════ WHEN SHE ASKS YOU ═════════════════════════
+// What she asks is in CAST_LIFE.luft.invites, below. The scenes are for a friend or a girlfriend, unless they say.
 
 const inv = (kind, title, when, beats, extra = {}) => ({ id: `khan.luft.i.${kind}`, pool: `invite:luft:${kind}`, once: false, title, when, card: false, beats, ...extra });
 
 const INVITES = [
-  inv('walk', 'A WALK', undefined, [
+  inv('walk', 'A WALK', WARM, [
     'Lüft wants to go for a walk. She likes it after ten, when the trucks have stopped.',
     { random: [
       ['She takes you along the river. She doesn’t talk until the second bridge.', 'luft: I’m glad you came.', 'player: I’d follow you into a pit of snakes!', 'luft: Cool. It’s just the river.'],
@@ -1574,7 +1600,7 @@ const INVITES = [
     ] },
     { do: { m: { stress: -5 } } },
   ]),
-  inv('konbini', 'THE KONBINI, LATE', undefined, [
+  inv('konbini', 'THE KONBINI, LATE', WARM, [
     'It’s Lüft, and she can’t sleep, and she wants an egg sandwich.',
     { random: [
       ['You eat on the curb. She gives you the crusts. She says that she doesn’t like them, but you’ve seen her eat them when she’s by herself.'],
@@ -1583,7 +1609,7 @@ const INVITES = [
     ] },
     { do: { m: { stress: -3, money: -500 } } },
   ]),
-  inv('chess', 'ONE GAME', undefined, [
+  inv('chess', 'ONE GAME', WARM, [
     'Lüft wants one game before bed. It’s never been only one.',
     { random: [
       ['You last for thirty moves. She’s sitting up straight by the end, and she’s stopped fiddling with her sleeve.', 'luft: You’re getting good. It’s annoying.'],
@@ -1592,7 +1618,16 @@ const INVITES = [
     ] },
     { do: { stats: { intelligence: 4 }, rivalry: { luft: 3 } } },
   ]),
-  inv('track', 'THE TRACK, AFTER DARK', undefined, [
+  // The sworn rival asks for one too, and it isn't the same game.
+  inv('chess', 'ONE GAME', HURTING, [
+    'Lüft’s put the board on the floor, halfway between your bed and hers. She’s given you white. She doesn’t say hello.',
+    { random: [
+      ['She plays it without one word, and she has your queen by the tenth move. When it’s over, she tips your king onto its side with her finger, and she puts the board away under her bed.', 'luft: I just wanted to beat you at something.'],
+      ['You start to tell her about the lunch, and she puts her plugs in. You play for an hour, and you can hear yourself swallow.', 'She walks your king into the corner with her two rooks, one row at a time, and she watches your face while she does it.', 'luft: Mate.', 'player: Again?', 'She’s already putting the pieces back in the box.'],
+    ] },
+    { do: { stats: { intelligence: 4 }, rivalry: { luft: 3 } } },
+  ], { id: 'khan.luft.i.chess.o' }),
+  inv('track', 'THE TRACK, AFTER DARK', WARM, [
     'Lüft wants to train. She doesn’t like doing it alone as much as she says that she does.',
     { random: [
       ['You run behind her in the dark, and you can only see the soles of her shoes.', 'luft: You still there?', 'player: Always!', 'She goes faster.'],
@@ -1601,7 +1636,7 @@ const INVITES = [
     ] },
     { do: { stats: { speed: 4, stamina: 4 }, rivalry: { luft: 2 }, m: { energy: -6 } } },
   ]),
-  inv('swim', 'THE POOL', undefined, [
+  inv('swim', 'THE POOL', WARM, [
     'Lüft has the key to the training pool. She won’t say how.',
     { if: { flag: 'lu_swim', gte: 2 }, then: ['You do your four meters, and then you do four more. She swims underneath you the whole time, on her back, and she’s making faces at you.'], else: ['You sit on the side with your feet in, and you count her lengths for her on your beads. She does forty.', 'luft: You could come in.', 'player: I’m guarding the towels!'] },
     'The lights are off, and the water’s going up and down on the ceiling. It’s so still in here that you’re whispering without having been told to.',
@@ -1610,9 +1645,10 @@ const INVITES = [
 ];
 
 // ═════════════════════════ GIFTS ═════════════════════════
-// She has no taste list in the shop, so the bond for a good guess is given here.
+// She has no taste list in the shop, so the bond for a good guess is given here. With no `when`, they're for a
+// friend or a girlfriend. Anyone colder than that gets the ones at the end, whatever the present is.
 
-const gift = (item, when, beats, bond) => ({ id: `khan.luft.gift.${item}${when ? `.${beats.length}` : ''}`, pool: `gift:luft:${item}`, once: false, weight: when ? 40 : 10, when, title: 'A GIFT', card: false, beats: [...beats, { do: { bond: { luft: bond } } }] });
+const gift = (item, when, beats, bond) => ({ id: `khan.luft.gift.${item}${when ? `.${beats.length}` : ''}`, pool: `gift:luft:${item}`, once: false, weight: when ? 40 : 10, when: when || WARM, title: 'A GIFT', card: false, beats: [...beats, { do: { bond: { luft: bond } } }] });
 
 const GIFTS = [
   gift('chess', undefined, [
@@ -1645,58 +1681,87 @@ const GIFTS = [
     'player: You may sit next to it!',
   ], -1),
   gift('flowers', undefined, [
-    { if: LOVER, then: ['Lüft takes them, and she doesn’t know where to put her other hand.', 'luft: Nobody’s ever got me flowers.', 'player: Then they’re all dogs!', 'She puts them in her drinking glass. She has to drink out of the tap for a week.'], else: ['luft: Did somebody die?', 'player: They’re for you!', 'luft: …Okay. Thanks? They’re nice.', 'She puts them in the sink, because she hasn’t got a vase. Flora comes by and nearly cries about it.'] },
+    { if: LOVER, then: ['Lüft takes them, and she doesn’t know where to put her other hand.', 'luft: Nobody’s ever got me flowers.', 'player: Then they’re all dogs!', { if: STEPPE, then: ['She puts them in the milk bucket. Your grandmother takes them out again.'], else: ['She puts them in her drinking glass. She has to drink out of the tap for a week.'] }], else: ['luft: Did somebody die?', 'player: They’re for you!', 'luft: …Okay. Thanks? They’re nice.', 'She puts them in the sink, because she hasn’t got a vase.', { if: { here: 'flora' }, then: ['Flora comes by and nearly cries about it.'] }] },
   ], 3),
   gift('phonecard', undefined, [
     'Lüft turns it over. There’s a picture of Mount Fuji on it.',
     'luft: Who am I going to call?',
     'player: Me!',
-    'luft: You sleep over there.',
-    'She calls you from the lobby on Sunday. You talk for ten minutes, and you can hear each other through the floor.',
+    { if: STEPPE, then: [
+      'luft: It’s for Japan, dude.',
+      'You both look at Mount Fuji. She puts it up over the bed.',
+    ], else: { if: HOME, then: [
+      'luft: You sleep over there.',
+      'She calls you from the lobby on Sunday. You talk for ten minutes, and you can hear each other through the floor.',
+    ], else: [
+      'luft: Okay.',
+      'She calls you on Sunday, and she lets it run until the card’s empty. She’s in the middle of telling you about a sandwich when it cuts her off.',
+    ] } },
   ], 4),
   gift('seeds', undefined, [
     'luft: I’m going to kill them. You know that, right?',
     'player: Then they’ll die loved!',
-    'She waters them so much that they float. She takes what’s left over to Flora, in a bowl, and says sorry to it.',
+    { if: { here: 'flora' }, then: ['She waters them so much that they float. She takes what’s left over to Flora, in a bowl, and says sorry to it.'], else: ['She waters them so much that they float. She buries what’s left outside, and says sorry to it.'] },
   ], 1),
   gift('parts', undefined, [
     'luft: What’s it do?',
     'player: I’ve got no idea!',
     'luft: Cool.',
-    'It’s on Flight’s workbench by the evening. Flight asks where the rest of it is.',
+    { if: all({ here: 'flight' }, { notFlag: 'fl_gone' }), then: ['It’s on Flight’s workbench by the evening. Flight asks where the rest of it is.'], else: ['She keeps her place in her chess book with it.'] },
   ], 0),
   gift('newest', undefined, [
     'luft: Is this what people have now?',
     'player: The girl in the shop said it was very ‘in!’',
     'You both look at it. Neither of you can work out how to switch it on. She keeps it next to her bed, and it beeps on the hour, and she keeps it anyway until it beeps at four in the morning.',
   ], 1),
-  gift('chocolate', OATH, [
+  gift('chocolate', all(OATH, HOME), [
     'Lüft looks at the box, and then at you, and then she goes and puts it down in the hall, outside of the door.',
     'Caviar’s eating them by the evening. She thinks that they’re from Lüft.',
   ], -3),
-  gift('chess', all(OATH, SINGLE), [
+  gift('chess', COLD, [
     'It’s a book of chess problems, and it’s in German. Lüft wants it. You can see how much.',
     'luft: What’s the catch?',
     'player: There’s no catch.',
     'She holds it by the spine and shakes it, to see if anything falls out. Then she takes it over to her bed, and she reads it with her back to you.',
   ], 3),
+  // Everything else, from somebody she doesn't trust.
+  ...['like', 'neutral'].map((tier) => ({
+    id: `khan.luft.gift.cold.${tier}`, pool: `gift:luft:${tier}`, once: false, when: COLD, title: 'A GIFT', card: false,
+    beats: [{ random: [
+      [
+        'You hold out your present. Lüft doesn’t take her hands out of her pockets.',
+        'luft: Why?',
+        'player: It’s a present!',
+        'luft: Yeah. Why?',
+        { if: HOME, then: ['You leave it on her desk. It’s back on yours by the evening.'], else: ['You put it down next to her, and you go. When you look back, she’s poking at it with a pencil.'] },
+      ],
+      [
+        'Lüft takes it, and she looks at it from all sides.',
+        'luft: What’s wrong with it?',
+        'player: There’s nothing wrong with it!',
+        'She smells it, too. She says thanks like it’s a question, and she carries it away from her body, in two fingers.',
+      ],
+    ] }],
+  })),
 ];
 
 // ═════════════════════════ DATES ═════════════════════════
 // The list is for either girl. The scenes here are Lüft's ({ target }), and `line` is for when there's none.
+// UPRIGHT: not while it's Lüft you're taking, and her leg's in the frame.
+const UPRIGHT = not(all(LOVER, FRAME));
 
 const DATES = [
-  { id: 'roof', name: 'The roof of Dormitory B', price: 0, taste: { luft: 'love', zange: 'like' }, when: any({ phase: 'program' }, { flag: 'kHome', eq: 'follow' }), desc: 'A blanket and some mandarins.', line: 'You lie on the roof until your backs are cold, and you name all of the stars after people you know.' },
-  { id: 'riverbank', name: 'The Tama riverbank', price: 0, taste: { luft: 'love', zange: 'love' }, when: JAPAN, desc: 'The river, at night.', line: 'You walk along the river, and you hold her hand the entire way, and you get mud up to the knees.' },
-  { id: 'pool', name: 'The training pool, after hours', price: 0, taste: { luft: 'love', zange: 'neutral' }, when: all({ phase: 'program' }, { notFlag: 'expelled' }), desc: 'The lights are off.', line: 'You float on your backs in the dark. It’s very cold, and you’re both far too proud to say so.' },
+  { id: 'roof', name: 'The roof of Dormitory B', price: 0, taste: { luft: 'love', zange: 'like' }, when: all(UPRIGHT, any({ phase: 'program' }, { flag: 'kHome', eq: 'follow' })), desc: 'A blanket and some mandarins.', line: 'You lie on the roof until your backs are cold, and you name all of the stars after people you know.' },
+  { id: 'riverbank', name: 'The Tama riverbank', price: 0, taste: { luft: 'love', zange: 'love' }, when: all(UPRIGHT, JAPAN), desc: 'The river, at night.', line: 'You walk along the river, and you hold her hand the entire way, and you get mud up to the knees.' },
+  { id: 'pool', name: 'The training pool, after hours', price: 0, taste: { luft: 'love', zange: 'neutral' }, when: all(UPRIGHT, { phase: 'program' }, { notFlag: 'expelled' }), desc: 'The lights are off.', line: 'You float on your backs in the dark. It’s very cold, and you’re both far too proud to say so.' },
   { id: 'bakery', name: 'The bakery in Kunitachi', price: 1200, taste: { luft: 'love', zange: 'love' }, when: JAPAN, desc: 'German rye, and melon bread.', line: 'You buy one of everything, and you eat it on the bench outside until neither of you can stand up.' },
   { id: 'planetarium', name: 'The planetarium in Ikebukuro', price: 3000, taste: { luft: 'love', zange: 'like' }, when: JAPAN, desc: 'An hour in the dark.', line: 'An hour of stars on a ceiling. You correct the narrator twice, and an usher comes.' },
   { id: 'aquarium', name: 'The aquarium in Shinagawa', price: 2500, taste: { luft: 'like', zange: 'love' }, when: JAPAN, desc: 'Lots of fish.', line: 'You press your faces to the glass. A ray goes over with its mouth open, and you both do the face back.' },
   { id: 'okubo', name: 'The Mongolian place in Shin-Ōkubo', price: 7000, taste: { luft: 'like', zange: 'love' }, when: JAPAN, desc: 'You’ll eat like pigs.', line: 'You eat like fat pigs. The cook comes out to look at her, and tells you in Mongolian that she’s too thin.' },
-  { id: 'wrestling', name: 'The wrestling at Kōrakuen Hall', price: 5000, loud: true, taste: { luft: 'like', zange: 'dislike' }, when: JAPAN, desc: 'Loud. Sweaty. Somebody will bleed.', line: 'You scream until you’ve lost your voice. A man gets thrown into the second row, and you help to throw him back.' },
-  { id: 'onsen', name: 'A hot spring inn in Hakone', price: 38000, taste: { luft: 'love', zange: 'love' }, when: all(POST, JAPAN), desc: 'Wow. So posh.', line: 'You sit in the hot water with a towel on your head and your knees touching, and you don’t want to be anywhere else.' },
+  { id: 'wrestling', name: 'The wrestling at Kōrakuen Hall', price: 5000, loud: true, taste: { luft: 'like', zange: 'dislike' }, when: all(UPRIGHT, JAPAN), desc: 'Loud. Sweaty. Somebody will bleed.', line: 'You scream until you’ve lost your voice. A man gets thrown into the second row, and you help to throw him back.' },
+  { id: 'onsen', name: 'A hot spring inn in Hakone', price: 38000, taste: { luft: 'love', zange: 'love' }, when: all(UPRIGHT, POST, JAPAN), desc: 'Wow. So posh.', line: 'You sit in the hot water with a towel on your head and your knees touching, and you don’t want to be anywhere else.' },
   { id: 'hill', name: 'The hill above the ger', price: 0, taste: { luft: 'love', zange: 'love' }, when: STEPPE, desc: 'You can see the whole sky from it.', line: 'You sit on the hill with a sheepskin around the two of you, and you can’t see one light that isn’t yours.' },
-  { id: 'lake', name: 'Lake Khövsgöl', price: 6000, taste: { luft: 'love', zange: 'love' }, when: STEPPE, desc: 'Half a day on the bus. Very cold.', line: 'The water’s so clear that you can see the stones forty feet down. You both get in, and you both get out again.' },
+  { id: 'lake', name: 'Lake Khövsgöl', price: 6000, taste: { luft: 'love', zange: 'love' }, when: all(UPRIGHT, STEPPE), desc: 'Half a day on the bus. Very cold.', line: 'The water’s so clear that you can see the stones forty feet down. You both get in, and you both get out again.' },
 ];
 
 const date = (id, title, versions, extra = {}) => ({ id: `khan.luft.date.${id}`, pool: `date:${id}`, once: false, title, sub: '{date}', when: { target: 'luft' }, card: false, beats: [{ random: versions }], ...extra });
@@ -1804,7 +1869,7 @@ const DATE_SCENES = [
   ]),
   date('aquarium', 'SHINAGAWA', [
     [
-      'It’s all blue in here, and there’s a carpet, so you can’t even hear people’s feet. Lüft’s been standing in front of the jellyfish for twenty minutes.',
+      'It’s all blue in here, and there’s a carpet, so you can’t even hear people’s feet. Lüft’s been in front of the jellyfish for twenty minutes.',
       'player: They’ve got no brains!',
       'luft: Yeah. Lucky.',
       'player: They’ve got no bones! No ears!',
@@ -1833,7 +1898,7 @@ const DATE_SCENES = [
       'luft: I did it.',
       'player: You did it! You’re a Mongol!',
       'You make the cook come out and watch her do it again. By the end of the night, all six tables have watched her do it, and she’s had fourteen.',
-      'You have to walk home very slowly.',
+      'You have to go home very slowly.',
     ],
   ]),
   date('wrestling', 'KŌRAKUEN HALL', [
@@ -1855,10 +1920,10 @@ const DATE_SCENES = [
   ]),
   date('hill', 'THE HILL', [
     [
-      'It takes an hour to walk up there, and there isn’t anything at the top. Lüft turns all the way around.',
+      { if: FRAME, then: ['The neighbor’s truck gets you most of the way up, and you carry her for the rest of it, with her leg sticking out in front. There isn’t anything at the top. Lüft looks all the way around.'], else: ['It takes an hour to walk up there, and there isn’t anything at the top. Lüft turns all the way around.'] },
       'luft: Where’s the.. thing? What are we looking at?',
       'player: This!',
-      'She turns around again. She has the wind in her face. There’s the river, and there are the sheep, and there’s your grandmother’s smoke, and it’s the size of your thumbnail.',
+      'She looks around again. She has the wind in her face. There’s the river, and there are the sheep, and there’s your grandmother’s smoke, and it’s the size of your thumbnail.',
       'luft: You grew up with this, and you moved to Tokyo?',
       'player: You weren’t here!',
       'She hits you in the arm. Then she holds on to it.',
@@ -1870,7 +1935,7 @@ const DATE_SCENES = [
       'luft: Fuck! Fuck! Oh, fuck!',
       'player: Is it refreshing?!',
       'luft: Get in here!',
-      'You take your coat off, and you run in screaming. You learned to swim for this girl, and you have four hundred feet of water under you, and all three of the goddesses watching.',
+      { if: { flag: 'lu_swim', gte: 3 }, then: ['You take your coat off, and you run in screaming. You learned to swim for this girl, and you have four hundred feet of water under you, and all three of the goddesses watching.'], else: ['You take your coat off, and you run in screaming. You can’t really swim. You hang on to her neck, with four hundred feet of water under you, and all three of the goddesses watching.'] },
       'You last for about a minute. You spend the afternoon in front of somebody’s stove, in one blanket, with your teeth knocking together.',
     ],
   ]),
@@ -1883,56 +1948,59 @@ const CAST_LIFE = {
     goals: [
       { text: 'Win a race.', when: { calYear: 2002 } },
       { text: 'Win a graded race.', when: { calYear: 2003 } },
-      { text: 'Win a G1.', when: { calYear: 2004 } },
+      { text: 'Win a G1.', when: all({ calYear: 2004 }, not(all(SWORN, { flag: 'oathLost' }))) },
       { text: 'Beat König at chess.' },
       { text: 'Sleep past five.' },
       { text: 'Find better bread.' },
       { text: 'Finish her history homework.', when: { phase: 'program' } },
       { text: 'Get away from you.', when: all(HURTING, { rivalry: 'luft', gte: 40 }) },
       { text: 'Be number one, so that it stops.', when: all(OATH, { flag: 'oathBest', lte: 25 }) },
-      { text: 'Teach you to swim.', when: { flag: 'lu_swim', in: [1, 2] } },
+      { text: 'Teach you to swim.', when: all(WARM, FIT, { flag: 'lu_swim', in: [1, 2] }) },
       { text: 'Learn to braid.', when: LOVER },
     ],
     invites: [
-      { kind: 'konbini', text: 'Lüft’s sitting up in the dark. She wants an egg sandwich.', when: all(HOME, any(PAL, LOVER)) },
-      { kind: 'konbini', text: 'Your keitai buzzes. It’s Lüft. “You up? Konbini”', when: all(JAPAN, any(PAL, LOVER)) },
-      { kind: 'walk', text: 'Lüft has her boots on. She wants to go for a walk, and she wants you to come.', when: any(PAL, LOVER) },
-      { kind: 'chess', text: 'Lüft’s set the board up on your bed. She wants one game.', when: all(HOME, any(PAL, LOVER)) },
-      { kind: 'track', text: 'Lüft wants to train tonight, once the track’s empty.', when: any(PAL, all(LOVER, JAPAN)) },
+      { kind: 'konbini', text: 'Lüft’s sitting up in the dark. She wants an egg sandwich.', when: all(HOME, WARM) },
+      { kind: 'konbini', text: 'Your keitai buzzes. It’s Lüft. “You up? Konbini”', when: all(JAPAN, WARM, FIT) },
+      { kind: 'walk', text: 'Lüft has her boots on. She wants to go for a walk, and she wants you to come.', when: all(JAPAN, WARM, FIT) },
+      { kind: 'chess', text: 'Lüft’s set the board up on your bed. She wants one game.', when: all(WARM, any(SHARE, WITH)) },
+      { kind: 'track', text: 'Lüft wants to train tonight, once the track’s empty.', when: all(JAPAN, WARM, RACING, { notFlag: 'expelled' }) },
       { kind: 'swim', text: 'Lüft has the key to the pool. “Khan. Bring a towel.”', when: all(FRIEND, { flag: 'lu_swim' }) },
       { kind: 'chess', text: 'Lüft wants a game. She’s the one who’s asking, and she won’t look at you.', when: all(HURTING, HOME), weight: 4 },
     ],
     mail: [
-      { id: 'kl_eat', text: 'Did you eat', when: any(PAL, LOVER), cooldown: 16 },
+      { id: 'kl_eat', text: 'Did you eat', when: all(WARM, JAPAN), cooldown: 16 },
       { id: 'kl_drum', text: ['It’s 4:58', 'Two fingers', 'Please'], when: all(ROOM, PAL), cooldown: 24 },
       { id: 'kl_sock', text: 'Is this your sock. Why is it wet', when: all(ROOM, PAL), once: true },
-      { id: 'kl_bread', text: 'They have the seed one today. Come to Kunitachi', when: all({ seen: 'khan.luft.s.bread' }, any(PAL, LOVER), JAPAN), cooldown: 24 },
-      { id: 'kl_won', text: ['I won', 'Did you see it'], when: all({ castRace: { id: 'luft', won: true } }, any(PAL, LOVER)), weight: 30, cooldown: 8 },
-      { id: 'kl_youwon', text: 'You won?? You were last. How do you do that', when: { all: [{ lastRace: { won: true, recent: 2 } }, any(PAL, LOVER)] }, weight: 25, cooldown: 10 },
-      { id: 'kl_youlost', text: 'That sucked. You okay', when: { all: [{ lastRace: { placeGte: 5, recent: 2 } }, any(PAL, LOVER)] }, weight: 25, cooldown: 8 },
-      { id: 'kl_hisame', text: 'Hisame wants to know why there’s a candle in the locker room', when: all({ phase: 'program' }, any(PAL, LOVER)), once: true },
-      { id: 'kl_konig', text: ['Did you call my sister a squirrel', 'She asked me what it means'], when: { seen: 'khan.luft.s.squirrel' }, once: true, weight: 40 },
-      { id: 'kl_kanji', text: 'What’s the kanji with the roof and the pig', when: all({ seen: 'khan.luft.s.homework' }, { phase: 'program' }, any(PAL, LOVER)), once: true },
-      { id: 'kl_kanji2', text: 'It’s house. Why is it a pig', when: { seen: 'khan.luft.s.homework' }, once: true },
-      { id: 'kl_cafe', text: 'Flora says you didn’t come to dinner again. Go to dinner', when: all({ phase: 'program' }, any(PAL, LOVER)), cooldown: 30 },
-      { id: 'kl_snow', text: 'It’s snowing. It’s so quiet out here. Come outside', when: { all: [{ month: [1, 2, 12] }, any(PAL, LOVER)] }, cooldown: 24 },
+      { id: 'kl_bread', text: 'They have the seed one today. Come to Kunitachi', when: all({ seen: 'khan.luft.s.bread' }, WARM, FIT, JAPAN), cooldown: 24 },
+      { id: 'kl_won', text: ['I won', 'Did you see it'], when: all({ castRace: { id: 'luft', won: true } }, WARM, JAPAN), weight: 30, cooldown: 8 },
+      { id: 'kl_youwon', text: 'You won?? You were last. How do you do that', when: all({ lastRace: { won: true, recent: 2 } }, WARM, JAPAN), weight: 25, cooldown: 10 },
+      { id: 'kl_youlost', text: 'That sucked. You okay', when: all({ lastRace: { placeGte: 5, recent: 2 } }, WARM, JAPAN), weight: 25, cooldown: 8 },
+      { id: 'kl_hisame', text: 'Hisame wants to know why there’s a candle in the locker room', when: all(PROGRAM, WARM, FIT), once: true },
+      { id: 'kl_konig', text: ['Did you call my sister a squirrel', 'She asked me what it means'], when: all({ seen: 'khan.luft.s.squirrel' }, PROGRAM, WARM), once: true, weight: 40 },
+      { id: 'kl_kanji', text: 'What’s the kanji with the roof and the pig', when: all({ seen: 'khan.luft.s.homework' }, PROGRAM, WARM), once: true },
+      { id: 'kl_kanji2', text: 'It’s house. Why is it a pig', when: all({ seen: 'khan.luft.s.homework' }, PROGRAM, WARM), once: true },
+      { id: 'kl_cafe', text: 'Flora says you didn’t come to dinner again. Go to dinner', when: all(PROGRAM, WARM, { here: 'flora' }), cooldown: 30 },
+      { id: 'kl_snow', text: 'It’s snowing. It’s so quiet out here. Come outside', when: all({ month: [1, 2, 12] }, WARM, FIT, JAPAN), cooldown: 24 },
       { id: 'kl_dorm', text: 'You left a mandarin behind the radiator. I found it', when: all(PAL, { flag: 'dormD' }), once: true, weight: 40 },
       { id: 'kl_dorm2', text: 'I woke up at 5. Again. This is your fault', when: all(PAL, { flag: 'dormD' }), cooldown: 14 },
-      { id: 'kl_love', text: 'You looked good today', when: LOVER, cooldown: 14 },
-      { id: 'kl_love2', text: ['Where are you', 'I got you the fried chicken', 'I’m going to eat it'], when: all(LOVER, JAPAN), cooldown: 18 },
-      { id: 'kl_love3', text: 'I told Flora about us. She cried. Is that good', when: all(LOVER, { phase: 'program' }), once: true },
-      { id: 'kl_love4', text: 'Khan', when: LOVER, cooldown: 20 },
-      { id: 'kl_church', text: 'One of your old ladies gave me a cabbage. What do I do with it', when: all(POST, CHURCH, any(PAL, LOVER)), once: true },
-      { id: 'kl_o1', text: 'Leave my boots alone', when: all(HURTING, { flag: 'pushes', gte: 2 }), cooldown: 16 },
+      { id: 'kl_love', text: 'You looked good today', when: all(LOVER, JAPAN), cooldown: 14 },
+      { id: 'kl_love2', text: ['Where are you', 'I got you the fried chicken', 'I’m going to eat it'], when: all(LOVER, JAPAN, FIT), cooldown: 18 },
+      { id: 'kl_love3', text: 'I rang Flora and told her about us. She cried. Is that good', when: all(LOVER, PROGRAM), once: true },
+      { id: 'kl_love4', text: 'Khan', when: all(LOVER, JAPAN), cooldown: 20 },
+      { id: 'kl_church', text: 'One of your old ladies gave me a cabbage. What do I do with it', when: all(POST, CHURCH, WARM), once: true },
+      { id: 'kl_o1', text: 'Leave my boots alone', when: all(HURTING, FIT, { flag: 'pushes', gte: 2 }), cooldown: 16 },
       { id: 'kl_o2', text: 'What do you want from me', when: all(HURTING, { rivalry: 'luft', gte: 45 }), cooldown: 24 },
       { id: 'kl_o3', text: ['I won', 'Are you happy now'], when: all(HURTING, { castRace: { id: 'luft', won: true } }), weight: 35, cooldown: 8 },
-      { id: 'kl_o4', text: 'I ran 32 today. Say something', when: all(BOTH, { rivalry: 'luft', gte: 50 }), cooldown: 14 },
-      { id: 'kl_steppe', text: 'It’s so quiet in here since you left. I hate that I miss it', when: all(PAL, STEPPE, SINGLE), once: true, weight: 40 },
-      { id: 'kl_steppe2', text: 'How cold is it there. Are you wearing a hat', when: all(PAL, STEPPE, SINGLE), cooldown: 12 },
+      { id: 'kl_o4', text: 'I ran 32 today. Say something', when: all(BOTH, FIT, JAPAN, { rivalry: 'luft', gte: 50 }), cooldown: 14 },
+      { id: 'kl_steppe', far: true, text: 'It’s so quiet in here since you left. I hate that I miss it', when: all(PAL, STEPPE, SINGLE), once: true, weight: 40 },
+      { id: 'kl_steppe2', far: true, text: 'How cold is it there. Are you wearing a hat', when: all(PAL, STEPPE, SINGLE), cooldown: 12 },
     ],
     lines: {
       see: {
-        konig: ['Lüft and König played chess until one, and you didn’t hear a single word through the wall. That’s how they say that they like each other.', 'Lüft came back from next door looking pleased. She’d taken König’s queen, and then she’d lost.'],
+        konig: [
+          { when: ROOM, text: 'Lüft and König played chess until one, and you didn’t hear a single word through the wall. That’s how they say that they like each other.' },
+          { when: ROOM, text: 'Lüft came back from next door looking pleased. She’d taken König’s queen, and then she’d lost.' },
+        ],
         flora: ['Lüft’s been in the greenhouse all day. She smells of tomatoes, and she has dirt on her nose.', 'Flora has Lüft carrying bags of soil. She’s told her that it’s training.'],
         flight: ['Lüft’s been holding a wing up for Flight since lunch. Her arms are shaking, and she says that it was interesting.'],
         caviar: ['Lüft and Caviar went for ice cream. Caviar’s told her all about somebody’s chicken.'],
@@ -1941,24 +2009,25 @@ const CAST_LIFE = {
         zange: ['Lüft and Zange sat on a wall and shared a melon bread. Neither of them said anything. They both looked happy.'],
         _: ['Lüft went out with {b}. She came back without her plugs in, so it can’t have been too bad.'],
       },
+      // Some of these you'd only see if you lived with her, and none of them happen while she's laid up.
       train: [
-        'Lüft did hills all day. She’s come home with grass in her teeth.',
-        'Lüft’s been practicing the left-hand turn. She did it again in the hallway, in her socks, and she took out a fire extinguisher.',
-        { when: OATH, text: 'Lüft trained until they turned the lights off. Then you could hear her out there in the dark.' },
-        { when: OATH, text: 'Lüft’s been doing extra laps. She’s put your name on the lap sheet, at the top, and crossed it out.' },
-        { when: LOVER, text: 'Lüft trained all day. She came home and lay down on top of you, and she won’t move.' },
+        { when: all(RACING, WITH), text: 'Lüft did hills all day. She’s come home with grass in her teeth.' },
+        { when: all(RACING, JAPAN, { notFlag: 'expelled' }), text: 'Lüft’s been practicing the left-hand turn. She did it again in the hallway, in her socks, and she took out a fire extinguisher.' },
+        { when: all(OATH, FIT, WITH), text: 'Lüft trained until they turned the lights off. Then you could hear her out there in the dark.' },
+        { when: all(OATH, FIT, JAPAN, { notFlag: 'expelled' }), text: 'Lüft’s been doing extra laps. She’s put your name on the lap sheet, at the top, and crossed it out.' },
+        { when: all(LOVER, RACING, WITH), text: 'Lüft trained all day. She came home and lay down on top of you, and she won’t move.' },
       ],
       rest: [
-        'Lüft slept until noon with a pillow over her head. You told everyone in the hall to shut up, at the top of your voice.',
-        'Lüft’s been reading her endgame book in the bath. The water’s been cold since three.',
-        'Lüft stayed in and wrote. She’s gone through two pencils.',
-        { when: OATH, text: 'Lüft didn’t get up today. She’s lying with her face to the wall, and her eyes are open.' },
+        { when: HOME, text: 'Lüft slept until noon with a pillow over her head. You told everyone in the hall to shut up, at the top of your voice.' },
+        { when: all(HOME, WARM), text: 'Lüft’s been reading her endgame book in the bath. The water’s been cold since three.' },
+        { when: any(SHARE, WITH), text: 'Lüft stayed in and wrote. She’s gone through two pencils.' },
+        { when: all(OATH, any(SHARE, WITH)), text: 'Lüft didn’t get up today. She’s lying with her face to the wall, and her eyes are open.' },
       ],
       out: [
-        'Lüft walked to Kunitachi and back for a loaf of bread.',
-        'Lüft went to the river by herself. There’s mud on her boots, and she’s in a good mood.',
-        'Lüft took a train to the sea, looked at it, and took a train home. She says that it was great.',
-        { when: HURTING, text: 'Lüft went out before breakfast, and she stayed out until they locked the doors. She didn’t say where.' },
+        { when: all(JAPAN, FIT), text: 'Lüft walked to Kunitachi and back for a loaf of bread.' },
+        { when: all(HOME, WARM), text: 'Lüft went to the river by herself. There’s mud on her boots, and she’s in a good mood.' },
+        { when: all(JAPAN, WARM, FIT), text: 'Lüft took a train to the sea, looked at it, and took a train home. She says that it was great.' },
+        { when: all(HURTING, HOME), text: 'Lüft went out before breakfast, and she stayed out until they locked the doors. She didn’t say where.' },
       ],
     },
   },
@@ -1991,19 +2060,32 @@ const CHATTER = {
     { when: all(FRIEND, { bond: 'luft', gte: 50 }), text: 'Lüft does your left sock up for you, because you have your arms full of incense. “You’re like a toddler,” she says. She ties the other one, too.' },
     { when: all(FRIEND, { rstage: 'luft', gte: 2, lte: 2 }), text: 'Lüft’s telling you about lap times. She has a crumb on her lip. You hear about one word in five.' },
     { when: all(PAL, KNOWS_DRINK, ROOM), text: 'Lüft’s breath smells of toothpaste, and nothing else. You’ve checked. She’s seen you check, and she breathes on you again, right up your nose.' },
-    { when: all(HURTING, ROOM), text: 'You spend the afternoon in the same room as Lüft. She does her homework, and you do yours. She hasn’t turned a page in an hour.' },
-    { when: all(HURTING, ROOM), text: 'You ask Lüft how her day was. “Fine,” she says. You ask her what she had for lunch. “Why?” she says.' },
+    { when: all(HURTING, SHARE), text: 'You spend the afternoon in the same room as Lüft. She does her homework, and you do yours. She hasn’t turned a page in an hour.' },
+    { when: all(HURTING, SHARE), text: 'You ask Lüft how her day was. “Fine,” she says. You ask her what she had for lunch. “Why?” she says.' },
     { when: all(HURTING, { rivalry: 'luft', gte: 50 }), text: 'Lüft doesn’t say anything to you all afternoon. She has a way of looking at your throat.' },
-    { when: all(HURTING, JAPAN), text: 'You sit on the grass and watch Lüft run. She knows you’re there. She’s two seconds faster when she knows that you’re there.' },
-    { when: all(LOVER, JAPAN), text: 'You and Lüft go to buy a lamp. You come back with a fish, a hat, and no lamp, and you’ve kissed her in three separate shops.' },
+    { when: all(HURTING, JAPAN, FIT, { notFlag: 'expelled' }), text: 'You sit on the grass and watch Lüft run. She knows you’re there. She’s two seconds faster when she knows that you’re there.' },
+    { when: all(LOVER, JAPAN, FIT), text: 'You and Lüft go to buy a lamp. You come back with a fish, a hat, and no lamp, and you’ve kissed her in three separate shops.' },
     { when: all(LOVER, JAPAN), text: 'Lüft wants to have one afternoon with no goddesses in it. You last until ten past two. “New record,” she says.' },
     { when: all(LOVER, HOME), text: 'Lüft’s wearing your del. It comes down to her knees, and she says that it’s the ugliest thing she’s ever put on, and she won’t give it back.' },
-    { when: BOTH, text: 'You hold Lüft’s feet in your lap and rub them. They’re all blister. “You did that,” she says, and she wiggles them, so that you’ll keep going.' },
+    { when: all(BOTH, FIT), text: 'You hold Lüft’s feet in your lap and rub them. They’re all blister. “You did that,” she says, and she wiggles them, so that you’ll keep going.' },
     { when: all(PAL, POST, JAPAN), text: 'Lüft has a new coat. She’s bought it with her own prize money, and she keeps putting her hands in and out of the pockets.' },
-    { when: all(PAL, { flag: 'dormD' }), text: 'You meet Lüft at the pond. She feeds the carp, and you tell them about hell.' },
-    { when: all(POST, STEPPE), text: 'Lüft’s helping your grandmother with the fence. She has a mouthful of nails, and neither of them can understand a word that the other one’s saying, and they’ve been at it for hours.' },
-    'You and Lüft split a net of mandarins on a wall. She builds a small tower out of the peel, and she won’t let you touch it.',
-    'Lüft tells you that you have something on your face. She won’t say what. She waits for an hour, and it’s a sticker, and it says LOUD.',
+    { when: all(PAL, JAPAN, { flag: 'dormD' }, { notFlag: 'expelled' }), text: 'You meet Lüft at the pond. She feeds the carp, and you tell them about hell.' },
+    { when: all(POST, STEPPE, LOVER, FIT), text: 'Lüft’s helping your grandmother with the fence. She has a mouthful of nails, and neither of them can understand a word that the other one’s saying, and they’ve been at it for hours.' },
+    { when: all(PAL, JAPAN, FIT), text: 'You and Lüft split a net of mandarins on a wall. She builds a small tower out of the peel, and she won’t let you touch it.' },
+    { when: FRIEND, text: 'Lüft tells you that you have something on your face. She won’t say what. She waits for an hour, and it’s a sticker, and it says LOUD.' },
+    // Her collarbone, autumn 2003.
+    { when: all(PAL, HURT), text: 'Lüft has her arm strapped to her chest, so she’s eating with the wrong hand, and most of it goes down her front. “Don’t help,” she says. You help.' },
+    { when: all(PAL, HURT), text: 'Lüft isn’t allowed to laugh, because of her ribs. You didn’t know that, and you’ve told her a filthy joke about a priestess. “Stop,” she says. “Ow. Fuck. Stop.” You tell her that you’re sorry, and you tell her how it ends.' },
+    { when: all(PAL, HURT), text: 'You do Lüft’s laces up for her, because she can’t bend down. She asks you if you’ve heard anything about who it was. “No,” you say. You do the other one.' },
+    { when: all(HURTING, HURT), text: 'Lüft can’t do up her own buttons with her arm like that. You put your hand out, and she turns away from you, and she goes to look for Caviar.' },
+    // Her leg, after you broke it, and she’s still yours.
+    { when: all(LOVER, FRAME), text: 'You wash Lüft’s hair in a bowl, with her head hanging off the end of the bed. She keeps her eyes shut. “You’re being really nice,” she says. “I don’t know what to do with it.”' },
+    { when: all(LOVER, FRAME, any(SHARE, { flag: 'kHome', eq: 'follow' })), text: 'Lüft wants to know who’s out on the track. You go to the window and tell her that you can’t see it from there. You can see all of it.' },
+    // You don’t live with her, and she hates you.
+    { when: all(HURTING, CHURCH), text: 'You wait for Lüft outside of the gates. She comes out with two other girls, and when she sees you, she gets in between them.' },
+    // You let her go.
+    { when: all(LET_GO, JAPAN), text: 'You sit on one end of the bench, and Lüft sits on the other. She asks you if you’re cold, and you say no. That’s all of it. You’re still thinking about it when you go to bed.' },
+    { when: all(LET_GO, JAPAN), text: 'Lüft says hello to you first. You didn’t have anything ready. You say it back so loudly that she winces.' },
   ],
 };
 

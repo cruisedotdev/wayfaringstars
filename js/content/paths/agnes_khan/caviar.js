@@ -743,6 +743,9 @@ const FRIEND_MAIL = [
   { id: 'kc.sleep', cooldown: 10, when: { all: [FH, { meter: 'energy', lte: 40 }] }, text: 'I can hear you walking up and down in there. Are you sleeping?? You can come and sit with me if you want. The lamp’s on.' },
   { id: 'kc.flora', once: true, when: { all: [F, { met: 'flora' }, { calYear: { lte: 2003 } }] }, text: ['Flora let me water everything!! I think I drowned a mint.', 'She said it’s fine. Is it fine?? What does her face do when it’s not fine?'] },
   { id: 'kc.hisame', once: true, when: { all: [F, { met: 'trainer' }] }, text: 'Your trainer smiled at me today. I didn’t know what to do so I bowed. Then I bowed again. Then I ran into the gate.' },
+  // On the steppe (path.relocation.mail).
+  { id: 'kc.steppe', far: true, once: true, weight: 20, when: { all: [FRIEND, STEPPE, { month: [11, 12, 1, 2, 3] }] }, text: ['I looked up Mörön!! It’s minus 24!!', 'Is your grandmother warm enough? Mum wants to send her a jumper.'] },
+  { id: 'kc.steppe2', far: true, cooldown: 16, when: { all: [FRIEND, STEPPE] }, text: 'I told the new girls about your drum and they don’t believe me. Can you please send me a picture??' },
 ];
 const FRIEND_INVITES = [
   { kind: 'snack', when: F, text: 'Caviar wants to go to the konbini, and she doesn’t want to go alone.' },

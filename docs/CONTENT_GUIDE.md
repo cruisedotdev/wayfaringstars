@@ -290,7 +290,8 @@ Turn-trigger events can share a `group` (e.g. `group: 'khanArc'`): at most one e
 plays in a turn, so a character's arc beats don't stack. `socialGate.<id>` (path data) locks a
 person in See someone and Social with a `reason` (and stops Linder's invites). `relocation: { when,
 with: { id: true | cond }, reason, drinkLabels, drinkTitles, eveningText }` moves the player (Lüft home in
-Bavaria): only the people in `with` are around; the rest are locked with `reason` and send mail only.
+Bavaria): only the people in `with` are around; the rest are locked with `reason`. With `mail: true` they can still
+write, but only the `mail` entries marked `far: true`.
 Cast listed in `path.goneAfterRetire` count as "Moved away" (not `here`) once their `retireAfter`
 year has passed.
 
