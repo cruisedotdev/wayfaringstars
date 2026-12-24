@@ -70,6 +70,8 @@ Add `?dev` to the URL for a dev panel (press `` ` ``).
 - Footsteps in snow (`assets/horror/snow.mp3`): recordings by Corsica_S and IgnasD on Freesound, CC0.
 - The hand pump in the village (`assets/horror/pump.mp3`): "Manual water pump and metal bucket" from BigSoundBank (no. 0542), CC0.
 - Breathing on training tape 3 (`assets/horror/breath.mp3`): recordings by helenavelikaja and dynamique on Freesound, CC0.
+- The two screams (`assets/horror/scream.mp3`): ["Scream, female x2"](https://freesound.org/people/peridactyloptrix/sounds/208893/) by peridactyloptrix and ["woman scream"](https://freesound.org/people/starnezio/sounds/609973/) by starnezio on Freesound, CC0.
+- The cart and the eggs in Khan's last ending (`assets/horror/cart.mp3`, `eggs.mp3`): ["Hospital food cart wheeled"](https://freesound.org/people/hja/sounds/67286/) by hja and ["Frying an Egg"](https://freesound.org/people/karinalarasart/sounds/541884/) by karinalarasart on Freesound, CC0.
 - The Tracen Academy crest on the training tapes (`assets/horror/crest.png`) is from Umamusume: Pretty Derby and belongs to Cygames.
 - Race calendar based on the real 2003 JRA graded schedule and international G1s.
 

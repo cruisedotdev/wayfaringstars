@@ -1,19 +1,20 @@
 // The horror's sounds. Each one is worked out sample by sample into a short buffer the first time it's
-// needed, and played through the game's own effects gain (Options → Sound). Two of them are recordings, with a
-// made one until the file's loaded (RECORDED): her steps in the snow, and the handle of a real hand pump.
+// needed, and played through the game's own effects gain (Options → Sound). Some are recordings (RECORDED): her
+// steps in the snow and the handle of a real hand pump, which have a made one until the file's loaded, and the
+// two screams, the cart and the eggs, which don't.
 //
 //   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false })    names: see MAKE
 //   snd.knock(3, { pan: 0.8, far: true })   several, unevenly, like a hand does it
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
-//   snd.scream(secs, v)    the loudest thing in the route, at v: 1
+//   snd.scream('church' | 'track', { v, secs, gaps })    a real one. gaps: where the signal drops (cable.js)
 //   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
-//   snd.stuck(secs)     what a computer does when it hangs in the middle of a sound
+//   snd.stuck(secs, which)     what a computer does when it hangs in the middle of one: the same slice, over and over
 //
 // `far` puts it behind a wall. OPTIONS → Gentler horror keeps the quiet ones and drops LOUD.
 import { sfx } from '../sfx.js';
 
 const gentle = () => document.body.classList.contains('gentle');
-const LOUD = new Set(['scream', 'glitch', 'slam', 'blare', 'hit']);
+const LOUD = new Set(['scream', 'glitch', 'slam', 'blare']);
 const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial', 'line']);
 
 // A small seeded noise source, so a sound is the same sound every time.
@@ -69,8 +70,6 @@ const MAKE = {
   gasp: [0.8, (sr) => { const r = noise(23); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 900 + 2400 * x), 500) * Math.sin(Math.PI * x) ** 1.4 * (0.8 + 0.2 * Math.sin(TAU * 9 * t)) * 0.8; }; }],
   // A payphone's bell: two gongs and a hammer between them. One ring of it.
   bells: [1.5, () => { return (t) => { let v = 0; const hits = Math.min(24, Math.floor(t * 24) + 1); for (let i = Math.max(0, hits - 7); i < hits; i++) { const q = t - i / 24; v += ring(q, i % 2 ? [[1318, 0.16, 0.2], [2790, 0.07, 0.12], [4310, 0.03, 0.06]] : [[1108, 0.18, 0.2], [2410, 0.08, 0.12], [3890, 0.03, 0.06]]); } return Math.tanh(v * 0.9) * 0.8 * (t > 1 ? Math.exp(-(t - 1) / 0.13) : 1); }; }],
-  // Somebody running straight into you.
-  hit: [0.9, (sr) => { const r = noise(27); const l = lp(sr); const g = hp(sr); return (t) => Math.tanh((ring(t, [[44, 0.22, 1.6], [71, 0.12, 1.2], [133, 0.05, 0.8]]) + l(r(), 3400) * Math.exp(-t / 0.05) * 2.2 + g(r(), 2600) * Math.exp(-t / 0.18) * 0.5) * 1.8) * 0.9; }],
   // Loops. A telephone line with a long way to go; a truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
   // (wind that swells sounds like the sea); a fire as big as a building; and a telephone nobody's put back.
   wind: [6, (sr) => { const r = noise(24); const a = lp(sr); const b = hp(sr); const c = lp(sr); return (t) => { const f = 620 + 60 * Math.sin(TAU * t / 6) + 35 * Math.sin(TAU * t / 2 + 1); const x = r(); return b(a(x, f), f * 0.82) * 1.5 + c(x, 120) * 0.5; }; }],
@@ -81,53 +80,17 @@ const MAKE = {
   flame: [2, (sr) => { const r = noise(16); const g = hp(sr); let pop = 0; return (t, i, n) => { if (r() > 0.99965) pop = 0.9; pop *= 0.9965; return g(r() * pop, 500) * Math.min(1, i / 800, (n - i) / 800); }; }],
 };
 
-// The scream. A throat pushed past what it can do, played on a card that can't keep up: the voice tears,
-// one slice of it sticks and repeats, the sample rate falls through the floor, and it ends mid-sample.
-function scream(sr, secs) {
-  const n = Math.floor(sr * secs); const raw = new Float32Array(n); const r = noise(77);
-  let ph = 0; let sub = 0; let jit = 0; const b1 = lp(sr); const b2 = hp(sr); const b3 = hp(sr);
-  for (let i = 0; i < n; i++) {
-    const t = i / sr; const x = i / n;
-    if (i % 220 === 0) jit = r();
-    const f0 = (760 + 520 * Math.min(1, t / 0.12) - 240 * x) * (1 + 0.035 * jit + 0.05 * Math.sin(TAU * 27 * t));
-    ph += f0 / sr; sub += (f0 * 0.5 + 3) / sr;
-    const saw = 2 * (ph % 1) - 1; const low = 2 * (sub % 1) - 1;
-    const air = r();
-    const rough = 0.55 + 0.45 * Math.sign(Math.sin(TAU * (61 + 30 * x) * t));
-    let v = (saw * 0.8 + low * 0.55 * rough + saw * saw * saw * 0.6 + air * (0.35 + 0.5 * x)) * (0.65 + 0.35 * rough);
-    v = b2(v, 640) * 1.3 + b3(air, 3600) * 0.35;
-    raw[i] = Math.tanh(b1(v, 7800) * 4.2);
-  }
-  const out = new Float32Array(n); let i = 0; let held = 0;
-  while (i < n) {
-    const x = i / n; const roll = Math.abs(r());
-    const len = Math.floor(sr * (0.03 + 0.07 * Math.abs(r())));
-    if (x > 0.16 && roll < 0.42) {                      // a slice sticks
-      const reps = 2 + Math.floor(Math.abs(r()) * 5); const piece = Math.floor(len * (0.25 + 0.5 * Math.abs(r())));
-      for (let k = 0; k < reps && i < n; k++) for (let j = 0; j < piece && i < n; j++, i++) out[i] = raw[Math.min(n - 1, Math.floor(x * n) + j)];
-    } else if (x > 0.3 && roll < 0.66) {                // the rate falls
-      const step = 6 + Math.floor(Math.abs(r()) * 34);
-      for (let j = 0; j < len && i < n; j++, i++) { if (j % step === 0) held = Math.round(raw[i] * 5) / 5; out[i] = held; }
-    } else if (x > 0.45 && roll < 0.76) {               // nothing, for a blink
-      for (let j = 0; j < len * 0.6 && i < n; j++, i++) out[i] = 0;
-    } else for (let j = 0; j < len && i < n; j++, i++) out[i] = raw[i];
-  }
-  return out;
-}
-
 const made = {};
-function buffer(ctx, name, secs) {
-  const key = name === 'scream' ? `scream${secs}` : name;
-  if (made[key]?.sampleRate === ctx.sampleRate) return made[key];
+function buffer(ctx, name) {
+  if (made[name]?.sampleRate === ctx.sampleRate) return made[name];
   const sr = ctx.sampleRate;
-  let d;
-  if (name === 'scream') d = scream(sr, secs);
-  else { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / sr, i, n); const e = Math.floor(sr * 0.004); if (!LOOPS.has(name)) for (let i = 0; i < e; i++) d[n - 1 - i] *= i / e; }
+  const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); let d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / sr, i, n);
+  if (!LOOPS.has(name)) { const e = Math.floor(sr * 0.004); for (let i = 0; i < e; i++) d[n - 1 - i] *= i / e; }
   // Noise that goes around has to meet itself: the last half a second fades into the first.
   if (name === 'wind' || name === 'blaze') { const e = Math.floor(sr * 0.5); const m = d.length - e; for (let i = 0; i < e; i++) { const k = i / e; d[i] = d[i] * Math.sqrt(k) + d[m + i] * Math.sqrt(1 - k); } d = d.slice(0, m); }
   const b = ctx.createBuffer(1, d.length, sr);
   b.copyToChannel(d, 0);
-  made[key] = b;
+  made[name] = b;
   return b;
 }
 
@@ -143,11 +106,15 @@ function into({ ctx, bus }) {
 const RECORDED = {
   snow: { v: 1.05, takes: [[0.25, 0.45], [0.95, 0.62], [1.82, 0.62], [2.69, 0.62], [3.56, 0.62], [4.43, 0.595], [5.275, 0.616], [6.142, 0.62], [7.012, 0.62], [7.882, 0.586], [8.717, 0.589], [9.557, 0.62], [10.427, 0.45]] },
   pump: { v: 0.9, takes: [[0, 1.488], [1.738, 1.888], [3.875, 1.912], [6.038, 1.2]] },
+  scream: { v: 1.15, takes: [[0.1, 1.72], [2.07, 1.42]] },
+  cart: { v: 0.75, takes: [[0, 15.5]] },
+  eggs: { v: 0.7, takes: [[0, 16]] },
 };
+const SCREAMS = { church: 0, track: 1 };
 function load(name) {
   const R = RECORDED[name]; const out = sfx.out();
-  if (!out || R.buf || R.loading) return;
-  R.loading = fetch(new URL(`../../../assets/horror/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { R.buf = b; }).catch(() => { R.loading = null; });
+  if (!out || R.buf || R.loading) return R.loading;
+  return (R.loading = fetch(new URL(`../../../assets/horror/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { R.buf = b; }).catch(() => { R.loading = null; }));
 }
 
 function chain(out, { v = 1, pan = 0, far = false }) {
@@ -164,11 +131,12 @@ function chain(out, { v = 1, pan = 0, far = false }) {
 export const snd = {
   play(name, opts = {}) {
     if (LOUD.has(name) && gentle()) return;
-    const out = sfx.out();
-    if (!out || !MAKE[name]) return;
+    const out = sfx.out(); const R = RECORDED[name];
+    if (!out || !(MAKE[name] || R)) return;
+    // Nothing's made up for these. They wait until they're loaded.
+    if (!MAKE[name] && !R.buf) { load(name)?.then(() => { if (R.buf) snd.play(name, opts); }); return; }
     try {
       const s = out.ctx.createBufferSource(); s.playbackRate.value = opts.rate || 1;
-      const R = RECORDED[name];
       // Never the same one twice in a row.
       if (R?.buf) {
         let k = Math.floor(Math.random() * R.takes.length); if (k === R.last) k = (k + 1) % R.takes.length; R.last = k;
@@ -197,32 +165,32 @@ export const snd = {
       stop(secs = 0.4) { if (!on) return; on = false; const t = ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0.0001, t, secs / 3); s.stop(t + secs + 0.1); },
     };
   },
-  // v: 1 is the loudest thing in the route.
-  scream(secs = 2.4, v = 1) {
+  // At v: 1 the one in the church is the loudest thing in the route.
+  scream(which = 'church', { v = 1, secs = 0, gaps = [] } = {}) {
     if (gentle()) return;
-    const out = sfx.out();
-    if (!out) return;
+    const out = sfx.out(); const R = RECORDED.scream;
+    if (!out || !R.buf) return;
     try {
-      const { ctx } = out; const b = buffer(ctx, 'scream', secs);
-      // Two of them, a hair apart, one in each ear.
-      for (const [pan, rate, at] of [[-0.75, 1, 0], [0.75, 0.985, 0.011]]) { const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(chain(out, { v: 0.6 * v, pan }).g); s.start(ctx.currentTime + at); s.stop(ctx.currentTime + secs); }
+      const { ctx } = out; const [from, long] = R.takes[SCREAMS[which]]; const l = secs ? Math.min(secs, long) : long; const t = ctx.currentTime;
+      const s = ctx.createBufferSource(); s.buffer = R.buf; const c = chain(out, { v: R.v * v }); s.connect(c.g);
+      for (const [a, b] of gaps) { c.g.gain.setValueAtTime(0, t + a); c.g.gain.setValueAtTime(R.v * v, t + a + b); }
+      s.start(t, from, l);
     } catch { /* as above */ }
   },
   // Everything here, down to k. Whatever's playing already goes with it.
   hush(k = 1, secs = 0.8) { k = Math.max(0, Math.min(1, k)); if (Math.abs(k - quiet) < 0.004) return; quiet = k; if (room) { const t = room.context.currentTime; room.gain.cancelScheduledValues(t); room.gain.setTargetAtTime(k, t, Math.max(0.005, secs / 3)); } },
   get quiet() { return quiet; },
-  // A slice of whatever it was in the middle of, about thirty times a second, until it lets go.
-  stuck(secs = 3) {
+  // It got as far as the first moment of the scream, and that's all it's got to play until it lets go.
+  stuck(secs = 3, which = 'church') {
     if (gentle()) return;
-    const out = sfx.out(); if (!out) return;
+    const out = sfx.out(); const R = RECORDED.scream; if (!out || !R.buf) return;
     try {
-      const { ctx, bus } = out; const n = Math.floor(ctx.sampleRate * 0.031); const b = ctx.createBuffer(1, n, ctx.sampleRate); const d = b.getChannelData(0); const r = noise(26); const l = lp(ctx.sampleRate); let hold = 0;
-      for (let i = 0; i < n; i++) { if (i % 3 === 0) hold = l(r(), 2100) * 1.6 + 0.35 * Math.sin(TAU * 100 * i / ctx.sampleRate) + 0.16 * Math.sin(TAU * 610 * i / ctx.sampleRate); d[i] = Math.tanh(hold); }
-      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const g = ctx.createGain(); g.gain.value = 0.2; s.connect(g).connect(bus); s.start(); s.stop(ctx.currentTime + secs);
+      const { ctx, bus } = out; const from = R.takes[SCREAMS[which]][0] + 0.09; const long = which === 'church' ? 0.052 : 0.074;
+      const s = ctx.createBufferSource(); s.buffer = R.buf; s.loop = true; s.loopStart = from; s.loopEnd = from + long; const g = ctx.createGain(); g.gain.value = 0.2; s.connect(g).connect(bus); s.start(0, from); s.stop(ctx.currentTime + secs);
     } catch { /* as above */ }
   },
   // Worked out ahead, so nothing hitches when it's needed.
-  ready(...names) { for (const n of names) if (RECORDED[n]) load(n); const out = sfx.out(); if (out) for (const n of names) { try { buffer(out.ctx, n, n === 'scream' ? 2.4 : undefined); } catch { /* as above */ } } },
+  ready(...names) { for (const n of names) if (RECORDED[n]) load(n); const out = sfx.out(); if (out) for (const n of names) { try { if (MAKE[n]) buffer(out.ctx, n); } catch { /* as above */ } } },
   names: Object.keys(MAKE),
-  render: (name, sr = 22050, secs = 2.4) => (name === 'scream' ? scream(sr, secs) : (() => { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); return Float32Array.from({ length: n }, (_, i) => f(i / sr, i, n)); })()),
+  render: (name, sr = 22050) => { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); return Float32Array.from({ length: n }, (_, i) => f(i / sr, i, n)); },
 };

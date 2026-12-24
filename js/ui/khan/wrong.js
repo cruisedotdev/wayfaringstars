@@ -4,7 +4,7 @@
 //   wrong.night(n)        how wrong the interface is tonight (0: not at all)      wrong.stop()
 //   wrong.buttons(mode)   'normal' | 'knock' | 'silent', or null to go back to tonight's own mix
 //   wrong.text(el, ms)    letters in an element go wrong, and come back
-//   wrong.smear(ms)       the page smears and tears for a moment
+//   wrong.smear(ms)       the page comes apart for a moment, like the cable's loose (cable.js)
 //   wrong.line(io, el)    a line of the story that's just come up (webio.js)
 //   wrong.crash(io, { message, lines }), wrong.restart(io), wrong.slots(io)   → when they're over
 //
@@ -17,6 +17,7 @@ import { slotMeta, SLOTS } from '../store.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
 import { still } from './shimmer.js';
+import { breakUp } from './cable.js';
 import { outside } from './outside.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -214,38 +215,14 @@ export async function text(el, ms = 1400, amount = 0.14) {
 }
 
 // ───────────────────────── the page ─────────────────────────
-// Two copies of the page, each cut into bands that slide sideways over the real one. The real page doesn't
-// move, and it's still there underneath.
+// The cable's loose for a moment (cable.js), and the sound cuts out with the picture.
 export async function smear(ms = 900) {
   if (gentle() || still()) return;
   const frame = document.getElementById('frame');
-  if (!frame || document.querySelector('.kw-smear')) return;
-  snd.play('glitch', { v: 0.7 });
-  const at = document.getElementById('stage')?.scrollTop || 0;
-  const made = [0, 1].map(() => {
-    const c = frame.cloneNode(true);
-    c.classList.add('kw-smear'); c.inert = true; c.setAttribute('aria-hidden', 'true');
-    c.querySelector('#toasts')?.remove(); c.querySelector('#modal-root')?.remove();
-    // A copied canvas is blank: give it back what was on it.
-    const from = frame.querySelectorAll('canvas');
-    c.querySelectorAll('canvas').forEach((x, i) => { try { x.getContext('2d')?.drawImage(from[i], 0, 0); } catch { /* it stays blank */ } });
-    return c;
-  });
-  document.body.append(...made);
-  for (const c of made) { const s = c.querySelector('#stage'); if (s) s.scrollTop = at; }
-  const steps = Math.max(1, Math.round(ms / 340));
-  for (let i = 0; i < steps; i++) {
-    made.forEach((c, k) => {
-      const cuts = []; let y = Math.random() * 14;
-      while (y < 100) { const t = 1.5 + Math.random() * 9; cuts.push(`0 ${y}%, 100% ${y}%, 100% ${y + t}%, 0 ${y + t}%, 0 ${y}%`); y += t + 5 + Math.random() * 16; }
-      c.style.clipPath = `polygon(0 0, ${cuts.join(', 0 0, ')}, 0 0)`;
-      c.style.setProperty('--dx', `${((k ? -1 : 1) * (14 + Math.random() * 70) * (0.4 + i / steps)).toFixed(0)}px`);
-      c.style.setProperty('--sk', `${((Math.random() - 0.5) * 5).toFixed(1)}deg`);
-      c.style.setProperty('--sy', (1 + Math.random() * 0.16).toFixed(2));
-    });
-    await sleep(ms / steps);
-  }
-  for (const c of made) c.remove();
+  if (!frame || document.querySelector('.kc')) return;
+  const n = Math.max(1, Math.round(ms / 360)); const was = snd.quiet; snd.hush(0, 0.01); drone.duck(0, 0.01);
+  await breakUp(frame, Array.from({ length: n }, (_, i) => ({ secs: 0.36, got: 0, below: 'page', noise: 0.22 + 0.2 * (i % 2), spark: 0.5 })), { hold: 0 });
+  snd.hush(was, 0.05); drone.duck(1, 0.05);
 }
 
 // ───────────────────────── a crash ─────────────────────────
@@ -322,7 +299,7 @@ export const wrong = {
     for (const t of later) clearTimeout(t);
     later.clear();
     for (const x of document.querySelectorAll('#topbar [data-real]')) x.textContent = x.dataset.real;
-    document.querySelectorAll('.kw-smear, .kw-boot, .kw-dwell').forEach((x) => x.remove());
+    document.querySelectorAll('.kc, .kw-boot, .kw-dwell').forEach((x) => x.remove());
   },
 };
 

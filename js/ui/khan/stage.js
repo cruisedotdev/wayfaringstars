@@ -35,7 +35,7 @@ const FX = {
 };
 
 // These still happen when somebody's skipping: they set something up, or it's the only chance to see it.
-const KEEP = new Set(['dream', 'horror', 'wrong', 'tab', 'clip', 'paper', 'photo']);
+const KEEP = new Set(['dream', 'horror', 'wrong', 'tab', 'clip', 'paper', 'photo', 'dark']);
 
 const WIDGETS = { war: warWidget, ...HORROR_WIDGETS };
 

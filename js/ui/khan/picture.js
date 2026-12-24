@@ -72,8 +72,8 @@ const SCENES = {
     let v = SCENES.church(x, y); const win = Math.abs(x - 88) < 24 && y > 37 && y < 75;
     if (win) v = 0.55 + 0.45 * Math.sin(x * 0.4 + Math.sin(y * 0.3) * 2) * rnd(x >> 1, y >> 2, 6) + (y - 37) * 0.006;
     if (y >= 78 && Math.abs(x - 88) < 30 + (y - 78) * 1.4) v += 0.25;
-    if (Math.abs(x - 84) < 9 && y > 30 && y < 86) v = 0;
-    if (Math.abs(x - 99) < 3 && y > 26 && y < 34) v = 1;
+    if (Math.abs(x - 87) < 10 && y > 44 && y < 75) v = 0;
+    if (Math.abs(x - 123) < 3 && y > 26 && y < 35) v = 1;
     return v;
   },
   // The same window with nobody in it, and somebody in front of it.

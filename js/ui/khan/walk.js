@@ -16,6 +16,7 @@ import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { photo, W as PW, H as PH } from './picture.js';
 import { create3d, mat4 } from './gl.js';
+import { breakUp, gaps, CHURCH } from './cable.js';
 import { textures, village, dorm, corridor, gate, canteen, home, oneDoor, person, mesh, THINGS, SPOT } from './places.js';
 import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, hush, loud } from './view.js';
 
@@ -57,7 +58,7 @@ export function walkWidget(io, spec) {
 
     const engine = id === 'pump' ? null : snd.loop('engine', { v: 0.1, pan: 0 }); const wind = snd.loop('wind', { v: 0.13 });
     V.onEnd(() => { engine?.stop(0.5); wind.stop(0.5); });
-    snd.ready('snow', 'shutter', ...(id === 'pump' ? ['pump'] : id === 'house' ? ['slam', 'bare'] : [])); if (id === 'church' && !gentle()) snd.ready('scream', 'glitch');
+    snd.ready('snow', 'shutter', ...(id === 'pump' ? ['pump'] : id === 'house' ? ['slam', 'bare'] : [])); if (id === 'church' && !gentle()) snd.ready('scream');
     V.lost = () => { if (!over) { over = true; resolve(instead()); } };
     const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, ...res }); };
     const black = async (res, ms = 900) => { if (over) return; busy = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); finish(res); };
@@ -209,8 +210,8 @@ export function walkWidget(io, spec) {
       if (roam.turned || over) return; roam.turned = true; busy = true; C.walk = false;
       if (gentle()) { S.clear(); S.say('She’s behind you.'); await sleep(2600); C.look = false; loud(1); black({ turned: true }, 1400); return; }
       // The game hangs. The picture, the mouse, the clock and the sound all stop where they were.
-      play = () => {}; C.look = false; S.clear(); document.body.classList.add('kw-hang'); V.onEnd(() => document.body.classList.remove('kw-hang'));
-      snd.stuck(3); await sleep(3000); document.body.classList.remove('kw-hang');
+      play = () => {}; C.look = false; S.clear(); G.frame(scene, performance.now()); const go = hang(V);
+      snd.stuck(3); await sleep(3000); go();
       if (over || !V.alive) return;
       loud(0.01); drone.cut();
       await getsOut(V, scene, her, (f) => { play = f; });
@@ -257,13 +258,13 @@ export function walkWidget(io, spec) {
       if (!said.a && d < 27 && walked > 4) { said.a = 1; dark.next = 8; S.say('There’s somebody out here with a lamp. He’s looking for who’s left.', { ms: 7000 }); }
       if (!said.b && dark.n && isLit() && d < 14) { said.b = 1; S.say('He’s nearer than he was. He moves when it’s dark.', { ms: 6500 }); } else if (!said.q && d < 7.5) { said.q = 1; S.say('It’s gone very quiet.'); } else if (!said.c && d < 4.2) { said.c = 1; S.say(Math.abs(b) > 1.2 ? 'He’s right behind you.' : 'He’s right there.', { cls: 'hi' }); }
       if (d > 11) said.c = 0; hush(d, 9, 2.6);
-      G.fx.tear = !calm && !gentle() && d < 3.6 ? 0.1 * (1 - d / 3.6) : 0;
+      G.fx.link = !calm && !gentle() && d < 3.6 ? 0.25 * (1 - d / 3.6) : 0;
       if (d < 1.3 && !never()) caught();
     };
     // His lamp, in her face.
     const caught = async () => {
       if (over || him.gone || busy) return;
-      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.tear = 0;
+      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.link = 0;
       const from = { yaw: cam.yaw, pitch: cam.pitch, i: him.light.i }; const t0 = performance.now(); him.held = true;
       grab = (now) => { const k = ease((now - t0) / 420); cam.yaw = from.yaw + wrap(Math.atan2(him.x - cam.x, -(him.z - cam.z)) - from.yaw) * k; cam.pitch = from.pitch * (1 - k); him.light.i = from.i + 9 * ease((now - t0 - 250) / 500); him.light.y = cam.y - 0.25 * (1 - k); };
       await sleep(1050);
@@ -328,39 +329,20 @@ export function walkWidget(io, spec) {
 }
 
 // ───────────────────────── the scare ─────────────────────────
-// The game comes back, and she's nearer, and nearer again, and then the card fails to draw everything else.
+// The game's hung: whatever's on the screen stays there, with nothing moving, until cable.js draws over it.
+export function hang(V) {
+  const { cv } = V; const c = h('canvas.k3-hung', { 'aria-hidden': 'true' }); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); V.box.append(c);
+  document.body.classList.add('kw-hang'); const go = () => document.body.classList.remove('kw-hang'); V.onEnd(go); return go;
+}
+// Then it isn't. She's in front of you, and nearer each time that the picture comes back, and the screen's coming
+// apart around her. The page itself doesn't move.
 async function getsOut(V, sc, her, run) {
-  const { G } = V; const frame = document.getElementById('frame') || document.body; const bar = frame.querySelector('#topbar'); const calm = still(); const { cam } = sc;
-  const stageEl = document.getElementById('stage'); const kept = [frame, bar].filter(Boolean).map((el) => [el, el.getAttribute('style')]);
-  const over = h('div.kh-scare.k3-out', { 'aria-hidden': 'true' }, V.box); const SECS = 2.5;
-  try {
-    const a = frame.getBoundingClientRect(); const b = stageEl?.getBoundingClientRect() || a; const top = Math.max(0, b.top - a.top);
-    G.box = { w: Math.ceil(a.width), h: Math.ceil(a.height) }; over.style.clipPath = `inset(${top}px 0 0 0)`; frame.append(over);
-    const [hx, hy, hz] = her.face; const yaw = Math.atan2(hx - cam.x, -(hz - cam.z)); const far = dist(cam, hx, hz); const from = { yaw: cam.yaw, pitch: cam.pitch };
-    const put = (d) => { her.face = [cam.x + Math.sin(yaw) * d, hy + (d < 1 ? 0.12 : 0), cam.z - Math.cos(yaw) * d]; };
-    snd.scream(SECS);
-    await new Promise((done) => {
-      const t0 = performance.now(); let page = -1; let out = false;
-      const end = () => { if (out) return; out = true; clearTimeout(cut); run(() => {}); done(); };
-      const cut = setTimeout(end, SECS * 1000 + 300); V.onEnd(end);
-      run((dt, now) => {
-        const t = (now - t0) / 1000; if (t >= SECS) { end(); return; }
-        put(calm ? Math.min(far, 1.5) : t < 0.34 ? far : t < 0.68 ? 1.7 : t < 1.02 ? 1.02 : 0.7);
-        const q = ease(t / 0.3); cam.yaw = from.yaw + wrap(yaw - from.yaw) * q; cam.pitch = from.pitch * (1 - q);
-        if (!calm) {
-          cam.yaw += t > 1 ? Math.sin((t - 1) * 5) * 0.16 * ease((t - 1) / 0.5) : 0; cam.roll = t > 1.05 ? Math.sin((t - 1.05) * 4.2) * 0.13 : 0;
-          G.fx.smear = t > 2.1 ? 2 : t > 0.68 ? 1 : 0; G.fx.shatter = t > 1.2 ? ease((t - 1.2) / 1.1) * 1.1 : 0; G.fx.tear = t > 0.34 ? clamp(0.14 + (t - 0.34) * 0.4, 0, 0.75) : 0;
-          // The page goes with it: three changes a second, and one of them's the other way around.
-          const n = Math.floor(t * 3); if (t > 1.02 && n !== page) { page = n; over.style.clipPath = 'none'; if (bar) bar.style.transform = `translate(${[-46, 88, -140, 30, 160][n % 5]}px, ${n * 3}px) skewX(${[14, -22, 31, -9, 18][n % 5]}deg)`; frame.style.transform = `translate(${[9, -16, 24, -7, 13][n % 5]}px, 0)`; over.style.left = `${[-22, 34, -9, 18, -40][n % 5]}px`; over.classList.toggle('neg', n === 5); }
-        }
-        G.frame(sc, now);
-      });
-    });
-    over.classList.remove('neg'); over.classList.add('dark'); over.style.clipPath = 'none'; over.style.left = '0';
-    await sleep(1100);
-  } finally {
-    G.fx.smear = G.fx.shatter = G.fx.tear = 0; over.remove(); for (const [el, st] of kept) { if (st == null) el.removeAttribute('style'); else el.setAttribute('style', st); }
-  }
+  const { G } = V; const { cam } = sc; const frame = document.getElementById('frame') || document.body;
+  const [hx, hy, hz] = her.face; const yaw = Math.atan2(hx - cam.x, -(hz - cam.z)); cam.yaw = yaw; cam.pitch = 0; cam.roll = 0;
+  const put = (d) => { her.face = [cam.x + Math.sin(yaw) * d, hy + (d < 1 ? 0.12 : 0), cam.z - Math.cos(yaw) * d]; };
+  snd.scream('church', { gaps: gaps(CHURCH) }); run((dt, now) => G.frame(sc, now));
+  if (still()) { put(1.5); V.box.querySelector('.k3-hung')?.remove(); await sleep(1700); const el = h('div.kh-cut', { 'aria-hidden': 'true' }); frame.append(el); await sleep(1100); el.remove(); } else await breakUp(frame, CHURCH, { source: V.cv, begin: (s) => { put(s.d); G.frame(sc, performance.now()); } });
+  run(() => {});
 }
 
 // ───────────────────────── the picture ─────────────────────────

@@ -165,11 +165,11 @@ export async function tapeWidget(io, spec) {
   const screen = h('div.tape-screen');
   const pic = h('div.tape-pic');
   const words = h('div.tape-words', { 'aria-live': 'polite' });
-  const layer = h('div.tape-layer', words); const defs = glass();
+  const state = h('span', 'PLAY ▶'); const osd = h('span', '0:00:00');
+  const layer = h('div.tape-layer', words, h('div.tape-osd', state, h('span', `TAPE ${spec.no}`), osd)); const defs = glass();
   screen.append(pic, layer, headNoise());
   if (bends()) { const f = defs.querySelector('feDisplacementMap'); const fit = () => { const { width } = layer.getBoundingClientRect(); if (width) f.setAttribute('scale', String(Math.round(width * BULGE))); }; const ro = new ResizeObserver(fit); ro.observe(layer); layer.classList.add('bends'); setTimeout(fit, 0); }
-  const state = h('span', 'PLAY ▶'); const osd = h('span', '0:00:00');
-  root.append(defs, h('div.tape-set', h('div.tape-tube', screen), h('div.tape-osd', state, h('span', `TAPE ${spec.no}`), osd)));
+  root.append(defs, screen);
 
   const alive = () => root.isConnected;
   const held = () => document.hidden || modalOpen();

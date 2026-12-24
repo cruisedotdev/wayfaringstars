@@ -1,7 +1,7 @@
 // Things in the horror's 3D places that aren't made of boxes (places.js puts them there). Each one goes into a
 // mesh at x, y, z (its bottom, or what it hangs from), turned by ry. Lengths are meters.
 //
-//   boot shoe glove        what people leave behind        pillow mattress blanket sleeper      beds
+//   boot shoe glove        what people leave behind        pillow mattress                      beds
 //   coat bag               on a hook                       payphone cord                        in the corridor
 //   clockFace(G, …)        a round clock with real hands: { items, set(hours, minutes) }
 import { mat4 } from './gl.js';
@@ -67,11 +67,6 @@ export function glove(m, x, y, z, ry, { sh = 1, k = 1, mat = 'leather' } = {}) {
 // ───────────────────────── beds ─────────────────────────
 export const pillow = (m, x, y, z, ry = 0, { w = 0.6, d = 0.36, sh = 1.35 } = {}) => m.pad('cloth', x, y + 0.045, z, w, 0.075, d, { ry, r: 0.036, puff: 0.035, sh, foot: 0.75 });
 export const mattress = (m, x, y, z, w, h, d, o = {}) => m.pad('cloth', x, y + h / 2, z, w, h, d, { r: 0.035, foot: 0.7, ...o });
-// Somebody lying on her side with the covers over her head. `w` toward the feet, which are at +z.
-export function sleeper(m, x, y, z, { sh = 0.8, k = 1 } = {}) {
-  const P = at(x, y, z, 0, 0, 0, k); const body = [[0.9, 0.05, 0.02, 0.02], [0.86, 0.12, 0.1, 0.03], [0.78, 0.15, 0.13, 0.04], [0.6, 0.15, 0.115, 0.06], [0.38, 0.17, 0.13, 0.09], [0.2, 0.19, 0.17, 0.07], [0.02, 0.23, 0.235, 0.0], [-0.16, 0.215, 0.215, -0.03], [-0.34, 0.21, 0.19, -0.03], [-0.52, 0.225, 0.255, -0.01], [-0.64, 0.19, 0.22, 0.0], [-0.72, 0.15, 0.165, 0.01], [-0.84, 0.15, 0.19, 0.02], [-0.96, 0.13, 0.155, 0.02], [-1.03, 0.08, 0.08, 0.02], [-1.05, 0.03, 0.02, 0.02]];
-  m.loft('cloth', body.map(([c, w, h, o], j) => { const r = hump((a, b, q) => P(a, b, q), c, w + 0.04, h, 0, { x0: o, n: 22, e: 0.95 }); return r.map((p, i) => [p[0] + 0.006 * Math.sin(i * 1.7 + j * 2.3), p[1] + 0.005 * Math.sin(i * 2.9 + j), p[2]]); }), { sh, ends: '01' });
-}
 
 // ───────────────────────── on a hook ─────────────────────────
 // A winter coat. y is the hook. Its back's to the wall, which is behind it at local z = 0.

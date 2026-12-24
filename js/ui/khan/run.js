@@ -13,6 +13,8 @@ import { snd } from './snd.js';
 import { stage, LOOKS } from './nights.js';
 import { still } from './shimmer.js';
 import { mesh, person } from './places.js';
+import { breakUp, TRACK } from './cable.js';
+import { hang } from './walk.js';
 import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, gentle, wrap, clamp, ease, loud } from './view.js';
 
 // ───────────────────────── the course ─────────────────────────
@@ -94,7 +96,7 @@ export function runWidget(io, spec) {
     document.addEventListener('keyup', up); window.addEventListener('blur', blur); V.onEnd(() => { document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); });
     const keys = keysLine(coarse() ? [['▲', 'run faster'], ['▼', 'slow down'], ['', 'Drag to look around']] : [['W', 'run faster'], ['S', 'slow down'], ['SPACE', 'look back'], ['mouse', 'look']]);
     root.append(V.box, call, S.el, keys, h('div.k3-btns', lookB, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    snd.ready('hoof', ...(soft ? [] : ['hit', 'glitch'])); G.warm(scene); P.open(0); drone.set('empty', 3);
+    snd.ready('hoof', ...(soft ? [] : ['scream'])); G.warm(scene); P.open(0); drone.set('empty', 3);
 
     // What the speaker says: a list for each part of the course, one line after the other.
     const lines = []; let nextLine = 0; const comm = (list) => { lines.push(...list); };
@@ -103,14 +105,17 @@ export function runWidget(io, spec) {
     const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); io.record({ s: 'sys', t: spec.name }); resolve({ looks, waits: beside ? 2 : slowed > 1.5 ? 1 : 0, met: false, ...res }); };
     const past = async () => { if (busy) return; busy = true; await sleep(2600); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({}); };
 
-    // She looked once too often. When she faces forward again, there's somebody there.
+    // She looked once too often. When she faces forward again there's somebody there, and the game hangs. Then it
+    // comes back, and she isn't over there any more.
     const met = async () => {
-      if (busy || over) return; busy = true; C.walk = C.look = false; C.release(); S.clear(); call.classList.remove('on'); lines.length = 0; const yaw = onTrack(s).yaw; const t0 = performance.now(); const h0 = head;
-      if (soft) { const p = onTrack(s + 24, lat); her.face = [p.x, 0, p.z]; her.on = true; play = () => { v *= 0.95; head *= 0.9; }; S.say('She’s in front of you.'); await sleep(2800); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: true }); return; }
-      const put = (d) => { cam.yaw = wrap(yaw + head); const [a, b] = [Math.sin(cam.yaw), -Math.cos(cam.yaw)]; her.face = [cam.x + a * d, 0, cam.z + b * d]; her.on = true; };
-      loud(0.01); drone.cut(); v = 0; snd.play('hit', { v: 0.85 }); snd.play('glitch', { v: 0.45, at: 0.04 }); snd.scream(0.8, 0.42);
-      play = (now) => { const k = (now - t0) / 1000; head = h0 * Math.max(0, 1 - k * 7); put(clamp(1.05 - k * 0.9, 0.46, 1.05)); cam.pitch = calm ? 0 : 0.05 + 0.55 * ease((k - 0.25) / 0.5); if (!calm) { cam.roll = 0.16 * Math.sin(k * 41) * Math.max(0, 1 - k * 1.5); cam.y = 1.5 - 1.05 * ease((k - 0.28) / 0.45); G.fx.tear = 0.5 * Math.max(0, 1 - k * 1.3); } };
-      await sleep(820); if (over || !V.alive) return; root.classList.add('k3-black', 'k3-now'); await sleep(1700); finish({ met: true });
+      if (busy || over) return; busy = true; C.walk = C.look = false; C.release(); lines.length = 0; said = 1e12; const yaw = onTrack(s).yaw;
+      if (soft) { S.clear(); call.classList.remove('on'); const p = onTrack(s + 24, lat); her.face = [p.x, 0, p.z]; her.on = true; play = () => { v *= 0.95; head *= 0.9; }; S.say('She’s in front of you.'); await sleep(2800); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: true }); return; }
+      const put = (d) => { cam.yaw = yaw; cam.pitch = cam.roll = 0; her.face = [cam.x + Math.sin(yaw) * d, 0, cam.z - Math.cos(yaw) * d]; her.on = true; G.frame(scene, performance.now()); };
+      head = 0; v = 0; play = () => {}; put(3.4); loud(0.01); drone.cut(); const go = hang(V);
+      snd.stuck(1.5, 'track'); await sleep(1500); go(); if (over || !V.alive) return;
+      snd.scream('track', { v: 0.75, secs: calm ? 0 : 0.86 });
+      if (calm) { V.box.querySelector('.k3-hung')?.remove(); put(1); await sleep(1100); root.classList.add('k3-black', 'k3-now'); await sleep(1500); } else { await breakUp(document.getElementById('frame') || root, TRACK, { source: V.cv, begin: (s) => put(s.d), hold: 1.6 }); }
+      finish({ met: true });
     };
 
     // Whoever's behind her. Nobody sees them running.

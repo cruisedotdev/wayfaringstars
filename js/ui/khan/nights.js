@@ -9,6 +9,8 @@ import { knows } from './knows.js';
 import { outside } from './outside.js';
 import { wrong } from './wrong.js';
 import { picture } from './picture.js';
+import { still } from './shimmer.js';
+import { breakUp, TRACK } from './cable.js';
 import { SLOTS } from '../store.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -146,8 +148,12 @@ export async function raceWidget(io, spec) {
       looks += 1; mute = true; say(LOOKS[looks - 1], 'you'); gap = [9, 4, 1, 0][looks - 1]; draw(); await sleep(2200); mute = false;
       if (looks < 4) continue;
       // …until she isn't behind you.
-      drone.cut(); mute = true; at = 0; clearInterval(run); clear(root); const p = picture('behind', 'cover'); p.full(); await sleep(700); if (!gentle()) snd.play('hit', { v: 0.6 });
-      const el = h('div.kh-scare', { 'aria-hidden': 'true' }, p.el); document.getElementById('frame')?.append(el); await sleep(gentle() ? 1800 : 700); el.remove(); await sleep(1100); clear(io.stage); io.record({ s: 'sys', t: spec.name });
+      drone.cut(); mute = true; at = 0; clearInterval(run); const p = picture('behind', 'cover'); p.full(); const frame = document.getElementById('frame') || root;
+      if (gentle() || still()) { clear(root); await sleep(700); const el = h('div.kh-scare', { 'aria-hidden': 'true' }, p.el); frame.append(el); await sleep(1800); el.remove(); await sleep(1100); } else {
+        document.body.classList.add('kw-hang'); snd.stuck(1.5, 'track'); await sleep(1500); document.body.classList.remove('kw-hang'); if (!root.isConnected) return { looks, waits };
+        snd.scream('track', { v: 0.75, secs: 0.86 }); await breakUp(frame, TRACK, { source: p.el, hold: 1.6 });
+      }
+      clear(io.stage); io.record({ s: 'sys', t: spec.name });
       return { looks, waits: 0, met: true };
     }
   }
