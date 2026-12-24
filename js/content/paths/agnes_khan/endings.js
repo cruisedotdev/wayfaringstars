@@ -54,8 +54,8 @@ const FIRST = {
       ['flora: I’d like to thank my family.', 'She’s smiling, and she stops smiling.', 'flora: Not all of it.']),
     after: feels(
       ['She’s got mud up to her waist, and she hugs you anyway, and you get mud all down your good del.', 'flora: You horrible girl. I’m so tired! Can I stop now?', 'player: You may stop.', 'flora: Oh, good.', 'She goes to sleep in the taxi with her head on your shoulder. She’s got a gray hair now. You didn’t think that people got those from running.'],
-      ['She’s in the greenhouse. Most of what was in it has died, because she hasn’t been in here since the spring.', 'flora: I missed the peonies.', 'player: You are the best in the world!', 'flora: Mhm. They only do it for a week.'],
-      ['She’s in the greenhouse with the lights off. Everything in it is brown. She hasn’t been in to water it since you started on her.', 'flora: I used to feel sorry for you. Did you know that? I used to lie awake.', 'player: And now you are first!', 'flora: And now I don’t feel anything about you at all, Khan. I didn’t know I could do that. Could you close the door when you go?']),
+      ['She’s in the greenhouse. There’s nothing in it any more. She gave the plants away one by one, because she didn’t have the time to water them.', 'flora: I missed the peonies.', 'player: You are the best in the world!', 'flora: Mhm. They only do it for a week.'],
+      ['She’s in the greenhouse with the lights off. It’s been empty for so long that it doesn’t smell of anything.', 'flora: I used to feel sorry for you. Did you know that? I used to lie awake.', 'player: And now you are first!', 'flora: And now I don’t feel anything about you at all, Khan. I didn’t know I could do that. Could you close the door when you go?']),
   },
   caviar: {
     mic: feels(

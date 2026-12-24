@@ -26,6 +26,8 @@ export function pickFresh(game, key, list, ctx = game.ctx()) {
   k.used[key] = [...used, id(x)].slice(-60);
   return x;
 }
+// One version of a push: a list of beats, or { when, beats } for one that needs something to be true.
+const versionOf = (x) => (x && !Array.isArray(x) && typeof x === 'object' && x.beats ? x.beats : x);
 const textOf = (x) => (typeof x === 'string' ? x : x?.text);
 
 // An event from a pool, played inside this scene (no labels or gotos in those). → beats, or null
@@ -158,7 +160,7 @@ export function pushBeats(ctx, texts) {
           text: m.label, req: m.req,
           hint: [HINT[m.level], m.sore ? 'sore spot' : null, worn ? 'she’s used to it' : null].filter(Boolean).join(' · '),
           ...(lit ? { tag: '..!', tagTone: 'eejee' } : {}),
-          then: () => [pickFresh(game, `push.${id}.${m.id}`, m.beats, ctx), { do: pushHit(game, id, m) }, m.after ? m.after : null],
+          then: () => [versionOf(pickFresh(game, `push.${id}.${m.id}`, m.beats, ctx)), { do: pushHit(game, id, m) }, m.after ? m.after : null],
         };
       }),
       { text: 'Not today', then: ['You turn around and go home.', { do: { m: { heresy: 2 } } }] },
