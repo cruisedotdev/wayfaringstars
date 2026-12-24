@@ -145,7 +145,7 @@ export function orders(game, region) {
   if (there) {
     out.push({ id: 'preach', label: 'Preach', desc: `Faith up · ${Math.round(p * 100)}% to win the crowd` });
     out.push({ id: 'convert', label: 'Win over someone who matters', desc: 'Faith up, watch down · costs nothing but the day' });
-    if (st) out.push({ id: 'fall', label: `Bring down ${st.name}`, desc: st.ok ? 'They fall' : `Needs faith ${st.need} here`, locked: !st.ok, big: true });
+    if (st) out.push({ id: 'fall', label: `Bring down ${st.name}`, desc: st.ok ? 'They fall · danger up' : `Needs faith ${st.need} here`, locked: !st.ok, big: true });
     else out.push({ id: 'strike', label: 'Strike', desc: 'Breaks their watch · danger up' });
   }
   out.push({ id: 'low', label: 'Lie low', desc: 'Danger down' });
@@ -170,8 +170,8 @@ function carry(game, region, order) {
     }
     case 'convert': add(region, rng.int(8, 12)); see(region, -10); return { pool: 'war:convert' };
     case 'strike': add(region, 3); see(region, -34); w.danger = clamp(w.danger + 9, 0, 100); return { pool: 'war:strike' };
-    case 'fall': return { event: strikeReady(w, region)?.event };
-    default: w.at = back; w.danger = clamp(w.danger - 17, 0, 100); for (const r of REGIONS) see(r.id, -5); return { pool: 'war:hide' };
+    case 'fall': w.danger = clamp(w.danger + 8, 0, 100); return { event: strikeReady(w, region)?.event };
+    default: w.at = back; w.danger = clamp(w.danger - 18, 0, 100); for (const r of REGIONS) see(r.id, -5); return { pool: 'war:hide' };
   }
 }
 // What happens on its own after her order: word travels, people start watching, and they look for her.
@@ -180,12 +180,12 @@ function spread(game) {
   const next = { ...w.faith };
   for (const r of REGIONS) {
     const pull = r.near.reduce((a, n) => a + Math.max(0, w.faith[n] - w.faith[r.id]), 0);
-    next[r.id] = clamp(w.faith[r.id] + 0.5 + w.faith[r.id] * 0.022 + pull * 0.02 - (w.watch[r.id] > 55 ? 2 : 0), 0, 100);
+    next[r.id] = clamp(w.faith[r.id] + 0.4 + w.faith[r.id] * 0.017 + pull * 0.018 - (w.watch[r.id] > 55 ? 2 : 0), 0, 100);
     w.watch[r.id] = clamp(w.watch[r.id] + (w.faith[r.id] > 25 ? 1.2 : 0.2), 0, 100);
   }
   w.faith = next;
   const standing = 4 - Object.keys(w.falls).length;
-  w.danger = clamp(w.danger + 0.8 + standing * 0.55 + w.watch[w.at] * 0.055, 0, 100);
+  w.danger = clamp(w.danger + 1.1 + standing * 0.75 + w.watch[w.at] * 0.07, 0, 100);
 }
 
 function finish(game, how) {

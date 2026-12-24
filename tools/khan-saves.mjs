@@ -18,6 +18,8 @@ import { BotIO, mulberry } from './bot.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'saves', 'khan');
 const content = buildContent();
+// The yearly review can't throw these runs out of the Program, so the graduation and the saves after it exist.
+content.paths.agnes_khan.noProgramReview = true;
 const PROLOGUE = content.paths.agnes_khan.prologue.length;
 const at = (s, year, turn) => s.time.phase !== 'pre' && s.time.year === year && s.time.turn === turn;
 const from = (s, year, turn) => s.time.phase !== 'pre' && (s.time.year - year) * 24 + s.time.turn - turn >= 0;
@@ -43,7 +45,6 @@ export const RUNS = [
       tweak: (s) => { bond(s, 'luft', null, 80); push(s, 'luft', { strain: 96, broke: 0 }); s.flags.oathOut = false; s.flags.oathLost = false; calm(s); } },
     { file: '14-second-break', note: 'She came back once. She’s about to break again, and that time she doesn’t come back.', when: (s) => at(s, 2004, 14) && !s.flags.oathOut,
       tweak: (s) => { bond(s, 'luft', null, 88); push(s, 'luft', { strain: 96, broke: 1 }); s.flags.oathBroken = 1; s.flags.oathOut = false; s.flags.oathLost = false; calm(s); } },
-    { file: '19-2004-12-graduation', note: 'Early December 2004: the last weeks, graduation, and where you go after it.', when: (s) => at(s, 2004, 22) && s.time.phase === 'program' },
   ] },
   { name: 'rank', seed: 42021, bot: { strong: true, oath: 'flight', god: 'byerley' }, guard: true, saves: [
     { file: '15-darley-nearly-chosen', note: 'The red light at 97. One more dream with her, and what she wants from you after that.', when: (s) => at(s, 2004, 8), tweak: (s) => { s.m.gDarley = 97; s.m.gGodolphin = 30; s.m.gByerley = 30; calm(s); } },
@@ -53,8 +54,11 @@ export const RUNS = [
     { file: '20-expelled', note: 'What you did to people has a file with your name on it. This turn, the Director. Then expulsion, and the church.', when: (s) => at(s, 2004, 13),
       tweak: (s) => { s.flags.trouble = 92; s.flags.cruelties = Math.max(9, s.flags.cruelties || 0); s.m.standing = -80; s.unguarded = true; } },
     { file: '21-one-win-from-no1', note: 'Your rival’s number 2 in the world, and she’s racing. The next good result ends the run (Canon).', when: (s) => from(s, 2004, 16) && s.flags.oathRank <= 3 && s.flags.oathRank > 1 && !s.flags.oathOut },
+  ] },
+  { name: 'late', seed: 97003, bot: { strong: true, oath: 'flora', god: 'byerley' }, guard: true, hold: () => false, saves: [
+    { file: '19-2004-12-graduation', note: 'Early December 2004: the last weeks, graduation, and where you go after it.', when: (s) => at(s, 2004, 22) && s.time.phase === 'program' },
     { file: '32-2005-10-last-months', note: 'Early October 2005, and nobody’s first yet. Three months to the last day.', when: (s) => at(s, 2005, 18), tweak: (s) => { calm(s); } },
-    { file: '33-2005-12-the-last-day', note: 'Late December 2005, the last day. No canon, no war: the rite (Offerance), unless a goddess has chosen you.', when: (s) => at(s, 2005, 23) },
+    { file: '33-2005-12-the-last-day', note: 'Late December 2005, the last day. No canon, no war: the rite (Offerance), unless a goddess has chosen you.', when: (s) => at(s, 2005, 23), tweak: (s) => { for (const g of ['gDarley', 'gGodolphin', 'gByerley']) s.m[g] = Math.min(s.m[g], 90); } },
   ] },
   { name: 'zange', seed: 53077, bot: { strong: true, oath: 'caviar', god: 'godolphin' }, guard: true, zange: 'win', saves: [
     { file: '07-2003-zange-interrogation', note: 'Zange’s in the room by the river. One hard Charisma check, and you only get it once.', when: (s, g) => s.flags.zSeen && from(s, 2003, 8) && !s.flags.zWithKhan && at(s, 2003, 13), tweak: calm },
@@ -69,9 +73,9 @@ export const RUNS = [
   { name: 'war', seed: 75011, bot: { strong: true, oath: 'luft', god: 'darley' }, guard: true, war: true, saves: [
     { file: '22-war-start', note: 'The Holy War, first turn: the war map. Pick a place, and give one order a turn.', when: (s) => s.flags.war && s.kh.war },
     { file: '23-war-the-judging', note: 'Three months in. The first of the people closest to you is waiting to be judged. Go to her.', when: (s) => s.flags.war && from(s, 2005, 0) },
-    { file: '24-war-one-house-left', note: 'Three of the four houses have fallen, and the last one’s ready. Strike.', when: (s) => s.flags.war && from(s, 2005, 9),
-      tweak: (s, M) => { const w = s.kh.war; for (const h of ['agnes', 'tracen', 'versailles']) { w.falls[h] = s.absTurn - 1; s.flags[`fell_${h}`] = true; } delete w.falls.bayern; delete s.flags.fell_bayern; w.faith.bavaria = 80; w.at = 'bavaria'; w.danger = 20; s.flags.warFell = 3; } },
-    { file: '25-war-high-danger', note: 'They’re at the door (danger 96). One more loud order and it’s over, unless you hide.', when: (s) => s.flags.war && from(s, 2005, 10), tweak: (s) => { s.kh.war.danger = 96; s.flags.warDanger = 96; } },
+    { file: '24-war-one-house-left', note: 'Three of the four houses have fallen, and the last one’s ready. Strike.', when: (s) => s.flags.war && from(s, 2005, 4),
+      tweak: (s) => { const w = s.kh.war; for (const h of ['agnes', 'tracen', 'versailles']) { w.falls[h] = s.absTurn - 1; s.flags[`fell_${h}`] = true; } delete w.falls.bayern; delete s.flags.fell_bayern; w.faith.bavaria = 80; w.at = 'bavaria'; w.danger = 20; s.flags.warFell = 3; } },
+    { file: '25-war-high-danger', note: 'They’re at the door (danger 96). One more loud order and it’s over, unless you hide.', when: (s) => s.flags.war && from(s, 2005, 3), tweak: (s) => { s.kh.war.danger = 96; s.flags.warDanger = 96; } },
   ] },
   { name: 'horror', seed: 86017, bot: { strong: true, oath: 'caviar', god: 'byerley' }, guard: true, saves: [
     { file: '26-heresy-warning', note: 'Heresy at 85: the last warning, this turn.', when: (s) => at(s, 2004, 3), tweak: (s) => { s.m.heresy = 86; s.unguarded = true; } },
@@ -140,11 +144,38 @@ async function play(run) {
   return out;
 }
 
+const README = `# Khan test saves
+
+Start-of-turn saves along Agnes Khan's career, for testing. Each one plays its turn from the top when it
+loads, and a toast says which save it is.
+
+**Load one:** title screen → IMPORT → SAVES → choose the \`.wfs\` file → pick a slot. Add \`?dev\` to the URL
+for the dev panel (backtick key).
+
+The bot played these runs and made most of the story choices at random. They're kept alive on purpose: Heresy
+is held under 35, nobody fails the yearly review, and the bullying doesn't get her expelled, except where the
+save is about that. Most are nudged so the thing they test is one click away. They're for testing scenes, not
+the balance.
+
+Rebuild them (and this table) after content changes with \`node tools/khan-saves.mjs\`.
+
+| Save | Date | What to test | State |
+|---|---|---|---|
+`;
 const only = (process.argv.find((a) => a.startsWith('--run=')) || '').split('=')[1];
 if (!only) {
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (/^\d\d-.*\.wfs$/.test(f)) unlinkSync(join(OUT, f));
-  await Promise.all(RUNS.map((r) => new Promise((ok) => spawn(process.execPath, [fileURLToPath(import.meta.url), `--run=${r.name}`], { stdio: 'inherit' }).on('close', (c) => { if (c) process.exitCode = 1; ok(); }))));
+  const rows = [];
+  await Promise.all(RUNS.map((r) => new Promise((ok) => {
+    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), `--run=${r.name}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let out = '';
+    c.stdout.on('data', (d) => { out += d; });
+    c.on('close', (code) => { if (code) process.exitCode = 1; for (const l of out.split('\n')) { if (l.startsWith('ROW ')) rows.push(JSON.parse(l.slice(4))); else if (l.trim()) console.log(l); } ok(); });
+  })));
+  rows.sort((a, b) => a.file.localeCompare(b.file));
+  for (const x of rows) console.log(`${x.file}.wfs  ${x.date}  ${x.state}  ${x.kb} KB`);
+  writeFileSync(join(OUT, 'README.md'), README + rows.map((x) => `| ${x.file} | ${x.date} | ${x.note} | ${x.state} |`).join('\n') + '\n');
 } else {
   mkdirSync(OUT, { recursive: true });
   const run = RUNS.find((r) => r.name === only);
@@ -152,6 +183,7 @@ if (!only) {
     const code = 'WS1:' + gzipSync(Buffer.from(JSON.stringify(sv.state))).toString('base64');
     writeFileSync(join(OUT, `${sv.file}.wfs`), code);
     const s = sv.state;
-    console.log(`${sv.file}.wfs  ${sv.date}  oath ${s.flags.oath || '-'} #${s.flags.oathRank ?? '-'}  heresy ${Math.round(s.m.heresy)}  ${Math.round(code.length / 1024)} KB`);
+    const state = [s.flags.oath ? `oath ${s.flags.oath}${s.flags.oathRank ? ` #${s.flags.oathRank}` : ''}` : null, `Heresy ${Math.round(s.m.heresy)}`, s.flags.war ? `war, danger ${Math.round(s.kh.war.danger)}` : null, s.flags.horror ? `night ${(s.kh.hor?.night ?? 0) + 1}` : null].filter(Boolean).join(', ');
+    console.log(`ROW ${JSON.stringify({ file: sv.file, date: sv.date, note: sv.note, state, kb: Math.round(code.length / 1024) })}`);
   }
 }
