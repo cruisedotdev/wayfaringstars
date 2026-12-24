@@ -36,7 +36,7 @@ export // The horror, one save for each night (docs/khan/HORROR2.md 4).
 const NIGHTS = [
   'The horror, night 1: your room, the first tape, and something to read. Leave the tab while it’s playing. Let a question run out.',
   'Night 2: your room again, the second tape, and two mails.',
-  'Night 3: somebody’s in the other bed. The third tape, and its correction: listen to what she says and read what’s written. Then a visit.',
+  'Night 3: the third tape, and its correction: listen to what she says and read what’s written. Then a visit.',
   'A normal day with three invitations in it, and then night 4: somebody else’s career. Your own saves are in the list.',
   'Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds.',
   'Night 6: a race that you run yourself, with somebody behind you. Look back four times, or don’t look and slow down until she catches up.',
@@ -110,11 +110,11 @@ const RUNS = [
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
       tweak: i === 13 ? (s) => { kept(s); s.kh.hor.given.push('flight'); s.bonds.flight.bond = Math.min(s.bonds.flight.bond, 20); } : i ? kept : horror,
     })),
-    { file: '29-horror-the-door-good', note: 'The last night, with everything done right: you read three people right, passed the tapes, posted the letter and turned around. Five questions.', when: (s) => s.kh?.hor?.night === 14,
+    { file: '29-horror-the-door-good', note: 'The last night, with everything done right: you read three people right, passed the tapes, posted the letter and turned around. Seven questions, and one of the three visitors is real. Open the door to her for Clairvoyance.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 3, quiz: 6, caught: 0, truth: true, answered: true, letter: true, given: s.kh.hor.given.filter((x) => !['letters', 'photo', 'rosary', 'drum', 'labels'].includes(x)) }); } },
-    { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and your label maker and four of your questions are on the table. One page left in the notebook, and only the time to ask about.', when: (s) => s.kh?.hor?.night === 14,
+    { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and your label maker and four of your questions are on the table. Three pages left in the notebook, and only the time to ask about. Open the door to the wrong one to see the black.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 0, quiz: 0, caught: 1, truth: false, answered: false, given: ['letters', 'photo', 'rosary', 'drum', 'labels'] }); } },
-    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies.', when: (s) => s.kh?.hor?.night === 14,
+    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies. Send all three away and wait.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { for (const id of Object.keys(s.bonds)) s.bonds[id].bond = Math.min(s.bonds[id].bond, 20); s.flags.love = s.flags.love && null; } },
   ] },
 ];

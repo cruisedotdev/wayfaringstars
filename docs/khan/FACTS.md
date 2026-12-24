@@ -63,7 +63,9 @@ Written from the finished files (Dec 23 2026). Where two files disagree, the pro
 - **The house and the church** (nights 13 and 14): her legs take her into the house by themselves and the door shuts. The church is standing there with nothing wrong with it, and it only burns in the picture.
 - **Four days** between the nights: a Thursday where people say the same line, a Sunday where nothing's wrong, a Wednesday (before night 12) where a black rectangle is having lunch as Khan at the Agnes table and nobody can see her, and a Friday with black bars where a name should be (only if a friend's name has been given).
 - People in the horror are one flat black rectangle that covers them. They make no sound, and everything goes quiet near them.
-- What's under the door in the room on the last night is only the corridor's light. The goddesses are never seen.
+- **The last night** (night 15): three people come to her door, one at a time, and one at most is real. One of the other two is doing the real one's voice. Somebody real can be heard walking up and walking away. What's under the door is the corridor's light and a pair of feet that don't move. The goddesses are never seen: if she opens it to the wrong one there's only black, and it comes in and eats her. If she sends all three away, they come in wearing her own boots.
+- **What Eejee means** (Clairvoyance only): it's Mongolian for Mom (ээжээ), and Khan hears it when a doctor asks her. Emee had known since February 1992, when Khan stood in the ger and said it to the wall. No other scene may bring it up.
+- **Clairvoyance**: whoever came to the door is asleep in the chair by the hospital bed in Fuchū. In spring 2006 Khan tells Emee what her mother said (Emee asked in 1992, `pro_emee`), and she goes to church where the church was. When Khan's mother was nine she broke her arm falling off a goat and said that was Emee's fault.
 ## The church in Fuchū
 - Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
 ## Zange

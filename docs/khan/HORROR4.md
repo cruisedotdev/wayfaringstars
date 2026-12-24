@@ -1,7 +1,8 @@
 # The horror, fourth pass
 
 Soup's edits of Dec 24 2026, and the answers given to two rounds of questions. Settled: don't re-ask.
-Where this and `HORROR3.md` disagree, this one wins. Everything in `HORROR2.md` §3 (the limits) still holds.
+Where this and `HORROR3.md` disagree, this one wins. **There was a fifth pass after it, `HORROR5.md`, and that one wins
+over this** (the tape's screen, the scares, the last night's door, Clairvoyance). Everything in `HORROR2.md` §3 (the limits) still holds.
 
 ## 1. Asked for
 - The moan gone completely. (It was the made-up `creak`: about the pitch of a voice, ringing like a vowel.)
