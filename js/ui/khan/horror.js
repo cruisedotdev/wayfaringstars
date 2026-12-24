@@ -203,7 +203,7 @@ function quotaWidget(io, spec) {
 // ───────────────────────── the village ─────────────────────────
 const DIR = { n: [0, -1, 'North'], w: [-1, 0, 'West'], e: [1, 0, 'East'], s: [0, 1, 'South'] };
 const HINT = {
-  well: ['Something’s creaking', 'a rope, under a weight'], ger: ['There’s a light', 'a small one, low down'], church: ['You’re being pulled', 'by the sleeve'],
+  pump: ['Something’s creaking', 'a handle, going up and down'], house: ['There’s a light', 'a small one, low down'], church: ['You’re being pulled', 'by the sleeve'],
 };
 function villageWidget(io, spec) {
   return new Promise((resolve) => {

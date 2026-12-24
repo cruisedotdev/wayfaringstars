@@ -43,7 +43,7 @@ export const VOICE = {
       hello: '“Khan, it’s Lüft. I came all this way for you. Open the door.”',
       eat: '“You’re the one who hasn’t eaten. You must be so tired.”',
       met: '“Room 214, the fifth of January. You had fasted for three days and you said that Eejee told you I’d be late.”',
-      village: '“They came in trucks and you hid, and it wasn’t your fault. Open the door.”',
+      village: '“There were three trucks, and you stayed in the box like your father told you to. It wasn’t your fault. Open the door.”',
       want: '“Nothing. I only want you to stop being sad.”',
     },
     given: 'You see Lüft on the stairs two days later, or you see her coat. She goes past you with her eyes on the steps. You say her name and she keeps walking.',
@@ -91,7 +91,7 @@ export const VOICE = {
   flight: {
     mail: {
       real: 'you still have my soldering iron. i need it by friday. what is wrong with you, flora says you don’t pick up',
-      copy: 'I remember when you were four, Khan. The frog. I was so happy that somebody had come to play with me. I have never told you that.',
+      copy: 'I remember when you were four, Khan. I watched you from the stairs. I was so happy that somebody had come to play with me. I have never told you that.',
     },
     back: 'friday. i mean it. eat a vegetable',
     visit: [
@@ -112,15 +112,15 @@ export const VOICE = {
     door: {
       hello: '“It is Flight! Open this door! My fingers are going to fall off!”',
       eat: '“Half an onigiri. The other half is in this pocket. It has lint on it.”',
-      met: '“You came to our house and you ate my frog. No. You put it in your mouth. You were three. Four! You were four.”',
+      met: '“You came to our house and you bit my sister! You were three. No! Four! You were four.”',
       village: { real: '“What about your village? Did something happen there? Khan, what happened there?”', told: '“That you were six and they burned it. You told me, so why the hell are you asking me?”' },
       want: '“My soldering iron! And I want you to come out, you idiot!”',
     },
     copy: {
       hello: '“It’s Flight. I walked here in the cold because I love you. Open the door.”',
       eat: '“That doesn’t matter now, little lamb. Have you slept?”',
-      met: '“You were four years and two months old, and you held the frog in both hands. I’ve kept that day my whole life.”',
-      village: '“Three trucks. You could hear the dogs first. You’ve been so brave.”',
+      met: '“You were four, and you had the frog in both hands. I was watching you from the stairs. I’ve kept that day my entire life.”',
+      village: '“The lights went along the wall over your bed, and then they stopped. You’ve been so brave.”',
       want: '“Only for you to be happy.”',
     },
     given: 'You walk past the workshop and the light’s on. Flight is at the bench with her back to the window. You knock on the glass and she turns the radio up.',
@@ -129,7 +129,7 @@ export const VOICE = {
   flora: {
     mail: {
       real: 'Khan!! You missed Sunday again and I made way too many buuz and they fell apart, I think I did the dough wrong?? Can you please come and show me :(',
-      copy: 'My sweet Khan. I still remember fetching you from the airport. You had one bag and you didn’t cry once. I was so proud of you.',
+      copy: 'My sweet Khan. I still have the letter that you wrote me when you were thirteen. I wrote you nine pages back, and I meant every one of them.',
     },
     back: 'You answered!! Oh my goddess. Okay. Sunday! Bring the big pot, I burned mine!',
     visit: [
@@ -150,15 +150,15 @@ export const VOICE = {
     door: {
       hello: '“Khan, it’s Flora! It’s snowing and I left my gloves on the bus. Can you open up, please?”',
       eat: '“Oh! Um. Toast. And I ate the end of Flight’s curry and I haven’t told her.”',
-      met: '“At Haneda! No, Narita. I held up a sign and I’d spelled your name wrong, and you were so angry about it!”',
+      met: '“You bit me! You were four and you had a toad. Was it a toad? I’ve still got the mark!”',
       village: { real: '“Your village? You always said that it was pretty. Was it not?”', told: '“You told me. Oh, Khan. You were so little. Can I please come in?”' },
       want: '“I want to come in! And I want you to come home, and I’d like some tea.”',
     },
     copy: {
       hello: '“Khan, it’s Flora. You don’t have to be scared any more. Open the door.”',
       eat: '“I’m not hungry. I’m never hungry when I’m with you.”',
-      met: '“Narita, the second of April. I held up a sign, and you said that the goddesses had already told you my name.”',
-      village: '“You hid, lamb, and you were quiet, and you did just as you were told.”',
+      met: '“You were four years old. You’d caught a frog by the pond and I took it away from you, and I’ve been sorry ever since.”',
+      village: '“You got in the box, lamb, and you were so quiet, and you did just as you were told.”',
       want: '“I don’t want anything from you. I never have.”',
     },
     given: 'There’s no soup outside your door on Sunday. You go and look at the Agnes table through the canteen window. They’ve moved up to fill your place, and Flora’s laughing at something.',
@@ -195,7 +195,7 @@ export const VOICE = {
       hello: '“Khan, it’s Caviar. It’s so nice and dark out here. Come out.”',
       eat: '“Shh. Don’t worry about that now.”',
       met: '“In the corridor outside 216, on your eleventh day at Tracen. You were wearing your boots. You were lonely.”',
-      village: '“There was a stove and three statues. You wouldn’t go in when your mother called you. We know, Khan.”',
+      village: '“Your mother asked you if you were coming. We know what you did, Khan.”',
       want: '“Nothing at all. Don’t you want to rest?”',
     },
     given: 'Caviar’s got a new lock on her door. You hear her put the chain on when you go by.',
@@ -243,7 +243,7 @@ export const VOICE = {
 export const EMEE_COPY = {
   hello: '“It’s Emee. I have come a long way, child. Open the door.”',
   eat: '“Eat? You don’t need to eat now. Rest.”',
-  met: '“You came to my ger in the winter with your hair burned, and you didn’t speak until spring.”',
+  met: '“I found you in the snow with your hand frozen to your mother’s coat, and I cut you out of it.”',
   village: '“It was the will of the goddesses, child. All of it was.”',
   want: '“I want you to open the door.”',
 };

@@ -33,7 +33,7 @@ export default {
         'You pour it out. You scrub the bowl until your fingers split, and you fill it again, and you stand there and watch it go gray from the middle.',
         'player: Eejee! Make them stop it!',
         'eejee: ...',
-        'They aren’t by your right hand. They’re over in the corner by the ceiling, where they never go, and the light’s gone a bit greener than it should be.',
+        'They aren’t on your left side. They’re over in the corner by the ceiling, where they never go, and the light’s gone a bit greener than it should be.',
         'They’re really angry with you now. It’s the kind of angry where they’ve stopped talking about it.',
         { prompt: 'It isn’t too late.', choice: [
           { text: 'Fast until they forgive you.', hint: 'Heresy down · Energy and stress worse', do: { m: { heresy: -12, energy: -22, stress: 6 } }, then: [

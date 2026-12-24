@@ -16,48 +16,56 @@ function ground(x, y, line = 74) {
 
 const SCENES = {
   snow: (x, y) => ground(x, y),
-  well(x, y) {
+  pump(x, y) {
     let v = ground(x, y);
     // Footprints, all of them pointing at it.
     for (let i = 0; i < 46; i++) {
-      const a = (i / 46) * Math.PI * 2 + rnd(i, 1) * 0.2; const r = 34 + rnd(i, 2) * 58;
-      if (disc(x, y, 88 + Math.cos(a) * r, 96 + Math.sin(a) * r * 0.42, 2.4, 1.4) < 1) v -= 0.4;
+      const a = (i / 46) * Math.PI * 2 + rnd(i, 1) * 0.2; const r = 30 + rnd(i, 2) * 60;
+      if (disc(x, y, 88 + Math.cos(a) * r, 98 + Math.sin(a) * r * 0.4, 2.4, 1.4) < 1) v -= 0.42;
     }
-    const ring = disc(x, y, 88, 90, 25, 10);
-    if (x > 63 && x < 113 && y > 89 && y < 107 - Math.abs(x - 88) * 0.1) v = 0.3 + (rnd(x >> 2, y >> 2, 4) - 0.5) * 0.3;
-    if (ring < 1) v = ring > 0.72 ? 0.8 : 0.0;
-    // Two posts, a beam with ice hanging off it, and the rope going down at a slant.
-    if ((Math.abs(x - 64) < 2.6 || Math.abs(x - 112) < 2.6) && y > 34 && y < 94) v = 0.62 + (rnd(x, y >> 2, 3) - 0.5) * 0.2;
-    if (y > 32 && y < 38 && x > 56 && x < 120) v = 0.7;
-    if (y >= 38 && y < 38 + rnd(x >> 1, 3, 8) * 9 && x > 60 && x < 116 && (x >> 1) % 3 === 0) v = 0.95;
-    if (Math.abs(x - (80 + (y - 38) * 0.22)) < 0.9 && y > 37 && y < 91) v = 1;
-    if (disc(x, y, 128, 104, 7, 3) < 1) v = 0;             // the bucket, on its side
-    if (x > 121 && x < 136 && y > 104 && y < 113 - Math.abs(x - 128) * 0.25) v = 0.55;
+    if (disc(x, y, 88, 98, 17, 6) < 1) v = 0.88;                                    // ice
+    // The pump: a dark iron post with the snow light down one side of it, or it's lost against the sky.
+    if (Math.abs(x - 88) < 6 && y > 40 && y < 99) v = x < 84 ? 0.9 : 0.06;
+    if (Math.abs(x - 88) < 9 && y > 35 && y < 42) v = y < 37 ? 0.95 : 0.3;           // its cap, with snow on
+    const spout = 56 + (x - 88) * 0.1;
+    if (x >= 94 && x < 114 && Math.abs(y - spout) < 3.4) v = y < spout - 1.4 ? 0.9 : 0.2;
+    if (x > 108 && x < 115 && y > 59 && y < 60 + 26 * (1 - Math.abs(x - 111.5) / 4)) v = 0.96; // the ice off it
+    const arm = 39 + (82 - x) * 0.72;
+    if (x > 52 && x <= 82 && Math.abs(y - arm) < 2.2) v = y < arm ? 0.85 : 0.35;      // its handle
+    const pail = (cx, cy, w, t) => {
+      if (Math.abs(x - cx) < w - (y - cy) * 0.22 && y > cy && y < cy + t) v = 0.08;
+      if (disc(x, y, cx, cy, w + 1, w * 0.34 + 1) < 1) v = 0.95;
+      if (disc(x, y, cx, cy, w - 0.6, w * 0.34 - 0.4) < 1) v = 0.02;
+    };
+    pail(114, 100, 7, 10); pail(62, 104, 7, 10); pail(136, 110, 6, 4); pail(40, 97, 6, 8); pail(92, 115, 6, 4); pail(150, 98, 5, 7);
     return v;
   },
-  ger(x, y) {
+  house(x, y) {
     let v = ground(x, y, 80);
-    const roof = y < 62 && y > 36 && Math.abs(x - 88) < 14 + (y - 36) * 1.55;
-    const wall = y >= 62 && y < 98 && Math.abs(x - 88) < 56;
-    if (roof || wall) v = 0.2 + (rnd(x >> 1, y >> 2, 7) - 0.5) * 0.12 + (Math.abs(y - 78) < 1 ? -0.12 : 0);
-    if (Math.abs(x - 88) < 11 && y > 62 && y < 99) v = 0.96; // the door, with the lamp on behind it
-    if (Math.abs(x - 88) < 9 && y > 84 && y < 88) v = 0.5;   // a table
-    if (disc(x, y, 83, 83, 2.2, 1.6) < 1 || disc(x, y, 88, 83, 2.2, 1.6) < 1 || disc(x, y, 93, 83.4, 1.5, 1.2) < 1) v = 0.1;
-    if (Math.abs(x - 88) < 11 + (y - 98) * 0.9 && y >= 99) v += 0.25;
+    const roof = y < 58 && y > 30 && Math.abs(x - 88) < 8 + (y - 30) * 1.9;
+    const wall = y >= 58 && y < 98 && Math.abs(x - 88) < 52;
+    if (roof) v = 0.42 + (rnd(x >> 1, y >> 1, 7) - 0.5) * 0.14;
+    if (wall) v = 0.17 + (y % 7 < 1 ? -0.1 : 0) + (rnd(x >> 3, Math.floor(y / 7), 7) - 0.5) * 0.08;
+    if (Math.abs(x - 108) < 17 && y > 64 && y < 88) v = 0.97;   // the window, with a lamp on behind it
+    if (Math.abs(x - 108) < 1 && y > 64 && y < 88) v = 0.1;
+    if (Math.abs(x - 108) < 14 && y > 83 && y < 86) v = 0.2;    // a table
+    if (disc(x, y, 114, 83, 5.5, 4.5) < 1 && y < 83) v = 0.3;    // a bowl, upside down
+    if (Math.abs(x - 64) < 9 && y > 62 && y < 99) v = 0.05;     // the door
+    if (Math.abs(x - 108) < 17 + (y - 98) * 0.9 && y >= 99) v += 0.25;
     return v;
   },
+  // The back of it.
   church(x, y) {
-    let v = ground(x, y, 92);
-    const wall = x > 34 && x < 142 && y > 20 && y < 96;
+    let v = ground(x, y, 100);
+    const wall = x > 22 && x < 154 && y > 18 && y < 104;
     if (wall) v = 0.24 + (y % 9 < 1 ? -0.16 : 0) + (rnd(x >> 3, Math.floor(y / 9), 2) - 0.5) * 0.12;
-    if (y > 4 && y <= 20 && Math.abs(x - 88) < 54 + (y - 20) * 2.6) v = 0.14;
-    if (Math.abs(x - 88) < 23 && y > 36 && y < 98) v = 0.5;
-    if (Math.abs(x - 88) < 20 && y > 39 && y < 98) v = 0.0;
-    if (Math.abs(x - 88) < 26 && y >= 98 && y < 103) v = 0.75;
-    // Something in the doorway, further in than it should be.
-    if (disc(x, y, 90, 62, 5.5, 7) < 1) v = 0.13;
-    if (y > 67 && y < 97 && Math.abs(x - 90) < 5 + (y - 67) * 0.16) v = 0.1;
-    if (disc(x, y, 97, 50, 2.6) < 1) v = 0.9;
+    if (y > 2 && y <= 18 && Math.abs(x - 88) < 66 + (y - 18) * 3) v = 0.14;
+    if (Math.abs(x - 88) < 27 && y > 34 && y < 78) v = 0.55;
+    if (Math.abs(x - 88) < 24 && y > 37 && y < 75) v = 0.0;
+    // Something in the window, further in than it should be.
+    if (disc(x, y, 86, 59, 5.5, 7) < 1) v = 0.13;
+    if (y > 64 && y < 75 && Math.abs(x - 86) < 6 + (y - 64) * 0.5) v = 0.1;
+    if (disc(x, y, 97, 47, 2.6) < 1) v = 0.9;
     return v;
   },
   // Right up against the lens.
@@ -90,7 +98,7 @@ const SCENES = {
 
 // → { el, develop(from, to, ms) → Promise, full() }
 export function picture(id, cls = '') {
-  const c = h(`canvas.kh-pic${cls ? '.' + cls : ''}`, { role: 'img', 'aria-label': { well: 'A picture of a well in the snow, with footprints all around it.', ger: 'A picture of a house with a lamp on.', church: 'A picture of a church doorway.', close: 'A woman, very close.', snow: 'A picture of snow.' }[id] || 'A picture.' });
+  const c = h(`canvas.kh-pic${cls ? '.' + cls : ''}`, { role: 'img', 'aria-label': { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.', close: 'A woman, very close.', snow: 'A picture of snow.' }[id] || 'A picture.' });
   c.width = W; c.height = H;
   const g = c.getContext('2d');
   const f = SCENES[id] || SCENES.snow;

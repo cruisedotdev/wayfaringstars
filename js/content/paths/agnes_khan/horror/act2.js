@@ -84,7 +84,7 @@ export const ACT2 = [
         'player: I would like them back now, please.',
         'eejee: ...',
         'player: Eejee. I’m asking nicely.',
-        'You hear yourself say it. You haven’t asked for anything nicely since you were six.',
+        'You hear yourself say it. You can’t remember when you last asked for something nicely.',
       ];
     },
   },
@@ -111,7 +111,7 @@ export const ACT2 = [
           ] },
           { id: 'social', label: 'Socialize', desc: 'Spend time with someone.', beats: [
             { widget: 'names', spec: { title: 'SOCIALIZE', names: ['Eejee', 'Eejee'], text: 'Spend time with someone.', bot: (r) => (r() < 0.5 ? 0 : 1) }, done: (c, i) => (i === 0 ? [
-              'You sit on the canteen steps with the first one. They’re by your right hand, where they’ve always been, and they’re not very bright today.',
+              'You sit on the canteen steps with the first one. They’re down your left side, where they’ve always been, and they’re not very bright today.',
               'eejee: ..?',
               'They want to know if you’ve got your coat.',
               'player: It’s in the stands.',
