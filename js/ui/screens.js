@@ -4,7 +4,6 @@ import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings
 import { recordWall } from './recordwall.js';
 import { keybinds } from './keybinds.js';
 import { isDiscPath, discIdOf, getDisc, listDiscs, importDiscFile, deleteDisc, discEntry, worldForDisc } from './shelf.js';
-import { haunt } from './khan/haunt.js';
 
 // ── title: a drifting glyph nebula, white on black ──
 // Density levels, each with a few glyph variants so the cloud has texture (picked per cell, stable).
@@ -43,15 +42,12 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
-  // Agnes Khan's Psychosis ending leaves something behind on this screen (ui/khan/haunt.js).
-  const logo = haunt.logo();
-  stage.append(h(`div.title${logo.cls}`, sky,
+  stage.append(h('div.title', sky,
     h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.2.0'} · build ${app.build}`)),
-    h('div.logo', h('h1', 'WAYFARING', h('br'), logo.word), h('div.tagline', logo.tagline)),
+    h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
   shootingStars(stage.querySelector('.meteors'), app);
-  haunt.title(stage.querySelector('.title'), { menu, sky });
 
   // Animate the nebula at a low frame rate; stop when the title is gone.
   const seed = Math.floor(Math.random() * 1000);
@@ -194,7 +190,6 @@ export function loadScreen(app) {
           m.ended ? null : btn('LOAD', () => app.continueSlot(n), { cls: 'on' })),
       ] : h('span.dim', 'Empty.'));
     }))));
-  haunt.load(stage);
 }
 
 // ── import: two tabs, Saves (codes and .wfs files into a slot) and Discs (the shelf) ──
@@ -306,7 +301,6 @@ export async function codexScreen(app) {
     }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
-  haunt.codex(document.getElementById('modal-root').lastElementChild);
   return page;
 }
 
@@ -331,7 +325,6 @@ export function settingsScreen(app) {
     keybinds(s, () => { saveSettings(s); applySettings(s); }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
-  haunt.options(document.getElementById('modal-root').lastElementChild);
   return page;
 }
 
@@ -342,6 +335,7 @@ function aboutScreen(app) {
     h('p', 'Main characters are original to the Wayfaring Stars AU. Some Umamusume characters do make it in, though, so pay attention!'),
     h('p.dim', 'Themes: gambling, addiction, violence, grief, family abuse, religious fanaticism, and self-harm.'),
     h('p.dim', 'Font: VT323 by Peter Hull (SIL Open Font License). Code: BSD-3-Clause.'),
+    h('p.dim', 'Music: VHS Dreams by Shane Ivers - https://www.silvermansound.com (CC BY 4.0), shortened. Footsteps in snow: Corsica_S and IgnasD on Freesound (CC0). Breathing: helenavelikaja and dynamique on Freesound (CC0).'),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
 }
@@ -352,7 +346,7 @@ const CHANGELOG = [
     'AGNES KHAN\'S CAREER!!! pray, dream, and make somebody hate you until she\'s the best in the world',
     'the three goddesses, and Eejee, who lights up the button they want you to press',
     'a Holy War with its own map',
-    'a horror route: fourteen nights, tapes with a voice on them, and places you can walk around in. play it on a computer with the sound on (there\'s a "Gentler horror" setting in OPTIONS)',
+    'a horror route: fifteen nights, tapes with a voice on them, and places you can walk around in. play it on a computer with the sound on (there\'s a "Gentler horror" setting in OPTIONS)',
     '11 endings',
   ] },
   { version: '2.1.4', notes: [

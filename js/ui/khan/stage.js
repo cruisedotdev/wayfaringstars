@@ -1,7 +1,7 @@
 // Agnes Khan's stage tricks: what the browser does with a scene's { fx } and { widget } beats
 // (engine/scenes.js), and her ambience. Everything here is undone by stopFx(io): leaving the scene,
-// the career or the page never leaves the game looking wrong, except for what the Psychosis ending
-// leaves behind (ui/khan/haunt.js).
+// the career or the page never leaves the game looking wrong. (What the Psychosis ending leaves behind is
+// inside later careers, in ui/khan/haunt.js.)
 import { h } from '../dom.js';
 import { drone } from './drone.js';
 import { sfx } from '../sfx.js';

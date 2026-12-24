@@ -970,7 +970,6 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .kh-w.empty { max-width: none; padding: 0; }
 .tape-set { border: 1px solid var(--line); padding: 14px; background: #050505; }
 .tape-screen { min-height: min(54vh, 430px); background: #0b1230; color: #cdd6ea; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 26px; position: relative; overflow: hidden; }
-.tape-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 3px); }
 .tape-screen.wrong { background: #1d0b12; color: #e6cfd0; }
 .tape-card { font-family: var(--pixel); font-size: clamp(30px, 5.2vw, 52px); line-height: 1; letter-spacing: 2px; }
 .tape-sub { font-family: var(--pixel); font-size: 23px; }
@@ -1005,12 +1004,6 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .kh-sleeve { width: 110px; height: 110px; background: #050505; font-size: 17px; white-space: normal; }
 .kh-clock { font-size: 40px; line-height: 1; text-align: right; color: var(--hi); }
 .kh-clock:empty { display: none; }
-.kh-voices { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.kh-voice.sel { background: var(--fg); color: var(--bg); }
-.kh-talk { min-height: 190px; font-size: var(--story-fs); }
-.kh-talk p { margin: 0 0 9px; }
-.kh-qs { display: grid; gap: 7px; border-top: 1px solid var(--faint); padding-top: 12px; }
-.kh-qs .btn { text-align: left; }
 .kh-ends { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 @media (max-width: 760px) { .kh-vil { grid-template-columns: 1fr; } }
 /* The tapes: a picture, a caption under it, and a line running out under a question. */
@@ -1030,13 +1023,10 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .tape-screen.off { background: #000; transition: background .5s; }
 .tape-screen.off::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #dfe4ee; animation: tapeOff .45s ease-in forwards; }
 @keyframes tapeOff { to { left: 50%; right: 50%; opacity: 0; } }
-/* A band of bad tracking goes slowly up the picture, and the corners are dark. */
+/* The corners are dark. */
 .tape-pic::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 58%, #000a 100%); }
-.tape-screen::before { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 34px; z-index: 3; pointer-events: none; background: repeating-linear-gradient(to bottom, #ffffff14 0 2px, transparent 2px 5px); backdrop-filter: contrast(1.35) brightness(1.18); animation: tapeTrack 11s linear infinite; }
-@keyframes tapeTrack { 0%, 40% { top: 104%; } 100% { top: -12%; } }
 .tape-as.start { width: auto; grid-auto-flow: column; }
-body.calm .tape-screen::before { animation: none; }
-@media (prefers-reduced-motion: reduce) { .tape-screen::before, .tape-screen.off::before, .kh-pen { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tape-screen.off::before, .kh-pen { animation: none; } }
 /* A title screen doesn't have a top bar, so this one looks like it hasn't. It's still there, and it still works. */
 #frame:has(.kh-w.falsetitle) #topbar { opacity: 0; transition: opacity .2s; }
 #frame:has(.kh-w.falsetitle) #topbar:is(:hover, :focus-within) { opacity: 1; }
@@ -1049,7 +1039,7 @@ body.calm .tape-screen::before { animation: none; }
 .kh-19 { color: var(--dim); }
 /* The mirror. */
 .kh-w.mirror { max-width: 520px; padding-top: 5vh; }
-.kh-glass { height: min(56vh, 520px); border: 3px double var(--faint); background: linear-gradient(118deg, #050505 0 34%, #0d0d0d 35% 40%, #060606 41% 62%, #0b0b0b 63% 66%, #040404 67%); position: relative; overflow: hidden; }
+.kh-glass { height: min(56vh, 520px); border: 1px solid var(--faint); background: #0a0a0a; position: relative; overflow: hidden; }
 .kh-glass i { position: absolute; inset: 0; background: #cfcfcf; opacity: 0; }
 .kh-glass.on i { opacity: .8; }
 /* The letter. The typing goes into a box that can't be seen, and comes out as something else. */
@@ -1071,8 +1061,6 @@ body.calm .tape-screen::before { animation: none; }
 .btn.kh-pressed { background: var(--fg); color: var(--bg); }
 .btn.kh-pressed * { color: var(--bg); }
 
-/* the title after Psychosis, until Clairvoyance */
-.title.lights .logo .tagline { color: #fff07a; }
 
 body.calm .btn.eejee, body.gentle.khan-horror .btn.eejee { animation: none; }
 body.calm .ee-edge.go, body.calm .god-glow { animation: none; opacity: .6; }
@@ -1092,26 +1080,18 @@ body.kw-nofont #frame, body.kw-nofont #frame .btn, body.kw-nofont #frame .wt { f
 body.kw-nolines #frame .win, body.kw-nolines #frame .btn { border-color: transparent; }
 body.kw-nocursor, body.kw-nocursor * { cursor: none !important; }
 /* What Psychosis leaves behind. */
-.kw-light { position: absolute; z-index: 0; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fffbe0 0 22%, #fff07a 40%, #fff07a55 60%, transparent 72%); box-shadow: 0 0 18px 5px #fff07a44; opacity: 0; transition: opacity 3s; }
-.kw-light.on { opacity: .9; }
-.kw-word { position: absolute; z-index: 0; font-size: 13px; line-height: 13px; background: var(--bg); color: var(--dim); white-space: pre; pointer-events: none; user-select: none; opacity: 0; transition: opacity 1.6s; }
-.kw-word.on { opacity: 1; }
 .kw-lamp { position: absolute; right: 12px; bottom: 10px; width: 9px; height: 12px; background: #fff07a; box-shadow: 0 0 12px 2px #fff07a66; outline: 1px solid #000; pointer-events: none; opacity: 0; transition: opacity 2s; }
 .kw-lamp::after { content: ''; position: absolute; left: 4px; top: 0; width: 1px; height: 100%; background: #000; }
 .kw-lamp.on { opacity: .85; }
 .kw-lamp-at { position: relative; }
-.rs-slot.kw-lit .rs-lamp { opacity: 1; background: radial-gradient(ellipse 46% 58% at 50% 62%, #fff07a4d, #fff07a1f 45%, transparent 72%); }
-.rsel.open .rs-slot.kw-lit .rs-lamp { opacity: 0; }
-.rs-plac span.kw-said, .title .menu .btn.kw-said { color: #fff07a; }
-.title .menu .btn.kw-said:hover, .title .menu .btn.kw-said:focus-visible { color: var(--bg); }
-@media (prefers-reduced-motion: reduce) { .kw-light, .kw-word, .kw-lamp, #frame.kw-smear { transition: none; } }
-body.calm :is(.kw-light, .kw-word, .kw-lamp) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .kw-lamp, #frame.kw-smear { transition: none; } }
+body.calm .kw-lamp { transition: none; }
 /* A hang: nothing on the page moves, and nothing can be pressed, for a second and a half. */
 body.kw-hang { cursor: wait; }
 body.kw-hang #stage { pointer-events: none; }
-body.kw-hang * { animation-play-state: paused !important; cursor: wait !important; }
+body.kw-hang * { animation-play-state: paused !important; transition: none !important; cursor: wait !important; }
 
-/* the horror's 3D (js/ui/khan/walk.js): the village, the ninth window, Room 214, the tapes' pictures */
+/* the horror's 3D (js/ui/khan/walk.js, rooms.js): the village, the rooms, the corridor, the tapes' pictures */
 .kh-w.k3w { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .k3-view { position: absolute; inset: 0; overflow: hidden; background: #050505; }
 .k3-cv { display: block; image-rendering: pixelated; touch-action: none; cursor: crosshair; outline: none; }
@@ -1142,12 +1122,8 @@ body.kw-hang * { animation-play-state: paused !important; cursor: wait !importan
 .k3-talk { position: absolute; left: 50%; bottom: 0; width: min(1040px, 100%); max-height: 66%; overflow: auto; transform: translate(-50%, 104%); visibility: hidden; transition: transform .35s ease-out, visibility 0s .35s; background: #000; border: 1px solid var(--line); border-bottom: 0; padding: 14px 18px 16px; z-index: 6; user-select: text; -webkit-user-select: text; }
 .k3-talk.up { transform: translate(-50%, 0); visibility: visible; transition: transform .35s ease-out; }
 .k3-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.k3-row .kh-voices { margin-bottom: 8px; }
-.k3-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.k3-two .kh-talk { min-height: 0; max-height: 30vh; overflow: auto; }
-.k3-two .kh-qs { border-top: 0; border-left: 1px solid var(--faint); padding: 0 0 0 18px; gap: 6px; }
 .k3-talk .kh-ends { margin-top: 12px; }
-@media (max-width: 760px) { .k3-two { grid-template-columns: minmax(0, 1fr); gap: 10px; } .k3-two .kh-qs { border-left: 0; border-top: 1px solid var(--faint); padding: 10px 0 0; } .k3-talk { max-height: 78%; } .k3-photo { width: min(260px, 56%); } .k3-keys { font-size: 17px; } }
+@media (max-width: 760px) { .k3-talk { max-height: 78%; } .k3-photo { width: min(260px, 56%); } .k3-keys { font-size: 17px; } }
 /* It gets out of the picture. */
 .kh-scare.k3-out { display: block; }
 .kh-scare.k3-out.neg { filter: invert(1); }
@@ -1156,3 +1132,65 @@ body.kw-hang * { animation-play-state: paused !important; cursor: wait !importan
 .tape-cv { display: block; image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) { .k3-photo, .k3-talk, .k3-talk.up { transition: none; } .k3-say p { animation: none; } }
 body.calm .k3-photo, body.calm .k3-talk, body.calm .k3-talk.up { transition: none; } body.calm .k3-say p { animation: none; }
+
+/* The last night: what comes back under the door (js/ui/khan/rooms.js labels). Every one of them stays there. */
+.kl { display: grid; gap: 8px; }
+.k3-talk:has(.kl) { width: min(1120px, 100%); max-height: 70%; padding: 10px 16px 12px; }
+.kl .k3-row { align-items: center; }
+.k3-talk:has(.kl) .kh-ends { padding-bottom: 6px; }
+.kl .kh-clock { font-size: 32px; line-height: 1; }
+.kl-floor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--faint); border-top: 3px solid #cfcfcf; background: repeating-linear-gradient(90deg, #161616 0 calc(16.6% - 1px), #060606 calc(16.6% - 1px) 16.6%); }
+.kl-one { padding: 6px 10px 10px; min-width: 0; }
+.kl-one + .kl-one { border-left: 1px dashed #3a3a3a; }
+.kl-name { font-family: var(--pixel); font-size: 18px; color: var(--dim); text-align: center; background: #0c0c0c; }
+.kl-col { height: clamp(96px, 36vh - 122px, 280px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 2px; scrollbar-width: thin; }
+.kl-answer { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; animation: klIn .5s ease-out; }
+.kl-answer:first-child { margin-top: auto; }
+.kl-strip { display: inline-block; font-family: var(--pixel); font-size: 19px; line-height: 1; letter-spacing: 1px; text-transform: uppercase; white-space: pre; color: #f2f2f2; background: #000; border: 1px solid #6e6e6e; border-radius: 2px; padding: 3px 7px 4px; transform: rotate(var(--r, 0deg)); text-shadow: 0 0 1px #fff; max-width: 100%; overflow: hidden; }
+@keyframes klIn { from { transform: translateY(-34px); opacity: 0; } }
+.kl-print { min-height: 28px; text-align: center; }
+.kl-print .kl-strip { transition: transform .6s ease-in, opacity .6s; }
+.kl-print .go, .kl-print .go1 { transform: translateY(-140px); opacity: 0; }
+.kl-print .go0 { transform: translate(-30vw, -140px); opacity: 0; } .kl-print .go2 { transform: translate(30vw, -140px); opacity: 0; }
+.kl-qs { display: grid; gap: 7px; }
+.kl-q { display: flex; flex-wrap: wrap; gap: 7px; }
+.kl-b { font-family: var(--pixel); font-size: 18px; padding: 3px 9px; letter-spacing: 1px; text-transform: uppercase; background: #000; border-radius: 2px; }
+/* Written by hand, on a page out of a notebook. */
+.kl-strip.hand, .kl-b.hand { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive; text-transform: none; letter-spacing: 0; font-size: 17px; background: #dcdcdc; color: #111; border-color: #999; text-shadow: none; border-radius: 0; }
+.kl-b.hand:disabled { opacity: .4; }
+.kl-in { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.kl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 22px; border-top: 1px solid var(--faint); padding-top: 9px; }
+.kl-foot .btn { padding-top: 3px; padding-bottom: 3px; }
+.kl .kh-ends { margin-top: 0; }
+@media (max-width: 760px) { .kl-strip { font-size: 15px; padding: 2px 4px 3px; letter-spacing: 0; white-space: normal; } .kl-b { font-size: 16px; } .kl-one { padding: 4px 5px 8px; } .kl-col { height: 19vh; } }
+@media (prefers-reduced-motion: reduce) { .kl-answer { animation: none; } .kl-print .kl-strip { transition: none; } }
+body.calm .kl-answer { animation: none; } body.calm .kl-print .kl-strip { transition: none; }
+
+/* In the box: a meter for how close she is to making a noise, and somewhere to press. */
+.kb-foot { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 4; width: min(420px, calc(100% - 28px)); }
+.kb-fear { width: 100%; height: 6px; border: 1px solid var(--faint); background: #000; }
+.kb-fear i { display: block; height: 100%; width: 0; background: #9a9a9a; }
+.kb-fear.near i { background: #fff; }
+.kb-ears-b { background: #000; text-align: center; min-width: 220px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kb-ears-b.on { background: var(--fg); color: var(--bg); }
+.kb-ears .k3-view { filter: brightness(.55) blur(1px); }
+.kb-dark { background: linear-gradient(#000 44%, #1b1b1b 46%, #262626 50%, #1b1b1b 54%, #000 56%); }
+.k3w:has(.kb-foot) .k3-say { bottom: 104px; }
+
+/* A window from some other program (js/ui/khan/horror.js notepad). */
+.kn-over { position: absolute; inset: 0; z-index: 58; display: flex; align-items: center; justify-content: center; background: #0008; }
+.kn-win { width: min(560px, calc(100% - 28px)); background: #fff; color: #000; border: 1px solid #5a5a5a; box-shadow: 0 10px 34px #000c; display: flex; flex-direction: column; font: 13px/1.3 'Segoe UI', Tahoma, 'Noto Sans', sans-serif; }
+.kn-bar { display: flex; align-items: center; justify-content: space-between; background: #e9e9e9; padding-left: 10px; height: 34px; cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kn-x { border: 0; background: none; color: #000; width: 48px; height: 34px; font: 22px/1 'Segoe UI', Tahoma, sans-serif; cursor: pointer; }
+.kn-x:hover, .kn-x:focus-visible { background: #c42b1c; color: #fff; outline: none; }
+.kn-menu { display: flex; gap: 14px; padding: 3px 10px 4px; border-bottom: 1px solid #ddd; }
+.kn-text { white-space: pre-wrap; padding: 10px 12px 16px; min-height: 250px; max-height: 58vh; overflow: auto; font: 15px/1.45 Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; outline: none; user-select: text; -webkit-user-select: text; }
+
+/* What each tape starts with. */
+.tape-crest { width: min(34vh, 300px); height: auto; display: block; -webkit-user-drag: none; }
+.tape-crest.sag { animation: crestSag 9s ease-in forwards; }
+@keyframes crestSag { 60% { transform: none; } to { transform: translateY(26px) scaleY(1.16) skewX(-4deg); filter: brightness(.6); } }
+@media (prefers-reduced-motion: reduce) { .tape-crest.sag { animation: none; } }
+body.calm .tape-crest.sag { animation: none; }
+/* A name or a face that's been given away. */
+.kh-bar { background: #000; color: transparent; outline: 1px solid #757575; outline-offset: -1px; user-select: none; -webkit-user-select: none; }

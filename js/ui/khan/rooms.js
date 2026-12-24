@@ -1,0 +1,319 @@
+// The horror's 3D, indoors (Agnes Khan; docs/khan/HORROR3.md). walk.js is the snow, view.js has the keys and
+// the camera, places.js has the rooms.
+//
+//   tapeRoomWidget(io, spec)   get up, and put the tape in yourself → null
+//   corridorWidget(io, spec)   the corridor, eight times → null
+//   boxWidget(io, spec)        in the box by the door, with your fingers in your ears → { found }
+//   doorWidget(io, spec)       the last night: labels under the door → { open: id } | { lights } | { shut }
+//   labels(spec, on)           what's on the floor in front of it, for the version without 3D as well
+//
+// Things that move while she isn't looking at them are never remarked on. Without WebGL each one hands over to
+// spec.fallback(io, spec).
+import { h, clear, btn, modalOpen, sleep } from '../dom.js';
+import { sfx } from '../sfx.js';
+import { snd } from './snd.js';
+import { drone } from './drone.js';
+import { still, shimmer } from './shimmer.js';
+import { stage } from './nights.js';
+import { knows } from './knows.js';
+import { mat4 } from './gl.js';
+import { dorm, kitchen, avRoom, corridor, boxRoom, person, tapeBox } from './places.js';
+import { gentle, KEYS, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, near, hush, loud } from './view.js';
+
+const ROOMS = { dorm, kitchen, av: avRoom };
+const say2 = (S) => { const once = {}; return (k, t, o) => { if (!once[k]) { once[k] = 1; S.say(t, o); } }; };
+// A small canvas that's a texture somewhere: a clock's face, a television's picture.
+function screen(G, name, w, h2, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h2; const g = c.getContext('2d'); return (...a) => { draw(g, w, h2, ...a); G.redraw(name, c); }; }
+const clockFace = (G) => screen(G, 'clock', 256, 128, (g, w, h2, t) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h2); g.fillStyle = '#fff'; g.font = '128px VT323, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, 62); });
+
+// Lying down, sitting up, and walking around a room, with one thing at a time that she can do.
+function inRoom(io, root, V, P, { yaw, pitch = 0.1, up: standing = false, speed = 1.5, keys: words = [] } = {}) {
+  const { G } = V; const calm = still(); const cam = { x: P.bedAt.x, y: P.bedAt.y, z: P.bedAt.z, yaw, pitch, roll: 0, fov: 1.16 };
+  const scene = { items: P.items, lights: P.lights, env: P.env, cam, hand: null }; const S = sayer(); let go = null;
+  const act = btn('', () => { act.blur(); go?.(); }, { cls: 'pixel on' }); act.hidden = true;
+  const R = {
+    cam, scene, S, act, up: standing ? 1 : 0, over: false, rise: null,
+    offer(label, fn) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; },
+    getUp() { if (R.up || R.rise || R.over) return; R.rise = performance.now(); snd.play('creak', { v: 0.5, pan: 0.2 }); getup.remove(); },
+    // Lines for looking at things: { key: text }, once each.
+    look(sees) { const seen = R.seen ||= new Set(); if (S.quiet < 1500) return; for (const k in sees) { const at = P.see?.[k]; if (seen.has(k) || !at) continue; const [x, y, z, far] = at; const d = dist(cam, x, z); if (d > far || Math.abs(bearing(cam, x, z)) > 0.34 || Math.abs(Math.atan2(y - cam.y, d) - cam.pitch) > 0.42) continue; seen.add(k); S.say(sees[k]); return; } },
+    // Out of sight, so that it can be somewhere else.
+    unseen: (x, z) => Math.abs(bearing(cam, x, z)) > 1.15,
+    step(dt, now) {
+      if (R.rise) { const k = ease((now - R.rise) / 1500); cam.x = P.bedAt.x + (P.up.x - P.bedAt.x) * k; cam.z = P.bedAt.z + (P.up.z - P.bedAt.z) * k; cam.y = P.bedAt.y + (1.5 - P.bedAt.y) * k; cam.pitch += (0 - cam.pitch) * Math.min(1, dt * 2.4); C.read(); cam.yaw = wrap(cam.yaw + C.turn * dt * 1.7); if (k >= 1) { R.rise = null; R.up = 1; C.walk = true; snd.play('bare', { v: 0.5 }); } return 0; }
+      if (R.up) return walk(C, dt);
+      C.read(); cam.yaw = wrap(cam.yaw + C.turn * dt * 1.7); return 0;
+    },
+    async end(fn, ms = 420) { if (R.over) return; R.over = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); V.close(); clear(io.stage); fn(); },
+  };
+  const C = controls(V, cam, { press: { KeyF: () => { if (!act.hidden) go?.(); } } }); C.walk = !!R.up; R.C = C;
+  const walk = feet(cam, P, { speed, sound: P.surface || 'floor' }); R.walk = walk;
+  const getup = btn('GET UP', () => R.getUp(), { cls: 'pixel' }); if (R.up) getup.hidden = true;
+  R.side = h('div.k3-btns', act, getup, fullscreen(V)); R.keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ...words]);
+  root.append(V.box, S.el, R.keys, R.side, C.pad); setTimeout(() => R.keys.classList.add('gone'), 10000);
+  // Any key that would walk gets her out of bed first.
+  const wake = (e) => { if (!modalOpen() && KEYS[e.code] && !['tl', 'tr', 'run'].includes(KEYS[e.code])) R.getUp(); };
+  document.addEventListener('keydown', wake); V.onEnd(() => document.removeEventListener('keydown', wake)); C.pad.addEventListener('pointerdown', () => R.getUp());
+  snd.ready('floor', 'creak', 'bare');
+  return R;
+}
+
+// ───────────────────────── a night with a tape ─────────────────────────
+// spec: { room: 'dorm' | 'kitchen' | 'av', look: places.js's own options, first: a line, sees: { key: text },
+//         clock: '3:10', move: a chair's place, leaves: whoever's in the other bed is gone afterwards, inIt: the tape's in already }
+export function tapeRoomWidget(io, spec) {
+  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
+  if (!supported3d()) return instead();
+  return new Promise((resolve) => {
+    const root = stage(io, 'k3w'); const V = open3d({ dorm: 'Your room at night, with a television on.', kitchen: 'The church kitchen at night, with a television on.', av: 'A room full of chairs, with a television on.' }[spec.room]);
+    if (!V) { resolve(instead()); return; }
+    const { G } = V; const P = ROOMS[spec.room](G, { ...spec.look, tv: true }); const av = spec.room === 'av';
+    const R = inRoom(io, root, V, P, { yaw: av ? 0 : Math.PI + 0.35, pitch: av ? -0.12 : 0.08, keys: [['F', 'use']] }); const { cam, S } = R; const once = say2(S);
+    V.lost = () => { if (!R.over) { R.over = true; resolve(instead()); } };
+    if (spec.clock) clockFace(G)(spec.clock);
+    // What's on it before there's a tape in it.
+    const blue = screen(G, 'screen', 128, 128, (g, w, h2, on) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h2); g.fillStyle = '#fff'; g.font = '32px VT323, monospace'; g.textBaseline = 'top'; g.fillText(spec.inIt ? 'STOP' : 'VIDEO', 10, 8); if (on) { g.textAlign = 'right'; g.fillText('--:--', w - 10, 90); g.textAlign = 'left'; } }); let tick = 0; let shown = null;
+    // The tape, on the floor, just inside the door.
+    let tape = null; let has = !!spec.inIt;
+    if (P.floorAt && !has) { tape = tapeBox(G); tape.m = mat4.at(P.floorAt.x, 0.04, P.floorAt.z, 0.5, 0, 0, 1.35); P.items.push(tape); }
+    const { tv } = P; const seat = P.seat; let into = null; let moved = false; let left = false; let stood = 0;
+    const put = () => { if (into || R.over) return; into = performance.now(); R.offer(null); R.C.walk = R.C.look = false; R.C.release(); if (!spec.inIt) snd.play('tapeIn', { v: 0.7 }); else snd.play('switch'); };
+    V.loop((dt, now) => {
+      R.step(dt, now);
+      const on = now - tick > 500; if (on) { tick = now; shown = !shown; blue(shown); }
+      if (into) {
+        // Down in front of it, until it's all there is.
+        const k = 1 - Math.exp(-dt * 3.2); const e = tv.front; const s = tv.at; cam.x += (e.x - cam.x) * k; cam.z += (e.z - cam.z) * k; cam.y += (s.y + 0.02 - cam.y) * k; cam.yaw = wrap(cam.yaw + wrap(Math.atan2(s.x - cam.x, -(s.z - cam.z)) - cam.yaw) * k); cam.pitch += (0 - cam.pitch) * k; cam.fov += (0.62 - cam.fov) * k;
+        if (now - into > 1500) R.end(() => resolve(null), 300);
+      } else if (R.up && !R.over) {
+        const t = tape && !has && dist(cam, P.floorAt.x, P.floorAt.z) < 1.15 && Math.abs(bearing(cam, P.floorAt.x, P.floorAt.z)) < 1; const v = dist(cam, tv.at.x, tv.at.z) < 1.35 && Math.abs(bearing(cam, tv.at.x, tv.at.z)) < 0.8;
+        if (t) R.offer('PICK IT UP', () => { has = true; tape.on = false; snd.play('slide', { v: 0.6 }); R.offer(null); S.say(spec.label || 'TRAINING TAPE', { cls: 'hi' }); });
+        else if (v) { if (has) R.offer(spec.inIt ? 'PLAY' : 'PUT IT IN', put); else { R.offer(null); once('no', 'There’s nothing in it.'); } } else R.offer(null);
+        // While her back's turned.
+        if (has && spec.move && !moved && seat) { const [x, z, q] = P.chairs[spec.move]; if (R.unseen(seat.m[12], seat.m[14]) && R.unseen(x, z) && dist(cam, x, z) > 0.8) { moved = true; seat.m = mat4.at(x, 0.001, z, q); const w = P.walls.find((o) => o.seat); if (w) Object.assign(w, { x, z, ry: q }); snd.play('creak', { v: 0.12 }); } }
+        if (has && spec.leaves && P.sleeper && !left && R.unseen(P.other.x, P.other.z)) { left = true; P.sleeper.on = false; loud(1.5); }
+        if (P.seats) { stood += dt; if (stood > 3) for (const s of P.seats) if (R.unseen(s.x, s.z)) { const q = Math.atan2(cam.x - s.x, cam.z - s.z); s.it.m = mat4.at(s.x, 0.001, s.z, q); } }
+        R.look(spec.sees);
+      }
+      // Whoever's under those covers is breathing, and it's the only thing in the room that you can't hear.
+      if (P.sleeper && !left) { P.sleeper.m = mat4.at(0, Math.sin(now * 0.0016) * 0.007, 0); if (!into) hush(dist(cam, P.other.x, P.other.z), 2.8, 1.2); }
+      tv.light.i = 1.5 + 0.08 * Math.sin(now * 0.02);
+      G.frame(R.scene, now);
+    });
+    G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 7000 });
+    setTimeout(() => { if (V.alive && !R.over && !R.up) S.say(av ? 'You can get up.' : 'You could get up.'); }, 14000);
+    if (window.WFS?.test) window.WFS.walk = { cam, P, C: R.C, V, scene: R.scene, R, put, tape: true, get has() { return has; } };
+  });
+}
+
+// ───────────────────────── the corridor ─────────────────────────
+// Eight times. Nobody says what's changed, and there isn't a way to do it wrong.
+const HALL = 'It’s the corridor.';
+export function corridorWidget(io, spec) {
+  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
+  if (!supported3d()) return instead();
+  return new Promise((resolve) => {
+    const root = stage(io, 'k3w'); const V = open3d('A long corridor with a door at the end of it.');
+    if (!V) { resolve(instead()); return; }
+    const { G } = V; const calm = still(); const cam = { x: 0.1, y: 1.5, z: 1.8, yaw: 0, pitch: -0.03, roll: 0, fov: 1.12 }; const S = sayer();
+    let n = 0; let P = null; let scene = null; let walk = null; let who = []; let over = false; let busy = false; let t = 0; let dial = null; let flick = 0; let out = 0; const once = {};
+    const C = controls(V, cam); const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
+    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster']]);
+    root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
+    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor', 'snow', 'creak', 'dial', 'switch'); V.onEnd(() => dial?.stop(0.2));
+    // Somebody in it: [x, z].
+    const stand = (list) => { who = list.map(([x, z]) => { const p = person(G, { w: 0.6, h: 1.78 }); p.face = [x, 0, z]; return p; }); return who; };
+    const next = () => {
+      n += 1; t = 0; flick = 0; out = 0; who = []; dial?.stop(0.1); dial = null; loud(0.8);
+      P = corridor(G, { pass: n }); if (n === 5) stand([[0.1, P.endZ + 1.2]]); if (n === 6) stand([[0.36, P.endZ / 2 + 0.6]]); if (n === 7) stand(P.spots.filter(([, z]) => z > P.endZ + 1)); if (n === 3) dial = snd.loop('dial', { v: 0 });
+      scene = { items: [...P.items, ...who], lights: P.lights, env: P.env, cam, hand: n >= 4 ? { x: 0, y: 1, z: 0, i: n === 8 ? 1.2 : n === 4 ? 1.05 : 0.35 } : null };
+      Object.assign(cam, { x: 0.1, z: 1.8, yaw: 0, pitch: -0.03, roll: 0 }); walk = feet(cam, P, { speed: 1.7, eye: 1.5, sound: (x, z) => (P.snowy(x, z) || P.bare ? 'snow' : 'floor'), creak: false }); G.warm(scene);
+      drone.set(n >= 4 ? 'empty' : 'tape', 2); S.say(n === 8 ? 'It isn’t the corridor.' : HALL, { ms: 4200 });
+    };
+    const through = async () => {
+      if (busy) return; busy = true; C.walk = C.look = false; snd.play('creak', { v: 0.6, rate: 1.2 }); root.classList.add('k3-black'); await sleep(n >= 6 ? 900 : 560);
+      if (over || !V.alive) return;
+      if (n >= 8) { over = true; V.close(); clear(io.stage); resolve(null); return; }
+      next(); C.walk = C.look = true; C.release(); root.classList.remove('k3-black'); busy = false;
+    };
+    V.loop((dt, now) => {
+      if (!busy) walk(C, dt); t += dt; const base = P.lights;
+      // The tubes: one that isn't seated right, and in the fifth one all of them at once.
+      base.forEach((l, i) => { l.i0 ??= l.i; const k = Math.floor(now / 420); const dip = !calm && n > 1 && i === n % Math.max(1, base.length) && Math.abs(Math.sin(k * 91.7) * 43758.5) % 1 > 0.84 ? 0.5 : 1; l.i = l.i0 * dip * (out > 0 ? 0 : 1); });
+      if (scene.hand) { const s = Math.sin(cam.yaw); const c = Math.cos(cam.yaw); Object.assign(scene.hand, { x: cam.x - c * 0.4 + s * 0.2, z: cam.z - s * 0.4 - c * 0.2, y: 1.08 }); }
+      if (out > 0) out -= dt;
+      const d = near(cam, who); if (n >= 5) hush(d, n === 7 ? 40 : 7, n === 7 ? 9 : 2.2);
+      if (!busy) {
+        if (n === 3) { const k = dist(cam, P.phone.x, P.phone.z); dial?.set({ v: clamp(0.5 / (0.6 + k * 0.7), 0, 0.55), pan: panOf(bearing(cam, P.phone.x, P.phone.z)) }); if (k < 2.6) say1('dial', 'Somebody’s left the phone off the hook.'); }
+        // There's somebody at the far end of the fifth one, until the lights have been out.
+        if (n === 5 && who[0]?.on !== false && !flick && d < 11.5) { flick = 1; out = 0.9; snd.play('switch', { v: 0.8 }); setTimeout(() => { if (who[0]) who[0].on = false; }, 420); setTimeout(() => { if (V.alive) snd.play('switch', { v: 0.8 }); }, 880); }
+        // In the sixth she has to go past them, and then they're behind her.
+        if (n === 6 && who[0] && cam.z < who[0].face[2] - 1.6 && Math.abs(bearing(cam, who[0].face[0], who[0].face[2])) > 1.4) { who[0].face = [0.02, 0, cam.z + 1.7]; G.fx.tear = 0; }
+        if (cam.z > 2.15 && Math.abs(wrap(cam.yaw - Math.PI)) < 0.9) say1(`back${n}`, 'That door won’t open.');
+        if (dist(cam, 0, P.endZ) < 1.25 && Math.abs(bearing(cam, 0, P.endZ)) < 1) through();
+      }
+      G.fx.tear = !calm && !gentle() && n === 6 && d < 2.4 ? 0.12 * (1 - d / 2.4) : 0;
+      G.frame(scene, now);
+    });
+    next();
+    if (window.WFS?.test) window.WFS.walk = { cam, C, V, get P() { return P; }, get scene() { return scene; }, get n() { return n; }, through, hall: true };
+  });
+}
+
+// ───────────────────────── the box ─────────────────────────
+// She's six. What it takes: listening makes her want to cry out, and not listening means that she doesn't hear
+// when it goes quiet. Being found starts it again, twice at the most.
+const VISITS = [[27, 6], [50, 7], [75, 8]]; const LENGTH = 96;
+const HEARD = [[1.5, 'He says to stay in here until he comes back for you.'], [6.5, 'He goes out, and he shuts the door behind him.'], [10, 'He says good evening to somebody.'], [14, 'That was a gun.'], [20, 'There are people running past the window.'], [36, 'The church bell’s ringing.'], [43, 'Somebody’s shouting at them to pray.'], [60, 'There are women screaming. It’s a long way off.'], [68, 'It isn’t a long way off.'], [86, 'The trucks are leaving.']];
+export function boxWidget(io, spec) {
+  return new Promise((resolve) => {
+    const root = stage(io, 'k3w'); const V = supported3d() ? open3d('It’s dark. There’s a gap under the lid, and you can see the room through it.') : null;
+    const calm = still(); const soft = gentle(); const P = V ? boxRoom(V.G) : null; const cam = V ? { ...P.eye, yaw: -0.32, pitch: 0, roll: 0, fov: 1.08 } : null; const S = sayer(); const box = V?.box || h('div.k3-view.kb-dark');
+    let t = 0; let found = 0; let covered = false; let fear = 0; let over = false; let busy = false; let said = 0; let gap = 0; let beat = 0; let grace = 0; let ended = false; const him = V ? person(V.G, { w: 0.7, h: 1.9, on: false }) : null; const dad = V ? person(V.G, { w: 0.7, h: 1.85 }) : null;
+    if (V) { P.items.push(him, dad); dad.face = [...P.table]; }
+    const loops = { blaze: snd.loop('blaze', { v: 0 }), engine: snd.loop('engine', { v: 0 }), wind: snd.loop('wind', { v: 0 }) }; snd.ready('lid', 'bell', 'shot', 'creak');
+    const stop = () => { for (const k in loops) loops[k].stop(0.4); clearInterval(iv); for (const f of offs) f(); };
+    const offs = []; const on = (el, n, f) => { el.addEventListener(n, f); offs.push(() => el.removeEventListener(n, f)); };
+    const set = (v) => { if (over || busy || v === covered) return; covered = v; ears.classList.toggle('on', v); ears.setAttribute('aria-pressed', String(v)); root.classList.toggle('kb-ears', v); if (gap && t > grace) heard(); };
+    const ears = h('button.btn.pixel.kb-ears-b', { type: 'button', 'aria-pressed': 'false', 'data-dwell': 'no' }, 'HOLD YOUR EARS'); const bar = h('i'); const meter = h('div.kb-fear', { role: 'meter', 'aria-label': 'How close you are to making a noise', 'aria-valuemin': '0', 'aria-valuemax': '100' }, bar);
+    on(ears, 'pointerdown', (e) => { e.preventDefault(); set(true); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) on(ears, n, () => set(false)); on(ears, 'contextmenu', (e) => e.preventDefault());
+    on(document, 'keydown', (e) => { if (modalOpen() || e.code !== 'Space') return; e.preventDefault(); if (!e.repeat) set(true); }); on(document, 'keyup', (e) => { if (e.code === 'Space') { e.preventDefault(); set(false); } }); on(window, 'blur', () => set(false));
+    root.append(box, S.el, keysLine([...(coarse() ? [] : [['SPACE', 'fingers in your ears']]), ['', 'Don’t move when somebody’s there']]), h('div.kb-foot', meter, ears));
+    const done = () => { if (over) return; over = true; stop(); V?.close(); loud(0.3); clear(io.stage); resolve({ found }); };
+    // The lid goes up.
+    const heard = async () => {
+      if (busy || over || soft || found >= 2) return; busy = true; found += 1; S.clear(); snd.play('lid', { v: 1, rate: 0.9 }); const t0 = performance.now();
+      if (V) lifting = (now) => { const k = ease((now - t0) / 700); P.lift(k); him.on = true; him.face = [P.eye.x + Math.sin(cam.yaw) * (1.1 - 0.4 * k), 0, P.eye.z - Math.cos(cam.yaw) * (1.1 - 0.4 * k)]; cam.pitch = 0.62 * k; V.G.fx.tear = calm ? 0 : 0.2 * k; }; else S.say('The lid goes up.', { cls: 'hi' });
+      await sleep(1250); root.classList.add('k3-black'); await sleep(1100); if (over || !root.isConnected) return;
+      lifting = null; if (V) { P.lift(0); V.G.fx.tear = 0; him.on = false; cam.pitch = 0; cam.yaw = -0.32; dad.on = true; dad.face = [...P.table]; P.open.on = false; P.shut.on = true; } t = 0; said = 0; fear = 0; gap = 0; covered = false; ears.classList.remove('on'); root.classList.remove('kb-ears', 'k3-black'); S.say('You’re in the box.'); busy = false;
+    };
+    let lifting = null; let look = 0;
+    if (V) { on(V.cv, 'pointermove', (e) => { if (!busy && (e.buttons || e.pointerType === 'mouse')) { const r = V.cv.getBoundingClientRect(); look = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); } }); }
+    const slide = (a, b, k) => [a[0] + (b[0] - a[0]) * k, 0, a[2] + (b[2] - a[2]) * k];
+    const step = (dt, now) => {
+      if (over) return; if (lifting) { lifting(now); return; } if (busy) return; t += dt;
+      while (said < HEARD.length && t > HEARD[said][0]) {
+        const [at, line] = HEARD[said++]; const mute = covered && at > 15;
+        if (at === 6.5) snd.play('creak', { v: 0.6, pan: -0.5 }); if (at === 14) { snd.play('shot', { v: covered ? 0.2 : 1, pan: -0.4, far: true }); fear = Math.min(0.75, fear + 0.25); } if (at === 36) for (let i = 0; i < 4; i++) snd.play('bell', { v: covered ? 0.05 : 0.5, pan: -0.5, far: true, at: i * 1.7 });
+        // With her ears covered she doesn't get told about it.
+        if (!mute) S.say(line, { ms: 5200 });
+      }
+      // Who's in the room. They come in by the door, they stop at the box, and they go out again.
+      gap = 0; let still2 = 1; const v = VISITS.find(([a, b]) => t > a - 3 && t < a + b + 2.4);
+      if (v) { const [a, b] = v; const q = t - a; still2 = clamp(q < 0 ? -q / 3 : q > b ? (q - b) / 2.4 : 0, 0, 1); if (q > -1.6 && q < b + 1.8) { if (V) { him.on = true; him.face = q < 0 ? slide(P.door, P.gap, ease((q + 1.6) / 1.6)) : q < b ? [P.gap[0] + Math.sin(q * 0.6) * 0.12, 0, P.gap[2]] : slide(P.gap, P.door, ease((q - b) / 1.8)); } if (q > 0 && q < b) { gap = 1; if (q < dt * 1.5 && !V) S.say('There’s somebody at the gap.', { cls: 'hi' }); } } else if (V) him.on = false; if (q < 0 && q > -0.8) grace = a + 0.35; }
+      else if (V) him.on = false;
+      if (V) { P.open.on = (t > 6.5 && t < 7.6) || !!v; P.shut.on = !P.open.on; if (dad.on) { dad.face = t < 5.6 ? [P.table[0], 0, P.table[2]] : slide(P.table, [P.door[0] - 0.9, 0, P.door[2]], ease((t - 5.6) / 1.6)); if (t > 7.4) dad.on = false; } }
+      // What gets through to her.
+      const o = covered ? 0.1 : 1; const big = clamp((t - 24) / 30, 0, 1) * (t > 88 ? clamp((LENGTH - t) / 8, 0.35, 1) : 1); loops.blaze.set({ v: (0.05 + 0.5 * big) * o * still2, pan: -0.35 }); loops.engine.set({ v: (t < 86 ? 0.28 : 0.28 * clamp((LENGTH - t) / 9, 0, 1)) * o * still2, pan: -0.5 }); loops.wind.set({ v: 0.16 * o * still2 }); drone.duck(covered ? 0.3 : still2, 0.4);
+      beat -= dt; if (covered && beat <= 0) { beat = 0.95 - fear * 0.35; drone.thump(0.42 + fear * 0.25); }
+      fear = clamp(fear + (covered ? -dt / 7 : dt / (soft ? 60 : 21) * (0.7 + big * 0.6)), 0, 1); bar.style.width = `${(fear * 100).toFixed(1)}%`; meter.setAttribute('aria-valuenow', String(Math.round(fear * 100))); meter.classList.toggle('near', fear > 0.72);
+      if (fear >= 1 && !soft) { if (found >= 2) fear = 0.9; else { heard(); return; } }
+      if (V) { const sh = calm ? 0 : fear * 0.006; const mv = gap ? 0 : 1; const to = clamp(-0.32 + look * 0.42, -0.85, 0.4); cam.yaw += (to - cam.yaw) * (1 - Math.exp(-dt * 3)) * mv; cam.y = P.eye.y + Math.sin(now * 0.0021) * 0.004 + Math.sin(now * 0.041) * sh * 0.5; cam.x = P.eye.x + Math.sin(now * 0.037) * sh * 0.5; P.lights[1].i = (0.5 + big * 1.5) * (0.9 + 0.1 * Math.sin(now * 0.009)); P.fire.gain = 0.35 + big * 0.6; }
+      if (t > LENGTH && !ended) { ended = true; S.say('It’s quiet. He said to stay in here until he came back for you.', { ms: 9000 }); ears.remove(); meter.remove(); const b = btn('PUSH THE LID UP', () => { b.disabled = true; snd.play('lid', { v: 0.8 }); root.classList.add('k3-black'); setTimeout(done, 700); }, { cls: 'pixel on' }); root.querySelector('.kb-foot').append(b); setTimeout(() => { if (!over) b.focus?.(); }, 50); }
+    };
+    let iv = 0;
+    if (V) { const sc = { items: P.items, lights: P.lights, env: P.env, cam, hand: null }; V.G.warm(sc); V.loop((dt, now) => { step(dt, now); if (!over) V.G.frame(sc, now); }); V.lost = () => { if (!over) { over = true; stop(); loud(0.3); resolve({ found }); } }; } else { let last = performance.now(); iv = setInterval(() => { const n = performance.now(); const dt = Math.min(0.2, (n - last) / 1000); last = n; if (!root.isConnected) { stop(); return; } if (!document.hidden && !modalOpen()) step(dt, n); }, 60); }
+    snd.play('lid', { v: 0.7 });
+    if (window.WFS?.test) window.WFS.walk = { box: true, V, P, cam, set, get t() { return t; }, set t(x) { t = x; }, get fear() { return fear; }, get gap() { return gap; }, get found() { return found; }, get covered() { return covered; } };
+  });
+}
+
+// ───────────────────────── the door ─────────────────────────
+// Every question goes out to all three of them, and three labels come back.
+const COLS = ['On the left', 'In the middle', 'On the right'];
+const clean = (s) => String(s).replace(/[“”]/g, '');
+// The real time, for whoever's got it from you. Somebody real has a watch that's a few minutes out.
+function fill(text) {
+  if (gentle()) return text.replace('{t}', '3:10 A.M.').replace('{about}', 'ten past three');
+  const { h12, min, ampm } = knows.time(); const m = (Math.round((min + 9) / 5) * 5); const hr = m >= 60 ? (h12 % 12) + 1 : h12; const q = m % 60;
+  return text.replace('{t}', `${h12}:${String(min).padStart(2, '0')} ${ampm}`).replace('{about}', q === 0 ? `${hr} o’clock` : `${hr}:${String(q).padStart(2, '0')}`);
+}
+// A label's about thirty letters long, so most answers are a few of them, stuck down one under the other.
+function strips(text, cls = '') {
+  const out = []; for (const s of clean(text).split(/(?<=[.?!…])\s+/)) { let line = ''; for (const w of s.split(' ')) { if (line && (line + ' ' + w).length > 27) { out.push(line); line = w; } else line = line ? `${line} ${w}` : w; } if (line) out.push(line); }
+  return h(`div.kl-answer${cls ? '.' + cls : ''}`, { 'aria-label': clean(text) }, out.map((t, i) => h('span.kl-strip', { 'aria-hidden': 'true', style: { '--r': `${((t.length * 7 + i * 13) % 5 - 2) * 0.35}deg`, '--i': String(i) } }, t)));
+}
+// spec: { voices: [left, middle, right], questions, asks, hand } · on: { end(res, line), away(), asked(i, on), out(i) }
+export function labels(spec, on) {
+  let asks = spec.asks; let busy = false; let over = false; const asked = new Set(); const wait = [];
+  const later = (ms, fn) => wait.push(setTimeout(() => { if (!over) fn(); }, ms));
+  const cols = COLS.map((name) => { const list = h('div.kl-col', { 'aria-live': 'polite', role: 'log', 'aria-label': name }); return { list, el: h('div.kl-one', h('div.kl-name', name), list) }; });
+  const clock = h('div.pixel.kh-clock', { role: 'timer' }); const qs = h('div.kl-qs'); const print = h('div.kl-print', { 'aria-live': 'polite' });
+  const arrive = (i, text) => { snd.play('slide', { v: 0.7, pan: (i - 1) * 0.35 }); cols[i].list.append(strips(text)); cols[i].list.scrollTop = cols[i].list.scrollHeight; on.asked?.(i, false); };
+  const real = spec.voices.findIndex((v) => v.real);
+  const draw = () => {
+    clear(qs); qs.append(h('div.dim', asks <= 0 ? (spec.hand ? 'That was the last page.' : 'The tape’s run out.') : spec.hand ? `There ${asks === 1 ? 'is 1 page' : `are ${asks} pages`} left in the notebook.` : `There’s enough tape for ${asks} more.`),
+      h('div.kl-q', spec.questions.map((q) => btn(q.label, () => ask(q), { cls: spec.hand ? 'kl-b.hand' : 'kl-b', disabled: !!q.off || asks <= 0 || busy || asked.has(q.id), title: q.off || null }))), ...spec.questions.filter((q) => q.off).map((q) => h('div.faint', q.off)));
+    for (const b of ends) b.disabled = busy;
+  };
+  const write = (text) => {
+    clear(print); const el = h(`span.kl-strip${spec.hand ? '.hand' : ''}`, { 'aria-label': text }); print.append(el);
+    if (spec.hand) { snd.play('tearing', { v: 0.6 }); el.textContent = text; return 900; }
+    const each = Math.min(62, 1500 / text.length); [...text].forEach((c, i) => later(i * each, () => { el.textContent = text.slice(0, i + 1); if (i % 2 === 0) snd.play('key', { v: 0.35, rate: 0.95 + (i % 5) * 0.03 }); })); return each * text.length + 250;
+  };
+  const ask = (q) => {
+    if (busy || asks <= 0 || over) return; asks -= 1; busy = true; asked.add(q.id); sfx.play('narr'); draw(); const t = write(q.label);
+    later(t, () => { print.firstChild?.classList.add('go'); snd.play('slide', { v: 0.6 }); });
+    // There's one label maker between the three of them. The one who has to think about it comes last.
+    const order = [0, 1, 2].filter((i) => i !== real).sort(() => Math.random() - 0.5); if (real >= 0) order.push(real); let at = t + 1100;
+    order.forEach((i, k) => { at += k === 2 && real >= 0 ? 2300 : 1000 + Math.random() * 350; const when = at; later(when - 850, () => { on.asked?.(i, true); for (let j = 0; j < 5; j++) snd.play('key', { v: 0.16, at: j * 0.13, pan: (i - 1) * 0.35, far: true }); }); later(when, () => arrive(i, fill(spec.voices[i][q.id] || '…'))); });
+    later(at + 300, () => { busy = false; clear(print); draw(); });
+  };
+  const finish = (res, line, ms = 0) => { if (over) return; if (ms) { busy = true; draw(); later(ms, () => finish(res, line)); return; } over = true; for (const t of wait) clearTimeout(t); on.end(res, line); };
+  const invite = (i) => { if (busy || over) return; const t = write('COME IN'); busy = true; draw(); later(t, () => { print.firstChild?.classList.add(`go${i}`); snd.play('slide', { v: 0.8, pan: (i - 1) * 0.35 }); on.out?.(i); }); later(t + 1500, () => finish({ open: spec.voices[i].id }, `You pushed it out ${['to the left', 'to the middle', 'to the right'][i]}, and you opened the door.`)); };
+  const ends = COLS.map((n, i) => btn(['TO THE LEFT', 'TO THE MIDDLE', 'TO THE RIGHT'][i], () => invite(i), { cls: 'pixel' }));
+  const hand = shimmer(btn('PUT YOUR HAND UNDER THE DOOR', () => { if (busy || over) return; on.out?.(-1); finish({ lights: true }, 'You put your hand under the door.', 1300); }, { cls: 'pixel' }), ['Come on.', 'It’s warm.', 'Little lamb.', 'That’s it.']);
+  const shut = btn('KEEP IT SHUT', () => finish({ shut: true }, 'You kept it shut.'), { cls: 'pixel' }); ends.push(hand, shut);
+  const el = h('div.kl', { 'data-dwell': 'no' }, h('div.k3-row', h('div.dim', spec.stolen ? 'They’ve got your label maker out there. You can hear it click.' : 'They’re passing one label maker around out there. You can hear it click.'), clock), h('div.kl-floor', cols.map((c) => c.el)), print, qs,
+    h('div.kl-foot', h('div.kl-in', h('span.kl-strip', 'COME IN'), h('span.dim', 'Push it out'), ends.slice(0, 3)), h('div.kh-ends', hand, shut, on.away ? btn('STAND UP', () => on.away(), { cls: 'pixel' }) : null)));
+  let begun = false;
+  draw();
+  return {
+    el, clock, tick(s) { clock.textContent = s; }, stop() { over = true; for (const t of wait) clearTimeout(t); },
+    // The first three are there as soon as she's down on the floor.
+    start() { if (begun) return; begun = true; [1, 0, 2].forEach((i, k) => later(500 + k * 900, () => arrive(i, fill(spec.voices[i].hello)))); },
+    get over() { return over; }, invite, ask: (id) => ask(spec.questions.find((q) => q.id === id)),
+  };
+}
+
+export function doorWidget(io, spec) {
+  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ shut: true }));
+  if (!supported3d()) return instead();
+  return new Promise((resolve) => {
+    const root = stage(io, 'k3w'); const V = open3d('Your room at night. There’s light coming in under the door, and somebody’s standing in it.');
+    if (!V) { resolve(instead()); return; }
+    const { G } = V; const P = ROOMS[spec.room || 'dorm'](G, { ...spec.look, gap: true, clock: true, tv: false }); const calm = still(); const timed = !gentle();
+    const R = inRoom(io, root, V, P, { yaw: Math.PI + 0.3, pitch: 0.16 }); const { cam, S, C } = R; let left = spec.secs; let down = false; let back = 0; let look = -0.9;
+    const time = () => (timed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '-:--'); const face = clockFace(G); const { under } = P; const out = [0, 1, 2].map((i) => ({ x: [-0.3, 0.01, 0.31][i], to: 0, t: 2 + i, lean: 0 })); under.people.forEach((p, i) => p.set(true, out[i].x));
+    V.lost = () => { if (!R.over) { R.over = true; clearInterval(iv); talk.stop(); resolve(instead()); } };
+    const end = (res, line) => { clearInterval(iv); panel.classList.remove('up'); io.record({ s: 'chosen', t: line }); R.end(() => resolve(res)); };
+    const talk = labels(spec, { end, away: () => away(), asked(i, on) { out[i].lean = on ? 1 : 0; }, out(i) { gone = i; goneAt = performance.now(); } }); let gone = null; let goneAt = 0;
+    const panel = h('div.k3-talk', talk.el); root.append(panel);
+    const tell = () => { face(time()); talk.tick(timed ? time() : ''); };
+    const kneel = () => { if (down || R.over) return; down = true; C.release(); C.walk = C.look = false; panel.classList.add('up'); R.side.classList.add('off'); S.clear(); talk.start(); const part = panel.offsetHeight / (V.box.clientHeight || 1); look = -0.34 - Math.atan(part * Math.tan(cam.fov / 2)); };
+    const away = () => { if (!down) return; down = false; C.walk = C.look = true; cam.pitch = -0.15; panel.classList.remove('up'); R.side.classList.remove('off'); back = 1; };
+    const keepShut = btn('KEEP IT SHUT', () => end({ shut: true }, 'You kept it shut.'), { cls: 'pixel' }); keepShut.dataset.dwell = 'no'; R.side.append(keepShut);
+    const iv = timed ? setInterval(() => { if (!root.isConnected) { clearInterval(iv); return; } if (document.hidden || modalOpen()) return; left -= 1; tell(); if (left % 20 === 0) drone.thump(left < 60 ? 0.6 : 0.35); if (left <= 0) { talk.stop(); end({ shut: true }, 'You didn’t open it.'); } }, 1000) : 0;
+    V.onEnd(() => { clearInterval(iv); talk.stop(); }); snd.ready('knock', 'key', 'slide', 'strip');
+    let knock = 2.2; let which = 0; let told = 0; const base = under.light.i; const real = spec.voices.findIndex((v) => v.real);
+    V.loop((dt, now) => {
+      if (!down) R.step(dt, now);
+      if (R.up && !R.over) {
+        if (back > 0) { back -= dt * 1.4; cam.z -= dt * 1.35; cam.x *= 1 - dt; }
+        // Down on the floor, looking at the gap, in what the labels leave of the view.
+        if (down) { const q = 1 - Math.exp(-dt * 5); cam.x += (0.02 - cam.x) * q; cam.z += (1.02 - cam.z) * q; cam.y += (0.62 - cam.y) * q; cam.yaw = wrap(cam.yaw + wrap(Math.PI - cam.yaw) * q); cam.pitch += (look - cam.pitch) * q; }
+        if (!down && back <= 0) { if (dist(cam, P.door.x, P.door.z) < 1.2) kneel(); else { R.look(spec.sees); keepShut.hidden = !(dist(cam, P.bedAt.x, P.bedAt.z + 0.7) < 1.35); } }
+      }
+      // They take turns knocking.
+      const d = dist(cam, P.door.x, P.door.z); const b = bearing(cam, P.door.x, P.door.z); knock -= dt;
+      if (knock <= 0 && !R.over && gone == null) { knock = 16 + Math.random() * 9; which = (which + 1) % 3; snd.knock(2 + which % 2, { v: clamp(1.1 - d * 0.14, 0.35, 1) * (down ? 0.6 : 1), pan: panOf(b), far: d > 3 }); }
+      if (!down && !R.over && S.quiet > 11000 && now - told > 13000) { told = now; S.say(!R.up ? 'There’s somebody at the door.' : 'There are three of them out there. You can see their feet.'); }
+      // Their feet. Two of them stand there like furniture. If there's somebody real, she's cold.
+      out.forEach((o, i) => { if (i === real) { o.t -= dt; if (o.t <= 0) { o.t = 1.4 + Math.random() * 3.4; o.to = (Math.random() - 0.5) * 0.09; } o.x += ([-0.3, 0.01, 0.31][i] + o.to - o.x) * (1 - Math.exp(-dt * 7)); } const off = gone != null && i !== gone && now - goneAt > 350 + i * 200; under.people[i].set(!off, o.x, i === real && !calm ? 0.075 + 0.006 * Math.sin(now * 0.02) * (o.t > 3 ? 1 : 0) : 0.075); });
+      under.light.i = gone === -1 ? base * (1 + 2.2 * ease((now - goneAt) / 1200)) : base * (0.96 + 0.04 * Math.sin(now * 0.0013)); under.strip.gain = 0.8 * under.light.i / base;
+      G.frame(R.scene, now);
+    });
+    G.warm(R.scene); tell(); S.say('There’s somebody at the door.', { ms: 6500 });
+    if (window.WFS?.test) window.WFS.walk = { cam, P, C, V, scene: R.scene, R, kneel, away, talk, getUp: R.getUp, door: true };
+  });
+}

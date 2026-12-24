@@ -3,8 +3,9 @@
 //   textures(name)          a material's picture, worked out here: no image files
 //   village(G, opts)        Khan's village, a long time after: about thirty houses, and the last one
 //   dorm(G, opts)           Room 214 at night, from the inside
-//   corridor / gate / canteen / oneDoor (G)      what the training tapes were filmed in
-//   girl(G, odd) · man(G) · mother(G)            people the card doesn't draw: flat black blocks
+//   kitchen(G, opts) · avRoom(G)                 the church kitchen, and the room with the television
+//   corridor(G, { pass }) / gate / canteen / oneDoor (G)      what the training tapes were filmed in
+//   person(G, { w, h })     anybody: one flat black rectangle that always faces you
 //
 // Lengths are meters. −z is north, +x is east. What's in the village follows docs/khan/FACTS.md.
 import { Mesh, mat4 } from './gl.js';
@@ -59,6 +60,7 @@ const RECIPES = {
   sky: { size: 4, mode: 4, f: () => 0 },
   fire: { size: 4, mode: 2, gain: 1.6, f: () => 1 },
   black: { size: 4, f: () => 0 },
+  screen: { size: 64, once: true, mode: 1, f: (u, v) => 0.62 + 0.1 * Math.sin(v * 200) },
 };
 // Meters a material covers before it repeats.
 const SCALE = Object.fromEntries(Object.entries(RECIPES).map(([k, r]) => [k, r.m || 1]));
@@ -124,7 +126,7 @@ export function prepare() {
   later(step);
 }
 
-const mesh = () => new Mesh(SCALE);
+export const mesh = () => new Mesh(SCALE);
 const seeded = (s) => { let x = s >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; };
 // Local to world, for things built out of many boxes.
 const frame = (x, z, ry) => { const c = Math.cos(ry); const s = Math.sin(ry); return (a, b) => [x + a * c + b * s, z - a * s + b * c]; };
@@ -170,7 +172,7 @@ const ground = (x, z) => 0.17 * Math.sin(x * 0.31) * Math.cos(z * 0.27) + 0.07 *
 
 // What's left of one house: charred walls, down to whatever height they stopped burning at.
 function ruin(m, r, x, z, ry, w, d, { mat = 'burnt', pipe = true, low = 0 } = {}) {
-  const L = frame(x, z, ry); const y = ground(x, z); const gapSide = Math.floor(r() * 4);
+  const L = frame(x, z, ry); const y = ground(x, z); const gapSide = Math.floor(r() * 4); const high = []; // where a wall's still up
   [[0, d / 2, w, 0], [w / 2, 0, d, Math.PI / 2], [0, -d / 2, w, Math.PI], [-w / 2, 0, d, -Math.PI / 2]].forEach(([a, b, len, turn], side) => {
     const n = Math.max(3, Math.round(len / 0.85)); const step = len / n; let hh = 0.3 + r() * 1.7; const gap = side === gapSide ? 1 + Math.floor(r() * (n - 2)) : -1;
     let run = null; const end = () => { if (run) { const mid = (run[0] + run[1]) / 2; const [X, Z] = P(mid); m.walls.push({ x: X, z: Z, hw: (run[1] - run[0]) / 2, hd: 0.14, ry: ry + turn }); } run = null; };
@@ -182,21 +184,38 @@ function ruin(m, r, x, z, ry, w, d, { mat = 'burnt', pipe = true, low = 0 } = {}
       m.box(mat, X, y + H / 2 - 0.15, Z, step * 1.01, H + 0.3, 0.2, { ry: ry + turn, foot: 0.55, sh: 0.85 + r() * 0.4 });
       if (H < 1.9 && r() < 0.8) m.cap(X, y + H, Z, step, 0.22, 0.05 + r() * 0.06, { ry: ry + turn });
       if (H > 0.42) { run ||= [q - step / 2, 0]; run[1] = q + step / 2; } else end();
+      if (H > 1 && Math.abs(q) < len / 2 - 0.5) { const na = Math.sin(turn); const nb = Math.cos(turn); high.push({ a: a + q * Math.cos(turn), b: b - q * Math.sin(turn), na, nb, H }); }
     }
     end();
     if (side !== gapSide && r() < 0.75) { const [X, Z] = P(0); const c = [X + (X - x) * 0.05, Z + (Z - z) * 0.05]; m.drift('snow', c[0], c[1], len * 0.9, 1.1 + r(), 0.35 + r() * 0.45, { ry: ry + turn, y: y - 0.02 }); }
   });
   for (const a of [-1, 1]) for (const b of [-1, 1]) if (r() < 0.75) { const [X, Z] = L(a * w / 2, b * d / 2); const H = 0.8 + r() * 1.9; m.box(mat, X, y + H / 2 - 0.2, Z, 0.2, H + 0.4, 0.2, { ry, rz: (r() - 0.5) * 0.1, rx: (r() - 0.5) * 0.1, foot: 0.6 }); }
-  // Roof beams that came down across it.
-  for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) { const [X, Z] = L((r() - 0.5) * w * 0.7, (r() - 0.5) * d * 0.7); const tilt = 0.1 + r() * 0.45; const l = 2.4 + r() * 1.8; m.box(mat, X, y + 0.35 + Math.sin(tilt) * l / 2, Z, 0.14, 0.16, l, { ry: ry + r() * 3, rx: tilt, sh: 1.1 }); }
+  // What's in it has to fit in between: discs, in the house's own meters.
+  const taken = []; const inside = (p, q, k) => Math.abs(p) < w / 2 - 0.16 - k && Math.abs(q) < d / 2 - 0.16 - k;
+  const fits = (list) => list.every(([p, q, k]) => inside(p, q, k) && taken.every((o) => Math.hypot(p - o[0], q - o[1]) > k + o[2]));
+  const down = (p, q) => ground(...L(p, q)) - 0.03; // the snow's drawn in big triangles, so everything sinks into it a little
+  // shape(p, q, turn) → its discs. Up to 24 tries, and then it isn't there.
+  const spot = (shape) => { for (let i = 0; i < 24; i++) { const p = (r() - 0.5) * w; const q = (r() - 0.5) * d; const turn = r() * 6.283; const list = shape(p, q, turn); if (fits(list)) { taken.push(...list); return [p, q, turn]; } } return null; };
+  const line = (p, q, turn, l, k) => Array.from({ length: Math.max(2, Math.ceil(l / k)) }, (_, i) => { const o = (i / (Math.ceil(l / k) - 1 || 1) - 0.5) * (l - k); return [p + Math.sin(turn) * o, q + Math.cos(turn) * o, k]; });
   if (pipe) {
-    const [X, Z] = L((r() - 0.5) * w * 0.4, (r() - 0.5) * d * 0.4); const H = 1.9 + r() * 1.5; const lean = (r() - 0.5) * 0.16;
-    m.box('brick', X, y + 0.42, Z, 0.95, 1, 0.75, { ry, foot: 0.6, solid: true }); m.box('dark', ...(() => { const [a, b] = L(0, 0); return [X + (a - X) * 0.001, y + 0.3, Z + Math.cos(ry) * 0.38 + (b - Z) * 0]; })(), 0.3, 0.28, 0.02, { ry });
-    m.tube('iron', X, y + 0.9 + H / 2, Z, 0.085, H, { rz: lean, sh: 1.9, seg: 8 }); m.tube('iron', X - Math.sin(lean) * H * 0.5, y + 0.93 + H, Z, 0.16, 0.07, { r2: 0.05, sh: 1.6, seg: 8 }); m.cap(X, y + 0.92, Z, 0.95, 0.75, 0.06, { ry });
+    const k = spot((p, q) => [[p * 0.5, q * 0.5, 0.62]]); const [p, q] = k ? [k[0] * 0.5, k[1] * 0.5] : [0, 0]; const [X, Z] = L(p, q); const g = down(p, q); const H = 1.9 + r() * 1.5; const lean = (r() - 0.5) * 0.1;
+    m.box('brick', X, g + 0.45, Z, 0.95, 1, 0.75, { ry, foot: 0.6, solid: true }); { const [a, b] = L(p, q + 0.38); m.box('dark', a, g + 0.33, b, 0.3, 0.28, 0.02, { ry }); }
+    const top = g + 0.95; m.tube('iron', X - Math.sin(lean) * H * 0.5, top + H / 2 - 0.02, Z, 0.085, H, { rz: lean, sh: 1.9, seg: 8 }); m.tube('iron', X - Math.sin(lean) * H, top + H - 0.01, Z, 0.16, 0.07, { r2: 0.05, sh: 1.6, seg: 8 });
+    for (const s of [-1, 1]) { const [a, b] = L(p + s * 0.29, q); m.cap(a, top, b, 0.36, 0.75, 0.05, { ry }); }
   }
-  const got = r(); const [X, Z] = L((r() - 0.5) * w * 0.5, (r() - 0.5) * d * 0.5);
-  if (got < 0.3) bedFrame(m, X, y, Z, ry + r() * 0.5); else if (got < 0.5) chair(m, X, y, Z, r() * 6, 1, 'burnt', 1.4); else if (got < 0.68) bucket(m, X, y, Z, 0.16, { tip: 1.3, ry: r() * 6 }); else if (got < 0.8) m.tube('iron', X, y + 0.1, Z, 0.34, 0.16, { r2: 0.42, inside: true, sh: 1.8, seg: 12 });
-  for (let i = 0; i < 5; i++) { const [a, b] = L((r() - 0.5) * (w + 1.6), (r() - 0.5) * (d + 1.6)); m.box(mat, a, y + 0.05, b, 0.12 + r() * 0.4, 0.1 + r() * 0.1, 0.1 + r() * 0.2, { ry: r() * 6, rz: r() * 0.4, sh: 1.2 }); }
+  const got = r();
+  if (got < 0.32) { const k = spot((p, q, turn) => line(p, q, turn, 2.1, 0.52)); if (k) { const [X, Z] = L(k[0], k[1]); bedFrame(m, X, down(k[0], k[1]), Z, ry + k[2]); } } else if (got < 0.52) { const k = spot((p, q) => [[p, q, 0.34]]); if (k) { const [X, Z] = L(k[0], k[1]); chair(m, X, down(k[0], k[1]), Z, k[2], 1, 'burnt', 1.4); } } else if (got < 0.7) { const k = spot((p, q) => [[p, q, 0.24]]); if (k) { const [X, Z] = L(k[0], k[1]); bucket(m, X, down(k[0], k[1]), Z, 0.16, { tip: 1.3, ry: k[2] }); } } else if (got < 0.82) { const k = spot((p, q) => [[p, q, 0.44]]); if (k) { const [X, Z] = L(k[0], k[1]); m.tube('iron', X, down(k[0], k[1]) + 0.08, Z, 0.34, 0.16, { r2: 0.42, inside: true, sh: 1.8, seg: 12 }); } }
+  // Roof beams that came down: lying where they fell, or with one end still up on a wall that's high enough.
+  for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) {
+    const tall = high.filter((o) => !o.used); const hold = r() < 0.6 && tall.length ? tall[Math.floor(r() * tall.length)] : null;
+    if (hold) {
+      const l = 1.5 + r() * 0.9; const [p, q] = [hold.a - hold.na * l, hold.b - hold.nb * l]; const way = Math.atan2(hold.na, hold.nb); const list = line((p + hold.a - hold.na * 0.4) / 2, (q + hold.b - hold.nb * 0.4) / 2, way, l - 0.4, 0.12);
+      if (!fits(list)) continue; taken.push(...list); hold.used = true;
+      const [x0, z0] = L(p, q); const [x1, z1] = L(hold.a - hold.na * 0.18, hold.b - hold.nb * 0.18); const y0 = down(p, q) + 0.04; const y1 = y + hold.H - 0.32; const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+      m.box(mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0.14, 0.15, len, { ry: Math.atan2(x1 - x0, z1 - z0), rx: -Math.asin((y1 - y0) / len), sh: 1.1 });
+    } else { const l = 1.3 + r() * 1.3; const k = spot((p, q, turn) => line(p, q, turn, l, 0.13)); if (k) { const [X, Z] = L(k[0], k[1]); m.box(mat, X, down(k[0], k[1]) + 0.07, Z, 0.14, 0.16, l, { ry: ry + k[2], sh: 1.1 }); } }
+  }
+  for (let i = 0; i < 6; i++) { const [ww, dd] = [0.12 + r() * 0.36, 0.1 + r() * 0.18]; const k = spot((p, q) => [[p, q, Math.hypot(ww, dd) / 2]]); if (k) { const [X, Z] = L(k[0], k[1]); m.box(mat, X, down(k[0], k[1]) + 0.04, Z, ww, 0.1 + r() * 0.08, dd, { ry: k[2], sh: 1.2 }); } }
 }
 
 const HOUSES = [
@@ -206,9 +225,9 @@ const HOUSES = [
   [23, -58, 0.1, 5, 4], [35, -60, -0.12, 5, 4], [44, -56, 0.3, 4.6, 4],
 ];
 
-function fence(m, x0, z0, x1, z1, r, { broken = 0, solid = true } = {}) {
+function fence(m, x0, z0, x1, z1, r, { broken = 0, solid = true, ends = true } = {}) {
   const len = Math.hypot(x1 - x0, z1 - z0); const ry = -Math.atan2(z1 - z0, x1 - x0); const n = Math.round(len / 2.2);
-  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; const z = z0 + (z1 - z0) * i / n; const y = ground(x, z); if (r() < broken * 0.5) continue; m.box('wood', x, y + 0.55, z, 0.11, 1.3, 0.11, { ry, rz: (r() - 0.5) * 0.12, foot: 0.6, sh: 1.1 }); m.cap(x, y + 1.19, z, 0.12, 0.12, 0.05);
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; const z = z0 + (z1 - z0) * i / n; const y = ground(x, z); const post = r() >= broken * 0.5 && (ends || (i && i < n)); if (post) { m.box('wood', x, y + 0.55, z, 0.11, 1.3, 0.11, { ry, rz: (r() - 0.5) * 0.12, foot: 0.6, sh: 1.1 }); m.cap(x, y + 1.19, z, 0.12, 0.12, 0.05); }
     if (i < n) for (const q of [0.5, 0.95]) if (r() > broken) { const X = x0 + (x1 - x0) * (i + 0.5) / n; const Z = z0 + (z1 - z0) * (i + 0.5) / n; const Y = (y + ground(x0 + (x1 - x0) * (i + 1) / n, z0 + (z1 - z0) * (i + 1) / n)) / 2; m.box('wood', X, Y + q, Z, len / n, 0.09, 0.05, { ry, rz: (r() - 0.5) * 0.06, sh: 1.05 }); m.cap(X, Y + q + 0.045, Z, len / n, 0.06, 0.03, { ry }); } }
   if (solid) m.walls.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: len / 2, hd: 0.12, ry });
 }
@@ -228,12 +247,12 @@ export function village(G, { id = 'pump', chalk = 'IN 3 DAYS' } = {}) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 6 + i * 2 + (r() - 0.5) * 0.4; const z = -68 + j * 1.6; if (r() < 0.2) continue; chair(m, x, ground(x, z) - 0.05, z, 0.1 + (r() - 0.5) * 0.7, 0.72, 'burnt', 1.6); }
 
   // The fence around all of it.
-  for (const [a, b, c, d] of [[-47, 12, 47, 12], [-47, -74, 47, -74], [-47, -74, -47, 12], [47, -74, 47, 12]]) fence(m, a, b, c, d, r, { broken: 0.12 });
+  for (const [a, b, c, d] of [[-47, 12, 47, 12], [-47, -74, 47, -74], [-47, -74, -47, 12], [47, -74, 47, 12]]) fence(m, a, b, c, d, r, { broken: 0.12, ends: a !== c });
   fence(m, -8, -14.5, -30, -14.5, r, { broken: 0.4, solid: false }); fence(m, 17, -26.5, 34, -26.5, r, { broken: 0.4, solid: false }); fence(m, -26, -35, -26, -28, r, { broken: 0.3, solid: false });
   // The power line, and where it came down.
-  const poles = [-46, -30, -15, 1.5, 17, 32, 46].map((x) => [x, -15 + Math.sin(x) * 0.6]);
+  const poles = [-46, -30, -15, 1.5, 17, 32, 46].map((x) => [x, -15.7 + Math.sin(x) * 0.5]);
   poles.forEach(([x, z], i) => { const y = ground(x, z); m.tube('wood', x, y + 2.9, z, 0.13, 6.4, { r2: 0.09, seg: 7, sh: 0.8, rz: (r() - 0.5) * 0.07, solid: true }); m.box('wood', x, y + 5.7, z, 1.3, 0.1, 0.1, { ry: 1.57, sh: 0.8 }); if (i) for (const o of [-0.55, 0.55]) { const [px, pz] = poles[i - 1]; const down = i === 4 && o > 0; for (let k = 0; k < 9; k++) { const t0 = k / 9; const t1 = (k + 1) / 9; const Y = (t) => (down ? 5.7 * (1 - t) ** 1.7 + 0.1 : 5.7 - 1.1 * Math.sin(Math.PI * t)); const a = [px + (x - px) * t0, Y(t0) + ground(px, pz), pz + (z - pz) * t0 + o]; const b = [px + (x - px) * t1, Y(t1) + ground(px, pz), pz + (z - pz) * t1 + o]; const w = 0.022; m.quad('dark', a, b, [b[0], b[1] + w, b[2]], [a[0], a[1] + w, a[2]]); m.quad('dark', b, a, [a[0], a[1] + w, a[2]], [b[0], b[1] + w, b[2]]); } } });
-  for (const [x, z, k] of [[-6.5, -27, 1.5], [17, -14.5, 1.3], [-46, -8, 1.6], [6.5, -44, 1.2], [30, -53, 1.5], [-24, -65, 1.4]]) { tree(m, x, ground(x, z) - 0.1, z, k, r); m.walls.push({ x, z, hw: 0.16, hd: 0.16, ry: 0 }); }
+  for (const [x, z, k] of [[-6.5, -27, 1.5], [20.8, -17.2, 1.3], [-46, -8, 1.6], [6.5, -44, 1.2], [30, -53, 1.5], [-24, -65, 1.4]]) { tree(m, x, ground(x, z) - 0.1, z, k, r); m.walls.push({ x, z, hw: 0.16, hd: 0.16, ry: 0 }); }
 
   // The things that have a line of their own.
   const at = (x, z) => ground(x, z);
@@ -274,7 +293,10 @@ export function village(G, { id = 'pump', chalk = 'IN 3 DAYS' } = {}) {
   const home = mesh(); const wl = (z0, z1, y0, y1, o = {}) => home.box('plank', wx, hy + (y0 + y1) / 2, hz + (z0 + z1) / 2, z1 - z0, y1 - y0, 0.16, { ry: -Math.PI / 2, foot: y0 <= 0 ? 0.6 : 1, sh: 1.15, ...o });
   const [w0, w1, s0, s1] = [-1.5, 0.15, 0.95, 2.0]; const [d0, d1] = [1.0, 1.95];
   wl(-D / 2, w0, 0, Hh); wl(w0, w1, 0, s0); wl(w0, w1, s1, Hh); wl(w1, d0, 0, Hh); wl(d0, d1, 2.0, Hh); wl(d1, D / 2, 0, Hh);
-  home.box('door', wx - 0.02, hy + 1, hz + (d0 + d1) / 2, d1 - d0, 2, 0.07, { ry: -Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' }); home.box('iron', wx - 0.1, hy + 1, hz + d0 + 0.14, 0.05, 0.12, 0.05, { sh: 3 });
+  // Its door's a thing of its own, twice: shut, and standing open.
+  const dm = mesh(); dm.box('door', wx - 0.02, hy + 1, hz + (d0 + d1) / 2, d1 - d0, 2, 0.07, { ry: -Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' }); dm.box('iron', wx - 0.1, hy + 1, hz + d0 + 0.14, 0.05, 0.12, 0.05, { sh: 3 }); const shutDoor = G.mesh(dm);
+  const om = mesh(); { const [X, Z] = frame(wx - 0.1, hz + d1, -Math.PI / 2 - 1.95)((d1 - d0) / 2, 0); om.box('door', X, hy + 1, Z, d1 - d0, 2, 0.06, { ry: -Math.PI / 2 - 1.95, uv: [0, 0, 1, 1], faces: 's' }); om.box('plank', X, hy + 1, Z, d1 - d0, 2, 0.06, { ry: -Math.PI / 2 - 1.95, faces: 'newt' }); } const openDoor = G.mesh(om, { on: false }); items.push(shutDoor, openDoor);
+  const doorstep = { x: wx - 0.35, z: hz + (d0 + d1) / 2 };
   home.box('plank', hx, hy + Hh / 2, hz - D / 2, W, Hh, 0.16, { sh: 1.05, foot: 0.6 }); home.box('plank', hx, hy + Hh / 2, hz + D / 2, W, Hh, 0.16, { sh: 1.05, foot: 0.6 }); home.box('plank', hx + W / 2, hy + Hh / 2, hz, D, Hh, 0.16, { ry: Math.PI / 2, foot: 0.6 });
   home.walls.push({ x: hx, z: hz, hw: W / 2 + 0.1, hd: D / 2 + 0.1, ry: 0 });
   // Roof along z, snow on it, a stovepipe that's still got a cap.
@@ -296,24 +318,29 @@ export function village(G, { id = 'pump', chalk = 'IN 3 DAYS' } = {}) {
   // The church, as it is: an outline. The front's got a gap in it where the door was.
   const [cx, cz] = SPOT.church; const C = frame(cx, cz, TURN); const cy = at(cx, cz); const CW = 6.2; const CL = 10; const zb = -0; // the back wall is at local z = 0 and faces −z
   const put = (mm, mat, a, y, b, w, h, d, o = {}) => { const [X, Z] = C(a, b); mm.box(mat, X, cy + y, Z, w, h, d, { ...o, ry: TURN + (o.ry || 0) }); };
-  for (const [a, b, len, turn, skip] of [[0, zb, CW, 0, 0], [CW / 2, CL / 2, CL, Math.PI / 2, 0], [-CW / 2, CL / 2, CL, Math.PI / 2, 0], [0, CL, CW, 0, 1]]) { const n = Math.round(len / 0.7); for (let i = 0; i < n; i++) { const q = -len / 2 + (i + 0.5) * len / n; if (skip && Math.abs(q) < 0.8) continue; const H = 0.12 + r() * 0.3 + (r() < 0.12 ? 0.5 : 0); const [A, B] = turn ? [a, b + q] : [a + q, b]; put(m, 'burnt', A, H / 2 - 0.1, B, len / n, H + 0.2, 0.3, { ry: turn, foot: 0.6, sh: 1.2 }); const [X, Z] = C(A, B); if (r() < 0.7) m.cap(X, cy + H, Z, len / n, 0.3, 0.06, { ry: TURN + turn }); } }
-  for (let i = 0; i < 9; i++) { const [X, Z] = C((r() - 0.5) * CW * 0.8, r() * CL); m.box('burnt', X, cy + 0.12, Z, 0.16, 0.18, 1.4 + r() * 2.6, { ry: r() * 6, rx: r() * 0.12, sh: 1.4 }); }
-  put(m, 'brick', -1.6, 0.35, 4, 1, 0.8, 0.8, { foot: 0.7 });
+  const left = mesh();
+  for (const [a, b, len, turn, skip] of [[0, zb, CW, 0, 0], [CW / 2, CL / 2, CL, Math.PI / 2, 0], [-CW / 2, CL / 2, CL, Math.PI / 2, 0], [0, CL, CW, 0, 1]]) { const n = Math.round(len / 0.7); for (let i = 0; i < n; i++) { const q = -len / 2 + (i + 0.5) * len / n; if (skip && Math.abs(q) < 0.8) continue; const H = 0.12 + r() * 0.3 + (r() < 0.12 ? 0.5 : 0); const [A, B] = turn ? [a, b + q] : [a + q, b]; put(left, 'burnt', A, H / 2 - 0.1, B, len / n, H + 0.2, 0.3, { ry: turn, foot: 0.6, sh: 1.2 }); const [X, Z] = C(A, B); if (r() < 0.7) left.cap(X, cy + H, Z, len / n, 0.3, 0.06, { ry: TURN + turn }); } }
+  { const on = [[-1.6, 4, 0.75]]; for (let i = 0; i < 60 && on.length < 90; i++) { const l = 1.2 + r() * 1.7; const [a, b, q] = [(r() - 0.5) * (CW - 1), 0.5 + r() * (CL - 1), r() * 6.283]; const n = Math.ceil(l / 0.16); const list = Array.from({ length: n }, (_, k) => { const o = (k / (n - 1) - 0.5) * l; return [a + Math.sin(q) * o, b + Math.cos(q) * o, 0.13]; }); if (!list.every(([p, s]) => Math.abs(p) < CW / 2 - 0.32 && s > 0.32 && s < CL - 0.32 && on.every((o) => Math.hypot(p - o[0], s - o[1]) > o[2] + 0.13))) continue; on.push(...list); const [X, Z] = C(a, b); left.box('burnt', X, at(X, Z) + 0.04, Z, 0.16, 0.18, l, { ry: TURN + q, sh: 1.4 }); } }
+  { const [X, Z] = C(-1.6, 4); put(left, 'brick', -1.6, at(X, Z) - cy + 0.34, 4, 1, 0.8, 0.8, { foot: 0.7 }); }
+  const churchNow = G.mesh(left); items.push(churchNow);
   // …and as it was.
   const was = mesh(); const [ww, wy0, wy1] = [1.15, 1.02, 2.12]; const E = 3.1;
   put(was, 'plank', -(CW / 2 + ww / 2) / 2, E / 2, zb, CW / 2 - ww / 2, E, 0.18, { foot: 0.55, sh: 1.2 }); put(was, 'plank', (CW / 2 + ww / 2) / 2, E / 2, zb, CW / 2 - ww / 2, E, 0.18, { foot: 0.55, sh: 1.2 }); put(was, 'plank', 0, wy0 / 2, zb, ww, wy0, 0.18, { foot: 0.55, sh: 1.2 }); put(was, 'plank', 0, (wy1 + E) / 2, zb, ww, E - wy1, 0.18, { sh: 1.2 });
   for (const s of [-1, 1]) put(was, 'plank', s * CW / 2, E / 2, CL / 2, CL, E, 0.18, { ry: Math.PI / 2, foot: 0.55 }); put(was, 'plank', 0, E / 2, CL, CW, E, 0.18);
   { const top = cy + E + 2.1; const o = 0.45; for (const s of [-1, 1]) { const p = (a, y, b) => { const [X, Z] = C(a, b); return [X, y, Z]; }; const q = [p(s * (CW / 2 + o), cy + E - 0.3, -o), p(s * (CW / 2 + o), cy + E - 0.3, CL + o), p(0, top, CL + o), p(0, top, -o)]; was.quad('snow', ...(s > 0 ? [q[1], q[0], q[3], q[2]] : q)); was.quad('shed', ...(s > 0 ? q : [q[1], q[0], q[3], q[2]])); }
-    const p = (a, y, b) => { const [X, Z] = C(a, b); return [X, y, Z]; }; was.tri('plank', p(CW / 2, cy + E, zb - 0.09), p(-CW / 2, cy + E, zb - 0.09), p(0, top, zb - 0.09), [0, 0], [CW / 1.7, 0], [CW / 3.4, 1.2], 1.1); for (let i = 0; i < 3; i++) put(was, 'wood', (i - 1) * 0.34, E + 2.2 + (i === 1 ? 0.18 : 0), zb - 0.2, 0.08, 0.7 + (i === 1 ? 0.3 : 0), 0.08, { sh: 1.4 }); }
+    const p = (a, y, b) => { const [X, Z] = C(a, b); return [X, y, Z]; }; was.tri('plank', p(CW / 2, cy + E, zb - 0.09), p(-CW / 2, cy + E, zb - 0.09), p(0, top, zb - 0.09), [0, 0], [CW / 1.7, 0], [CW / 3.4, 1.2], 1.1); for (let i = 0; i < 3; i++) put(was, 'wood', (i - 1) * 0.34, E + 2.2 + (i === 1 ? 0.18 : 0), zb - 0.13, 0.08, 0.7 + (i === 1 ? 0.3 : 0), 0.08, { sh: 1.4 }); }
   for (const [a, y, w, h] of [[0, wy0 - 0.03, ww + 0.34, 0.11], [0, wy1 + 0.05, ww + 0.3, 0.12], [-ww / 2 - 0.07, (wy0 + wy1) / 2, 0.13, wy1 - wy0 + 0.2], [ww / 2 + 0.07, (wy0 + wy1) / 2, 0.13, wy1 - wy0 + 0.2]]) put(was, 'wood', a, y, zb - 0.1, w, h, y < wy0 ? 0.3 : 0.12, { sh: 1.9 });
   { const [X, Z] = C(-2.1, -0.1); was.drift('snow', X, Z, 1.9, 1.2, 0.6, { ry: TURN + Math.PI, y: cy }); const [X2, Z2] = C(2.1, -0.1); was.drift('snow', X2, Z2, 1.9, 1, 0.5, { ry: TURN + Math.PI, y: cy }); }
   const churchThen = G.mesh(was, { on: false });
   // Behind the window: dark, for the photograph, and then on fire.
   const dk = mesh(); put(dk, 'dark', 0, 1.6, 1.6, 4, 3, 0.05); const inDark = G.mesh(dk, { on: false });
-  const fm = mesh(); { const p = (a, y, b) => { const [X, Z] = C(a, b); return [X, cy + y, Z]; }; for (const [b, k] of [[2.4, 0], [1.5, 0.4]]) fm.quad('fire', p(2.4, 0.3, b), p(-2.4, 0.3, b), p(-2.4, 3, b), p(2.4, 3, b), { uv: [k, 0, k + 2.2, 1.25] }); } const fire = G.mesh(fm, { on: false });
-  const somebody = mesh(); { const [X, Z] = C(-0.05, 0.75); somebody.tube('gray', X, cy + 1.72, Z, 0.1, 0.27, { r2: 0.085, sh: 0.32 }); somebody.box('gray', X, cy + 1.3, Z, 0.42, 0.56, 0.22, { ry: TURN, sh: 0.24 }); const [X2, Z2] = C(0.32, 0.7); somebody.box('glow', X2, cy + 1.98, Z2, 0.05, 0.07, 0.05); } const shape = G.mesh(somebody, { on: false });
-  const mum = mother(G); { const [X, Z] = C(-0.02, 0.12); mum.m = mat4.at(X, cy, Z, TURN); } mum.on = false;
-  items.push(churchThen, inDark, fire, shape, mum);
+  const fm = mesh(); { const p = (a, y, b) => { const [X, Z] = C(a, b); return [X, cy + y, Z]; }; for (const [b, k] of [[2.4, 0], [1.5, 0.4]]) fm.quad('fire', p(2.4, 0.3, b), p(-2.4, 0.3, b), p(-2.4, 3, b), p(2.4, 3, b), { uv: [k, 0, k + 2.2, 1.25] });  // It's through the roof, and out of the top of the window.
+    fm.quad('fire', p(3.5, 2.7, 3), p(-3.5, 2.7, 3), p(-3.5, 8.2, 3), p(3.5, 8.2, 3), { uv: [0.2, 0.1, 3.4, 1.5] }); fm.quad('fire', p(0.62, 2.0, -0.12), p(-0.62, 2.0, -0.12), p(-0.7, 3.5, -0.16), p(0.7, 3.5, -0.16), { uv: [1.1, 0.35, 1.8, 1.35] }); } const fire = G.mesh(fm, { on: false });
+  const shape = person(G, { w: 0.62, h: 1.72, on: false }); { const [X, Z] = C(0, 0.8); shape.face = [X, cy + 0.35, Z]; }
+  // Halfway out of it, that night, with the lamp off the wall in her other hand.
+  const mum = person(G, { w: 0.62, h: 1.72, on: false }); { const [X, Z] = C(-0.06, -0.24); mum.face = [X, cy + 0.72, Z]; }
+  const lm = mesh(); { const [X, Z] = C(0.62, -0.34); lm.box('glow', X, cy + 2.18, Z, 0.11, 0.16, 0.11, { ry: TURN, faces: 'nsewtb' }); } const mumLamp = G.mesh(lm, { on: false });
+  items.push(churchThen, inDark, fire, shape, mum, mumLamp);
 
   // The pump that night: everybody who ran to it, and what they'd brought to carry water in.
   const that = mesh(); for (const [a, b, q] of [[2.1, 0.2, 0], [-1.9, -0.6, 1], [0.2, 2.6, 0], [-2.4, 1.4, 0], [1.1, -1.9, 1], [2.9, 1.7, 0], [-0.9, -2.4, 0]]) { const [x, z] = [px + a, pz + b]; bucket(that, x, at(x, z), z, 0.13 + (a * 7 % 1 + 1) % 1 * 0.06, { tip: q ? 1.4 : 0, ry: a * 5 }); }
@@ -333,46 +360,32 @@ export function village(G, { id = 'pump', chalk = 'IN 3 DAYS' } = {}) {
   const win = C(0, 0.5); const fireLight = { x: win[0], y: cy + 1.8, z: win[1], i: 0 }; lights.push(fireLight);
   const stand = { pump: [px + 1.6, pz + 4.2], house: [wx - 4.6, hz - 0.5], church: C(0, -5) }[id];
   const aim = { pump: [px + 0.2, pz], house: [wx, hz - 0.6], church: C(0, 0) }[id];
-  const camSet = { pump: () => { pumpThen.on = true; ran.on = true; }, house: () => {}, church: () => { churchThen.on = inDark.on = shape.on = true; } };
+  const camSet = { pump: () => { pumpThen.on = true; ran.on = true; }, house: () => {}, church: () => { churchThen.on = inDark.on = shape.on = true; churchNow.on = false; } };
   return {
     items, walls: m.walls, ground, lights, stand, aim, surface: 'snow', handle, pumpAt: [px, py + 1.42, pz], fireLight, bounds: [-46.4, 46.4, -73.4, 11.4],
     env: { amb: 0.075, fogK: 0.046, fogC: 0.165, fogS: 0.045, snow: 900, sky: true, curve: 0.75, lift: 0.7 },
     // While the shutter's open, it's January 1992.
     then(fn) { const was0 = items.map((i) => i.on); camSet[id](); try { return fn(); } finally { items.forEach((i, k) => { i.on = was0[k]; }); } },
-    // The church window, for the ninth night.
-    window: { open() { churchThen.on = fire.on = mum.on = true; shape.on = inDark.on = false; fireLight.i = 2.6; }, eye: (d, side = 0) => { const [x, z] = C(side, -d); return { x, y: cy + 1.55, z }; }, yaw: Math.PI - TURN, mum, at: [win[0], cy + 1.6, win[1]] },
+    // What was in the picture is really there now: the footprints, and what they carried water in. The house is open.
+    stay() { if (id === 'pump') { pumpThen.on = true; ran.on = true; } if (id === 'house') { shutDoor.on = false; openDoor.on = true; } }, doorstep,
+    // That night, from where the picture's taken: burning, and her halfway out of it.
+    burning(fn) { const was0 = items.map((i) => i.on); churchThen.on = fire.on = mum.on = mumLamp.on = true; shape.on = inDark.on = churchNow.on = false; fireLight.i = 2.6; try { return fn(); } finally { items.forEach((i, k) => { i.on = was0[k]; }); fireLight.i = 0; } },
+    // The same window with nobody in it.
+    empty(fn) { const was0 = items.map((i) => i.on); churchThen.on = inDark.on = true; shape.on = churchNow.on = false; try { return fn(); } finally { items.forEach((i, k) => { i.on = was0[k]; }); } },
+    window: { yaw: Math.PI - TURN, at: [win[0], cy + 1.6, win[1]] },
   };
 }
 
-// ───────────────────────── people, as blocks ─────────────────────────
-// No shading, no fog, no face: a hole in the picture in the shape of somebody.
-const block = (m, x, y, z, w, h, d, o) => m.box('black', x, y, z, w, h, d, { faces: 'nsewtb', ...o });
-export function man(G) {
-  const m = mesh(); block(m, -0.13, 0.42, 0, 0.2, 0.86, 0.24); block(m, 0.13, 0.42, 0, 0.2, 0.86, 0.24); block(m, 0, 1.12, 0, 0.62, 0.86, 0.36); block(m, 0, 1.73, 0, 0.27, 0.3, 0.28); block(m, 0, 1.9, 0, 0.36, 0.16, 0.36); block(m, -0.19, 1.74, 0, 0.09, 0.24, 0.2); block(m, 0.19, 1.74, 0, 0.09, 0.24, 0.2);
-  block(m, -0.38, 1.15, 0.02, 0.17, 0.74, 0.22); block(m, 0.4, 1.32, -0.2, 0.17, 0.2, 0.62); block(m, -0.2, 1.42, 0.24, 0.06, 1.15, 0.06, { rz: 0.42 });
-  const lm = mesh(); lm.box('glow', 0.4, 1.12, -0.5, 0.12, 0.17, 0.12, { faces: 'nsewtb' });
-  return { body: G.mesh(m, { flat: true, on: false }), lamp: G.mesh(lm, { on: false, gain: 1.3 }), hand: [0.4, 1.12, -0.5] };
-}
-export function mother(G) {
-  const m = mesh();
-  block(m, 0, 1.32, 0.05, 0.5, 0.62, 0.28); block(m, 0.03, 1.8, -0.1, 0.27, 0.33, 0.26); block(m, -0.02, 2.02, 0, 0.42, 0.2, 0.3, { rz: 0.12 });
-  block(m, -0.36, 1.16, -0.16, 0.16, 0.16, 0.6, { ry: 0.2 }); block(m, -0.42, 1.05, -0.46, 0.17, 0.2, 0.15);
-  block(m, 0.34, 1.72, -0.06, 0.15, 0.5, 0.16, { rz: -0.35 }); block(m, 0.46, 2.02, -0.14, 0.13, 0.34, 0.13, { rz: -0.1 });
-  return G.mesh(m, { flat: true });
-}
-export function girl(G, odd = null) {
-  const m = mesh(); const k = odd === 'tall' ? 1.27 : 1; const b = (x, y, z, w, h, d, o) => block(m, x, y * k, z, w, h * k, d, o);
-  b(-0.09, 0.4, 0, 0.13, 0.8, 0.14); b(0.09, 0.4, 0, 0.13, 0.8, 0.14); b(0, 0.82, 0, 0.42, 0.24, 0.28); b(0, 1.12, 0, 0.36, 0.46, 0.22); b(0, 1.48, 0, 0.23, 0.26, 0.23); b(0, 1.4, 0.06, 0.29, 0.34, 0.16);
-  b(-0.08, 1.7, 0, 0.07, 0.2, 0.06, { rz: 0.16 }); b(0.08, 1.7, 0, 0.07, 0.2, 0.06, { rz: -0.16 });
-  b(-0.24, 1.08, 0, 0.09, 0.56, 0.12); b(0.24, 1.16, -0.12, 0.09, 0.4, 0.3, { rx: 0.5 });
-  if (odd !== 'facing') b(0.02, 0.72, 0.2, 0.09, 0.62, 0.09, { rx: -0.16 }); // her tail, from behind
-  const items = [G.mesh(m, { flat: true })];
-  if (odd === 'facing') { const e = mesh(); for (const s of [-0.05, 0.05]) e.box('glow', s, 1.5, 0.125, 0.018, 0.02, 0.01, { faces: 's' }); items.push(G.mesh(e)); }
-  return items;
+// ───────────────────────── people ─────────────────────────
+// Nobody's drawn. There's one flat black rectangle where they are, with no thickness, and it's always facing
+// you, whichever side you look at it from (`face`: gl.js turns it). It doesn't walk. It slides.
+export function person(G, { w = 0.56, h = 1.66, on = true } = {}) {
+  const m = mesh(); m.quad('black', [-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0]);
+  return G.mesh(m, { flat: true, on, face: [0, 0, 0], w, h });
 }
 
 // ───────────────────────── indoors ─────────────────────────
-// Four walls you're inside of. holes: [side, from, to, top] left open for doors.
+// Four walls you're inside of.
 function shell(m, x0, x1, z0, z1, H, { wall = 'plaster', floor = 'lino', dado = 'wood', sh = 1, ceil = true } = {}) {
   const q = (mat, a, b, c, d, o) => m.quad(mat, a, b, c, d, o);
   q(floor, [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], { sh }); if (ceil) q('plaster', [x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1], { sh: 0.75 * sh });
@@ -384,86 +397,278 @@ const rail = (m, x, y, z, w, d) => m.box('wood', x, y, z, w, 0.07, d, { sh: 1.5 
 function dormDoor(m, x, z, ry, num, { w = 0.86, open = 0 } = {}) {
   const L = frame(x, z, ry); const b = (mat, a, y, c, ww, h, d, o = {}) => { const [X, Z] = L(a, c); m.box(mat, X, y, Z, ww, h, d, { ry, ...o }); };
   if (open) b('dark', 0, 1.02, 0.012, w, 2.04, 0.01, { faces: 's' }); else b('door', 0, 1.03, 0.025, w, 2.03, 0.03, { uv: [0, 0, 1, 1], faces: 's', sh: 1.05 });
-  for (const s of [-1, 1]) b('wood', s * (w / 2 + 0.05), 1.05, 0.035, 0.1, 2.14, 0.07, { sh: 1.6, foot: 0.8 }); b('wood', 0, 2.13, 0.035, w + 0.2, 0.11, 0.08, { sh: 1.6 });
-  if (!open) { b('iron', w / 2 - 0.1, 1.0, 0.09, 0.05, 0.05, 0.1, { sh: 3.4 }); b('iron', w / 2 - 0.1, 0.99, 0.045, 0.07, 0.2, 0.01, { sh: 2.2 }); }
-  if (num) b(`num:${num}`, 0, 1.63, 0.045, 0.24, 0.12, 0.012, { uv: [0, 0, 1, 1], faces: 's' });
+  for (const s of [-1, 1]) b('wood', s * (w / 2 + 0.05), 1.05, 0.035, 0.1, 2.14, 0.07, { sh: 1.6, foot: 0.8 }); b('wood', 0, 2.17, 0.035, w + 0.2, 0.1, 0.08, { sh: 1.6 });
+  if (!open) { b('iron', w / 2 - 0.1, 0.99, 0.045, 0.07, 0.2, 0.01, { sh: 2.2 }); b('iron', w / 2 - 0.1, 1.0, 0.09, 0.05, 0.05, 0.08, { sh: 3.4 }); }
+  // An open one's number is on the frame over it.
+  if (num) { if (open) b(`num:${num}`, 0, 2.29, 0.02, 0.24, 0.12, 0.03, { uv: [0, 0, 1, 1], faces: 's' }); else b(`num:${num}`, 0, 1.63, 0.045, 0.24, 0.12, 0.012, { uv: [0, 0, 1, 1], faces: 's' }); }
 }
-function shoes(m, x, z, ry, sh = 0.5) { const L = frame(x, z, ry); for (const s of [-0.06, 0.06]) { const [X, Z] = L(s, 0); m.box('cloth', X, 0.045, Z, 0.085, 0.09, 0.24, { ry: ry + s * 0.8, sh }); const [X2, Z2] = L(s, 0.06); m.box('cloth', X2, 0.095, Z2, 0.085, 0.05, 0.1, { ry: ry + s * 0.8, sh: sh * 0.7 }); } }
+function shoes(m, x, z, ry, sh = 0.5) { const L = frame(x, z, ry); for (const s of [-0.06, 0.06]) { const [X, Z] = L(s, 0); m.box('cloth', X, 0.035, Z, 0.085, 0.07, 0.24, { ry: ry + s * 0.8, sh }); const [X2, Z2] = L(s, 0.06); m.box('cloth', X2, 0.09, Z2, 0.08, 0.04, 0.1, { ry: ry + s * 0.8, sh: sh * 0.7 }); } }
+// A television on a trolley with a tape machine under it. The screen's `screen` (walk.js and rooms.js draw on it).
+function tvSet(G, x, z, ry, { on = true } = {}) {
+  const m = mesh(); const L = frame(x, z, ry); const b = (mat, a, y, c, w, h, d, o = {}) => { const [X, Z] = L(a, c); m.box(mat, X, y, Z, w, h, d, { ry, ...o }); };
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { b('iron', s * 0.31, 0.36, e * 0.2, 0.025, 0.62, 0.025, { sh: 1.8 }); b('dark', s * 0.31, 0.025, e * 0.2, 0.03, 0.05, 0.05, { sh: 3 }); }
+  b('wood', 0, 0.685, 0, 0.7, 0.03, 0.46, { sh: 1.5 }); b('wood', 0, 0.3, 0, 0.6, 0.025, 0.38, { sh: 1.2 });
+  b('dark', 0, 0.36, 0.02, 0.44, 0.095, 0.3, { sh: 4.5 }); b('iron', -0.06, 0.375, 0.172, 0.2, 0.026, 0.005, { sh: 0.7, faces: 's' }); b('iron', 0.15, 0.36, 0.172, 0.06, 0.03, 0.005, { sh: 3, faces: 's' });
+  b('dark', 0, 0.93, 0.02, 0.56, 0.46, 0.36, { sh: 5 }); b('dark', 0, 0.93, -0.21, 0.4, 0.34, 0.1, { sh: 4 }); b('gray', -0.04, 0.94, 0.203, 0.44, 0.36, 0.006, { sh: 0.5, faces: 's' });
+  for (const y of [1.02, 0.94]) { const [X, Z] = L(0.23, 0.205); m.tube('iron', X, y, Z, 0.02, 0.02, { axis: 'z', ry, seg: 8, sh: 3 }); } b('dark', 0.23, 0.82, 0.203, 0.07, 0.1, 0.006, { sh: 7, faces: 's' });
+  for (const s of [-1, 1]) { const [X, Z] = L(s * 0.09, -0.02); m.box('iron', X, 1.32, Z, 0.008, 0.36, 0.008, { ry, rz: -s * 0.5, sh: 3.4 }); } b('dark', 0, 1.17, -0.02, 0.1, 0.03, 0.06, { sh: 5 });
+  const s = mesh(); { const [X, Z] = L(-0.04, 0.211); s.box('screen', X, 0.94, Z, 0.4, 0.32, 0.004, { ry, uv: [0, 0, 1, 1], faces: 's' }); }
+  const [lx, lz] = L(-0.04, 0.5); const [fx, fz] = L(-0.04, 0.85);
+  return { items: [G.mesh(m)], screen: G.mesh(s, { tint: [0.5, 0.66, 1], gain: 1.5 }), light: { x: lx, y: 0.95, z: lz, i: on ? 1.5 : 0, k: 0.9, c: [0.55, 0.7, 1] }, wall: { x, z, hw: 0.36, hd: 0.26, ry }, at: { x: L(-0.04, 0.2)[0], y: 0.94, z: L(-0.04, 0.2)[1] }, front: { x: fx, z: fz } };
+}
+// The gap under a door with the light on in the corridor, and up to three people standing out there. All you
+// can see of them is where the light isn't. Nobody's colored.
+function underDoor(G, Z1, w = 0.94) {
+  const g = mesh(); g.box('glow', 0, 0.014, Z1 - 0.055, w - 0.03, 0.022, 0.012, { faces: 'nt' }); const strip = G.mesh(g, { gain: 0.8 });
+  const light = { x: 0, y: 0.1, z: Z1 - 0.2, i: 1.5, k: 5 };
+  const people = [-0.31, 0, 0.31].map((x0) => {
+    const feet = [-1, 1].map(() => { const b = mesh(); b.box('black', 0, 0.014, 0, 0.085, 0.03, 0.014, { faces: 'nst' }); const s = mesh(); s.quad('shade', [-0.09, 0, 0], [0.09, 0, 0], [0.15, 0, -0.95], [-0.15, 0, -0.95], { uv: [0, 0.5, 1, 1] }); return [G.mesh(b, { on: false }), G.mesh(s, { on: false, decal: true })]; });
+    const P = { x: x0, on: false, items: feet.flat(), set(on, x = P.x, wide = 0.075) { P.on = on; P.x = x; feet.forEach(([b, s], i) => { b.on = s.on = on; const X = x + (i ? wide : -wide); b.m = mat4.at(X, 0, Z1 - 0.066); s.m = mat4.at(X, 0.006, Z1 - 0.07, -x * 0.5); }); } };
+    return P;
+  });
+  return { items: [strip, ...people.flatMap((p) => p.items)], strip, light, people };
+}
 
-export function corridor(G) {
-  const m = mesh(); const [H, W, N] = [2.5, 1.05, -26.4]; const r = seeded(214);
-  shell(m, -W, W, N, 3, H); for (const s of [-1, 1]) { rail(m, s * (W - 0.02), 0.97, (N + 3) / 2, 0.05, 3 - N); m.box('wood', s * (W - 0.015), 0.06, (N + 3) / 2, 0.03, 0.12, 3 - N, { sh: 0.7 }); }
-  for (let i = 0; i < 7; i++) { const z = -1.8 - i * 3.5; dormDoor(m, -W, z, Math.PI / 2, 200 + i * 2 + 1); dormDoor(m, W, z - 1.4, -Math.PI / 2, 200 + i * 2 + 2 >= 214 ? '' : 200 + i * 2 + 2, { open: i === 4 ? 1 : 0 }); if (r() < 0.75) shoes(m, -W + 0.2, z + 0.62, Math.PI / 2); if (r() < 0.65) shoes(m, W - 0.2, z - 0.8, -Math.PI / 2, 0.7); }
-  dormDoor(m, 0, N, 0, 214, { w: 0.92 }); shoes(m, 0.72, N + 0.25, 0.2, 0.9);
-  for (let i = 0; i < 4; i++) { const z = -3 - i * 7; m.box('iron', 0, H - 0.04, z, 0.2, 0.06, 1.3, { sh: 1.5, faces: 'nsewb' }); m.tube(i === 1 || i === 3 ? 'gray' : 'glow', 0, H - 0.09, z, 0.022, 1.16, { axis: 'z', seg: 6 }); }
-  // A board with notices, a fire extinguisher, a bucket and mop, a payphone.
-  m.box('straw', -W + 0.02, 1.55, -3.55, 1.1, 0.75, 0.03, { ry: Math.PI / 2, sh: 0.9 }); for (let i = 0; i < 7; i++) m.box('paper', -W + 0.045, 1.4 + (i % 3) * 0.2, -3.95 + i * 0.13, 0.15, 0.2, 0.005, { ry: Math.PI / 2, rz: (r() - 0.5) * 0.2, faces: 's', uv: [0, 0, 1, 1] });
-  m.tube('iron', W - 0.14, 0.34, -5.2, 0.08, 0.5, { sh: 2.6 }); m.tube('dark', W - 0.14, 0.63, -5.2, 0.03, 0.08); bucket(m, -W + 0.24, 0, -12.6, 0.15, { ice: false }); m.box('wood', -W + 0.16, 0.85, -12.6, 0.03, 1.7, 0.03, { rx: 0.1, sh: 2 }); m.box('iron', W - 0.09, 1.35, -15.4, 0.3, 0.42, 0.16, { ry: -Math.PI / 2, sh: 1.6 });
-  for (let i = 0; i < 3; i++) m.box('iron', 0, H - 0.16, -6.5 - i * 7.6, 2.1, 0.05, 0.05, { sh: 1.1 }); m.tube('iron', W - 0.1, H - 0.14, -11.7, 0.035, 29, { axis: 'z', seg: 6, sh: 1.4 });
-  const tubes = [{ x: 0, y: H - 0.25, z: -3, i: 1.7 }, { x: 0, y: H - 0.25, z: -17, i: 1.7 }, { x: 0, y: H - 0.4, z: -24, i: 0.9 }];
-  return { items: [G.mesh(m)], walls: m.walls, ground: () => 0, lights: tubes, env: { amb: 0.02, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: 0 }, cam: { x: 0.12, y: 1.5, z: 1.7, yaw: 0, pitch: -0.045, fov: 1.05 }, end: { x: 0, z: N + 1.5 }, girlAt: { x: 0.02, z: N + 0.62, ry: 0 }, near: { x: -0.35, z: N + 4.6, yaw: 0.09 } };
+// The corridor outside Room 214. o.pass (1 to 8, night eleven): which time through it is, and it's shorter.
+export function corridor(G, { pass = 0 } = {}) {
+  const m = mesh(); const [H, W] = [2.5, 1.05]; const doors = pass ? 5 : 7; const N = pass ? -19.2 : -26.4; const r = seeded(214); const k = pass || 1;
+  const bare = k === 8; const none = k === 6 || bare; const mats = bare ? { wall: 'burnt', floor: 'floor', dado: 'burnt' } : {};
+  shell(m, -W, W, N, 3, H, mats);
+  // The rail and the skirting stop at each door frame.
+  const gaps = { '-1': [], 1: [] }; if (!none) for (let i = 0; i < doors; i++) { const z = -1.8 - i * 3.5; gaps[-1].push(z); if (z - 1.4 > N + 0.7) gaps[1].push(z - 1.4); }
+  if (!bare) for (const s of [-1, 1]) { let from = 3; for (const g of [...gaps[s], null]) { const to = g == null ? N : g + 0.53; if (from - to > 0.02) { rail(m, s * (W - 0.02), 0.97, (from + to) / 2, 0.05, from - to); m.box('wood', s * (W - 0.015), 0.06, (from + to) / 2, 0.03, 0.12, from - to, { sh: 0.7 }); } if (g != null) from = g - 0.53; } }
+  const spots = []; // the doorways, for whoever's in them
+  const name = (n) => (k === 3 || k === 6 ? 214 : n);
+  for (let i = 0; i < doors; i++) {
+    const z = -1.8 - i * 3.5; const z2 = z - 1.4; const a = 200 + i * 2 + 1; const b = 200 + i * 2 + 2; const open = k === 5 || k === 7;
+    if (none) { if (!bare) { m.box(`num:${name(a)}`, -W + 0.008, 1.63, z, 0.24, 0.12, 0.012, { ry: Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' }); m.box(`num:${name(b)}`, W - 0.008, 1.63, z2, 0.24, 0.12, 0.012, { ry: -Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' }); } continue; }
+    dormDoor(m, -W, z, Math.PI / 2, name(a), { open: open ? 1 : 0 }); if (z2 > N + 0.7) { dormDoor(m, W, z2, -Math.PI / 2, name(b), { open: open || (k === 3 && i === 2) || (!pass && i === 4) ? 1 : 0 }); spots.push([W - 0.18, z2]); } spots.push([-W + 0.18, z]);
+    // The shoes: outside their doors, then turned to look at them, then all the way down the middle.
+    const [q1, q2] = [r() < 0.75, r() < 0.65]; const turn = k === 2 || k === 3 ? Math.PI : 0;
+    if (k <= 3) { if (q1) shoes(m, -W + 0.24, z + 0.66, Math.PI / 2 + turn); if (q2 && z2 > N + 0.7) shoes(m, W - 0.24, z - 0.78, -Math.PI / 2 + turn, 0.7); }
+  }
+  if (k === 4) for (let i = 0; i < 15; i++) shoes(m, 0.02 + Math.sin(i * 3.1) * 0.05, -2 - i * 1.12, Math.PI + Math.sin(i * 5) * 0.06, 0.45 + (i % 3) * 0.12);
+  // Room 214, at the end of it. The last time it's another door.
+  if (bare) {
+    m.box('chalk:IN 3 DAYS', 0, 1.19, N + 0.06, 1.18, 2.36, 0.09, { uv: [0, 0, 1, 1], faces: 's' }); m.box('iron', 0, 1.13, N + 0.15, 1.62, 0.13, 0.05, { sh: 2.6 }); for (const s of [-0.66, 0.66]) { m.box('wood', s, 1.2, N + 0.05, 0.12, 2.4, 0.09, { sh: 1.1 }); m.box('iron', s * 1.02, 1.13, N + 0.13, 0.09, 0.26, 0.08, { sh: 1.9 }); }
+    m.box('wood', 0, 2.43, N + 0.05, 1.46, 0.09, 0.1, { sh: 1.1 });
+  } else { dormDoor(m, 0, N, 0, 214, { w: 0.92 }); if (k <= 3) shoes(m, 0.76, N + 0.25, 0.2 + (k > 1 ? Math.PI : 0), 0.9); }
+  // The one you came in by.
+  if (pass) { m.box(bare ? 'burnt' : 'door', 0, 1.03, 2.975, 0.92, 2.03, 0.03, { ry: Math.PI, uv: bare ? null : [0, 0, 1, 1], faces: 's' }); if (!bare) { for (const s of [-1, 1]) m.box('wood', s * 0.51, 1.05, 2.965, 0.1, 2.14, 0.07, { sh: 1.6 }); m.box('wood', 0, 2.17, 2.965, 1.12, 0.1, 0.08, { sh: 1.6 }); } }
+  // Snow, once it's found its way in.
+  if (k >= 4 && pass) { const from = k === 4 ? N + 3.4 : 3; for (const s of [-1, 1]) m.drift('snow', s * W, (N + from) / 2, from - N, k >= 7 ? 1 : 0.7, k >= 7 ? 0.34 : 0.17, { ry: -s * Math.PI / 2 }); m.quad('snow', [-W, 0.012, from], [W, 0.012, from], [W, 0.012, N], [-W, 0.012, N]); m.drift('snow', 0, N + (bare ? 0.1 : 0.06), 1.6, 1.3, 0.3); }
+  // The tubes. Fewer of them every time.
+  const lit = pass ? [[0, 1, 2], [0, 2], [1], [2], [0, 2], [1], [0, 1, 2], []][k - 1] : [0, 2]; const tubes = []; const step = pass ? 6.6 : 7; const nt = pass ? 3 : 4;
+  if (!bare) for (let i = 0; i < nt; i++) { const z = -3 - i * step; const on = lit.includes(i); m.box('iron', 0, H - 0.03, z, 0.2, 0.06, 1.3, { sh: 1.5, faces: 'nsewb' }); m.tube(on ? 'glow' : 'gray', 0, H - 0.075, z, 0.022, 1.16, { axis: 'z', seg: 6 }); if (on) tubes.push({ x: 0, y: H - 0.25, z, i: 1.7 }); }
+  if (!pass) tubes.push({ x: 0, y: H - 0.4, z: -24, i: 0.9 });
+  // A board with notices, a fire extinguisher, a bucket and mop, a payphone, a pipe along the ceiling.
+  if (!none) {
+    m.box('straw', -W + 0.02, 1.55, -3.55, 1.1, 0.75, 0.03, { ry: Math.PI / 2, sh: 0.9 }); for (let i = 0; i < 7; i++) m.box('paper', -W + 0.038, 1.4 + (i % 3) * 0.16, -3.95 + i * 0.13, 0.12, 0.16, 0.004, { ry: Math.PI / 2, rz: (r() - 0.5) * 0.2, faces: 's', uv: [0, 0, 1, 1] });
+    m.tube('iron', W - 0.14, 0.27, -5.2, 0.075, 0.5, { sh: 2.6 }); m.tube('dark', W - 0.14, 0.55, -5.2, 0.03, 0.07, { sh: 4 }); m.box('iron', W - 0.03, 0.4, -5.2, 0.05, 0.05, 0.1, { sh: 1.6 });
+    const zb = -14.05; bucket(m, -W + 0.26, 0, zb, 0.15, { ice: false }); m.box('wood', -W + 0.09, 0.8, zb + 0.32, 0.03, 1.6, 0.03, { rz: 0.06, sh: 2 }); m.box('cloth', -W + 0.12, 0.05, zb + 0.32, 0.16, 0.1, 0.12, { sh: 0.6 });
+    const zp = pass ? -11.95 : -15.45; m.box('iron', W - 0.08, 1.35, zp, 0.3, 0.42, 0.16, { ry: -Math.PI / 2, sh: 1.6 }); m.box('dark', W - 0.18, 1.35, zp + (k === 3 ? 0.4 : 0.09), 0.05, k === 3 ? 0.05 : 0.22, k === 3 ? 0.2 : 0.05, { sh: 6 }); if (k === 3) { m.box('dark', W - 0.14, 0.92, zp + 0.1, 0.012, 0.5, 0.012, { sh: 6 }); m.box('dark', W - 0.14, 0.62, zp + 0.1, 0.05, 0.2, 0.05, { sh: 6 }); } m.box('wood', W - 0.09, 1.06, zp, 0.34, 0.03, 0.18, { ry: -Math.PI / 2, sh: 1.6 });
+    for (let i = 0; i < 3; i++) m.box('iron', 0, H - 0.17, -4.25 - i * 7, 2.08, 0.05, 0.05, { sh: 1.1 }); m.tube('iron', W - 0.09, H - 0.105, (N + 3) / 2, 0.035, 3 - N, { axis: 'z', seg: 6, sh: 1.4 });
+  }
+  const phone = { x: W - 0.08, z: pass ? -11.95 : -15.45 };
+  return { items: [G.mesh(m)], walls: m.walls, ground: () => 0, lights: tubes, spots, phone, bare, snowy: (x, z) => pass > 4 || (pass === 4 && z < N + 3.4), bounds: [-W + 0.3, W - 0.3, N + 0.55, 2.5], endZ: N, env: { amb: 0.02, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: bare ? 260 : 0 }, cam: { x: 0.12, y: 1.5, z: 1.7, yaw: 0, pitch: -0.045, fov: 1.05 }, end: { x: 0, z: N + 1.5 }, girlAt: { x: 0.02, z: N + 0.62 }, near: { x: -0.35, z: N + 4.6, yaw: 0.09 } };
 }
 
 export function oneDoor(G) {
-  const m = mesh(); const H = 2.5; shell(m, -2.4, 2.4, -0.02, 5, H); rail(m, 0, 0.97, 0, 4.8, 0.04); dormDoor(m, 0, 0, 0, 214, { w: 0.92 }); shoes(m, 0.78, 0.24, 0.15, 0.9); m.box('iron', -1.3, 1.35, 0.04, 0.1, 0.15, 0.03, { sh: 2 }); m.box('paper', 1.15, 1.5, 0.02, 0.24, 0.32, 0.006, { faces: 's', uv: [0, 0, 1, 1], rz: 0.03 });
-  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: -0.7, y: 2.3, z: 1.5, i: 2.2 }], env: { amb: 0.02, fogK: 0.03, fogC: 0.02, fogS: 0.012, snow: 0 }, cam: { x: -0.25, y: 1.42, z: 3.1, yaw: 0.07, pitch: -0.03, fov: 0.98 }, end: { x: -0.12, z: 1.9 }, girlAt: { x: 0.02, z: 0.66, ry: 0 }, near: { x: -0.25, z: 3.1, yaw: 0.07 } };
+  const m = mesh(); const H = 2.5; shell(m, -2.4, 2.4, -0.02, 5, H); rail(m, -1.49, 0.97, 0, 1.82, 0.04); rail(m, 1.49, 0.97, 0, 1.82, 0.04); dormDoor(m, 0, -0.02, 0, 214, { w: 0.92 }); shoes(m, 0.78, 0.24, 0.15, 0.9); m.box('iron', -1.3, 1.35, -0.006, 0.1, 0.15, 0.028, { sh: 2 }); m.box('iron', -1.3, 1.36, 0.012, 0.02, 0.04, 0.02, { sh: 3 }); m.box('paper', 1.15, 1.5, -0.015, 0.24, 0.32, 0.008, { faces: 's', uv: [0, 0, 1, 1], rz: 0.03 }); for (const s of [-1, 1]) m.box('wood', s * 1.48, 0.06, -0.008, 1.84, 0.12, 0.024, { sh: 0.7 });
+  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: -0.7, y: 2.3, z: 1.5, i: 2.2 }], env: { amb: 0.02, fogK: 0.03, fogC: 0.02, fogS: 0.012, snow: 0 }, cam: { x: -0.25, y: 1.42, z: 3.1, yaw: 0.07, pitch: -0.03, fov: 0.98 }, end: { x: -0.12, z: 1.9 }, girlAt: { x: 0.02, z: 0.62 }, near: { x: -0.25, z: 3.1, yaw: 0.07 } };
 }
 
 export function gate(G) {
   const m = mesh(); const r = seeded(77);
-  m.quad('asphalt', [-40, 0, 14], [40, 0, 14], [40, 0, -44], [-40, 0, -44]); for (let i = 0; i < 9; i++) m.box('gray', -16 + i * 4, 0.012, 5.6, 2, 0.02, 0.12, { sh: 1.6 }); m.box('plaster', 0, 0.05, 1.9, 80, 0.14, 0.25, { sh: 0.9 });
-  for (const s of [-1, 1]) { m.box('brick', s * 2.7, 1.45, 0, 0.8, 2.9, 0.8, { foot: 0.6, sh: 1.1 }); m.box('plaster', s * 2.7, 2.98, 0, 1, 0.16, 1, { sh: 1.1 }); m.box('plaster', s * 2.7, 3.16, 0, 0.5, 0.22, 0.5); m.box('brick', s * 12, 0.95, 0, 17.8, 1.9, 0.35, { foot: 0.55 }); m.box('plaster', s * 12, 1.95, 0, 17.8, 0.1, 0.5); for (let i = 0; i < 8; i++) m.box('iron', s * (4 + i * 2.2), 2.3, 0, 0.05, 0.6, 0.05, { sh: 1.5 }); }
+  m.quad('asphalt', [-40, 0, 14], [40, 0, 14], [40, 0, -44], [-40, 0, -44]); for (let i = 0; i < 9; i++) m.box('gray', -16 + i * 4, 0.008, 5.6, 2, 0.02, 0.12, { sh: 1.6 }); for (const s of [-1, 1]) m.box('plaster', s * 21.15, 0.05, 1.9, 37.7, 0.14, 0.25, { sh: 0.9 });
+  for (const s of [-1, 1]) { m.box('brick', s * 2.7, 1.45, 0, 0.8, 2.9, 0.8, { foot: 0.6, sh: 1.1 }); m.box('plaster', s * 2.7, 2.98, 0, 1, 0.16, 1, { sh: 1.1 }); m.box('plaster', s * 2.7, 3.17, 0, 0.5, 0.22, 0.5); m.box('brick', s * 12, 0.95, 0, 17.8, 1.9, 0.35, { foot: 0.55 }); m.box('plaster', s * 12, 1.95, 0, 17.8, 0.1, 0.5); for (let i = 0; i < 8; i++) m.box('iron', s * (4 + i * 2.2), 2.3, 0, 0.05, 0.6, 0.05, { sh: 1.5 }); m.box('iron', s * 11.7, 2.56, 0, 15.6, 0.04, 0.03, { sh: 1.5 }); }
   m.box('say:TRACEN ACADEMY', -2.7, 1.75, 0.41, 0.66, 0.42, 0.03, { faces: 's', uv: [0, 0, 1, 1], sh: 1.1 });
   // One half's shut and the other's been left open.
-  const leaf = (x, z, ry) => { const L = frame(x, z, ry); for (let i = 0; i < 9; i++) { const [X, Z] = L(0.13 + i * 0.26, 0); m.box('iron', X, 1.15, Z, 0.045, 2.1 + 0.25 * Math.sin(i / 8 * Math.PI), 0.045, { ry, sh: 2 }); } for (const y of [0.25, 1.1, 2.0]) { const [X, Z] = L(1.15, 0); m.box('iron', X, y, Z, 2.25, 0.06, 0.05, { ry, sh: 2 }); } }; leaf(-2.3, 0, 0); leaf(2.3, 0, 2.05);
+  const leaf = (x, z, ry) => { const L = frame(x, z, ry); for (let i = 0; i < 9; i++) { const [X, Z] = L(0.13 + i * 0.26, 0); m.box('iron', X, 1.15, Z, 0.045, 2.1 + 0.25 * Math.sin(i / 8 * Math.PI), 0.045, { ry, sh: 2 }); } for (const y of [0.25, 1.1, 2.0]) { const [X, Z] = L(1.12, 0); m.box('iron', X, y, Z, 2.24, 0.06, 0.05, { ry, sh: 2 }); } }; leaf(-2.3, 0, 0); leaf(2.3, -0.42, 2.05);
   // Bare cherry trees up the drive, and the building at the end of it with one window lit.
-  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) tree(m, s * (4.4 + r() * 0.5), 0, -4.5 - i * 5.2, 1.25, r);
-  m.box('plaster', 0, 4, -38, 40, 9, 5, { sh: 0.7 }); for (let i = 0; i < 14; i++) for (let j = 0; j < 3; j++) m.box(i === 9 && j === 1 ? 'glow' : 'dark', -17 + i * 2.6, 1.7 + j * 2.7, -35.45, 1.3, 1.5, 0.06, { faces: 's' });
-  m.tube('iron', -3.95, 2, 1.5, 0.06, 4, { sh: 1.6 }); m.box('iron', -3.6, 4, 1.5, 0.8, 0.07, 0.07, { sh: 1.6 }); m.tube('glow', -3.25, 3.9, 1.5, 0.14, 0.12, { r2: 0.06 }); for (let i = 0; i < 40; i++) m.box('paper', (r() - 0.5) * 14, 0.02, (r() - 0.5) * 12 - 2, 0.07, 0.01, 0.1, { ry: r() * 6, sh: 0.5 });
-  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: -3.25, y: 3.7, z: 1.6, i: 3, k: 0.3 }, { x: 6.4, y: 4.5, z: -34.6, i: 2.4 }, { x: 0.5, y: 5, z: -14, i: 2.2, k: 0.12 }], env: { amb: 0.05, fogK: 0.03, fogC: 0.2, fogS: 0.045, snow: 0, sky: true, curve: 0.8, lift: 0.8 }, cam: { x: -0.7, y: 1.55, z: 6.6, yaw: 0.02, pitch: 0.04, fov: 1.05 }, end: { x: 1, z: -6 }, girlAt: { x: 1.2, z: -3.4, ry: 0 }, near: { x: 0.2, z: 3.4, yaw: 0.14 } };
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) tree(m, s * (4.6 + r() * 0.5), 0, -4.5 - i * 5.2, 1.25, r);
+  m.box('plaster', 0, 4, -38, 40, 9, 5, { sh: 0.7 }); for (let i = 0; i < 14; i++) for (let j = 0; j < 3; j++) m.box(i === 9 && j === 1 ? 'glow' : 'dark', -17 + i * 2.6, 1.7 + j * 2.7, -35.48, 1.3, 1.5, 0.06, { faces: 's' });
+  m.tube('iron', -3.95, 2.02, 2.6, 0.06, 4.04, { sh: 1.6 }); m.box('iron', -3.58, 4.02, 2.6, 0.78, 0.07, 0.07, { sh: 1.6 }); m.tube('iron', -3.25, 3.97, 2.6, 0.1, 0.05, { r2: 0.05, sh: 1.6 }); m.tube('glow', -3.25, 3.9, 2.6, 0.12, 0.1, { r2: 0.07 }); for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 14; const z = (r() - 0.5) * 12 - 2; if (Math.abs(z) > 0.6 && Math.abs(z - 1.9) > 0.2) m.box('paper', x, 0.006, z, 0.07, 0.01, 0.1, { ry: r() * 6, sh: 0.5 }); }
+  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: -3.25, y: 3.7, z: 2.7, i: 3, k: 0.3 }, { x: 6.4, y: 4.5, z: -34.6, i: 2.4 }, { x: 0.5, y: 5, z: -14, i: 2.2, k: 0.12 }], env: { amb: 0.05, fogK: 0.03, fogC: 0.2, fogS: 0.045, snow: 0, sky: true, curve: 0.8, lift: 0.8 }, cam: { x: -0.7, y: 1.55, z: 6.6, yaw: 0.02, pitch: 0.04, fov: 1.05 }, end: { x: 1, z: -6 }, girlAt: { x: 1.2, z: -3.4 }, near: { x: 0.2, z: 3.4, yaw: 0.14 } };
 }
 
 // Laid for five hundred.
 export function canteen(G) {
   const m = mesh(); const H = 3.7; shell(m, -11, 11, -30, 3, H, { dado: 'plaster' });
   for (let c = -1; c <= 1; c++) for (let i = 0; i < 9; i++) {
-    const x = c * 6.6; const z = -1.6 - i * 3.1; m.box('wood', x, 0.74, z, 5.2, 0.05, 0.85, { sh: 1.35 }); for (const s of [-2.3, 0, 2.3]) m.box('iron', x + s, 0.37, z, 0.05, 0.74, 0.6, { sh: 1.4 });
-    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) { const X = x - 2.3 + k * 0.575; const Z = z + s * 0.22; m.box('iron', X, 0.775, Z, 0.42, 0.018, 0.3, { sh: 2.7, faces: 'nst' }); m.tube('white', X - 0.1, 0.815, Z, 0.045, 0.06, { r2: 0.07, seg: 6, sh: 0.95 }); m.tube('white', X + 0.09, 0.8, Z - 0.03, 0.05, 0.04, { r2: 0.065, seg: 6, sh: 0.8 }); if (i < 5) m.box('wood', X, 0.79, Z + 0.11, 0.22, 0.008, 0.012, { sh: 1.8, faces: 't' }); if (i < 6) { m.tube('wood', X, 0.45, z + s * 0.78, 0.15, 0.04, { seg: 7, sh: 1.2 }); m.box('iron', X, 0.22, z + s * 0.78, 0.04, 0.44, 0.04, { sh: 1.4, faces: 'nsew' }); } }
+    const x = c * 6.6; const z = -1.6 - i * 3.1; m.box('wood', x, 0.74, z, 5.2, 0.05, 0.85, { sh: 1.35 }); for (const s of [-2.3, 0, 2.3]) m.box('iron', x + s, 0.36, z, 0.05, 0.72, 0.6, { sh: 1.4 });
+    for (let k = 0; k < 9; k++) for (const s of [-1, 1]) { const X = x - 2.3 + k * 0.575; const Z = z + s * 0.22; m.box('iron', X, 0.774, Z, 0.42, 0.018, 0.3, { sh: 2.7, faces: 'nst' }); m.tube('white', X - 0.1, 0.813, Z, 0.045, 0.06, { r2: 0.07, seg: 6, sh: 0.95 }); m.tube('white', X + 0.09, 0.803, Z - 0.03, 0.05, 0.04, { r2: 0.065, seg: 6, sh: 0.8 }); if (i < 5) m.box('wood', X, 0.787, Z + 0.11, 0.22, 0.008, 0.012, { sh: 1.8, faces: 't' }); if (i < 6) { m.tube('wood', X, 0.45, z + s * 0.78, 0.15, 0.04, { seg: 7, sh: 1.2 }); m.box('iron', X, 0.215, z + s * 0.78, 0.04, 0.43, 0.04, { sh: 1.4, faces: 'nsew' }); } }
   }
-  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { m.box('dark', s * 10.97, 2.1, -3 - i * 4.6, 2.6, 1.7, 0.02, { ry: -s * Math.PI / 2, faces: 's' }); for (const o of [-1.3, 0, 1.3]) m.box('wood', s * 10.94, 2.1, -3 - i * 4.6 + o, 0.05, 1.8, 0.07, { sh: 1.6 }); }
-  m.box('iron', 0, 0.55, -28.6, 14, 1.1, 0.8, { sh: 1.5 }); m.box('dark', 0, 1.9, -29.95, 13, 1.4, 0.03, { faces: 's' }); m.box('plaster', 0, 2.75, -29.8, 13.4, 0.2, 0.4);
-  m.tube('white', 0, 3.2, -29.9, 0.32, 0.05, { axis: 'z', seg: 18 }); m.box('dark', 0, 3.29, -29.85, 0.025, 0.2, 0.02); m.box('dark', 0.06, 3.16, -29.85, 0.02, 0.15, 0.02, { rz: 1 });
-  for (let c = -1; c <= 1; c++) for (let i = 0; i < 4; i++) { m.box('iron', c * 6.6, H - 0.35, -3 - i * 7.4, 1.5, 0.05, 0.22, { sh: 1.3, faces: 'nsewtb' }); if (c === 0 && i !== 2) m.box('glow', 0, H - 0.39, -3 - i * 7.4, 1.4, 0.03, 0.1, { faces: 'nsewb' }); }
-  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: 0, y: H - 0.5, z: -3, i: 4.5, k: 0.2 }, { x: 0, y: H - 0.5, z: -10.4, i: 4.5, k: 0.2 }, { x: 0, y: H - 0.5, z: -25.2, i: 5, k: 0.2 }], env: { amb: 0.02, fogK: 0.022, fogC: 0.03, fogS: 0.008, snow: 0 }, cam: { x: 3.25, y: 1.62, z: 1.6, yaw: -0.16, pitch: -0.15, fov: 1.12 }, end: { x: 3.3, z: -18 }, girlAt: { x: 0.6, z: -17.6, ry: 0 }, near: { x: 3.3, z: -9, yaw: -0.24 } };
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { m.box('dark', s * 10.985, 2.1, -3 - i * 4.6, 2.6, 1.7, 0.02, { ry: -s * Math.PI / 2, faces: 's' }); for (const o of [-1.3, 0, 1.3]) m.box('wood', s * 10.95, 2.1, -3 - i * 4.6 + o, 0.05, 1.8, 0.07, { sh: 1.6 }); }
+  m.box('iron', 0, 0.55, -28.6, 14, 1.1, 0.8, { sh: 1.5 }); m.box('dark', 0, 1.9, -29.97, 13, 1.4, 0.03, { faces: 's' }); m.box('plaster', 0, 2.72, -29.8, 13.4, 0.2, 0.38);
+  m.tube('white', 0, 3.2, -29.97, 0.32, 0.05, { axis: 'z', seg: 18 }); m.box('dark', 0, 3.29, -29.94, 0.025, 0.2, 0.01); m.box('dark', 0.06, 3.16, -29.94, 0.02, 0.15, 0.01, { rz: 1 });
+  // The lamps, on two rods each.
+  for (let c = -1; c <= 1; c++) for (let i = 0; i < 4; i++) { const z = -3 - i * 7.4; m.box('iron', c * 6.6, H - 0.35, z, 1.5, 0.05, 0.22, { sh: 1.3, faces: 'nsewtb' }); for (const s of [-0.6, 0.6]) m.box('iron', c * 6.6 + s, H - 0.165, z, 0.02, 0.33, 0.02, { sh: 1.3 }); if (c === 0 && i !== 2) m.box('glow', 0, H - 0.385, z, 1.4, 0.03, 0.1, { faces: 'nsewb' }); }
+  return { items: [G.mesh(m)], walls: [], ground: () => 0, lights: [{ x: 0, y: H - 0.5, z: -3, i: 4.5, k: 0.2 }, { x: 0, y: H - 0.5, z: -10.4, i: 4.5, k: 0.2 }, { x: 0, y: H - 0.5, z: -25.2, i: 5, k: 0.2 }], env: { amb: 0.02, fogK: 0.022, fogC: 0.03, fogS: 0.008, snow: 0 }, cam: { x: 3.25, y: 1.62, z: 1.6, yaw: -0.16, pitch: -0.15, fov: 1.12 }, end: { x: 3.3, z: -18 }, girlAt: { x: 0.6, z: -18.65 }, near: { x: 3.3, z: -9, yaw: -0.24 } };
 }
 
-// Room 214. The window's at the north end, the door's at the south, and hers is the bed on the east wall.
-// opts: { otherBed: 'made' | 'stripped', lights: the three under the door, clock: false }
-export function dorm(G, { otherBed = 'made', lights: three = true, clock = true } = {}) {
-  const m = mesh(); const [W, H, Z0, Z1] = [2.15, 2.5, -2.7, 2.5];
-  shell(m, -W, W, Z0, Z1, H, { floor: 'floor', dado: null }); for (const s of [-1, 1]) m.box('wood', s * (W - 0.012), 0.06, (Z0 + Z1) / 2, 0.024, 0.12, Z1 - Z0, { sh: 0.9 }); m.box('wood', 0, 0.06, Z0 + 0.012, W * 2, 0.12, 0.024, { sh: 0.9 }); rail(m, 0, 2.2, Z0 + 0.02, W * 2, 0.03);
-  dormDoor(m, 0, Z1, Math.PI, '', { w: 0.92 }); m.box('dark', 0, 0.012, Z1 - 0.045, 0.94, 0.022, 0.05);
+// A videotape, lying flat, with a white label on it.
+export function tapeBox(G) { const m = mesh(); m.box('dark', 0, 0, 0, 0.19, 0.028, 0.105, { sh: 4 }); m.box('white', 0, 0.0148, 0.01, 0.13, 0.002, 0.045, { faces: 't', sh: 1.1 }); return G.mesh(m); }
+
+// ───────────────────────── Room 214 ─────────────────────────
+// The window's at the north end, the door's at the south, and hers is the bed on the east wall.
+//   otherBed  'stripped' | 'made' | 'somebody' (under the covers)     given  what isn't hers any more
+//   chair     'desk' | 'bed' | 'door' | 'middle'    drawer, wardrobe  open    wet  her boots, and what ran off them
+//   gap       the corridor light under the door     clock  the alarm clock on her desk     tv  a television, and it's on
+const CHAIRS = { desk: [1.28, 1.02, -1.5], bed: [0.62, -1.15, 1.45], door: [-0.02, 2.02, Math.PI], middle: [0.1, 0.55, 2.7] };
+export function dorm(G, { otherBed = 'made', given = [], chair: where = 'desk', drawer = false, wardrobe = false, wet = false, gap = true, clock = true, tv = false } = {}) {
+  const m = mesh(); const [W, H, Z0, Z1] = [2.15, 2.5, -2.7, 2.5]; const r = seeded(2141); const has = (id) => !given.includes(id);
+  shell(m, -W, W, Z0, Z1, H, { floor: 'floor', dado: null }); for (const s of [-1, 1]) m.box('wood', s * (W - 0.012), 0.06, (Z0 + Z1) / 2, 0.024, 0.12, Z1 - Z0 - 0.05, { sh: 0.9 }); m.box('wood', 0, 0.06, Z0 + 0.012, W * 2, 0.12, 0.024, { sh: 0.9 }); for (const s of [-1, 1]) m.box('wood', s * 1.36, 0.06, Z1 - 0.012, 1.53, 0.12, 0.024, { sh: 0.9 }); for (const s of [-1, 1]) rail(m, s * (W - 0.012), 2.2, (Z0 + Z1) / 2, 0.024, Z1 - Z0);
+  dormDoor(m, 0, Z1, Math.PI, '', { w: 0.92 }); m.box('dark', 0, 0.006, Z1 - 0.045, 0.94, 0.01, 0.05); m.box('iron', -0.36, 1.16, Z1 - 0.05, 0.05, 0.08, 0.03, { sh: 2.6 });
+  // A switch, the rules of the house, and two hooks with her coat and her bag.
+  m.box('iron', 0.74, 1.22, Z1 - 0.01, 0.075, 0.12, 0.02, { sh: 2.2 }); m.box('iron', 0.74, 1.23, Z1 - 0.026, 0.018, 0.035, 0.014, { sh: 3 }); m.box('paper', -0.86, 1.5, Z1 - 0.008, 0.3, 0.42, 0.006, { ry: Math.PI, faces: 's', uv: [0, 0, 1, 1] });
+  m.box('wood', W - 0.02, 1.68, 2.0, 0.6, 0.09, 0.03, { ry: -Math.PI / 2, sh: 1.6 }); for (const z of [1.82, 2.18]) m.box('iron', W - 0.055, 1.67, z, 0.05, 0.03, 0.02, { sh: 3 });
+  for (const [z, w, h, d, s] of [[1.82, 0.36, 0.86, 0.09, 0.5], [1.72, 0.09, 0.62, 0.08, 0.42], [1.93, 0.09, 0.62, 0.08, 0.42]]) m.box('cloth', W - 0.075 - (w < 0.2 ? 0.05 : 0), 1.62 - h / 2 - (w < 0.2 ? 0.08 : 0), z, w, h, d, { ry: -Math.PI / 2, sh: s, foot: 0.7 }); m.box('cloth', W - 0.1, 1.63, 1.82, 0.13, 0.08, 0.12, { ry: -Math.PI / 2, sh: 0.6 });
+  m.box('cloth', W - 0.09, 1.2, 2.2, 0.28, 0.34, 0.12, { ry: -Math.PI / 2, sh: 0.75 }); for (const s of [-0.08, 0.08]) m.box('cloth', W - 0.075, 1.5, 2.2 + s, 0.02, 0.3, 0.015, { sh: 0.6 });
   // Beds, with their heads to the window.
-  const bed = (x, made) => { bedFrame(m, x, 0, -1.45, 0, { w: 0.95, l: 2 }); m.box('cloth', x, 0.45, -1.45, 0.9, 0.2, 1.92, { sh: made ? 0.95 : 0.62, foot: 0.7 }); if (made) { m.box('cloth', x, 0.6, -2.15, 0.62, 0.13, 0.36, { sh: 1.35 }); m.box('cloth', x, 0.575, -1.15, 1.0, 0.09, 1.34, { sh: 0.72 }); m.box('cloth', x, 0.6, -1.78, 0.98, 0.07, 0.2, { sh: 1.25 }); m.box('cloth', x + (x > 0 ? -0.5 : 0.5), 0.42, -1.1, 0.02, 0.3, 1.3, { sh: 0.6, foot: 0.6 }); } else for (let i = 0; i < 4; i++) m.box('cloth', x, 0.555, -2.1 + i * 0.46, 0.88, 0.012, 0.05, { sh: 0.35 }); };
-  bed(W - 0.55, true); bed(-W + 0.55, otherBed !== 'stripped'); m.walls.push({ x: W - 0.52, z: -1.45, hw: 0.55, hd: 1.05, ry: 0 }, { x: -W + 0.52, z: -1.45, hw: 0.55, hd: 1.05, ry: 0 });
-  // The window: snow going by outside, a radiator under it.
-  m.box('dark', 0, 1.55, Z0 + 0.012, 1.3, 1.15, 0.01, { faces: 's' }); for (const x of [-0.67, 0, 0.67]) m.box('wood', x, 1.55, Z0 + 0.05, x ? 0.09 : 0.05, 1.25, 0.08, { sh: 1.8 }); for (const y of [0.96, 1.6, 2.15]) m.box('wood', 0, y, Z0 + (y < 1 ? 0.1 : 0.05), 1.42, y === 1.6 ? 0.04 : 0.08, y < 1 ? 0.22 : 0.08, { sh: 1.8 }); m.box('snow', 0, 1.01, Z0 + 0.02, 1.2, 0.07, 0.02, { sh: 1 });
-  for (let i = 0; i < 12; i++) m.box('iron', -0.55 + i * 0.1, 0.45, Z0 + 0.13, 0.075, 0.6, 0.12, { sh: 2.6 }); m.box('iron', 0, 0.76, Z0 + 0.13, 1.25, 0.04, 0.14, { sh: 2.4 }); m.tube('iron', 0.68, 0.2, Z0 + 0.13, 0.02, 0.4, { sh: 2 }); m.walls.push({ x: 0, z: Z0 + 0.1, hw: 0.65, hd: 0.14, ry: 0 });
-  // Her desk, by the door; a chair; the shelf with the three of them on it, and the bowl of milk.
-  tableAt(m, W - 0.32, 0, 0.95, 0.6, 1.1, { sh: 1.4 }); m.box('wood', W - 0.32, 0.56, 0.62, 0.52, 0.26, 0.36, { sh: 1.2 }); chair(m, W - 0.85, 0, 1.05, -1.5, 1, 'wood', 1.4); m.walls.push({ x: W - 0.32, z: 0.95, hw: 0.32, hd: 0.57, ry: 0 });
-  m.box('paper', W - 0.35, 0.752, 1.15, 0.21, 0.006, 0.29, { ry: 0.2, faces: 't', uv: [0, 0, 1, 1] }); m.tube('iron', W - 0.2, 0.86, 1.36, 0.06, 0.2, { r2: 0.05, sh: 2 }); m.box('wood', W - 0.27, 0.8, 0.62, 0.32, 0.09, 0.24, { ry: 0.1, sh: 0.8 });
-  m.box('wood', -W + 0.13, 1.32, 0.5, 0.26, 0.04, 1.0, { sh: 2.6 }); for (const z of [0.16, 0.84]) m.box('wood', -W + 0.08, 1.24, z, 0.14, 0.14, 0.03, { sh: 1.3 });
-  for (let i = 0; i < 3; i++) { const z = 0.24 + i * 0.26; const k = 1 + (i === 1 ? 0.12 : 0); m.tube('wood', -W + 0.13, 1.34 + 0.12 * k, z, 0.07, 0.24 * k, { r2: 0.04, seg: 8, sh: 3 }); m.box('wood', -W + 0.13, 1.34 + 0.285 * k, z, 0.075, 0.1, 0.07, { sh: 3.3, ry: i === 2 ? 0.2 : 0 }); for (const s of [-1, 1]) m.box('wood', -W + 0.13, 1.34 + 0.36 * k, z + s * 0.022, 0.018, 0.06, 0.016, { sh: 3.3, rx: s * 0.15 }); } m.tube('white', -W + 0.14, 1.36, 0.9, 0.035, 0.035, { r2: 0.055, seg: 10 });
-  // A wardrobe, the photograph over the bed, a glass of water, her boots, a drum.
-  m.box('wood', -W + 0.3, 1.0, 1.75, 0.56, 2, 0.95, { sh: 1.1, solid: true, foot: 0.7 }); m.box('dark', -W + 0.585, 1.02, 1.75, 0.006, 1.86, 0.012); for (const s of [-0.05, 0.05]) m.box('iron', -W + 0.6, 1.0, 1.75 + s, 0.03, 0.12, 0.015, { sh: 3 });
-  m.box('wood', W - 0.02, 1.62, -1.5, 0.34, 0.27, 0.025, { ry: -Math.PI / 2, sh: 1.5 }); m.box('paper', W - 0.036, 1.62, -1.5, 0.28, 0.21, 0.01, { ry: -Math.PI / 2, faces: 's', sh: 0.8, uv: [0, 0, 0.1, 0.06] });
-  m.box('wood', W - 1.25, 0.24, -2.3, 0.34, 0.48, 0.34, { sh: 1.3, foot: 0.7 }); m.tube('ice', W - 1.25, 0.54, -2.3, 0.035, 0.12, { r2: 0.04, seg: 9 }); shoes(m, 0.72, 2.12, Math.PI, 0.6); m.tube('cloth', -0.95, 0.12, 0.1, 0.2, 0.09, { seg: 14, rx: 0.2, sh: 1.1 }); m.tube('iron', 0, H - 0.1, -0.1, 0.16, 0.12, { r2: 0.05, sh: 1.8 }); m.tube('gray', 0, H - 0.2, -0.1, 0.05, 0.1, { seg: 8 });
-  const items = [G.mesh(m)];
-  let face = null; if (clock) { const c = mesh(); c.box('dark', W - 0.26, 0.87, 0.62, 0.46, 0.24, 0.12, { ry: -Math.PI / 2 - 0.35, sh: 2 }); c.box('clock', W - 0.325, 0.87, 0.6, 0.42, 0.2, 0.004, { ry: -Math.PI / 2 - 0.35, uv: [0, 0, 1, 1], faces: 's' }); face = G.mesh(c); items.push(face); }
-  // The three of them, under the door.
-  const lights = []; const gaps = [];
-  if (three) [[-0.33, [1, 0.12, 0.1]], [0, [0.16, 0.36, 1]], [0.33, [1, 0.55, 0.05]]].forEach(([x, c]) => { const g = mesh(); g.box('glow', x, 0.014, Z1 - 0.055, 0.31, 0.02, 0.02, { faces: 'nt' }); const it = G.mesh(g, { tint: c, gain: 1.2 }); items.push(it); gaps.push(it); lights.push({ x, y: 0.09, z: Z1 - 0.18, i: 2.2, k: 11, c }); });
-  lights.push({ x: 0.1, y: 1.75, z: Z0 + 0.5, i: 1.9, k: 0.3 });
-  return { items, walls: m.walls, ground: () => 0, lights, gaps, face, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.62, y: 0.86, z: -1.95 }, up: { x: 0.6, z: -0.9 }, door: { x: 0, z: Z1 },
-    cam: { x: 0.35, y: 1.5, z: 2.2, yaw: 0.02, pitch: -0.12, fov: 1.2 }, end: { x: 0, z: -0.6 }, girlAt: { x: 0, z: -1.55, ry: 0 }, near: { x: 0.35, z: 2.2, yaw: 0.02 } };
+  const bed = (x, how) => {
+    const s0 = x > 0 ? -1 : 1; const L = m; bedFrame(L, x, 0, -1.45, 0, { w: 0.95, l: 2 }); L.box('cloth', x, 0.44, -1.45, 0.88, 0.18, 1.9, { sh: how === 'stripped' ? 0.62 : 0.95, foot: 0.7 });
+    if (how === 'stripped') { for (let i = 0; i < 6; i++) L.box('cloth', x, 0.533, -2.2 + i * 0.3, 0.86, 0.01, 0.035, { sh: 0.35 }); L.box('cloth', x + 0.05, 0.56, -2.18, 0.5, 0.05, 0.36, { sh: 0.8, ry: 0.1 }); return; }
+    L.box('cloth', x, 0.585, -2.17, 0.6, 0.11, 0.34, { sh: 1.35 }); L.box('cloth', x, 0.655, -2.17, 0.46, 0.04, 0.24, { sh: 1.4 });
+    L.box('cloth', x, 0.565, -1.17, 0.96, 0.075, 1.4, { sh: 0.72 }); L.box('cloth', x, 0.61, -1.78, 0.96, 0.03, 0.2, { sh: 1.25 }); L.box('cloth', x + s0 * 0.495, 0.4, -1.17, 0.018, 0.34, 1.38, { sh: 0.6, foot: 0.6 }); L.box('cloth', x, 0.612, -0.72, 0.94, 0.022, 0.42, { sh: 0.5 }); L.box('cloth', x + s0 * 0.51, 0.47, -0.72, 0.016, 0.24, 0.42, { sh: 0.42 });
+  };
+  bed(W - 0.55, 'made'); bed(-W + 0.55, otherBed === 'stripped' ? 'stripped' : 'made'); m.walls.push({ x: W - 0.52, z: -1.45, hw: 0.55, hd: 1.05, ry: 0 }, { x: -W + 0.52, z: -1.45, hw: 0.55, hd: 1.05, ry: 0 });
+  // Lüft's calendar was here. The wall's cleaner where it hung.
+  if (otherBed === 'stripped') { m.box('plaster', -W + 0.004, 1.62, -1.2, 0.36, 0.48, 0.004, { ry: Math.PI / 2, faces: 's', sh: 1.7 }); m.box('iron', -W + 0.012, 1.84, -1.2, 0.012, 0.012, 0.024, { sh: 3 }); }
+  else { m.box('paper', -W + 0.008, 1.62, -1.2, 0.36, 0.48, 0.006, { ry: Math.PI / 2, faces: 's', uv: [0, 0, 1, 1] }); m.box('cloth', -W + 0.012, 1.79, -1.2, 0.36, 0.14, 0.004, { ry: Math.PI / 2, faces: 's', sh: 0.5 }); }
+  // The window: dark outside, curtains, and a radiator under it that somebody's pulled away from the wall on one side.
+  m.box('dark', 0, 1.55, Z0 + 0.008, 1.3, 1.15, 0.01, { faces: 's' }); for (const x of [-0.67, 0, 0.67]) m.box('wood', x, 1.55, Z0 + 0.04, x ? 0.09 : 0.05, 1.21, 0.08, { sh: 1.8 }); for (const x of [-0.325, 0.325]) { m.box('wood', x, 1.6, Z0 + 0.035, 0.6, 0.04, 0.06, { sh: 1.8 }); m.box('wood', x, 2.12, Z0 + 0.04, 0.6, 0.07, 0.08, { sh: 1.8 }); } m.box('wood', 0, 0.91, Z0 + 0.1, 1.46, 0.07, 0.2, { sh: 1.8 }); m.box('snow', 0, 0.99, Z0 + 0.03, 1.24, 0.09, 0.03, { sh: 1 });
+  m.tube('wood', 0, 2.3, Z0 + 0.12, 0.018, 2.1, { axis: 'x', seg: 7, sh: 1.7 }); for (const s of [-1, 1]) { m.box('wood', s * 1.02, 2.3, Z0 + 0.06, 0.03, 0.05, 0.12, { sh: 1.4 }); for (let i = 0; i < 5; i++) m.box('cloth', s * (0.76 + i * 0.055), 1.62, Z0 + 0.12 + (i % 2) * 0.028, 0.062, 1.32, 0.022, { ry: (i % 2 ? 0.5 : -0.5), sh: 0.62 + (i % 2) * 0.2, foot: 0.7 }); }
+  for (let i = 0; i < 12; i++) m.box('iron', -0.55 + i * 0.1, 0.45, Z0 + 0.13, 0.075, 0.6, 0.12, { sh: 2.6 }); m.box('iron', 0, 0.77, Z0 + 0.13, 1.25, 0.04, 0.14, { sh: 2.4 }); for (const x of [-0.5, 0.5]) m.box('iron', x, 0.075, Z0 + 0.13, 0.05, 0.15, 0.09, { sh: 2 }); m.tube('iron', 0.69, 0.32, Z0 + 0.13, 0.02, 0.64, { sh: 2 }); m.tube('iron', 0.645, 0.62, Z0 + 0.13, 0.02, 0.08, { axis: 'x', sh: 2, seg: 6 }); m.tube('dark', 0.69, 0.665, Z0 + 0.13, 0.035, 0.05, { sh: 5, seg: 8 }); m.walls.push({ x: 0, z: Z0 + 0.1, hw: 0.68, hd: 0.14, ry: 0 });
+  // By her bed: a stool with a glass of water on it, a flashlight, slippers.
+  m.box('wood', 0.86, 0.24, -2.3, 0.34, 0.48, 0.34, { sh: 1.3, foot: 0.7 }); m.box('dark', 0.86, 0.3, -2.128, 0.3, 0.012, 0.006, { sh: 2, faces: 's' }); m.tube('iron', 0.86, 0.22, -2.118, 0.015, 0.02, { axis: 'z', seg: 6, sh: 3 }); m.tube('ice', 0.8, 0.54, -2.34, 0.035, 0.12, { r2: 0.04, seg: 9 }); m.tube('iron', 0.93, 0.505, -2.24, 0.022, 0.16, { axis: 'x', ry: 0.5, seg: 8, sh: 2.2 }); m.walls.push({ x: 0.86, z: -2.3, hw: 0.17, hd: 0.17, ry: 0 });
+  for (const [x, z, q] of [[0.98, -1.28, 1.2], [0.95, -1.12, 1.5]]) { m.box('cloth', x, 0.018, z, 0.09, 0.036, 0.25, { ry: q, sh: 0.9 }); m.box('cloth', x + Math.sin(q) * 0.07, 0.05, z + Math.cos(q) * 0.07, 0.092, 0.03, 0.1, { ry: q, sh: 0.6 }); }
+  // Over it, a photograph, a race card, and what she's won.
+  if (has('photo')) { m.box('wood', W - 0.013, 1.62, -1.5, 0.34, 0.27, 0.025, { ry: -Math.PI / 2, sh: 1.5 }); m.box('paper', W - 0.03, 1.62, -1.5, 0.28, 0.21, 0.01, { ry: -Math.PI / 2, faces: 's', sh: 0.8, uv: [0, 0, 0.1, 0.06] }); m.box('dark', W - 0.036, 1.59, -1.53, 0.05, 0.14, 0.002, { ry: -Math.PI / 2, faces: 's', sh: 3 }); m.box('dark', W - 0.036, 1.6, -1.45, 0.06, 0.16, 0.002, { ry: -Math.PI / 2, faces: 's', sh: 5 }); } else { m.box('plaster', W - 0.004, 1.62, -1.5, 0.34, 0.27, 0.004, { ry: -Math.PI / 2, faces: 's', sh: 1.7 }); m.box('iron', W - 0.012, 1.72, -1.5, 0.012, 0.012, 0.024, { sh: 3 }); }
+  m.box('paper', W - 0.007, 1.52, -0.62, 0.42, 0.58, 0.006, { ry: -Math.PI / 2, faces: 's', uv: [0, 0, 1, 1], sh: 0.9 });
+  m.box('wood', W - 0.015, 2.02, -1.9, 0.5, 0.05, 0.03, { ry: -Math.PI / 2, sh: 1.6 }); for (let i = 0; i < 3; i++) if (i === 0 || has(`medal${i - 1}`)) { const z = -2.05 + i * 0.15; m.box('cloth', W - 0.036, 1.88, z, 0.03, 0.24, 0.006, { ry: -Math.PI / 2, sh: 0.7 }); m.tube('iron', W - 0.036, 1.74, z, 0.034, 0.008, { axis: 'x', seg: 10, sh: 4 }); }
+  // Her desk, by the door. A lamp that doesn't work, a notebook, letters, a label maker, pens, a mug.
+  const dx = W - 0.32; const top = 0.745; tableAt(m, dx, 0, 0.95, 0.6, 1.1, { sh: 1.4 }); m.box('wood', dx, 0.565, 0.62, 0.52, 0.26, 0.34, { sh: 1.2 }); m.box('dark', dx - 0.263, 0.565, 0.62, 0.3, 0.008, 0.004, { ry: -Math.PI / 2, sh: 2, faces: 's' }); m.walls.push({ x: dx, z: 0.95, hw: 0.32, hd: 0.57, ry: 0 });
+  m.tube('iron', W - 0.13, top + 0.015, 0.84, 0.07, 0.03, { seg: 12, sh: 1.8 }); m.box('iron', W - 0.13, top + 0.2, 0.84, 0.016, 0.36, 0.016, { sh: 2 }); m.box('iron', W - 0.2, top + 0.385, 0.84, 0.17, 0.016, 0.016, { sh: 2, rz: -0.08 }); m.tube('iron', W - 0.3, top + 0.375, 0.84, 0.075, 0.09, { r2: 0.035, seg: 10, sh: 1.9 });
+  m.box('paper', dx - 0.13, top + 0.009, 0.93, 0.2, 0.012, 0.28, { ry: 0.12, faces: 'nsewt', uv: [0, 0, 1, 1] }); m.box('wood', dx - 0.13, top + 0.021, 0.98, 0.012, 0.01, 0.15, { ry: 0.9, sh: 2.4 });
+  if (has('letters')) { for (let i = 0; i < 5; i++) m.box('paper', W - 0.14, top + 0.012 + i * 0.018, 1.36, 0.13, 0.017, 0.19, { ry: 0.03 * ((i * 7) % 3 - 1), uv: [0.9, 0.9, 1, 1], sh: 0.9 }); m.box('dark', W - 0.14, top + 0.05, 1.36, 0.136, 0.098, 0.012, { sh: 4 }); }
+  if (has('labels')) { m.box('iron', dx - 0.12, top + 0.022, 1.3, 0.13, 0.038, 0.17, { ry: 0.35, sh: 1.7 }); m.tube('iron', dx - 0.13, top + 0.05, 1.33, 0.05, 0.022, { seg: 12, sh: 2.6 }); m.box('white', dx - 0.03, top + 0.012, 1.21, 0.09, 0.003, 0.012, { ry: 0.35 }); }
+  m.tube('dark', W - 0.1, top + 0.055, 1.08, 0.035, 0.11, { inside: true, seg: 9, sh: 5 }); for (let i = 0; i < 4; i++) m.box('wood', W - 0.1 + (i - 1.5) * 0.012, top + 0.12, 1.08 + ((i * 5) % 3 - 1) * 0.012, 0.007, 0.17, 0.007, { rz: (i - 1.5) * 0.07, sh: 1.6 + i * 0.4 }); m.tube('white', W - 0.24, top + 0.045, 1.14, 0.036, 0.09, { r2: 0.04, seg: 10, sh: 0.8 }); m.box('white', W - 0.24, top + 0.045, 1.19, 0.012, 0.05, 0.026, { sh: 0.7 });
+  // A shelf of books over it, and a wastepaper basket under it.
+  m.box('wood', W - 0.1, 1.42, 0.95, 0.2, 0.03, 0.96, { sh: 1.7 }); for (const z of [0.56, 1.34]) m.box('wood', W - 0.08, 1.345, z, 0.13, 0.12, 0.025, { sh: 1.3 });
+  { let z = 0.52; for (let i = 0; i < 15 && z < 1.2; i++) { const w = 0.022 + r() * 0.03; const h = 0.17 + r() * 0.08; m.box(['cloth', 'wood', 'straw'][Math.floor(r() * 3)], W - 0.1, 1.435 + h / 2, z + w / 2, 0.13 + r() * 0.03, h, w, { sh: 0.6 + r() * 0.9 }); z += w + 0.002; } m.box('cloth', W - 0.1, 1.455, 1.3, 0.14, 0.04, 0.2, { sh: 0.8 }); m.box('straw', W - 0.1, 1.49, 1.3, 0.12, 0.03, 0.17, { ry: 0.2, sh: 1 }); }
+  m.tube('straw', W - 0.3, 0.13, 1.24, 0.09, 0.26, { r2: 0.12, inside: true, seg: 11, sh: 1.1 }); m.tube('white', W - 0.3, 0.2, 1.24, 0.05, 0.05, { r2: 0.03, seg: 6, sh: 0.8 });
+  // The shelf with the three of them on it, and the bowl of milk. Under it, a chest of drawers.
+  m.box('wood', -W + 0.13, 1.32, 0.5, 0.26, 0.04, 1.0, { sh: 2.6 }); for (const z of [0.16, 0.84]) m.box('wood', -W + 0.08, 1.235, z, 0.14, 0.13, 0.03, { sh: 1.3 });
+  for (let i = 0; i < 3; i++) { const z = 0.24 + i * 0.26; const k = 1 + (i === 1 ? 0.12 : 0); m.tube('wood', -W + 0.13, 1.34 + 0.12 * k, z, 0.07, 0.24 * k, { r2: 0.04, seg: 8, sh: 3 }); m.box('wood', -W + 0.13, 1.34 + 0.285 * k, z, 0.075, 0.1, 0.07, { sh: 3.3, ry: i === 2 ? 0.2 : 0 }); for (const s of [-1, 1]) m.box('wood', -W + 0.13, 1.34 + 0.35 * k, z + s * 0.022, 0.018, 0.06, 0.016, { sh: 3.3, rx: s * 0.15 }); } m.tube('white', -W + 0.14, 1.358, 0.92, 0.035, 0.035, { r2: 0.055, seg: 10 }); m.tube('straw', -W + 0.2, 1.35, 0.11, 0.022, 0.02, { seg: 8 }); m.box('wood', -W + 0.2, 1.41, 0.11, 0.004, 0.11, 0.004, { rz: 0.1, sh: 2 });
+  const cx = -W + 0.24; m.box('wood', cx, 0.38, 0.5, 0.44, 0.72, 0.9, { sh: 1.15, foot: 0.7 }); m.box('wood', cx + 0.01, 0.755, 0.5, 0.48, 0.03, 0.94, { sh: 1.6 }); m.walls.push({ x: cx, z: 0.5, hw: 0.25, hd: 0.47, ry: 0 });
+  for (let i = 0; i < 3; i++) { const y = 0.16 + i * 0.225; if (drawer && i === 2) { m.box('dark', cx + 0.222, y, 0.5, 0.84, 0.2, 0.004, { ry: Math.PI / 2, faces: 's' }); continue; } m.box('wood', cx + 0.227, y, 0.5, 0.84, 0.205, 0.014, { ry: Math.PI / 2, sh: 1.45 }); for (const z of [0.28, 0.72]) m.box('iron', cx + 0.243, y, z, 0.018, 0.02, 0.09, { sh: 3 }); }
+  if (drawer) { const y = 0.61; m.box('wood', cx + 0.47, y, 0.5, 0.84, 0.205, 0.014, { ry: Math.PI / 2, sh: 1.45 }); for (const z of [0.28, 0.72]) m.box('iron', cx + 0.486, y, z, 0.018, 0.02, 0.09, { sh: 3 }); for (const s of [-1, 1]) m.box('wood', cx + 0.343, y - 0.01, 0.5 + s * 0.4, 0.24, 0.17, 0.012, { sh: 1.1 }); m.box('wood', cx + 0.343, y - 0.09, 0.5, 0.24, 0.012, 0.79, { sh: 0.8 }); for (let i = 0; i < 3; i++) m.box('cloth', cx + 0.345, y - 0.06, 0.26 + i * 0.24, 0.2, 0.05, 0.2, { sh: 0.6 + i * 0.3 }); }
+  if (has('drum')) { m.tube('wood', cx, 0.815, 0.3, 0.17, 0.09, { seg: 16, sh: 1.6 }); m.tube('cloth', cx, 0.866, 0.3, 0.165, 0.012, { seg: 16, sh: 1.2 }); m.tube('wood', cx + 0.02, 0.885, 0.3, 0.012, 0.3, { axis: 'z', ry: 0.7, seg: 6, sh: 2.2 }); }
+  for (let i = 0; i < 2; i++) m.tube('white', cx + 0.02, 0.8, 0.66 + i * 0.14, 0.03, 0.06, { r2: 0.036, seg: 9, sh: 0.8 });
+  // A wardrobe with a suitcase and a box on top of it. In front of the door, a mat, and her boots.
+  m.box('wood', -W + 0.3, 1.0, 1.75, 0.56, 1.96, 0.95, { sh: 1.1, solid: true, foot: 0.7 }); for (const s of [-0.05, 0.05]) if (!(wardrobe && s < 0)) m.box('iron', -W + 0.595, 1.0, 1.75 + s, 0.03, 0.12, 0.015, { sh: 3 });
+  if (wardrobe) { m.box('dark', -W + 0.583, 1.0, 1.52, 0.45, 1.86, 0.004, { ry: Math.PI / 2, faces: 's', sh: 0.4 }); m.box('wood', -W + 0.585 + 0.2, 1.0, 1.3 - 0.1, 0.45, 1.86, 0.02, { ry: 0.45, sh: 1.2 }); } else m.box('dark', -W + 0.583, 1.0, 1.75, 0.01, 1.86, 0.008, { ry: Math.PI / 2, faces: 's' });
+  m.box('straw', -W + 0.28, 2.09, 1.6, 0.4, 0.2, 0.56, { sh: 0.8 }); m.box('iron', -W + 0.485, 2.12, 1.6, 0.02, 0.025, 0.13, { sh: 3 }); m.box('wood', -W + 0.26, 2.06, 2.05, 0.3, 0.14, 0.26, { sh: 1.5 });
+  m.box('straw', 0, 0.009, 2.02, 0.86, 0.018, 0.5, { sh: 0.75 });
+  const bx = where === 'door' ? 0.82 : 0.7; const boots = mesh(); { const [x, z] = wet ? [0.98, -0.62] : [bx, 2.2]; const ry = wet ? 1.4 : Math.PI; const L = frame(x, z, ry); for (const s of [-0.075, 0.075]) { const [X, Z] = L(s, 0); boots.box('cloth', X, 0.045, Z, 0.1, 0.09, 0.27, { ry, sh: 0.55 }); const [A, B] = L(s, -0.07); boots.tube('cloth', A, 0.2, B, 0.055, 0.24, { r2: 0.06, seg: 8, sh: 0.45, inside: true }); } if (wet) boots.puddle('ice', x, 0.001, z, 0.3, 0.008, { sh: 0.35, seed: 3 }); }
+  // A rug between the beds and the desk, and the light.
+  m.box('cloth', -0.1, 0.006, 0.25, 1.5, 0.012, 1.1, { sh: 0.42 }); for (const s of [-1, 1]) { m.box('cloth', -0.1 + s * 0.68, 0.0135, 0.25, 0.06, 0.004, 1.02, { sh: 1 }); m.box('cloth', -0.1, 0.0135, 0.25 + s * 0.48, 1.28, 0.004, 0.05, { sh: 1 }); }
+  m.tube('iron', 0, H - 0.03, -0.1, 0.05, 0.06, { sh: 1.8 }); m.box('iron', 0, H - 0.09, -0.1, 0.22, 0.06, 1.26, { sh: 1.5, faces: 'nsewb' }); m.tube('gray', 0, H - 0.135, -0.1, 0.022, 1.16, { axis: 'z', seg: 7 }); m.box('white', 0.07, H - 0.46, 0.3, 0.006, 0.7, 0.006, { sh: 0.7 }); m.tube('wood', 0.07, H - 0.83, 0.3, 0.012, 0.04, { seg: 6, sh: 2 });
+  m.box('white', -0.95, 0.3, Z0 + 0.008, 0.11, 0.075, 0.016, { sh: 0.75 });
+  const items = [G.mesh(m), G.mesh(boots)];
+  const cm = mesh(); const [hx, hz, hq] = CHAIRS[where]; chair(cm, 0, 0, 0, 0, 1, 'wood', 1.4); const seat = G.mesh(cm, { m: mat4.at(hx, 0.001, hz, hq) }); items.push(seat); m.walls.push({ x: hx, z: hz, hw: 0.2, hd: 0.2, ry: hq, seat: true });
+  // Somebody's got the covers over her head. They go up and down.
+  let sleeper = null; if (otherBed === 'somebody') { const s = mesh(); const x = -W + 0.55; s.box('cloth', x, 0.68, -1.12, 0.36, 0.16, 1.2, { sh: 0.75, foot: 0.8 }); s.box('cloth', x, 0.72, -1.52, 0.48, 0.2, 0.42, { sh: 0.75, foot: 0.8 }); s.box('cloth', x, 0.76, -1.95, 0.28, 0.15, 0.3, { sh: 0.75, foot: 0.8 }); s.box('cloth', x, 0.64, -0.48, 0.26, 0.13, 0.16, { sh: 0.75 }); sleeper = G.mesh(s); items.push(sleeper); }
+  if (clock) { const c = mesh(); const q = -Math.PI / 2 - 0.35; const [cX, cZ] = [W - 0.15, 0.52]; c.box('dark', cX, top + 0.095, cZ, 0.32, 0.19, 0.11, { ry: q, sh: 2 }); const [X, Z] = frame(cX, cZ, q)(0, 0.058); c.box('clock', X, top + 0.095, Z, 0.28, 0.15, 0.004, { ry: q, uv: [0, 0, 1, 1], faces: 's' }); items.push(G.mesh(c)); }
+  const lights = [{ x: 0.1, y: 1.75, z: Z0 + 0.5, i: 1.9, k: 0.3 }, { x: 0.1, y: 1.95, z: 0.9, i: 0.62, k: 0.4 }]; let under = null;
+  if (gap) { under = underDoor(G, Z1); items.push(...under.items); lights.push(under.light); }
+  let set = null; if (tv) { set = tvSet(G, 0, -2.18, 0, { on: true }); items.push(...set.items, set.screen); lights.push(set.light); m.walls.push(set.wall); }
+  return { items, walls: m.walls, ground: () => 0, lights, under, tv: set, sleeper, seat, chairs: CHAIRS, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.62, y: 0.92, z: -1.95 }, up: { x: 0.6, z: -0.75 }, door: { x: 0, z: Z1 }, other: { x: -W + 0.55, z: -1.4 }, floorAt: { x: 0.18, z: 1.72 },
+    // What there is to look at: x, y, z, and how near.
+    see: { photo: [W, 1.62, -1.5, 1.9], letters: [W - 0.14, top, 1.36, 1.3], shelf: [-W + 0.13, 1.5, 0.5, 1.6], drum: [cx, 0.85, 0.3, 1.5], radiator: [0, 0.5, Z0 + 0.13, 1.5], window: [0, 1.55, Z0, 2], bed: [-W + 0.55, 0.6, -1.4, 1.9], card: [W, 1.52, -0.62, 1.5], coat: [W - 0.07, 1.3, 1.82, 1.4] },
+    cam: { x: 0.35, y: 1.5, z: 2.1, yaw: 0.02, pitch: -0.12, fov: 1.2 }, end: { x: 0, z: -0.6 }, girlAt: { x: 0, z: -1.55 }, near: { x: 0.35, z: 2.1, yaw: 0.02 } };
+}
+
+// ───────────────────────── the church kitchen ─────────────────────────
+// Where she sleeps when she's got nowhere else: a bench by the stove. The same thing as the dormitory room for
+// rooms.js, so the names are the same: `other` is the bench across from hers.
+export function kitchen(G, { otherBed = 'made', given = [], chair: where = 'desk', drawer = false, wet = false, gap = true, clock = true, tv = true } = {}) {
+  const m = mesh(); const [W, H, Z0, Z1] = [2.4, 2.4, -2.5, 2.5]; const r = seeded(1981); const has = (id) => !given.includes(id);
+  shell(m, -W, W, Z0, Z1, H, { floor: 'floor', dado: 'wood' }); for (const s of [-1, 1]) rail(m, s * (W - 0.02), 0.97, 0, 0.04, Z1 - Z0); dormDoor(m, 0, Z1, Math.PI, '', { w: 0.92 }); m.box('dark', 0, 0.006, Z1 - 0.045, 0.94, 0.01, 0.05);
+  // The stove, with its pipe going up through the ceiling, a kettle, and coal.
+  const sx = 0; const sz = Z0 + 0.42; m.box('iron', sx, 0.46, sz, 0.7, 0.68, 0.56, { sh: 1.7, foot: 0.6, solid: true }); for (const a of [-1, 1]) for (const b of [-1, 1]) m.box('iron', sx + a * 0.29, 0.06, sz + b * 0.22, 0.05, 0.12, 0.05, { sh: 1.8 }); m.box('iron', sx, 0.815, sz, 0.76, 0.03, 0.62, { sh: 2.2 }); m.box('iron', sx, 0.5, sz + 0.287, 0.3, 0.26, 0.014, { sh: 2.4 }); m.box('glow', sx, 0.5, sz + 0.297, 0.2, 0.035, 0.006, { faces: 's', sh: 0.8 }); m.box('iron', sx + 0.13, 0.42, sz + 0.303, 0.03, 0.06, 0.02, { sh: 3 });
+  m.tube('iron', sx, 1.61, sz - 0.12, 0.075, 1.56, { seg: 10, sh: 1.8 }); m.tube('iron', sx - 0.18, 0.905, sz + 0.1, 0.1, 0.15, { r2: 0.075, seg: 12, sh: 2.6 }); m.tube('iron', sx - 0.18, 0.99, sz + 0.1, 0.02, 0.03, { seg: 6, sh: 3 }); m.box('iron', sx - 0.31, 0.93, sz + 0.1, 0.1, 0.02, 0.02, { rz: 0.5, sh: 2.6 }); bucket(m, 0.62, 0, sz + 0.1, 0.14, { ice: false }); for (let i = 0; i < 6; i++) m.box('dark', 0.62 + ((i * 5) % 3 - 1) * 0.045, 0.2 + (i % 2) * 0.03, sz + 0.1 + ((i * 7) % 3 - 1) * 0.045, 0.06, 0.05, 0.055, { ry: i, sh: 4 }); m.walls.push({ x: 0.62, z: sz + 0.1, hw: 0.14, hd: 0.14, ry: 0 });
+  // Two benches along the walls. Hers is the one on the east side.
+  const bench = (x, how) => { m.box('wood', x, 0.4, -0.9, 0.62, 0.05, 1.9, { sh: 1.5 }); for (const z of [-1.7, -0.1]) m.box('wood', x, 0.19, z, 0.56, 0.38, 0.06, { sh: 1.1 }); m.walls.push({ x, z: -0.9, hw: 0.33, hd: 0.97, ry: 0 }); if (how === 'stripped') { m.box('cloth', x, 0.475, -1.6, 0.44, 0.1, 0.36, { sh: 0.6 }); m.box('cloth', x, 0.545, -1.6, 0.42, 0.04, 0.34, { sh: 0.9 }); return; } m.box('cloth', x, 0.465, -0.9, 0.58, 0.08, 1.84, { sh: 0.85 }); m.box('cloth', x, 0.545, -1.62, 0.44, 0.08, 0.28, { sh: 1.35 }); m.box('cloth', x, 0.525, -0.72, 0.62, 0.04, 1.4, { sh: 0.6 }); };
+  bench(W - 0.36, 'made'); bench(-W + 0.36, otherBed === 'stripped' ? 'stripped' : 'made');
+  // A window over each of them, a table, a sink, a dresser with cups.
+  for (const s of [-1, 1]) { m.box('dark', s * (W - 0.006), 1.55, -0.9, 0.9, 0.8, 0.01, { ry: -s * Math.PI / 2, faces: 's' }); for (const o of [-0.47, 0, 0.47]) m.box('wood', s * (W - 0.03), 1.55, -0.9 + o, 0.06, 0.88, o ? 0.06 : 0.03, { sh: 1.8 }); for (const y of [1.13, 1.97]) m.box('wood', s * (W - 0.035), y, -0.9, 0.07, 0.05, 1.0, { sh: 1.8 }); }
+  tableAt(m, 0.95, 0, 0.75, 0.8, 1.0, { sh: 1.4 }); m.walls.push({ x: 0.95, z: 0.75, hw: 0.42, hd: 0.52, ry: 0 }); m.tube('white', 0.8, 0.765, 0.5, 0.1, 0.02, { r2: 0.12, seg: 14 }); m.tube('white', 0.8, 0.78, 0.5, 0.06, 0.02, { seg: 10, sh: 0.6 }); m.tube('iron', 1.12, 0.8, 0.52, 0.035, 0.11, { seg: 9, sh: 2.6 }); m.box('straw', 1.08, 0.79, 1.0, 0.2, 0.09, 0.13, { ry: 0.4, sh: 1.1 });
+  if (has('letters')) { for (let i = 0; i < 5; i++) m.box('paper', 0.74, 0.757 + i * 0.018, 1.08, 0.13, 0.017, 0.19, { ry: 0.03 * ((i * 7) % 3 - 1), uv: [0.9, 0.9, 1, 1], sh: 0.9 }); m.box('dark', 0.74, 0.795, 1.08, 0.136, 0.098, 0.012, { sh: 4 }); } if (has('labels')) { m.box('iron', 0.72, 0.767, 0.8, 0.13, 0.038, 0.17, { ry: 0.35, sh: 1.7 }); m.tube('iron', 0.71, 0.795, 0.83, 0.05, 0.022, { seg: 12, sh: 2.6 }); }
+  m.box('wood', -W + 0.28, 0.43, 1.35, 0.54, 0.84, 1.3, { sh: 1.1, foot: 0.7 }); m.box('iron', -W + 0.29, 0.865, 1.35, 0.58, 0.03, 1.34, { sh: 2 }); m.box('dark', -W + 0.3, 0.882, 1.6, 0.34, 0.006, 0.44, { sh: 2.5, faces: 't' }); m.tube('iron', -W + 0.08, 0.98, 1.6, 0.014, 0.2, { sh: 3, seg: 7 }); m.box('iron', -W + 0.15, 1.08, 1.6, 0.16, 0.024, 0.024, { sh: 3 }); m.walls.push({ x: -W + 0.28, z: 1.35, hw: 0.3, hd: 0.67, ry: 0 });
+  for (let i = 0; i < 2; i++) { const z = 1.04 + i * 0.62; if (drawer && i === 0) { m.box('dark', -W + 0.552, 0.68, z, 0.54, 0.2, 0.004, { ry: Math.PI / 2, faces: 's' }); m.box('wood', -W + 0.78, 0.68, z, 0.54, 0.2, 0.014, { ry: Math.PI / 2, sh: 1.4 }); m.box('iron', -W + 0.796, 0.68, z, 0.018, 0.02, 0.1, { sh: 3 }); for (const s of [-1, 1]) m.box('wood', -W + 0.66, 0.67, z + s * 0.25, 0.22, 0.16, 0.012, { sh: 1.1 }); m.box('wood', -W + 0.66, 0.6, z, 0.22, 0.012, 0.49, { sh: 0.8 }); } else { m.box('wood', -W + 0.557, 0.68, z, 0.54, 0.2, 0.014, { ry: Math.PI / 2, sh: 1.4 }); m.box('iron', -W + 0.573, 0.68, z, 0.018, 0.02, 0.1, { sh: 3 }); } m.box('wood', -W + 0.557, 0.31, z, 0.54, 0.48, 0.014, { ry: Math.PI / 2, sh: 1.3 }); m.box('iron', -W + 0.573, 0.42, z + 0.2, 0.018, 0.08, 0.018, { sh: 3 }); }
+  for (const y of [1.45, 1.8]) { m.box('wood', -W + 0.11, y, 1.35, 0.2, 0.025, 1.2, { sh: 1.7 }); for (let i = 0; i < 7; i++) { const z = 0.86 + i * 0.16; if (r() < 0.78) m.tube('white', -W + 0.11, y + 0.053, z, 0.03, 0.08, { r2: 0.045, seg: 9, sh: 0.7 + r() * 0.3 }); } } for (const y of [1.39, 1.74]) for (const z of [0.85, 1.85]) m.box('wood', -W + 0.07, y, z, 0.12, 0.1, 0.02, { sh: 1.3 });
+  // Nine aprons on nine hooks, a calendar, a strip of matting, the three of them on a nail each.
+  m.box('wood', W - 0.02, 1.72, 1.55, 1.5, 0.08, 0.03, { ry: -Math.PI / 2, sh: 1.6 }); for (let i = 0; i < 9; i++) { const z = 0.89 + i * 0.165; m.box('iron', W - 0.05, 1.72, z, 0.04, 0.025, 0.02, { sh: 3 }); m.box('cloth', W - 0.055, 1.4 - (i % 3) * 0.04, z, 0.14, 0.62 + (i % 3) * 0.08, 0.02, { ry: -Math.PI / 2, sh: 0.7 + ((i * 5) % 4) * 0.17, foot: 0.8 }); }
+  m.box('paper', -0.95, 1.55, Z1 - 0.008, 0.3, 0.42, 0.006, { ry: Math.PI, faces: 's', uv: [0, 0, 1, 1] }); m.box('iron', 0.74, 1.22, Z1 - 0.01, 0.075, 0.12, 0.02, { sh: 2.2 }); m.box('straw', 0, 0.009, 1.95, 0.9, 0.018, 0.6, { sh: 0.75 }); for (let i = 0; i < 3; i++) m.box('wood', 0.75 + i * 0.3, 1.75, Z0 + 0.02, 0.12, 0.26, 0.03, { sh: 2.6 });
+  if (has('drum')) { m.tube('wood', -1.0, 1.55, Z0 + 0.05, 0.19, 0.09, { axis: 'z', seg: 16, sh: 1.6 }); m.tube('cloth', -1.0, 1.55, Z0 + 0.1, 0.18, 0.01, { axis: 'z', seg: 16, sh: 1.1 }); }
+  if (has('photo')) { m.box('wood', W - 0.013, 1.35, -1.75, 0.3, 0.24, 0.025, { ry: -Math.PI / 2, sh: 1.5 }); m.box('paper', W - 0.03, 1.35, -1.75, 0.24, 0.18, 0.01, { ry: -Math.PI / 2, faces: 's', sh: 0.8, uv: [0, 0, 0.1, 0.06] }); }
+  m.tube('iron', 0, H - 0.08, 0.2, 0.012, 0.16, { seg: 6, sh: 2 }); m.tube('iron', 0, H - 0.2, 0.2, 0.16, 0.1, { r2: 0.05, seg: 12, sh: 1.7 }); m.tube('gray', 0, H - 0.27, 0.2, 0.04, 0.06, { seg: 8 });
+  const boots = mesh(); { const [x, z] = wet ? [1.45, -0.2] : [0.72, 2.22]; const ry = wet ? 1.3 : Math.PI; const L = frame(x, z, ry); for (const s of [-0.075, 0.075]) { const [X, Z] = L(s, 0); boots.box('cloth', X, 0.045, Z, 0.1, 0.09, 0.27, { ry, sh: 0.55 }); const [A, B] = L(s, -0.07); boots.tube('cloth', A, 0.2, B, 0.055, 0.24, { r2: 0.06, seg: 8, sh: 0.45, inside: true }); } if (wet) boots.puddle('ice', x, 0.001, z, 0.3, 0.008, { sh: 0.35, seed: 3 }); }
+  const at = { desk: [0.28, 0.75, 1.57], bed: [1.35, -0.55, 1.57], door: [-0.02, 2.02, Math.PI], middle: [-0.2, 0.2, 2.7] }; const cm = mesh(); const [hx, hz, hq] = at[where]; chair(cm, 0, 0, 0, 0, 1, 'wood', 1.4); const seat = G.mesh(cm, { m: mat4.at(hx, 0.001, hz, hq) }); m.walls.push({ x: hx, z: hz, hw: 0.2, hd: 0.2, ry: hq, seat: true });
+  const items = [G.mesh(m), G.mesh(boots), seat];
+  let sleeper = null; if (otherBed === 'somebody') { const s = mesh(); const x = -W + 0.36; s.box('cloth', x, 0.61, -0.72, 0.32, 0.15, 1.1, { sh: 0.7 }); s.box('cloth', x, 0.64, -1.14, 0.42, 0.19, 0.4, { sh: 0.7 }); s.box('cloth', x, 0.67, -1.5, 0.27, 0.15, 0.3, { sh: 0.7 }); sleeper = G.mesh(s); items.push(sleeper); }
+  if (clock) { const c = mesh(); c.box('dark', -0.55, 1.95, Z0 + 0.05, 0.36, 0.2, 0.1, { sh: 2 }); c.box('clock', -0.55, 1.95, Z0 + 0.102, 0.3, 0.15, 0.004, { uv: [0, 0, 1, 1], faces: 's' }); items.push(G.mesh(c)); }
+  const lights = [{ x: sx, y: 0.5, z: sz + 0.62, i: 1.3, k: 0.7, c: [1, 0.86, 0.7] }, { x: 1.7, y: 1.7, z: -0.9, i: 1.2, k: 0.35 }, { x: 0, y: 1.9, z: 1.1, i: 0.62, k: 0.4 }]; let under = null; if (gap) { under = underDoor(G, Z1); items.push(...under.items); lights.push(under.light); }
+  let set = null; if (tv) { set = tvSet(G, -1.32, -1.98, 0.5, { on: true }); items.push(...set.items, set.screen); lights.push(set.light); m.walls.push(set.wall); }
+  return { items, walls: m.walls, ground: () => 0, lights, under, tv: set, sleeper, seat, chairs: at, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.4, y: 0.88, z: -1.45 }, up: { x: 1.3, z: -0.95 }, door: { x: 0, z: Z1 }, other: { x: -W + 0.36, z: -0.9 }, floorAt: { x: 0.18, z: 1.72 },
+    see: { photo: [W, 1.35, -1.75, 1.7], letters: [0.74, 0.78, 1.08, 1.3], drum: [-1, 1.55, Z0, 1.8], stove: [sx, 0.7, sz, 1.5], window: [W, 1.55, -0.9, 1.4], bed: [-W + 0.36, 0.55, -0.9, 1.7], aprons: [W, 1.4, 1.55, 1.6], cups: [-W + 0.11, 1.6, 1.35, 1.6] },
+    cam: { x: 0.35, y: 1.5, z: 2.1, yaw: 0.02, pitch: -0.12, fov: 1.2 } };
+}
+
+// ───────────────────────── the A/V room ─────────────────────────
+// Sixteen chairs in front of a television. Each chair's a thing of its own, so that it can turn around.
+export function avRoom(G) {
+  const m = mesh(); const [W, H, Z0, Z1] = [3, 2.7, -4, 3.4]; const r = seeded(16);
+  shell(m, -W, W, Z0, Z1, H, { floor: 'lino', dado: 'plaster' }); for (const s of [-1, 1]) m.box('wood', s * (W - 0.012), 0.06, (Z0 + Z1) / 2, 0.024, 0.12, Z1 - Z0 - 0.05, { sh: 0.8 });
+  dormDoor(m, -1.9, Z1, Math.PI, '', { w: 0.92 }); m.box('dark', -1.9, 0.006, Z1 - 0.045, 0.94, 0.01, 0.05);
+  // Shelves of tapes down one side, with nothing written on any of them.
+  for (const z of [-2.6, -1.0, 0.6]) { for (const s of [-1, 1]) m.box('wood', -W + 0.17, 1.05, z + s * 0.76, 0.32, 2.1, 0.03, { sh: 1.2 }); m.box('wood', -W + 0.02, 1.05, z, 0.02, 2.06, 1.49, { sh: 0.8 }); for (let j = 0; j < 6; j++) { const y = 0.08 + j * 0.37; m.box('wood', -W + 0.18, y, z, 0.3, 0.025, 1.49, { sh: 1.4 }); if (j < 5) for (let i = 0; i < 28; i++) if (r() < 0.86) m.box('dark', -W + 0.17, y + 0.113, z - 0.7 + i * 0.05, 0.12, 0.2, 0.029, { sh: 3 + r() * 5 }); } m.walls.push({ x: -W + 0.17, z, hw: 0.17, hd: 0.78, ry: 0 }); }
+  // Blinds, all the way down. A projector under a cloth, a screen that's been rolled up, a wall clock.
+  for (const z of [-2.4, 0.2]) { m.box('dark', W - 0.006, 1.65, z, 1.7, 1.3, 0.01, { ry: -Math.PI / 2, faces: 's' }); for (let i = 0; i < 22; i++) m.box('iron', W - 0.05, 1.04 + i * 0.058, z, 1.74, 0.004, 0.05, { ry: -Math.PI / 2, rx: 0.7, sh: 2.4 }); m.box('iron', W - 0.05, 2.34, z, 1.78, 0.06, 0.07, { ry: -Math.PI / 2, sh: 2 }); }
+  tableAt(m, 2.3, 0, 2.5, 0.8, 0.6, { sh: 1.3 }); m.box('cloth', 2.3, 0.86, 2.5, 0.5, 0.22, 0.4, { sh: 0.8 }); m.walls.push({ x: 2.3, z: 2.5, hw: 0.42, hd: 0.32, ry: 0 }); m.tube('iron', 0, H - 0.1, Z0 + 0.12, 0.05, 2.6, { axis: 'x', seg: 8, sh: 2.2 }); for (const s of [-1, 1]) m.box('iron', s * 1.2, H - 0.03, Z0 + 0.1, 0.05, 0.06, 0.2, { sh: 1.6 });
+  m.box('straw', 0.9, 1.6, Z0 + 0.015, 1.3, 0.9, 0.03, { sh: 0.8 }); for (let i = 0; i < 5; i++) m.box('paper', 0.45 + (i % 3) * 0.4, 1.78 - Math.floor(i / 3) * 0.4, Z0 + 0.034, 0.2, 0.28, 0.005, { faces: 's', uv: [0, 0, 1, 1], rz: (r() - 0.5) * 0.16 });
+  for (const z of [-2.2, 1.2]) { m.box('iron', 0, H - 0.03, z, 0.22, 0.06, 1.3, { sh: 1.4, faces: 'nsewb' }); m.tube('gray', 0, H - 0.075, z, 0.022, 1.16, { axis: 'z', seg: 6 }); }
+  const items = [G.mesh(m)]; const seats = []; const cm = mesh(); chair(cm, 0, 0, 0, 0, 1, 'wood', 1.4);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const [x, z] = [-1.35 + i * 0.9, -1.2 + j * 0.95]; if (i === 1 && j === 0) continue; const it = G.mesh(cm, { m: mat4.at(x, 0.001, z, Math.PI) }); items.push(it); seats.push({ x, z, ry: Math.PI, it }); m.walls.push({ x, z, hw: 0.2, hd: 0.2, ry: 0 }); }
+  const own = G.mesh(cm, { m: mat4.at(-0.45, 0.001, -1.2, Math.PI) }); items.push(own); // the one she's in
+  const set = tvSet(G, -0.45, -3.4, 0, { on: true }); items.push(...set.items, set.screen); m.walls.push(set.wall);
+  const under = underDoor(G, Z1); for (const it of under.items) it.on = false; // the light's off out there
+  return { items, walls: m.walls, ground: () => 0, lights: [set.light, { x: 2.4, y: 1.7, z: -1.1, i: 0.9, k: 0.3 }, { x: -0.6, y: 2, z: 1.6, i: 0.5, k: 0.35 }], under: null, tv: set, seats, own, surface: 'bare', env: { amb: 0.035, fogK: 0.024, fogC: 0.01, fogS: 0.014, snow: 0 }, bounds: [-W + 0.4, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: -0.45, y: 1.12, z: -1.24 }, up: { x: -0.45, z: -1.85 }, door: { x: -1.9, z: Z1 }, other: null, floorAt: null,
+    see: { tapes: [-W + 0.17, 1.2, -1, 1.7], board: [0.9, 1.6, Z0, 1.8], blinds: [W, 1.65, -1.1, 1.8], door: [-1.9, 1, Z1, 1.4] }, cam: { x: 0, y: 1.5, z: 2.6, yaw: 0, pitch: -0.1, fov: 1.16 } };
+}
+
+// ───────────────────────── inside the box ─────────────────────────
+// January 1992, through the gap under the lid. The same room as the one you can see into from outside (village),
+// with the box by the south wall and the door on the left of it. Nobody out there is ever closer than the gap.
+export function boxRoom(G) {
+  const m = mesh(); const [W, D, H] = [2.3, 2.8, 2.45]; const r = seeded(1986);
+  const wall = (x0, z0, x1, z1, y0, y1, o = {}) => { const l = Math.hypot(x1 - x0, z1 - z0); m.box('plank', (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, l, y1 - y0, 0.1, { ry: Math.atan2(-(z1 - z0), x1 - x0), sh: 1.1, ...o }); };
+  m.quad('floor', [-W, 0, D], [W, 0, D], [W, 0, -D], [-W, 0, -D]); m.quad('plank', [-W, H, -D], [W, H, -D], [W, H, D], [-W, H, D], { sh: 0.6 }); wall(-W, -D, W, -D, 0, H); wall(W, -D, W, D, 0, H); wall(-W, D, W, D, 0, H);
+  const [w0, w1, s0, s1] = [-1.5, 0.15, 0.95, 2.0]; const [d0, d1] = [1.0, 1.95]; wall(-W, -D, -W, w0, 0, H); wall(-W, w0, -W, w1, 0, s0); wall(-W, w0, -W, w1, s1, H); wall(-W, w1, -W, d0, 0, H); wall(-W, d0, -W, d1, 2, H); wall(-W, d1, -W, D, 0, H);
+  for (const z of [w0, (w0 + w1) / 2, w1]) m.box('wood', -W + 0.03, (s0 + s1) / 2, z, 0.1, s1 - s0 + 0.1, z === (w0 + w1) / 2 ? 0.035 : 0.09, { sh: 1.5 }); for (const y of [s0, s1]) m.box('wood', -W + 0.04, y, (w0 + w1) / 2, 0.12, 0.07, w1 - w0 + 0.12, { sh: 1.5 });
+  // What's outside it: the fire, and it's a long way off.
+  const f = mesh(); f.quad('fire', [-W - 1.6, 0.7, 1.2], [-W - 1.6, 0.7, -3.2], [-W - 1.6, 2.1, -3.2], [-W - 1.6, 2.1, 1.2], { uv: [0, 0, 1.5, 0.8] }); const fire = G.mesh(f, { gain: 0.5 });
+  tableAt(m, -0.95, 0, -0.65, 1.15, 0.8, { h: 0.86, sh: 1.5 }); chair(m, -0.05, 0, -0.65, -1.57, 1, 'wood', 1.4); m.tube('white', -1.15, 0.9, -0.53, 0.13, 0.02, { r2: 0.15, seg: 14 }); m.tube('white', -1.15, 0.955, -0.53, 0.1, 0.09, { r2: 0.05, seg: 14, sh: 0.85 }); m.tube('iron', -0.83, 0.94, -0.85, 0.06, 0.12, { sh: 2.5 }); m.tube('glow', -0.83, 1.08, -0.85, 0.04, 0.17, { r2: 0.028, seg: 8 });
+  bedFrame(m, 1.3, 0, -1.6, 0); m.box('cloth', 1.3, 0.45, -1.6, 0.86, 0.2, 1.9, { sh: 1.1 }); m.box('cloth', 1.3, 0.585, -2.3, 0.5, 0.09, 0.3, { sh: 1.35 }); m.box('paper', W - 0.06, 1.6, -0.3, 0.3, 0.4, 0.01, { ry: -Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' });
+  m.box('wood', 0.5, 1.7, -D + 0.07, 1.6, 0.05, 0.05, { sh: 1.5 }); for (let i = 0; i < 4; i++) m.box('cloth', -0.05 + i * 0.36, 1.38 - (i % 2) * 0.05, -D + 0.09, 0.26, 0.6 + (i % 2) * 0.1, 0.05, { sh: 0.6 + r() * 0.5, foot: 0.8 });
+  // The door, shut and open.
+  const dz = (d0 + d1) / 2; const a = mesh(); a.box('door', -W + 0.02, 1, dz, d1 - d0, 2, 0.06, { ry: Math.PI / 2, uv: [0, 0, 1, 1], faces: 's' }); const shut = G.mesh(a);
+  const b = mesh(); { const [X, Z] = frame(-W, d0, Math.PI / 2 - 1.9)(-(d1 - d0) / 2, 0); b.box('door', X, 1, Z, d1 - d0, 2, 0.06, { ry: Math.PI / 2 - 1.9, uv: [0, 0, 1, 1], faces: 's' }); b.box('plank', X, 1, Z, d1 - d0, 2, 0.06, { ry: Math.PI / 2 - 1.9, faces: 'newt' }); } b.box('snow', -W - 0.6, 0.02, dz, 1.2, 0.05, 1.6, { sh: 0.8 }); const open = G.mesh(b, { on: false });
+  // The box around you, and its lid. Everything's black except for the gap.
+  const eye = { x: 0.2, y: 0.52, z: 2.3 }; const c = mesh(); c.box('black', 0.2, 0.24, 2.04, 1.1, 0.49, 0.03); for (const s of [-1, 1]) c.box('black', 0.2 + s * 0.53, 0.3, 2.3, 0.03, 0.62, 0.55); const box = G.mesh(c, { flat: true });
+  const l = mesh(); l.box('black', 0, 0.02, -0.26, 1.16, 0.035, 0.6); const lid = G.mesh(l, { flat: true });
+  const lift = (k) => { lid.m = mat4.at(0.2, 0.555 + k * 0.06, 2.6, 0, k * 0.9); }; lift(0);
+  return { items: [G.mesh(m), fire, shut, open, box, lid], walls: [], ground: () => 0, shut, open, lift, fire, eye, surface: 'bare', lights: [{ x: -0.6, y: 1.3, z: -0.6, i: 1.5, k: 0.4 }, { x: -W + 0.2, y: 1.5, z: -0.7, i: 0.9, k: 0.35, c: [1, 0.55, 0.28] }], env: { amb: 0.03, fogK: 0.02, fogC: 0.01, fogS: 0.01, snow: 0 }, door: [-W + 0.55, 0, dz], gap: [0.12, 0, 1.55], table: [-0.35, 0, 0.2] };
 }

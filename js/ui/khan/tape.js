@@ -103,15 +103,11 @@ export const DYN = {
 
 // ───────────────────────── the set ─────────────────────────
 function doorFigure() {
-  const c = h('canvas.tape-fig', { role: 'img', 'aria-label': 'A drawing of a girl standing at a door.' });
+  const c = h('canvas.tape-fig', { role: 'img', 'aria-label': 'Somebody standing at a door.' });
   c.width = 120; c.height = 80;
   const g = c.getContext('2d');
-  g.fillStyle = '#dcdcdc'; g.strokeStyle = '#dcdcdc';
-  g.strokeRect(40.5, 8.5, 40, 66); g.fillRect(20, 74, 80, 1); g.fillRect(74, 42, 3, 3);
-  g.beginPath(); g.moveTo(54, 30); g.lineTo(56, 18); g.lineTo(60, 27); g.fill();
-  g.beginPath(); g.moveTo(62, 27); g.lineTo(66, 18); g.lineTo(68, 30); g.fill();
-  g.beginPath(); g.arc(61, 33, 7, 0, 7); g.fill();
-  g.fillRect(55, 41, 12, 18); g.fillRect(55, 59, 4, 15); g.fillRect(63, 59, 4, 15);
+  g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, 120, 80); g.strokeStyle = '#444'; g.strokeRect(36.5, 6.5, 48, 68); g.fillStyle = '#444'; g.fillRect(0, 74, 120, 1); g.fillRect(78, 42, 3, 3);
+  g.fillStyle = '#000'; g.fillRect(50, 20, 18, 56);
   return c;
 }
 function staticNoise() {
@@ -127,6 +123,15 @@ function staticNoise() {
   const iv = setInterval(draw, 90);
   setTimeout(draw, 0);
   return c;
+}
+
+// How each tape starts: the crest and the jingle. It's the same recording every time, and it's in worse shape
+// every time. rate: how fast it runs · sag: how far that drops by the end · cut: seconds, and then it stops
+const OPENERS = { 1: { rate: 1, sag: 0, secs: 11.4 }, 2: { rate: 0.93, sag: 0.03, secs: 6.6, cut: true }, 3: { rate: 0.84, sag: 0.34, secs: 9 }, 4: { rate: 0, sag: 0, secs: 5 } };
+async function jingle(o) {
+  if (!o.rate) return; const buf = await load('jingle'); const out = sfx.out(); if (!buf || !out) return;
+  const { ctx, bus } = out; const s = ctx.createBufferSource(); const g = ctx.createGain(); const t = ctx.currentTime; s.buffer = buf; s.playbackRate.setValueAtTime(o.rate, t); if (o.sag) s.playbackRate.linearRampToValueAtTime(o.rate - o.sag, t + o.secs); g.gain.value = 0.75;
+  s.connect(g).connect(bus); s.start(0); s.stop(t + o.secs); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); };
 }
 
 export async function tapeWidget(io, spec) {
@@ -229,6 +234,12 @@ export async function tapeWidget(io, spec) {
   const page = async (p) => {
     clear(words);
     screen.classList.toggle('wrong', !!p.wrong);
+    // Nobody's in the picture, and somebody's right next to the microphone.
+    if (p.breath) {
+      show(p.reel); drone.cut(); const say = h('div.tape-t', '(breathing)'); words.append(say);
+      load('breath').then((buf) => { const out = sfx.out(); if (!buf || !out || !alive()) return; const s = out.ctx.createBufferSource(); const g = out.ctx.createGain(); g.gain.value = 0.9; s.buffer = buf; s.connect(g).connect(out.bus); s.start(0); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); }; });
+      const ok = await wait(p.breath); voice.stop(); drone.set('tape', 2); return ok;
+    }
     if (p.static) {
       show(null);
       if (gentle()) return true;
@@ -270,6 +281,11 @@ export async function tapeWidget(io, spec) {
   snd.play('tapeIn');
   await Promise.race([voice.ready(...all, 'ok', 'w.is'), new Promise((r) => setTimeout(r, 2500))]);
   await wait(0.9);
+  // The crest, and the tune that goes with it. Somebody who's seen this tape in another career gets less of it.
+  const O = OPENERS[spec.no] || OPENERS[1]; const crest = h('img.tape-crest', { src: new URL('../../../assets/horror/crest.png', import.meta.url).href, alt: 'The crest of Tracen Academy.', draggable: 'false' });
+  words.append(crest, ...(spec.no < 4 ? [h('div.tape-sub', 'TRACEN ACADEMY')] : [])); if (spec.no === 3) crest.classList.add('sag'); jingle(O);
+  await wait(seen ? Math.min(4, O.secs) : O.secs); voice.stop(); if (O.cut && alive()) { snd.play('switch', { v: 0.5 }); clear(words); await wait(0.5); }
+  clear(words);
   for (let i = 0; i < spec.pages.length && alive(); i++) {
     if (await page(spec.pages[i])) continue;
     // Somebody stopped it. A window over the game only pauses it; leaving the tab gets remarked on.

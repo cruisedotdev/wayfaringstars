@@ -17,7 +17,6 @@ import { codex } from './store.js';
 import { sfx } from './sfx.js';
 import { isKey, keyName } from './keys.js';
 import { music } from './music.js';
-import { haunt } from './khan/haunt.js';
 
 const SPIN = 3600;   // ms per turn at full speed (slow on purpose; a real LP turns in 1.8 s)
 const G = -0.3;      // the space between records, as a fraction of a record's width: each overlaps the last by 30%
@@ -132,7 +131,6 @@ export function recordWall(app, { back, pickSlot, pickDifficulty, discs = [] }) 
     row.append(it.slot);
   }
   stage.append(root);
-  haunt.wall(items);
 
   // ── layout: sizes in CSS variables, set from the space there is ──
   const isOpen = () => root.classList.contains('open');

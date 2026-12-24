@@ -66,6 +66,10 @@ Add `?dev` to the URL for a dev panel (press `` ` ``).
 
 - Wayfaring Stars AU and its original characters: the project author.
 - Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License (`assets/fonts/OFL.txt`).
+- Music: VHS Dreams by Shane Ivers - https://www.silvermansound.com, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened and worn down for the training tapes (`assets/horror/jingle.mp3`).
+- Footsteps in snow (`assets/horror/snow.mp3`): recordings by Corsica_S and IgnasD on Freesound, CC0.
+- Breathing on training tape 3 (`assets/horror/breath.mp3`): recordings by helenavelikaja and dynamique on Freesound, CC0.
+- The Tracen Academy crest on the training tapes (`assets/horror/crest.png`) is from Umamusume: Pretty Derby and belongs to Cygames.
 - Race calendar based on the real 2003 JRA graded schedule and international G1s.
 
-No characters, art, music or text from any commercial game are used. License: BSD-3-Clause.
+Apart from that crest, no art, music or text from any commercial game is used. License: BSD-3-Clause.

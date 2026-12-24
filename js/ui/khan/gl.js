@@ -2,7 +2,7 @@
 // fog that catches the light, and then turned into black and white dots, the same as the pictures.
 //
 //   const G = create3d(canvas)          null when WebGL can't be had
-//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, tint } · geometry stays on the card
+//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint } · geometry stays on the card
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
@@ -152,7 +152,7 @@ float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bay(vec2 a){return b2(.25*a)*.0625+b2(.5*a)*.25+b2(a);}
 void main(){vec2 q=u;float row=floor(q.y*r.y);
  if(tear>0.){float b=floor(q.y*18.);float k=h(vec2(b,floor(t*6.)));if(k<tear*.6)q.x=fract(q.x+(k-.3)*tear*.9);}
- if(wobble>0.){q.x+=wobble*(.0011*sin(row*.21+t*5.)+.0006*sin(row*1.7+t*31.));if(u.y<.03)q.x+=wobble*.03*(h(vec2(row,floor(t*18.)))-.5);float k=h(vec2(floor(t*2.),3.));if(k>.8){float y=fract(t*.23+k);if(abs(u.y-y)<.012)q.x+=.02*wobble*(h(vec2(row,floor(t*18.)))-.2);}}
+ if(wobble>0.){q.x+=wobble*(.0011*sin(row*.21+t*5.)+.0006*sin(row*1.7+t*31.));if(u.y<.03)q.x+=wobble*.03*(h(vec2(row,floor(t*18.)))-.5);}
  vec4 px=texture2D(s,q);vec3 c=px.rgb;float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
  v=1.-exp(-3.*max(0.,v-.006)*lift);v=mix(v,v*v*(3.-2.*min(v,1.)),curve);
@@ -291,7 +291,8 @@ export function create3d(canvas, textures) {
       for (const it of sc.items) if (it.on !== false && it.decal) pass(it, 1);
       gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
     }
-    for (const it of sc.items) if (it.on !== false && it.flat) pass(it, 0);
+    // Somebody: always turned to whoever's looking.
+    for (const it of sc.items) if (it.on !== false && it.flat) { if (it.face) it.m = mat4.at(it.face[0], it.face[1], it.face[2], Math.atan2(e[0] - it.face[0], e[2] - it.face[2])); pass(it, 0); }
     for (let i = 1; i < 4; i++) gl.disableVertexAttribArray(i);
     if (env.snow && smear < 2) {
       gl.useProgram(flakes.p); gl.bindBuffer(gl.ARRAY_BUFFER, flakeBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);

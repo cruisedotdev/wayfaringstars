@@ -36,9 +36,9 @@ const NIGHTS = {
   4: { mix: [0.85, 0, 0.15], label: 0.15, refuse: 0.4 }, 5: { mix: [0.35, 0.55, 0.1], label: 0.2, refuse: 0 },
   6: { mix: [0.45, 0.25, 0.3], label: 0.2, refuse: 0.4 }, 7: { mix: [0.3, 0.45, 0.25], label: 0.3, refuse: 0 },
   8: { mix: [0.45, 0.3, 0.25], label: 0.25, refuse: 0.5 }, 9: { mix: [0.2, 0.5, 0.3], label: 0.45, refuse: 0.6 },
-  10: { mix: [0.25, 0.25, 0.5], label: 0.4, refuse: 0 }, 11: { mix: [0.4, 0.25, 0.35], label: 0.3, refuse: 0 },
-  12: { mix: [0.35, 0.3, 0.35], label: 0.35, refuse: 0.4 }, 13: { mix: [0.2, 0.3, 0.5], label: 0.4, refuse: 0 },
-  14: { mix: [0.2, 0.5, 0.3], label: 0.5, refuse: 0 },
+  10: { mix: [0.25, 0.25, 0.5], label: 0.4, refuse: 0 }, 11: { mix: [0.15, 0.6, 0.25], label: 0.4, refuse: 0.4 },
+  12: { mix: [0.4, 0.25, 0.35], label: 0.3, refuse: 0 }, 13: { mix: [0.35, 0.3, 0.35], label: 0.35, refuse: 0.4 },
+  14: { mix: [0.2, 0.3, 0.5], label: 0.4, refuse: 0 }, 15: { mix: [0.2, 0.5, 0.3], label: 0.5, refuse: 0 },
 };
 let night = 0;
 let forced = null;
@@ -162,7 +162,7 @@ document.addEventListener('click', refuse, true);
 // ───────────────────────── a hang ─────────────────────────
 // Once a night on some nights, a choice doesn't seem to do anything. Everything on the page has stopped. Then
 // it goes through, and it's the one that they pressed.
-const HANGS = [6, 8, 10, 12];
+const HANGS = [6, 8, 10, 13];
 let hung = 0;          // the night of the last one
 let through = null;    // the press that's on its way through
 function hang(e) {
@@ -179,12 +179,20 @@ document.addEventListener('click', hang, true);
 // ───────────────────────── a line of the story ─────────────────────────
 let lineAt = 0;
 export function line(io, el) {
+  // Somebody who's been given away: a name, or what she says, with a bar over it.
+  if (el.textContent.includes('█')) bars(el);
   if (night < 3 || gentle() || io.skip) return;
   // Three nights before the end the game starts to get one of the names right.
-  const who = night >= 11 && el.querySelector('.who');
+  const who = night >= 12 && el.querySelector('.who');
   if (who && who.textContent === 'EEJEE' && Math.random() < 0.45) { who.textContent = 'MOTHER'; after(420, () => { who.textContent = 'EEJEE'; }); return; }
   const t = performance.now();
   if (t > lineAt && Math.random() < 0.02 + night * 0.006) { lineAt = t + 22000; text(el, 1100, 0.12); }
+}
+
+function bars(el) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (walk.nextNode()) if (walk.currentNode.data.includes('█')) nodes.push(walk.currentNode);
+  for (const n of nodes) n.replaceWith(...n.data.split(/(█+)/).filter(Boolean).map((t) => (t[0] === '█' ? h('span.kh-bar', { 'aria-label': 'blank' }, t) : t)));
 }
 
 // ───────────────────────── letters ─────────────────────────

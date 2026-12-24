@@ -126,7 +126,6 @@ async function boot() {
   installSfx(app.settings);
   applySettings(app.settings);
   knows.install();
-  haunt.install();
   try {
     app.content = buildContent();
   } catch (err) {

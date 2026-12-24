@@ -1,7 +1,8 @@
-// What Agnes Khan's Psychosis ending leaves behind (docs/khan/HORROR2.md 11): the title screen, the menus,
-// and small things in any career that comes after it. It fades over three careers, and Clairvoyance ends it.
+// What Agnes Khan's Psychosis ending leaves behind (docs/khan/HORROR3.md): small things in any career that
+// comes after it. It fades over three careers, and Clairvoyance ends it. The title screen and the menus are
+// left alone.
 //
-//   haunt.level() → 3 (the menus, and the next career), 2, 1, 0
+//   haunt.level() → 3 (the next career), 2, 1, 0
 //
 // Eejee only ever says the four things she had left to say. Nothing here changes a stat, a choice, an ending
 // or a save, and nothing stands in front of a control. It's off in Gentler horror and in test runs.
@@ -9,7 +10,6 @@
 import { h, toast } from '../dom.js';
 import { codex } from '../store.js';
 import { snd } from './snd.js';
-import { outside } from './outside.js';
 import { hookSound } from './wrong.js';
 
 export const SAYS = ['Have you eaten?', 'Are you hurt?', 'Put your boots on.', 'It’s nearly dark.'];
@@ -39,89 +39,14 @@ function began() {
 }
 
 // Say something else for a moment. A label only goes back if nobody's changed it since.
-function lend(node, to, ms, el = null) {
+function lend(node, to, ms) {
   if (!node || node.data === to) return false;
   const was = node.data;
-  node.data = to; el?.classList.add('kw-said');
-  setTimeout(() => { if (node.data === to) node.data = was; el?.classList.remove('kw-said'); }, ms);
+  node.data = to;
+  setTimeout(() => { if (node.data === to) node.data = was; }, ms);
   return true;
 }
 const textOf = (el) => { if (!el) return null; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) return w.currentNode; return null; };
-
-// ───────────────────────── the title ─────────────────────────
-let near = 0; // how close the light has come, 0–6: a step every time they look away from this screen
-function title(root, { menu, sky }) {
-  const lv = level();
-  if (!lv) { near = 0; return; }
-  const light = h('div.kw-light', { 'aria-hidden': 'true' });
-  sky.after(light);
-  const place = () => {
-    const k = lv >= 2 ? near : 0;
-    const size = 6 + (lv >= 3 ? 1.7 : 1) * k ** 2;
-    Object.assign(light.style, { width: `${size}px`, height: `${size}px`, left: `calc(${68 - k * 5}% - ${size / 2}px)`, top: `calc(${17 + k * 6}% - ${size / 2}px)` });
-  };
-  place();
-  setTimeout(() => light.classList.add('on'), 1800);
-  const look = () => {
-    if (!root.isConnected) { document.removeEventListener('visibilitychange', look); return; }
-    if (!document.hidden && level() >= 2) { near = Math.min(6, near + 1); place(); }
-  };
-  document.addEventListener('visibilitychange', look);
-  if (lv < 2) return;
-  // In the sky, in the same glyphs, for a few seconds.
-  const word = h('div.kw-word', { 'aria-hidden': 'true' });
-  light.after(word);
-  const every = lv === 3 ? 9000 : 21000;
-  const say = () => {
-    if (!root.isConnected) return;
-    if (!document.hidden && level()) {
-      if (lv === 3 && Math.random() < 0.45) {
-        // A menu label, long enough to read. The button still does what it did, and its tooltip says so.
-        const b = pick([...menu.querySelectorAll('.btn')]);
-        const n = textOf(b);
-        if (n && !b.matches(':hover, :focus-visible')) { if (!b.title) b.title = n.data; lend(n, pick(SAYS), 1700, b); }
-      } else {
-        word.textContent = pick(SAYS);
-        // On the sky's own grid of letters, clear of the logo and the menu.
-        word.style.left = `${Math.round((8 + Math.random() * 46) / 100 * root.clientWidth / 7.8) * 7.8}px`;
-        word.style.top = `${Math.round((12 + Math.random() * 36) / 100 * root.clientHeight / 13) * 13}px`;
-        word.classList.add('on');
-        setTimeout(() => word.classList.remove('on'), 4200);
-      }
-    }
-    setTimeout(say, every * (0.6 + Math.random()));
-  };
-  setTimeout(say, 5000);
-}
-const logo = () => { const lv = level(); return { cls: lv === 3 ? '.lights' : '', word: lv === 3 ? 'LIGHTS' : 'STARS', tagline: lv >= 2 ? 'Have you eaten?' : '' }; };
-
-// ───────────────────────── the other screens ─────────────────────────
-// The record wall: her record's lamp is on, and it's yellow. A title you look at for long says something else.
-function wall(items) {
-  const lv = level();
-  if (lv < 2) return;
-  for (const it of items) {
-    if (it.p.id === 'agnes_khan') it.slot.classList.add('kw-lit');
-    if (lv < 3) continue;
-    const span = it.plac.querySelector('span');
-    let t = 0;
-    it.slot.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(() => { if (Math.random() < 0.5) lend(textOf(span), pick(SAYS), 1600, span); }, 1500); });
-    it.slot.addEventListener('pointerleave', () => clearTimeout(t));
-  }
-}
-// One line that reads as something else for a few seconds, on a screen that's just opened.
-function one(root, sel, min, say = SAYS) {
-  if (level() < min || !root) return;
-  setTimeout(() => {
-    if (!root.isConnected) return;
-    const el = pick([...root.querySelectorAll(sel)]);
-    lend(textOf(el), pick(say), 2600);
-  }, 1100 + Math.random() * 1500);
-}
-const codexView = (root) => one(root, '.codex-grid .locked .faint', 2);
-const load = (root) => one(root, '.stack .win > .dim', 2);
-// Never Gentler horror's own label: that's the way out of all this.
-const options = (root) => { if (level() >= 3) one(root, '.setting:not([data-key="gentle"]) > span:first-child', 3); };
 
 // ───────────────────────── in a career ─────────────────────────
 // Any career, Khan's too. How many, by level, and how likely at each hub or line.
@@ -168,15 +93,8 @@ function line(io, el) {
 }
 
 export const haunt = {
-  level, began, logo, title, wall, codex: codexView, load, options, hub, line,
+  level, began, hub, line,
   hubs: Object.keys(HUBS),
   force: (io, id) => HUBS[id]?.(io),
-  // The tab, while they're looking at another one.
-  install() {
-    let was = null;
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (!outside.tabOn && was == null && level() === 3 && Math.random() < 0.6) { was = document.title; document.title = pick(SAYS); } } else if (was != null) { document.title = was; was = null; }
-    });
-  },
   stop() { hookSound('haunt', null); stageGone = null; hubKey = null; },
 };

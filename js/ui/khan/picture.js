@@ -63,41 +63,30 @@ const SCENES = {
     if (y > 2 && y <= 18 && Math.abs(x - 88) < 66 + (y - 18) * 3) v = 0.14;
     if (Math.abs(x - 88) < 27 && y > 34 && y < 78) v = 0.55;
     if (Math.abs(x - 88) < 24 && y > 37 && y < 75) v = 0.0;
-    // Something in the window, further in than it should be.
-    if (disc(x, y, 86, 59, 5.5, 7) < 1) v = 0.13;
-    if (y > 64 && y < 75 && Math.abs(x - 86) < 6 + (y - 64) * 0.5) v = 0.1;
-    if (disc(x, y, 97, 47, 2.6) < 1) v = 0.9;
+    // Somebody in the window, further in than they should be.
+    if (Math.abs(x - 86) < 8 && y > 44 && y < 75) v = 0.12;
     return v;
   },
-  // Right up against the lens.
-  close(x, y) {
-    let v = rnd(x, y, 8) * 0.05;
-    // Her hair, going up and to one side, on fire.
-    const lean = (78 - y) * 0.34;
-    const wide = 44 + Math.max(0, 60 - y) * 0.25 + Math.sin(y * 0.4 + x * 0.05) * 5 + (rnd(x >> 1, y >> 2, 4) - 0.5) * 18;
-    if (y < 104 && Math.abs(x - 84 - lean * 0.6) < wide) v = 0.24 + rnd(x + (y >> 2), y >> 2, 4) * 0.72 * (1 - Math.max(0, y - 40) / 80);
-    // A face, tipped forward, lit from the lamp's side.
-    const fx = x - (y - 74) * 0.08;
-    const head = disc(fx, y, 82, 76, 29, 40);
-    if (head < 1) v = 0.24 + (fx - 53) * 0.0068 - head * 0.16 + (rnd(x >> 1, y >> 1, 3) - 0.5) * 0.14;
-    if (disc(fx, y, 69, 71, 8.5, 5.5) < 1 || disc(fx, y, 94, 69, 8.5, 5.5) < 1) v = 0.0;
-    if (disc(fx, y, 70.5, 71, 1.7) < 1 || disc(fx, y, 92.5, 69, 1.7) < 1) v = 1;
-    if (y > 58 && y < 64 && (Math.abs(fx - 69 - (y - 61) * 1.6) < 8 || Math.abs(fx - 94 + (y - 60) * 1.6) < 8)) v = 0.06; // brows
-    if (disc(fx, y, 81, 85, 5, 2.2) < 1) v = 0.05;
-    // Her mouth, halfway through a word.
-    if (disc(fx, y, 82, 101, 11.5, 7.5) < 1) v = 0;
-    if (Math.abs(fx - 82) < 8 && y > 94.5 && y < 97.5) v = 0.9;
-    if (y > 113 && Math.abs(x - 84) < 26 + (y - 113) * 2.6) v = 0.13;
-    // The arm that's holding the lamp up.
-    const arm = Math.abs((x - 128) - (y - 70) * -0.18);
-    if (arm < 8.5 && y > 32) v = 0.34 + rnd(x, y >> 1, 6) * 0.3;
-    const lamp = disc(x, y, 138, 22, 34);
-    if (lamp < 1) v = Math.max(v, 1.02 - lamp * 0.85);
+  // What it turns into. Nobody has a face: she's a black rectangle, halfway out, with the lamp off the wall.
+  burning(x, y) {
+    let v = SCENES.church(x, y); const win = Math.abs(x - 88) < 24 && y > 37 && y < 75;
+    if (win) v = 0.55 + 0.45 * Math.sin(x * 0.4 + Math.sin(y * 0.3) * 2) * rnd(x >> 1, y >> 2, 6) + (y - 37) * 0.006;
+    if (y >= 78 && Math.abs(x - 88) < 30 + (y - 78) * 1.4) v += 0.25;
+    if (Math.abs(x - 84) < 9 && y > 30 && y < 86) v = 0;
+    if (Math.abs(x - 99) < 3 && y > 26 && y < 34) v = 1;
     return v;
   },
+  // The same window with nobody in it, and somebody in front of it.
+  out(x, y) {
+    let v = SCENES.church(x, y); if (Math.abs(x - 88) < 24 && y > 37 && y < 75) v = 0;
+    if (Math.abs(x - 118) < 15 && y > 30 && y < 126) v = 0;
+    return v;
+  },
+  // Behind you.
+  behind(x, y) { let v = ground(x, y, 60); if (Math.abs(x - 90) < 13 && y > 30 && y < 104) v = 0; return v; },
 };
 
-const LABELS = { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.', close: 'A woman, very close.', snow: 'A picture of snow.' };
+const LABELS = { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.', burning: 'A picture of a church window with fire behind it. Somebody’s halfway out of it, holding up a lamp.', out: 'A picture of a church window with nobody in it. Somebody’s standing in front of it.', behind: 'Somebody, standing in the snow.', snow: 'A picture of snow.' };
 
 // → { el, develop(from, to, ms) → Promise, full() }
 export function picture(id, cls = '') { const f = SCENES[id] || SCENES.snow; return make(f, LABELS[id] || 'A picture.', cls); }

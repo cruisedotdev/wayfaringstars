@@ -1,16 +1,20 @@
 // The horror's sounds. Each one is worked out sample by sample into a short buffer the first time it's
-// needed, and played through the game's own effects gain (Options → Sound). Nothing here is a file.
+// needed, and played through the game's own effects gain (Options → Sound). Her steps in the snow are the only
+// ones from a file (assets/horror/snow.mp3, thirteen real ones), with a made one until it's loaded.
 //
 //   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false })    names: see MAKE
 //   snd.knock(3, { pan: 0.8, far: true })   several, unevenly, like a hand does it
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
-//   snd.scream(secs)    the window: the loudest thing in the route
+//   snd.scream(secs)    the loudest thing in the route
+//   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
+//   snd.stuck(secs)     what a computer does when it hangs in the middle of a sound
 //
 // `far` puts it behind a wall. OPTIONS → Gentler horror keeps the quiet ones and drops LOUD.
 import { sfx } from '../sfx.js';
 
 const gentle = () => document.body.classList.contains('gentle');
 const LOUD = new Set(['scream', 'glitch', 'slam', 'blare']);
+const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial']);
 
 // A small seeded noise source, so a sound is the same sound every time.
 const noise = (seed) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2147483648 - 1; }; };
@@ -49,7 +53,26 @@ const MAKE = {
   blare: [1.1, () => { let held = 0; return (t, i, n) => { if (i % 6 === 0) held = Math.tanh(3 * (Math.sin(TAU * 440 * t) + Math.sin(TAU * 466 * t) + Math.sin(TAU * 311 * t))); return held * 0.45 * Math.min(1, (1 - i / n) * 9); }; }],
   // The number two girl, half a length behind: two feet, on turf.
   hoof: [0.17, (sr) => { const r = noise(14); const l = lp(sr); return (t) => ring(t, [[58, 0.04, 1], [92, 0.02, 0.4]]) + l(r(), 520) * Math.exp(-t / 0.02) * 1.1; }],
-  // Loops. A truck with its engine left on, a good way off; and a lamp's flame.
+  // A lid, a bolt, somebody writing on a label maker one letter at a time, and the strip coming out.
+  lid: [0.5, (sr) => { const r = noise(17); const l = lp(sr); return (t) => ring(t, [[88, 0.07, 0.9], [146, 0.05, 0.5], [230, 0.03, 0.3]]) + l(r(), 1100) * Math.exp(-t / 0.02) * 1.2; }],
+  key: [0.09, (sr) => { const r = noise(18); const g = hp(sr); return (t) => g(r(), 1500) * Math.exp(-t / 0.003) * 0.8 + ring(t, [[640, 0.008, 0.5], [1480, 0.005, 0.3]]) + (t > 0.045 ? g(r(), 2200) * Math.exp(-(t - 0.045) / 0.003) * 0.35 : 0); }],
+  strip: [0.62, (sr) => { const r = noise(19); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 3200), 700) * (0.35 + 0.65 * Math.abs(Math.sin(TAU * 21 * t))) * Math.min(1, x * 14, (1 - x) * 8) * 0.7; }; }],
+  // A strip of paper being pushed along the boards.
+  slide: [0.5, (sr) => { const r = noise(20); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 2400 + 1600 * x), 900) * Math.sin(Math.PI * x) * 0.55; }; }],
+  // A page torn out of a notebook.
+  tearing: [0.55, (sr) => { const r = noise(21); const g = hp(sr); let k = 0; return (t, i, n) => { if (i % 90 === 0) k = Math.abs(r()); return g(r(), 1300) * (0.25 + 0.75 * k) * Math.sin(Math.PI * Math.min(1, i / n * 1.1)) * 0.8; }; }],
+  // Outside the box, a long way off. A bell in a small tower, and one shot.
+  bell: [3.4, () => (t) => ring(t, [[392, 1.5, 0.42], [786, 0.9, 0.24], [1011, 0.55, 0.2], [1180, 0.4, 0.12], [1987, 0.2, 0.08], [196, 1.9, 0.2]]) * (1 - Math.exp(-t / 0.002))],
+  shot: [1.3, (sr) => { const r = noise(22); const l = lp(sr); return (t) => l(r(), 260 + 3000 * Math.exp(-t / 0.03)) * (Math.exp(-t / 0.05) * 2.4 + Math.exp(-t / 0.4) * 0.35); }],
+  // Your own heart, with your fingers in your ears.
+  heart: [0.9, () => (t) => Math.sin(TAU * 46 * t) * Math.exp(-t / 0.07) * 1.1 + (t > 0.24 ? Math.sin(TAU * 41 * (t - 0.24)) * Math.exp(-(t - 0.24) / 0.09) * 0.8 : 0)],
+  // One breath in, through a cold nose.
+  gasp: [0.8, (sr) => { const r = noise(23); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 900 + 2400 * x), 500) * Math.sin(Math.PI * x) ** 1.4 * (0.8 + 0.2 * Math.sin(TAU * 9 * t)) * 0.8; }; }],
+  // Loops. A truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
+  // (wind that swells sounds like the sea); a fire as big as a building; and a telephone nobody's put back.
+  wind: [6, (sr) => { const r = noise(24); const a = lp(sr); const b = hp(sr); const c = lp(sr); return (t) => { const f = 620 + 60 * Math.sin(TAU * t / 6) + 35 * Math.sin(TAU * t / 2 + 1); const x = r(); return b(a(x, f), f * 0.82) * 1.5 + c(x, 120) * 0.5; }; }],
+  blaze: [4, (sr) => { const r = noise(25); const l = lp(sr); const g = hp(sr); let pop = 0; return () => { const x = r(); if (r() > 0.9994) pop = 1; pop *= 0.9975; return l(x, 210) * 2.2 + g(r() * pop, 700) * 0.7; }; }],
+  dial: [1, () => (t) => (Math.sin(TAU * 400 * t) * 0.5 + Math.sin(TAU * 800 * t) * 0.06) * 0.5],
   engine: [2, (sr) => { const r = noise(15); const l = lp(sr); return (t) => { const c = (t * 11) % 1; return l(Math.exp(-c * 5) * (0.8 + 0.2 * Math.sin(TAU * 1.5 * t)) * (0.5 + 0.5 * r()) + 0.35 * Math.sin(TAU * 44 * t) + 0.2 * Math.sin(TAU * 66 * t), 210) * 1.6; }; }],
   flame: [2, (sr) => { const r = noise(16); const g = hp(sr); let pop = 0; return (t, i, n) => { if (r() > 0.99965) pop = 0.9; pop *= 0.9965; return g(r() * pop, 500) * Math.min(1, i / 800, (n - i) / 800); }; }],
 };
@@ -95,21 +118,40 @@ function buffer(ctx, name, secs) {
   const sr = ctx.sampleRate;
   let d;
   if (name === 'scream') d = scream(sr, secs);
-  else { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / sr, i, n); const e = Math.floor(sr * 0.004); if (name !== 'engine') for (let i = 0; i < e; i++) d[n - 1 - i] *= i / e; }
+  else { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / sr, i, n); const e = Math.floor(sr * 0.004); if (!LOOPS.has(name)) for (let i = 0; i < e; i++) d[n - 1 - i] *= i / e; }
+  // Noise that goes around has to meet itself: the last half a second fades into the first.
+  if (name === 'wind' || name === 'blaze') { const e = Math.floor(sr * 0.5); const m = d.length - e; for (let i = 0; i < e; i++) { const k = i / e; d[i] = d[i] * Math.sqrt(k) + d[m + i] * Math.sqrt(1 - k); } d = d.slice(0, m); }
   const b = ctx.createBuffer(1, d.length, sr);
   b.copyToChannel(d, 0);
   made[key] = b;
   return b;
 }
 
+// Everything goes through one gain, so that all of it can go quiet at once.
+let room = null; let quiet = 1;
+function into({ ctx, bus }) {
+  if (room?.context !== ctx) { room = ctx.createGain(); room.gain.value = quiet; }
+  room.disconnect(); room.connect(bus);
+  return room;
+}
+
+// ── her steps: [start, length] in snow.mp3 ──
+const STEPS = [[0.25, 0.45], [0.95, 0.62], [1.82, 0.62], [2.69, 0.62], [3.56, 0.62], [4.43, 0.595], [5.275, 0.616], [6.142, 0.62], [7.012, 0.62], [7.882, 0.586], [8.717, 0.589], [9.557, 0.62], [10.427, 0.45]];
+let steps = null; let loading = null; let lastStep = -1;
+function loadSteps() {
+  const out = sfx.out();
+  if (!out || steps || loading) return;
+  loading = fetch(new URL('../../../assets/horror/snow.mp3', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { steps = b; }).catch(() => { loading = null; });
+}
+
 function chain(out, { v = 1, pan = 0, far = false }) {
-  const { ctx, bus } = out;
+  const { ctx } = out;
   const g = ctx.createGain(); g.gain.value = v;
   let last = g;
   if (far) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; last.connect(f); last = f; }
   let p = null;
   if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = pan; last.connect(p); last = p; }
-  last.connect(bus);
+  last.connect(into(out));
   return { g, p };
 }
 
@@ -119,8 +161,15 @@ export const snd = {
     const out = sfx.out();
     if (!out || !MAKE[name]) return;
     try {
-      const s = out.ctx.createBufferSource();
-      s.buffer = buffer(out.ctx, name); s.playbackRate.value = opts.rate || 1;
+      const s = out.ctx.createBufferSource(); s.playbackRate.value = opts.rate || 1;
+      // Never the same step twice in a row.
+      if (name === 'snow' && steps) {
+        let k = Math.floor(Math.random() * STEPS.length); if (k === lastStep) k = (k + 1) % STEPS.length; lastStep = k;
+        s.buffer = steps; s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * 1.05 }).g); s.start(out.ctx.currentTime + (opts.at || 0), ...STEPS[k]);
+        return;
+      }
+      if (name === 'snow') loadSteps();
+      s.buffer = buffer(out.ctx, name);
       s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * 0.55 }).g);
       s.start(out.ctx.currentTime + (opts.at || 0));
     } catch { /* never let a sound break the game */ }
@@ -151,8 +200,21 @@ export const snd = {
       for (const [pan, rate, at] of [[-0.75, 1, 0], [0.75, 0.985, 0.011]]) { const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(chain(out, { v: 0.6, pan }).g); s.start(ctx.currentTime + at); s.stop(ctx.currentTime + secs); }
     } catch { /* as above */ }
   },
+  // Everything here, down to k. Whatever's playing already goes with it.
+  hush(k = 1, secs = 0.8) { k = Math.max(0, Math.min(1, k)); if (Math.abs(k - quiet) < 0.004) return; quiet = k; if (room) { const t = room.context.currentTime; room.gain.cancelScheduledValues(t); room.gain.setTargetAtTime(k, t, Math.max(0.005, secs / 3)); } },
+  get quiet() { return quiet; },
+  // A slice of whatever it was in the middle of, about thirty times a second, until it lets go.
+  stuck(secs = 3) {
+    if (gentle()) return;
+    const out = sfx.out(); if (!out) return;
+    try {
+      const { ctx, bus } = out; const n = Math.floor(ctx.sampleRate * 0.031); const b = ctx.createBuffer(1, n, ctx.sampleRate); const d = b.getChannelData(0); const r = noise(26); const l = lp(ctx.sampleRate); let hold = 0;
+      for (let i = 0; i < n; i++) { if (i % 3 === 0) hold = l(r(), 2100) * 1.6 + 0.35 * Math.sin(TAU * 100 * i / ctx.sampleRate) + 0.16 * Math.sin(TAU * 610 * i / ctx.sampleRate); d[i] = Math.tanh(hold); }
+      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const g = ctx.createGain(); g.gain.value = 0.2; s.connect(g).connect(bus); s.start(); s.stop(ctx.currentTime + secs);
+    } catch { /* as above */ }
+  },
   // Worked out ahead, so nothing hitches when it's needed.
-  ready(...names) { const out = sfx.out(); if (out) for (const n of names) { try { buffer(out.ctx, n, n === 'scream' ? 2.4 : undefined); } catch { /* as above */ } } },
+  ready(...names) { if (names.includes('snow')) loadSteps(); const out = sfx.out(); if (out) for (const n of names) { try { buffer(out.ctx, n, n === 'scream' ? 2.4 : undefined); } catch { /* as above */ } } },
   names: Object.keys(MAKE),
   render: (name, sr = 22050, secs = 2.4) => (name === 'scream' ? scream(sr, secs) : (() => { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); return Float32Array.from({ length: n }, (_, i) => f(i / sr, i, n)); })()),
 };

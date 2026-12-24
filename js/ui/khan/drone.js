@@ -4,6 +4,7 @@
 // that you stop hearing it, and then to stop.
 //
 //   drone.set('hum' | 'dream' | 'tape' | 'empty' | 'village' | 'war' | null, seconds)
+//   drone.duck(k)  down to k of what it was, until duck(1)
 //   drone.cut()    off, between two samples      drone.sag(cents, secs)  the power dips, and comes back
 //   drone.thump()  a single low knock            (every other sound: ui/khan/snd.js)
 import { sfx } from '../sfx.js';
@@ -20,6 +21,7 @@ const BEDS = {
   war: { p: [[65.4, 0.3, 'triangle'], [98, 0.24, 'sine'], [130.8, 0.14, 'sine']], g: 0.09, cut: 520, sub: 0, buzz: 0, drift: 9 },
 };
 
+let low = 1; // drone.duck
 let cur = null; // { name, gain, nodes, oscs, level, ctx, timer }
 
 function start(name) {
@@ -75,9 +77,10 @@ export const drone = {
     drop(secs);
     if (!name) return;
     cur = start(name);
-    if (cur) fade(cur, cur.level, secs);
+    if (cur) fade(cur, cur.level * low, secs);
   },
   cut() { drop(0.01); },
+  duck(k = 1, secs = 0.8) { if (Math.abs(k - low) < 0.004) return; low = k; if (cur) fade(cur, cur.level * k, secs); },
   sag(cents = -300, secs = 1.6) {
     if (!cur) return;
     const t = cur.ctx.currentTime;

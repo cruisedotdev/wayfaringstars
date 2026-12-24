@@ -1,148 +1,23 @@
-// The horror's 3D, from the inside: walking around in it (Agnes Khan; docs/khan/HORROR2.md §3). gl.js draws,
-// places.js has the places.
+// The horror's 3D, outside in the snow (Agnes Khan; docs/khan/HORROR2.md §3, docs/khan/HORROR3.md). gl.js
+// draws, places.js has the places, view.js has the keys and the camera, and rooms.js is everything indoors.
 //
-//   supported3d()            can this browser do it (asked once)
-//   ready3d()                gets the materials ready while nothing's happening
-//   walkWidget(io, spec)     the village, nights 11 to 13 → { looks, caught }
-//   windowWidget(io, spec)   the ninth picture, and what comes out of it → null
-//   roomWidget(io, spec)     Room 214 and the three voices → { open: id } | { lights: true } | { shut: true }
+//   walkWidget(io, spec)     the village, nights 12 to 14 → { looks, caught, turned, inside }
+//   pictureWidget(io, spec)  the church picture, once it's finished coming up → null
+//   churchShot()             what church.png is made of, if she took that picture in this session
 //   reel(canvas, spec)       the moving picture in a training tape → { start, stop, set } or null
 //
-// Without WebGL each widget hands over to spec.fallback(io, spec), and reel gives null. People are flat black
-// blocks: nothing here has a face. Gentler horror is the same places with nobody who can reach you.
-import { h, clear, btn, modalOpen, sleep } from '../dom.js';
-import { sfx } from '../sfx.js';
+// Without WebGL each widget hands over to spec.fallback(io, spec), and reel gives null. Anybody in here is a
+// flat black rectangle that faces you and doesn't make a sound. Everything else goes quiet when one's near.
+// Gentler horror is the same places with nobody who can reach you, and nothing jumps out.
+import { h, clear, btn, sleep } from '../dom.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
-import { still, shimmer } from './shimmer.js';
+import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { photo, W as PW, H as PH } from './picture.js';
-import { create3d, supported3d as can, mat4 } from './gl.js';
-import { textures, village, dorm, corridor, gate, canteen, oneDoor, man as makeMan, girl, prepare, THINGS, SPOT } from './places.js';
-
-const gentle = () => document.body.classList.contains('gentle');
-const TAU = Math.PI * 2;
-const wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-// Which way something is from where she's standing and looking: 0 straight ahead, + to the right.
-const bearing = (cam, x, z) => wrap(Math.atan2(x - cam.x, -(z - cam.z)) - cam.yaw);
-const dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
-const panOf = (b) => clamp(Math.sin(b) * 0.85, -1, 1);
-
-export const supported3d = () => can(textures);
-// Called when a horror night starts, so that the first place comes up at once.
-export const ready3d = () => { if (supported3d()) prepare(); };
-
-// ───────────────────────── a view ─────────────────────────
-// A canvas filling its box, drawn every frame until it's taken off the page or closed.
-function open3d(label) {
-  const cv = h('canvas.k3-cv', { role: 'img', 'aria-label': label });
-  const box = h('div.k3-view', cv);
-  const G = create3d(cv, textures);
-  if (!G) return null;
-  let raf = 0; let alive = true; const ends = [];
-  const V = {
-    G, cv, box, lost: null,
-    onEnd: (f) => ends.push(f),
-    get alive() { return alive; },
-    close() { if (!alive) return; alive = false; cancelAnimationFrame(raf); for (const f of ends) { try { f(); } catch { /* the rest still have to go */ } } G.dispose(); },
-    // fn(seconds since the last one, now). Nothing moves while the tab's hidden or a window's open over it.
-    loop(fn) {
-      let last = performance.now();
-      const step = (now) => {
-        if (!alive) return;
-        if (!cv.isConnected) { V.close(); return; }
-        if (G.lost) { const f = V.lost; V.close(); f?.(); return; }
-        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-        if (!document.hidden && !modalOpen()) fn(dt, now);
-        raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    },
-  };
-  return V;
-}
-
-const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
-// Keys, mouse and touch, for a view with a camera in it.
-function controls(V, cam, { press = {}, pad = true } = {}) {
-  const held = new Set(); let drag = null;
-  const C = {
-    walk: true, look: true, used: 0,
-    f: 0, s: 0, turn: 0, run: false,
-    read() { const on = (k) => (held.has(k) ? 1 : 0); C.f = C.walk ? on('f') - on('b') : 0; C.s = C.walk ? on('r') - on('l') : 0; C.turn = C.look ? on('tr') - on('tl') : 0; C.run = !!on('run'); if (C.f || C.s || C.turn) C.used += 1; return C; },
-    release() { held.clear(); drag = null; if (document.pointerLockElement === V.cv) document.exitPointerLock?.(); },
-  };
-  const turn = (dx, dy, k) => { if (!C.look || modalOpen()) return; if (Math.abs(dx) > 400 || Math.abs(dy) > 400) return; cam.yaw = wrap(cam.yaw + dx * k); cam.pitch = clamp(cam.pitch - dy * k * 0.9, -1.25, 1.25); C.used += 1; };
-  const on = (t, n, f, o) => { t.addEventListener(n, f, o); V.onEnd(() => t.removeEventListener(n, f, o)); };
-  on(document, 'keydown', (e) => {
-    if (modalOpen() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
-    const f = press[e.code]; if (f) { if (!e.repeat) f(); e.preventDefault(); return; }
-    const k = KEYS[e.code]; if (!k) return;
-    held.add(k); if (k !== 'run') e.preventDefault();
-  });
-  on(document, 'keyup', (e) => { const k = KEYS[e.code]; if (k) held.delete(k); });
-  on(window, 'blur', () => held.clear()); on(document, 'visibilitychange', () => held.clear());
-  // The mouse looks around once she's clicked, or while it's held down. Esc gives it back.
-  on(V.cv, 'pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, far: 0, id: e.pointerId, touch: e.pointerType !== 'mouse' }; try { V.cv.setPointerCapture(e.pointerId); } catch { /* already gone */ } });
-  on(V.cv, 'pointermove', (e) => { if (!drag || e.pointerId !== drag.id || document.pointerLockElement === V.cv) return; const dx = e.clientX - drag.x; const dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.far += Math.abs(dx) + Math.abs(dy); turn(dx, dy, drag.touch ? 0.0052 : 0.0036); });
-  on(V.cv, 'pointerup', () => { const d = drag; drag = null; if (d && !d.touch && d.far < 6 && C.look && document.pointerLockElement !== V.cv) { try { V.cv.requestPointerLock?.()?.catch?.(() => {}); } catch { /* not allowed: dragging still works */ } } });
-  on(V.cv, 'pointercancel', () => { drag = null; });
-  on(document, 'mousemove', (e) => { if (document.pointerLockElement === V.cv) turn(e.movementX, e.movementY, 0.0022); });
-  on(V.cv, 'contextmenu', (e) => e.preventDefault());
-  V.onEnd(() => C.release());
-  // Buttons to hold, where there's no keyboard.
-  C.pad = pad ? h('div.k3-pad', [['tl', '↶', 'Turn left'], ['f', '▲', 'Forward'], ['tr', '↷', 'Turn right'], ['l', '◀', 'Left'], ['b', '▼', 'Back'], ['r', '▶', 'Right']].map(([k, t, name]) => {
-    const b = h(`button.btn.k3-k.${k}`, { type: 'button', 'aria-label': name }, t); const up = () => held.delete(k);
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); held.add(k); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, up);
-    b.addEventListener('contextmenu', (e) => e.preventDefault());
-    return b;
-  })) : null;
-  return C;
-}
-
-// Lines over the picture. They go away by themselves; whatever's said is also in a live region.
-function sayer() {
-  const el = h('div.k3-say', { 'aria-live': 'polite' }); let last = 0;
-  return {
-    el, get quiet() { return performance.now() - last; },
-    say(t, { ms = 5200, cls = '' } = {}) {
-      last = performance.now(); for (const p of [...el.children]) if (p.textContent === t) p.remove(); while (el.children.length > 1) el.firstChild.remove();
-      const p = h(`p${cls ? '.' + cls : ''}`, t); el.append(p);
-      setTimeout(() => p.classList.add('gone'), ms); setTimeout(() => p.remove(), ms + 900);
-    },
-    clear() { clear(el); },
-  };
-}
-function fullscreen(V) {
-  if (!document.fullscreenEnabled) return null;
-  const b = btn('FULLSCREEN', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); b.blur(); }, { cls: 'pixel' });
-  const set = () => { b.textContent = document.fullscreenElement ? 'LEAVE FULLSCREEN' : 'FULLSCREEN'; }; set();
-  document.addEventListener('fullscreenchange', set); V.onEnd(() => document.removeEventListener('fullscreenchange', set));
-  return b;
-}
-const coarse = () => !!window.matchMedia?.('(pointer: coarse)').matches;
-const keysLine = (list) => h('div.k3-keys', { 'aria-hidden': 'true' }, list.map(([k, t]) => h('span', k ? h('b', k) : null, t)));
-
-// Out of the walls, by the shortest way.
-function unstick(p, walls, r, b) {
-  for (let n = 0; n < 4; n++) {
-    let hit = false;
-    for (const w of walls) {
-      const dx = p.x - w.x; const dz = p.z - w.z; const far = w.hw + w.hd + r; if (dx > far || dx < -far || dz > far || dz < -far) continue;
-      const c = Math.cos(w.ry); const s = Math.sin(w.ry); const a = dx * c - dz * s; const d = dx * s + dz * c;
-      const ea = w.hw + r - Math.abs(a); const ed = w.hd + r - Math.abs(d); if (ea <= 0 || ed <= 0) continue;
-      hit = true;
-      if (ea < ed) { const m = ea * (a < 0 ? -1 : 1); p.x += m * c; p.z -= m * s; } else { const m = ed * (d < 0 ? -1 : 1); p.x += m * s; p.z += m * c; }
-    }
-    if (!hit) break;
-  }
-  if (!b) return false;
-  const [x, z] = [p.x, p.z]; p.x = clamp(p.x, b[0], b[1]); p.z = clamp(p.z, b[2], b[3]);
-  return x !== p.x || z !== p.z;
-}
-const free = (x, z, walls, r) => { const p = { x, z }; unstick(p, walls, r, null); return Math.hypot(p.x - x, p.z - z) < 0.01; };
+import { create3d, mat4 } from './gl.js';
+import { textures, village, dorm, corridor, gate, canteen, oneDoor, person, mesh, THINGS, SPOT } from './places.js';
+import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, hush, loud } from './view.js';
 
 // ───────────────────────── the village ─────────────────────────
 const HINT = {
@@ -150,7 +25,14 @@ const HINT = {
 };
 const CHALK = { pump: 'IN 3 DAYS', house: 'IN 2 DAYS', church: 'TOMORROW' };
 const NEAR = { pump: 6, house: 8.5, church: 8.5 };
-let lastShot = null; // the church window, for the ninth night
+const FLASH = { pump: 0.8, house: 0.75, church: 1 };
+const PIC = { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.' };
+// On the church night: when she's behind you, when the light says so, and when you're taken away from there.
+const HER = { comes: 40, light: 58, says: 80, ends: 125 };
+let shots = null; // the church window: { then, fire, out }
+// Taken by the light of the fire and nothing else, from a few steps further back.
+const burnt = (G, sc, P, c) => { const x = c.x - Math.sin(c.yaw) * 2.6; const z = c.z + Math.cos(c.yaw) * 2.6; return G.shot({ ...sc, hand: null, cam: { ...c, x, z, y: P.ground(x, z) + 1.5, pitch: 0.17 } }, PW, PH, { flash: 0.02 }); };
+export const churchShot = () => shots?.out || null;
 
 export function walkWidget(io, spec) {
   const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ looks: 0, caught: false }));
@@ -163,28 +45,30 @@ export function walkWidget(io, spec) {
     const who = spec.follow === true ? (id === 'church' ? 'man' : 'child') : spec.follow || null;
     const again = spec.again || 0;
     const cam = { x: SPOT.start[0], y: 1.5, z: SPOT.start[1], yaw: 0.13, pitch: -0.04, roll: 0, fov: 1.12 };
-    const S = sayer(); const calm = still();
-    let looks = 0; let busy = false; let over = false; let held = 0; let lampK = 1; let flash = 0;
+    const S = sayer(); const calm = still(); if (id === 'church') shots = null;
+    let looks = 0; let busy = false; let over = false; let held = 0; let lampK = 1; let flash = 0; let roam = null; let play = null;
     const C = controls(V, cam, { press: { KeyF: () => snap() } });
     const look = btn('TAKE A PICTURE', () => { look.blur(); snap(); }, { cls: 'pixel' });
     const hold = h('div.k3-photo');
-    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster'], ['F', 'take a picture'], ...(who === 'man' && !gentle() ? [['', 'He’s slower while you look at him']] : [])]);
+    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster'], ['F', 'take a picture'], ...(who === 'man' && !gentle() ? [['', 'He stands still in the light']] : [])]);
     root.append(V.box, S.el, hold, keys, h('div.k3-btns', look, fullscreen(V)), C.pad);
     setTimeout(() => keys.classList.add('gone'), who === 'man' ? 14000 : 10000);
 
-    const engine = id === 'pump' ? null : snd.loop('engine', { v: 0.1, pan: 0 });
-    V.onEnd(() => engine?.stop(0.5));
-    snd.ready('snow', 'shutter', 'pump');
+    const engine = id === 'pump' ? null : snd.loop('engine', { v: 0.1, pan: 0 }); const wind = snd.loop('wind', { v: 0.13 });
+    V.onEnd(() => { engine?.stop(0.5); wind.stop(0.5); });
+    snd.ready('snow', 'shutter', 'pump'); if (id === 'church' && !gentle()) snd.ready('scream', 'glitch');
     V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve(res); };
+    const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, ...res }); };
+    const black = async (res, ms = 900) => { if (over) return; busy = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); finish(res); };
 
     // Her feet. She's got one boot on the first night, and none after that.
     const boots = G.prints(420, 'boot'); const bare = G.prints(700, 'bare'); const feet = [id === 'pump' ? boots : bare, bare];
     const small = who === 'child' ? G.prints(500, 'bare') : null;
-    const M = who === 'man' ? makeMan(G) : null;
-    const him = M ? { x: -5, z: again ? 40 : 30, side: 1, turnT: 0, step: 0, rest: 0, light: { x: 0, y: 1.1, z: 0, i: 0, k: 0.3 } } : null;
-    if (M) { M.body.on = true; M.lamp.on = true; }
-    const scene = { items: [...P.items, boots, bare, ...(small ? [small] : []), ...(M ? [M.body, M.lamp] : [])], lights: him ? [him.light, ...P.lights] : P.lights, env: P.env, cam, hand: { x: 0, y: 1, z: 0, i: 1.4 } };
+    // The man, with a lamp that's lit. The child. The one a long way off on the first night, or behind you on the last.
+    const M = who === 'man' ? person(G, { w: 0.74, h: 1.95 }) : null; const K = id === 'house' ? person(G, { w: 0.36, h: 1.08, on: false }) : null; const far = id === 'pump' ? person(G, { w: 0.66, h: 1.85, on: false }) : null; const her = id === 'church' ? person(G, { w: 0.62, h: 1.75, on: false }) : null;
+    const him = M ? { x: -5, z: again ? 40 : 30, side: 1, turnT: 0, light: { x: 0, y: 1.1, z: 0, i: 0, k: 0.3 } } : null; let lamp = null;
+    if (M) { const m = mesh(); m.box('glow', 0, 0, 0, 0.11, 0.16, 0.11, { faces: 'nsewtb' }); m.box('iron', 0, 0.1, 0, 0.13, 0.03, 0.13, { sh: 2 }); m.box('iron', 0, -0.1, 0, 0.13, 0.03, 0.13, { sh: 2 }); lamp = G.mesh(m); }
+    const scene = { items: [...P.items, boots, bare, ...[small, M, lamp, K, far, her].filter(Boolean)], lights: him ? [him.light, ...P.lights] : P.lights, env: P.env, cam, hand: { x: 0, y: 1, z: 0, i: 1.4 } };
     G.warm(scene);
 
     // ── what she can tell ──
@@ -192,18 +76,29 @@ export function walkWidget(io, spec) {
     const facing = () => Math.abs(bearing(cam, P.aim[0], P.aim[1]));
     // The window side of it: the back of the church, the front of the house.
     const outside = () => { if (id === 'pump') return true; const [a, b] = P.aim; const [c, d] = P.stand; return (cam.x - a) * (c - a) + (cam.z - b) * (d - b) > 0; };
-    const right = () => dist(cam, ...P.aim) < NEAR[id] && dist(cam, ...P.aim) > 0.7 && facing() < 0.52 && outside();
+    const right = () => !roam && dist(cam, ...P.aim) < NEAR[id] && dist(cam, ...P.aim) > 0.7 && facing() < 0.52 && outside();
     const where = () => {
       const behind = !outside() && dist(cam, ...P.aim) < 16; const [x, z] = behind || (id === 'church' && dist(cam, ...P.aim) > 12) ? P.stand : P.aim;
       const b = bearing(cam, x, z); const a = Math.abs(b); const d = dist(cam, ...P.aim);
       if (right()) return `It’s right in front of you. ${spec.name}.`;
       const way = a < 0.6 ? 'straight ahead' : a > 2.4 ? 'behind you' : b < 0 ? 'to your left' : 'to your right';
-      const [far, near] = HINT[id];
-      return d < 14 && !behind ? `${far}, ${id === 'church' ? '' : 'very close, '}${way}. ${near}` : `${far}, ${way}.`;
+      const [long, near] = HINT[id];
+      return d < 14 && !behind ? `${long}, ${id === 'church' ? '' : 'very close, '}${way}. ${near}` : `${long}, ${way}.`;
     };
 
+    // ── Eejee's light ──
+    // It's what keeps him where he is. It dips, and then it's out for a few seconds, and then it's back.
+    const dark = { phase: 'on', t: 0, next: 0, k: 1, n: 0 };
+    const blink = (secs = 0.45) => { if (dark.phase === 'on') { dark.phase = 'out'; dark.t = secs; } };
+    const lightStep = (dt) => {
+      if (dark.phase === 'on') { dark.k += (1 - dark.k) * (1 - Math.exp(-dt * 11)); if (dark.next > 0 && !busy && !him?.gone) { dark.next -= dt; if (dark.next <= 0) { dark.phase = 'going'; dark.t = 0.95; } } return; }
+      dark.t -= dt;
+      if (dark.phase === 'going') { dark.k = calm ? 0.4 + dark.t * 0.5 : [0.18, 0.75, 0.45][Math.min(2, Math.max(0, Math.floor(dark.t / 0.32)))]; if (dark.t <= 0) { dark.phase = 'out'; dark.t = gentle() ? 1.6 : 2.2 + Math.random() * 1.2; if (!dark.n++) S.say('Eejee’s light has gone out.'); } } else { dark.k = 0.02; if (dark.t <= 0) { dark.phase = 'on'; dark.next = 9 + Math.random() * 7; } }
+    };
+    const isLit = () => dark.phase !== 'out';
+
     // ── the camera ──
-    const seesHim = () => him && dist(cam, him.x, him.z) < 26 && Math.abs(bearing(cam, him.x, him.z)) < 0.75;
+    const seesHim = () => him && !him.gone && dist(cam, him.x, him.z) < 26 && Math.abs(bearing(cam, him.x, him.z)) < 0.75;
     const wrong = () => {
       if (seesHim()) return 'It’s snow. He isn’t in it.';
       // What they sent her for, but not a picture of it that's any use.
@@ -217,301 +112,262 @@ export function walkWidget(io, spec) {
       }
       return 'It’s snow.';
     };
+    // People don't come out on it.
+    const nobody = (fn) => { const list = [M, lamp, K, far].filter(Boolean); const was = list.map((x) => x.on); for (const x of list) x.on = false; const i = him?.light.i; if (him) him.light.i = 0; try { return fn(); } finally { list.forEach((x, k) => { x.on = was[k]; }); if (him) him.light.i = i; } };
+    const expose = (c, f) => G.shot({ ...scene, cam: c }, PW, PH, { flash: f });
     async function snap() {
-      if (busy || over || !V.alive) return;
+      if (busy || over || roam || !V.alive) return;
       busy = true; looks += 1; look.disabled = true; C.walk = false;
-      const hit = right(); const line = hit ? '' : wrong();
+      const hit = right(); const line = hit ? '' : wrong(); const at = { ...cam, roll: 0, fov: 1.02 };
       snd.play('shutter', { v: 0.8 }); if (!calm && !gentle()) flash = 1;
-      const was = M ? [M.body.on, M.lamp.on] : null; if (M) M.body.on = M.lamp.on = false;
-      const lit = him?.light.i; if (him) him.light.i = 0;
-      const take = () => G.shot({ ...scene, cam: { ...cam, roll: 0, fov: 1.02 } }, PW, PH, { flash: hit ? { pump: 0.8, house: 0.75, church: 1 }[id] : 0.9 });
-      const lum = hit ? P.then(take) : take();
-      if (M) { [M.body.on, M.lamp.on] = was; him.light.i = lit; }
-      const pic = photo(lum, hit ? { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.' }[id] : 'A picture of snow.');
+      const lum = nobody(() => (hit ? P.then(() => expose(at, FLASH[id])) : expose(at, 0.9)));
+      const pic = photo(lum, hit ? PIC[id] : 'A picture of snow.');
       clear(hold); hold.append(pic.el); root.classList.add('holding'); held = 1;
       S.clear(); S.say('You wait for it to come up.', { ms: 4200 });
-      if (hit && id === 'church') lastShot = lum;
-      if (hit && him) him.gone = true;
-      await pic.develop(0, hit && spec.close ? 0.62 : 1, hit ? (spec.close ? 6000 : 5200) : 2200);
+      if (hit && him) { him.gone = true; loud(1.5); }
+      // What it turns into, and what's in the file. Both taken now, from right here, while she's looking at the card.
+      if (hit && id === 'church') setTimeout(() => { if (V.alive && !roam) keep(at, lum); }, 900);
+      await pic.develop(0, hit && spec.close ? 0.62 : 1, hit ? 5200 : 2200);
       if (over || !V.alive) return;
-      if (hit && spec.close) { finish({ looks, caught: false }); return; }
-      if (hit) { C.look = false; C.release(); await io.waitAdvance('CONTINUE', true); finish({ looks, caught: false }); return; }
+      if (hit) { await sleep(1700); if (over || !V.alive) return; held = 0; root.classList.remove('holding'); look.remove(); S.clear(); after(); return; }
       S.say(line); held = 0; busy = false; look.disabled = false; C.walk = true;
       setTimeout(() => { if (!busy) root.classList.remove('holding'); }, 1500);
     }
+    const keep = (at, then) => {
+      const [wx, , wz] = P.window.at; const a = Math.atan2(wx - at.x, -(wz - at.z)); const c = { ...at, yaw: a, pitch: 0.03 };
+      const d = Math.min(2.5, dist(c, wx, wz) - 1); const x = c.x + Math.sin(a + 0.13) * d; const z = c.z - Math.cos(a + 0.13) * d;
+      const fire = nobody(() => P.burning(() => burnt(G, scene, P, c)));
+      const was = [her.on, her.face]; her.on = true; her.face = [x, P.ground(x, z) - 0.05, z]; const out = nobody(() => P.empty(() => expose(c, 0.9))); [her.on, her.face] = was;
+      shots = { then, fire, out };
+    };
+
+    // ── after the picture ──
+    // They let you look around a little, and then you're pulled back. On the last night nobody pulls.
+    const once = {}; const say1 = (k, t, o) => { if (!once[k]) { once[k] = 1; S.say(t, o); } };
+    function after() {
+      busy = false; C.walk = C.look = true; roam = { t: 0 }; P.stay();
+      S.say({ pump: 'The buckets are really here. So are the footprints.', house: 'The front door’s open.', church: 'It’s stopped coming up. You put it inside your shirt.' }[id], { ms: 6000 });
+    }
+    // Somewhere she can stand, that isn't in anything, `d` meters off on that bearing.
+    const spotAt = (b, d) => { const a = cam.yaw + b; const x = cam.x + Math.sin(a) * d; const z = cam.z - Math.cos(a) * d; const [x0, x1, z0, z1] = P.bounds; return x > x0 && x < x1 && z > z0 && z < z1 && free(x, z, P.walls, 0.3) ? [x, P.ground(x, z) - 0.03, z] : null; };
+    const roamStep = (dt) => {
+      const t = roam.t += dt;
+      if (id === 'pump') {
+        if (!far.on && !roam.gone && t > 4) for (const b of [1.3, -1.3, 1.7, -1.7, 1, -1]) { const p = spotAt(b, 15); if (p) { far.face = p; far.on = true; break; } }
+        if (far.on) {
+          const b = Math.abs(bearing(cam, far.face[0], far.face[2])); const d = dist(cam, far.face[0], far.face[2]);
+          if (b < 0.55) { roam.seen = (roam.seen || 0) + dt; say1('far', 'There’s somebody over there.'); }
+          if (roam.seen > 7 || (d < 8 && b < 0.9)) { blink(); far.on = false; roam.gone = true; setTimeout(() => { if (V.alive && !over) S.say('There’s nobody over there.'); }, 1400); }
+        }
+        if (t > 30 && !roam.end) { roam.end = 1; S.say('They’re pulling you back.'); setTimeout(() => black({}), 1700); }
+      } else if (id === 'house') {
+        const { x, z } = P.doorstep; const d = dist(cam, x, z);
+        // Somebody small is standing in it. They go in when you get near.
+        if (t < 40 && !roam.in) { if (!roam.kid) { roam.kid = [x + 0.5, P.ground(x, z) + 0.03, z]; K.face = [...roam.kid]; K.on = true; } if (d < 7.5 && Math.abs(bearing(cam, x, z)) < 0.8) { roam.in = 1; roam.go = 0; } }
+        if (roam.in === 1) { roam.go += dt; K.face = [roam.kid[0] + Math.min(1, roam.go / 0.9) * 1.5, roam.kid[1], roam.kid[2]]; if (roam.go > 0.9) { K.on = false; roam.in = 2; S.say('Somebody’s just gone inside.'); } }
+        if (d < 0.8) { roam.end = 1; black({ inside: true }, 700); } else if (t > 50 && !roam.end) { roam.end = 1; S.say('They’re pushing you in at the door.'); setTimeout(() => black({ inside: true }), 1700); }
+      } else herStep(t);
+    };
+
+    // ── behind you ──
+    const herStep = (t) => {
+      if (t > 9) say1('gone', 'You can’t see his lamp anywhere.');
+      if (t < HER.comes) return;
+      const [hx, , hz] = her.face; const b = her.on ? Math.abs(bearing(cam, hx, hz)) : 9;
+      // She's always the same way off, as long as you can't see her.
+      if (!her.on || b > 1.75) for (const d of [3.2, 2.7, 2.2, 1.8]) { const p = spotAt(Math.PI, d); if (p) { her.face = p; her.on = true; break; } }
+      if (!once.quiet) { say1('quiet', 'It’s gone quiet.'); snd.hush(0, 2.2); drone.duck(0, 2.2); }
+      if (t > HER.comes + 9) say1('feet', 'You can’t hear your own feet.');
+      if (t > HER.light) say1('light', 'Eejee’s gone around behind you.');
+      if (t > HER.says) say1('turn', 'They want you to turn around.');
+      if (her.on && b < 0.5) { turned(); return; }
+      if (t > HER.ends && !roam.end) { roam.end = 1; S.say('They’re pulling you back.'); setTimeout(() => { if (!roam.turned) black({ turned: false }); }, 1700); }
+    };
+    const turned = async () => {
+      if (roam.turned || over) return; roam.turned = true; busy = true; C.walk = false;
+      if (gentle()) { S.clear(); S.say('She’s behind you.'); await sleep(2600); C.look = false; loud(1); black({ turned: true }, 1400); return; }
+      // The game hangs. The picture, the mouse, the clock and the sound all stop where they were.
+      play = () => {}; C.look = false; S.clear(); document.body.classList.add('kw-hang'); V.onEnd(() => document.body.classList.remove('kw-hang'));
+      snd.stuck(3); await sleep(3000); document.body.classList.remove('kw-hang');
+      if (over || !V.alive) return;
+      loud(0.01); drone.cut();
+      await getsOut(V, scene, her, (f) => { play = f; });
+      if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, turned: true });
+    };
 
     // ── somebody small ──
-    const trail = []; let kid = 0; let kidAt = 0; let stops = 0;
+    const trail = []; let kid = 0; let kidAt = 0; const kidSeen = { on: 0, wait: 0, n: 0 };
     const kidStep = () => {
       const b = trail[trail.length - 4]; if (!b) return;
       kid += 1; const side = kid % 2 ? 1 : -1; const off = 0.42; // next to hers
       const x = b.x + Math.cos(b.yaw) * (off + side * 0.07); const z = b.z + Math.sin(b.yaw) * (off + side * 0.07);
-      const near = bearing(cam, x, z);
-      snd.play('snow', { v: 0.3, pan: panOf(near), rate: 1.45 });
       // They don't come while she's looking at where they'd be.
-      if (Math.abs(near) > 0.9 || dist(cam, x, z) > 9) small.add(x, P.ground(x, z) + 0.03, z, b.yaw, 0.11, 0.23, side < 0, 0.9);
+      if (Math.abs(bearing(cam, x, z)) > 0.9 || dist(cam, x, z) > 9) small.add(x, P.ground(x, z) + 0.03, z, b.yaw, 0.11, 0.23, side < 0, 0.9);
+    };
+    // If she looks around at the right moment there's somebody on the path, and then the light dips.
+    const kidThere = (dt) => {
+      if (roam) return; kidSeen.wait -= dt;
+      if (!K.on) { const p = trail[trail.length - 14]; if (kidSeen.wait <= 0 && kidSeen.n < 3 && p && trail.length > 24 && Math.abs(bearing(cam, p.x, p.z)) > 1.3 && dist(cam, p.x, p.z) > 5.5) { K.face = [p.x, P.ground(p.x, p.z) - 0.02, p.z]; K.on = true; kidSeen.on = 0; } return; }
+      const [x, , z] = K.face; const b = Math.abs(bearing(cam, x, z)); const d = dist(cam, x, z);
+      if (b < 0.6) kidSeen.on += dt; else if (d > 11) { K.on = false; return; }
+      if (kidSeen.on > 2.2 || (kidSeen.on && d < 4.5)) { blink(); K.on = false; kidSeen.n += 1; kidSeen.wait = 22; if (kidSeen.n === 1) setTimeout(() => { if (V.alive && !busy) S.say('Somebody small was standing on the path.'); }, 900); }
     };
 
     // ── the man with the lamp ──
-    const said = {}; let beat = 0; let idle = 0; let walked = 0; let moving = false;
+    // He only moves when there's no light on him.
+    const said = {}; let walked = 0; let moving = false;
     const never = () => gentle() || again >= 2; // asked every time: the setting can change halfway
     const him2 = (dt, now) => {
-      const d = dist(cam, him.x, him.z); const b = bearing(cam, him.x, him.z); const seen = Math.abs(b) < 0.72 && d < 30;
-      let v = 0;
-      if (him.gone) v = 0;
-      else if (moving) { him.rest = 1.15; v = seen ? 0.85 : 1.85; } else if (him.rest > 0) { him.rest -= dt; v = 1.5; if (him.rest <= 0 && d < 20 && walked > 10 && !said.two) { said.two = 1; S.say('You stop. Behind you, he takes two more steps, and then he stops.'); } } else if (idle > 5) v = seen ? 0.6 : 1.1;
-      if (d > 17) v *= 1.3; v *= again >= 1 ? 0.7 : 1; if (never() && d < 6.5) v = 0;
+      const d = dist(cam, him.x, him.z); const b = bearing(cam, him.x, him.z); const out = !isLit();
+      M.on = lamp.on = !him.gone; if (him.gone) { him.light.i = 0; return; }
+      const seen = !out && d < 11 && Math.abs(b) < 1.3;
+      let v = seen ? 0 : out ? 3.7 : d > 16 ? 2.3 : 1.25; v *= again ? 0.75 : 1; if ((out && d < 2.3) || (never() && d < 6.5)) v = 0;
       if (v > 0) {
         // Straight at her, around whatever's in the way.
         const to = Math.atan2(cam.x - him.x, -(cam.z - him.z)); let go = to; him.turnT -= dt;
         if (him.z < 10) { if (him.turnT <= 0) him.side = free(him.x + Math.sin(to + 0.7) * 1.1, him.z - Math.cos(to + 0.7) * 1.1, P.walls, 0.3) ? 1 : -1; for (const a of [0, 0.5, 1, 1.5, 2.1, -0.6, -1.2]) { const y = to + a * him.side; if (free(him.x + Math.sin(y) * 0.8, him.z - Math.cos(y) * 0.8, P.walls, 0.3)) { go = y; if (a) him.turnT = 1.6; break; } } }
         him.x += Math.sin(go) * v * dt; him.z -= Math.cos(go) * v * dt; if (him.z < 10) unstick(him, P.walls, 0.3, null);
-        him.step += v * dt; if (him.step > 0.75) { him.step = 0; snd.play('snow', { v: clamp(1.5 / (1 + d * 0.16), 0.05, 0.9), pan: panOf(b), rate: 0.8, far: d > 14 }); }
       }
-      const y = P.ground(him.x, him.z); const face = Math.atan2(cam.x - him.x, -(cam.z - him.z)); const sway = Math.sin(him.step * 8.4) * 0.05;
-      M.body.m = M.lamp.m = mat4.at(him.x, y - 0.02 + Math.abs(sway) * 0.5, him.z, -face, 0, sway);
-      const [lx, , lz] = M.hand; const c = Math.cos(-face); const s = Math.sin(-face);
-      Object.assign(him.light, { x: him.x + lx * c + lz * s, y: y + 1.12, z: him.z - lx * s + lz * c, i: 2.5 * (0.93 + 0.07 * Math.sin(now * 0.011)) });
-      if (him.gone) return;
-      if (!said.a && d < 27 && walked > 4) { said.a = 1; S.say('There’s somebody out here with a lamp. He’s looking for who’s left.', { ms: 7000 }); } else if (!said.b && d < 12) { said.b = now; S.say('He’s closer. You can hear his boots.'); } else if (!said.c && d < 6) { said.c = now; S.say(Math.abs(b) > 1.2 ? 'He’s right behind you.' : 'He’s right there.', { cls: 'hi' }); }
-      if (d > 17) said.b = 0; if (d > 10) said.c = 0;
-      beat -= dt; if (d < 11 && beat <= 0) { beat = 0.55 + d * 0.07; drone.thump(clamp(0.65 - d * 0.045, 0.15, 0.6)); }
+      const y = P.ground(him.x, him.z) - 0.03; M.face = [him.x, y, him.z];
+      // The lamp's held out on one side of him, whichever side you're on.
+      const a = Math.atan2(cam.x - him.x, cam.z - him.z); const lx = him.x + Math.cos(a) * 0.5 + Math.sin(a) * 0.06; const lz = him.z - Math.sin(a) * 0.5 + Math.cos(a) * 0.06; lamp.m = mat4.at(lx, y + 1.05, lz, a);
+      Object.assign(him.light, { x: lx + Math.sin(a) * 0.12, y: y + 1.08, z: lz + Math.cos(a) * 0.12, i: 2.4 * (0.93 + 0.07 * Math.sin(now * 0.011)) });
+      if (!said.a && d < 27 && walked > 4) { said.a = 1; dark.next = 8; S.say('There’s somebody out here with a lamp. He’s looking for who’s left.', { ms: 7000 }); }
+      if (!said.b && dark.n && isLit() && d < 14) { said.b = 1; S.say('He’s nearer than he was. He moves when it’s dark.', { ms: 6500 }); } else if (!said.q && d < 7.5) { said.q = 1; S.say('It’s gone very quiet.'); } else if (!said.c && d < 4.2) { said.c = 1; S.say(Math.abs(b) > 1.2 ? 'He’s right behind you.' : 'He’s right there.', { cls: 'hi' }); }
+      if (d > 11) said.c = 0; hush(d, 9, 2.6);
       G.fx.tear = !calm && !gentle() && d < 3.6 ? 0.1 * (1 - d / 3.6) : 0;
-      if (d < 1.35 && !never()) caught();
+      if (d < 1.3 && !never()) caught();
     };
     // His lamp, in her face.
     const caught = async () => {
-      if (over || him.gone) return;
-      him.gone = true; busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear();
-      const from = { yaw: cam.yaw, pitch: cam.pitch, i: him.light.i }; const t0 = performance.now(); snd.play('snow', { v: 1, rate: 0.75 });
+      if (over || him.gone || busy) return;
+      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.tear = 0;
+      const from = { yaw: cam.yaw, pitch: cam.pitch, i: him.light.i }; const t0 = performance.now(); him.held = true;
       grab = (now) => { const k = ease((now - t0) / 420); cam.yaw = from.yaw + wrap(Math.atan2(him.x - cam.x, -(him.z - cam.z)) - from.yaw) * k; cam.pitch = from.pitch * (1 - k); him.light.i = from.i + 9 * ease((now - t0 - 250) / 500); him.light.y = cam.y - 0.25 * (1 - k); };
       await sleep(1050);
       if (over || !V.alive) return;
       drone.cut(); root.classList.add('k3-black'); await sleep(350);
-      finish({ looks, caught: true });
+      finish({ caught: true });
     };
     let grab = null;
 
     // ── every frame ──
-    let bob = 0; let stride = 0; let foot = 0; let vf = 0; let vs = 0; let creak = 0.4; let swing = 0; let tug = 5; let hint = 0; let wall = -9e9;
+    let bob = 0; let stride = 0; let foot = 0; let vf = 0; let vs = 0; let creak = 0.4; let swing = 0; let tug = 5; let hint = 0; let wall = -9e9; let round = 0;
     V.loop((dt, now) => {
+      if (play) { play(dt, now); return; }
       const c = C.read(); cam.yaw = wrap(cam.yaw + c.turn * dt * 1.9);
       const sp = c.run ? 3.1 : 1.95; const n = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * 9);
       vf += (c.f / n * sp * (c.f < 0 ? 0.7 : 1) - vf) * k; vs += (c.s / n * sp * 0.85 - vs) * k;
       const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
       if (unstick(p, P.walls, 0.29, P.bounds) && (c.f || c.s) && now - wall > 7000) { wall = now; S.say('A fence. You can’t get over it.'); }
       const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; walked += went;
-      const was = moving; moving = went / Math.max(dt, 1e-4) > 0.45; idle = moving ? 0 : idle + dt;
+      const was = moving; moving = went / Math.max(dt, 1e-4) > 0.45;
       // Steps, and what they leave behind.
       stride += went; bob += went * 5.4;
       if (stride > (c.run ? 0.86 : 0.58)) {
         stride = 0; foot ^= 1; const s = foot ? 1 : -1; const yaw = Math.atan2(Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs, Math.cos(cam.yaw) * vf - Math.sin(cam.yaw) * vs);
         const x = cam.x + Math.cos(yaw) * 0.12 * s; const z = cam.z + Math.sin(yaw) * 0.12 * s; const boot = feet[foot] === boots;
         feet[foot].add(x, P.ground(x, z) + 0.03, z, yaw, boot ? 0.16 : 0.15, boot ? 0.37 : 0.33, s < 0);
-        snd.play('snow', { v: 0.5, pan: s * 0.12, rate: (boot ? 0.94 : 1.08) + Math.random() * 0.08 }); trail.push({ x: cam.x, z: cam.z, yaw }); if (trail.length > 40) trail.shift();
-        if (who === 'child' && trail.length > 5) kidAt = 0.3;
+        snd.play('snow', { v: c.run ? 0.75 : 0.6, pan: s * 0.12, rate: (boot ? 0.95 : 1.05) + Math.random() * 0.07 }); trail.push({ x: cam.x, z: cam.z, yaw }); if (trail.length > 60) trail.shift();
+        if (who === 'child' && trail.length > 5 && !roam) kidAt = 0.3;
       }
       if (kidAt > 0) { kidAt -= dt; if (kidAt <= 0) kidStep(); }
-      if (was && !moving && who === 'child' && trail.length > 5) { setTimeout(kidStep, 380); setTimeout(kidStep, 860); if (walked > 12 && !stops) { stops = 1; setTimeout(() => { if (V.alive && !busy) S.say('You stop. Behind you, something takes two more steps, and then it stops.', { ms: 6500 }); }, 1100); } }
+      if (was && !moving && who === 'child' && trail.length > 5 && !roam) { setTimeout(kidStep, 380); setTimeout(kidStep, 860); if (walked > 12) setTimeout(() => { if (V.alive && !busy) say1('kid', 'There are small footprints next to yours. They stop when you do.', { ms: 6500 }); }, 1100); }
+      if (K) kidThere(dt);
       cam.y = P.ground(cam.x, cam.z) + 1.5 + (calm ? 0 : Math.sin(bob) * 0.028); cam.roll = calm ? 0 : Math.sin(bob * 0.5) * 0.005;
-      // Eejee's on her left, and they're the only light there is.
-      lampK += ((held ? 0.3 : 1) - lampK) * (1 - Math.exp(-dt * 2.2)); flash = Math.max(0, flash - dt * 3.4);
-      Object.assign(scene.hand, { x: cam.x - Math.cos(cam.yaw) * 0.52 + Math.sin(cam.yaw) * 0.15, y: cam.y - 0.42, z: cam.z - Math.sin(cam.yaw) * 0.52 - Math.cos(cam.yaw) * 0.15, i: (1.42 + 0.08 * Math.sin(now * 0.0017) + 0.05 * Math.sin(now * 0.0071)) * lampK + flash * 2 });
+      // Eejee's on her left, and they're the only light there is. When she's got somebody behind her, that's where they go.
+      lampK += ((held ? 0.3 : 1) - lampK) * (1 - Math.exp(-dt * 2.2)); flash = Math.max(0, flash - dt * 3.4); lightStep(dt);
+      const back = her?.on && roam?.t > HER.light; round += ((back ? 1 : 0) - round) * (1 - Math.exp(-dt * 1.3));
+      const lx = cam.x - Math.cos(cam.yaw) * 0.52 + Math.sin(cam.yaw) * 0.15; const lz = cam.z - Math.sin(cam.yaw) * 0.52 - Math.cos(cam.yaw) * 0.15; const [ex, ez] = back ? [cam.x + (her.face[0] - cam.x) * 0.42, cam.z + (her.face[2] - cam.z) * 0.42] : [lx, lz];
+      Object.assign(scene.hand, { x: lx + (ex - lx) * round, y: cam.y - 0.42, z: lz + (ez - lz) * round, i: (1.42 + 0.08 * Math.sin(now * 0.0017) + 0.05 * Math.sin(now * 0.0071)) * lampK * dark.k + flash * 2 });
       // The handle goes up and down until she's nearly there.
       const dp = dist(cam, P.pumpAt[0], P.pumpAt[2]); const bp = bearing(cam, P.pumpAt[0], P.pumpAt[2]);
-      if (id === 'pump') { creak -= dt; if (creak <= 0 && dp > 4.5) { creak = 3.2; swing = 1; snd.play('pump', { v: clamp(2.4 / (1 + dp * 0.13), 0.12, 0.9), pan: panOf(bp), far: dp > 22 }); } }
+      if (id === 'pump' && !roam) { creak -= dt; if (creak <= 0 && dp > 4.5) { creak = 3.2; swing = 1; snd.play('pump', { v: clamp(2.4 / (1 + dp * 0.13), 0.12, 0.9), pan: panOf(bp), far: dp > 22 }); } }
       swing = Math.max(0, swing - dt / 1.7); P.handle.m = mat4.at(P.pumpAt[0] - 0.05, P.pumpAt[1], P.pumpAt[2], 0, 0, Math.sin(ease(1 - swing) * TAU) * 0.34 * (swing > 0 ? 1 : 0));
       if (engine) { const e = dist(cam, -2, 28); engine.set({ v: clamp((id === 'church' ? 11 : 6) / (12 + e), 0.05, 0.5), pan: panOf(bearing(cam, -2, 28)) }); }
       // Somebody's got hold of her sleeve.
-      if (id === 'church' && !calm && !busy) { tug -= dt; if (tug <= 0) tug = 6.5; if (tug < 0.7 && !right()) { const [x, z] = P.stand; cam.yaw = wrap(cam.yaw + clamp(bearing(cam, x, z), -1, 1) * Math.sin((0.7 - tug) / 0.7 * Math.PI) * dt * 0.28); } }
+      if (id === 'church' && !calm && !busy && !roam) { tug -= dt; if (tug <= 0) tug = 6.5; if (tug < 0.7 && !right()) { const [x, z] = P.stand; cam.yaw = wrap(cam.yaw + clamp(bearing(cam, x, z), -1, 1) * Math.sin((0.7 - tug) / 0.7 * Math.PI) * dt * 0.28); } }
       if (him && !grab) him2(dt, now);
       grab?.(now);
+      if (roam && !busy && !over) roamStep(dt);
       if (!busy && !over) {
-        for (const m of marks) if (!m.seen && dist(cam, m.x, m.z) < m.r && (!m.look || Math.abs(bearing(cam, m.x, m.z)) < 0.7) && S.quiet > 900) { m.seen = true; hint = now; S.say(m.t); }
+        for (const m of marks) if (!m.seen && dist(cam, m.x, m.z) < m.r && (!m.look || Math.abs(bearing(cam, m.x, m.z)) < 0.7) && S.quiet > 900 && !(roam && id === 'church')) { m.seen = true; hint = now; S.say(m.t); }
         const close = right(); look.classList.toggle('on', close);
-        if (now - hint > (close ? 6000 : 13000) && S.quiet > 6200 || (close && !said.there)) { hint = now; if (close) said.there = 1; S.say(where()); }
+        if (!roam && (now - hint > (close ? 6000 : 13000) && S.quiet > 6200 || (close && !said.there))) { hint = now; if (close) said.there = 1; S.say(where()); }
       }
-      G.frame(scene, now);
+      if (!play) G.frame(scene, now);
     });
     S.say(where(), { ms: 7000 });
     // For the tests, which walk around in it.
-    if (window.WFS?.test) window.WFS.walk = { cam, him, P, C, snap, right, where, V, scene };
+    if (window.WFS?.test) window.WFS.walk = { cam, him, her, P, C, snap, right, where, V, scene, dark, get roam() { return roam; } };
   });
 }
 
-// ───────────────────────── the ninth picture ─────────────────────────
-export async function windowWidget(io, spec) {
-  if (!supported3d()) return spec.fallback ? spec.fallback(io, spec) : null;
-  const root = stage(io, 'photo');
-  const soft = gentle();
-  let V = null; let P = null;
-  try {
-    // Built before the picture's looked at, so that nothing hitches when it's needed.
-    if (!soft || !lastShot) { V = open3d('A church window.'); if (V) { V.G.box = { w: 640, h: 400 }; P = village(V.G, { id: 'church', chalk: CHALK.church }); } }
-    if (!lastShot && V) { const [x, z] = P.stand; const cam = { x, z, y: P.ground(x, z) + 1.5, yaw: P.window.yaw, pitch: 0.02, fov: 1.02 }; const sc = { items: P.items, lights: P.lights, env: P.env, cam, hand: { x: x - 0.5, y: 1.1, z, i: 1.4 } }; lastShot = P.then(() => V.G.shot(sc, PW, PH, { flash: 0.9 })); }
-    if (!lastShot) return spec.fallback ? spec.fallback(io, spec) : null;
-    const pic = photo(lastShot, 'A picture of a church window, from outside.');
-    root.append(h('div.kh-photo.big', pic.el));
-    if (soft || !V) { V?.close(); V = null; await pic.develop(0.62, 1, 1500); await io.waitAdvance('CONTINUE', true); clear(io.stage); return null; }
-    snd.ready('scream', 'glitch'); drone.cut();
-    await pic.develop(0.62, 0.97, 7000);
-    await sleep(1800);
-    if (!root.isConnected) return null;
-    await getsOut(V, P);
-    clear(io.stage);
-    return null;
-  } finally { V?.close(); }
-}
-
-// The card fails to draw her, and then it fails to draw everything else. 2.4 seconds.
-async function getsOut(V, P) {
-  const { G } = V; const frame = document.getElementById('frame') || document.body; const bar = frame.querySelector('#topbar'); const calm = still();
+// ───────────────────────── the scare ─────────────────────────
+// The game comes back, and she's nearer, and nearer again, and then the card fails to draw everything else.
+async function getsOut(V, sc, her, run) {
+  const { G } = V; const frame = document.getElementById('frame') || document.body; const bar = frame.querySelector('#topbar'); const calm = still(); const { cam } = sc;
   const stageEl = document.getElementById('stage'); const kept = [frame, bar].filter(Boolean).map((el) => [el, el.getAttribute('style')]);
-  const over = h('div.kh-scare.k3-out', { 'aria-hidden': 'true' }, V.box); const SECS = 2.4;
+  const over = h('div.kh-scare.k3-out', { 'aria-hidden': 'true' }, V.box); const SECS = 2.5;
   try {
     const a = frame.getBoundingClientRect(); const b = stageEl?.getBoundingClientRect() || a; const top = Math.max(0, b.top - a.top);
     G.box = { w: Math.ceil(a.width), h: Math.ceil(a.height) }; over.style.clipPath = `inset(${top}px 0 0 0)`; frame.append(over);
-    P.window.open(); const cam = { ...P.window.eye(2.6), yaw: P.window.yaw, pitch: 0.06, roll: 0, fov: 0.98 };
-    const sc = { items: P.items, lights: P.lights, env: { ...P.env, snow: 500 }, cam, hand: { x: cam.x, y: cam.y - 0.4, z: cam.z, i: 0.9 } }; G.warm(sc);
+    const [hx, hy, hz] = her.face; const yaw = Math.atan2(hx - cam.x, -(hz - cam.z)); const far = dist(cam, hx, hz); const from = { yaw: cam.yaw, pitch: cam.pitch };
+    const put = (d) => { her.face = [cam.x + Math.sin(yaw) * d, hy + (d < 1 ? 0.12 : 0), cam.z - Math.cos(yaw) * d]; };
     snd.scream(SECS);
     await new Promise((done) => {
-      const t0 = performance.now(); let page = -1;
-      const cut = setTimeout(() => { V.close(); done(); }, SECS * 1000 + 300);
-      V.onEnd(done);
-      V.loop((dt, now) => {
-        const t = (now - t0) / 1000;
-        if (t >= SECS) { clearTimeout(cut); V.close(); done(); return; }
-        const near = calm ? 2 : t < 0.6 ? 2.6 : 1.95 - ease((t - 0.6) / 1.5) * 0.5; const e = P.window.eye(near, t > 0.6 ? 0.05 : 0); Object.assign(cam, e);
+      const t0 = performance.now(); let page = -1; let out = false;
+      const end = () => { if (out) return; out = true; clearTimeout(cut); run(() => {}); done(); };
+      const cut = setTimeout(end, SECS * 1000 + 300); V.onEnd(end);
+      run((dt, now) => {
+        const t = (now - t0) / 1000; if (t >= SECS) { end(); return; }
+        put(calm ? Math.min(far, 1.5) : t < 0.34 ? far : t < 0.68 ? 1.7 : t < 1.02 ? 1.02 : 0.7);
+        const q = ease(t / 0.3); cam.yaw = from.yaw + wrap(yaw - from.yaw) * q; cam.pitch = from.pitch * (1 - q);
         if (!calm) {
-          cam.yaw = P.window.yaw + (t > 0.75 ? Math.sin((t - 0.75) * 5) * 0.16 * ease((t - 0.75) / 0.5) : 0); cam.roll = t > 0.95 ? Math.sin((t - 0.95) * 4.2) * 0.13 : 0;
-          G.fx.smear = t > 2.05 ? 2 : t > 0.8 ? 1 : 0; G.fx.shatter = t > 1.2 ? ease((t - 1.2) / 1.1) * 1.1 : 0; G.fx.tear = t > 1 ? clamp((t - 1) * 0.7, 0, 0.75) : 0;
+          cam.yaw += t > 1 ? Math.sin((t - 1) * 5) * 0.16 * ease((t - 1) / 0.5) : 0; cam.roll = t > 1.05 ? Math.sin((t - 1.05) * 4.2) * 0.13 : 0;
+          G.fx.smear = t > 2.1 ? 2 : t > 0.68 ? 1 : 0; G.fx.shatter = t > 1.2 ? ease((t - 1.2) / 1.1) * 1.1 : 0; G.fx.tear = t > 0.34 ? clamp(0.14 + (t - 0.34) * 0.4, 0, 0.75) : 0;
           // The page goes with it: three changes a second, and one of them's the other way around.
-          const n = Math.floor(t * 3); if (t > 1.2 && n !== page) { page = n; over.style.clipPath = 'none'; if (bar) bar.style.transform = `translate(${[-46, 88, -140, 30, 160][n % 5]}px, ${n * 3}px) skewX(${[14, -22, 31, -9, 18][n % 5]}deg)`; frame.style.transform = `translate(${[9, -16, 24, -7, 13][n % 5]}px, 0)`; over.style.left = `${[-22, 34, -9, 18, -40][n % 5]}px`; over.classList.toggle('neg', n === 5); }
+          const n = Math.floor(t * 3); if (t > 1.02 && n !== page) { page = n; over.style.clipPath = 'none'; if (bar) bar.style.transform = `translate(${[-46, 88, -140, 30, 160][n % 5]}px, ${n * 3}px) skewX(${[14, -22, 31, -9, 18][n % 5]}deg)`; frame.style.transform = `translate(${[9, -16, 24, -7, 13][n % 5]}px, 0)`; over.style.left = `${[-22, 34, -9, 18, -40][n % 5]}px`; over.classList.toggle('neg', n === 5); }
         }
-        sc.hand.i = 0.9 * (1 - ease(t / 1.2)); G.frame(sc, now);
+        G.frame(sc, now);
       });
     });
     over.classList.remove('neg'); over.classList.add('dark'); over.style.clipPath = 'none'; over.style.left = '0';
-    await sleep(850);
+    await sleep(1100);
   } finally {
-    over.remove(); for (const [el, st] of kept) { if (st == null) el.removeAttribute('style'); else el.setAttribute('style', st); }
+    G.fx.smear = G.fx.shatter = G.fx.tear = 0; over.remove(); for (const [el, st] of kept) { if (st == null) el.removeAttribute('style'); else el.setAttribute('style', st); }
   }
 }
 
-// ───────────────────────── the door ─────────────────────────
-export function roomWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ shut: true }));
-  if (!supported3d()) return instead();
-  return new Promise((resolve) => {
-    const root = stage(io, 'k3w');
-    const V = open3d('Your room at night. There’s red, blue and amber light coming in under the door.');
-    if (!V) { resolve(instead()); return; }
-    const { G } = V; const P = dorm(G, { otherBed: spec.otherBed || 'made' }); const calm = still(); const timed = !gentle();
-    const cam = { x: P.bedAt.x, y: P.bedAt.y, z: P.bedAt.z, yaw: Math.PI + 0.3, pitch: 0.16, roll: 0, fov: 1.16 };
-    const scene = { items: P.items, lights: P.lights, env: P.env, cam, hand: null }; const base = P.lights.map((l) => l.i);
-    const S = sayer(); let over = false; let up = 0; let rise = null; let cur = 0; let asks = spec.asks; let left = spec.secs; let near = false; let step = 0;
-    const said = spec.voices.map((v) => [[null, v.hello]]);
-    const time = () => (timed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '');
-
-    // The clock on her desk.
-    const face = document.createElement('canvas'); face.width = 256; face.height = 128;
-    const tell = () => { const g = face.getContext('2d'); g.fillStyle = '#050505'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.font = '128px VT323, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(time() || '-:--', 128, 62); G.redraw('clock', face); clockEl.textContent = time(); };
-
-    const end = async (res, line) => {
-      if (over) return; over = true; clearInterval(iv); C.walk = C.look = false; C.release(); panel.classList.remove('up'); root.classList.add('k3-black');
-      io.record({ s: 'chosen', t: line }); await sleep(420); V.close(); clear(io.stage); resolve(res);
-    };
-    const keep = () => btn('KEEP IT SHUT', () => end({ shut: true }, 'You kept it shut.'), { cls: 'pixel' });
-
-    // ── talking through the door ──
-    const clockEl = h('div.pixel.kh-clock', { role: 'timer' });
-    const tabs = spec.voices.map((v, i) => btn(`Voice ${i + 1}`, () => { cur = i; draw(); }, { cls: 'kh-voice' }));
-    const body = h('div.kh-talk', { 'aria-live': 'polite' }); const qs = h('div.kh-qs');
-    const panel = h('div.k3-talk', h('div.k3-row', h('div.kh-voices', tabs), clockEl), h('div.k3-two', body, qs), h('div.kh-ends',
-      btn('OPEN THE DOOR TO HER', () => end({ open: spec.voices[cur].id }, 'You opened the door.'), { cls: 'pixel' }),
-      shimmer(btn('GO TO THE LIGHTS', () => end({ lights: true }, 'You went to the lights.'), { cls: 'pixel' }), ['Come on.', 'It’s warm.', 'Little lamb.', 'That’s it.']),
-      keep(), btn('Step back', () => away())));
-    const draw = () => {
-      tabs.forEach((b, i) => { b.classList.toggle('sel', i === cur); b.setAttribute('aria-pressed', String(i === cur)); });
-      clear(body); for (const [q, a] of said[cur]) body.append(...(q ? [h('p.dim', `You ask, “${q}”`)] : []), h('p', a)); body.scrollTop = body.scrollHeight;
-      clear(qs);
-      qs.append(h('div.dim', asks ? `You can get ${asks} more question${asks === 1 ? '' : 's'} out before your voice goes.` : 'You’ve got no voice left.'),
-        ...spec.questions.map((q) => btn(q.label, () => { if (asks <= 0) return; asks -= 1; said[cur].push([q.label, spec.voices[cur][q.id]]); sfx.play('narr'); draw(); }, { disabled: !!q.off || asks <= 0 || said[cur].some(([x]) => x === q.label), title: q.off || null })),
-        ...spec.questions.filter((q) => q.off).map((q) => h('div.faint', q.off)));
-    };
-    const listen = () => { if (near || over) return; near = true; bend = 1; C.release(); C.walk = C.look = false; panel.classList.add('up'); side.classList.add('off'); S.clear(); draw(); const part = panel.offsetHeight / (V.box.clientHeight || 1); look = -0.79 - Math.atan(part * Math.tan(cam.fov / 2)); };
-    const away = () => { if (!near) return; near = false; bend = 0; C.walk = C.look = true; cam.pitch = -0.15; panel.classList.remove('up'); side.classList.remove('off'); back = 1; };
-    let back = 0; let bend = 0; let look = -0.93; // down at the light under it, in what the panel leaves of the view
-
-    const getUp = () => { if (up || rise || over) return; rise = performance.now(); snd.play('creak', { v: 0.5, pan: 0.2 }); getup.remove(); };
-    const C = controls(V, cam, { press: { KeyS: () => (near ? away() : null), ArrowDown: () => (near ? away() : null) } });
-    C.walk = false;
-    const getup = btn('GET UP', getUp, { cls: 'pixel' }); const bedKeep = keep();
-    const side = h('div.k3-btns', getup, bedKeep, fullscreen(V));
-    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look']]);
-    root.append(V.box, S.el, keys, side, C.pad, panel); setTimeout(() => keys.classList.add('gone'), 10000);
-    V.lost = () => { if (!over) { over = true; clearInterval(iv); resolve(instead()); } };
-    // Any key that would walk gets her out of bed first.
-    const wake = (e) => { if (!modalOpen() && KEYS[e.code] && !['tl', 'tr', 'run'].includes(KEYS[e.code])) getUp(); };
-    document.addEventListener('keydown', wake); V.onEnd(() => document.removeEventListener('keydown', wake));
-    C.pad.addEventListener('pointerdown', getUp);
-
-    const tick = () => {
-      if (!root.isConnected) { clearInterval(iv); return; }
-      if (document.hidden || modalOpen()) return;
-      left -= 1; tell(); if (left % 20 === 0) drone.thump(left < 60 ? 0.6 : 0.35);
-      if (left <= 0) end({ shut: true }, 'You didn’t open it.');
-    };
-    const iv = timed ? setInterval(tick, 1000) : 0;
-    snd.ready('knock', 'floor', 'creak'); V.onEnd(() => clearInterval(iv));
-
-    let stride = 0; let foot = 0; let bob = 0; let vf = 0; let vs = 0; let knock = 2.2; let which = 0; let told = 0;
-    V.loop((dt, now) => {
-      const c = C.read(); cam.yaw = wrap(cam.yaw + c.turn * dt * 1.7);
-      if (rise) {
-        const k = ease((now - rise) / 1500); cam.x = P.bedAt.x + (P.up.x - P.bedAt.x) * k; cam.z = P.bedAt.z + (P.up.z - P.bedAt.z) * k; cam.y = P.bedAt.y + (1.5 - P.bedAt.y) * k; cam.pitch += (0 - cam.pitch) * Math.min(1, dt * 2.4);
-        if (k >= 1) { rise = null; up = 1; C.walk = true; snd.play('bare', { v: 0.5 }); }
-      } else if (up && !over) {
-        const n = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * 9); vf += (c.f / n * 1.5 - vf) * k; vs += (c.s / n * 1.3 - vs) * k;
-        const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
-        if (back > 0) { back -= dt * 1.4; p.z -= dt * 1.35; p.x *= 1 - dt; }
-        unstick(p, P.walls, 0.24, P.bounds); const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; stride += went; bob += went * 4.6;
-        if (stride > 0.62) { stride = 0; foot ^= 1; snd.play('floor', { v: 0.32, pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); if (++step % 9 === 0) snd.play('creak', { v: 0.25 }); }
-        cam.y = 1.5 + (calm ? 0 : Math.sin(bob) * 0.02);
-        // Listening, she looks down at the light under it.
-        if (bend) { const q = 1 - Math.exp(-dt * 5); cam.x += (0.02 - cam.x) * q; cam.z += (0.98 - cam.z) * q; cam.yaw = wrap(cam.yaw + wrap(Math.PI - cam.yaw) * q); cam.pitch += (look - cam.pitch) * q; vf = vs = 0; }
-        if (!near && back <= 0 && dist(cam, P.door.x, P.door.z) < 1.15) listen();
-      }
-      // They're all out there, and they take turns knocking.
-      const d = dist(cam, P.door.x, P.door.z); const b = bearing(cam, P.door.x, P.door.z); knock -= dt;
-      if (knock <= 0 && !over) { knock = 15 + Math.random() * 8; which = (which + 1) % 3; snd.knock(2 + which % 2, { v: clamp(1.1 - d * 0.14, 0.35, 1), pan: panOf(b), far: d > 3 }); }
-      if (!near && !over && S.quiet > 11000 && now - told > 12000) { told = now; S.say(!up ? 'There are voices at the door. You can’t make out what they’re saying from here.' : d < 2.2 ? 'You can nearly hear them.' : 'They’re all talking at once. You can’t make them out from here.'); }
-      bedKeep.hidden = !!up && !(dist(cam, P.bedAt.x, P.bedAt.z + 0.7) < 1.35);
-      // Somebody shifts her weight, out there.
-      P.lights.forEach((l, i) => { if (i < 3) { const k = 0.8 + 0.2 * Math.sin(now * 0.0007 * (1 + i * 0.3) + i * 2); l.i = base[i] * k; P.gaps[i].gain = 1.2 * (0.75 + 0.25 * k); } });
-      G.frame(scene, now);
-    });
-    G.warm(scene); tell(); S.say('There are voices at the door. You can’t make out what they’re saying from here.', { ms: 6500 });
-    if (window.WFS?.test) window.WFS.walk = { cam, P, C, V, scene, getUp, listen, away };
-  });
+// ───────────────────────── the picture ─────────────────────────
+// It finishes coming up in her hand. If she turned around, it isn't the one that she took.
+export async function pictureWidget(io, spec) {
+  if (supported3d() && !shots) { const V = open3d('A church window.'); if (V) { V.G.box = { w: 640, h: 400 }; const P = village(V.G, { id: 'church', chalk: CHALK.church }); const [x, z] = P.stand; const cam = { x, z, y: P.ground(x, z) + 1.5, yaw: P.window.yaw, pitch: 0.03, fov: 1.02 }; const sc = { items: P.items, lights: P.lights, env: P.env, cam, hand: { x: x - 0.5, y: 1.1, z, i: 1.4 } }; const take = (f) => V.G.shot(sc, PW, PH, { flash: f }); shots = { then: P.then(() => take(0.9)), fire: P.burning(() => burnt(V.G, sc, P, cam)), out: P.empty(() => take(0.9)) }; V.close(); } }
+  if (!shots) return spec.fallback ? spec.fallback(io, spec) : null;
+  const root = stage(io, 'photo');
+  const pic = photo(spec.fire ? shots.fire : shots.then, spec.fire ? 'A picture of a church window with fire behind it. Somebody’s halfway out of it, holding up a lamp.' : PIC.church);
+  root.append(h('div.kh-photo.big', pic.el));
+  await pic.develop(spec.fire ? 0.3 : 0.62, 1, gentle() ? 2500 : spec.fire ? 6500 : 3500);
+  if (!root.isConnected) return null;
+  await io.waitAdvance('CONTINUE', true); clear(io.stage);
+  return null;
 }
 
 // ───────────────────────── inside the tapes ─────────────────────────
-const REELS = { corridor, gate, canteen, door: oneDoor, room: (G) => dorm(G, { lights: false, clock: false, otherBed: 'stripped' }) };
+const REELS = { corridor, gate, canteen, door: oneDoor, room: (G) => dorm(G, { gap: false, clock: false, otherBed: 'stripped' }) };
 export function reel(canvas, spec) {
   if (!REELS[spec.place] || !supported3d()) return null;
   const G = create3d(canvas, textures); if (!G) return null;
   G.across = 360;
   const P = REELS[spec.place](G); const calm = still(); const cam = { ...P.cam }; const base = P.lights.map((l) => l.i);
-  let now = { move: 'still', figure: null, wrong: false, secs: 0, ...spec }; const who = {};
-  const scene = { items: P.items, lights: P.lights, env: P.env, cam, hand: null };
+  let now = { move: 'still', figure: null, wrong: false, secs: 0, ...spec };
+  // A friend and somebody who isn't one look the same. That's what the tape says. One of them's standing nearer.
+  const who = person(G, { w: 0.52, h: 1.62, on: false });
+  const scene = { items: [...P.items, who], lights: P.lights, env: P.env, cam, hand: null };
   const stand = () => {
-    for (const k in who) for (const it of who[k]) it.on = false;
-    if (now.figure && P.girlAt) {
-      const odd = now.figure === 'friend' ? null : now.odd || (spec.place === 'door' || spec.place === 'room' ? 'tall' : 'facing'); const key = odd || 'friend';
-      if (!who[key]) { who[key] = girl(G, odd); for (const it of who[key]) it.m = mat4.at(P.girlAt.x, 0, P.girlAt.z, P.girlAt.ry); scene.items.push(...who[key]); }
-      for (const it of who[key]) it.on = true;
-    }
+    who.on = !!(now.figure && P.girlAt); if (!who.on) return;
+    const { x, z } = P.girlAt; if (now.figure === 'friend') { who.face = [x, 0, z]; return; }
+    const d = Math.hypot(cam.x - x, cam.z - z) || 1; const k = clamp((d - 1.75) / d, 0, 1); who.face = [x + (cam.x - x) * k, 0, z + (cam.z - z) * k];
   };
   let raf = 0; let t0 = 0; let at = 0; let last = 0; let alive = false; let from = { x: cam.x, z: cam.z, yaw: cam.yaw };
   const step = (ms) => {
@@ -528,7 +384,7 @@ export function reel(canvas, spec) {
     const bad = !!now.wrong && !gentle();
     // A tube that's going: never more than three changes in a second.
     const n = Math.floor(at * 2.5); const dip = Math.abs(Math.sin(n * 91.7) * 43758.5) % 1; P.lights.forEach((l, i) => { l.i = base[i] * (i === 0 && !calm && spec.place !== 'gate' && dip > (bad ? 0.62 : 0.86) ? 0.55 : 1); });
-    const burst = bad && !calm && Math.abs(Math.sin(Math.floor(at * 1.3) * 57.3) * 9999) % 1 > 0.55; G.fx.wobble = bad ? 2.6 : 0.9; G.fx.tear = burst ? 0.32 : 0;
+    const burst = bad && !calm && Math.abs(Math.sin(Math.floor(at * 1.3) * 57.3) * 9999) % 1 > 0.55; G.fx.wobble = bad ? 1.2 : 0; G.fx.tear = burst ? 0.32 : 0;
     G.frame(scene, ms);
   };
   const R = {
