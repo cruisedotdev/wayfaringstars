@@ -170,7 +170,7 @@ function carry(game, region, order) {
     }
     case 'convert': add(region, rng.int(8, 12)); see(region, -10); return { pool: 'war:convert' };
     case 'strike': add(region, 3); see(region, -34); w.danger = clamp(w.danger + 9, 0, 100); return { pool: 'war:strike' };
-    case 'fall': w.danger = clamp(w.danger + 8, 0, 100); return { event: strikeReady(w, region)?.event };
+    case 'fall': w.danger = clamp(w.danger + 12, 0, 100); return { event: strikeReady(w, region)?.event };
     default: w.at = back; w.danger = clamp(w.danger - 18, 0, 100); for (const r of REGIONS) see(r.id, -5); return { pool: 'war:hide' };
   }
 }
@@ -180,12 +180,12 @@ function spread(game) {
   const next = { ...w.faith };
   for (const r of REGIONS) {
     const pull = r.near.reduce((a, n) => a + Math.max(0, w.faith[n] - w.faith[r.id]), 0);
-    next[r.id] = clamp(w.faith[r.id] + 0.4 + w.faith[r.id] * 0.017 + pull * 0.018 - (w.watch[r.id] > 55 ? 2 : 0), 0, 100);
+    next[r.id] = clamp(w.faith[r.id] + 0.3 + w.faith[r.id] * 0.013 + pull * 0.015 - (w.watch[r.id] > 55 ? 2 : 0), 0, 100);
     w.watch[r.id] = clamp(w.watch[r.id] + (w.faith[r.id] > 25 ? 1.2 : 0.2), 0, 100);
   }
   w.faith = next;
   const standing = 4 - Object.keys(w.falls).length;
-  w.danger = clamp(w.danger + 1.1 + standing * 0.75 + w.watch[w.at] * 0.07, 0, 100);
+  w.danger = clamp(w.danger + 1.8 + standing * 0.8 + w.watch[w.at] * 0.09, 0, 100);
 }
 
 function finish(game, how) {
@@ -218,10 +218,12 @@ export async function warTurn(game, io, { endTurn }) {
     s.time.step = 'hub';
   }
   await io.checkpoint();
+  let order = 'low';
   if (s.time.step === 'hub') {
     const spec = { model: warModel(game), orders: (region) => orders(game, region), bot: (r) => botOrder(game, r) };
     const sel = (io.widget ? await io.widget('war', spec) : botOrder(game, () => 0.5)) || { region: w.at, order: 'low' };
-    const did = carry(game, sel.region, sel.order);
+    order = sel.order;
+    const did = carry(game, sel.region, order);
     sync(game);
     s.time.step = 'acting';
     const ev = did.event ? eventById(game, did.event) : fromPool(game, `${did.pool}:${sel.region}`) || fromPool(game, did.pool);
@@ -233,7 +235,8 @@ export async function warTurn(game, io, { endTurn }) {
   w.log.unshift([s.absTurn, Math.round(worldFaith(w))]);
   w.log.length = Math.min(w.log.length, 40);
   if (Object.keys(w.judged).length >= Math.min(WIN.judged, w.order.length) && worldFaith(w) >= WIN.faith && Object.keys(w.falls).length >= WIN.falls) { finish(game, 'won'); return; }
-  if (w.danger >= 100) { finish(game, 'martyr'); return; }
+  // "They're at the door" means it: from there on, anything but lying low can be the day.
+  if (w.danger >= 100 || (w.danger >= 85 && order !== 'low' && game.rng.next() < (w.danger - 80) * 0.02)) { finish(game, 'martyr'); return; }
   if (s.absTurn >= DEADLINE) { finish(game, 'asan'); return; }
   await endTurn(game, io, { quiet: true });
 }
