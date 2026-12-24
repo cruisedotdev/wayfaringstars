@@ -73,7 +73,7 @@ const HUBS = {
   lamp: (io) => { const w = pick([...io.stage.querySelectorAll('.hub > .col > .win')]); if (!w) return false; const l = h('i.kw-lamp', { 'aria-hidden': 'true' }); if (getComputedStyle(w).position === 'static') w.classList.add('kw-lamp-at'); w.append(l); setTimeout(() => l.classList.add('on'), 700); setTimeout(() => l.classList.remove('on'), 9000); setTimeout(() => l.remove(), 11500); return true; },
   log: (io) => { const l = io.stage.querySelector('.log'); if (!l) return false; const el = h('div', h('span.d', io.game.dateShort()), pick(SAYS)); l.prepend(el); setTimeout(() => el.remove(), 8000); return true; },
   date: (io) => { const n = textOf(document.querySelector('#topbar .when')); return n && lend(n, 'It’s nearly dark.', 2800); },
-  sound: () => { hookSound('haunt', (n) => { if (n !== 'click' && n !== 'select') return false; hookSound('haunt', null); snd.play(pick(['bare', 'switch', 'creak']), { v: 0.9, pan: pick([-0.8, 0.8]) }); return true; }); return true; },
+  sound: () => { hookSound('haunt', (n) => { if (n !== 'click' && n !== 'select') return false; hookSound('haunt', null); snd.play(pick(['bare', 'switch', 'lid']), { v: 0.9, pan: pick([-0.8, 0.8]) }); return true; }); return true; },
   steps: () => { setTimeout(() => { if (level()) for (let i = 0; i < 4; i++) snd.play('bare', { v: 0.6, far: true, at: i * 0.42, pan: -0.8 + i * 0.35 }); }, 7000); return true; },
 };
 function hub(io) {

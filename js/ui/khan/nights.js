@@ -8,6 +8,7 @@ import { drone } from './drone.js';
 import { knows } from './knows.js';
 import { outside } from './outside.js';
 import { wrong } from './wrong.js';
+import { picture } from './picture.js';
 import { SLOTS } from '../store.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -49,7 +50,7 @@ function hubView(spec) {
       win('ACTIONS', h('div.actions-grid', buttons), { sub: spec.when })),
     h('div.col.c3',
       win('RANKING', h('div.kv', h('span.k', spec.rank || '1'), h('span', spec.name))),
-      win('BONDS', spec.people.length ? h('div', spec.people.map((n) => h('div.meter-row', h('span', n)))) : h('div', { style: { minHeight: '60px' } })),
+      win('BONDS', spec.people.length ? h('div', spec.people.map((n) => h('div.meter-row', h('span', { style: { gridColumn: '1 / -1' } }, n)))) : h('div', { style: { minHeight: '60px' } })),
       win('LOG', log)));
   return { el, buttons, log, note };
 }
@@ -89,6 +90,8 @@ export function slotsWidget(io, spec) {
 // ───────────────────────── night 6: a race with nobody in it ─────────────────────────
 // spec: { name, meta, runners: [18 names, yours marked null], calls: [[lines] × 5], extra: [lines when you look] }
 // → { looks, waits }. The one behind you isn't on the card.
+// What she sees over her shoulder in the race, here and in run.js.
+export const LOOKS = ['There’s somebody on the track behind you.', 'They’re closer.', 'They’re right behind you.', 'There’s nobody there.'];
 const SEG = ['THE GATE', 'THE FIRST TURN', 'THE BACKSTRETCH', 'THE LAST TURN', 'THE STRETCH'];
 export async function raceWidget(io, spec) {
   const root = stage(io, 'norace');
@@ -129,14 +132,24 @@ export async function raceWidget(io, spec) {
     seg.textContent = SEG[i]; at = i + 0.5; comm.append(h('div.seg', `── ${SEG[i]} ──`));
     if (i === 0) sfx.play('gate');
     clear(ctrl).append(h('div.dim', 'Running…'));
-    if (i === 2) behind = true;
+    if (i === 2) { behind = true; gap = 14; }
     draw();
     for (const l of spec.calls[i]) { say(l); sfx.play('comm'); await sleep(1500); if (!root.isConnected) return { looks, waits }; }
     at = i + 1; draw();
     if (i === 4) break;
-    const go = await pick([['go', 'Run', 'Keep going.'], ['hold', behind ? 'Slow down' : 'Settle', behind ? 'She’d catch up.' : 'Save something.'], ...(behind ? [['look', 'Look back', 'You can hear her.']] : [])]);
-    if (go === 'look') { looks += 1; mute = true; say(spec.extra[Math.min(spec.extra.length - 1, looks - 1)], 'you'); await sleep(2200); mute = false; }
-    if (go === 'hold' && behind) { waits += 1; gap = Math.max(0, gap - 1); say(waits > 1 ? 'She’s next to you now.' : 'The feet behind you get closer.', 'you'); await sleep(1600); }
+    // Looking doesn't take up any ground, so she can do it as often as she likes. They're closer every time.
+    for (;;) {
+      const go = await pick([['go', 'Run', 'Keep going.'], ['hold', behind ? 'Slow down' : 'Settle', behind ? 'She’d catch up.' : 'Save something.'], ...(behind && !waits ? [['look', 'Look back', 'You can hear her.']] : [])]);
+      if (!root.isConnected) return { looks, waits };
+      if (go === 'hold' && behind) { waits += 1; gap = waits > 1 ? 0 : Math.min(gap, 3); say(waits > 1 ? 'She’s next to you now.' : 'The feet behind you get closer.', 'you'); draw(); await sleep(1600); }
+      if (go !== 'look') break;
+      looks += 1; mute = true; say(LOOKS[looks - 1], 'you'); gap = [9, 4, 1, 0][looks - 1]; draw(); await sleep(2200); mute = false;
+      if (looks < 4) continue;
+      // …until she isn't behind you.
+      drone.cut(); mute = true; at = 0; clearInterval(run); clear(root); const p = picture('behind', 'cover'); p.full(); await sleep(700); if (!gentle()) snd.play('hit', { v: 0.6 });
+      const el = h('div.kh-scare', { 'aria-hidden': 'true' }, p.el); document.getElementById('frame')?.append(el); await sleep(gentle() ? 1800 : 700); el.remove(); await sleep(1100); clear(io.stage); io.record({ s: 'sys', t: spec.name });
+      return { looks, waits: 0, met: true };
+    }
   }
   clearInterval(run);
   await sleep(900);

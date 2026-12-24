@@ -7,8 +7,8 @@
 //   doorWidget(io, spec)       the last night: labels under the door → { open: id } | { lights } | { shut }
 //   labels(spec, on)           what's on the floor in front of it, for the version without 3D as well
 //
-// Things that move while she isn't looking at them are never remarked on. Without WebGL each one hands over to
-// spec.fallback(io, spec).
+// Nothing in a room moves while she's in it. It's only different on another night, the way it would be if she'd
+// done it herself (`look`). Without WebGL each one hands over to spec.fallback(io, spec).
 import { h, clear, btn, modalOpen, sleep } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { snd } from './snd.js';
@@ -17,14 +17,12 @@ import { still, shimmer } from './shimmer.js';
 import { stage } from './nights.js';
 import { knows } from './knows.js';
 import { mat4 } from './gl.js';
-import { dorm, kitchen, avRoom, corridor, boxRoom, person, tapeBox } from './places.js';
+import { dorm, kitchen, avRoom, corridor, canteen, boxRoom, person, tapeBox, tapeGlow } from './places.js';
 import { gentle, KEYS, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, near, hush, loud } from './view.js';
 
 const ROOMS = { dorm, kitchen, av: avRoom };
-const say2 = (S) => { const once = {}; return (k, t, o) => { if (!once[k]) { once[k] = 1; S.say(t, o); } }; };
-// A small canvas that's a texture somewhere: a clock's face, a television's picture.
-function screen(G, name, w, h2, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h2; const g = c.getContext('2d'); return (...a) => { draw(g, w, h2, ...a); G.redraw(name, c); }; }
-const clockFace = (G) => screen(G, 'clock', 256, 128, (g, w, h2, t) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h2); g.fillStyle = '#fff'; g.font = '128px VT323, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, 62); });
+// Which way something is, for somebody who can't find it.
+const way = (cam, x, z) => { const b = bearing(cam, x, z); const a = Math.abs(b); return a < 0.6 ? 'in front of you' : a > 2.4 ? 'behind you' : b < 0 ? 'on your left' : 'on your right'; };
 
 // Lying down, sitting up, and walking around a room, with one thing at a time that she can do.
 function inRoom(io, root, V, P, { yaw, pitch = 0.1, up: standing = false, speed = 1.5, keys: words = [] } = {}) {
@@ -34,7 +32,7 @@ function inRoom(io, root, V, P, { yaw, pitch = 0.1, up: standing = false, speed 
   const R = {
     cam, scene, S, act, up: standing ? 1 : 0, over: false, rise: null,
     offer(label, fn) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; },
-    getUp() { if (R.up || R.rise || R.over) return; R.rise = performance.now(); snd.play('creak', { v: 0.5, pan: 0.2 }); getup.remove(); },
+    getUp() { if (R.up || R.rise || R.over) return; R.rise = performance.now(); snd.play('bare', { v: 0.35, rate: 0.8 }); getup.remove(); },
     // Lines for looking at things: { key: text }, once each.
     look(sees) { const seen = R.seen ||= new Set(); if (S.quiet < 1500) return; for (const k in sees) { const at = P.see?.[k]; if (seen.has(k) || !at) continue; const [x, y, z, far] = at; const d = dist(cam, x, z); if (d > far || Math.abs(bearing(cam, x, z)) > 0.34 || Math.abs(Math.atan2(y - cam.y, d) - cam.pitch) > 0.42) continue; seen.add(k); S.say(sees[k]); return; } },
     // Out of sight, so that it can be somewhere else.
@@ -54,13 +52,13 @@ function inRoom(io, root, V, P, { yaw, pitch = 0.1, up: standing = false, speed 
   // Any key that would walk gets her out of bed first.
   const wake = (e) => { if (!modalOpen() && KEYS[e.code] && !['tl', 'tr', 'run'].includes(KEYS[e.code])) R.getUp(); };
   document.addEventListener('keydown', wake); V.onEnd(() => document.removeEventListener('keydown', wake)); C.pad.addEventListener('pointerdown', () => R.getUp());
-  snd.ready('floor', 'creak', 'bare');
+  snd.ready('floor', 'bare');
   return R;
 }
 
 // ───────────────────────── a night with a tape ─────────────────────────
 // spec: { room: 'dorm' | 'kitchen' | 'av', look: places.js's own options, first: a line, sees: { key: text },
-//         clock: '3:10', move: a chair's place, leaves: whoever's in the other bed is gone afterwards, inIt: the tape's in already }
+//         clock: [3, 10], inIt: the tape's in already }
 export function tapeRoomWidget(io, spec) {
   const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
   if (!supported3d()) return instead();
@@ -68,19 +66,17 @@ export function tapeRoomWidget(io, spec) {
     const root = stage(io, 'k3w'); const V = open3d({ dorm: 'Your room at night, with a television on.', kitchen: 'The church kitchen at night, with a television on.', av: 'A room full of chairs, with a television on.' }[spec.room]);
     if (!V) { resolve(instead()); return; }
     const { G } = V; const P = ROOMS[spec.room](G, { ...spec.look, tv: true }); const av = spec.room === 'av';
-    const R = inRoom(io, root, V, P, { yaw: av ? 0 : Math.PI + 0.35, pitch: av ? -0.12 : 0.08, keys: [['F', 'use']] }); const { cam, S } = R; const once = say2(S);
+    const R = inRoom(io, root, V, P, { yaw: av ? 0 : Math.PI + 0.35, pitch: av ? -0.12 : 0.08, keys: [['F', 'use']] }); const { cam, S } = R; const calm = still();
     V.lost = () => { if (!R.over) { R.over = true; resolve(instead()); } };
-    if (spec.clock) clockFace(G)(spec.clock);
-    // What's on it before there's a tape in it.
-    const blue = screen(G, 'screen', 128, 128, (g, w, h2, on) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h2); g.fillStyle = '#fff'; g.font = '32px VT323, monospace'; g.textBaseline = 'top'; g.fillText(spec.inIt ? 'STOP' : 'VIDEO', 10, 8); if (on) { g.textAlign = 'right'; g.fillText('--:--', w - 10, 90); g.textAlign = 'left'; } }); let tick = 0; let shown = null;
-    // The tape, on the floor, just inside the door.
-    let tape = null; let has = !!spec.inIt;
-    if (P.floorAt && !has) { tape = tapeBox(G); tape.m = mat4.at(P.floorAt.x, 0.04, P.floorAt.z, 0.5, 0, 0, 1.35); P.items.push(tape); }
-    const { tv } = P; const seat = P.seat; let into = null; let moved = false; let left = false; let stood = 0;
+    if (spec.clock) P.clock?.set(...spec.clock);
+    // The tape's on the floor, just inside the door, with a light around it for as long as it's there.
+    let tape = null; let ring = null; let has = !!spec.inIt; const spot = { x: 0, y: 0.34, z: 0, i: 0, k: 2.4 };
+    if (P.floorAt && !has) { const { x, z } = P.floorAt; tape = tapeBox(G); tape.m = mat4.at(x, 0.034, z, 0.5, 0, 0, 1.45); ring = tapeGlow(G); ring.m = mat4.at(x, 0.021, z, 0.5); P.items.push(tape, ring); Object.assign(spot, { x, z }); P.lights.push(spot); }
+    const { tv } = P; let into = null; let told = 0;
     const put = () => { if (into || R.over) return; into = performance.now(); R.offer(null); R.C.walk = R.C.look = false; R.C.release(); if (!spec.inIt) snd.play('tapeIn', { v: 0.7 }); else snd.play('switch'); };
     V.loop((dt, now) => {
       R.step(dt, now);
-      const on = now - tick > 500; if (on) { tick = now; shown = !shown; blue(shown); }
+      if (ring) { const k = has ? 0 : calm ? 0.8 : 0.5 + 0.5 * Math.sin(now * 0.0034); ring.on = !has; ring.gain = 0.35 + 0.85 * k; spot.i = has ? 0 : 0.9 + 1.1 * k; }
       if (into) {
         // Down in front of it, until it's all there is.
         const k = 1 - Math.exp(-dt * 3.2); const e = tv.front; const s = tv.at; cam.x += (e.x - cam.x) * k; cam.z += (e.z - cam.z) * k; cam.y += (s.y + 0.02 - cam.y) * k; cam.yaw = wrap(cam.yaw + wrap(Math.atan2(s.x - cam.x, -(s.z - cam.z)) - cam.yaw) * k); cam.pitch += (0 - cam.pitch) * k; cam.fov += (0.62 - cam.fov) * k;
@@ -88,16 +84,14 @@ export function tapeRoomWidget(io, spec) {
       } else if (R.up && !R.over) {
         const t = tape && !has && dist(cam, P.floorAt.x, P.floorAt.z) < 1.15 && Math.abs(bearing(cam, P.floorAt.x, P.floorAt.z)) < 1; const v = dist(cam, tv.at.x, tv.at.z) < 1.35 && Math.abs(bearing(cam, tv.at.x, tv.at.z)) < 0.8;
         if (t) R.offer('PICK IT UP', () => { has = true; tape.on = false; snd.play('slide', { v: 0.6 }); R.offer(null); S.say(spec.label || 'TRAINING TAPE', { cls: 'hi' }); });
-        else if (v) { if (has) R.offer(spec.inIt ? 'PLAY' : 'PUT IT IN', put); else { R.offer(null); once('no', 'There’s nothing in it.'); } } else R.offer(null);
-        // While her back's turned.
-        if (has && spec.move && !moved && seat) { const [x, z, q] = P.chairs[spec.move]; if (R.unseen(seat.m[12], seat.m[14]) && R.unseen(x, z) && dist(cam, x, z) > 0.8) { moved = true; seat.m = mat4.at(x, 0.001, z, q); const w = P.walls.find((o) => o.seat); if (w) Object.assign(w, { x, z, ry: q }); snd.play('creak', { v: 0.12 }); } }
-        if (has && spec.leaves && P.sleeper && !left && R.unseen(P.other.x, P.other.z)) { left = true; P.sleeper.on = false; loud(1.5); }
-        if (P.seats) { stood += dt; if (stood > 3) for (const s of P.seats) if (R.unseen(s.x, s.z)) { const q = Math.atan2(cam.x - s.x, cam.z - s.z); s.it.m = mat4.at(s.x, 0.001, s.z, q); } }
+        else if (v && has) R.offer(spec.inIt ? 'PLAY' : 'PUT IT IN', put); else R.offer(null);
+        // Where it is, every so often, until it's in the machine.
+        if (now - told > 13000 && S.quiet > 6500) { told = now; if (!has) S.say(v ? `There’s nothing in it. The tape’s on the floor by the door, ${way(cam, spot.x, spot.z)}.` : `There’s a tape on the floor by the door, ${way(cam, spot.x, spot.z)}.`); else if (!v && !av) S.say(`The television’s ${way(cam, tv.at.x, tv.at.z)}.`); }
         R.look(spec.sees);
       }
       // Whoever's under those covers is breathing, and it's the only thing in the room that you can't hear.
-      if (P.sleeper && !left) { P.sleeper.m = mat4.at(0, Math.sin(now * 0.0016) * 0.007, 0); if (!into) hush(dist(cam, P.other.x, P.other.z), 2.8, 1.2); }
-      tv.light.i = 1.5 + 0.08 * Math.sin(now * 0.02);
+      if (P.sleeper) { P.sleeper.m = mat4.at(0, Math.sin(now * 0.0016) * 0.007, 0); if (!into) hush(dist(cam, P.other.x, P.other.z), 2.8, 1.2); }
+      tv.light.i = 1.5 + 0.08 * Math.sin(now * 0.02); tv.screen.gain = calm ? 1.4 : 1.4 + 0.12 * Math.sin(now * 0.0021) + 0.05 * Math.sin(now * 0.019);
       G.frame(R.scene, now);
     });
     G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 7000 });
@@ -109,6 +103,8 @@ export function tapeRoomWidget(io, spec) {
 // ───────────────────────── the corridor ─────────────────────────
 // Eight times. Nobody says what's changed, and there isn't a way to do it wrong.
 const HALL = 'It’s the corridor.';
+// The second time, the payphone rings. It's the wool shop, where somebody has to run and get her grandmother.
+export const CALL = ['“Wool shop.”', '“This is Agnes Khan! Send the boy for my grandmother!”', '“She’s here. She’s on the other line with you.”', '“That isn’t me.”', '“You rang us at midnight and got everybody out of bed. She’s laughing so much that she’s had to sit down.”', '“That isn’t me! Take it away from her!”', '“I’ll hold it up. You can hear yourself.”', 'It’s your voice. You’re telling your grandmother that you’ve been eating, and that you’re warm, and that she’s not to worry if you don’t ring for a while.', 'She tells you that she loves you. You say it back to her.', '“So who’s this?”'];
 export function corridorWidget(io, spec) {
   const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
   if (!supported3d()) return instead();
@@ -116,22 +112,30 @@ export function corridorWidget(io, spec) {
     const root = stage(io, 'k3w'); const V = open3d('A long corridor with a door at the end of it.');
     if (!V) { resolve(instead()); return; }
     const { G } = V; const calm = still(); const cam = { x: 0.1, y: 1.5, z: 1.8, yaw: 0, pitch: -0.03, roll: 0, fov: 1.12 }; const S = sayer();
-    let n = 0; let P = null; let scene = null; let walk = null; let who = []; let over = false; let busy = false; let t = 0; let dial = null; let flick = 0; let out = 0; const once = {};
-    const C = controls(V, cam); const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
+    let n = 0; let P = null; let scene = null; let walk = null; let who = []; let over = false; let busy = false; let t = 0; let dial = null; let flick = 0; let out = 0; const once = {}; const phone = { state: '', bell: 1.4, line: null };
+    const act = btn('PICK IT UP', () => { act.blur(); answer(); }, { cls: 'pixel on' }); act.hidden = true;
+    const C = controls(V, cam, { press: { KeyF: () => { if (!act.hidden) answer(); } } }); const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
     const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster']]);
-    root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
-    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor', 'snow', 'creak', 'dial', 'switch'); V.onEnd(() => dial?.stop(0.2));
+    root.append(V.box, S.el, keys, h('div.k3-btns', act, fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
+    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor', 'snow', 'dial', 'line', 'bells', 'switch'); V.onEnd(() => { dial?.stop(0.2); phone.line?.stop(0.2); });
     // Somebody in it: [x, z].
     const stand = (list) => { who = list.map(([x, z]) => { const p = person(G, { w: 0.6, h: 1.78 }); p.face = [x, 0, z]; return p; }); return who; };
     const next = () => {
       n += 1; t = 0; flick = 0; out = 0; who = []; dial?.stop(0.1); dial = null; loud(0.8);
-      P = corridor(G, { pass: n }); if (n === 5) stand([[0.1, P.endZ + 1.2]]); if (n === 6) stand([[0.36, P.endZ / 2 + 0.6]]); if (n === 7) stand(P.spots.filter(([, z]) => z > P.endZ + 1)); if (n === 3) dial = snd.loop('dial', { v: 0 });
+      P = corridor(G, { pass: n }); if (n === 5) stand([[0.1, P.endZ + 1.2]]); if (n === 6) stand([[0.36, P.endZ / 2 + 0.6]]); if (n === 7) stand(P.spots.filter(([, z]) => z > P.endZ + 1)); if (n === 3) dial = snd.loop(phone.state === 'done' ? 'line' : 'dial', { v: 0 });
       scene = { items: [...P.items, ...who], lights: P.lights, env: P.env, cam, hand: n >= 4 ? { x: 0, y: 1, z: 0, i: n === 8 ? 1.2 : n === 4 ? 1.05 : 0.35 } : null };
-      Object.assign(cam, { x: 0.1, z: 1.8, yaw: 0, pitch: -0.03, roll: 0 }); walk = feet(cam, P, { speed: 1.7, eye: 1.5, sound: (x, z) => (P.snowy(x, z) || P.bare ? 'snow' : 'floor'), creak: false }); G.warm(scene);
+      Object.assign(cam, { x: 0.1, z: 1.8, yaw: 0, pitch: -0.03, roll: 0 }); walk = feet(cam, P, { speed: 1.7, eye: 1.5, sound: (x, z) => (P.snowy(x, z) || P.bare ? 'snow' : 'floor') }); G.warm(scene);
       drone.set(n >= 4 ? 'empty' : 'tape', 2); S.say(n === 8 ? 'It isn’t the corridor.' : HALL, { ms: 4200 });
     };
+    // She answers it, and she can't put it back afterwards.
+    const answer = async () => {
+      if (phone.state || n !== 2 || busy) return; phone.state = 'on'; act.hidden = true; C.walk = false; C.release(); walk.stop(); P.phone.lift(); snd.play('key', { v: 0.9, rate: 0.7 }); phone.line = snd.loop('line', { v: 0.3 }); drone.duck(0.25, 0.6);
+      for (const [i, l] of CALL.entries()) { await sleep(i ? clamp(CALL[i - 1].length * 62, 2100, 7600) : 700); if (over || !V.alive || n !== 2) return; S.say(l, { ms: clamp(l.length * 62, 2100, 7600) + 600, cls: l[0] === '“' && i % 2 === 0 && i < 7 || i === 9 ? 'hi' : '' }); }
+      await sleep(2300); if (over || !V.alive) return;
+      phone.line?.stop(0.02); phone.line = null; snd.play('switch', { v: 0.9 }); phone.state = 'done'; S.clear(); C.walk = true; drone.duck(1, 2); dial = snd.loop('dial', { v: 0.3 });
+    };
     const through = async () => {
-      if (busy) return; busy = true; C.walk = C.look = false; snd.play('creak', { v: 0.6, rate: 1.2 }); root.classList.add('k3-black'); await sleep(n >= 6 ? 900 : 560);
+      if (busy || phone.state === 'on') return; busy = true; act.hidden = true; C.walk = C.look = false; snd.play('switch', { v: 0.6, rate: 0.6 }); snd.play('lid', { v: 0.4, rate: 1.35, at: 0.16 }); root.classList.add('k3-black'); await sleep(n >= 6 ? 900 : 560);
       if (over || !V.alive) return;
       if (n >= 8) { over = true; V.close(); clear(io.stage); resolve(null); return; }
       next(); C.walk = C.look = true; C.release(); root.classList.remove('k3-black'); busy = false;
@@ -144,7 +148,8 @@ export function corridorWidget(io, spec) {
       if (out > 0) out -= dt;
       const d = near(cam, who); if (n >= 5) hush(d, n === 7 ? 40 : 7, n === 7 ? 9 : 2.2);
       if (!busy) {
-        if (n === 3) { const k = dist(cam, P.phone.x, P.phone.z); dial?.set({ v: clamp(0.5 / (0.6 + k * 0.7), 0, 0.55), pan: panOf(bearing(cam, P.phone.x, P.phone.z)) }); if (k < 2.6) say1('dial', 'Somebody’s left the phone off the hook.'); }
+        if (n === 3) { const k = dist(cam, P.phone.x, P.phone.z); dial?.set({ v: clamp(0.5 / (0.6 + k * 0.7), 0, 0.55), pan: panOf(bearing(cam, P.phone.x, P.phone.z)) }); if (k < 2.6) say1('dial', phone.state === 'done' ? 'You can still hear yourself on it. You’re laughing.' : 'Somebody’s left the phone off the hook.'); }
+        if (n === 2) { const { x, z } = P.phone; const k = dist(cam, x, z); const b = bearing(cam, x, z); if (!phone.state) { phone.bell -= dt; if (phone.bell <= 0) { phone.bell = 3.1; snd.play('bells', { v: clamp(1.5 / (0.8 + k * 0.28), 0.16, 0.85), pan: panOf(b), far: k > 9 }); if (k > 5) say1('ring', 'The payphone’s ringing.'); } act.hidden = !(k < 1.35 && Math.abs(b) < 1.15); } else dial?.set({ v: clamp(0.4 / (0.6 + k * 0.7), 0, 0.4), pan: panOf(b) }); }
         // There's somebody at the far end of the fifth one, until the lights have been out.
         if (n === 5 && who[0]?.on !== false && !flick && d < 11.5) { flick = 1; out = 0.9; snd.play('switch', { v: 0.8 }); setTimeout(() => { if (who[0]) who[0].on = false; }, 420); setTimeout(() => { if (V.alive) snd.play('switch', { v: 0.8 }); }, 880); }
         // In the sixth she has to go past them, and then they're behind her.
@@ -156,7 +161,31 @@ export function corridorWidget(io, spec) {
       G.frame(scene, now);
     });
     next();
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, get P() { return P; }, get scene() { return scene; }, get n() { return n; }, through, hall: true };
+    if (window.WFS?.test) window.WFS.walk = { cam, C, V, get P() { return P; }, get scene() { return scene; }, get n() { return n; }, through, answer, phone, hall: true };
+  });
+}
+
+// ───────────────────────── her seat ─────────────────────────
+// The canteen on the fourth normal day (days.js d4), when lunch is over. Somebody's still sitting there, and it's
+// over once she's gone up to them.
+export function seatWidget(io, spec) {
+  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
+  if (!supported3d()) return instead();
+  return new Promise((resolve) => {
+    const root = stage(io, 'k3w'); const V = open3d('The canteen, with nobody in it but whoever’s in your seat.');
+    if (!V) { resolve(instead()); return; }
+    const { G } = V; const P = canteen(G, { day: true }); const cam = { x: 3.2, y: 1.5, z: 1.9, yaw: 0.1, pitch: -0.06, roll: 0, fov: 1.12 }; const it = person(G, { w: 0.56, h: 1.3 }); it.face = [P.seat.x, 0, P.seat.z]; P.items.push(it);
+    const scene = { items: P.items, lights: P.lights, env: P.env, cam, hand: null }; const S = sayer(); const C = controls(V, cam); const walk = feet(cam, P, { speed: 1.5 }); let t = 0; let over = false; let near2 = 0; const once = {}; const say1 = (k, l) => { if (!once[k]) { once[k] = 1; S.say(l); } };
+    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look']]); root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
+    const end = async () => { if (over) return; over = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(1300); V.close(); clear(io.stage); resolve(null); };
+    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor'); G.warm(scene);
+    V.loop((dt, now) => {
+      if (!over) walk(C, dt); t += dt; const d = dist(cam, P.seat.x, P.seat.z); hush(d, 9, 2.6);
+      if (t > 1.2) say1('there', 'It’s still in your seat.'); if (t > 16 && d > 3) say1('seat', `Your seat’s ${way(cam, P.seat.x, P.seat.z)}.`);
+      if (d < 1.9) { near2 += dt; say1('close', 'It’s got your tray.'); if (near2 > 3.4) end(); } if (t > 80) end();
+      G.frame(scene, now);
+    });
+    if (window.WFS?.test) window.WFS.walk = { cam, C, V, P, scene, seat: true };
   });
 }
 
@@ -171,7 +200,7 @@ export function boxWidget(io, spec) {
     const calm = still(); const soft = gentle(); const P = V ? boxRoom(V.G) : null; const cam = V ? { ...P.eye, yaw: -0.32, pitch: 0, roll: 0, fov: 1.08 } : null; const S = sayer(); const box = V?.box || h('div.k3-view.kb-dark');
     let t = 0; let found = 0; let covered = false; let fear = 0; let over = false; let busy = false; let said = 0; let gap = 0; let beat = 0; let grace = 0; let ended = false; const him = V ? person(V.G, { w: 0.7, h: 1.9, on: false }) : null; const dad = V ? person(V.G, { w: 0.7, h: 1.85 }) : null;
     if (V) { P.items.push(him, dad); dad.face = [...P.table]; }
-    const loops = { blaze: snd.loop('blaze', { v: 0 }), engine: snd.loop('engine', { v: 0 }), wind: snd.loop('wind', { v: 0 }) }; snd.ready('lid', 'bell', 'shot', 'creak');
+    const loops = { blaze: snd.loop('blaze', { v: 0 }), engine: snd.loop('engine', { v: 0 }), wind: snd.loop('wind', { v: 0 }) }; snd.ready('lid', 'bell', 'shot');
     const stop = () => { for (const k in loops) loops[k].stop(0.4); clearInterval(iv); for (const f of offs) f(); };
     const offs = []; const on = (el, n, f) => { el.addEventListener(n, f); offs.push(() => el.removeEventListener(n, f)); };
     const set = (v) => { if (over || busy || v === covered) return; covered = v; ears.classList.toggle('on', v); ears.setAttribute('aria-pressed', String(v)); root.classList.toggle('kb-ears', v); if (gap && t > grace) heard(); };
@@ -194,7 +223,7 @@ export function boxWidget(io, spec) {
       if (over) return; if (lifting) { lifting(now); return; } if (busy) return; t += dt;
       while (said < HEARD.length && t > HEARD[said][0]) {
         const [at, line] = HEARD[said++]; const mute = covered && at > 15;
-        if (at === 6.5) snd.play('creak', { v: 0.6, pan: -0.5 }); if (at === 14) { snd.play('shot', { v: covered ? 0.2 : 1, pan: -0.4, far: true }); fear = Math.min(0.75, fear + 0.25); } if (at === 36) for (let i = 0; i < 4; i++) snd.play('bell', { v: covered ? 0.05 : 0.5, pan: -0.5, far: true, at: i * 1.7 });
+        if (at === 6.5) { snd.play('switch', { v: 0.6, rate: 0.6, pan: -0.5 }); snd.play('lid', { v: 0.6, rate: 1.3, pan: -0.5, at: 0.7 }); } if (at === 14) { snd.play('shot', { v: covered ? 0.2 : 1, pan: -0.4, far: true }); fear = Math.min(0.75, fear + 0.25); } if (at === 36) for (let i = 0; i < 4; i++) snd.play('bell', { v: covered ? 0.05 : 0.5, pan: -0.5, far: true, at: i * 1.7 });
         // With her ears covered she doesn't get told about it.
         if (!mute) S.say(line, { ms: 5200 });
       }
@@ -284,14 +313,15 @@ export function doorWidget(io, spec) {
     if (!V) { resolve(instead()); return; }
     const { G } = V; const P = ROOMS[spec.room || 'dorm'](G, { ...spec.look, gap: true, clock: true, tv: false }); const calm = still(); const timed = !gentle();
     const R = inRoom(io, root, V, P, { yaw: Math.PI + 0.3, pitch: 0.16 }); const { cam, S, C } = R; let left = spec.secs; let down = false; let back = 0; let look = -0.9;
-    const time = () => (timed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '-:--'); const face = clockFace(G); const { under } = P; const out = [0, 1, 2].map((i) => ({ x: [-0.3, 0.01, 0.31][i], to: 0, t: 2 + i, lean: 0 })); under.people.forEach((p, i) => p.set(true, out[i].x));
+    const time = () => (timed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''); const count = h('div.k3-time.pixel', { role: 'timer' }); const { under } = P; const out = [0, 1, 2].map((i) => ({ x: [-0.3, 0.01, 0.31][i], to: 0, t: 2 + i, lean: 0 })); under.people.forEach((p, i) => p.set(true, out[i].x));
     V.lost = () => { if (!R.over) { R.over = true; clearInterval(iv); talk.stop(); resolve(instead()); } };
     const end = (res, line) => { clearInterval(iv); panel.classList.remove('up'); io.record({ s: 'chosen', t: line }); R.end(() => resolve(res)); };
     const talk = labels(spec, { end, away: () => away(), asked(i, on) { out[i].lean = on ? 1 : 0; }, out(i) { gone = i; goneAt = performance.now(); } }); let gone = null; let goneAt = 0;
-    const panel = h('div.k3-talk', talk.el); root.append(panel);
-    const tell = () => { face(time()); talk.tick(timed ? time() : ''); };
-    const kneel = () => { if (down || R.over) return; down = true; C.release(); C.walk = C.look = false; panel.classList.add('up'); R.side.classList.add('off'); S.clear(); talk.start(); const part = panel.offsetHeight / (V.box.clientHeight || 1); look = -0.34 - Math.atan(part * Math.tan(cam.fov / 2)); };
-    const away = () => { if (!down) return; down = false; C.walk = C.look = true; cam.pitch = -0.15; panel.classList.remove('up'); R.side.classList.remove('off'); back = 1; };
+    const panel = h('div.k3-talk', talk.el); root.append(panel, count);
+    // The clock on her desk is running up to ten past three.
+    const tell = () => { const m = 3 * 60 + 10 - (timed ? Math.ceil(left / 60) : 4); P.clock?.set(Math.floor(m / 60), m % 60); count.textContent = time(); talk.tick(time()); };
+    const kneel = () => { if (down || R.over) return; down = true; C.release(); C.walk = C.look = false; panel.classList.add('up'); count.hidden = true; R.side.classList.add('off'); S.clear(); talk.start(); const part = panel.offsetHeight / (V.box.clientHeight || 1); look = -0.34 - Math.atan(part * Math.tan(cam.fov / 2)); };
+    const away = () => { if (!down) return; down = false; C.walk = C.look = true; cam.pitch = -0.15; panel.classList.remove('up'); count.hidden = false; R.side.classList.remove('off'); back = 1; };
     const keepShut = btn('KEEP IT SHUT', () => end({ shut: true }, 'You kept it shut.'), { cls: 'pixel' }); keepShut.dataset.dwell = 'no'; R.side.append(keepShut);
     const iv = timed ? setInterval(() => { if (!root.isConnected) { clearInterval(iv); return; } if (document.hidden || modalOpen()) return; left -= 1; tell(); if (left % 20 === 0) drone.thump(left < 60 ? 0.6 : 0.35); if (left <= 0) { talk.stop(); end({ shut: true }, 'You didn’t open it.'); } }, 1000) : 0;
     V.onEnd(() => { clearInterval(iv); talk.stop(); }); snd.ready('knock', 'key', 'slide', 'strip');

@@ -1,11 +1,11 @@
 // The horror's sounds. Each one is worked out sample by sample into a short buffer the first time it's
-// needed, and played through the game's own effects gain (Options → Sound). Her steps in the snow are the only
-// ones from a file (assets/horror/snow.mp3, thirteen real ones), with a made one until it's loaded.
+// needed, and played through the game's own effects gain (Options → Sound). Two of them are recordings, with a
+// made one until the file's loaded (RECORDED): her steps in the snow, and the handle of a real hand pump.
 //
 //   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false })    names: see MAKE
 //   snd.knock(3, { pan: 0.8, far: true })   several, unevenly, like a hand does it
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
-//   snd.scream(secs)    the loudest thing in the route
+//   snd.scream(secs, v)    the loudest thing in the route, at v: 1
 //   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
 //   snd.stuck(secs)     what a computer does when it hangs in the middle of a sound
 //
@@ -13,8 +13,8 @@
 import { sfx } from '../sfx.js';
 
 const gentle = () => document.body.classList.contains('gentle');
-const LOUD = new Set(['scream', 'glitch', 'slam', 'blare']);
-const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial']);
+const LOUD = new Set(['scream', 'glitch', 'slam', 'blare', 'hit']);
+const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial', 'line']);
 
 // A small seeded noise source, so a sound is the same sound every time.
 const noise = (seed) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2147483648 - 1; }; };
@@ -36,9 +36,8 @@ const MAKE = {
   // A shoe on lino, and a bare foot on boards.
   floor: [0.2, (sr) => { const r = noise(6); const l = lp(sr); return (t) => ring(t, [[84, 0.03, 0.7], [160, 0.018, 0.3]]) + l(r(), 2600) * Math.exp(-t / 0.012) * 0.5; }],
   bare: [0.2, (sr) => { const r = noise(7); const l = lp(sr); return (t) => ring(t, [[71, 0.035, 0.7]]) + l(r(), 700) * Math.exp(-t / 0.02) * 0.8; }],
-  creak: [1.3, (sr) => { const r = noise(8); const l = lp(sr); let ph = 0; let k = 0; return (t, i, n) => { const x = i / n; const f = 38 + 60 * Math.sin(Math.PI * x) + 9 * Math.sin(t * 11); ph += f / sr; if (ph >= 1) { ph -= 1; k = 0.7 + 0.3 * r(); } return l(ring(ph / f, [[620, 0.004, 1], [1140, 0.003, 0.6], [1730, 0.002, 0.4]]) * k, 2600) * Math.sin(Math.PI * x) * 0.8; }; }],
-  // The pump handle: iron on iron, up and then down.
-  pump: [1.5, () => { return (t) => { const a = t < 0.75 ? t : t - 0.75; const up = t < 0.75; const f = up ? 690 + a * 260 : 880 - a * 330; return Math.sign(Math.sin(TAU * f * a + 2.4 * Math.sin(TAU * 31 * a))) * 0.16 * Math.sin(Math.PI * Math.min(1, a / 0.6)) + ring(Math.max(0, a - 0.62), [[212, 0.05, a > 0.62 ? 0.7 : 0], [431, 0.03, a > 0.62 ? 0.3 : 0]]); }; }],
+  // The pump handle, until the real one's loaded: iron coming down on iron, twice, and the rod dragging in between.
+  pump: [1.6, (sr) => { const r = noise(8); const l = lp(sr); const g = hp(sr); const hit = (t, at, k) => (t < at ? 0 : ring(t - at, [[118 * k, 0.06, 0.8], [331 * k, 0.05, 0.5], [747 * k, 0.03, 0.3], [1610 * k, 0.012, 0.2]]) + l(r(), 2400) * Math.exp(-(t - at) / 0.006)); return (t) => hit(t, 0.02, 1) + hit(t, 0.78, 0.86) * 0.9 + g(l(r(), 1500), 300) * 0.22 * (Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.1) / 0.6))) + Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.86) / 0.6)))) * (0.7 + 0.3 * Math.sin(TAU * 13 * t)); }],
   drip: [0.22, () => (t) => Math.sin(TAU * (900 + 1500 * t) * t) * Math.exp(-t / 0.03) * 0.6],
   shutter: [0.42, (sr) => { const r = noise(9); const g = hp(sr); const c = (t, at) => (t < at ? 0 : g(r(), 1400) * Math.exp(-(t - at) / 0.009)); return (t) => c(t, 0) + c(t, 0.06) * 0.7 + (t > 0.12 && t < 0.36 ? Math.sin(TAU * (210 + 40 * Math.sin(t * 90)) * t) * 0.16 : 0); }],
   // A cassette going in, and the heads coming up to it.
@@ -68,10 +67,15 @@ const MAKE = {
   heart: [0.9, () => (t) => Math.sin(TAU * 46 * t) * Math.exp(-t / 0.07) * 1.1 + (t > 0.24 ? Math.sin(TAU * 41 * (t - 0.24)) * Math.exp(-(t - 0.24) / 0.09) * 0.8 : 0)],
   // One breath in, through a cold nose.
   gasp: [0.8, (sr) => { const r = noise(23); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 900 + 2400 * x), 500) * Math.sin(Math.PI * x) ** 1.4 * (0.8 + 0.2 * Math.sin(TAU * 9 * t)) * 0.8; }; }],
-  // Loops. A truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
+  // A payphone's bell: two gongs and a hammer between them. One ring of it.
+  bells: [1.5, () => { return (t) => { let v = 0; const hits = Math.min(24, Math.floor(t * 24) + 1); for (let i = Math.max(0, hits - 7); i < hits; i++) { const q = t - i / 24; v += ring(q, i % 2 ? [[1318, 0.16, 0.2], [2790, 0.07, 0.12], [4310, 0.03, 0.06]] : [[1108, 0.18, 0.2], [2410, 0.08, 0.12], [3890, 0.03, 0.06]]); } return Math.tanh(v * 0.9) * 0.8 * (t > 1 ? Math.exp(-(t - 1) / 0.13) : 1); }; }],
+  // Somebody running straight into you.
+  hit: [0.9, (sr) => { const r = noise(27); const l = lp(sr); const g = hp(sr); return (t) => Math.tanh((ring(t, [[44, 0.22, 1.6], [71, 0.12, 1.2], [133, 0.05, 0.8]]) + l(r(), 3400) * Math.exp(-t / 0.05) * 2.2 + g(r(), 2600) * Math.exp(-t / 0.18) * 0.5) * 1.8) * 0.9; }],
+  // Loops. A telephone line with a long way to go; a truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
   // (wind that swells sounds like the sea); a fire as big as a building; and a telephone nobody's put back.
   wind: [6, (sr) => { const r = noise(24); const a = lp(sr); const b = hp(sr); const c = lp(sr); return (t) => { const f = 620 + 60 * Math.sin(TAU * t / 6) + 35 * Math.sin(TAU * t / 2 + 1); const x = r(); return b(a(x, f), f * 0.82) * 1.5 + c(x, 120) * 0.5; }; }],
   blaze: [4, (sr) => { const r = noise(25); const l = lp(sr); const g = hp(sr); let pop = 0; return () => { const x = r(); if (r() > 0.9994) pop = 1; pop *= 0.9975; return l(x, 210) * 2.2 + g(r() * pop, 700) * 0.7; }; }],
+  line: [3, (sr) => { const r = noise(28); const l = lp(sr); const g = hp(sr); let pop = 0; return (t) => { const x = r(); if (r() > 0.9997) pop = 1; pop *= 0.98; return g(l(x * (0.5 + pop), 2600), 420) * 0.8 + 0.05 * Math.sin(TAU * 50 * t); }; }],
   dial: [1, () => (t) => (Math.sin(TAU * 400 * t) * 0.5 + Math.sin(TAU * 800 * t) * 0.06) * 0.5],
   engine: [2, (sr) => { const r = noise(15); const l = lp(sr); return (t) => { const c = (t * 11) % 1; return l(Math.exp(-c * 5) * (0.8 + 0.2 * Math.sin(TAU * 1.5 * t)) * (0.5 + 0.5 * r()) + 0.35 * Math.sin(TAU * 44 * t) + 0.2 * Math.sin(TAU * 66 * t), 210) * 1.6; }; }],
   flame: [2, (sr) => { const r = noise(16); const g = hp(sr); let pop = 0; return (t, i, n) => { if (r() > 0.99965) pop = 0.9; pop *= 0.9965; return g(r() * pop, 500) * Math.min(1, i / 800, (n - i) / 800); }; }],
@@ -135,13 +139,15 @@ function into({ ctx, bus }) {
   return room;
 }
 
-// ── her steps: [start, length] in snow.mp3 ──
-const STEPS = [[0.25, 0.45], [0.95, 0.62], [1.82, 0.62], [2.69, 0.62], [3.56, 0.62], [4.43, 0.595], [5.275, 0.616], [6.142, 0.62], [7.012, 0.62], [7.882, 0.586], [8.717, 0.589], [9.557, 0.62], [10.427, 0.45]];
-let steps = null; let loading = null; let lastStep = -1;
-function loadSteps() {
-  const out = sfx.out();
-  if (!out || steps || loading) return;
-  loading = fetch(new URL('../../../assets/horror/snow.mp3', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { steps = b; }).catch(() => { loading = null; });
+// ── what's recorded: [start, length] of each take in the file ──
+const RECORDED = {
+  snow: { v: 1.05, takes: [[0.25, 0.45], [0.95, 0.62], [1.82, 0.62], [2.69, 0.62], [3.56, 0.62], [4.43, 0.595], [5.275, 0.616], [6.142, 0.62], [7.012, 0.62], [7.882, 0.586], [8.717, 0.589], [9.557, 0.62], [10.427, 0.45]] },
+  pump: { v: 0.9, takes: [[0, 1.488], [1.738, 1.888], [3.875, 1.912], [6.038, 1.2]] },
+};
+function load(name) {
+  const R = RECORDED[name]; const out = sfx.out();
+  if (!out || R.buf || R.loading) return;
+  R.loading = fetch(new URL(`../../../assets/horror/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { R.buf = b; }).catch(() => { R.loading = null; });
 }
 
 function chain(out, { v = 1, pan = 0, far = false }) {
@@ -162,13 +168,14 @@ export const snd = {
     if (!out || !MAKE[name]) return;
     try {
       const s = out.ctx.createBufferSource(); s.playbackRate.value = opts.rate || 1;
-      // Never the same step twice in a row.
-      if (name === 'snow' && steps) {
-        let k = Math.floor(Math.random() * STEPS.length); if (k === lastStep) k = (k + 1) % STEPS.length; lastStep = k;
-        s.buffer = steps; s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * 1.05 }).g); s.start(out.ctx.currentTime + (opts.at || 0), ...STEPS[k]);
+      const R = RECORDED[name];
+      // Never the same one twice in a row.
+      if (R?.buf) {
+        let k = Math.floor(Math.random() * R.takes.length); if (k === R.last) k = (k + 1) % R.takes.length; R.last = k;
+        s.buffer = R.buf; s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * R.v }).g); s.start(out.ctx.currentTime + (opts.at || 0), ...R.takes[k]);
         return;
       }
-      if (name === 'snow') loadSteps();
+      if (R) load(name);
       s.buffer = buffer(out.ctx, name);
       s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * 0.55 }).g);
       s.start(out.ctx.currentTime + (opts.at || 0));
@@ -190,14 +197,15 @@ export const snd = {
       stop(secs = 0.4) { if (!on) return; on = false; const t = ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0.0001, t, secs / 3); s.stop(t + secs + 0.1); },
     };
   },
-  scream(secs = 2.4) {
+  // v: 1 is the loudest thing in the route.
+  scream(secs = 2.4, v = 1) {
     if (gentle()) return;
     const out = sfx.out();
     if (!out) return;
     try {
       const { ctx } = out; const b = buffer(ctx, 'scream', secs);
       // Two of them, a hair apart, one in each ear.
-      for (const [pan, rate, at] of [[-0.75, 1, 0], [0.75, 0.985, 0.011]]) { const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(chain(out, { v: 0.6, pan }).g); s.start(ctx.currentTime + at); s.stop(ctx.currentTime + secs); }
+      for (const [pan, rate, at] of [[-0.75, 1, 0], [0.75, 0.985, 0.011]]) { const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(chain(out, { v: 0.6 * v, pan }).g); s.start(ctx.currentTime + at); s.stop(ctx.currentTime + secs); }
     } catch { /* as above */ }
   },
   // Everything here, down to k. Whatever's playing already goes with it.
@@ -214,7 +222,7 @@ export const snd = {
     } catch { /* as above */ }
   },
   // Worked out ahead, so nothing hitches when it's needed.
-  ready(...names) { if (names.includes('snow')) loadSteps(); const out = sfx.out(); if (out) for (const n of names) { try { buffer(out.ctx, n, n === 'scream' ? 2.4 : undefined); } catch { /* as above */ } } },
+  ready(...names) { for (const n of names) if (RECORDED[n]) load(n); const out = sfx.out(); if (out) for (const n of names) { try { buffer(out.ctx, n, n === 'scream' ? 2.4 : undefined); } catch { /* as above */ } } },
   names: Object.keys(MAKE),
   render: (name, sr = 22050, secs = 2.4) => (name === 'scream' ? scream(sr, secs) : (() => { const [len, make] = MAKE[name]; const n = Math.floor(sr * len); const f = make(sr); return Float32Array.from({ length: n }, (_, i) => f(i / sr, i, n)); })()),
 };

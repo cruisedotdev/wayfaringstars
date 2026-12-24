@@ -2,11 +2,11 @@
 // fog that catches the light, and then turned into black and white dots, the same as the pictures.
 //
 //   const G = create3d(canvas)          null when WebGL can't be had
-//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint } · geometry stays on the card
+//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
-//   G.fx                                { smear, shatter, tear, wobble, dim }: how it breaks
+//   G.fx                                { smear, shatter, tear, wobble, dim, bulge }: how it breaks
 //   G.dispose()
 //
 // A place (places.js) is { items, walls, ground(x, z), lights, env }.
@@ -34,8 +34,8 @@ export class Mesh {
       n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       const k = Math.hypot(...n) || 1; n = [n[0] / k, n[1] / k, n[2] / k];
     }
-    const s = Array.isArray(sh) ? sh : [sh, sh, sh];
-    l.push(...a, ...n, ...ua, s[0], ...b, ...n, ...ub, s[1], ...c, ...n, ...uc, s[2]);
+    const s = Array.isArray(sh) ? sh : [sh, sh, sh]; const [na, nb, nc] = Array.isArray(n[0]) ? n : [n, n, n];
+    l.push(...a, ...na, ...ua, s[0], ...b, ...nb, ...ub, s[1], ...c, ...nc, ...uc, s[2]);
   }
   // a b c d go around it; the texture's laid on in meters unless uv gives [u0, v0, u1, v1].
   quad(mat, a, b, c, d, { uv = null, sh = 1, off = 0 } = {}) {
@@ -71,21 +71,42 @@ export class Mesh {
       const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
       const lo = [P(sa * r, -h / 2, ca * r), P(sb * r, -h / 2, cb * r)]; const hi = [P(sb * r2, h / 2, cb * r2), P(sa * r2, h / 2, ca * r2)];
       const uv = [(i / seg) * 6.28 * r / k, 0, ((i + 1) / seg) * 6.28 * r / k, h / k];
-      this.quad(mat, lo[0], lo[1], hi[0], hi[1], { uv, sh: [sh * foot, sh * foot, sh, sh] });
+      const nn = [[sa, ca], [sb, cb]].map(([p, q]) => [2 * (m[0] * p + m[8] * q), 2 * (m[1] * p + m[9] * q), 2 * (m[2] * p + m[10] * q)]); const f = sh * foot;
+      this.tri(mat, lo[0], lo[1], hi[0], [uv[0], 0], [uv[2], 0], [uv[2], uv[3]], [f, f, sh], [nn[0], nn[1], nn[1]]); this.tri(mat, lo[0], hi[0], hi[1], [uv[0], 0], [uv[2], uv[3]], [uv[0], uv[3]], [f, sh, sh], [nn[0], nn[1], nn[0]]);
       if (inside) this.quad(mat, lo[1], lo[0], hi[1], hi[0], { uv, sh: sh * 0.4 });
       if (cap && !inside) this.tri(mat, P(0, h / 2, 0), hi[1], hi[0], [0.5, 0.5], [0.5 + sa * 0.2, 0.5 + ca * 0.2], [0.5 + sb * 0.2, 0.5 + cb * 0.2], sh);
     }
     if (solid) this.walls.push({ x, z, hw: r, hd: r, ry: 0 });
   }
+  // A skin over a row of outlines, each a ring of the same number of points, with the corners smoothed off.
+  // (A normal twice as long as it should be says so to the shader: no ink on a curve.) ends: which are closed.
+  loft(mat, rings, { sh = 1, ends = '', grain = 1 } = {}) {
+    const n = rings[0].length; const R = rings.length; const s = (this.scale[mat] || 1) / grain; const N = rings.map((r) => r.map(() => [0, 0, 0]));
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (let j = 0; j < R - 1; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n; const c = cross(sub(rings[j + 1][k], rings[j][i]), sub(rings[j + 1][i], rings[j][k])); for (const [a, b] of [[j, i], [j, k], [j + 1, i], [j + 1, k]]) for (let q = 0; q < 3; q++) N[a][b][q] += c[q]; }
+    for (const r of N) for (const v of r) { const k = 2 / (Math.hypot(...v) || 1); v[0] *= k; v[1] *= k; v[2] *= k; }
+    const shade = (j) => (Array.isArray(sh) ? sh[j] : sh); let run = 0; const at = rings.map((r, j) => { if (j) run += Math.hypot(...sub(r[0], rings[j - 1][0])) / s; return run; }); const round = [0]; { const r = rings[Math.floor(R / 2)]; for (let i = 0; i < n; i++) round.push(round[i] + Math.hypot(...sub(r[(i + 1) % n], r[i])) / s); }
+    for (let j = 0; j < R - 1; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n; const [a, b, c, d] = [rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]]; const [u0, u1, v0, v1] = [round[i], round[i + 1], at[j], at[j + 1]]; const [p, q] = [shade(j), shade(j + 1)]; this.tri(mat, a, b, c, [u0, v0], [u1, v0], [u1, v1], [p, p, q], [N[j][i], N[j][k], N[j + 1][k]]); this.tri(mat, a, c, d, [u0, v0], [u1, v1], [u0, v1], [p, q, q], [N[j][i], N[j + 1][k], N[j + 1][i]]); }
+    for (const e of ends) { const j = e === '0' ? 0 : R - 1; const r = rings[j]; const c = [0, 1, 2].map((q) => r.reduce((t, p) => t + p[q], 0) / n); for (let i = 0; i < n; i++) { const p = r[i]; const q = r[(i + 1) % n]; this.tri(mat, c, p, q, [0, 0], [(p[0] - c[0]) / s, (p[2] - c[2]) / s], [(q[0] - c[0]) / s, (q[2] - c[2]) / s], shade(j)); } }
+  }
+  // A box with its edges rounded off by r: cushions, mattresses, anything molded. puff: how much its top swells.
+  pad(mat, x, y, z, w, h, d, { ry = 0, rx = 0, rz = 0, r = 0.02, sh = 1, foot = 1, puff = 0, taper = 1, solid = false } = {}) {
+    const m = mat4.at(x, y, z, ry, rx, rz); r = Math.min(r, w / 2 - 0.001, h / 2, d / 2 - 0.001); const P = (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], m[1] * a + m[5] * b + m[9] * c + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]]; const arc = 4;
+    const ring = (inset, b, t) => { const out = []; const [hw, hd] = [(w / 2) * t, (d / 2) * t]; const q = Math.max(0.0005, r - inset); for (let c = 0; c < 4; c++) { const [sx, sz] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][c]; for (let i = 0; i < arc; i++) { const a = (c + i / (arc - 1)) * Math.PI / 2; out.push([sx * (hw - r) + Math.cos(a) * q, b, sz * (hd - r) + Math.sin(a) * q]); } } return out; };
+    const rings = []; const shades = []; const add = (inset, b) => { const k = (b + h / 2) / h; rings.push(ring(inset, b, 1 + (taper - 1) * k).map((p) => P(...p))); shades.push(sh * (foot + (1 - foot) * k)); };
+    for (let i = 0; i <= 3; i++) { const a = i / 3 * Math.PI / 2; add(r * (1 - Math.sin(a)), -h / 2 + r * (1 - Math.cos(a))); } for (let i = 0; i <= 3; i++) { const a = i / 3 * Math.PI / 2; add(r * (1 - Math.cos(a)), h / 2 - r * (1 - Math.sin(a))); }
+    if (puff) { const top = rings[rings.length - 1]; const c = P(0, h / 2, 0); for (const [k, up] of [[0.8, 0.55], [0.5, 0.88], [0.2, 1]]) { rings.push(top.map((p) => { const q = p.map((v, i) => c[i] + (v - c[i]) * k); return [q[0] + m[4] * puff * up, q[1] + m[5] * puff * up, q[2] + m[6] * puff * up]; })); shades.push(sh); } }
+    this.loft(mat, rings, { sh: shades, ends: '01' }); if (solid) this.walls.push({ x, z, hw: w / 2, hd: d / 2, ry });
+  }
   // A ridge of snow against something: soft side toward +z before turning.
   drift(mat, x, z, w, d, h, { ry = 0, y = 0, sh = 1 } = {}) {
     const m = mat4.at(x, y, z, ry); const P = (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], b + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]];
-    const nx = Math.max(3, Math.round(w / 0.7)); const prof = [[0, 1], [0.22, 0.82], [0.5, 0.42], [0.78, 0.12], [1, -0.06]];
-    const hh = (i) => h * (0.7 + 0.3 * Math.sin(i * 1.9 + x)) * Math.min(1, Math.min(i, nx - i) * 0.8 + 0.12);
-    for (let i = 0; i < nx; i++) for (let j = 0; j < prof.length - 1; j++) {
-      const X = (q) => -w / 2 + (q / nx) * w; const [z0, h0] = prof[j]; const [z1, h1] = prof[j + 1];
-      this.quad(mat, P(X(i), h1 * hh(i), z1 * d), P(X(i + 1), h1 * hh(i + 1), z1 * d), P(X(i + 1), h0 * hh(i + 1), z0 * d), P(X(i), h0 * hh(i), z0 * d), { sh, off: (x * 0.31 + i * 0.17) % 1 });
-    }
+    const nx = Math.max(6, Math.round(w / 0.3)); const nz = 7; const S = this.scale[mat] || 1; const ease = (t) => t * t * (3 - 2 * t);
+    // Highest against whatever it's lying on, and thinning out at both ends and toward the front.
+    const top = (u, v) => { const end = ease(Math.min(1, Math.min(u, 1 - u) * 3.2)); return h * end * (0.8 + 0.14 * Math.sin(u * 9 + x) + 0.08 * Math.sin(u * 23 + z)) * (1 - ease(v)) ** 1.15 - 0.05 * v - 0.02; };
+    const long = (u) => d * (0.62 + 0.38 * ease(Math.min(1, Math.min(u, 1 - u) * 3)) + 0.06 * Math.sin(u * 13 + x)); const at = (i, j) => { const [u, v] = [i / nx, j / nz]; return P(-w / 2 + u * w, top(u, v), v * long(u)); };
+    const nrm = (i, j) => { const a = at(Math.min(nx, i + 1), j); const b = at(Math.max(0, i - 1), j); const c = at(i, Math.min(nz, j + 1)); const e = at(i, Math.max(0, j - 1)); const p = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const q = [c[0] - e[0], c[1] - e[1], c[2] - e[2]]; const n = [q[1] * p[2] - q[2] * p[1], q[2] * p[0] - q[0] * p[2], q[0] * p[1] - q[1] * p[0]]; const k = 2 / (Math.hypot(...n) || 1); return n.map((v) => v * k); };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = [[i, j + 1], [i + 1, j + 1], [i + 1, j], [i, j]]; const [p, n] = [c.map((q) => at(...q)), c.map((q) => nrm(...q))]; const t = p.map((q) => [q[0] / S, (q[2] + q[1]) / S]); this.tri(mat, p[0], p[1], p[2], t[0], t[1], t[2], sh, [n[0], n[1], n[2]]); this.tri(mat, p[0], p[2], p[3], t[0], t[2], t[3], sh, [n[0], n[2], n[3]]); }
   }
   // Water that froze where it ran: low, and round only more or less.
   puddle(mat, x, y, z, r, h, { sh = 1, seed = 1 } = {}) {
@@ -138,19 +159,19 @@ void main(){
  float g=(1.-exp(-d*fogK*2.));
  S+=lamp*fogS*.2*g*scat(hand,V,d,.5)*(.2+1.5*f1*f1);
  for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;float e=length(L[i].xyz-eye);S+=C[i]*L[i].w*fogS*(.35/K[i])*exp(-e*fogK*.55)*scat(L[i].xyz,V,d,.05)*(.6+.6*f1);}
- vec3 fN=normalize(N);float id=fract(mid*.137+dot(floor(fN*1.6+.5),vec3(.231,.377,.531)));
+ vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  gl_FragColor=vec4(c*vis+S,vis>.34&&mode<3.5?.1+id*.8:0.);}`;
 // Snow in the air: every flake falls in a box that goes along with her.
 const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye;uniform float t,px;varying float d;
 void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
 const SF = `precision mediump float;varying float d;uniform float lamp;void main(){float a=lamp*.75/(1.+.05*d*d)+.16;if(d>7.5||d<.35)discard;gl_FragColor=vec4(vec3(a),1.);}`;
 const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const PF = `precision highp float;varying vec2 u;uniform sampler2D s,z;uniform vec2 r;uniform float t,tear,wobble,dim,lift,ink,hasz,curve;
+const PF = `precision highp float;varying vec2 u;uniform sampler2D s,z;uniform vec2 r;uniform float t,tear,wobble,dim,lift,ink,hasz,curve,bulge;
 float far(vec2 q){float a=texture2D(z,q).r;return .1400754/(1.0005385-a);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bay(vec2 a){return b2(.25*a)*.0625+b2(.5*a)*.25+b2(a);}
-void main(){vec2 q=u;float row=floor(q.y*r.y);
+void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c,c));if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}float row=floor(q.y*r.y);
  if(tear>0.){float b=floor(q.y*18.);float k=h(vec2(b,floor(t*6.)));if(k<tear*.6)q.x=fract(q.x+(k-.3)*tear*.9);}
  if(wobble>0.){q.x+=wobble*(.0011*sin(row*.21+t*5.)+.0006*sin(row*1.7+t*31.));if(u.y<.03)q.x+=wobble*.03*(h(vec2(row,floor(t*18.)))-.5);}
  vec4 px=texture2D(s,q);vec3 c=px.rgb;float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
@@ -330,8 +351,6 @@ export function create3d(canvas, textures) {
       it.clear = () => { n = 0; it.batches[0].count = 0; };
       return it;
     },
-    // A texture whose drawing changes (the clock).
-    redraw(name, cv) { const M = material(name); upload(M.tex, { canvas: cv, once: true }); },
     warm(sc) { for (const it of sc.items) for (const b of it.batches) material(b.mat); },
     frame(sc, now) {
       if (dead || gl.isContextLost()) return;
@@ -344,7 +363,7 @@ export function create3d(canvas, textures) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.DEPTH_TEST);
       gl.useProgram(post.p); if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
       gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.tear, F.tear); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
+      const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform1f(u.bulge, F.bulge || 0); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.tear, F.tear); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     shot(sc, w, h, { flash = 2.4 } = {}) {
@@ -359,7 +378,7 @@ export function create3d(canvas, textures) {
     dispose() { if (dead) return; dead = true; gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
   // The fog, where there's nothing else: a dome that goes along with her.
-  const dome = new Mesh(); { const R = 70; const P = (a, y) => [Math.sin(a) * R, y, Math.cos(a) * R]; for (let i = 0; i < 16; i++) { const [a, b] = [i / 16 * 6.2832, (i + 1) / 16 * 6.2832]; for (const [y0, y1] of [[-30, 0], [0, 14], [14, 60]]) dome.quad('sky', P(b, y0), P(a, y0), P(a, y1), P(b, y1)); dome.tri('sky', P(b, 60), P(a, 60), [0, 60, 0], [0, 0], [0, 0], [0, 0]); } }
+  const dome = new Mesh(); { const R = 70; const P = (a, y) => [Math.sin(a) * R, y, Math.cos(a) * R]; for (let i = 0; i < 16; i++) { const [a, b] = [i / 16 * 6.2832, (i + 1) / 16 * 6.2832]; for (const [y0, y1] of [[-30, 60]]) dome.quad('sky', P(b, y0), P(a, y0), P(a, y1), P(b, y1)); dome.tri('sky', P(b, 60), P(a, 60), [0, 60, 0], [0, 0], [0, 0], [0, 0]); } }
   sky = G.mesh(dome);
   return G;
 }

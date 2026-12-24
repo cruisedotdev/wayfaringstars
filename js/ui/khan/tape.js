@@ -8,11 +8,11 @@ import { h, clear, btn, modalOpen } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
 import { snd } from './snd.js';
-import { reel } from './walk.js';
+import { reel, BULGE } from './walk.js';
 import { knows } from './knows.js';
 import { outside } from './outside.js';
-import { wrong } from './wrong.js';
 import { stage, keys } from './nights.js';
+import { still } from './shimmer.js';
 import { CLIPS } from '../../content/paths/agnes_khan/horror/voice_index.js';
 import { LINES, DAYS, BROWSERS, SYSTEMS, CARDS } from '../../content/paths/agnes_khan/horror/tapes.js';
 
@@ -102,6 +102,23 @@ export const DYN = {
 };
 
 // ───────────────────────── the set ─────────────────────────
+// The glass bulges, so everything on it does. The pictures do it in their own shader (gl.js fx.bulge). The words
+// are pushed around by a map made here once: how far each point has to look toward the middle. Safari can't do
+// that part, and gets the shape of the screen without it.
+const NS = 'http://www.w3.org/2000/svg'; const TALL = 0.58; let map = null; // how tall the screen is for its width
+function glass() {
+  const el = document.createElementNS(NS, 'svg'); el.setAttribute('class', 'tape-defs'); el.setAttribute('aria-hidden', 'true');
+  if (!map) {
+    const [w, hh] = [192, 120]; const c = h('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); const im = g.createImageData(w, hh);
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const [a, b] = [(x + 0.5) / w * 2 - 1, (y + 0.5) / hh * 2 - 1]; const k = a * a + b * b - 1; im.data.set([128 + 127 * a * k, 128 + 127 * b * k * TALL, 128, 255], (y * w + x) * 4); }
+    g.putImageData(im, 0, 0); map = c.toDataURL();
+  }
+  el.innerHTML = `<defs><clipPath id="tapeShape" clipPathUnits="objectBoundingBox"><path d="M.036 .04Q.5 .002 .964 .04Q.981 .042 .984 .068Q1 .5 .984 .932Q.981 .958 .964 .96Q.5 .998 .036 .96Q.019 .958 .016 .932Q0 .5 .016 .068Q.019 .042 .036 .04Z"/></clipPath><filter id="tapeBulge" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage href="${map}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
+  return el;
+}
+const bends = () => !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+// Nobody can hear it: the game's sound is off, or it hasn't got any.
+const unheard = () => !sfx.out();
 function doorFigure() {
   const c = h('canvas.tape-fig', { role: 'img', 'aria-label': 'Somebody standing at a door.' });
   c.width = 120; c.height = 80;
@@ -125,6 +142,14 @@ function staticNoise() {
   return c;
 }
 
+// The bottom edge of the picture, where the heads change over: a few lines of it that never sit right.
+function headNoise() {
+  const c = h('canvas.tape-head', { 'aria-hidden': 'true' }); c.width = 260; c.height = 5; const g = c.getContext('2d');
+  const draw = () => { g.clearRect(0, 0, 260, 5); for (let y = 0; y < 5; y++) for (let x = Math.random() * 30; x < 260;) { const w = 1 + Math.random() ** 3 * 26; if (Math.random() < 0.2 + y * 0.08) { g.fillStyle = `rgba(214,226,255,${0.2 + Math.random() * 0.6})`; g.fillRect(x, y, w, 1); } x += w + Math.random() * 9; } };
+  draw(); if (!still()) { const iv = setInterval(() => { if (c.isConnected) draw(); else clearInterval(iv); }, 170); }
+  return c;
+}
+
 // How each tape starts: the crest and the jingle. It's the same recording every time, and it's in worse shape
 // every time. rate: how fast it runs · sag: how far that drops by the end · cut: seconds, and then it stops
 const OPENERS = { 1: { rate: 1, sag: 0, secs: 11.4 }, 2: { rate: 0.93, sag: 0.03, secs: 6.6, cut: true }, 3: { rate: 0.84, sag: 0.34, secs: 9 }, 4: { rate: 0, sag: 0, secs: 5 } };
@@ -140,9 +165,11 @@ export async function tapeWidget(io, spec) {
   const screen = h('div.tape-screen');
   const pic = h('div.tape-pic');
   const words = h('div.tape-words', { 'aria-live': 'polite' });
-  screen.append(pic, words);
+  const layer = h('div.tape-layer', words); const defs = glass();
+  screen.append(pic, layer, headNoise());
+  if (bends()) { const f = defs.querySelector('feDisplacementMap'); const fit = () => { const { width } = layer.getBoundingClientRect(); if (width) f.setAttribute('scale', String(Math.round(width * BULGE))); }; const ro = new ResizeObserver(fit); ro.observe(layer); layer.classList.add('bends'); setTimeout(fit, 0); }
   const state = h('span', 'PLAY ▶'); const osd = h('span', '0:00:00');
-  root.append(h('div.tape-set', screen, h('div.tape-osd', state, h('span', `TAPE ${spec.no}`), osd)));
+  root.append(defs, h('div.tape-set', h('div.tape-tube', screen), h('div.tape-osd', state, h('span', `TAPE ${spec.no}`), osd)));
 
   const alive = () => root.isConnected;
   const held = () => document.hidden || modalOpen();
@@ -179,7 +206,7 @@ export async function tapeWidget(io, spec) {
     const key = r ? JSON.stringify(r) : '';
     if (key === filmKey) return;
     // The same place, filmed a moment later: carry on from there.
-    if (film && r && film.place === r.place && film.set) { film.set({ move: 'still', figure: null, wrong: false, ...r }); filmKey = key; return; }
+    if (film && r && film.place === r.place && film.set) { film.set({ move: 'still', figure: null, ...r }); filmKey = key; return; }
     film?.stop(); film = null; filmKey = key; clear(pic);
     if (!r) return;
     const cv = h('canvas.tape-cv', { role: 'img', 'aria-label': r.figure ? 'Somebody’s standing at a door.' : 'A dark place with nobody in it.' });
@@ -188,6 +215,9 @@ export async function tapeWidget(io, spec) {
     if (f) { film = f; film.place = r.place; film.start(); } else { clear(pic); if (r.figure || r.place === 'door') pic.append(doorFigure()); }
   };
 
+  // What she's saying, for somebody who can't hear that it isn't what's written.
+  const heard = (id) => { if (LINES[id]?.heard && unheard()) words.append(h('div.tape-heard', `Her voice: ${LINES[id].heard}`)); };
+
   // The question: she reads it and both answers, then there's a line running out.
   const ask = async (p) => {
     let got = null;
@@ -195,7 +225,7 @@ export async function tapeWidget(io, spec) {
     const onKey = (e) => { if (modalOpen() || e.repeat || !['1', '2'].includes(e.key)) return; e.preventDefault(); list[e.key - 1].click(); };
     document.addEventListener('keydown', onKey);
     const fill = h('i'); const bar = h('div.tape-time', { 'aria-hidden': 'true' }, fill);
-    words.append(h('div.tape-t', LINES[p.v].t), h('div.tape-as', list), bar);
+    words.append(h('div.tape-t', LINES[p.v].t), h('div.tape-as', list), bar); heard(p.v);
     const done = () => got != null;
     const began = performance.now();
     for (const [i, id] of [p.v, p.a, p.b].entries()) {
@@ -223,17 +253,16 @@ export async function tapeWidget(io, spec) {
       return;
     }
     const ok = got === p.right;
-    if (ok && !p.wrong) st.right += 1;
+    if (ok) st.right += 1;
     const line = ok ? p.yes || 'ok' : p.no || 'no';
-    sfx.play(ok ? 'checkOk' : 'checkFail');
-    words.append(h('div.tape-card.small', LINES[line].t));
+    sfx.play(ok !== !!p.theirs ? 'checkOk' : 'checkFail');
+    words.append(h('div.tape-card.small', LINES[line].t)); heard(line);
     await speak([line]);
     await wait(0.5);
   };
 
   const page = async (p) => {
     clear(words);
-    screen.classList.toggle('wrong', !!p.wrong);
     // Nobody's in the picture, and somebody's right next to the microphone.
     if (p.breath) {
       show(p.reel); drone.cut(); const say = h('div.tape-t', '(breathing)'); words.append(say);
@@ -243,20 +272,19 @@ export async function tapeWidget(io, spec) {
     if (p.static) {
       show(null);
       if (gentle()) return true;
-      pic.append(staticNoise()); snd.play('glitch', { v: 0.7 });
+      pic.append(staticNoise()); snd.play('glitch', { v: p.static > 1000 ? 0.7 : 0.35 });
       const ok = await wait(p.static / 1000); clear(pic); filmKey = '';
       return ok;
     }
     // Titles and questions are on the blue. Between those, whatever was being filmed stays up.
     if (p.reel || p.card || p.q) show(p.reel || null);
-    if (p.wrong) drone.sag(-420, 2.4);
     if (p.q) { await ask(p); return true; }
     const d = p.dyn ? DYN[p.dyn](st) : null;
     if (p.dyn && !d) return true;
     const id = p.again && seen ? p.again : p.v;
     if (p.card) { words.append(h('div.tape-card', p.card), ...(p.sub ? [h('div.tape-sub', p.sub)] : [])); }
     else words.append(h('div.tape-t', d ? d.t : p.t && id === p.v ? p.t : LINES[id].t));
-    if (p.wrong && !gentle()) wrong.text(words, 1600, 0.12);
+    if (id) heard(id);
     const ok = d ? await speak(d.ids) : await speak([id], { cut: p.cut || 1 });
     if (!ok) return false;
     if (p.cut) return true;

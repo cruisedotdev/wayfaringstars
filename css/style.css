@@ -969,8 +969,16 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .kh-w { max-width: 1000px; margin: 0 auto; padding: 18px; }
 .kh-w.empty { max-width: none; padding: 0; }
 .tape-set { border: 1px solid var(--line); padding: 14px; background: #050505; }
-.tape-screen { min-height: min(54vh, 430px); background: #0b1230; color: #cdd6ea; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 26px; position: relative; overflow: hidden; }
-.tape-screen.wrong { background: #1d0b12; color: #e6cfd0; }
+/* An old tube: it comes out in the middle, it's blue, it glows on the wall around it, and it's got its lines. */
+.tape-defs { position: absolute; width: 0; height: 0; }
+.tape-tube { position: relative; }
+.tape-tube::before { content: ''; position: absolute; inset: 3.5% 2%; border-radius: 40px; box-shadow: 0 0 34px 8px #3f62e699, 0 0 110px 30px #2343c455; }
+.tape-screen { min-height: min(54vh, 430px); background: radial-gradient(ellipse 75% 80% at 50% 46%, #2b49d2 0%, #1c33a6 38%, #101f70 72%, #070e38 100%); clip-path: url(#tapeShape); color: #e3eaff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 26px; position: relative; overflow: hidden; }
+.tape-screen::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse 60% 34% at 42% 10%, #ffffff17, transparent 70%), radial-gradient(ellipse 72% 74% at 50% 50%, transparent 52%, #00041399 88%, #000208e6 100%), repeating-linear-gradient(to bottom, #00000038 0 1px, transparent 1px 3px); }
+.tape-layer { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 5%; }
+.tape-layer.bends { filter: url(#tapeBulge); }
+.tape-head { position: absolute; left: 0; bottom: 3.2%; width: 100%; height: 12px; z-index: 3; opacity: .6; pointer-events: none; image-rendering: pixelated; }
+.tape-heard { font-family: var(--pixel); font-size: 17px; line-height: 1.2; opacity: .75; max-width: 46em; }
 .tape-card { font-family: var(--pixel); font-size: clamp(30px, 5.2vw, 52px); line-height: 1; letter-spacing: 2px; }
 .tape-sub { font-family: var(--pixel); font-size: 23px; }
 .tape-t { font-family: var(--pixel); font-size: clamp(21px, 2.6vw, 28px); line-height: 1.25; max-width: 34em; }
@@ -1012,14 +1020,17 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .tape-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .tape-pic .tape-cv { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
 .tape-words { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.tape-pic:not(:empty) + .tape-words { margin-top: auto; padding: 60px 16px 16px; background: linear-gradient(transparent, #000c 45%); text-shadow: 0 0 4px #000, 0 2px 0 #000; }
-.tape-pic:not(:empty) + .tape-words:empty { padding: 0; background: none; }
+.tape-pic:not(:empty) + .tape-layer { justify-content: flex-end; padding: 0 0 5%; }
+.tape-pic:not(:empty) + .tape-layer .tape-words { padding: 60px 8% 16px; background: linear-gradient(transparent, #000c 45%); text-shadow: 0 0 4px #000, 0 2px 0 #000, 2px 0 1px #6a7dff77, -2px 0 1px #4fd2ff55; }
+.tape-pic:not(:empty) + .tape-layer .tape-words:empty { padding: 0; background: none; }
+.tape-words { text-shadow: 0 0 7px #a9c0ffcc, 0 0 22px #6f92ff99, 2px 0 1px #7a6bff88, -2px 0 1px #4fd2ff66; }
 .tape-card.small { font-size: clamp(26px, 4vw, 38px); }
 .tape-a.said { border-color: #fff; background: #ffffff1c; }
-.tape-as .btn { background: #04081a; }
+.tape-as .btn { background: #0a1450; text-shadow: inherit; }
 .tape-took { font-family: var(--pixel); font-size: 22px; border: 1px solid #fff; padding: 8px 12px; background: #dfe4ee; color: #0b1230; text-shadow: none; }
 .tape-time { width: min(620px, 100%); height: 4px; background: #ffffff22; z-index: 1; }
 .tape-time i { display: block; height: 100%; width: 0; background: #cdd6ea; margin-left: auto; }
+.tape-screen.off .tape-head { display: none; }
 .tape-screen.off { background: #000; transition: background .5s; }
 .tape-screen.off::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #dfe4ee; animation: tapeOff .45s ease-in forwards; }
 @keyframes tapeOff { to { left: 50%; right: 50%; opacity: 0; } }
@@ -1111,6 +1122,21 @@ body.kw-hang * { animation-play-state: paused !important; transition: none !impo
 .k3-btns.off { display: none; }
 .k3-btns [hidden] { display: none; }
 /* The picture's in her hand, down on the right. */
+/* What the camera sees: corners, and they close in on what she's been sent for. */
+.k3-finder { position: absolute; left: 50%; top: 46%; width: min(56vh, 70%); aspect-ratio: 4 / 3; transform: translate(-50%, -50%) scale(1.14); opacity: 0; transition: opacity .5s, transform .4s ease-out; pointer-events: none; z-index: 2; color: #8a8a8a; }
+.k3-finder.near { opacity: .7; }
+.k3-finder.on { opacity: 1; color: #fff; transform: translate(-50%, -50%) scale(1); }
+.k3-finder i { position: absolute; width: 34px; height: 34px; border: solid currentColor; border-width: 3px 0 0 3px; left: 0; top: 0; }
+.k3-finder i:nth-child(2) { left: auto; right: 0; transform: scaleX(-1); }
+.k3-finder i:nth-child(3) { top: auto; bottom: 0; transform: scaleY(-1); }
+.k3-finder i:nth-child(4) { left: auto; right: 0; top: auto; bottom: 0; transform: scale(-1); }
+.holding .k3-finder { opacity: 0; }
+.k3w.k3-now::after { transition: none; }
+.k3-call { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); width: min(760px, calc(100% - 40px)); text-align: center; font-size: 22px; line-height: 1.25; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 3; }
+.k3-call.on { opacity: 1; }
+.k3-call span { background: #000; color: #d8d8d8; padding: 2px 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.k3-time { position: absolute; right: 16px; top: 10px; font-size: 34px; line-height: 1; color: var(--hi); background: #000; padding: 2px 8px; z-index: 3; }
+.k3-time:empty, .k3-time[hidden] { display: none; }
 .k3-photo { position: absolute; right: 5%; bottom: 0; width: min(330px, 42%); padding: 10px 10px 40px; background: #b9b9b9; transform: translateY(106%); transition: transform .5s ease-out; pointer-events: none; z-index: 5; }
 .holding .k3-photo { transform: translateY(26px); }
 .holding .k3-btns { display: none; }

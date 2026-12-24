@@ -8,10 +8,11 @@ import { drone } from './drone.js';
 import { snd } from './snd.js';
 import { shimmer, still } from './shimmer.js';
 import { picture, photo, W as PW, H as PH } from './picture.js';
+import { runWidget } from './run.js';
 import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
 import { tapeWidget, voice } from './tape.js';
 import { walkWidget, pictureWidget, churchShot } from './walk.js';
-import { tapeRoomWidget, corridorWidget, boxWidget, doorWidget, labels } from './rooms.js';
+import { tapeRoomWidget, corridorWidget, seatWidget, boxWidget, doorWidget, labels, CALL } from './rooms.js';
 import { ready3d } from './view.js';
 import { outside } from './outside.js';
 import { knows } from './knows.js';
@@ -134,7 +135,7 @@ function quotaWidget(io, spec) {
 // ───────────────────────── the village ─────────────────────────
 const DIR = { n: [0, -1, 'North'], w: [-1, 0, 'West'], e: [1, 0, 'East'], s: [0, 1, 'South'] };
 const HINT = {
-  pump: ['Something’s creaking', 'a handle, going up and down'], house: ['There’s a light', 'a small one, low down'], church: ['You’re being pulled', 'by the sleeve'],
+  pump: ['Something’s clanking', 'an iron handle, going up and down'], house: ['There’s a light', 'a small one, low down'], church: ['You’re being pulled', 'by the sleeve'],
 };
 function villageWidget(io, spec) {
   return new Promise((resolve) => {
@@ -262,16 +263,26 @@ function roomText(io, spec) {
   });
 }
 const HALL = [
-  'It’s the corridor.', 'It’s the corridor. All the shoes have been turned around to face it.', 'It’s the corridor. Every one of the doors is 214, and somebody’s left the phone off the hook.',
+  'It’s the corridor.', 'It’s the corridor. All the shoes have been turned around, and the payphone’s ringing.', 'It’s the corridor. Somebody’s left the phone off the hook.',
   'It’s the corridor. The lights are out, and the shoes are in a line down the middle. There’s snow at the end.', 'It’s the corridor. All the doors are open. There’s somebody at the far end, and then the lights go out and there isn’t.',
-  'It’s the corridor. There aren’t any doors. There’s somebody standing halfway down it, and you have to go past them.', 'It’s the corridor. There’s somebody in every doorway, and you can’t hear your own feet.', 'It isn’t the corridor. The walls have been on fire. There’s a church door at the end with IN 3 DAYS on it in chalk.',
+  'It’s the corridor. There aren’t any doors. There’s somebody standing halfway down it, and you have to go past them.', 'It’s the corridor. There’s somebody in every doorway, and you can’t hear your own feet.', 'It isn’t the corridor. The walls have been on fire. There’s a church door at the end, with a bar across it.',
 ];
 function hallText(io) {
   return new Promise((resolve) => {
     const root = stage(io, 'room'); let n = 0; const p = h('p', HALL[0]);
-    const go = btn('WALK TO THE END', () => { n += 1; if (n >= HALL.length) { clear(io.stage); resolve(null); return; } snd.play(n > 3 ? 'snow' : 'floor'); if (n >= 5) drone.cut(); p.textContent = HALL[n]; }, { cls: 'pixel' });
-    root.append(win('THE CORRIDOR', [h('div.kh-say', { 'aria-live': 'polite' }, p), h('div.actions', go)]));
+    const say = h('div.kh-say', { 'aria-live': 'polite' }, p);
+    // The wool shop (rooms.js CALL), a line at a time.
+    let c = 0; const call = btn('PICK IT UP', () => { if (c >= CALL.length) return; const l = CALL[c++]; if (c === 1) { clear(say); snd.play('key', { v: 0.9, rate: 0.7 }); } say.append(h('p', l)); call.textContent = 'KEEP LISTENING'; if (c >= CALL.length) { say.append(h('p', 'The line goes dead.')); snd.play('switch', { v: 0.9 }); call.hidden = true; } }, { cls: 'pixel' }); call.hidden = true;
+    const go = btn('WALK TO THE END', () => { n += 1; call.hidden = n !== 1; if (n === 1) snd.play('bells', { v: 0.6 }); clear(say); say.append(p); if (n >= HALL.length) { clear(io.stage); resolve(null); return; } snd.play(n > 3 ? 'snow' : 'floor'); if (n >= 5) drone.cut(); p.textContent = HALL[n]; }, { cls: 'pixel' });
+    root.append(win('THE CORRIDOR', [say, h('div.actions', call, go)]));
   });
+}
+
+// Without WebGL: her seat, in words.
+async function seatText(io) {
+  const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }, h('p', 'It’s still in your seat.')); root.append(win('THE CANTEEN', [say]));
+  for (const [b, l] of [['GO OVER TO IT', 'It’s got your tray.'], ['CONTINUE', null]]) { await io.waitAdvance(b, true); if (!root.isConnected) return null; if (l) say.append(h('p', l)); }
+  clear(io.stage); return null;
 }
 
 // ───────────────────────── the door ─────────────────────────
@@ -293,7 +304,7 @@ function doorText(io, spec) {
 
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
 export const HORROR_WIDGETS = {
-  tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: raceWidget, mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), corridor: flat(corridorWidget, hallText),
+  tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), corridor: flat(corridorWidget, hallText), seat: flat(seatWidget, seatText),
   village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
 };
