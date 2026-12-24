@@ -78,7 +78,7 @@ export const RUNS = [
   ] },
   { name: 'war', seed: 75011, bot: { strong: true, oath: 'luft', god: 'darley' }, guard: true, war: true, saves: [
     { file: '22-war-start', note: 'The Holy War, first turn: the war map. Pick a place, and give one order a turn.', when: (s) => s.flags.war && s.kh.war },
-    { file: '23-war-the-judging', note: 'Three months in. The first of the people closest to you is waiting to be judged. Go to her.', when: (s) => s.flags.war && from(s, 2005, 0) },
+    { file: '23-war-the-judging', note: 'January 2005. One of the people closest to you is waiting to be judged. Go to her.', when: (s) => s.flags.war && from(s, 2005, 0) },
     { file: '24-war-one-house-left', note: 'Three of the four houses have fallen, and the last one’s ready. Strike.', when: (s) => s.flags.war && from(s, 2005, 4),
       tweak: (s) => { const w = s.kh.war; for (const h of ['agnes', 'tracen', 'versailles']) { w.falls[h] = s.absTurn - 1; s.flags[`fell_${h}`] = true; } delete w.falls.bayern; delete s.flags.fell_bayern; w.faith.bavaria = 80; w.at = 'bavaria'; w.danger = 20; s.flags.warFell = 3; } },
     { file: '25-war-high-danger', note: 'They’re at the door (danger 96). One more loud order and it’s over, unless you hide.', when: (s) => s.flags.war && from(s, 2005, 3), tweak: (s) => { s.kh.war.danger = 96; s.flags.warDanger = 96; } },
@@ -128,6 +128,13 @@ async function play(run) {
       // Late enough in the run for the last-day saves, without a canon ending in the way.
       const o = s.flags.oath;
       if (o && run.hold && !run.hold(s)) { const p = push(s, o, {}); p.drive = Math.min(p.drive, 0.1); }
+    }
+    // The war's run: Darley's sure of her by August 2004, her rival isn't first before that, and nobody
+    // catches her (or wins it) before the saves are made.
+    if (run.war && s.time.phase !== 'pre') {
+      if (from(s, 2004, 14) && !s.flags.war) s.m.gDarley = 100;
+      if (s.flags.oath && !s.flags.war) { const p = push(s, s.flags.oath, {}); p.drive = Math.min(p.drive, 0.12); }
+      if (s.flags.war && s.kh.war) { s.kh.war.danger = Math.min(s.kh.war.danger, 55); s.kh.war.faith.bavaria = Math.min(s.kh.war.faith.bavaria, 50); }
     }
     const start = s.time.step === 'start' || s.time.phase === 'pre' || s.flags.war || s.flags.horror;
     for (const sv of [...todo]) {

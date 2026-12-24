@@ -36,6 +36,10 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 19-2004-12-graduation | E·DEC 2004 | Early December 2004: the last weeks, graduation, and where you go after it. | oath flora #28, Heresy 9 |
 | 20-expelled | L·JUL 2004 | What you did to people has a file with your name on it. This turn, the Director. Then expulsion, and the church. | oath flight #9, Heresy 21 |
 | 21-one-win-from-no1 | E·NOV 2004 | Your rival’s number 2 in the world, and she’s racing. The next good result ends the run (Canon). | oath flight #2, Heresy 17 |
+| 22-war-start | L·AUG 2004 | The Holy War, first turn: the war map. Pick a place, and give one order a turn. | oath luft #6, Heresy 15, war, danger 6 |
+| 23-war-the-judging | E·JAN 2005 | January 2005. One of the people closest to you is waiting to be judged. Go to her. | oath luft #6, Heresy 10, war, danger 55 |
+| 24-war-one-house-left | E·MAR 2005 | Three of the four houses have fallen, and the last one’s ready. Strike. | oath luft #6, Heresy 14, war, danger 20 |
+| 25-war-high-danger | L·FEB 2005 | They’re at the door (danger 96). One more loud order and it’s over, unless you hide. | oath luft #6, Heresy 7, war, danger 96 |
 | 26-heresy-warning | L·FEB 2004 | Heresy at 85: the last warning, this turn. | oath caviar #21, Heresy 86 |
 | 27-heresy-95 | E·MAR 2004 | Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t. | oath caviar #15, Heresy 95 |
 | 28-horror-act-1 | L·MAR 2004 | The horror, night one of ten. Lüft, Flora and Flight love you (bond 80), so somebody could come for you. | oath caviar #21, Heresy 100, night 1 |
