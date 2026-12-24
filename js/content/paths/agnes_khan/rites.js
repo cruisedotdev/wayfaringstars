@@ -91,7 +91,9 @@ export function churchBeats(ctx, CHURCH) {
   const f = s.flags;
   const pay = () => Math.round((game.rng.int(24, 38) * 1000 * moneyScale(game)) / 1000) * 1000;
   const count = (x) => { k.church[x] += 1; f[`church_${x}`] = k.church[x]; };
-  const scene = (what) => [nest(game, `church:${what}`) || textOf(pickFresh(game, `church.${what}`, CHURCH[what], ctx))];
+  // The longer scenes turn up between the short ones, not all at once at the start.
+  const long = (what) => (k.church[what] > 1 && game.rng.next() < 0.55 ? nest(game, `church:${what}`) : null);
+  const scene = (what) => [long(what) || textOf(pickFresh(game, `church.${what}`, CHURCH[what], ctx))];
   const gods = (n) => Object.fromEntries(GODS.map((g) => [GOD[g].m, n]));
   return [
     textOf(pickFresh(game, 'church.open', CHURCH.open, ctx)),
@@ -114,10 +116,12 @@ function offering(game) {
   return { choice: [
     { text: 'Milk and mandarins', hint: fmtMoney(2000), req: { money: { gte: 2000 } }, do: { m: { money: -2000, heresy: -3 } }, then: [{ choice: give(1.2), prompt: 'For whom?' }] },
     { text: 'Everything you earned this week', hint: fmtMoney(30000), req: { money: { gte: 30000 } }, do: { m: { money: -30000, heresy: -6 } }, then: [{ choice: give(2.4), prompt: 'For whom?' }] },
-    { text: 'Milk, and a little of your own blood', hint: 'Energy −15', req: { meter: 'energy', gte: 30 }, do: { m: { energy: -15, heresy: -6 }, add: { blood: 1 } }, then: [{ choice: give(2.8), prompt: 'For whom?' }] },
+    { text: 'Milk, and a little of your own blood', hint: 'Energy −15', hide: true, req: { all: [{ notFlag: 'chu_stopped' }, { meter: 'energy', gte: 30 }] }, do: { m: { energy: -15, heresy: -6 }, add: { blood: 1 } }, then: [{ choice: give(2.8), prompt: 'For whom?' }] },
   ] };
 }
 
+// Once the priestess has made her promise, it's one night a month (church.js khan.church.stop).
+export const vigilAllowed = (game) => game.state.flags.chu_stopped !== 'vigil' || !kh(game).vigils.some((t) => game.state.absTurn - t < 2);
 // ── the vigil (an evening; no dream) ──
 export function vigilBeats(ctx, CHURCH) {
   const game = ctx.game;
@@ -126,7 +130,7 @@ export function vigilBeats(ctx, CHURCH) {
   s.flags.vigilRun = kh(game).vigils.length;
   const over = s.flags.vigilRun >= 3;
   return [
-    nest(game, 'vigil') || textOf(pickFresh(game, 'vigil', CHURCH.vigil, ctx)),
+    (over || (kh(game).vigils.length && game.rng.next() < 0.55) ? nest(game, 'vigil') : null) || textOf(pickFresh(game, 'vigil', CHURCH.vigil, ctx)),
     { do: { m: { heresy: -7, energy: over ? -30 : -18, stress: over ? 8 : 3, gDarley: 1, gGodolphin: 1, gByerley: 1.8 } } },
   ];
 }

@@ -66,6 +66,7 @@ const RACEDAY = Object.assign({}, ...PARTS.map((p) => p.raceday || {}));
 const RITES = [
   { id: 'khan.dream', title: '', card: false, kind: 'dream', beats: (ctx) => [() => R.dreamBeats(ctx, DREAM)] },
   { id: 'khan.church', title: 'THE CHURCH IN FUCHŪ', card: false, kind: 'action', beats: (ctx) => [() => R.churchBeats(ctx, CHURCH)] },
+  { id: 'khan.hill', title: 'THE STONES ON THE HILL', card: false, kind: 'action', beats: (ctx) => [() => R.churchBeats(ctx, CHURCH)] },
   { id: 'khan.vigil', title: 'VIGIL', card: false, beats: (ctx) => [() => R.vigilBeats(ctx, CHURCH)] },
   { id: 'khan.push', title: 'PUSH', card: false, kind: 'action', beats: (ctx) => [() => R.pushBeats(ctx, PUSH)] },
   // Before a race she's in too: one thing you can do to her.
@@ -211,7 +212,7 @@ export default {
   onEejee: E.onEejee,
   humBed: (game) => (game.state.flags.horror ? null : game.state.flags.war ? 'war' : (game.state.flags.dreams || 0) >= 1 ? 'hum' : null),
   eveningOptions: [
-    { id: 'vigil', label: 'Keep vigil', desc: 'Heresy way down. Tiring, and you won’t dream.', when: { flag: 'churchFound' }, req: { meter: 'energy', gte: 15 }, event: 'khan.vigil' },
+    { id: 'vigil', label: 'Keep vigil', desc: 'Heresy way down. Tiring, and you won’t dream.', when: { flag: 'churchFound' }, req: { all: [{ meter: 'energy', gte: 15 }, { fn: (ctx) => R.vigilAllowed(ctx.game) }] }, reason: 'Too tired, or you promised the priestess one a month.', event: 'khan.vigil' },
     ...all('eveningOptions'),
   ],
   // Whole turns of their own.
@@ -309,7 +310,8 @@ export default {
   endings: ENDINGS,
   actions: [
     { id: 'push', label: 'Push her', title: 'PUSH', desc: 'Make her hate you. It makes her faster, and wears her down.', hide: true, req: { fn: (ctx) => !!M.target(ctx.game) }, event: 'khan.push' },
-    { id: 'church', label: 'The Church', title: 'CHURCH', desc: 'Pray, work, offer or preach.', hide: true, req: { flag: 'churchFound' }, event: 'khan.church' },
+    { id: 'church', label: 'The Church', title: 'CHURCH', desc: 'Pray, work, offer or preach.', hide: true, req: { all: [{ flag: 'churchFound' }, { not: steppe }] }, event: 'khan.church' },
+    { id: 'hill', label: 'The Stones', title: 'THE HILL', desc: 'Pray, work, offer or preach.', hide: true, req: { all: [{ phase: 'post' }, steppe] }, event: 'khan.hill' },
     ...all('actions'),
   ],
   ambience: () => null,

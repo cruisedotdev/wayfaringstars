@@ -14,6 +14,7 @@ const here = (game, id) => !!game.state.bonds[id]?.met && presence(game, id).her
 const train = (stat, words, extra = {}) => ({ id: `train.${stat}`, god: 'byerley', kind: 'ordinary', sel: { action: 'train', stat }, when: (g) => !g.state.injury && g.state.m.energy >= 35, words, ...extra });
 const see = (id, words, extra = {}) => ({ id: `see.${id}`, god: 'godolphin', kind: 'ordinary', sel: { action: 'social', target: id }, when: (g) => here(g, id) && !(g.path.socialGate?.[id] && id === 'zange' && !g.state.flags.zWithKhan), words, ...extra });
 
+const atChurch = (g) => !!g.state.flags.churchFound && g.state.flags.kHome !== 'steppe';
 export const COMMANDS = [
   // ── ordinary things ──
   train('speed', ['Run.', 'Eejee says run.', 'Your legs. Now.', 'She wants to see you run.']),
@@ -31,7 +32,7 @@ export const COMMANDS = [
   { id: 'rest', god: 'byerley', kind: 'ordinary', sel: { action: 'rest' }, when: (g) => g.state.m.energy < 60, words: ['Lie down.', 'The body is hers. Rest it.', 'Eejee says sleep.', 'Enough.'] },
   { id: 'out.quiet', god: 'darley', kind: 'ordinary', sel: { action: 'outing', dest: 'quiet' }, when: () => true, words: ['Outside.', 'Go where it’s green.', 'Eejee wants the wind.', 'Come and see the sky.'] },
   { id: 'out.town', god: 'darley', kind: 'ordinary', sel: { action: 'outing', dest: 'town' }, when: (g) => g.state.m.money > 15000, words: ['Go and live a little.', 'Go where the people are.', 'Eejee says town.', 'They should see you.'] },
-  { id: 'church', god: 'godolphin', kind: 'ordinary', sel: { action: 'path:church' }, when: (g) => g.state.flags.churchFound, words: ['Fuchū.', 'Come and pray.', 'Eejee tells me this is the way.', 'The candles are lit.'] },
+  { id: 'church', god: 'godolphin', kind: 'ordinary', sel: { action: 'path:church' }, when: (g) => atChurch(g), words: ['Fuchū.', 'Come and pray.', 'Eejee tells me this is the way.', 'The candles are lit.'] },
   { id: 'race', god: 'darley', kind: 'ordinary', sel: { action: 'race' }, when: (g, m) => m.raceOpen && g.state.m.energy >= 50, words: ['Run for us.', 'Today.', 'Eejee says today.', 'The gate’s open.'] },
   { id: 'eve.sleep', god: 'byerley', kind: 'ordinary', sel: { evening: 'sleep' }, when: () => true, words: ['Bed.', 'Early.', 'She’s waiting for you.', 'Close your eyes.'] },
   { id: 'eve.call', god: 'godolphin', kind: 'ordinary', sel: { evening: 'call' }, when: () => true, words: ['Call Emee.', 'She’s old. Call her.', 'Eejee says call home.', 'Now.'] },
@@ -42,8 +43,8 @@ export const COMMANDS = [
   { id: 'push.b', god: 'byerley', kind: 'cruel', weight: 16, sel: { action: 'path:push' }, when: (g) => !!target(g) && g.bond(target(g)).rivalry < 70, words: ['She’s slacking.', 'Harder.', 'Discipline her.', 'She’ll thank you.', 'Push.'], ok: 'Something behind you stands up straight. You did well.', no: 'You were told to push her, and you didn’t.' },
 
   // ── things that cost you ──
-  { id: 'vigil', god: 'byerley', kind: 'cost', weight: 12, sel: { evening: 'path:vigil' }, when: (g) => g.state.m.energy >= 30 && g.state.flags.churchFound, words: ['Stay awake for us.', 'All night.', 'On your knees.', 'Eejee says don’t sleep.'] },
-  { id: 'alms', god: 'godolphin', kind: 'cost', weight: 9, sel: { action: 'path:church' }, when: (g) => g.state.flags.churchFound && g.state.m.money >= 60000, words: ['Bring your purse.', 'It isn’t your money.', 'Give it back to us.', 'All of it?'], ok: 'You empty your purse into the box before you do anything else.', do: { m: { money: -30000 } } },
+  { id: 'vigil', god: 'byerley', kind: 'cost', weight: 12, sel: { evening: 'path:vigil' }, when: (g) => g.state.m.energy >= 30 && g.state.flags.churchFound && (g.state.flags.chu_stopped !== 'vigil' || !kh(g).vigils.some((t) => g.state.absTurn - t < 2)), words: ['Stay awake for us.', 'All night.', 'On your knees.', 'Eejee says don’t sleep.'] },
+  { id: 'alms', god: 'godolphin', kind: 'cost', weight: 9, sel: { action: 'path:church' }, when: (g) => atChurch(g) && g.state.m.money >= 60000, words: ['Bring your purse.', 'It isn’t your money.', 'Give it back to us.', 'All of it?'], ok: 'You empty your purse into the box before you do anything else.', do: { m: { money: -30000 } } },
   { id: 'fast', god: 'byerley', kind: 'cost', weight: 10, sel: { action: 'train', stat: 'willpower' }, when: (g) => g.state.m.energy >= 55, words: ['Don’t eat today.', 'Empty is clean.', 'Hold it.', 'Eejee says you don’t need it.'], ok: 'You trained on nothing but water. Your hands shake until dark, and the light doesn’t leave you once.', do: { m: { energy: -14, stress: 3 }, stats: { willpower: 8 } } },
   { id: 'cold', god: 'darley', kind: 'cost', weight: 8, sel: { action: 'outing', dest: 'quiet' }, when: (g) => [0, 1, 2, 11].includes(Math.floor(g.state.time.turn / 2)), words: ['Leave your coat.', 'Feel it.', 'The steppe was colder.', 'Eejee says go as you are.'], ok: 'You leave your coat on the hook and walk until you can’t feel your ears.', do: { m: { energy: -10, stress: 2 } } },
 

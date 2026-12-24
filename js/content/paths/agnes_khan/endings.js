@@ -397,6 +397,7 @@ export const ENDINGS = [
       'eejee: ...',
       'They’re furious with you, and they’re right. You’re furious, too.',
       '--',
+      { if: { flag: 'kHome', eq: 'steppe' }, then: ['You told your grandmother that you’d left something in Japan. She packed you two days of food for the train and the plane.', '--'] },
       'The church in Fuchū closes at nine. You know where the priestess keeps the key, because you’re the one who labeled the hook.',
       'The stove’s nearly out. You sweep the floor. You straighten the nine chairs. You wash the bowl and dry it and put it back, and you beat the rug and lay it flat again.',
       'You’ve got nothing left to give them that’s worth anything. You’ve thought about it very carefully, the way that you think about everything, and you’ve found one thing.',
