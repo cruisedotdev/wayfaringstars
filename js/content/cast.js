@@ -354,6 +354,7 @@ export const CAST = {
 
   // ───────────────────────── generic voices ─────────────────────────
   voice: { name: '???', short: '???', color: '#8a8a8a', noSocial: true },
+  bar: { name: '██████', short: '██████', color: '#8a8a8a', noSocial: true }, // the horror: a friend who’s been given away
   whisper1: { name: 'A squire', short: 'SQUIRE', color: '#9a9a9a', noSocial: true },
   whisper2: { name: 'Another squire', short: 'SQUIRE', color: '#8a8a8a', noSocial: true },
   announcer: { name: 'Announcer', short: 'PA', color: '#ffffff', noSocial: true },

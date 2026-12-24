@@ -10,11 +10,14 @@ export const season = (ctx) => { const t = ctx.game.state.time.turn; return t < 
 const flag = (ctx, k) => ctx.game.state.flags[k];
 // Where she sleeps these days. (From the steppe she goes back to Fuchū on the first night, so that the
 // ones who'd come looking for her can get to her door.)
-function home(ctx) {
+export function home(ctx) {
   const f = ctx.game.state.flags;
-  if (f.kHome === 'church' || f.kHome === 'steppe' || f.expelled) return { tv: 'The priestess keeps a small television in the kitchen for the weather. It’s on already, with the sound down.', wash: 'You sleep on the bench by the stove with your boots on.', who: 'priestess', door: 'the church door', out: 'on the step outside' };
-  return { tv: 'The common room is empty. The television’s on already, with the sound down.', wash: 'You sleep in your boots.', who: 'trainer', door: 'your door', out: 'in the corridor' };
+  if (f.kHome === 'church' || f.kHome === 'steppe' || f.expelled) return { room: 'kitchen', tv: 'The priestess’s television is on. She only keeps it for the weather.', wash: 'You sleep on the bench by the stove with your boots on.', who: 'priestess', door: 'the kitchen door' };
+  return { room: 'dorm', mine: !(f.kHome || f.dormD), tv: 'There’s a television on. You haven’t got a television.', wash: 'You sleep in your boots.', who: 'trainer', door: 'your door' };
 }
+// Getting up, and putting the tape in (ui/khan/rooms.js tapeRoomWidget). What's moved since last time is never
+// mentioned. `sees` has what she thinks of the things she looks at, by room.
+const room = (H, no, look, sees, more = {}) => ({ widget: 'room', spec: { room: H.room, look, clock: '3:10', label: `TRAINING TAPE ${no}`, sees: sees[H.room], ...more, bot: () => null } });
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
 // Every question she gets right on a tape counts toward the last night (horror_mech.js asks).
@@ -49,11 +52,18 @@ export const ACT1 = [
         'They’re angry with you.',
         'player: What shall I do? Tell me what I shall do! I will do it now!',
         'eejee: ..!',
-        'They want you to look outside.',
+        'They want you to look at the floor.',
         '--',
-        `There’s a videotape on the floor ${H.out}. It has a white label on it, and somebody has typed the label.`,
+        'There’s a videotape just inside the door. It has a white label on it, and somebody has typed the label.',
         { text: 'TRACEN ACADEMY · STUDENT SAFETY · TRAINING TAPE 1', style: 'sys' },
-        H.tv,
+        room(H, 1, { otherBed: H.mine === false ? 'made' : 'stripped' }, {
+          dorm: {
+            photo: 'You and Flora. You’re fourteen in it, and you’ve just told the man with the camera to hurry up.', letters: 'Your grandmother’s letters. You’ve read all of them this week.', shelf: 'The three of them, out of a fence post. The Third one looks furious.',
+            drum: 'You haven’t played it for nine days.', radiator: 'It clanked. It does that twice a night.', window: 'You look for the lights. They aren’t there.', card: 'It’s from your first race here.',
+            ...(H.mine ? { bed: 'Lüft’s taken her blankets down the hall. She says that you talk all night.' } : {}),
+          },
+          kitchen: { photo: 'You and Flora. You’re fourteen in it, and you’ve just told the man with the camera to hurry up.', letters: 'Your grandmother’s letters. You’ve read all of them this week.', drum: 'You haven’t played it for nine days.', stove: 'It’s nearly out.', window: 'You look for the lights. They aren’t there.', aprons: 'There are nine of them. The old women leave them here.' },
+        }, { first: H.tv, move: 'bed' }),
         tape(1, 'VISITORS AT NIGHT', TAPE1),
         { fx: 'paper', which: 'rule' },
         'The tape runs out and the screen goes blue. There’s a piece of paper folded up in the box. You put it in your pocket.',
@@ -123,7 +133,11 @@ export const ACT1 = [
         H.who === 'priestess' ? 'priestess: What?' : 'trainer: What?',
         'So she was probably real. She was crying when she left, but the tape doesn’t say anything about that.',
         '--',
-        'There’s another tape outside.',
+        'There’s another tape on the floor. You’d locked the door.',
+        room(H, 2, { otherBed: 'made', chair: 'bed', drawer: true, wet: true }, {
+          dorm: { radiator: 'It hasn’t clanked tonight.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', coat: 'Your coat. There’s a dumpling in the pocket, in a napkin.' },
+          kitchen: { stove: 'It’s gone out.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', cups: 'One of them’s yours.' },
+        }, { move: 'middle' }),
         tape(2, 'WHO WROTE THIS?', TAPE2),
         'Your keitai buzzes on the floor, and then it buzzes again.',
         `Both of the mails are from ${name}. They came at the same minute.`,
@@ -147,6 +161,10 @@ export const ACT1 = [
         `Somebody’s been putting food outside. You’ve been letting it go cold and then asking it questions.`,
         'You know how that sounds. You did it again yesterday.',
         'There’s a third tape. The label on this one has been typed by somebody who pressed much too hard.',
+        room(H, 3, { otherBed: 'somebody', chair: 'door', wardrobe: true }, {
+          dorm: { window: 'You don’t look for the lights any more.', shelf: 'You can’t tell if they’re pleased.', photo: 'You and Flora.' },
+          kitchen: { window: 'You don’t look for the lights any more.', stove: 'It’s gone out.', photo: 'You and Flora.' },
+        }, { leaves: true }),
         tape(3, 'WHAT THEY KNOW', tape3(flag(ctx, 'toldRaid'), flag(ctx, 'toldRaid') ? g.name(flag(ctx, 'toldRaid')) : null)),
         ...(who ? [
           'You’re still looking at the blue screen when somebody bangs on the door.',
@@ -282,7 +300,7 @@ export const ACT1 = [
         'You’re on the floor in front of the television, and it’s gone blue again. You’ve been crying for a while, and it’s run all down your neck.',
         'So the four rules are hers, and they’re true. The correction was somebody else, using her voice.',
         ...(there ? [
-          'You run upstairs and pull your bed out from the wall. You get your arm down behind the radiator, right up to the shoulder.',
+          'You push the television out of the way and get your arm down behind the radiator, right up to the shoulder.',
           'There’s a pillowcase with nothing in it, and there’s a silver ring. It fits your thumb.',
         ] : [
           'You think about the radiator in 214. It clanked every night, twice, and Lüft used to throw her shoe at it.',

@@ -1,6 +1,6 @@
-// The horror, nights 5 to 10: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
+// The horror, nights 5 to 11: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
 // comes back, the same as it's been for years, with something changed in it each night, until it doesn't
-// need her for it.
+// need her for it. Then it's only the corridor.
 import { hor, real } from '../horror_mech.js';
 import { VOICE } from './voices.js';
 import { season, tape, night } from './act1.js';
@@ -109,7 +109,7 @@ export const ACT2 = [
           { fx: 'silence' },
           'You go past the post, and the grandstand’s all lit up, and there isn’t anybody in it.',
           { text: '1st · AGNES KHAN · 2nd · AGNES KHAN · 3rd · AGNES KHAN', style: 'sys' },
-          { fx: 'clock', text: 'The clock on the board has stopped at {t}. That’s the time right now.', alt: 'The clock on the board has stopped.', wait: true },
+          { fx: 'clock', now: 'The clock on the board has stopped at {t}. That’s the time right now.', alt: 'The clock on the board has stopped.', wait: true },
           'You always thought you’d like it more than that.',
           '--',
           ...((res?.waits || 0) >= 2 ? [
@@ -138,7 +138,7 @@ export const ACT2 = [
       ...night(7, 'You should be asleep'),
       { fx: 'hum', bed: 'empty', secs: 6 },
       'You wake up in Room 214. It’s a normal day.',
-      { fx: 'clock', text: 'Somebody has set your alarm clock. It says {t}, and it’s right. You should be asleep.', alt: 'Somebody has set your alarm clock. You should be asleep.', wait: true },
+      { fx: 'clock', now: 'Somebody has set your alarm clock. It says {t}, and it’s right. You should be asleep.', alt: 'Somebody has set your alarm clock. You should be asleep.', wait: true },
       () => academy(ctx, {
         when: 'Tracen Academy', people: ['Eejee', 'Eejee'], note: 'Good morning.', clock: true,
         // (What a mother asks. It reads differently after the ninth night.)
@@ -209,6 +209,7 @@ export const ACT2 = [
       { fx: 'hum', bed: 'empty', secs: 6 },
       'You wake up in the A/V room. You’re sitting on a chair in front of a television, and there’s already a tape in it.',
       'She only ever made three.',
+      { widget: 'room', spec: { room: 'av', look: {}, inIt: true, sees: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.', door: 'You could go. You want to see what’s on it.' }, bot: () => null } },
       tape(4, 'WHO IS THIS FOR?', TAPE4),
       'You get up, and you go and look. There’s nobody in the corridor. Somebody’s left a pen and some paper on the floor outside.',
       'eejee: ..?',
@@ -321,8 +322,28 @@ export const ACT2 = [
         '--',
         'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
         { fx: 'snd', name: 'creak', v: 0.7 },
-        'You push the door open. It isn’t the corridor.',
+        'You push the door open. It’s only the corridor.',
       ];
     },
+  },
+
+  // Eight times through, and nothing asks her anything (ui/khan/rooms.js corridorWidget). It says for itself
+  // when it isn't the corridor any more.
+  {
+    id: 'khan.hor.n11', title: 'THE ELEVENTH NIGHT', sub: 'Tracen Academy', card: true,
+    beats: () => [
+      ...night(11, 'It’s only the corridor'),
+      { fx: 'hum', bed: 'empty', secs: 6 },
+      'It’s half past three in the morning. You’ve got one boot on, and you couldn’t find the other one.',
+      'You’re going to go and tell the caretaker that it’s snowing in your room. You’re quite angry about it. You’ve worked out what you’re going to say to him.',
+      'You’ve got your hand on the door before you remember that he’s gone, too.',
+      'You go out and look for him all the same. You don’t want to be in there with it.',
+      { widget: 'corridor', spec: { bot: () => null } },
+      { fx: 'silence' },
+      'You put your hand flat on the door. The wood’s warm.',
+      'eejee: ..!',
+      'They don’t want you to touch it.',
+      'You look back the way you came. You’ve been down that corridor eight times tonight, and there’s one set of footprints in the snow.',
+    ],
   },
 ];

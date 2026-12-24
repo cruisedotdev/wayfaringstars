@@ -1,5 +1,6 @@
-// The text files that land on the player's own computer (ui/khan/horror.js, fx `paper`). Harmless, plain text,
-// and read in order they say what Eejee is before the game does. Each gives { name, text }.
+// What there is to read (ui/khan/horror.js, fx `paper`). It opens in a window that looks like some other
+// program, and only the last one, `you`, is a file that lands on the player's own computer: harmless, plain
+// text. Read in order they say what Eejee is before the game does. Each gives { name, text }.
 const page = (...lines) => `${lines.join('\r\n')}\r\n`;
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -24,12 +25,12 @@ export const FILES = {
       'He says I fuss over her. I know I do. I stand there like a hen going, have you eaten, are you hurt, put your boots on. I say it so much that I could say it in my sleep.', '',
       'Come at New Year. She’d like to see the goats.', '', 'Your daughter'),
   }),
-  // Night 12. What's been on the table.
+  // Night 13. What's been on the table. It types itself.
   names: ({ given = [] }) => ({
     name: 'names.txt',
     text: page('Thank you for these.', '', ...given, '', 'We’ll want three more tomorrow.'),
   }),
-  // Night 14. The one who's been playing.
+  // Night 15. The one who's been playing.
   you({ given = [], end = '', quiz = 0 }, knows) {
     const t = knows.time(); const u = knows.habits(); const m = Math.max(1, Math.round(u.session / 60000));
     return {

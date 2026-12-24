@@ -1,9 +1,9 @@
-// The horror, nights 11 to 14: the offerings, the village, and the door. All four nights are the last week
+// The horror, nights 12 to 15: the offerings, the village, and the door. All four nights are the last week
 // of December 2005. The narration isn't on her side any more, and by the last night it says who it is.
 import { hor, real, copyOf, offerings, give, asks, endNight, THINGS } from '../horror_mech.js';
 import { willingly } from './door.js';
 import { VOICE, EMEE_COPY } from './voices.js';
-import { night } from './act1.js';
+import { night, home } from './act1.js';
 
 // What becomes of a thing once it's been on the table.
 const TAKEN = {
@@ -36,14 +36,76 @@ const table = (need, line) => [
   },
 ];
 
-// The walk to the church, with somebody else out there. If he gets to you it starts again, and the first time
-// it costs an answer on the last night. After two of those he's gone to look somewhere else.
+// She never looked behind her: there isn't a face in the picture, and she isn't told whose it was.
+const NEVER = [
+  { fx: 'silence' },
+  'You never turned around. There was somebody there the entire time, close enough to touch your hair, and you looked at the church until your eyes watered.',
+  'You’re back in front of the door. You get the picture out of your shirt.',
+  { widget: 'picture', spec: { fire: false, bot: () => null } },
+  'There’s something in the window. You can’t tell what it is. You’d have to look at it for longer than you want to.',
+  'You turn it over and hold it face down against your chest with both arms.',
+  'You can feel it getting warm. You stand there like that until it goes cold again.',
+  'eejee: ...',
+  'They’ve let go of your sleeve.',
+  'When you turn it back over it’s only a picture of some snow.',
+  { fx: 'photo' },
+];
+// She did.
+const turned = (c) => [
+  { fx: 'cut', ms: 2000, wait: true },
+  'You’re sitting in the snow. You’ve been screaming, and your throat’s bleeding. You can taste it.',
+  'There isn’t anybody behind you now. There’s a flat place in the snow where somebody was standing, and it’s right up against yours.',
+  'The picture’s still inside your shirt, and it’s still coming up. You can feel it. It’s getting hot.',
+  { widget: 'picture', spec: { fire: true, bot: () => null } },
+  { fx: 'photo' },
+  'It’s your mother. She’s halfway out of the window.',
+  'Her hair’s on fire. Her sleeve is on fire, and she’s got the lamp off the church wall in her other hand, and she’s holding it up as high as it’ll go. Her mouth’s open.',
+  'You weren’t there for this part. You were in the box by the door with your fingers in your ears.',
+  'You could see that window from your bed. So she could see your bed from that window.',
+  'She isn’t screaming at you. She’s just seen that your house isn’t burning. That’s what that face is.',
+  '--',
+  'After that it hurt her for about an hour. Then you climbed out of the box without a mark on you, and she said what she said to you, and she meant it. People do, when they’re burning.',
+  'You told her that you’d go with her tomorrow. She’d stopped shaking, so you thought that she’d finished.',
+  'She had one breath left over. You were talking, and you missed it.',
+  ...(hor(c.game).letter ? ['So it wasn’t the mitten. She was still breathing when you took it away.'] : []),
+  'It was a question.',
+  '--',
+  'There were three lights over the roof that night. There was a red one, and a blue one, and an amber one. They’d come to see what all the noise was.',
+  'They found a little girl who’d believe anything, if it was said to her kindly.',
+  'So they reached down, and they took that last breath out of your mother’s mouth, and they put it in a light, and they gave it to you for a friend.',
+  { fx: 'eejee', side: 'left' },
+  'eejee: ..?',
+  'Are you hurt?',
+  'That’s the one. That’s what she was asking you.',
+  'eejee: ..?',
+  'Have you eaten?',
+  'eejee: ..!',
+  'Put your boots on. It’s nearly dark.',
+  'That’s all Eejee ever said to you. They couldn’t say anything else. The rest of it was the three of them up there.',
+  'player: …',
+  'player: She’s my mother.',
+  'The light gets so bright that the snow goes yellow all the way out to the road.',
+  { prompt: 'The light is very close to you.', choice: [
+    { text: '“Was it my fault?”', then: ['eejee: ..!', 'No.', 'eejee: ..!', 'No. No, no, no. They’ve been trying to tell you that for fourteen years.'] },
+    { text: '“I said I’d come tomorrow.”', then: ['eejee: ...', 'They know that you did. They heard you. It was the last thing that they ever heard.'] },
+    { text: '“Why didn’t you tell me?!”', then: ['eejee: ..?', 'eejee: ..!', 'eejee: ...', 'They did. They told you every day.'] },
+  ] },
+  { do: { fn: (c) => { hor(c.game).truth = true; } }, silent: true },
+  '--',
+  'darley: Oh, little lamb.',
+  'godolphin: You weren’t meant to look at that one, dear.',
+  'byerley: Go to bed, greenhorn. We’ll be there tomorrow.',
+];
+
+// The walk to the church, with somebody else out there, who only comes closer while Eejee's light is out. If he
+// gets to you it starts again, and the first time it costs a question on the last night. After two of those he's
+// gone to look somewhere else. Once she's got the picture, whether she turns around is up to her (`turned`).
 const church = (again) => ({
   widget: 'village',
   spec: { w: 9, h: 7, at: [4, 6], goal: [4, 1], id: 'church', name: 'The church', follow: again < 2 ? 'man' : false, close: true, again,
-    marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: (r) => ({ looks: 1, caught: again < 1 && r() < 0.3 }) },
+    marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: (r) => ({ looks: 1, caught: again < 1 && r() < 0.3, turned: r() < 0.65 }) },
   done: (c, res) => {
-    if (!res?.caught) return again ? ['You don’t see him this time. You keep looking for him all the way there.'] : [];
+    if (!res?.caught) return [...(again ? ['You didn’t see him this time. You looked for him all the way there.'] : []), ...(res?.turned ? turned(c) : NEVER)];
     const first = !hor(c.game).caught;
     hor(c.game).caught += 1;
     return [
@@ -68,9 +130,9 @@ const church = (again) => ({
 
 export const ACT3 = [
   {
-    id: 'khan.hor.n11', title: 'IN 3 DAYS', sub: '', card: true,
+    id: 'khan.hor.n12', title: 'IN 3 DAYS', sub: '', card: true,
     beats: (ctx) => [
-      ...night(11, 'It’s getting dark', 'IN 3 DAYS'),
+      ...night(12, 'It’s getting dark', 'IN 3 DAYS'),
       { fx: 'clip', line: 'Have you eaten?' },
       { fx: 'hum', bed: 'village', secs: 6 },
       'Snow.',
@@ -89,8 +151,8 @@ export const ACT3 = [
       'You look away for a second, and the table’s empty, and the cloth hasn’t moved.',
       'Then it gets dark. There isn’t a moon. They want you to go and look at the pump.',
       { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [1, 2], id: 'pump', name: 'The pump', follow: false,
-        marks: [[4, 5, 'A gatepost.'], [6, 4, 'A truck tire, with grass coming up through it.'], [2, 4, 'A battery out of a radio.'], [7, 1, 'A wall about as high as your knee.']], bot: () => ({ looks: 1 }) } },
-      'You take a picture of it, because that’s what they sent you for. It dries in your hand.',
+        marks: [[4, 5, 'A gatepost.'], [6, 4, 'A truck tire, with grass coming up through it.'], [2, 4, 'A battery out of a radio.'], [7, 1, 'A wall about as high as your knee.']], bot: () => ({ looks: 1, caught: false }) } },
+      'You’re in front of the door again, and you don’t remember walking back. The picture’s dry.',
       'It’s only the pump. Your father looked after it. There’s ice hanging off the spout as thick as your arm. There are buckets all around it, and some of them are hats.',
       'It was the only water. Everybody who wasn’t in the church ran to it, and the men had thought of that.',
       'You think of it as the night that the church burned down. You’ve never once thought about how many people lived there.',
@@ -101,12 +163,12 @@ export const ACT3 = [
   },
 
   {
-    id: 'khan.hor.n12', title: 'IN 2 DAYS', sub: '', card: true,
+    id: 'khan.hor.n13', title: 'IN 2 DAYS', sub: '', card: true,
     beats: (ctx) => {
       const g = ctx.game;
       const oath = g.state.flags.oathLost ? null : g.state.flags.oath;
       return [
-        ...night(12, 'There’s somebody behind you', 'IN 2 DAYS'),
+        ...night(13, 'There’s somebody behind you', 'IN 2 DAYS'),
         { fx: 'hum', bed: 'village', secs: 4 },
         'Snow. You’re standing in it. You’ve got no boots on.',
         { text: 'IN 2 DAYS', style: 'sys' },
@@ -125,26 +187,33 @@ export const ACT3 = [
         'They want you to go home and look in.',
         { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [7, 3], id: 'house', name: 'Your house', follow: 'child',
           marks: [[4, 5, 'A gatepost.'], [6, 5, 'A truck tire, with grass coming up through it.'], [1, 2, 'The pump.'], [5, 2, 'A bed frame.'], [8, 1, 'Somebody’s shoe.']], bot: () => ({ looks: 1 }) } },
-        'The picture takes longer to come up tonight. You blow on it.',
+        'You go in, and you wipe your feet.',
         'It’s your house. It was the last one in the row, and they ran out of gasoline. There’s a lamp on in it.',
-        'You can see your bed, and the box by the door with its lid shut. You can see the table. There’s a plate on it with a bowl turned over on top, because she always left you the last dumpling.',
+        'There’s your bed, and the box by the door with its lid shut. There’s the table, with a plate on it and a bowl turned over on top, because she always left you the last dumpling.',
         'player: I ate it. I’d already eaten it, when they… I was eating it, and she was over there, and I was…',
         'eejee: ..?',
         'player: I’m not hungry!',
         'eejee: ..?',
         'Eejee has asked you that every day for fourteen years. You’ve always thought that it was the goddesses who wanted to know.',
         { fx: 'thump', v: 0.4 },
-        'You turn the picture over, and you walk back to the door in your own footprints.',
-        'There’s a second set next to them. They’re a lot smaller than yours, and they’re running.',
-        'They stop at the box by your front door.',
+        'There are wet footprints on the floor. They’re a lot smaller than yours, and they go to the box, and they stop there.',
+        'You can hear engines.',
+        'You know what you’re supposed to do. You were told. You’re twenty years old, and you’re much too big for it.',
+        'You lift up the lid and get in, and you fit.',
+        { widget: 'box', spec: { bot: (r) => ({ found: r() < 0.4 ? 1 : 0 }) }, done: (c, res) => [
+          { fx: 'cut', ms: 1400, wait: true },
+          'You’re kneeling in the snow in front of the door with the chalk on it. Your fingers are still in your ears, and you have to pull them out one at a time. There’s blood under the nails.',
+          ...(res?.found ? ['They never found you. You were six, and you were so good at it, and they never found you. Tonight they did.'] : []),
+          'He’d said that he’d come back for you. You only got out of there because he hadn’t.',
+        ] },
       ];
     },
   },
 
   {
-    id: 'khan.hor.n13', title: 'TOMORROW', sub: '', card: true,
+    id: 'khan.hor.n14', title: 'TOMORROW', sub: '', card: true,
     beats: (ctx) => [
-      ...night(13, 'He’s looking for you', 'TOMORROW'),
+      ...night(14, 'He’s looking for you', 'TOMORROW'),
       { fx: 'silence' },
       { fx: 'buttons', mode: 'silent' },
       'It’s quiet.',
@@ -157,70 +226,17 @@ export const ACT3 = [
       'It’s Eejee who wants you to. They’ve never pulled at you before. It’s like when somebody’s got hold of your sleeve.',
       'There’s a lamp down by the road, and it isn’t Eejee. It goes from house to house, and it stops for a while at each one.',
       church(0),
-      'The picture’s coming up very slowly. It’s the back of the church. There’s the wall, and there’s the window that you could see from your bed, and it’s black in there.',
-      'There’s something in the window.',
-      { prompt: 'It isn’t finished.', choice: [
-        { text: 'Turn it over. Don’t look.', then: [
-          'You turn it over and hold it face down against your chest with both arms.',
-          'You can feel it getting warm. You stand there like that until it goes cold again.',
-          'eejee: ...',
-          'They’ve let go of your sleeve.',
-          'When you turn it back over it’s only a picture of some snow.',
-          { fx: 'photo' },
-        ] },
-        { text: 'Keep looking.', then: [
-          { widget: 'picture', spec: { id: 'close', bot: () => null } },
-          { fx: 'cut', ms: 2200, wait: true },
-          { fx: 'photo' },
-          'It’s your mother. She’s halfway out of the window.',
-          'Her hair’s on fire. Her sleeve is on fire, and she’s got the lamp off the church wall in her other hand, and she’s holding it up as high as it’ll go. Her mouth’s open.',
-          'You weren’t there for this part. You were in the box by the door with your fingers in your ears.',
-          'You could see that window from your bed. So she could see your bed from that window.',
-          'She isn’t screaming at you. She’s just seen that your house isn’t burning. That’s what that face is.',
-          '--',
-          'After that it hurt her for about an hour. Then you climbed out of the box without a mark on you, and she said what she said to you, and she meant it. People do, when they’re burning.',
-          'You told her that you’d go with her tomorrow. She’d stopped shaking, so you thought that she’d finished.',
-          'She had one breath left over. You were talking, and you missed it.',
-          ...(hor(ctx.game).letter ? ['So it wasn’t the mitten. She was still breathing when you took it away.'] : []),
-          'It was a question.',
-          '--',
-          'There were three lights over the roof that night. There was a red one, and a blue one, and an amber one. They’d come to see what all the noise was.',
-          'They found a little girl who’d believe anything, if it was said to her kindly.',
-          'So they reached down, and they took that last breath out of your mother’s mouth, and they put it in a light, and they gave it to you for a friend.',
-          { fx: 'eejee', side: 'left' },
-          'eejee: ..?',
-          'Are you hurt?',
-          'That’s the one. That’s what she was asking you.',
-          'eejee: ..?',
-          'Have you eaten?',
-          'eejee: ..!',
-          'Put your boots on. It’s nearly dark.',
-          'That’s all Eejee ever said to you. They couldn’t say anything else. The rest of it was the three of them up there.',
-          'player: …',
-          'player: She’s my mother.',
-          'The light gets so bright that the snow goes yellow all the way out to the road.',
-          { prompt: 'The light is very close to you.', choice: [
-            { text: '“Was it my fault?”', then: ['eejee: ..!', 'No.', 'eejee: ..!', 'No. No, no, no. They’ve been trying to tell you that for fourteen years.'] },
-            { text: '“I said I’d come tomorrow.”', then: ['eejee: ...', 'They know that you did. They heard you. It was the last thing that they ever heard.'] },
-            { text: '“Why didn’t you tell me?!”', then: ['eejee: ..?', 'eejee: ..!', 'eejee: ...', 'They did. They told you every day.'] },
-          ] },
-          { do: { fn: (c) => { hor(c.game).truth = true; } }, silent: true },
-          '--',
-          'darley: Oh, little lamb.',
-          'godolphin: You weren’t meant to look at that one, dear.',
-          'byerley: Go to bed, greenhorn. We’ll be there tomorrow.',
-        ] },
-      ] },
     ],
   },
 
   {
-    id: 'khan.hor.n14', title: 'TODAY', sub: 'Late December 2005', card: true,
+    id: 'khan.hor.n15', title: 'TODAY', sub: 'Late December 2005', card: true,
     beats: (ctx) => {
       const g = ctx.game;
       const H = hor(g);
       const truth = H.truth;
       const mine = real(g)[0] || null;
+      const at = home(ctx); const labels = !H.given.includes('labels');
       const toldRaid = g.state.flags.toldRaid;
       const say = (id) => {
         const d = VOICE[id].door;
@@ -240,26 +256,29 @@ export const ACT3 = [
         { id: 'met', need: 'photo', label: 'How did we meet?' },
         { id: 'village', need: 'rosary', label: 'What happened in my village?' },
         { id: 'want', need: 'drum', label: 'What do you want?' },
-      ].map((q) => ({ id: q.id, label: q.label, off: H.given.includes(q.need) ? `You gave ${THINGS[q.need].label.replace(/^Your /, 'your ').replace(/^The /, 'the ')} away.` : null }));
+        { id: 'time', label: 'What time is it?' },
+      ].map((q) => ({ id: q.id, label: q.label, off: q.need && H.given.includes(q.need) ? `You gave ${THINGS[q.need].label.replace(/^Your /, 'your ').replace(/^The /, 'the ')} away.` : null }));
       return [
-        ...night(14, 'Don’t let them in', 'TODAY'),
+        ...night(15, 'Don’t let them in', 'TODAY'),
         { fx: 'silence' },
-        'You wake up in your own room, in the dark, in your own bed.',
-        'You’re very thin. You smell awful. There’s a glass of water by the bed, and somebody has been changing it, because it’s clean.',
-        truth ? 'The light at the end of the bed is very small tonight.' : 'Eejee is at the end of the bed.',
+        at.room === 'kitchen' ? 'You wake up in the church kitchen, in the dark, on your own bench.' : 'You wake up in your own room, in the dark, in your own bed.',
+        `You’re very thin. You smell awful. There’s a glass of water by ${at.room === 'kitchen' ? 'your head' : 'the bed'}, and somebody has been changing it, because it’s clean.`,
+        truth ? 'The light at your feet is very small tonight.' : 'Eejee is at your feet.',
         'eejee: ..?',
         'You’ve been asleep for a long time, and it’s the last week of December, and it’s 2005.',
         'It’s today. We said that it would be today.',
         '~ We’ve been telling you what you do for four years. You get up at five. You pray. You find her on the outer track. Did you think that you were talking to yourself?',
         '--',
-        { fx: 'glow', color: '#ff6f6f' },
-        'We’re under the door. You can see us on the floorboards, red, and blue, and amber, and it’s warm, isn’t it? You’ve been so cold.',
+        'We’re under the door. You can see us on the floorboards. You thought that it was only the light in the corridor. It’s warm, isn’t it? You’ve been so cold.',
         { fx: 'snd', name: 'knock', n: 3 },
         'Somebody’s knocking.',
-        mine ? 'It’s more than one person. They’re all talking at the same time.' : 'It’s three people. They’re all talking at the same time.',
+        'It’s three people, and they’re all talking at the same time. You know every one of those voices.',
+        'You know that you can’t go by a voice. You had a tape about it.',
+        labels ? 'You get your label maker out of the drawer. If they want to come in, they’re going to have to write it down.' : 'If they want to come in, they’re going to have to write it down. You go to get your label maker, and you remember where it is. You tear some pages out of a notebook.',
         {
           widget: 'door',
-          spec: { secs: 240, voices: order.map((v) => ({ id: v.id, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want })), questions: Q, asks: asks(g), otherBed: H.given.includes('luft') || g.state.flags.kHome || g.state.flags.dormD || g.state.flags.expelled ? 'stripped' : 'made',
+          spec: { secs: 240, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
+            hand: !labels, stolen: !labels, room: at.room, look: { otherBed: H.given.includes('luft') || !at.mine ? 'stripped' : 'made', given: H.given }, sees: lastLook(H, at),
             bot: (r) => { const x = r(); return x < 0.45 && mine ? { open: mine } : x < 0.6 ? { open: order[0].id } : x < 0.8 ? { lights: true } : { shut: true }; } },
           done: (c, res) => (res?.lights ? LIGHTS
             : res?.open && mine && res.open === mine ? opened(c, mine, truth)
@@ -270,8 +289,21 @@ export const ACT3 = [
   },
 ];
 
+// What's left in the room on the last night.
+function lastLook(H, at) {
+  const gone = (id) => H.given.includes(id);
+  const all = {
+    photo: gone('photo') ? 'There used to be something there.' : 'You and Flora. You’re fourteen. You remember that day.',
+    letters: gone('letters') ? null : 'Your grandmother’s letters. The last one says to eat.',
+    drum: gone('drum') ? null : 'Your drum. She made it for you.',
+    shelf: 'You carved all three of us out of a fence post. It was a nice likeness.',
+    window: 'It’s snowing.', stove: 'Somebody’s lit it for you.', coat: 'Somebody’s washed your coat.',
+    bed: at.mine && gone('luft') ? 'You can’t remember who that was for.' : null,
+  };
+  return Object.fromEntries(Object.entries(all).filter(([, v]) => v));
+}
+
 const LIGHTS = [
-  'You get out of bed. Your legs won’t hold you, so you go across the floor on your hands and knees.',
   'You don’t open the door to any of them. You put your hand down flat in the light, where it comes in underneath.',
   'It’s so warm.',
   'darley: There you are.',
@@ -319,7 +351,7 @@ function opened(ctx, id, truth) {
   return [
     'You open the door.',
     'It’s her. It’s really her, and she’s out of breath.',
-    'We’re right behind her. She can’t see us. She’s standing in all three of us, and it’s only you who can see what color she is.',
+    'We’re right behind her. She can’t see us. We go all the way back down the corridor, and she’s standing right in the front of us, and she’s looking at you.',
     'byerley: Shut it.',
     { check: { stat: 'willpower', dc: 760, label: 'Look at her, and not at us' },
       pass: [

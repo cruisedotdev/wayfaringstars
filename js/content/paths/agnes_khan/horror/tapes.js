@@ -5,6 +5,7 @@
 // A page: { v: line id, t: caption (default: the line) } and any of
 //   card, sub     big type                 reel   the moving picture (ui/khan/walk.js reel)
 //   q, a, b, right  a question             wrong  them, using her voice
+//   breath        seconds of nothing but somebody breathing, over whatever's being filmed
 //   dyn           a line put together from single words (ui/khan/tape.js), about whoever's watching
 //   hold          seconds after the line   cut    it's stopped before the end
 //   again         line id for somebody who's seen this tape in an earlier career
@@ -83,7 +84,6 @@ line('3.q2a', 'Yes.', { fx: 'wrong' });
 line('3.q2b', 'No.', { fx: 'wrong' });
 line('3.good', 'Good girl.', { fx: 'wrong' });
 line('3.bad', 'No, little lamb.', { fx: 'wrong' });
-line('3.me', 'That isn’t me. I didn’t say that. Rule three’s right, it’s', { fx: 'clean' });
 line('3.z', 'Thank you, Khan. We’re nearly there.', { fx: 'wrong' });
 
 // ── 4 ──
@@ -174,9 +174,7 @@ export const tape3 = (told, name) => [
   { v: '3.h', wrong: true, reel: { place: 'door', move: 'still', figure: 'friend', wrong: true } },
   { v: '3.i', wrong: true, reel: { place: 'door', move: 'creep', figure: 'notfriend', wrong: true } },
   Q('3.q2', 'b', { wrong: true, yes: '3.good', no: '3.bad' }),
-  { static: 700 },
-  { v: '3.me', cut: 0.93, t: 'That isn’t me. I didn’t say that. Rule three’s right, it’s–' },
-  { static: 500 },
+  { breath: 21, reel: { place: 'corridor', move: 'still' } },
   { v: '3.z', card: 'THANK YOU, KHAN', sub: 'We’re nearly there.', wrong: true },
 ];
 export const TAPE4 = [
