@@ -28,7 +28,7 @@ export function pickFresh(game, key, list, ctx = game.ctx()) {
 }
 // One version of a push: a list of beats, or { when, beats } for one that needs something to be true.
 const versionOf = (x) => (x && !Array.isArray(x) && typeof x === 'object' && x.beats ? x.beats : x);
-const textOf = (x) => (typeof x === 'string' ? x : x?.text);
+const textOf = (x) => (typeof x === 'string' || Array.isArray(x) ? x : x?.text ?? x?.beats);
 
 // An event from a pool, played inside this scene (no labels or gotos in those). → beats, or null
 export function nest(game, pool, extra = {}) {
