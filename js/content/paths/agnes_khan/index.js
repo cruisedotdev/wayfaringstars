@@ -125,7 +125,13 @@ export default {
 
   // Her career's version of the shared cast.
   content: {
-    giftPrefs: { luft: { love: ['chess'], like: ['chocolate', 'tea'], dislike: [] } },
+    giftPrefs: {
+      luft: { love: ['chess'], like: ['chocolate', 'tea'], dislike: [] },
+      zange: { love: ['mandarins'], like: ['chocolate', 'tea', 'flowers'], dislike: [] },
+      reddesire: { love: ['incense'], like: ['mandarins', 'tea', 'flowers', 'chocolate'], dislike: ['newest'] },
+      priestess: { love: ['incense'], like: ['tea', 'mandarins', 'chocolate'], dislike: ['newest'] },
+      eejee: { love: ['incense'], like: ['mandarins', 'flowers'], dislike: ['newest'] },
+    },
     romanceStages: () => [
       { name: 'Nobody', sub: '' },
       { name: 'On your mind', sub: 'You’ve started praying for her by name.' },
@@ -284,7 +290,7 @@ export default {
     },
     zange: {
       thorn: (game) => !!game.state.flags.zWithKhan && game.bond('zange').bond >= 40,
-      ready: { all: [{ bond: 'zange', gte: 60 }, { flag: 'zLearnedNo' }, { flag: 'dormD' }, { calYear: { gte: 2004 } }, { turn: { gte: 16 } }, { not: { rstage: 'luft', gte: 3 } }] },
+      ready: { all: [{ bond: 'zange', gte: 60 }, { flag: 'zLearnedNo' }, { any: [{ flag: 'dormD' }, { flag: 'z_church' }] }, M.after(2004, 16), { not: { rstage: 'luft', gte: 3 } }] },
       yes: 'khan.zange.move.yes', no: 'khan.zange.move.no', cooldown: 6,
     },
   },
