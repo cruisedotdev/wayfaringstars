@@ -197,9 +197,10 @@ export const addStrain = (n, id = null) => (ctx) => {
   r.strain = clamp(r.strain + n, 0, 100);
   return [];
 };
+// In points: 8 is about a turn of being properly hated. (A fraction, 0.01, is taken as it is.)
 export const addDrive = (n, id = null) => (ctx) => {
   const who = id || oathOf(ctx.game) || target(ctx.game);
-  if (who) { const r = rivalState(ctx.game, who); r.drive = clamp(r.drive + n, 0, RIVALS[who].cap); setPush(ctx.game, who); }
+  if (who) { const r = rivalState(ctx.game, who); r.drive = clamp(r.drive + (Math.abs(n) >= 0.5 ? n / 1000 : n), 0, RIVALS[who].cap); setPush(ctx.game, who); }
   return [];
 };
 // Out of racing for some turns (a world racer): { do: { fn: hurtNpc('luft', 8) } }.
@@ -491,7 +492,8 @@ export const refuseProphecy = (ctx) => {
   return applyEffects({ m: { heresy: 25 }, bond: { eejee: -20 } }, ctx);
 };
 // path.gainScale: nothing you do brings her back.
-export const gainScale = (game, k) => (k === 'gDarley' && game.state.flags.prophecyRefused ? 0 : 1);
+// The three of them warm to her over years, not months.
+export const gainScale = (game, k) => (k === 'gDarley' && game.state.flags.prophecyRefused ? 0 : ['gDarley', 'gGodolphin', 'gByerley'].includes(k) ? 0.75 : 1);
 
 // ───────────────────────── home, and who's around ─────────────────────────
 export const together = (game, id) => (game.bond(id).rstage ?? 0) >= 3;

@@ -124,6 +124,7 @@ export default {
 
   // Her career's version of the shared cast.
   content: {
+    giftPrefs: { luft: { love: ['chess'], like: ['chocolate', 'tea'], dislike: [] } },
     romanceStages: () => [
       { name: 'Nobody', sub: '' },
       { name: 'On your mind', sub: 'You’ve started praying for her by name.' },
