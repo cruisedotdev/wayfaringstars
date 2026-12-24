@@ -51,7 +51,7 @@ if (!args.includes('--child') && JOBS > 1) {
     };
     try { await runGame(game, io); } catch (e) { console.log(`✖ seed ${seed} at ${game.dateShort()} [${game.state.time.phase}/${game.state.time.step}]: ${e.stack}`); process.exitCode = 1; continue; }
     const s = game.state;
-    const row = { seed, end: s.ending, at: game.dateShort(), abs: s.absTurn, oath: s.flags.oath, best: s.flags.oathBest ?? null, beat: ['providence', 'opera', 'manowar', 'venus', 'konig'].map((x) => s.flags[`beat_${x}`] || 0).join('/'), broke: s.flags.oathBroken || 0, y2: `${s.flags.rosebudEnd}/${s.flags.sunriseEnd}`, status: s.career.status, wins: io.stats.wins, races: io.stats.races, her: Math.round(s.m.heresy), g: [s.m.gDarley, s.m.gGodolphin, s.m.gByerley].map(Math.round), ob: s.kh?.obeyed, ig: s.kh?.ignored, trace: args.includes('--trace') ? trace : null, stats: s.stats };
+    const row = { war: s.flags.warAt != null ? `from ${2002 + Math.floor(s.flags.warAt / 24)}/${Math.floor((s.flags.warAt % 24) / 2) + 1} faith ${s.flags.warFaith} fell ${s.flags.warFell} judged ${s.flags.warJudged}` : null, seed, end: s.ending, at: game.dateShort(), abs: s.absTurn, oath: s.flags.oath, best: s.flags.oathBest ?? null, beat: ['providence', 'opera', 'manowar', 'venus', 'konig'].map((x) => s.flags[`beat_${x}`] || 0).join('/'), broke: s.flags.oathBroken || 0, y2: `${s.flags.rosebudEnd}/${s.flags.sunriseEnd}`, status: s.career.status, wins: io.stats.wins, races: io.stats.races, her: Math.round(s.m.heresy), g: [s.m.gDarley, s.m.gGodolphin, s.m.gByerley].map(Math.round), ob: s.kh?.obeyed, ig: s.kh?.ignored, trace: args.includes('--trace') ? trace : null, stats: s.stats };
     rows.push(row);
     if (args.includes('--child')) console.log(`ROW ${JSON.stringify(row)}`);
   }
@@ -61,7 +61,7 @@ if (!args.includes('--child') && JOBS > 1) {
 function report(rows) {
   rows.sort((a, b) => a.seed - b.seed);
   for (const r of rows) {
-    console.log(`${String(r.seed).padEnd(7)} ${String(r.end).padEnd(24)} ${r.at}  oath ${String(r.oath).padEnd(7)} best #${r.best}  beat ${r.beat}  broke ${r.broke}  2002 ${r.y2}  ${r.status} ${r.wins}/${r.races}  heresy ${r.her}  gods ${r.g.join('/')}  obey ${r.ob}/${r.ig}`);
+    console.log(`${String(r.seed).padEnd(7)} ${String(r.end).padEnd(24)} ${r.at}  oath ${String(r.oath).padEnd(7)} best #${r.best}  beat ${r.beat}  broke ${r.broke}  2002 ${r.y2}${r.war ? `  war ${r.war}` : ''}  ${r.status} ${r.wins}/${r.races}  heresy ${r.her}  gods ${r.g.join('/')}  obey ${r.ob}/${r.ig}`);
     if (r.trace) for (const t of r.trace) console.log(`    ${String(t.abs).padStart(3)}  heresy ${t.her}  gods ${t.d}/${t.g}/${t.b}  hate ${t.hate} drive ${t.drive} strain ${t.strain} rank ${t.rank} trouble ${t.tr}`);
   }
   const n = {};

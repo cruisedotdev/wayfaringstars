@@ -100,10 +100,10 @@ export const oathOf = (game) => game.state.flags.oath || null;
 export const RIVALS = {
   rosebud: { from: ABS(2002, 2), race: 'yasuda-kinen', at: ABS(2002, 10), need: 36, pace: 1, cap: 0.4, strain: 1.05, year2002: true },
   sunrise: { from: ABS(2002, 11), race: 'tenno-sho-autumn', at: ABS(2002, 20), need: 44, pace: 1, cap: 0.4, strain: 1, year2002: true },
-  luft: { pace: 1, cap: 0.34, strain: 1.15 },
-  flight: { pace: 1.08, cap: 0.42, strain: 1.05 },
-  flora: { pace: 1, cap: 0.5, strain: 0.9 },
-  caviar: { pace: 1, cap: 0.42, strain: 1.35, apts: [[0.06, 'mile', 'A'], [0.14, 'medium', 'C'], [0.21, 'medium', 'B'], [0.3, 'medium', 'A']] },
+  luft: { pace: 0.86, cap: 0.34, strain: 1.15 },
+  flight: { pace: 0.9, cap: 0.42, strain: 1.05 },
+  flora: { pace: 1.28, cap: 0.5, strain: 0.9 },
+  caviar: { pace: 1.08, cap: 0.42, strain: 1.35, apts: [[0.06, 'mile', 'A'], [0.14, 'medium', 'C'], [0.21, 'medium', 'B'], [0.3, 'medium', 'A']] },
 };
 export const OATHS = ['luft', 'flight', 'flora', 'caviar'];
 
@@ -220,7 +220,7 @@ function setPush(game, id) {
 const order = (l) => 'GFEDCBAS'.indexOf(l);
 
 // Hate makes her faster, a little every turn; strain eases when she's left alone (turnEnd).
-const DRIVE = 0.0082;
+const DRIVE = 0.0058;
 function tickRival(game, id) {
   const s = game.state;
   const r = rivalState(game, id);
@@ -492,8 +492,8 @@ export const refuseProphecy = (ctx) => {
   return applyEffects({ m: { heresy: 25 }, bond: { eejee: -20 } }, ctx);
 };
 // path.gainScale: nothing you do brings her back.
-// The three of them warm to her over years, not months.
-export const gainScale = (game, k) => (k === 'gDarley' && game.state.flags.prophecyRefused ? 0 : ['gDarley', 'gGodolphin', 'gByerley'].includes(k) ? 0.75 : 1);
+// The three of them warm to her over years, not months. Darley's a little quicker, so a Holy War has time to be won.
+export const gainScale = (game, k) => (k === 'gDarley' ? (game.state.flags.prophecyRefused ? 0 : 0.88) : k === 'gGodolphin' || k === 'gByerley' ? 0.75 : 1);
 
 // ───────────────────────── home, and who's around ─────────────────────────
 export const together = (game, id) => (game.bond(id).rstage ?? 0) >= 3;

@@ -2412,7 +2412,7 @@ const chatter = { flight: [
   { when: COUSIN, text: 'You and Flight argue about whether a goat could be taught to glide. It takes up most of the afternoon, and by the end of it she’s only worried about the landing.' },
   { when: all(COUSIN, NEAR), text: 'Flight’s bought a bag of broken watches for three hundred yen. You sort the hands from the faces for her, and she tells you which ones died of water.' },
   { when: all(COUSIN, NEAR), text: 'You take Flight to eat buuz in Sumida. She cuts one open to see how the soup got in. She’s eaten thirty by the time she’s satisfied.' },
-  { when: all(COUSIN, NEAR), text: 'Flight times you on the drum game at the arcade. She says that you’re eleven milliseconds early on the reds. You beat your own record, and she shouts louder than you do.' },
+  { when: all(COUSIN, NEAR, { flag: 'life_drum' }), text: 'Flight times you on the drum game at the arcade. She says that you’re eleven milliseconds early on the reds. You beat your own record, and she shouts louder than you do.' },
   { when: all(COUSIN, { bond: 'flight', gte: 35 }), text: 'Flight falls asleep on your shoulder on the last train, with her mouth open. You go four stops past yours, because you didn’t want to move.' },
   { when: all(COUSIN, { bond: 'flight', gte: 35 }), text: '“You can tell me to stop talking,” says Flight. “If you want. I’d rather that you said.” You tell her to go on about the bolts.' },
   { when: all(COUSIN, OUTSIDE), text: 'Flight walks past the church every Thursday on her way to nowhere. She always happens to have a spare rice ball.' },

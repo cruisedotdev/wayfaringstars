@@ -1108,7 +1108,7 @@ const DAYS = [
       { text: '“So that you’ll itch, and run faster!”', do: { rivalry: { luft: 4 }, bond: { luft: 2 }, m: { heresy: -1 } }, then: ['luft: Khan!', 'It does itch. She complains about it for a month, and she takes two tenths off her time, and she still won’t let you unpick it.'] },
     ] },
   ]),
-  day('drumgame', 'THE DRUM GAME', all(FRIEND, { bond: 'luft', gte: 24 }, { money: { gte: 3000 } }), [
+  day('drumgame', 'THE DRUM GAME', all(FRIEND, { bond: 'luft', gte: 24 }, { money: { gte: 3000 } }, any({ flag: 'life_drum' }, { flag: 'ppl_top' })), [
     'There’s a drum game at the arcade by the station, and you have the four highest scores on it. You’ve brought Lüft along so that she can admire them.',
     'She has her plugs in and her hood up, and she’s standing as close to the exit as she can get.',
     'player: Watch me, heathen!',
