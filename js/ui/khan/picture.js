@@ -1,8 +1,9 @@
 // The pictures of the horror's village: small, black and white, and slow to come up. Each scene is a
-// brightness for every point; an ordered dither turns it into dots.
+// brightness for every point; an ordered dither turns it into dots. photo() is the same thing for a picture she
+// took herself (walk.js), which arrives as a list of brightnesses.
 import { h } from '../dom.js';
 
-const W = 176; const H = 132;
+export const W = 176; export const H = 132;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const rnd = (x, y, s = 1) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -96,12 +97,17 @@ const SCENES = {
   },
 };
 
+const LABELS = { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.', close: 'A woman, very close.', snow: 'A picture of snow.' };
+
 // → { el, develop(from, to, ms) → Promise, full() }
-export function picture(id, cls = '') {
-  const c = h(`canvas.kh-pic${cls ? '.' + cls : ''}`, { role: 'img', 'aria-label': { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church window, from outside.', close: 'A woman, very close.', snow: 'A picture of snow.' }[id] || 'A picture.' });
+export function picture(id, cls = '') { const f = SCENES[id] || SCENES.snow; return make(f, LABELS[id] || 'A picture.', cls); }
+// lum: W × H brightnesses, 0 to 1, a row at a time from the top.
+export function photo(lum, label = 'A picture.', cls = '') { return make((x, y) => lum[y * W + x], label, cls); }
+
+function make(f, label, cls) {
+  const c = h(`canvas.kh-pic${cls ? '.' + cls : ''}`, { role: 'img', 'aria-label': label });
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const f = SCENES[id] || SCENES.snow;
   const on = new Uint8Array(W * H); const when = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
