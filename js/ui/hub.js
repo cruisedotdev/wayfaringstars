@@ -13,6 +13,8 @@ import { stressTierOf, withdrawalStage, evalCond } from '../engine/conditions.js
 import { difficultyOf, noRoofs } from '../engine/difficulty.js';
 import { entriesPanel, shopPanel, morningWindow, peekStack, refuseTag } from './life.js';
 import { shimmer } from './khan/shimmer.js';
+import { leak } from './khan/leak.js';
+import { haunt } from './khan/haunt.js';
 
 // path.shimmerAt(game, sel) → the words of tonight's command if this button is the one Eejee wants
 // (Agnes Khan), else null. `sel` is the selection the button would make.
@@ -235,6 +237,8 @@ export function renderHub(io, model, resolve) {
     h('div.col.c1', status, morning, condition, goal, objectives, ...extraStatus),
     h('div.col.c2', statsWin, ...extraStats, actions, pathButtons, discButtons),
     h('div.col.c3', peekStack(game), calendar, ranking, bonds, log)));
+  leak.hub(io);
+  haunt.hub(io);
 }
 
 const TIER_NOTE = {

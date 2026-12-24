@@ -19,6 +19,11 @@ import { sfx, effectSounds } from './sfx.js';
 import { isKey, choiceOf, keyName, keyed, choiceKey } from './keys.js';
 import { shimmer, tinted } from './khan/shimmer.js';
 import { playFx, playWidget, stopFx, syncHum } from './khan/stage.js';
+import { knows } from './khan/knows.js';
+import { wrong } from './khan/wrong.js';
+import { outside } from './khan/outside.js';
+import { leak } from './khan/leak.js';
+import { haunt } from './khan/haunt.js';
 
 export class WebIO {
   constructor(app, game) {
@@ -61,7 +66,7 @@ export class WebIO {
       h('span.brand', 'WAYFARING STARS'),
       h('span.when', s.time.phase === 'pre' ? `${s.name} · Before` : `${s.name} · ${phaseLabel(s)} · ${dateLabel(s)}`),
       h('span.menu',
-        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { await mailModal(this.game); this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail, on your flip phone' }) : null,
+        s.time.phase !== 'pre' ? btn(mailButtonLabel(this.game), async () => { const read = mailModal(this.game); leak.mail(this); await read; this.renderTopbar(); }, { cls: 'pixel ghost' + (s.inbox?.some((m) => !m.read) ? ' unread' : ''), title: 'Keitai mail, on your flip phone' }) : null,
         s.time.phase !== 'pre' ? btn('DIARY', () => diaryModal(this.game), { cls: 'pixel ghost', title: 'Her diary' }) : null,
         btn('LOG', () => this.showLog(), { cls: 'pixel ghost', title: 'Recent events and past scenes' }),
         btn('SAVE', () => this.showSave(), { cls: 'pixel ghost', title: 'Save slot and export code' }),
@@ -69,6 +74,8 @@ export class WebIO {
         btn('MENU', async () => { if (await confirmBox('RETURN TO TITLE', 'Anything since the last autosave at the start of this turn will be lost.', 'Return')) this.app.reloadToTitle(); }, { cls: 'pixel ghost' }),
       ),
     );
+    wrong.topbar(this, bar);
+    leak.topbar(this, bar);
   }
 
   // LOG: every scene, action and result, newest first. Entries with a transcript reopen the scene.
@@ -99,7 +106,7 @@ export class WebIO {
           h('div.actions', btn('‹ Back to log', list), btn('Close', () => close())));
       };
       const start = ref != null && byRef.get(ref);
-      if (start) view(start); else list();
+      if (start) view(start); else { list(); leak.log(this, body); }
       return win('LOG', body);
     });
   }
@@ -187,6 +194,7 @@ export class WebIO {
 
   // ───────────── scenes ─────────────
   async sceneStart(meta) {
+    leak.screen();
     this.renderTopbar();
     this.story = null;
     const st = this.ensureStory();
@@ -257,6 +265,9 @@ export class WebIO {
       else if (l.style === 'sys') sfx.play('sys');
       else sfx.play('narr');
     }
+    wrong.line(this, el);
+    leak.line(this, el);
+    haunt.line(this, el);
     this.scrollDown();
     this.dirty = true;
     await this.waitAdvance();
@@ -302,6 +313,7 @@ export class WebIO {
       const box = h('div.choices', prompt ? h('div.prompt', prompt) : null);
       const pick = (i) => {
         document.removeEventListener('keydown', onKey);
+        knows.chose(i);
         sfx.play('select');
         box.replaceWith(h('div.chosen', '› ', options[i].text, options[i].tag ? h(`span.vtag-chosen.${options[i].tagTone || 'other'}`, ` · ${options[i].tag}`) : null));
         this.record({ s: 'chosen', t: options[i].tag ? `${options[i].text} · ${options[i].tag}` : options[i].text });
@@ -321,6 +333,7 @@ export class WebIO {
         return o.eejee && !o.locked ? shimmer(b, o.eejee, this) : b;
       });
       box.append(...buttons);
+      knows.watch(buttons, options.map((o) => o.text));
       const onKey = (e) => {
         if (modalOpen()) return;
         const n = choiceOf(e);
@@ -331,6 +344,7 @@ export class WebIO {
       };
       document.addEventListener('keydown', onKey);
       st.append(box);
+      leak.choices(this, box);
       this.scrollDown();
     });
   }
@@ -542,6 +556,10 @@ export class WebIO {
 
   dispose() {
     stopFx(this);
+    wrong.stop();
+    outside.stop();
+    leak.stop();
+    haunt.stop();
     sfx.setMuffled(false);
     music.fadeOut(1.5);
     score.stop();

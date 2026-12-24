@@ -14,6 +14,8 @@ import { phaseLabel, dateLabel } from './engine/calendar.js';
 import { installDev } from './ui/dev.js';
 import { installSfx, sfx } from './ui/sfx.js';
 import { isTest, startTest } from './ui/testmode.js';
+import { knows } from './ui/khan/knows.js';
+import { haunt } from './ui/khan/haunt.js';
 
 const app = {
   version: '2.2.0',
@@ -39,6 +41,7 @@ const app = {
     const world = await app.worldFor(pathId);
     if (!world) { await alertBox('MISSING DISC', 'That disc is no longer on the shelf.'); return; }
     const game = Game.create(world, pathId, undefined, { difficulty: opts.difficulty });
+    haunt.began();
     app.slot = slot;
     await app.run(game);
   },
@@ -122,6 +125,8 @@ async function crashReport(err, game) {
 async function boot() {
   installSfx(app.settings);
   applySettings(app.settings);
+  knows.install();
+  haunt.install();
   try {
     app.content = buildContent();
   } catch (err) {

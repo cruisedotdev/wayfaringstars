@@ -4,6 +4,7 @@ import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings
 import { recordWall } from './recordwall.js';
 import { keybinds } from './keybinds.js';
 import { isDiscPath, discIdOf, getDisc, listDiscs, importDiscFile, deleteDisc, discEntry, worldForDisc } from './shelf.js';
+import { haunt } from './khan/haunt.js';
 
 // ── title: a drifting glyph nebula, white on black ──
 // Density levels, each with a few glyph variants so the cloud has texture (picked per cell, stable).
@@ -42,15 +43,15 @@ export function titleScreen(app) {
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
-  // Agnes Khan's Psychosis ending leaves something behind on this screen, until Clairvoyance.
-  const seen = codex().agnes_khan || {};
-  const wrong = !!seen['khan.end.psychosis'] && !seen['khan.end.clairvoyance'];
-  stage.append(h(`div.title${wrong ? '.lights' : ''}`, sky,
+  // Agnes Khan's Psychosis ending leaves something behind on this screen (ui/khan/haunt.js).
+  const logo = haunt.logo();
+  stage.append(h(`div.title${logo.cls}`, sky,
     h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.2.0'} · build ${app.build}`)),
-    h('div.logo', h('h1', 'WAYFARING', h('br'), wrong ? 'LIGHTS' : 'STARS'), h('div.tagline', wrong ? 'Have you eaten?' : '')),
+    h('div.logo', h('h1', 'WAYFARING', h('br'), logo.word), h('div.tagline', logo.tagline)),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
   shootingStars(stage.querySelector('.meteors'), app);
+  haunt.title(stage.querySelector('.title'), { menu, sky });
 
   // Animate the nebula at a low frame rate; stop when the title is gone.
   const seed = Math.floor(Math.random() * 1000);
@@ -193,6 +194,7 @@ export function loadScreen(app) {
           m.ended ? null : btn('LOAD', () => app.continueSlot(n), { cls: 'on' })),
       ] : h('span.dim', 'Empty.'));
     }))));
+  haunt.load(stage);
 }
 
 // ── import: two tabs, Saves (codes and .wfs files into a slot) and Discs (the shelf) ──
@@ -289,7 +291,7 @@ export async function codexScreen(app) {
     const e = discEntry(r);
     paths.push({ id: e.id, name: `${e.name} · ${e.discTitle}`, endings: e.endings });
   }
-  return modal((close) => win('CODEX · ENDINGS', [
+  const page = modal((close) => win('CODEX · ENDINGS', [
     paths.map((full) => {
       const got = seen[full.id] || {};
       return h('div', h('h3.pixel', { style: { fontWeight: 'normal', fontSize: '26px', margin: '8px 0 4px' } }, `${full.name} · ${Object.keys(got).length}/${full.endings.length}`),
@@ -304,6 +306,8 @@ export async function codexScreen(app) {
     }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
+  haunt.codex(document.getElementById('modal-root').lastElementChild);
+  return page;
 }
 
 // ── settings ──
@@ -313,13 +317,13 @@ export function settingsScreen(app) {
     const b = btn(label, () => { s[key] = v; saveSettings(s); applySettings(s); b.parentElement.querySelectorAll('.btn').forEach((x) => x.classList.toggle('on', x === b)); if (app.io && key === 'textMode') app.io.auto = v === 'auto'; }, { cls: `small${s[key] === v ? ' on' : ''}` });
     return b;
   }));
-  return modal((close) => win('OPTIONS', [
+  const page = modal((close) => win('OPTIONS', [
     h('div.setting', h('span', 'Story text'), opt('textMode', [['click', 'Click per line'], ['auto', 'Auto-advance'], ['instant', 'Instant (choices only)']])),
     h('div.setting', h('span', 'Auto speed'), opt('autoDelay', [[2200, 'Slow'], [1400, 'Normal'], [800, 'Fast']])),
     h('div.setting', h('span', 'Story size'), opt('storySize', [[16, 'S'], [19, 'M'], [22, 'L'], [26, 'XL']])),
     h('div.setting', h('span', 'Scanlines'), opt('crt', [[true, 'On'], [false, 'Off']])),
     h('div.setting', h('span', 'Reduce motion'), opt('calm', [[false, 'Off'], [true, 'On']])),
-    h('div.setting', h('span', 'Gentler horror'), opt('gentle', [[false, 'Off'], [true, 'On']])),
+    h('div.setting', { 'data-key': 'gentle' }, h('span', 'Gentler horror'), opt('gentle', [[false, 'Off'], [true, 'On']])),
     h('div.setting', h('span', 'Keep SKIP across scenes'), opt('skipSeen', [[false, 'No'], [true, 'Yes']])),
     h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Music'), opt('music', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
@@ -327,6 +331,8 @@ export function settingsScreen(app) {
     keybinds(s, () => { saveSettings(s); applySettings(s); }),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
+  haunt.options(document.getElementById('modal-root').lastElementChild);
+  return page;
 }
 
 // ── about ──
@@ -345,7 +351,8 @@ const CHANGELOG = [
   { version: '2.2.0', notes: [
     'AGNES KHAN\'S CAREER!!! pray, dream, and make somebody hate you until she\'s the best in the world',
     'the three goddesses, and Eejee, who lights up the button they want you to press',
-    'a Holy War with its own map, and a horror route (there\'s a "Gentler horror" setting in OPTIONS)',
+    'a Holy War with its own map',
+    'a horror route: fourteen nights, tapes with a voice on them, and places you can walk around in. play it on a computer with the sound on (there\'s a "Gentler horror" setting in OPTIONS)',
     '11 endings',
   ] },
   { version: '2.1.4', notes: [
