@@ -62,3 +62,6 @@ Written from the finished files (Dec 23 2026). Where two files disagree, the pro
 - Flora stops racing in December 2003 and moves to her aunt's greenhouses in Chiba in January 2004 (`flo_gone`), unless she's the sworn rival. Flight can be asked to Tsukuba in winter 2003–04 (only as the sworn rival).
 - Red Desire is in Sapporo with an uncle who keeps bees; from `redMoved` she lives over a rice shop in Fuchū. Her letters come on the flip phone.
 - Man O' War calls Khan "Mongolia" and Lüft "Bavaria".
+- Mörön has two telephones that matter: the wool shop (it's how Khan and Emee talk, and Emee can ring from there herself) and the post office, where the mail, the newspapers and the fax come. It's half a day by van from the ger. Mörön to Tokyo is 3,500 kilometers.
+- König is in Room 216 until graduation, December 2004. In a Holy War that starts before then, she's gone home to hold Bayern.
+- Who knows about Eejee: Khan talks about them to everybody. A small child in the war looks over Khan's left shoulder, and that's as far as it goes.
