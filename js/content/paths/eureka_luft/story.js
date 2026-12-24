@@ -1092,7 +1092,7 @@ export const STORY = [
     title: 'ABOUT KHAN',
     beats: [
       'flora: Can I tell you about Khan? She’s my cousin, so I’m allowed. I know she drives you up the wall.',
-      'flora: Her grandmother took her to Mongolia at six. She came back at fourteen, very loud and very sure about everything, and none of us knew what to do with her.',
+      'flora: Her grandmother raised her in Mongolia. She came back at fourteen, very loud and very sure about everything, and none of us knew what to do with her.',
       'flora: Oh! A bee. Hello, love. Out you go. Sorry. Anyway.',
       'flora: She picks one girl and pours everything into her. When the girl starts winning, Khan leaves. Every time. Hell, I’ve watched it four times.',
       'player: I’d like that.',
