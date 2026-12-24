@@ -55,4 +55,20 @@ export function oathView(game) {
   }
   return { blocks };
 }
+// path.goal: after the Program, the hub's GOAL window is about her, and never about Khan's own rank.
+export function goalView(game) {
+  const s = game.state;
+  const f = s.flags;
+  if (s.time.phase !== 'post') return null;
+  const id = oathOf(game);
+  const foot = 'Finish No.1 yourself and it’s a sin.';
+  if (!id || f.oathLost) return { title: 'GOAL', sub: 'She won’t run for you again.', items: [{ label: 'Late December 2005', note: 'the last day' }], foot };
+  const row = standings(game, 'world').find((x) => x.id === id);
+  const now = (x) => (s.world.lift?.beat?.[x] ?? -999) > s.world.t - game.content.config.rollingWindow;
+  return {
+    title: 'GOAL · SHE’S FIRST', sub: `${game.name(id)} · #${row?.rank ?? '—'} in the world`,
+    items: STAR_ORDER.map((x) => ({ label: game.name(x), ok: now(x), note: now(x) ? 'beaten this year' : f[`beat_${x}`] ? 'beaten, over a year ago' : null })),
+    foot,
+  };
+}
 export { GOD, godOf, kh };

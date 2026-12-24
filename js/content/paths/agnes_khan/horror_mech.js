@@ -52,7 +52,7 @@ export const nightOf = (game) => hor(game).night + 1;
 export const THINGS = {
   letters: { label: 'Your grandmother’s letters', sub: 'Every one of them', ask: 'eat' },
   photo: { label: 'The photograph over your bed', sub: 'You at fourteen, with Flora', ask: 'met' },
-  rosary: { label: 'Your mother’s rosary', sub: 'Off your wrist', ask: 'village' },
+  rosary: { label: 'Your rosary', sub: 'Off your wrist', ask: 'village' },
   drum: { label: 'Your drum', sub: 'Your grandmother made it', ask: 'want' },
   labels: { label: 'Your label maker', sub: '' },
 };

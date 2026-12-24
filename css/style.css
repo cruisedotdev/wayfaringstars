@@ -933,12 +933,15 @@ body.khan-dream .story .scene-head { opacity: .35; }
 
 /* the war's map */
 .war { display: grid; gap: 10px; padding: 10px 18px 20px; }
-.war-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; }
 .war-big { font-family: var(--pixel); font-size: 30px; line-height: 1; color: var(--hi); }
-.war-world { position: relative; border: 1px solid var(--faint); }
-.war-map { display: block; width: 100%; }
+.war-world { position: relative; border: 1px solid var(--faint); width: min(100%, 118vh); margin: 0 auto; }
+.war-map { display: block; width: 100%; height: auto; aspect-ratio: 2.65; }
 .war-pins { position: absolute; inset: 0; }
 .war-pin { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; background: none; border: 0; padding: 4px; cursor: pointer; font-family: var(--pixel); font-size: 17px; line-height: 1; color: var(--fg); white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+.war-pin span { position: absolute; left: calc(100% + 1px); top: 50%; transform: translateY(-50%); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; }
+.war-pin.lab-l span { left: auto; right: calc(100% + 1px); }
+.war-pin.lab-b span { left: 50%; top: calc(100% - 1px); transform: translateX(-50%); }
+.war-pin.lab-t span { left: 50%; top: auto; bottom: calc(100% - 1px); transform: translateX(-50%); }
 .war-pin i { width: 10px; height: 10px; border: 1px solid var(--fg); background: color-mix(in srgb, #f0c45c calc(var(--gold, 0) * 100%), #000); transform: rotate(45deg); flex: none; }
 .war-pin.on { color: #f0c45c; }
 .war-pin.on i { outline: 1px solid #f0c45c; outline-offset: 3px; }
@@ -948,7 +951,7 @@ body.khan-dream .story .scene-head { opacity: .35; }
 .war-pin:focus-visible { outline: 1px dashed var(--hi); }
 .war-bottom { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 4px 16px; align-items: start; }
 .war-row { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; margin: 3px 0; }
-.war-danger { color: var(--down); }
+.war-danger { margin: 6px 0; }
 .war-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
 .war-done { color: var(--dim); text-decoration: line-through; }
 .bar.gold i { background: #f0c45c; }

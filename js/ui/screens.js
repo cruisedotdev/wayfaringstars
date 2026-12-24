@@ -46,7 +46,7 @@ export function titleScreen(app) {
   const seen = codex().agnes_khan || {};
   const wrong = !!seen['khan.end.psychosis'] && !seen['khan.end.clairvoyance'];
   stage.append(h(`div.title${wrong ? '.lights' : ''}`, sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.1.4'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.2.0'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), wrong ? 'LIGHTS' : 'STARS'), h('div.tagline', wrong ? 'Have you eaten?' : '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -342,6 +342,12 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.2.0', notes: [
+    'AGNES KHAN\'S CAREER!!! pray, dream, and make somebody hate you until she\'s the best in the world',
+    'the three goddesses, and Eejee, who lights up the button they want you to press',
+    'a Holy War with its own map, and a horror route (there\'s a "Gentler horror" setting in OPTIONS)',
+    '11 endings',
+  ] },
   { version: '2.1.4', notes: [
     'added keybinds to OPTIONS, you can now change every key in the game',
     'reworked the heartbeat tutorial in König\'s career',

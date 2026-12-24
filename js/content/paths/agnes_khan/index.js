@@ -9,7 +9,7 @@
 import * as M from './mech.js';
 import * as E from './eejee.js';
 import * as R from './rites.js';
-import { shrineView, oathView } from './shrine.js';
+import { shrineView, oathView, goalView } from './shrine.js';
 import { warTurn } from './war_mech.js';
 import { horrorTurn } from './horror_mech.js';
 import { PROLOGUE } from './prologue.js';
@@ -234,6 +234,7 @@ export default {
     { id: 'shrine', label: 'Shrine', desc: 'Heresy, blessings, Eejee.', when: { not: { phase: 'pre' } }, title: 'THE SHRINE', render: shrineView },
     { id: 'oath', label: 'Oath', desc: 'Who you’re pushing, and how she is.', when: { fn: (ctx) => !!(M.target(ctx.game) || M.oathOf(ctx.game)) }, title: 'THE OATH', render: oathView },
   ],
+  goal: goalView,
   statusLines: (game) => {
     const f = game.state.flags;
     const id = M.oathOf(game);

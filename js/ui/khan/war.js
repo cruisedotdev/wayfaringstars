@@ -50,6 +50,8 @@ function land() {
 }
 const hash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
 
+// Where a name goes when its neighbour is in the way (right of the marker otherwise).
+const LABEL = { newmarket: 'lab-l', versailles: 'lab-l', tunis: 'lab-l', steppe: 'lab-t', aleppo: 'lab-b' };
 const COLD = [92, 92, 92]; const GOLD = [240, 196, 92];
 const mix = (t) => `rgb(${COLD.map((c, i) => Math.round(c + (GOLD[i] - c) * t)).join(',')})`;
 
@@ -107,7 +109,7 @@ export function warWidget(io, { model, orders }) {
       clear(pins);
       for (const r of model.regions) {
         const p = pct(r);
-        pins.append(h(`button.war-pin${r.id === sel ? '.on' : ''}${r.here ? '.here' : ''}${r.fell ? '.fell' : ''}${r.near ? '' : '.far'}`, {
+        pins.append(h(`button.war-pin${r.id === sel ? '.on' : ''}${r.here ? '.here' : ''}${r.fell ? '.fell' : ''}${r.near ? '' : '.far'}${LABEL[r.id] ? `.${LABEL[r.id]}` : ''}`, {
           type: 'button', style: { left: `${p.x}%`, top: `${p.y}%`, '--gold': mix(Math.min(1, r.faith / 70)) },
           title: r.name, 'aria-label': `${r.name}, faith ${Math.round(r.faith)}`, onclick: () => { sel = r.id; sfx.play('click'); renderPins(); renderSide(); },
         }, h('i'), h('span', r.name)));
@@ -139,7 +141,7 @@ export function warWidget(io, { model, orders }) {
         h('div', h('div.pb-head', 'THE CLOSEST'), model.judged.map((j) => h('div', { style: { color: j.how ? null : j.color } }, `${j.how ? '✓' : '·'} ${j.name}`, j.how ? h('span.dim', ` ${{ converted: 'with you', exile: 'exiled', prison: 'in prison', death: 'dead' }[j.how]}`) : null)))),
       h('p.dim', model.left <= 0 ? 'The last turn.' : `${model.left} turn${model.left === 1 ? '' : 's'} left.`),
     ]);
-    stage.append(h('div.war', h('div.war-top', h('div.war-world', canvas, pins)), h('div.war-bottom', state, side)));
+    stage.append(h('div.war', h('div.war-world', canvas, pins), h('div.war-bottom', state, side)));
     stage.scrollTop = 0;
     renderPins();
     renderSide();

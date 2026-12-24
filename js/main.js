@@ -16,7 +16,7 @@ import { installSfx, sfx } from './ui/sfx.js';
 import { isTest, startTest } from './ui/testmode.js';
 
 const app = {
-  version: '2.1.4',
+  version: '2.2.0',
   build: '2026.12',
   content: null,
   settings: loadSettings(),
