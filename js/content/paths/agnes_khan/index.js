@@ -195,9 +195,9 @@ export default {
 
   meters: {
     heresy: { label: 'Heresy', min: 0, max: 100, display: 'bar', start: 8, danger: true, invert: true, desc: 'At 100, something comes. Pray, keep vigils and obey to lower it.' },
-    gDarley: { label: 'Darley', min: -60, max: 100, display: 'hidden', start: 0 },
-    gGodolphin: { label: 'Godolphin', min: -60, max: 100, display: 'hidden', start: 0 },
-    gByerley: { label: 'Byerley', min: -60, max: 100, display: 'hidden', start: 0 },
+    gDarley: { label: 'Darley', min: -60, max: 100, display: 'hidden', start: 0, fine: true },
+    gGodolphin: { label: 'Godolphin', min: -60, max: 100, display: 'hidden', start: 0, fine: true },
+    gByerley: { label: 'Byerley', min: -60, max: 100, display: 'hidden', start: 0, fine: true },
   },
   bondScale: M.bondScale,
   trainMult: M.trainMult,

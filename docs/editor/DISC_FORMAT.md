@@ -118,7 +118,8 @@ With no `desc`, the description is written from the parts.
 
 ### `meters` (Bars)
 By id: `name`, `min` (0), `max` (100), `start` (0), `display` (`bar`/`band`), `danger`, `desc`,
-`bands` (`[[from, word], …]`), `gainCurve { per, floor }`, `onDrop { meter: perPoint }`.
+`bands` (`[[from, word], …]`), `gainCurve { per, floor }`, `onDrop { meter: perPoint }`,
+`fine` (true keeps fractions when a gain is scaled, instead of rounding to whole numbers).
 
 ### `cast`
 Characters by id: `name`, `short`, `color`, `house`, `bio`, `romance`, `noSocial`, `global` (true:

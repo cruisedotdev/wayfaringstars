@@ -491,9 +491,9 @@ export const refuseProphecy = (ctx) => {
   s.m.gDarley = -50;
   return applyEffects({ m: { heresy: 25 }, bond: { eejee: -20 } }, ctx);
 };
-// path.gainScale: nothing you do brings her back.
-// The three of them warm to her over years, not months. Darley's a little quicker, so a Holy War has time to be won.
-export const gainScale = (game, k) => (k === 'gDarley' ? (game.state.flags.prophecyRefused ? 0 : 0.88) : k === 'gGodolphin' || k === 'gByerley' ? 0.75 : 1);
+// path.gainScale. The three of them warm to her over years, not months: with nobody else to please, Darley's
+// at 100 by late 2004. Once she's been turned down, nothing brings her back.
+export const gainScale = (game, k) => (k === 'gDarley' && game.state.flags.prophecyRefused ? 0 : ['gDarley', 'gGodolphin', 'gByerley'].includes(k) ? 0.72 : 1);
 
 // ───────────────────────── home, and who's around ─────────────────────────
 export const together = (game, id) => (game.bond(id).rstage ?? 0) >= 3;

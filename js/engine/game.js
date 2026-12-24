@@ -223,7 +223,8 @@ export class Game {
     v *= f;
     const curve = this.meterDef(k)?.gainCurve;
     if (curve) { v *= Math.max(curve.floor ?? 0, 1 - (this.state.m[k] ?? 0) / (curve.per ?? 100)); touched = true; }
-    return touched ? Math.round(v) : v;
+    // A `fine` meter keeps the fraction (Agnes Khan's goddesses, who warm to her over years).
+    return touched && !this.meterDef(k)?.fine ? Math.round(v) : v;
   }
 
   // Positive bond changes grow slowly (config.bondGain). Trait modifiers cut them further
