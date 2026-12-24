@@ -24,7 +24,7 @@ const TARGET = { fn: (ctx) => !!target(ctx.game) };
 const day = (id, title, when, beats, extra = {}) => ({ id: `khan.eejee.s.${id}`, pool: 'social:eejee', once: true, title, card: false, when, beats, ...extra });
 const eve = (id, title, when, beats, extra = {}) => ({ id: `khan.eejee.e.${id}`, pool: 'evening:eejee', once: true, title, card: false, when, beats, ...extra });
 const turn = (id, title, sub, when, beats, extra = {}) => ({ id: `khan.eejee.c.${id}`, trigger: 'turn', group: 'eejee', priority: 6, chance: 0.22, title, sub, when, beats, ...extra });
-const out = (id, pool, title, when, beats, extra = {}) => ({ id: `khan.eejee.c.${id}`, pool, once: true, weight: 14, title, card: false, when, beats, ...extra });
+const out = (id, pool, title, when, beats, extra = {}) => ({ id: `khan.eejee.c.${id}`, pool, once: true, priority: 1, weight: 14, title, card: false, when, beats, ...extra });
 
 // ═════════════════════════ THE FIRST ONE ═════════════════════════
 const FIRST = {

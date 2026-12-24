@@ -82,6 +82,7 @@ const LUFT_RACER = {
   style: 'stalker', traits: [], circuit: { default: 'JP' }, schedule: {},
 };
 const steppe = { flag: 'kHome', eq: 'steppe' };
+const atHome = (game) => game.state.time.phase === 'post' && game.state.flags.kHome === 'steppe';
 
 export default {
   id: 'agnes_khan',
@@ -291,7 +292,11 @@ export default {
   mornings: firstOf('mornings'),
   eveningText: firstOf('eveningText'),
   sendHome: { to: 'your grandmother' },
-  callHome: { label: 'Call Emee', desc: 'Call your grandmother. Lowers stress.', cost: 2000, title: 'MÖRÖN, LONG DISTANCE' },
+  callHome: {
+    label: (game) => (atHome(game) ? 'Call Japan' : 'Call Emee'),
+    desc: (game) => (atHome(game) ? 'From the wool shop in Mörön. Lowers stress.' : 'Call your grandmother. Lowers stress.'),
+    cost: 2000, title: (game) => (atHome(game) ? 'THE WOOL SHOP' : 'MÖRÖN, LONG DISTANCE'),
+  },
   reactions: {
     gateRefusal: { heresy: 3 },
     raceDrinkSeen: { heresy: 5 },
