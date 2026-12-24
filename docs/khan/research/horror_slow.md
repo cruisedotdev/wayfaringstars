@@ -1,7 +1,7 @@
 # Horror route research, second round: slow dread and making it last
 
 Dec 24 2026. `horror.md` is the first round. **[R]** = the page was read (through a summarizing tool, so check a quote
-before repeating it). **[S]** = only seen in search results. The proposals at the end are Claude's. **Soup approved 1, 2, 5 and 6, and said not to build them yet.** The others weren't picked.
+before repeating it). **[S]** = only seen in search results. The proposals at the end are Claude's. **Soup approved 1, 2, 5, 6 and F (the form, with a change: see below), and said not to build them yet.** The others weren't picked.
 
 ## What keeps working
 - **Wear down something they already know.** Anatomy: the same house and tapes, worse each time you start it again [R] https://gamerswithglasses.com/features/whats-in-a-house. howling dogs: the same room every day, and it gets dirtier [R] https://if50.substack.com/p/2012-howling-dogs. The Caretaker: old dance tunes over six albums, until they're noise [S] https://en.wikipedia.org/wiki/Everywhere_at_the_End_of_Time
@@ -45,7 +45,7 @@ Infrasound still isn't worth trying: laptop speakers can't play it, and the ghos
 
 The milk (2) is planted already: in `act1.js`, if she opens the door on the first night, the bowl's been drunk by morning.
 
-## More new nights (Soup asked for them after picking those four; none picked yet)
+## More new nights (Soup asked for them after picking those four, and picked F)
 | # | Night | What it is | Where | Size |
 |---|---|---|---|---|
 | A | The exam | Long division in an empty hall, with 499 pens writing. They stop when you stop. Every answer has 1 left over. | after 8 | small |
@@ -58,3 +58,33 @@ The milk (2) is planted already: in `act1.js`, if she opens the door on the firs
 | H | Sunday again | The Sunday before night 9, word for word, with one person fewer each time. | after 9 | small |
 | I | Behind the camera | You're the girl, filming the tapes. The odd pauses you've heard are her listening to the door. | after 8 | large |
 | J | The goats | Bright day on the steppe. You take out twelve and count thirteen. | between 11 and 12 | large |
+
+### F, the way Soup wants it
+Somebody has reported Khan for being mentally unwell, and the school counselor has to check up on her. The rest is Claude's:
+- She won't say who it was. The tapes have taught the player to test people, so they'll test her, and by all four rules she's real.
+- The girl on the tapes told the nurse, and got a leaflet about sleep (night 4). The counselor knows, and doesn't want to do that again.
+- No weights and no amounts on the form.
+- Honest: she really helps, and it counts on the last night. If there isn't anybody left who'd come (save 31), she could be the real one at the door.
+
+## Places that don't make sense (Soup asked for these: the corridor night, Mouthwashing, the Backrooms; none picked yet)
+Khan narrates them herself, in whispers, and admits that she's losing her mind (Soup). Claude's part: the usual narrator ("you", who turns out to
+be the goddesses) goes quiet in these places. That puts "I" in the horror before Clairvoyance, which used to be the first time. Text, with recorded breathing under it.
+In her own room nothing moves while you're in it (`HORROR4.md`), and these would be exceptions.
+
+| # | Place | What doesn't make sense | Size |
+|---|---|---|---|
+| L1 | Four steps | Her bed's four steps from the door, and it gets further away the more you walk toward it. Walk backward and you're there. | small |
+| L2 | Down the stairs | The stairs only go down, and the window on each landing is higher up than the last. | medium |
+| L3 | One room behind | Her door opens into her room. You keep hearing yourself leave the next one. | medium |
+| L4 | The canteen | No walls, only tables. The food gets older the further in you go, and the steam's the way back. | medium |
+| L5 | On the ceiling | Her room, upside down. In the corridor everybody's shoes are lined up over her head, so it's her that's wrong. | small |
+| L6 | The left turn | The bend on the track doesn't stop, and it gets tighter until it's a corridor. | medium |
+| L7 | Too big | Each door handle's higher than the last one, until she's the size of a six-year-old. | small |
+| L8 | The labels | She sticks labels on the doors to prove that she's not mad, and finds one that she hasn't stuck up yet. | medium |
+| L9 | The wrong doors | One walk with no cuts through the places in her life, further and further back. | large |
+| L10 | The log | It scrolls back further than the start of the game. | small |
+
+Each one has a single rule to work out and lasts two or three minutes. Liminal places without a point are what reviewers got bored of (Pools [S]
+https://gameindustry.com/reviews/game-review/taking-a-dip-into-the-aquatic-liminal-horror-of-pools). Also looked at, all [S]: House of Leaves
+https://en.wikipedia.org/wiki/House_of_Leaves, MyHouse.wad https://en.wikipedia.org/wiki/MyHouse.wad, Mouthwashing's reviews. No interview with its
+makers about the corridors turned up.
