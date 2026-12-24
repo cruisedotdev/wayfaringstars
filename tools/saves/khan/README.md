@@ -44,18 +44,18 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 27-heresy-95 | E·MAR 2004 | Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t. | oath caviar #15, Heresy 95 |
 | 28-horror-night-01 | L·MAR 2004 | The horror, night 1: your room, the first tape, and something to read. Leave the tab while it’s playing. Let a question run out. | oath caviar #21, Heresy 100, night 1 |
 | 28-horror-night-02 | L·MAY 2004 | Night 2: your room again, the second tape, and two mails. | oath caviar #16, Heresy 100, night 2 |
-| 28-horror-night-03 | L·JUL 2004 | Night 3: somebody’s in the other bed. The third tape, its correction, and a visit. | oath caviar #11, Heresy 100, night 3 |
+| 28-horror-night-03 | L·JUL 2004 | Night 3: somebody’s in the other bed. The third tape, and its correction: listen to what she says and read what’s written. Then a visit. | oath caviar #11, Heresy 100, night 3 |
 | 28-horror-night-04 | E·SEP 2004 | A normal day with three invitations in it, and then night 4: somebody else’s career. Your own saves are in the list. | oath caviar #11, Heresy 100, night 4 |
 | 28-horror-night-05 | E·NOV 2004 | Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds. | oath caviar #9, Heresy 100, night 5 |
-| 28-horror-night-06 | E·JAN 2005 | Night 6: a race with nobody in it. Slow down twice and she catches up with you. | oath caviar #10, Heresy 100, night 6 |
+| 28-horror-night-06 | E·JAN 2005 | Night 6: a race that you run yourself, with somebody behind you. Look back four times, or don’t look and slow down until she catches up. | oath caviar #10, Heresy 100, night 6 |
 | 28-horror-night-07 | E·MAR 2005 | Night 7: EATEN and SLEPT. Wash, and your browser asks for the camera. | oath caviar #10, Heresy 100, night 7 |
 | 28-horror-night-08 | E·MAY 2005 | Night 8: the A/V room, the fourth tape, the letter (type anything), and something to read. | oath caviar #11, Heresy 100, night 8 |
 | 28-horror-night-09 | E·JUL 2005 | A Sunday with nothing wrong with it, and then night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks. | oath caviar #12, Heresy 100, night 9 |
 | 28-horror-night-10 | L·AUG 2005 | Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space. | oath caviar #12, Heresy 100, night 10 |
-| 28-horror-night-11 | L·OCT 2005 | Night 11: the corridor, eight times. | oath caviar #12, Heresy 100, night 11 |
-| 28-horror-night-12 | L·DEC 2005 | Night 12: one thing on the table, and the walk to the pump. Look around afterwards. | oath caviar #15, Heresy 100, night 12 |
-| 28-horror-night-13 | L·DEC 2005 | Night 13: two things, something to read, the walk to your house, and the box. Hold Space. | oath caviar #15, Heresy 100, night 13 |
-| 28-horror-night-14 | L·DEC 2005 | Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. The man moves when the light’s out. After the picture, wait, and then turn around. | oath caviar #15, Heresy 100, night 14 |
+| 28-horror-night-11 | L·OCT 2005 | Night 11: the corridor, eight times. The payphone rings the second time, and you can pick it up. | oath caviar #12, Heresy 100, night 11 |
+| 28-horror-night-12 | L·DEC 2005 | A Wednesday that somebody else is having instead of you, and then night 12: one thing on the table, and the walk to the pump. Look around afterwards. | oath caviar #15, Heresy 100, night 12 |
+| 28-horror-night-13 | L·DEC 2005 | Night 13: two things, something to read, the walk to your house, and the box. After the picture, try to walk away from the house. Hold Space in the box. | oath caviar #15, Heresy 100, night 13 |
+| 28-horror-night-14 | L·DEC 2005 | Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. The man moves when the light’s out. Take the picture at the window around the back. Then wait until you’re told to turn around, and turn any way you like. | oath caviar #15, Heresy 100, night 14 |
 | 28-horror-night-15 | L·DEC 2005 | Night 15: the door. Kneel down in front of it. | oath caviar #15, Heresy 100, night 15 |
 | 29-horror-the-door-good | L·DEC 2005 | The last night, with everything done right: you read three people right, passed the tapes, posted the letter and turned around. Five questions. | oath caviar #15, Heresy 100, night 15 |
 | 30-horror-the-door-bad | L·DEC 2005 | The last night, with everything done wrong: he caught you, and your label maker and four of your questions are on the table. One page left in the notebook, and only the time to ask about. | oath caviar #15, Heresy 100, night 15 |

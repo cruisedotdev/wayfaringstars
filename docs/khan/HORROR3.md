@@ -1,5 +1,7 @@
 # The horror, third pass
 
+**There was a fourth pass on Dec 24 2026: `HORROR4.md`. Where they disagree, that one wins** (nothing moves in the rooms any more, the tapes have their lines and their bulge back and are never red, the church is whole on night 14, and it’s you who goes into the house).
+
 Soup's edits of Dec 23 2026 (evening), and the answers given to six rounds of questions. Settled: don't re-ask.
 Where this and `HORROR2.md` disagree, this one wins. Everything in `HORROR2.md` §3 (the limits) still holds.
 
