@@ -74,6 +74,7 @@ export function startWar(ctx) {
   s.time.phase = 'post';
   s.time.step = 'start';
   s.career.status = 'solo';
+  s.career.hailTag = 'Holy War';
   s.career.entries = [];
   s.invites = [];
   s.queue = s.queue.filter((q) => q.id.startsWith('khan.war.'));

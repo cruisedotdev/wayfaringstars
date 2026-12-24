@@ -89,6 +89,7 @@ export async function horrorTurn(game, io, { skipTurn }) {
   const s = game.state;
   const H = hor(game);
   if (s.time.phase === 'program') { s.time.phase = 'post'; s.career.status = 'solo'; }
+  s.career.hailTag = 'The Church';
   s.career.entries = [];
   s.invites = [];
   s.queue = [];
