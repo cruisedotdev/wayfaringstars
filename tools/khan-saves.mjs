@@ -48,7 +48,7 @@ const NIGHTS = [
   'A Wednesday that somebody else is having instead of you, and then night 12: one thing on the table, and the walk to the pump. Look around afterwards.',
   'Night 13: two things, something to read, the walk to your house, and the box. After the picture, try to walk away from the house. Hold Space in the box.',
   'Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. The man moves when the light’s out. Take the picture at the window around the back. Then wait until you’re told to turn around, and turn any way you like.',
-  'Night 15: the door. Kneel down in front of it.',
+  'Night 15: the door. Pick up the note, print a question at your desk, and push it under the door.',
 ];
 
 const RUNS = [
@@ -114,7 +114,7 @@ const RUNS = [
       tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 3, quiz: 6, caught: 0, truth: true, answered: true, letter: true, given: s.kh.hor.given.filter((x) => !['letters', 'photo', 'rosary', 'drum', 'labels'].includes(x)) }); } },
     { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and your label maker and four of your questions are on the table. Three pages left in the notebook, and only the time to ask about. Open the door to the wrong one to see the black.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 0, quiz: 0, caught: 1, truth: false, answered: false, given: ['letters', 'photo', 'rosary', 'drum', 'labels'] }); } },
-    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies. Send all three away and wait.', when: (s) => s.kh?.hor?.night === 14,
+    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three of them are copies. Send all three away and wait.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { for (const id of Object.keys(s.bonds)) s.bonds[id].bond = Math.min(s.bonds[id].bond, 20); s.flags.love = s.flags.love && null; } },
   ] },
 ];
