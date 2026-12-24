@@ -32,3 +32,26 @@ Collected from the code before her career was written. Where the outline disagre
 - 24 turns a year: 0 = Early January, 23 = Late December.
 ## Khan's voice (study §8)
 - Decrees with "will" and "shall", vile and loving, blunt when scared. No whimsy, no kaomoji, no bracket jokes. Mail is formal with "!" ("I will devour you."). To König she's cold, with no "!".
+
+# What her career adds
+
+Written from the finished files (Dec 23 2026). Where two files disagree, the prologue and the horror win.
+
+## The raid and her family
+- The village was raided at night when she was five going on six. Three trucks on the road. She hid in the dung box behind the house; there's a pump, not a well. Ninety-four dead. Her mother went back, and her last breath is Eejee. Its question was "Are you hurt? Have you eaten?" Khan has never been told what Eejee is, and **no scene outside the horror may say it or hint that it's her mother.**
+- Eejee is a gold light, "they", and keeps to her LEFT side. Others can't see them.
+- Emee has no telephone: Khan rings a wool shop in Mörön, and a boy runs to fetch her. On the steppe Khan rings Tokyo from the same shop.
+- The frog visit: Chitose, summer 1989, with her mother. Flight was five, Khan four.
+## The four (before Lüft)
+- Lady Pastel, Trot Star (can't feel her right foot), Rosebud (her mother always came second), Sunrise. Rosebud and Sunrise are met in the prologue years and can end in more than one way.
+## The church in Fuchū
+- Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
+## Zange
+- Found in Room 6, spring to summer 2003. The Director writes her down as an Agnes cousin. Works mornings at a bakery behind Fuchū station. She turns 17 at Tsagaan Sar 2004. If she isn't turned: the attack, Early September 2003, and Lüft breaks her collarbone and two ribs.
+- She's in Dormitory D (`dormD` when Khan moves in with her), or at the church.
+## Others
+- The drum game: arcade by Fuchū station, her initials KHN, rival AAA (a boy of ten).
+- Hisame-sama: raced eleven times without a win, grew up over her mom's bar in Kawasaki, lives in Chōfu, has a cat.
+- Flora moves to her greenhouse in Chiba at the end of 2003 or so (`flo_gone`). Flight can be asked to Tsukuba in winter 2003–04 (only as the sworn rival).
+- Red Desire is in Sapporo with an uncle who keeps bees; from `redMoved` she lives over a rice shop in Fuchū. Her letters come on the flip phone.
+- Man O' War calls Khan "Mongolia" and Lüft "Bavaria".
