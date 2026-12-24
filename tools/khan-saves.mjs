@@ -34,20 +34,21 @@ const calm = (s) => { s.m.energy = Math.max(s.m.energy, 80); s.m.stress = Math.m
 // into the horror by itself) and she stays in the Program (standing, money), unless a save turns it off.
 export // The horror, one save for each night (docs/khan/HORROR2.md 4).
 const NIGHTS = [
-  'The horror, night 1: the first tape, and a file. Leave the tab while it’s playing. Let a question run out.',
-  'Night 2: the second tape, and two mails.',
-  'Night 3: the third tape, its correction, and a visit.',
-  'Night 4: somebody else’s career. Your own saves are in the list.',
+  'The horror, night 1: your room, the first tape, and something to read. Leave the tab while it’s playing. Let a question run out.',
+  'Night 2: your room again, the second tape, and two mails.',
+  'Night 3: somebody’s in the other bed. The third tape, its correction, and a visit.',
+  'A normal day with three invitations in it, and then night 4: somebody else’s career. Your own saves are in the list.',
   'Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds.',
   'Night 6: a race with nobody in it. Slow down twice and she catches up with you.',
   'Night 7: EATEN and SLEPT. Wash, and your browser asks for the camera.',
-  'Night 8: the fourth tape, the letter (type anything), and a file.',
-  'Night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks.',
+  'Night 8: the A/V room, the fourth tape, the letter (type anything), and something to read.',
+  'A Sunday with nothing wrong with it, and then night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks.',
   'Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space.',
-  'Night 11: one thing on the table, and the walk to the pump.',
-  'Night 12: two things, a file, and the walk to your house. Stop and listen.',
-  'Night 13: three things, and the walk to the church. The man can catch you. Then the window.',
-  'Night 14: the door.',
+  'Night 11: the corridor, eight times.',
+  'Night 12: one thing on the table, and the walk to the pump. Look around afterwards.',
+  'Night 13: two things, something to read, the walk to your house, and the box. Hold Space.',
+  'Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. The man moves when the light’s out. After the picture, wait, and then turn around.',
+  'Night 15: the door. Kneel down in front of it.',
 ];
 
 const RUNS = [
@@ -107,13 +108,13 @@ const RUNS = [
     ...NIGHTS.map((note, i) => ({
       file: `28-horror-night-${String(i + 1).padStart(2, '0')}`, note, when: i ? (s) => s.kh?.hor?.night === i : (s) => at(s, 2004, 5), ...(i ? {} : { then: horror }),
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
-      tweak: i ? kept : horror,
+      tweak: i === 13 ? (s) => { kept(s); s.kh.hor.given.push('flight'); s.bonds.flight.bond = Math.min(s.bonds.flight.bond, 20); } : i ? kept : horror,
     })),
-    { file: '29-horror-the-door-good', note: 'The last night, with everything done right: you read three people right, passed the tapes, posted the letter and kept looking. Up to seven questions.', when: (s) => s.kh?.hor?.night === 13,
-      tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 3, quiz: 6, caught: 0, truth: true, answered: true, letter: true, given: s.kh.hor.given.filter((x) => !['letters', 'photo', 'rosary', 'drum'].includes(x)) }); } },
-    { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and all four of your questions are on the table. One question, and none of them can be asked.', when: (s) => s.kh?.hor?.night === 13,
+    { file: '29-horror-the-door-good', note: 'The last night, with everything done right: you read three people right, passed the tapes, posted the letter and turned around. Five questions.', when: (s) => s.kh?.hor?.night === 14,
+      tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 3, quiz: 6, caught: 0, truth: true, answered: true, letter: true, given: s.kh.hor.given.filter((x) => !['letters', 'photo', 'rosary', 'drum', 'labels'].includes(x)) }); } },
+    { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and your label maker and four of your questions are on the table. One page left in the notebook, and only the time to ask about.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 0, quiz: 0, caught: 1, truth: false, answered: false, given: ['letters', 'photo', 'rosary', 'drum', 'labels'] }); } },
-    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies.', when: (s) => s.kh?.hor?.night === 13,
+    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies.', when: (s) => s.kh?.hor?.night === 14,
       tweak: (s) => { for (const id of Object.keys(s.bonds)) s.bonds[id].bond = Math.min(s.bonds[id].bond, 20); s.flags.love = s.flags.love && null; } },
   ] },
 ];

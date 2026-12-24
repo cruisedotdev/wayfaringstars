@@ -5,6 +5,7 @@ Source brief: `docs/khan/Agnes Khan Career Outline.pdf`. Research: `docs/khan/re
 
 Read this whole file before any Khan pass. Don't re-ask §1.
 **The horror had a second pass on Dec 23 2026: `docs/khan/HORROR2.md`. Where the two disagree (7, 57, the number of nights, the drone), that one wins.**
+**It had a third pass after that, `docs/khan/HORROR3.md`, which wins over both. There are fifteen nights now.**
 
 ## 1. Decisions (Soup's answers, 2026-12-23)
 

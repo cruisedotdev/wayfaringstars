@@ -54,9 +54,14 @@ Written from the finished files (Dec 23 2026). Where two files disagree, the pro
 ## Only in the horror (`horror/`)
 - **The girl who had Room 214 before Khan**: fifteen, from the countryside, not a good runner, homesick, a younger brother, no name. She heard them too, and nobody believed her. In December 2001 she recorded the training tapes with the school's video camera, putting on her mom's telephone voice, and hid them behind the radiator, which is why it clanks. She opened the door to somebody with her mom's voice in Late December 2001. Khan had asked the goddesses for a better room, and got hers. A silver ring, worn on the thumb.
 - Rules One to Four on the tapes are hers and they're true. The CORRECTION is the goddesses, in her voice. Tape 4 isn't hers either.
-- **The mitten**: Khan tells everybody she wiped her mother's mouth once. She went back and held the mitten there, to stop her saying it, and then her mother stopped. She's told nobody (night 8, the letter). It wasn't that: she was still breathing (night 13).
+- **The mitten**: Khan tells everybody she wiped her mother's mouth once. She went back and held the mitten there, to stop her saying it, and then her mother stopped. She's told nobody (night 8, the letter). It wasn't that: she was still breathing (night 14, only if you turn around in the church).
 - The four things Eejee ever says: Have you eaten? Are you hurt? Put your boots on. It's nearly dark.
-- On the last three nights a man with a lamp goes from house to house, looking for who's left. The small footprints next to hers are her own, at six.
+- On the nights in the village a man with a lamp goes from house to house, looking for who's left. The small footprints next to hers are her own, at six. He only moves in the dark.
+- **The box** (night 13): the dung box by the door of her own house. Khan gets in it again, and her father comes to it, and somebody lifts the lid. Her house is the last in the row and it was never burned.
+- **The corridor** (night 11): the corridor outside Room 214, eight times, a little different each time. The last time it's got no ceiling and it's snowing.
+- **Three days** between the nights: a Thursday where people say the same line, a Sunday where nothing's wrong, and a Friday with black bars where a name should be (only if a friend's name has been given).
+- People in the horror are one flat black rectangle that covers them. They make no sound, and everything goes quiet near them.
+- What's under the door in the room on the last night is only the corridor's light. The goddesses are never seen.
 ## The church in Fuchū
 - Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
 ## Zange

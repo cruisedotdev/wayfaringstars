@@ -2,6 +2,7 @@
 
 Soup's edits of Dec 23 2026, and the answers given to five rounds of questions. Settled: don't re-ask.
 Where this and `PLAN.md` disagree (8, 57 and the ten nights), this one wins.
+**There was a third pass: `HORROR3.md` wins over this file.** It has fifteen nights, one black rectangle for each person, two real downloads, and nothing in the menus after Psychosis. §3 here still holds.
 
 ## 1. Asked for
 - The drone sounded like waves.
