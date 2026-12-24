@@ -1,7 +1,7 @@
 # Horror route research, second round: slow dread and making it last
 
 Dec 24 2026. `horror.md` is the first round. **[R]** = the page was read (through a summarizing tool, so check a quote
-before repeating it). **[S]** = only seen in search results. The proposals at the end are Claude's. **Soup hasn't picked any yet.**
+before repeating it). **[S]** = only seen in search results. The proposals at the end are Claude's. **Soup approved 1, 2, 5 and 6, and said not to build them yet.** The others weren't picked.
 
 ## What keeps working
 - **Wear down something they already know.** Anatomy: the same house and tapes, worse each time you start it again [R] https://gamerswithglasses.com/features/whats-in-a-house. howling dogs: the same room every day, and it gets dirtier [R] https://if50.substack.com/p/2012-howling-dogs. The Caretaker: old dance tunes over six albums, until they're noise [S] https://en.wikipedia.org/wiki/Everywhere_at_the_End_of_Time
@@ -42,3 +42,19 @@ Infrasound still isn't worth trying: laptop speakers can't play it, and the ghos
 | 10 | The warden's log, after an ending: what Khan was really doing on each of those nights. | small |
 | 11 | The girl's mom's number, hidden in the tape counters. You can ring it from the payphone. | medium |
 | 12 | About a dozen rare things, one or two in a run. | small each |
+
+The milk (2) is planted already: in `act1.js`, if she opens the door on the first night, the bowl's been drunk by morning.
+
+## More new nights (Soup asked for them after picking those four; none picked yet)
+| # | Night | What it is | Where | Size |
+|---|---|---|---|---|
+| A | The exam | Long division in an empty hall, with 499 pens writing. They stop when you stop. Every answer has 1 left over. | after 8 | small |
+| B | The missing night | The card skips a number, and nobody says so. The next night has what you did in it. | around 10 | small |
+| C | The evening service | 1991. Her mother asks her to come to church, and this time she can say yes. | between 13 and 14 | large |
+| D | The drum game | The arcade at night. The only song left is the jingle, and you have to hit notes that aren't there any more. | after 6 | medium |
+| E | Roll call | Names over the loudspeaker in the yard, and somebody answers to yours before you do. | after 5 | medium |
+| F | The form | The school nurse's questionnaire. If you're honest, somebody really helps. | after 7 | small |
+| G | The laundry | Sorting clothes by name. They get smaller. | after 7 | medium |
+| H | Sunday again | The Sunday before night 9, word for word, with one person fewer each time. | after 9 | small |
+| I | Behind the camera | You're the girl, filming the tapes. The odd pauses you've heard are her listening to the door. | after 8 | large |
+| J | The goats | Bright day on the steppe. You take out twelve and count thirteen. | between 11 and 12 | large |
