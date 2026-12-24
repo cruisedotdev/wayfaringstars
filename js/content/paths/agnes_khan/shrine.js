@@ -40,7 +40,7 @@ export function oathView(game) {
   blocks.push({ text: 'Hate makes her faster, a little every turn. Strain breaks her when it’s full. It eases when you leave her alone.', tone: 'dim' });
   if (f.oath) {
     const row = standings(game, 'world').find((x) => x.id === id);
-    blocks.push({ head: 'HER RANK' }, { text: `#${row?.rank ?? '—'} in the world${f.oathBest ? `. Best: #${f.oathBest}` : ''}.` });
+    blocks.push({ head: 'HER RANK' }, { text: `#${row?.rank ?? '?'} in the world${f.oathBest ? `. Best: #${f.oathBest}` : ''}.` });
     const w = s.world;
     const win = game.content.config.rollingWindow;
     const next = nextStar(game);
@@ -66,7 +66,7 @@ export function goalView(game) {
   const row = standings(game, 'world').find((x) => x.id === id);
   const now = (x) => (s.world.lift?.beat?.[x] ?? -999) > s.world.t - game.content.config.rollingWindow;
   return {
-    title: 'GOAL · SHE’S FIRST', sub: `${game.name(id)} · #${row?.rank ?? '—'} in the world`,
+    title: 'GOAL · SHE’S FIRST', sub: `${game.name(id)} · #${row?.rank ?? '?'} in the world`,
     items: STAR_ORDER.map((x) => ({ label: game.name(x), ok: now(x), note: now(x) ? 'beaten this year' : f[`beat_${x}`] ? 'beaten, over a year ago' : null })),
     foot,
   };

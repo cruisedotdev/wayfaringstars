@@ -25,6 +25,9 @@ const at = (s, year, turn) => s.time.phase !== 'pre' && s.time.year === year && 
 const from = (s, year, turn) => s.time.phase !== 'pre' && (s.time.year - year) * 24 + s.time.turn - turn >= 0;
 const bond = (s, id, b, r) => { const x = (s.bonds[id] ||= { bond: 0, rivalry: 0 }); x.met = true; if (b != null) x.bond = b; if (r != null) x.rivalry = r; return x; };
 const push = (s, id, o) => Object.assign(((s.kh ||= {}).push ||= {})[id] ||= { strain: 0, drive: 0, used: {}, last: -9, broke: 0 }, o);
+// Zange never came with her.
+const alone = (s) => { for (const k of ['zWithKhan', 'zTried', 'z_home', 'z_church', 'dormD']) delete s.flags[k]; s.bonds.zange = { ...(s.bonds.zange || {}), bond: 0, rivalry: 0, met: false }; s.queue = s.queue.filter((q) => !q.id.startsWith('khan.zange')); };
+const soon = (s, id) => s.queue.push({ id, at: s.absTurn });
 const calm = (s) => { s.m.energy = Math.max(s.m.energy, 80); s.m.stress = Math.min(s.m.stress, 25); s.injury = null; };
 
 // `guard`: these runs are for testing scenes, not the balance. Heresy is held under 35 (so no run falls
@@ -36,7 +39,7 @@ export const RUNS = [
     { file: '03-2002-02-first-command', note: 'Late February 2002: Eejee’s first command. Obey it or don’t.', when: (s) => at(s, 2002, 3) },
     { file: '04-2002-05-rosebud-breaking', note: 'Rosebud’s about to break. Push her hard and she does. Leave her alone and she runs the Yasuda Kinen in June.', when: (s) => at(s, 2002, 9),
       tweak: (s) => { bond(s, 'rosebud', null, 42); push(s, 'rosebud', { strain: 90 }); calm(s); } },
-    { file: '05-2002-10-sunrise-tenno-sho', note: 'Early October 2002, Sunrise Pegasus hates you enough: she wins the autumn Tennō Shō this month unless you break her.', when: (s) => at(s, 2002, 19) && !s.flags.sunriseEnd,
+    { file: '05-2002-10-sunrise-tenno-sho', note: 'Late October 2002. Sunrise Pegasus hates you enough: she wins the autumn Tennō Shō this month unless you break her.', when: (s) => at(s, 2002, 19) && !s.flags.sunriseEnd,
       tweak: (s) => { bond(s, 'sunrise', null, 60); push(s, 'sunrise', { strain: 70 }); calm(s); } },
     { file: '06-2003-01-the-oath', note: 'Early January 2003: go to bed, and tonight they ask you who it’s going to be.', when: (s) => at(s, 2003, 0) && !s.flags.oath, tweak: calm },
     { file: '10-2004-luft-romance', note: 'Lüft likes you and can’t stand you (bond 78, rivalry 48). Spend time with her until you can tell her.', when: (s) => at(s, 2004, 2),
@@ -61,14 +64,17 @@ export const RUNS = [
     { file: '33-2005-12-the-last-day', note: 'Late December 2005, the last day. No canon, no war: the rite (Offerance), unless a goddess has chosen you.', when: (s) => at(s, 2005, 23), tweak: (s) => { for (const g of ['gDarley', 'gGodolphin', 'gByerley']) s.m[g] = Math.min(s.m[g], 90); } },
   ] },
   { name: 'zange', seed: 53077, bot: { strong: true, oath: 'caviar', god: 'godolphin' }, guard: true, zange: 'win', saves: [
-    { file: '07-2003-zange-interrogation', note: 'Zange’s in the room by the river. One hard Charisma check, and you only get it once.', when: (s, g) => s.flags.zSeen && from(s, 2003, 8) && !s.flags.zWithKhan && at(s, 2003, 13), tweak: calm },
+    { file: '07-2003-zange-interrogation', note: 'Late April 2003. Zange’s in the room by the river. Go up, and it’s one hard Charisma check, and you only get it once.', when: (s) => at(s, 2003, 7),
+      tweak: (s) => { alone(s); for (const n of [1, 2, 3]) s.seen[`khan.zange.seen${n}`] ||= s.absTurn - 1; s.flags.zSeen = true; soon(s, 'khan.zange.room'); calm(s); } },
     { file: '09-2003-zange-turned', note: 'Zange’s with you now. She does what you tell her, and she doesn’t know yet that no is a word.', when: (s) => s.flags.zWithKhan && from(s, 2003, 14), tweak: calm },
     { file: '11-2004-zange-romance', note: 'Dormitory D, Early October 2004. Zange has learned to say no. (Hands and kisses.)', when: (s) => at(s, 2004, 18) && s.flags.zWithKhan,
       tweak: (s) => { const b = bond(s, 'zange', 80); b.rstage = Math.max(1, b.rstage || 0); s.flags.dormD = true; s.flags.zLearnedNo = true; s.flags.zKeitai = true; bond(s, 'luft').rstage = 0; calm(s); } },
-    { file: '12-2004-the-stairs', note: 'Zange’s about to tell you that she’s the one who pushed Lüft down the stairs. Tell Lüft, or hide it.', when: (s) => from(s, 2004, 19) && s.flags.zWithKhan && !s.flags.zStairs, tweak: (s) => { bond(s, 'zange', 82); calm(s); } },
+    { file: '12-2004-the-stairs', note: 'Early May 2004. Zange tells you that she’s the one who pushed Lüft down the stairs. Tell Lüft, or hide it.', when: (s) => at(s, 2004, 8) && s.flags.zWithKhan,
+      tweak: (s) => { for (const k of ['zStairs', 'z_toldLuft', 'z_late', 'luftShutOut']) delete s.flags[k]; for (const k of Object.keys(s.seen)) if (k.startsWith('khan.zange.stairs')) delete s.seen[k];
+        bond(s, 'zange', 60); bond(s, 'luft', 45, 30); s.queue = s.queue.filter((q) => !q.id.startsWith('khan.zange.stairs')); soon(s, 'khan.zange.stairs'); calm(s); } },
   ] },
   { name: 'attack', seed: 64013, bot: { strong: true, oath: 'flora', god: 'byerley' }, guard: true, zange: 'lose', saves: [
-    { file: '08-2003-09-the-attack', note: 'Early September 2003, and you never turned Zange. Lüft runs at Nakayama this turn.', when: (s) => at(s, 2003, 16) && !s.flags.zWithKhan },
+    { file: '08-2003-09-the-attack', note: 'Early September 2003, and you never turned Zange. Lüft runs at Nakayama this turn.', when: (s) => at(s, 2003, 16), tweak: (s) => { alone(s); s.flags.zSeen = true; s.flags.zTried = true; } },
   ] },
   { name: 'war', seed: 75011, bot: { strong: true, oath: 'luft', god: 'darley' }, guard: true, war: true, saves: [
     { file: '22-war-start', note: 'The Holy War, first turn: the war map. Pick a place, and give one order a turn.', when: (s) => s.flags.war && s.kh.war },

@@ -27,9 +27,14 @@ const ZANGE = { rstage: 'zange', gte: 3 };
 const LOVER = { any: [LUFT, ZANGE] };
 const SWORN = { all: [{ flag: 'oath' }, { notFlag: 'oathLost' }] };
 const LOST = { flag: 'oathLost' };
+// Lost because she broke, or because you let her go (then she's all right, and still around).
+const LET_GO = { all: [LOST, { flag: 'oathAfter', eq: 'drop' }] };
+const BROKE = { all: [LOST, { not: { flag: 'oathAfter', eq: 'drop' } }] };
 // She's out there, running, and you aren't sharing a bed with her.
 const HERS = { all: [SWORN, { notFlag: 'oathOut' }] };
 const HERS_ALONE = { all: [HERS, { not: { all: [oath('luft'), LUFT] } }] };
+// The river's ice, up there.
+const FROZEN = { month: [11, 12, 1, 2, 3] };
 
 const name = (ctx) => ctx.game.name(oathOf(ctx.game) || 'luft');
 const lover = (ctx) => ctx.game.name(partnerOf(ctx.game) || 'luft');
@@ -40,6 +45,11 @@ const her = ({ luft, flight, flora, caviar, _ }) => ({
     else: [{ if: oath('flora'), then: flora || _ || [],
       else: [{ if: oath('caviar'), then: caviar || _ || [], else: _ || [] }] }] }],
 });
+// At graduation: her name's read out, and she isn't there.
+const CHAIR = [
+  (ctx) => `When they get to ${name(ctx)}’s name there’s only a chair. They read it out anyway. The Director leaves a space after it, about as long as it’d take someone to walk up nine steps.`,
+  'You count them.',
+];
 const rank = (c) => ({ flag: 'oathRank', ...c });
 
 // ═════════════════════════ THE LAST WEEKS ═════════════════════════
@@ -57,7 +67,7 @@ const LEAVING = [
       'player: In five years it will be 2009.',
       'trainer: Yes.',
       'You look at the box. It’s about as big as a matchbox. You try to think of 2009, and there isn’t anything there.',
-      'You have until the end of next year. They were very clear about it. You’ve never thought about there being anything on the other side of that, and now there’s a box for it.',
+      'You have until the end of next year. The goddesses were very clear about it. You’ve never thought about there being anything on the other side of that, and now there’s a box for it.',
       { prompt: 'She holds out her pen.', choice: [
         { text: 'Write “With the goddesses.”', do: { m: { heresy: -4 }, bond: { trainer: -2 } },
           then: ['Hisame-sama reads it. She reads it again. She’s stopped clicking the stopwatch.', 'trainer: That’s what you say about your parents.', 'player: Yes!', 'She doesn’t put it in the pile with the others. She folds it up small, and it goes in her own pocket.'] },
@@ -143,12 +153,15 @@ const LEAVING = [
         { text: '“Long division!”', do: { m: { stress: -6, standing: 2 }, mood: 1 }, then: ['She laughs so hard that she has to hold on to the lectern, and the box wobbles, and Tazuna has both arms out. Even some of the parents are laughing. You bow. You’ve got the certificate upside down.'] },
         { text: '“I am not finished.”', do: { stats: { willpower: 5 } }, then: ['director: No. You never are, you lot.', 'She pats your cheek. Her hand’s freezing.'] },
       ] },
-      { if: LOST, then: [
-        (ctx) => `When they get to ${name(ctx)}’s name there’s only a chair. They read it out anyway. The Director leaves a space after it, about as long as it’d take someone to walk up nine steps.`,
-        'You count them.',
+      { if: BROKE, then: [
+        her({
+          luft: CHAIR,
+          caviar: CHAIR,
+          _: ['The family’s come. They’ve left a seat empty in the middle of the row, and there’s a program on it. You look at it for the entire ceremony.'],
+        }),
       ], else: [{ if: { flag: 'oath' }, then: [
         her({
-          luft: [{ if: LUFT, then: ['Lüft goes up right after the G’s, in a borrowed tie, with her ears back. On her way down she looks for you, and she finds you, and she goes red, and she walks into the piano.'], else: ['Lüft goes up in a borrowed tie, with her ears back and her jaw tight. She doesn’t look at the front row. She’s gotten taller since you started on her, or she’s gotten thinner.'] }],
+          luft: [{ if: LUFT, then: ['Lüft goes up with the E’s, in a borrowed tie, with her ears back. On her way down she looks for you, and she finds you, and she goes red, and she walks into the piano.'], else: ['Lüft goes up in a borrowed tie, with her ears back and her jaw tight. She doesn’t look at the front row. She’s gotten taller since you started on her, or she’s gotten thinner.'] }],
           caviar: ['Caviar goes up the steps with her head down and one arm across her face. She’s had enough people looking at her to last her for the rest of her life.'],
           _: ['She’s in the audience, with the family, in a good coat. You look at her for the entire ceremony. She knows. She has two spots of red on her cheeks, and she’s looking straight in front of her at the flag.'],
         }),
@@ -173,13 +186,13 @@ const HAIL = [
       { if: SWORN, then: [
         (ctx) => `player: I shall stay until ${name(ctx)} is first in the world! Where she runs, I will be at the rail! Where she sleeps, I will be next door!`,
         { if: { all: [oath('luft'), LUFT] }, then: [
-          'luft: Oh my god.',
+          'luft: Oh, fuck.',
           'She has her program over her face. You can see her ears over the top of it, and they’re bright red.',
           'luft: Sit DOWN, Khan.',
         ], else: [
           her({
             luft: ['Lüft’s three rows back. She shuts her eyes. She doesn’t open them again until the next girl’s up.'],
-            flight: ['flight: You will NOT!', 'Flight’s on her feet, in the middle of the family row, with her hat coming off. Flora’s pulling her down by the coat.', 'flight: I’ve had two YEARS of you!'],
+            flight: ['flight: You will NOT!', 'Flight’s on her feet, in the middle of the family row, with her hat coming off. Her aunt’s pulling her down by the coat.', 'flight: I’ve had two YEARS of you!'],
             flora: ['Flora puts her hand up to her mouth. She’s been handing out tissues all morning, and she’s got the packet in her lap, and she takes one out for herself.'],
             caviar: ['Caviar’s row is all looking at her now. They’ve turned right around in their seats to do it. She’s gone down so low that you can only see the top of her head.'],
           }),
@@ -233,7 +246,7 @@ const HAIL = [
           else: ['Zange’s waiting for you by the fire door with her coat on and her bag on her back. She heard “home.” She’s ready.', 'player: It’s a very long way. There aren’t any melon breads.', 'You watch her think about it. It’s a real one, and it takes a while.', 'zange: I bring six.'] },
       ] },
       { if: HERS_ALONE, then: [
-        (ctx) => `${name(ctx)}’s looking at you. She’s sitting very straight. You watch it get to her, a bit at a time, that you’re leaving, and that there are two thousand eight hundred kilometers.`,
+        (ctx) => `${name(ctx)}’s looking at you. She’s sitting very straight. You watch it get to her, a bit at a time, that you’re leaving, and that there are three and a half thousand kilometers.`,
         'She breathes out. You can see her shoulders come down from all the way over here.',
         'You mouth it at her across the hall, so that she’ll know. “I will write.”',
       ] },
@@ -261,7 +274,7 @@ const FOLLOWING = [
       'You sit down. They don’t get up. These ones have been taught to be polite. They go on eating, very neatly, with their elbows in, and not one of them says another word until you’ve finished your rice.',
       'It’s like eating in a photograph.',
       { choice: [
-        { text: 'Learn all of their names by Friday.', do: { stats: { intelligence: 5, charisma: 3 }, m: { stress: 2, standing: 2 } }, then: ['You get a list from Tazuna, and you walk up and down the corridor with it at night. By Friday you have all two hundred.', 'You say good morning to each of them by name at the gate. One of them asks how you knew. Another one’s changed her name badge by Monday.'] },
+        { text: 'Learn all of their names by Friday.', do: { stats: { intelligence: 5, charisma: 3 }, m: { stress: 2, standing: 2 } }, then: ['You get a list from Tazuna, and you walk up and down the corridor with it at night. By Friday you have all of them.', 'You say good morning to each of them by name at the gate. One of them asks how you knew. Another one’s changed her name badge by Monday.'] },
         { text: 'Eat upstairs from now on.', do: { m: { stress: -2, energy: -3 } }, then: ['You take your tray up to your room. You put it down on the bed, and you say grace, and you eat with your back against the wall. Eejee takes the chair.'] },
         { text: 'Pick out the fastest one.', eejee: 'darley', words: ['There. By the window.', 'For afterward.', 'She’s the next one.'], do: { m: { heresy: -4, stress: 3 } }, then: ['It takes you about four minutes. She’s by the window. She’s about fourteen, and she’s got rice on her chin.', 'You look at her until you remember that there isn’t going to be a next one. There’s only a year left. You go back to your rice.'] },
       ] },
@@ -529,7 +542,7 @@ const AT_CHURCH = [
       { if: LOST, then: ['You open your mouth to tell them what it’s for, and all you’ve got in there is her name. You shut it again.'] },
       { prompt: 'One of the old women gives you a thumbs-up.', choice: [
         { text: 'Preach it.', check: { stat: 'charisma', dc: 460 },
-          pass: ['You tell them that love’s a warm bath, and nobody ever ran anywhere to get out of one. You tell them that somebody has to be the cold water. You’re so good at it. You can feel them coming with you, all fourteen, a bit at a time.', 'There’s a man in the third row that you don’t know. He’s nodding. He goes on nodding. Afterwards he shakes your hand, and he says that he’s going to go home and tell his son.', 'You didn’t ask him what.', { do: { stats: { charisma: 8 }, m: { heresy: -7 }, add: { heard: 6 } } }],
+          pass: ['You tell them that love’s a warm bath, and nobody ever ran anywhere to get out of one. You tell them that somebody has to be the cold water. You’re so good at it. You can feel them coming with you, all of them, a bit at a time.', 'There’s a man in the third row that you don’t know. He’s nodding. He goes on nodding. Afterwards he shakes your hand, and he says that he’s going to go home and tell his son.', 'You didn’t ask him what.', { do: { stats: { charisma: 8 }, m: { heresy: -7 }, add: { heard: 6 } } }],
           fail: ['You tell them that love’s a warm bath. You lose your place. You say that somebody has to be the cold water, and one of the old women says, “What for, dear?”', 'She really wants to know. You look down at your notes for what for.', { do: { stats: { charisma: 5 }, m: { heresy: -2, stress: 6 }, add: { heard: 1 } } }] },
         { text: 'Tell them about Emee instead.', do: { m: { heresy: 2, stress: -8 }, stats: { charisma: 5 }, bond: { priestess: 5 } },
           then: ['You don’t know why. You tell them how she warms your boots on the stove pipe. You tell them that she’s never once said that she loves you, and that she stood out in the snow for four hours to get you on the telephone.', 'It only takes you six minutes. You don’t know how to end it, so you say, “That’s all,” and you sit down.', 'It’s quiet for a while, and then they all go and find their handkerchiefs. The priestess has written something on her paper. She holds it up at the back. It says, “MORE.”'] },
@@ -606,10 +619,10 @@ const HOME = [
     title: 'ONE SHEET', sub: 'The ger',
     beats: [
       'There’s a letter. A boy brings it over on a motorbike, inside his shirt. It has a stamp on it with a crane.',
-      'You take it around to the back, where the goats are, and you wash your hands in the snow before you open it.',
+      'You take it around to the back, where the goats are, and you wash your hands before you open it.',
       her({
-        luft: ['~ i put your letter in the fridge so i wouldnt read it again. then i got hungry. so thanks for that. stop writing to me. it was -2 here and i thought of you, fuck off. L'],
-        flight: ['~ Khan. Your diagram of my elbow was incorrect. I have enclosed a corrected one. Do not reply to this. Flight.', '~ P.S. How cold is it? I need the figure for something.'],
+        luft: ['~ I put your letter in the fridge so I wouldn’t read it again. Then I got hungry. So thanks for that. Stop writing to me. It rained all week and I thought of you, fuck off. L'],
+        flight: ['~ Khan. There were four mistakes in your letter. I have enclosed a corrected one. Do not reply to this. Flight.', '~ P.S. How cold is it? I need the figure for something.'],
         flora: ['~ I read it in the greenhouse. I had to sit down. I don’t know what I ever did to you, sweetheart. I’ve gone over and over it. Did I do something? If I did something, I wish you’d tell me what it was. Are you warm enough? F.'],
         caviar: ['~ Hi Khan. I won! I threw up first, but I won. I’m not writing to say thank you. My mum says I should tell you to stop. So, please stop. Sorry. Caviar'],
       }),
@@ -617,13 +630,13 @@ const HOME = [
       'She’s pressed quite hard with the pen. That’s good. That’s what you wanted.',
       { do: { flags: { post_reply: true } } },
       { choice: [
-        { text: 'Put it inside the prayer book, and write back.', do: [{ m: { heresy: -4 }, add: { pushes: 1, post_wrote: 1 } }, { fn: addDrive(5) }, { fn: addStrain(6) }], then: ['You write back that night by the stove, with gloves on. It’s so easy, now that you’ve got her voice in your head.', 'Emee watches you do it. She can’t read it.', 'emee: Who’s that for?', 'player: Somebody I love.', 'emee: You’re making a face.'] },
+        { text: 'Put it inside the prayer book, and write back.', do: [{ m: { heresy: -4 }, add: { pushes: 1, post_wrote: 1 } }, { fn: addDrive(5) }, { fn: addStrain(6) }], then: ['You write back that night by the stove. It’s so easy, now that you’ve got her voice in your head.', 'Emee watches you do it. She can’t read it.', 'emee: Who’s that for?', 'player: Somebody I love.', 'emee: You’re making a face.'] },
         { text: 'Do as she asks.', do: [{ m: { heresy: 6, stress: 4 } }, { fn: addStrain(-14) }], then: ['You go for the whole month without writing. You go out to the pole on Tuesdays and on Fridays anyway, when the van comes, in case she’s changed her mind.'] },
       ] },
     ],
   },
   {
-    id: 'khan.post.s.dish', trigger: 'turn', group: 'kPost', priority: 36, chance: 0.4, when: { all: [STEPPE, HERS, between([2005, 7], [2005, 19]), { seen: 'khan.post.s.road' }] },
+    id: 'khan.post.s.dish', trigger: 'turn', group: 'kPost', priority: 36, chance: 0.4, when: { all: [STEPPE, HERS_ALONE, between([2005, 7], [2005, 19]), { seen: 'khan.post.s.road' }] },
     title: 'CHANNEL NINE', sub: 'The neighbors’ ger',
     beats: [
       'The neighbors have a satellite dish, and a car battery to run it off, and on Sundays you can get Japan.',
@@ -634,22 +647,22 @@ const HOME = [
       'She looks small. She’s doing the thing with her sleeve. The camera goes right past her.',
       { do: { fn: (ctx) => { ctx.game.state.flags.post_dish = (ctx.game.state.flags.oathRank || 99) <= 12 ? 1 : 0; } }, silent: true },
       { if: { flag: 'post_dish' }, then: [
-        'It’s a mile and a half. She’s fifth, and she’s fourth. The picture goes. All nineteen of you scream. Someone hits the battery with a boot, and it comes back, and she’s in front, she’s in front by such a long way that you think that it must be a replay.',
+        'The gates open. She’s fifth, and she’s fourth. The picture goes. All of you scream. Someone hits the battery with a boot, and it comes back, and she’s in front, she’s in front by such a long way that you think that it must be a replay.',
         'You’re on the floor. There’s a grandfather kissing you. You’ve kicked over the milk.',
         'The camera’s on her face now, very close. Everyone’s gone quiet to look.',
         '“Why’s she crying?” says one of the kids.',
         'player: Because she’s happy!',
         'The kid looks at the screen, and at you, and at the screen again.',
       ], else: [
-        'It’s a mile and a half. She’s fifth, and she’s sixth. The picture goes. When they get it back it’s a commercial for noodles.',
+        'The gates open. She’s fifth, and she’s sixth. The picture goes. When they get it back it’s a commercial for noodles.',
         'You wait to see if they’ll say. They show the first three. They don’t say.',
         '“Was she good?” says the neighbor.',
         'player: She will be.',
         'They give you a big bowl of tea, and none of them talk about it. You walk the twelve kilometers home in the dark, working out what to write.',
       ] },
       { choice: [
-        { text: 'Pray for her on the way home.', do: { m: { heresy: -4, energy: -6 } }, then: ['You pray all of the way, out loud, with your breath freezing on your scarf. There’s a lot of sky for it to get into.'] },
-        { text: 'Call her from the shop tomorrow.', do: [{ m: { money: -4000, heresy: -2, stress: 3 }, add: { pushes: 1 } }, { fn: addDrive(3) }, { fn: addStrain(4) }], then: ['You get up at four to catch the van. The line’s so bad that you have to shout. You shout for three minutes. When it clears there’s only a man’s voice telling you that the number isn’t in use.', 'She’s changed it. You ask him for the new one.'] },
+        { text: 'Pray for her on the way home.', do: { m: { heresy: -4, energy: -6 } }, then: ['You pray all of the way, out loud. There’s a lot of sky for it to get into.'] },
+        { text: 'Call her from the wool shop tomorrow.', do: [{ m: { money: -4000, heresy: -2, stress: 3 }, add: { pushes: 1 } }, { fn: addDrive(3) }, { fn: addStrain(4) }], then: ['You get up at four to catch the van. The line’s so bad that you have to shout. You shout for three minutes. When it clears there’s only a man’s voice telling you that the number isn’t in use.', 'She’s changed it. You ask him for the new one.'] },
       ] },
     ],
   },
@@ -703,7 +716,7 @@ const HOME = [
         { text: 'Take the little girls behind the melon truck and teach them.', do: { m: { stress: -12, energy: -6 }, stats: { charisma: 5 }, mood: 1 },
           then: ['There are eleven of them. You show them the hold, and the trip, and the hip. You show them the eagle.', 'By the afternoon they’re throwing each other all over the grass, with their hair full of melon seeds. One of them’s much quicker than the rest. You see it. You don’t say anything to her about it. You tell her that she’s terrific.'] },
         { text: 'Go and sit with Emee.', do: { bond: { emee: 5 }, m: { stress: -10 } },
-          then: ['She’s got a good spot, on a box, by the finish. The children are coming in from the long race, over the hill, all dust and elbows. She has two teeth, and she’s using both of them on a melon.', 'emee: You ran that.', 'player: I was seventh!', 'emee: You were crying.', 'You’d forgotten that. You’d been telling people that you won.'] },
+          then: ['She’s got a good spot, on a box, by the finish. The children are coming in from the long race, over the hill, all dust and elbows. She has two teeth, and she’s using both of them on a melon.', 'emee: You ran that.', 'player: I was seventh!', 'emee: You were crying.', 'You’d forgotten that. When you tell people about that race, you tell them about the tooth.'] },
       ] },
     ],
   },
@@ -721,7 +734,7 @@ const HOME = [
       { choice: [
         { text: 'Tie yourself to the rope and go out for them.', check: { stat: 'stamina', dc: 450 },
           pass: ['You can’t see your own hands. You go along on your knees by the smell. You find them jammed up against the sledge in one lump, and you lie down on the outside of it, on the side that the wind’s coming from.', 'It drops at five. You’ve lost two. You’ve got no feeling in your ears, and there’s a kid asleep inside your coat.', { do: { stats: { stamina: 10, willpower: 5 }, m: { energy: -20, stress: -4 }, bond: { emee: 5 } } }],
-          fail: ['You can’t see your own hands. The rope runs out before you’ve found them. You stand there at the end of it and you shout, and the wind pushes it straight back into your mouth.', 'You’ve lost seven. In the morning you go and get them on the sledge. The brown one’s there. Her eyes are open, and they’re full of snow.', { do: { stats: { stamina: 5 }, m: { energy: -20, stress: 12 }, bond: { emee: 3 } } }] },
+          fail: ['You can’t see your own hands. The rope runs out before you’ve found them. You stand there at the end of it and you shout, and the wind pushes it straight back into your mouth.', 'You’ve lost seven. In the morning you go and get them on the sledge. The one with the torn ear is there. Her eyes are open, and they’re full of snow.', { do: { stats: { stamina: 5 }, m: { energy: -20, stress: 12 }, bond: { emee: 3 } } }] },
         { text: 'Hold on, and pray.', do: { m: { heresy: -6, energy: -12, stress: 5 } }, then: ['You do all fourteen verses of the long one at the top of your lungs. You can’t hear it. You’re only doing it with your mouth.', 'It drops at five. The roof’s still there. You’ve lost four of the goats, and the skin off both of your palms.', 'emee: Next time, sing after. Pull first.'] },
       ] },
     ],
@@ -730,7 +743,7 @@ const HOME = [
     id: 'khan.post.s.kids', trigger: 'turn', group: 'kPost', priority: 30, chance: 0.5, when: { all: [STEPPE, { month: [3, 4] }] },
     title: 'TWO IN THE MORNING', sub: 'The goat shed',
     beats: [
-      'The brown one’s in trouble. It has a leg back. You have your arm in up to the elbow, and your cheek against her side, and you’re feeling for a knee.',
+      'The brown one’s in trouble. The kid has a leg back. You have your arm in up to the elbow, and your cheek against her side, and you’re feeling for a knee.',
       'It’s minus twenty. Your arm’s the only warm bit of you.',
       'player: Come on, you stupid, precious thing. Come on. I’ve got you.',
       'You find it. You cup your hand around the little hoof so that it won’t tear her, and you bring it forward, and you wait for her to push.',
@@ -783,7 +796,7 @@ const HOME = [
   },
   {
     id: 'khan.post.s.del', trigger: 'turn', group: 'kPost', priority: 43, when: { all: [STEPPE, between([2005, 19], [2005, 21])] },
-    title: 'A SIZE UP', sub: 'The ger · Late October 2005',
+    title: 'A SIZE UP', sub: 'The ger · fall 2005',
     beats: [
       'Emee’s been sewing something, and she puts it under the blanket whenever you come in. You’ve pretended not to see it for a month.',
       'It’s a new del. It’s dark green, and it’s got a sheepskin lining and silver buttons. The buttons are off her own wedding one.',
@@ -792,7 +805,7 @@ const HOME = [
       'emee: For next winter.',
       'She’s going around you on her knees with pins in her mouth. She’s turning up the hem. She’s left a lot in it, so that it can be let down again, and she shows you, with her finger, where to cut.',
       'emee: And the one after.',
-      'You look at the wall over the top of her head. There’s your certificate, and a calendar from the bank with a picture of a lake on it. There are only two pages left on it.',
+      'You look at the wall over the top of her head. There’s your certificate, and a calendar from the bank. There are only two pages left on it.',
       { choice: [
         { text: 'Stand still for the pins.', do: { m: { stress: 8 }, bond: { emee: 5 } }, then: ['You stand still. It takes her an hour. She pats your hip when it’s time to turn.'] },
         { text: '“Leave the hem, Emee. It’s fine as it is.”', do: { m: { stress: 6, heresy: -3 }, bond: { emee: 1 } }, then: ['She takes the pins out of her mouth. She looks up at you from down there on the floor, with her bad eyes, trying to get you in focus.', 'emee: You’ll grow.', 'player: I’m nineteen!', 'emee: You’ll grow.', 'She does the hem.'] },
@@ -833,11 +846,8 @@ const ANYWHERE = [
     beats: [
       'It’s the longest day of the year, or it was last week. It’s half gone.',
       (ctx) => ({ text: `WORLD · ${ctx.game.state.flags.oathRank && ctx.game.state.flags.oathRank < 900 ? `No.${ctx.game.state.flags.oathRank}` : 'UNRANKED'} · ${name(ctx).toUpperCase()}`, style: 'sys' }),
-      { if: STEPPE, then: [
-        'You haven’t heard her voice since December. You’ve got her handwriting, and you have a photograph out of the paper with a crease through it.',
-        { if: { not: { all: [oath('luft'), LUFT] } }, then: ['You try to think of what her face does when she’s angry. You can’t get the mouth.'] },
-      ], else: [
-        { if: { all: [oath('luft'), LUFT] }, then: ['Lüft’s asleep on her front with one arm hanging off of the bed. You can count her ribs from here. You do count them. She used to be so soft.'],
+      { if: { all: [oath('luft'), LUFT] }, then: ['Lüft’s asleep on her front with one arm hanging off of the bed. You can count her ribs from here. You do count them. She used to be so soft.'], else: [
+        { if: STEPPE, then: ['You haven’t heard her voice since December. You’ve got her handwriting, and you have a photograph out of the paper with a crease through it.', 'You try to think of what her face does when she’s angry. You can’t get the mouth.'],
           else: ['You see her on the platform at Fuchū with her bag. She’s by herself. She’s eating a rice ball, and she’s looking down at the rails, and she has her toes over the yellow line.', 'She steps back when the train comes. You hadn’t been breathing.'] },
       ] },
       'You’ve got six months to make her the best that there’s ever been. You did it to Lady Pastel in eight.',
@@ -853,9 +863,9 @@ const ANYWHERE = [
     title: 'HER SHOES', sub: '',
     beats: [
       'You wake up at five, and you play, and there isn’t anybody to be hated by.',
-      (ctx) => `You’ve still got ${name(ctx)}’s times on your arm. You’ve gone over them so often that they don’t wash off now. The last one’s from the day before.`,
-      { if: STEPPE, then: ['You have a parcel. It’s come all this way. It has no letter in it, only your own letters, all of them, tied up with a shoelace. Two of them haven’t been opened.'],
-        else: ['They’ve cleaned out her locker. There’s a box by the trash cans with a sweater in it, half a box of Band-Aids, and a pair of racing shoes. They’re worn right down on the outside.'] },
+      (ctx) => `You’ve still got ${name(ctx)}’s times on your arm. You’ve gone over them so often that they don’t wash off now. The last one’s from the day before it ended.`,
+      { if: STEPPE, then: [{ if: { flag: 'post_wrote' }, then: ['You have a parcel. It’s come all this way. It has no letter in it, only your own letters, all of them, tied up with a shoelace. Two of them haven’t been opened.'], else: ['The newspaper comes on the van with the flour. You look for her in the list out of habit, and you’ve got your finger halfway down it before you remember.'] }],
+        else: [{ if: LET_GO, then: ['You let her go. You still look for her in the mornings, and you’ve still got a mandarin in each pocket.'], else: ['They’ve cleaned out her locker. There’s a box by the trash cans with a sweater in it, half a box of Band-Aids, and a pair of racing shoes. They’re worn right down on the outside.'] }] },
       'You do what you always do. You start to look. There has to be another one, with good legs, and something she’s ashamed of. You have until December.',
       { if: STEPPE, then: ['You go to town, and you stand by the school gate. There’s a girl who runs home with her bag bouncing. She’s fast. She’s about nine.'], else: ['There’s a girl on the back straight. She’s fast. She has a brace on her teeth, and she’s singing.'] },
       'You open your mouth.',
@@ -881,7 +891,7 @@ const ANYWHERE = [
       'eejee: ...',
       { if: CHURCH, then: ['Eejee’s been staying close. They’re at the window when you wake up, and they come right up to the edge of the step for you. They’d like you not to worry.'], else: ['Eejee’s been staying close. They’re there when you wake up now, and they’re there when you’re washing. They’re very warm. They’d like you not to worry.'] },
       { choice: [
-        { text: '“What happens in January?”', do: { m: { stress: 8, heresy: 4 }, bond: { eejee: -2 } }, then: ['eejee: ...', 'You wait for the rest of it. You’ve asked them a thousand things, and they’ve always wanted something.', 'They go and look out of the window.'] },
+        { text: '“What happens in January?”', do: { m: { stress: 8, heresy: 4 }, bond: { eejee: -2 } }, then: ['eejee: ...', 'You wait for the rest of it. You’ve asked them a thousand things, and they’ve always wanted something.', 'They go and wait by the door.'] },
         { text: '“I am not worried!”', do: { m: { heresy: -4, stress: 2 }, bond: { eejee: 3 } }, then: ['eejee: ..!', 'You say it again in the bath. It’s got a nice echo.'] },
       ] },
     ],
@@ -909,7 +919,8 @@ const ANYWHERE = [
       'The boots are for the priestess. She has the same feet. The big pot’s Emee’s, it always was. The prayer book can go to Red Desire, because she’ll like the pictures.',
       { if: LUFT, then: ['You do one that says LÜFT, and you can’t decide what to put it on. You’ve got it stuck to your thumb.', 'luft: What are you doing?', 'She’s in the door with her coat half off. She looks at the boots, and the pot. She looks at your thumb.', 'luft: Why are you doing that?', 'player: It’s only tidy!', 'luft: No, it’s not. Fuck. Stop it. Khan, stop.', 'She sits down on top of the lot of it, right on top of the pot, and she holds on to your wrist.'],
         else: [{ if: ZANGE, then: ['Zange picks up the string to help. She reads the labels. She’s getting very good at reading.', 'zange: This says Zange.', 'player: That’s for you.', 'zange: It is yours. It is your drum.', 'player: Yes. I’d like you to have it.', 'zange: No.', 'She’s so quick with it. It took you a year to teach her that. She puts the drum back on its nail, and she stands in front of it.'],
-          else: [{ if: STEPPE, then: ['Emee’s watching you from the bed. She doesn’t say anything. She gets up, and it takes her a while. She takes the label off the pot, and she puts it in the stove.'], else: ['There’s somebody in the door. It’s only one of the old women. She has a leek in her hand, and she looks at the piles for a long time.', 'pilgrim: Are you going somewhere, dear?', 'player: No!', 'She puts the leek down on top of the boots. She sits on your bed. She doesn’t go home until it’s dark.'] }] }] },
+          else: [{ if: STEPPE, then: ['Emee’s watching you from the bed. She doesn’t say anything. She gets up, and it takes her a while. She takes the label off the pot, and she puts it in the stove.'], else: [{ if: CHURCH, then: ['There’s somebody in the door. It’s only one of the old women. She has a leek in her hand, and she looks at the piles for a long time.', 'pilgrim: Are you going somewhere, dear?', 'player: No!', 'She puts the leek down on top of the boots. She sits on your bed. She doesn’t go home until it’s dark.'],
+            else: ['There’s a first-year in the door. They don’t usually come any closer than that. She looks at the piles for a long time.', '“Are you moving out, senpai?”', 'player: No!', 'She comes in. She sits down on your bed, and she doesn’t go until it’s dark.'] }] }] }] },
       { prompt: 'There’s a bit of tape left.', choice: [
         { text: 'Take the labels off again.', do: { flags: { post_kept: true }, m: { heresy: 6, stress: -4 } }, then: ['They come off, mostly. They leave a sticky patch. You put the boots back on, because it’s cold, and you need them.'] },
         { text: 'Finish.', eejee: 'godolphin', words: ['All tidy.', 'You’re nearly home.', 'What a good girl.', 'Just the drum.'], do: { m: { heresy: -5, stress: 6 } }, then: ['It takes you until midnight. You have it all in rows.', 'The last bit of tape’s too short for a name. You print one letter on it, a K, and you stick it on the inside of your own wrist. You don’t know what that’s for.'] },
@@ -950,10 +961,10 @@ const ANYWHERE = [
   {
     // The same question, from the steppe.
     id: 'khan.post.asked.steppe', trigger: 'turn', group: 'kPost', priority: 40, when: { all: [STEPPE, POST, HERS_ALONE, { turn: 21 }] },
-    title: 'COLLECT CALL', sub: 'The shop in Mörön · Late November 2005',
+    title: 'LONG DISTANCE', sub: 'The wool shop in Mörön · Late November 2005',
     beats: [
-      'The boy on the motorbike says there’s going to be a telephone call for you, at the shop, at six. He doesn’t know who from. They’re paying for it.',
-      'You stand next to the telephone for an hour with your hat in your hands. There are four people in there buying matches very slowly.',
+      'The boy on the motorbike says there’s going to be a telephone call for you, at the wool shop, at six. He doesn’t know who from. They’re paying for it.',
+      'You stand next to the telephone for an hour with your hat in your hands. There are four people in there buying wool very slowly.',
       'It rings.',
       (ctx) => `It’s ${name(ctx)}. There’s a hiss on the line, and you hear her breathing before you hear her.`,
       her({
@@ -963,7 +974,7 @@ const ANYWHERE = [
         caviar: ['caviar: H-Hi. It’s me. I’m using all my coins.', 'caviar: You keep writing about December. What happens in December? Is it something bad? For you?'],
       }),
       'You look at the shelf. There’s soap, and candles, and a tin of pineapple that’s been there since you were ten.',
-      { prompt: 'The people with the matches have stopped pretending.', choice: [
+      { prompt: 'The people with the wool have stopped pretending.', choice: [
         { text: '“Hang up and train!”', do: [{ m: { heresy: -4, stress: 6 }, add: { pushes: 1 } }, { fn: addDrive(6) }, { fn: addStrain(4) }], then: ['You shout it. There’s the hiss, and there’s the breathing.', 'Then she’s gone, and you’re holding on to it with both hands. The shopkeeper takes it from you after a while, and he hangs it up.'] },
         { text: '“I don’t know.”', do: [{ m: { heresy: 6, stress: -2 } }, { fn: addStrain(-6) }], then: ['There’s a long, long hiss. You think that you’ve lost her.', '“Okay,” she says.', 'She doesn’t hang up. Neither do you. You listen to each other’s lines until her money runs out.'] },
       ] },
@@ -981,7 +992,7 @@ const ANYWHERE = [
       'You do the prayer, all four verses. You’ve said it every morning since you were six. You’ve never once gotten to the end of it without thinking about breakfast.',
       { if: { all: [HERS, { fn: (ctx) => (ctx.game.state.flags.oathRank || 999) < 900 }] }, then: [(ctx) => `${name(ctx)}’s number ${ctx.game.state.flags.oathRank}. You say her name in the place where the names go.`], else: [{ if: { flag: 'oath' }, then: ['You say her name in the place where the names go.'] }] },
       'eejee: ...',
-      { if: CHURCH, then: ['They’re out on the step. It’s coming in under the door, and it’s so bright that you can see the grain in the floor.'], else: ['They’re so bright that you can see the grain in the floor.'] },
+      { if: CHURCH, then: ['They’re out on the step. Their light’s coming in under the door, and it’s so bright that you can see the grain in the floor.'], else: ['They’re so bright that you can see the grain in the floor.'] },
       { choice: [
         { text: 'Play it loud.', do: { m: { heresy: -5, stress: -5 } }, then: ['You hit it so hard that the bowl jumps. You give them everything that you’ve got, right to the end.', 'Then you hang it up, and you go and run.'] },
         { text: 'Play it softly.', do: { m: { heresy: -2, stress: -8 } }, then: ['You play it with your fingertips. You go slowly. It’s such a nice tune, when you listen to it.', 'Then you hang it up, and you go and run.'] },
@@ -1044,9 +1055,14 @@ const EMEE = [
       'player: Yes?',
       'emee: What’s she like?',
       'You have your mouth open to tell her. You’ve got all of it ready, her stride, and her last three furlongs.',
-      'player: She hums when she’s got a pan on. She thinks that nobody can hear it.',
+      'player: She hums when she’s by herself. She thinks that nobody can hear it.',
       'You hear yourself say it. You go on.',
-      'player: She folds her socks. She can’t say no to dogs. She’s frightened of being by herself, but she always sits by herself.',
+      her({
+        luft: ['player: She writes in a book, and she puts it under her mattress. She’s frightened of being by herself, but she always sits by herself.'],
+        flight: ['player: She puts her tongue between her teeth when she’s working something out, and she forgets to have her dinner. She’s frightened that people are going to get bored of her.'],
+        flora: ['player: She always gets two lunches, so that there’s one for somebody. She’s so tired, and she says that she isn’t.'],
+        caviar: ['player: She sleeps with a lamp on, and she rings her mum at nine. She can’t say no to dogs.'],
+      }),
       'Emee nods along to it. She’s shelling nuts.',
       'emee: She sounds nice.',
       'player: She is!',
@@ -1150,7 +1166,7 @@ const AWAY = [
     beats: [
       { random: [
         ['You walk until the smoke from the ger is only a thread, and you lie down in the grass. There’s so much sky that you have to hold on.'],
-        ['You go down to the river, and you break the ice, and you wash your hair. By the time you’re home it’s a helmet.', { do: { m: { energy: -2 } } }],
+        [{ if: FROZEN, then: ['You go down to the river, and you break the ice, and you wash your hair. By the time you’re home it’s a helmet.', { do: { m: { energy: -2 } } }], else: ['You go down to the river and wash your hair, and you lie on the bank until it’s dry. A goat eats some of it.'] }],
         ['You follow a fox for an hour. It keeps stopping to let you catch up.'],
         ['You dig up wild onions with Eejee. They always know where there’s one. Your pockets stink for a month.', { do: { bond: { eejee: 1 } } }],
       ] },
@@ -1179,7 +1195,7 @@ const AWAY = [
     title: 'OUT', sub: 'Mörön',
     beats: [
       { random: [
-        ['It’s half a day there, and the post office is shut, and it’s half a day back. You had an ice cream. It was minus eighteen, and you had to bite it.'],
+        ['It’s half a day there, and the post office is shut, and it’s half a day back. You had an ice cream.', { if: FROZEN, then: ['It was minus eighteen, and you had to bite it.'], else: ['It was all down your arm before you’d gotten across the square.'] }],
         ['You sit in the café by the square, and you have a coffee, a real one, with foam. They’ve got the news on. There’s been a typhoon in Tokyo. You look for somebody that you know.'],
         ['You meet the boy who used to put frogs in your hood. He’s a policeman now. He has a wife, and he has a mustache. He calls you “ma’am.”'],
       ] },
@@ -1209,7 +1225,7 @@ const AWAY = [
       { random: [
         ['You unload the flour truck behind the market. It’s fifty kilos a sack. They pay you in notes that are so old that you can’t read them.'],
         ['You mind a shop for a woman who’s having a baby in the back of it. You sell nine candles and a tire. It’s a girl.', { do: { mood: 1 } }],
-        ['You haul ice for the school. You cut it out of the river in blocks, and you can see little fish in some of them, stopped.', { do: { stats: { strength: 4 } } }],
+        [{ if: FROZEN, then: ['You haul ice for the school. You cut it out of the river in blocks, and you can see little fish in some of them, stopped.'], else: ['You haul water up from the river for the bathhouse, all day, in milk cans. At the end they let you have a bath in some of it.'] }, { do: { stats: { strength: 4 } } }],
       ] },
     ],
   },
@@ -1219,7 +1235,7 @@ const CHATTER = {
   emee: [
     'Emee gives you the bowl with the most meat in it. She watches it go in.',
     'You ask Emee how she slept. She says, “Lying down.”',
-    'Emee’s telling the weather by her knee. It’s going to snow. You ask your knee, and it says the same.',
+    'Emee’s telling the weather by her knee. There’s wind coming. You ask your knee, and it says the same.',
     'Emee looks at your running shoes for a long time. She asks what’s wrong with boots.',
     'You read Emee the newspaper. She likes the obituaries. She says “Good” at one of them.',
     'Emee’s got a hen that hates you. She’s called it after you.',

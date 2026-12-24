@@ -22,8 +22,8 @@ const CHURCH = { flag: 'kHome', eq: 'church' };
 const FOLLOW = { flag: 'kHome', eq: 'follow' };
 // On the grounds: the Program, or staying on as an alumna.
 const CAMPUS = { any: [PROG, FOLLOW] };
-// Room 214, with Lüft in the other bed and speaking to her.
-const ROOM = { all: [CAMPUS, { notFlag: 'dormD' }, { met: 'luft' }, { here: 'luft' }, { notFlag: 'luftShutOut' }] };
+// Room 214, with Lüft in the other bed and speaking to her (and not in the infirmary, fall 2003).
+const ROOM = { all: [CAMPUS, { notFlag: 'dormD' }, { met: 'luft' }, { here: 'luft' }, { notFlag: 'luftShutOut' }, { not: { all: [{ flag: 'luftHurt' }, between([2003, 16], [2003, 22])] } }] };
 const DORM_D = { all: [CAMPUS, { flag: 'dormD' }] };
 const WINTER = { month: [12, 1, 2] };
 const oath = (id) => ({ flag: 'oath', eq: id });
@@ -64,7 +64,7 @@ const ORDINARY = [
   { when: after(2005, 20), text: 'You drum the dawn prayer slowly, and you get every word right. You want them all to be right now.' },
   'You change the milk on the shelf, light the incense and say good morning to all three, in order.',
   'You’re up before the sun. You tell it to hurry.',
-  'Your left knee clicks on the stairs. You bless it and keep going.',
+  'Your left knee clicks when you stand up. You bless it and keep going.',
 ];
 
 const MORNINGS = [
@@ -76,7 +76,7 @@ const MORNINGS = [
     },
     text: [
       'You sleep through five o’clock. You haven’t missed it since you were six. The drum is on its nail, and you can’t look at it.',
-      'You throw up in the sink, rinse it, and throw up in it again. Then you pray, and the words come out in the wrong order.',
+      'You throw up in the washbasin, rinse it, and throw up in it again. Then you pray, and the words come out in the wrong order.',
       'Your mouth tastes of the can. You say the dawn prayer lying down with your cheek on the floor, because the floor is cold.',
       { when: ROOM, text: 'Lüft has closed the curtains and put a bottle of water next to your bed. She doesn’t say anything about it. You don’t know how she knew what you’d need.' },
       { when: CHURCH, text: 'The priestess lights the stove at six, right next to your head, and bangs the door of it three times.' },
@@ -99,10 +99,10 @@ const MORNINGS = [
     text: [
       'You stayed up for all of it. Your knees are purple, and the edge of a floorboard is printed across both of them.',
       'The sun comes up, and you’re still kneeling. You feel so clean that you could cry! It takes you ten minutes to get your legs to unfold.',
-      'You didn’t sleep. You’re halfway to the track before you see that your shoes are on the wrong feet.',
+      'You didn’t sleep. You’ve run two kilometers before you see that your shoes are on the wrong feet.',
       'There’s a thin bright line around everything this morning, the cups, the door, people’s faces. You must have done it properly.',
       { when: { flag: 'vigilRun', gte: 3 }, text: 'You’re not tired anymore, and you’re not hungry. Your teeth feel loose. The goddesses must be holding you up.' },
-      { when: { flag: 'vigilRun', gte: 3 }, text: 'You close your eyes on the stairs for a second, and when you open them you’re sitting down, and it’s twenty minutes later.' },
+      { when: { flag: 'vigilRun', gte: 3 }, text: 'You close your eyes for a second on your way out of the door, and when you open them you’re sitting down, and it’s twenty minutes later.' },
       { when: ROOM, text: 'Lüft asks if you slept. You tell her that the goddesses don’t sleep. She says that isn’t what she asked.' },
     ],
   },
@@ -152,7 +152,8 @@ const MORNINGS = [
   {
     id: 'eejee', label: 'Eejee', priority: 24, chance: 0.09, when: { bond: 'eejee', gte: 30 }, mods: { stress: -3 },
     text: [
-      'Eejee is at the window when you wake up. They’re a yellow patch on the glass, and it doesn’t move when you do.',
+      { when: JAPAN, text: 'Eejee is at the window when you wake up. They’re a yellow patch on the glass, and they don’t move when you do.' },
+      { when: STEPPE, text: 'There’s yellow in the smoke hole when you wake up, and it isn’t the sun yet. It’s Eejee, and they want you to get up.' },
       { when: { not: CHURCH }, text: 'It’s still dark, and there’s a warm spot at the end of your bed. You put your feet on it.' },
       'You wake up at ten to five because Eejee wants you to. They wait while you look for your other sock.',
       { when: CHURCH, text: 'There’s yellow under the door. Eejee’s been out on the step all night with the shoes. Yours are warm when you put them on.' },
@@ -162,7 +163,9 @@ const MORNINGS = [
   {
     id: 'noeejee', label: 'No Eejee', priority: 24, chance: 0.12, when: { bond: 'eejee', lt: 30 }, mods: { stress: 3 },
     text: [
-      'Eejee isn’t at the window this morning. You leave the curtain open in case.',
+      { when: CAMPUS, text: 'Eejee isn’t at the window this morning. You leave the curtain open in case.' },
+      { when: CHURCH, text: 'Eejee isn’t out on the step this morning. You leave the door open in case, until the priestess shuts it.' },
+      { when: STEPPE, text: 'Eejee isn’t here this morning. You move your feet over and leave some room on the blanket in case.' },
       'You say good morning to Eejee, and you wait. You say it again, louder.',
     ],
   },
@@ -171,12 +174,13 @@ const MORNINGS = [
     when: { any: [{ slept: 'early' }, { all: [{ meter: 'stress', lt: 35 }, { chance: 0.25 }] }] },
     mods: { energy: 8, train: 1.05 },
     text: [
-      'You slept like a stone, and you’re up before the drum. It’s a beautiful day, and everyone’s still in bed, the lazy pigs!',
-      'Eight hours! You pray so loudly that a girl downstairs bangs on the pipe.',
-      'You wake up starving. You eat your breakfast and then you eat what’s left on the next tray.',
+      { when: CAMPUS, text: 'You slept like a stone, and you’re up before the drum. It’s a beautiful day, and everyone’s still in bed, the lazy pigs!' },
+      { when: CAMPUS, text: 'Eight hours! You pray so loudly that a girl downstairs bangs on the pipe.' },
+      { when: CAMPUS, text: 'You wake up starving. You eat your breakfast and then you eat what’s left on the next tray.' },
+      { when: { not: CAMPUS }, text: 'You wake up starving. You eat your breakfast, and then you eat what’s left in the pot.' },
       { when: ROOM, text: 'You slept straight through, and Lüft says you didn’t snore. She looks like she slept, too.' },
       { when: CHURCH, text: 'You slept right up against the stove. Your left side is roasted, and your right side is lovely.' },
-      { when: STEPPE, text: 'You wake up under three blankets and a sheepskin with your nose frozen. There’s tea on already.' },
+      { when: { all: [STEPPE, { month: [10, 11, 12, 1, 2, 3, 4] }] }, text: 'You wake up under three blankets and a sheepskin with your nose frozen. There’s tea on already.' },
     ],
   },
   // Blocks the shared "Rested" when its chance misses.
@@ -236,7 +240,7 @@ const EVENING_TEXT = {
     'You sit on the steps outside the station until the first train, and you watch people’s shoes.',
   ],
 };
-// At home on the steppe (index.js relocation).
+// At home on the steppe (index.js relocation). `call` rings a friend in Japan, whoever she is.
 const RELOCATION_TEXT = {
   sleep: [
     'Emee banks the stove. You’re under three blankets by eight, and the dog is on your feet.',
@@ -245,9 +249,9 @@ const RELOCATION_TEXT = {
     'The wind drops at about nine. You can hear Emee breathing, and you listen to it until you fall asleep.',
   ],
   call: [
-    'You don’t need a telephone for Emee anymore. She’s on the other side of the stove. You ask her how she is, and she says eat.',
-    'Emee can’t see well in the dark now, so you walk her out to count the goats. She holds on to your elbow.',
-    'You comb Emee’s hair for her. It’s gone thin at the back. She falls asleep sitting up.',
+    'You ring Japan from the wool shop, and you shout all of your news in one breath, because it’s expensive. She couldn’t hear any of it. You shout it again.',
+    'The line’s slow tonight, so you keep talking over each other. You both stop, and then you both start again. It’s so nice to hear her voice!',
+    'She asks you if it’s cold there. You can hear a train going past behind her, and you stand at the counter and listen to it until it’s gone.',
   ],
   drinkMachine: [
     'Airag is only milk that’s been left until it bites. Emee pours you a bowl, and she looks at you when you hold it out for the fourth.',
@@ -325,7 +329,7 @@ const DAYS = [
         { text: 'Put it in the drawer and do the rest in marker.', do: { bond: { luft: 4 } },
           then: ['You put it away, and you get a marker. Lüft takes her hands down from her ears one at a time.', 'luft: Thanks.', 'player: What is your pillow called?', 'luft: It’s called pillow, Khan.'] },
         { text: 'Go next door and do König.', if: notOath('caviar'), do: { rivalry: { konig: 2 }, m: { stress: -4 } },
-          then: ['You put KÖNIG on the door of 216, underneath the brass plate that already says it.', 'It’s gone in an hour. When you wake up in the morning there’s a strip of tape on your own door. It says NO. She must have cut it out of the one that you made.'] },
+          then: ['You put KÖNIG on the door of 216, underneath the brass plate that already says it.', 'It’s gone in an hour. When you wake up in the morning there’s a strip of tape on your own door. It says NÖ. She must have cut it out of the one that you made.'] },
       ] },
       { do: { flags: { life_labels: true }, m: { money: -2400 } } },
     ],
@@ -353,7 +357,7 @@ const DAYS = [
       { prompt: 'There are a lot left.', choice: [
         { text: 'Eat until you can’t stand up.', do: { m: { energy: 12, stress: -8 }, mood: 1 },
           then: ['You eat nineteen. You lie down on the kitchen floor with your hands on your stomach. It’s the happiest you’ve been since New Year.'] },
-        { text: 'Take a plate next door, to 216.', if: notOath('caviar'), do: { meet: ['caviar'], bond: { caviar: 4 } },
+        { text: 'Take a plate next door, to 216.', if: { all: [notOath('caviar'), { notFlag: 'dormD' }] }, do: { meet: ['caviar'], bond: { caviar: 4 } },
           then: ['Caviar opens the door about as wide as her nose.', 'caviar: Oh! For us? Thank you! Oh, these smell amazing!!', 'König is behind her at the desk, and she doesn’t turn around. When you come back for the plate it’s been washed, and there’s one buuz missing that Caviar swears she didn’t eat.'] },
         { text: 'Put the best three on the shelf for the goddesses.', do: { m: { heresy: -3 } },
           then: ['You put them down in front of the statues while they’re still steaming, and you explain about the hole.', { if: ROOM, then: ['The room smells of sheep for a week. Lüft sleeps with the window open and her coat on.'], else: ['The room smells of sheep for a week.'] }] },
@@ -403,13 +407,13 @@ const DAYS = [
         { text: 'Drum the snow in.', eejee: 'darley', words: ['Wake them!', 'Look at it! Look!', 'Louder.'], do: { rivalry: { luft: 6 }, m: { heresy: -3 } },
           then: ['You open the window and lean out as far as you can, and you drum until the crows go up.', 'When you turn around, Lüft’s on the floor between the beds with her arms wrapped around her head. Then windows start opening. All of Dormitory B is awake to see it!'] },
         { text: 'Run outside and lie down in it.', do: { m: { stress: -8, energy: -3 }, mood: 1 },
-          then: ['You go down the stairs three at a time and out of the front door, and you throw yourself flat on your face.', 'It smells the same here. You didn’t think it would.', 'When you roll over, Lüft’s still at the window. She waves, a bit.'] },
+          then: ['You go down the stairs three at a time and out of the front door, and you throw yourself flat on your face.', 'It smells the same as it does at home. You didn’t think it would.', 'When you roll over, Lüft’s still at the window. She waves, a bit.'] },
       ] },
     ],
   },
   {
     id: 'khan.life.piles', trigger: 'turn', group: 'life', priority: 8, once: false, cooldown: 26, chance: 0.3,
-    when: { all: [PROG, { half: 'early' }, { money: { gte: 25000 } }] },
+    when: { all: [PROG, { flag: 'churchFound' }, { half: 'early' }, { money: { gte: 25000 } }] },
     title: 'THREE PILES', sub: 'Your bed',
     beats: [
       'It’s stipend day. You sit on your bed with the envelope and make three piles.',
@@ -421,7 +425,7 @@ const DAYS = [
         { text: 'Move some of the church to the food.', do: { m: { money: -6000, energy: 10, heresy: 3, stress: -4 } },
           then: ['You buy six eggs, a chicken leg and a jar of pickled plums, and you eat all of it in one go behind the bicycle shed.', 'The three of them watch you wipe your chin. You tell them it’s for the race.'] },
         { text: 'Leave the piles alone.', do: { stats: { willpower: 3 } },
-          then: ['You put each pile in its own sock. You’ve labeled the socks.'] },
+          then: [{ if: { flag: 'life_labels' }, then: ['You put each pile in its own sock. You’ve labeled the socks.'], else: ['You put each pile in its own sock, and you put the socks under your pillow.'] }] },
       ] },
     ],
   },
@@ -493,11 +497,11 @@ const DAYS = [
   {
     id: 'khan.life.quake', trigger: 'turn', group: 'life', priority: 15, chance: 0.12,
     when: { all: [PROG, after(2002, 6)] },
-    title: 'ON THE GRASS', sub: 'Dormitory B · three in the morning',
+    title: 'ON THE GRASS', sub: 'Three in the morning',
     beats: [
       'Your bed walks across the room, and that’s what wakes you up.',
       'It’s an earthquake. It lasts for about as long as the second verse. Then it stops, and all of the car alarms in Fuchū are going.',
-      'They make you go outside while somebody checks the gas. There are a hundred and forty girls on the lawn in their blankets, and it’s freezing, and you have your boots on, because you’ve always got your boots on.',
+      'They make you go outside while somebody checks the gas. There are a hundred and forty girls on the lawn in their blankets, and you have your boots on, because you’ve always got your boots on.',
       'You’ve brought the three goddesses out in your pillowcase.',
       'The first-years are all in one lump by the flagpole. One of them’s crying so hard that she can’t get her breath in between.',
       { prompt: 'It might be an hour.', choice: [
@@ -522,21 +526,21 @@ const DAYS = [
     beats: [
       'It’s the new year at home, the proper one, in February. The tent’s been scrubbed, and there are two hundred buuz frozen on boards outside the door.',
       'On the first morning you put on your best del and go around to everyone older than you. You hold your arms out under theirs, so you’re holding them up by the elbows, and you ask if they’ve wintered well.',
-      'You put on your best del. It’s short in the arms now. You go out to find somebody old.',
+      'Your del’s short in the arms now. You put it on anyway, and you go out to find somebody old.',
       { prompt: 'There’s snow on the track.', choice: [
         { text: 'Hisame-sama.', do: { bond: { trainer: 6 }, m: { stress: -5 } },
           then: ['She’s at the rail with her stopwatch. You put your arms out under hers, and she looks at them.', 'player: Have you wintered well, Hisame-sama?', 'trainer: …It’s been all right.', 'player: Are your animals fat?', 'trainer: I’ve got a cat.', 'player: Is he fat?', 'trainer: He’s very fat.', 'player: Then it is a good year!', 'She lets you hold her elbows for a bit longer than she needs to.'] },
-        { text: 'Flora. She’s the eldest.', if: { all: [{ here: 'flora' }, notOath('flora')] }, do: { bond: { flora: 7 }, m: { stress: -5, heresy: 1 } },
+        { text: 'Flora. She’s the eldest.', if: { all: [{ here: 'flora' }, notOath('flora'), { notFlag: 'flo_gone' }] }, do: { bond: { flora: 7 }, m: { stress: -5, heresy: 1 } },
           then: ['She opens the door in her bathrobe and sees the del, and she knows exactly what day it is. She’s looked it up.', 'flora: Oh, sweetheart! Is it this, with the arms? Am I doing it right?', 'You hold her up by the elbows. She’s made dumplings. They’re pork, and they’re the wrong shape, and she’s made far too many for two people.', 'You eat three, and you tell her that you have to pray. She stands in the doorway with the plate until you’re around the corner.'] },
         { text: 'Go up on the roof and shout it to Emee.', do: { m: { heresy: -2, stress: -3 } },
-          then: ['You face what you think is northwest and hold your arms out under nothing.', 'You shout it as loud as you can. It’s two thousand eight hundred kilometers. A man down in the street looks up and says he’s fine, thank you.'] },
+          then: ['You face what you think is northwest and hold your arms out under nothing.', 'You shout it as loud as you can. It’s three and a half thousand kilometers. A man down in the street looks up and says he’s fine, thank you.'] },
       ] },
     ],
   },
   {
     // Your rival's broken, and there's nobody to push.
     id: 'khan.life.nothing', trigger: 'turn', group: 'life', priority: 18, chance: 0.6,
-    when: { all: [JAPAN, { flag: 'oathOut' }, { notFlag: 'oathLost' }] },
+    when: { all: [CAMPUS, { flag: 'oathOut' }, { notFlag: 'oathLost' }] },
     title: 'A DAY OFF', sub: 'Six in the morning',
     beats: [
       'You get up, you drum, you lace your shoes, and you’re halfway to the outer track before you remember that she isn’t there.',
@@ -547,7 +551,8 @@ const DAYS = [
         { text: 'Run her laps for her.', do: { stats: { stamina: 8 }, m: { energy: -14 } },
           then: ['You run them at her pace, on the inside, where she runs. You know where she breathes. You know where she looks up.', 'You leave the other mandarin on the rail.'] },
         { text: 'Go and do something you like.', do: { m: { stress: -8, heresy: 2 } },
-          then: ['You stand outside the gate for a long time, trying to think what that is.', 'You go to the game center and play the drums until your arms give out, and then you have a crêpe with a sausage in it. It’s a nice day. You keep turning around to tell her things.'] },
+          then: ['You stand outside the gate for a long time, trying to think what that is.', { if: { flag: 'life_drum' }, then: ['You go to the game center and play the drums until your arms give out, and then you have a crêpe with a sausage in it. It’s a nice day. You keep turning around to tell her things.'],
+            else: ['You go to the river and throw rocks in it until your arms give out, and then you have a crêpe with a sausage in it. It’s a nice day. You keep turning around to tell her things.'] }] },
         { text: 'Pray for her to come back angry.', do: { m: { heresy: -4, energy: -5 } },
           then: ['You kneel down in the wet grass, and you ask them for her knees, and her lungs, and her temper. You don’t ask for the rest of her. It seems like too much.'] },
       ] },
@@ -678,7 +683,7 @@ const DRINK = [
       'You buy the bottle at the konbini with your hood up. The boy at the register looks at your rosary, and then he looks at the bottle, and he gives you a straw.',
       'You sit on your bed with it between your knees. The three of them are on the shelf across from you, looking down, the way they always do.',
       'You get up and turn them around, one at a time. You say sorry to each of them.',
-      { if: { met: 'emee' }, then: ['Your uncle drank. He’d come in to Emee’s in the mornings with the smell on him, and she’d put a bowl of curds in front of him and not say one word.'] },
+      { if: { met: 'emee' }, then: ['There was a man from Mörön who drank. He drove the van out, and he’d come in to Emee’s in the mornings with the smell on him, and she’d put a bowl of curds in front of him and not say one word.'] },
       'It burns. You cough, and your eyes run, and you drink some more so that it’ll stop.',
       { if: ROOM, then: [
         'You don’t hear Lüft come in. She stops in the doorway. She looks at the statues’ backs, and then she looks at the bottle for quite a long time.',
@@ -717,7 +722,7 @@ const DRINK = [
     beats: [
       { random: [
         ['The machine takes your coins. You take your rosary off first, and you put it in your pocket, and you do up the button.'],
-        ['You drink it behind the trash cans. A first-year comes out with a bag of trash, and she sees you, and she says sorry and takes the trash back inside with her.'],
+        ['You drink it behind the trash cans. A girl comes out with a bag of trash, and she sees you, and she says sorry and takes the trash back inside with her.'],
         ['You say grace over the can out of habit. You get as far as the Second Goddess’s name, and you stop.'],
         ['It isn’t even cold tonight. You have two.', { do: { m: { alcohol: 3, stress: -2 } } }],
       ] },
@@ -743,7 +748,7 @@ const DRINK = [
     beats: [
       { random: [
         ['bartender: Same again?', 'You didn’t know that you had a same.'],
-        ['There’s a race on the television over the bar. It’s one of hers. You tell the man next to you that you know her. He says sure you do.'],
+        ['There’s a race on the television over the bar, and there’s a girl in it that you know. You tell the man next to you. He says sure you do.'],
         ['You sing. They let you get through one verse, and then the bartender puts a towel on your head, quite gently.'],
         ['The woman with the whisky isn’t here tonight. You sit on her stool. You ask where she is, and the bartender wipes the same bit of the counter for a while.'],
       ] },
@@ -796,7 +801,7 @@ const PULL = [
       { choice: [
         { text: 'Put ¥20,000 on it.', do: { m: { gambling: 6, money: -20000 } },
           then: [{ random: [
-            ['It comes in! You shout so loudly in the betting hall that a man drops his soup.', { do: { m: { money: 50000, gambling: 6 } } }],
+            ['It comes in! You shout so loudly that a man drops his soup.', { do: { m: { money: 50000, gambling: 6 } } }],
             ['It comes in second to last. You read the sign again. You must have been standing on the wrong side of it.', { do: { m: { stress: 8 } } }],
           ] }] },
         { text: 'Ask Eejee if it’s really a sign.', check: { stat: 'willpower', dc: 280 },
@@ -809,11 +814,11 @@ const PULL = [
     id: 'khan.life.bet.won', pool: 'bet:won', once: false, priority: 1, card: false,
     title: 'IT CAME IN',
     beats: [
-      { random: [
+      { if: STEPPE, then: ['It came in! The boy in the wool shop takes the number down off the telephone, and you make him ring back to check. You pray your thanks right there, between the scales and the sacks.'], else: [{ random: [
         ['It came in. You knew that it would! You tell the woman at the window that the First Goddess loves you, and she counts it out and says next please.'],
         ['You fold the notes into your sock. You’ll give some of it to the church. You work out how much, and then you work it out again, a bit lower.'],
         ['You won. Your hands are hot. You pray your thanks right there in the hall, on your knees, on the old tickets.'],
-      ] },
+      ] }] },
       { do: { m: { gambling: 4, heresy: 2 }, mood: 1, flags: { tried_gambling: true } } },
     ],
   },
@@ -821,11 +826,11 @@ const PULL = [
     id: 'khan.life.bet.lost', pool: 'bet:lost', once: false, priority: 1, card: false,
     title: 'IT DIDN’T',
     beats: [
-      { random: [
+      { if: STEPPE, then: ['It didn’t come in. The boy in the wool shop holds the telephone up for you, and you tell Tokyo what you think of it.'], else: [{ random: [
         ['It didn’t come in. You keep the ticket. You’re going to ask them about it tonight.'],
         ['You lost. That was a month of rice. You stand in front of the board with your mouth open until a man asks you to move.'],
         ['It lost by a head. You curse her in Mongolian, the runner, her trainer, and whoever sewed her silks.'],
-      ] },
+      ] }] },
       { do: { m: { stress: 4 }, flags: { tried_gambling: true } } },
     ],
   },
@@ -1101,7 +1106,7 @@ const TOWN = [
         { text: 'Say all of it, as loud as you like.', do: { m: { stress: -12, energy: 8 }, mood: 1 },
           then: ['You haven’t talked this much in your own language since you left. Your mouth’s tired. He gives you a plate you didn’t order, and then another one.', 'He won’t take money for it. He says to come back on Thursday, because his wife’s going to be here on Thursday.'] },
         { text: 'Ask him if he’s heard from the north.', do: { m: { stress: 3, energy: 6 } },
-          then: ['He stops laughing. There were three bad winters in a row, he says. His cousin had two hundred head before the first one, and he’s got nine now.', 'He lets you use the telephone in the back. It rings, and it rings, and then Emee says hello, and you can’t think of one thing to say.'] },
+          then: ['He stops laughing. There were three bad winters in a row, he says. His cousin had two hundred head before the first one, and he’s got nine now.', 'He lets you use the telephone in the back. You get the wool shop, and a boy runs to find her. You listen to them weighing wool for ten minutes. Then Emee says hello, and you can’t think of one thing to say.'] },
       ] },
     ],
   },
@@ -1128,9 +1133,9 @@ const TOWN = [
       'Then you get to the end of the aisle, and there they are, on a hook, between the shoelaces and the hair bands. They’re plastic rosaries. They’re pink, and they’ve got a hundred and eight beads, and one of the beads is a battery. It lights up.',
       { choice: [
         { text: 'Buy all of them, so that nobody else can.', do: { m: { money: -2600, heresy: -3 } },
-          then: ['There are twenty-six of them. The girl at the register puts them through one at a time.', 'You bury them in the flower bed behind the dormitory, with a prayer. You can see it from your window at night. It blinks.'] },
+          then: ['There are twenty-six of them. The girl at the register puts them through one at a time.', { if: CAMPUS, then: ['You bury them in the flower bed behind the dormitory, with a prayer. You can see it from your window at night. It blinks.'], else: ['You bury them in the yard behind the church, next to the radishes, with a prayer. You can see it when you take the ashes out at night. It blinks.'] }] },
         { text: 'Put one on.', do: { m: { money: -100, stress: -8, heresy: 2 }, mood: 1 },
-          then: ['It’s very ugly. You wear it all the way home on the other wrist, with your sleeve pulled down. You stop under the railway bridge to have a proper look at it.', 'It plays a tune, too. It’s the wrong religion.'] },
+          then: ['It’s very ugly. You wear it all the way home on the other wrist, with your sleeve pulled down. You stop under the railway bridge to have a proper look at it.', 'It plays a tune, too.'] },
         { text: 'Tell the girl at the register what she’s selling.', do: { stats: { charisma: 4 }, m: { heresy: -1 } },
           then: ['You tell her. She listens to it with her chin on the scanner. She’s been on since six.', '“They’re mostly for Halloween,” she says. She lets you turn the hook around, so that they’re facing the wall.'] },
       ] },
@@ -1140,7 +1145,7 @@ const TOWN = [
     id: 'khan.life.out.sumo', pool: 'outing:town', priority: 2, once: true, when: { all: [JAPAN, between([2003, 0], [2003, 5])] },
     title: 'THE SHOP WINDOW', sub: 'An electrical shop in Fuchū',
     beats: [
-      'There’s a crowd outside the electrical shop. All the televisions in the window have the sumo on, eleven of them, and in all eleven a Mongolian is about to be made grand champion.',
+      'There’s a crowd outside the electrical shop. All the televisions in the window have the sumo on, eleven of them, and in all of them a Mongolian is about to be made grand champion.',
       'It’s never happened before. You push through to the front. You have your hands on the glass.',
       'There’s an old man next to you in a windbreaker with his arms folded.',
       'stranger: Sixty years I’ve been watching this, and now it’s a Mongolian.',
@@ -1211,7 +1216,7 @@ const TOWN = [
       'You’ve run out of tape again. The woman in the stationery shop sees you coming, and she gets it down.',
       'They’ve got a new color. It’s green.',
       { random: [
-        ['You buy both. By Sunday the shoe racks on your floor all say whose they are, and one says NOBODY’S, SHAME ON HER.'],
+        ['You buy both. By Sunday the shoe racks all say whose they are, and one says NOBODY’S, SHAME ON HER.'],
         ['She asks what you label. You tell her. She says that when her husband was ill she did that with the cupboards, so he’d know where the cups were. You buy an extra roll.'],
         ['You make one for the shop while you’re there. THE FINEST STATIONER IN THIS OR ANY WORLD. She puts it on the register.'],
       ] },
@@ -1227,7 +1232,7 @@ const TOWN = [
         ['A man is handing out packets of tissues by the station. You take one, and you thank him, and he gives you another. You go home with thirty.'],
         ['You eat a crêpe with a sausage in it, and one with cheesecake in it, and you’re sick on the train platform. You’d do it again.'],
         ['You try on a pair of platform sandals. You’re as tall as other people for about four minutes.'],
-        ['There’s a department store that sells melons for ¥12,000. You stand and look at one. It’s a melon.'],
+        ['There’s a department store that sells melons for ¥12,000. You stand and look at one. Emee could live on that for two months!'],
         ['The butcher has your mutton in. He’s put a bow on it.', { do: { m: { money: -2500, energy: 5 } } }],
         ['You sit in the window of a hamburger place and watch the crossing. They all go at once, hundreds of them, and none of them touch. You bless them in batches.', { do: { m: { heresy: -1 } } }],
       ] },
@@ -1269,7 +1274,7 @@ const NIGHT = [
       { choice: [
         { text: 'Put her on the ground.', check: { stat: 'strength', dc: 370 },
           pass: ['She has a long coat on, and that’s a gift from the goddesses. You take hold of it and turn your hip, and she lands flat on her back in a puddle with all of the air gone out of her.', 'The other two help her up. You do the eagle for them until they’re around the corner.', { do: { stats: { strength: 7 }, m: { stress: -8, standing: -2 } } }],
-          fail: ['You get one of them down. There are three of them.', 'You come around with your cheek in the gravel and a sleeve torn off. Two of your fingers don’t bend. You find the sleeve. Emee can sew it back on.', { do: { injury: { name: 'Sprained hand', turns: 2 }, m: { stress: 10, standing: -2 } } }] },
+          fail: ['You get one of them down. There are three of them.', 'You come around with your cheek in the gravel and a sleeve torn off. Two of your fingers don’t bend. You find the sleeve. You don’t know how you’re going to tell Emee.', { do: { injury: { name: 'Sprained hand', turns: 2 }, m: { stress: 10, standing: -2 } } }] },
         { text: 'Tell her what the goddesses do to people like her.', check: { stat: 'charisma', dc: 340 },
           pass: ['You walk right up to her until your nose is on her collarbone, and you tell her, very quietly, about the hooks. You tell her what they’re for.', 'She laughs, and it isn’t a good one. They go. One of them looks back.', { do: { stats: { charisma: 8 }, m: { heresy: -2 } } }],
           fail: ['You get as far as the hooks, and she pushes you over with one finger. They think that’s so funny that they have to sit down.', { do: { m: { stress: 6 }, stats: { charisma: 3 } } }] },
@@ -1354,7 +1359,7 @@ const CLINIC = [
     id: 'khan.life.clinic.knee', pool: 'clinic', priority: 2, once: true, when: JAPAN,
     title: 'THE LEFT ONE', sub: 'Sports medicine',
     beats: [
-      'The doctor presses her thumb in under your left kneecap, and you go up to the ceiling.',
+      'The nurse presses her thumb in under your left kneecap, and you go up to the ceiling.',
       'nurse: How long has it been like that?',
       'player: Always!',
       'She holds the X-ray up to the light. She says it isn’t a running injury. She says she’s only ever seen a knee like that on a carpet layer.',
@@ -1385,13 +1390,25 @@ const CLINIC = [
   },
   {
     // The fallback: no cooldown.
-    id: 'khan.life.clinic.any', pool: 'clinic', priority: 1, weight: 5, card: false,
+    id: 'khan.life.clinic.any', pool: 'clinic', priority: 1, weight: 5, card: false, when: JAPAN,
     title: 'SPORTS MEDICINE',
     beats: [
       { random: [
         ['The physiotherapist cracks your back, and you scream a hymn. She’s got four people waiting outside. Two of them leave.'],
         ['They show you a stretch for your hip. You do it every night after the evening prayer, and before long it has words.', { do: { stats: { stamina: 4 } } }],
         ['They tell you to rest. You tell them that you’ll rest when you’re dead, and none of them laugh.'],
+      ] },
+    ],
+  },
+  {
+    // The fallback on the steppe: no cooldown.
+    id: 'khan.life.clinic.steppe', pool: 'clinic', priority: 1, weight: 5, card: false, when: STEPPE,
+    title: 'THE HOSPITAL', sub: 'Mörön',
+    beats: [
+      { random: [
+        ['The doctor bends your knee, and it clicks so loudly that she calls the nurse in to hear it. They do it four more times.'],
+        ['There’s a line all down the corridor, and they all know Emee. By the time it’s your turn you’ve got two jars of jam, and you’ve heard about everybody’s kidneys.'],
+        ['They tell you to rest. You tell them that you’ve got goats. They write that down, and they tell you to rest.'],
       ] },
     ],
   },
@@ -1431,7 +1448,7 @@ const STRETCH = [
 // Only offered while she's numb.
 const TROUBLE_NIGHT = [
   {
-    id: 'khan.life.night.walk', pool: 'evening:trouble', once: false, card: false,
+    id: 'khan.life.night.walk', pool: 'evening:trouble', once: false, card: false, when: JAPAN,
     title: 'OUT',
     beats: [
       { random: [
@@ -1458,62 +1475,64 @@ const CHATTER = {
   manowar: [
     'Man O’ War wants to know if there’s a hell for people who wear socks with sandals. You tell her which one. She sends it to everybody she knows.',
     'Man O’ War has put glitter on one of your eyelids. She says to come back tomorrow for the other one.',
-    { when: { flag: 'trouble', gte: 30 }, text: 'Man O’ War lets you sit down at the middle table. Then she remembers that she has to be somewhere, and so do the other seven.' },
+    { when: { all: [CAMPUS, { flag: 'trouble', gte: 30 }] }, text: 'Man O’ War lets you sit down at the middle table. Then she remembers that she has to be somewhere, and so do the other seven.' },
   ],
   konig: [
-    'You sit down across from König in the cafeteria. She finishes chewing, she wipes her mouth, she squares up her knife and fork, and she leaves.',
+    { when: PROG, text: 'You sit down across from König in the cafeteria. She finishes chewing, she wipes her mouth, she squares up her knife and fork, and she leaves.' },
     'You tell König that you’ve prayed against her every night since January. She thanks you for letting her know.',
   ],
   trainer: [
-    'Hisame-sama clicks the stopwatch and doesn’t tell you the number. You ask. She says, “You heard yourself.”',
-    'Hisame-sama eats her lunch standing up at the rail. You’ve started doing it, too. You’ve both got rice on your shoes.',
+    { when: { notFlag: 'expelled' }, text: 'Hisame-sama clicks the stopwatch and doesn’t tell you the number. You ask. She says, “You heard yourself.”' },
+    { when: { flag: 'expelled' }, text: 'Hisame-sama clicks the stopwatch and tells you the number. She hands you your can of coffee. It’s too hot to hold, so you hold it in your sleeves.' },
+    { when: CAMPUS, text: 'Hisame-sama eats her lunch standing up at the rail. You’ve started doing it, too. You’ve both got rice on your shoes.' },
     { when: { flag: 'pushes', gte: 6 }, text: 'Hisame-sama has two sheets on her clipboard, yours and hers. She turns hers over when you lean in.' },
   ],
 };
 
 // The prayer book, with the accounts in the margins.
-const HER_RACE = { all: [{ flag: 'oath' }, { notFlag: 'oathLost' }] };
+const HER_RACE = { all: [{ flag: 'oath' }, { notFlag: 'oathLost' }, { notFlag: 'oathOut' }] };
 const DIARY = [
   // ordinary days
-  { id: 'kh.d.rice', cooldown: 24, text: ['Rice, ¥380. Incense, ¥250. Band-Aids for my heel, ¥90. Dear goddesses, I ran well today, and I thought about you for almost all of it.', 'Eggs, ¥210. I ate them all. I will not eat tomorrow, so that is fair.'] },
+  { id: 'kh.d.rice', cooldown: 24, when: JAPAN, text: ['Rice, ¥380. Incense, ¥250. Band-Aids for my heel, ¥90. Dear goddesses, I ran well today, and I thought about you for almost all of it.', 'Eggs, ¥210. I ate them all. I will not eat tomorrow, so that is fair.'] },
   { id: 'kh.d.knee', cooldown: 30, text: 'Dear Third Goddess! My knee hurts, and I am not complaining, I am only informing you.' },
-  { id: 'kh.d.birds', cooldown: 40, text: 'There was a crow on the rail for nine laps. If that was one of you, hello!' },
-  { id: 'kh.d.candle', cooldown: 34, when: { flag: 'churchFound' }, text: ['Candles, ¥300. The priestess says I light too many. How many is too many? She did not have an answer!', 'I swept the church twice. The old women say I have the arms for it.'] },
+  { id: 'kh.d.birds', cooldown: 40, when: JAPAN, text: 'There was a crow on the rail for nine laps. If that was one of you, hello!' },
+  { id: 'kh.d.candle', cooldown: 34, when: { all: [JAPAN, { flag: 'churchFound' }] }, text: ['Candles, ¥300. The priestess says I light too many. How many is too many? She did not have an answer!', 'I swept the church twice. The old women say I have the arms for it.'] },
   { id: 'kh.d.sing', cooldown: 40, when: CAMPUS, text: 'I sang the entire evening prayer in the shower without a mistake. Three girls had come to listen, and they had all gone by the end, because they were so moved.' },
   { id: 'kh.d.luft', cooldown: 24, when: { all: [ROOM, { rstage: 'luft', lt: 3 }] }, text: ['Lüft said four sentences to me today. One of them did not have a swear word in it!', 'The heathen in the other bed talks in her sleep. It is German. I have written it down the way it sounds, in case it matters.', 'Lüft dropped a pencil, and I picked it up, and she said thanks. I will burn some incense for her ears.'] },
   { id: 'kh.d.zange', cooldown: 24, when: DORM_D, text: ['Zange asked if she was allowed to have the second egg. I said yes. She asked who she should thank. I have been thinking about it all day.', 'I bought Zange a melon bread, ¥120. She ate it so slowly that the bell went.'] },
   { id: 'kh.d.eejee', cooldown: 20, when: { bond: 'eejee', gte: 50 }, text: ['Eejee stayed with me all day. We went the long way home so that it would last.', 'I asked Eejee if I am doing it right. They were warm about it. I will take that as a yes!'] },
   { id: 'kh.d.eejeegone', cooldown: 16, priority: 2, when: { bond: 'eejee', lt: 25 }, tone: 'dark', text: 'Eejee did not come. I sat with the light off so that I would see them better. I said sorry for all the things that I could think of, in order.' },
-  { id: 'kh.d.emee', cooldown: 30, text: ['¥2,000 for the telephone. Emee says it is cold, and she says it like she is bragging.', 'I dreamed in Japanese again. I am going to say everything twice tomorrow, once in each, so that I do not lose any.'] },
+  { id: 'kh.d.emee', cooldown: 30, when: JAPAN, text: ['¥2,000 for the telephone. Emee says it is cold, and she says it like she is bragging.', 'I dreamed in Japanese again. I am going to say everything twice tomorrow, once in each, so that I do not lose any.'] },
   { id: 'kh.d.snow', cooldown: 30, when: { all: [JAPAN, WINTER] }, text: 'Four degrees! In winter! These people do not know that they have been born.' },
   { id: 'kh.d.heat', cooldown: 30, when: { all: [JAPAN, { month: [7, 8] }] }, text: 'It is too hot to be holy. I lay on the bathroom floor and said my prayers to the drain.' },
-  { id: 'kh.d.debt', cooldown: 24, when: { money: { lt: 6000 } }, priority: 1, text: ['I have {money}, and I owe the umbrella girl ¥400. The goddesses will provide. I have asked them to do it before Thursday.', 'There were eleven yen in the lining of my coat. Thank you!!'] },
+  { id: 'kh.d.debt', cooldown: 24, when: { all: [{ money: { lt: 6000 } }, { notSeen: 'khan.post.owed' }] }, priority: 1, text: ['I have {money}, and I owe the umbrella girl ¥400. The goddesses will provide. I have asked them to do it before Thursday.', 'There were eleven yen in the lining of my coat. Thank you!!'] },
   { id: 'kh.d.rich', cooldown: 40, when: { money: { gte: 300000 } }, text: 'I have {money}. I do not like it. It makes me look at coats.' },
   { id: 'kh.d.drum', cooldown: 36, when: { all: [JAPAN, { flag: 'life_drum' }] }, text: 'Game center, ¥700. It counts as practice, and I will not be taking questions about it.' },
   // races
   { id: 'kh.d.win', priority: 2, cooldown: 5, when: { lastRace: { won: true, recent: 1 } }, tone: 'warm', text: ['I won the {race}! It was for you, all of it. Please do not think that I enjoyed it. I enjoyed it a little.', '{race}. First! I looked for Eejee in the stand, and the stand was on fire with them.'] },
-  { id: 'kh.d.loss', priority: 1, cooldown: 6, when: { lastRace: { won: false, recent: 1 } }, text: ['{race}. {place}. I was not there for myself. That is what I told Hisame-sama, and she wrote it down, and she underlined something.', 'I came {place}. They clapped for the others. I clapped, too, louder than anyone.'] },
+  { id: 'kh.d.loss', priority: 1, cooldown: 6, when: { all: [JAPAN, { notFlag: 'expelled' }, { lastRace: { won: false, recent: 1 } }] }, text: '{race}. {place}. I was not there for myself. That is what I told Hisame-sama, and she wrote it down, and she underlined something.' },
+  { id: 'kh.d.loss2', priority: 1, cooldown: 6, when: { lastRace: { won: false, recent: 1 } }, text: 'I came {place}. They clapped for the others. I clapped, too, louder than anyone.' },
   { id: 'kh.d.g1', priority: 4, cooldown: 20, when: { lastRace: { won: true, grade: 'G1', recent: 1 } }, tone: 'warm', text: 'A G1. They put a sash on me, and thousands of people said my name. I will fast until Sunday, to be safe.' },
   // the work
-  { id: 'kh.d.push', cooldown: 14, priority: 1, when: { all: [HER_RACE, { flag: 'pushes', gte: 4 }] }, text: ['She did not look at me today. She looked at the ground where I was. Good! It is working!', 'She was two tenths faster. I wrote it on my hand so that I could look at it in class.', 'She called me a word that I had to look up. Dictionary, ¥0, I did it in the shop.'] },
+  { id: 'kh.d.push', cooldown: 14, priority: 1, when: { all: [JAPAN, HER_RACE, { flag: 'pushes', gte: 4 }] }, text: ['She did not look at me today. She looked at the ground where I was. Good! It is working!', 'She was two tenths faster. I wrote it on my hand so that I could look at it all day.', 'She called me a word that I had to look up. Dictionary, ¥0, I did it in the shop.'] },
   { id: 'kh.d.push2002', cooldown: 12, priority: 1, when: { all: [{ calYear: 2002 }, { flag: 'pushes', gte: 2 }] }, text: ['She hates me a bit more than she did on Monday. I can tell from her shoulders. Dear goddesses, she has such good shoulders.', 'I said it, and her face did the thing. I have been so happy all day. I gave my pudding away.'] },
-  { id: 'kh.d.cruel', cooldown: 14, priority: 3, when: { all: [{ flag: 'cruelties', gte: 1 }, { any: [{ flag: 'oath' }, { calYear: 2002 }] }] }, tone: 'dark', text: ['I said the worst one today. I do not want to write it down. You heard it.', 'She sat on the floor afterward. I stood outside for a while in case she needed anything. She did not know that I was there.', 'It was right. It was right. It was right. Soap, ¥110.'] },
+  { id: 'kh.d.cruel', cooldown: 14, priority: 3, when: { all: [JAPAN, { flag: 'cruelties', gte: 1 }, { any: [{ flag: 'oath' }, { calYear: 2002 }] }] }, tone: 'dark', text: ['I said the worst one today. I do not want to write it down. You heard it.', 'She sat on the floor afterward. I stood outside for a while in case she needed anything. She did not know that I was there.', 'It was right. It was right. It was right. Soap, ¥110.'] },
   { id: 'kh.d.luftoath', cooldown: 16, priority: 3, when: { all: [oath('luft'), ROOM, { flag: 'pushes', gte: 6 }] }, tone: 'dark', text: ['I heard her come in, and I pretended to be asleep. I know how she breathes when she has been crying, because I have been learning her.', 'Lüft left the light on for me. I do not know why she did that. I had been so horrible.'] },
-  { id: 'kh.d.worn', cooldown: 14, priority: 3, when: { all: [HER_RACE, SHE_IS_WORN] }, tone: 'dark', text: ['She is so thin now. Thin is fast.', 'There was hair in the sink, and it was not mine. I washed it away for her.'] },
+  { id: 'kh.d.worn', cooldown: 14, priority: 3, when: { all: [CAMPUS, HER_RACE, SHE_IS_WORN] }, tone: 'dark', text: ['She is so thin now. Thin is fast.', 'There was hair in the sink, and it was not mine. I washed it away for her.'] },
   { id: 'kh.d.broke', once: true, priority: 8, when: { flag: 'oathOut' }, tone: 'dark', text: 'She did not get up. They sent me out of the room. Dear First Goddess, dear Second, dear Third. I do not have anything to put after that.' },
   { id: 'kh.d.lost', once: true, priority: 9, when: { flag: 'oathLost' }, tone: 'dark', text: 'I have finished with her. That is one way to say it.' },
   { id: 'kh.d.oath', once: true, priority: 8, when: { flag: 'oath' }, text: 'I have sworn it! {cast:khan} swore it, with her whole name. Now there is only the work. Bread, ¥130.' },
-  { id: 'kh.d.star', cooldown: 20, priority: 5, when: { any: [{ flag: 'beat_providence' }, { flag: 'beat_opera' }, { flag: 'beat_manowar' }, { flag: 'beat_venus' }, { flag: 'beat_konig' }] }, tone: 'warm', text: ['SHE BEAT ONE OF THE FIVE! I screamed so much that I tasted blood! She did not look for me in the crowd, and that is exactly as it should be.', 'I have cut her photograph out of the newspaper. It is behind the statues, where I cannot be asked about it.'] },
-  { id: 'kh.d.rank', cooldown: 26, priority: 3, when: { all: [HER_RACE, { flag: 'oathRank', lte: 10 }] }, tone: 'warm', text: 'She is number {flag:oathRank} in the world. In the WORLD! Three years ago she could not look at me without laughing.' },
+  { id: 'kh.d.star', cooldown: 20, priority: 5, when: { all: [JAPAN, { any: [{ flag: 'beat_providence' }, { flag: 'beat_opera' }, { flag: 'beat_manowar' }, { flag: 'beat_venus' }, { flag: 'beat_konig' }] }] }, tone: 'warm', text: ['SHE BEAT ONE OF THE FIVE! I screamed so much that I tasted blood! She did not look for me in the crowd, and that is exactly as it should be.', 'I have cut her photograph out of the newspaper. It is behind the statues, where I cannot be asked about it.'] },
+  { id: 'kh.d.rank', cooldown: 26, priority: 3, when: { all: [HER_RACE, { flag: 'oathRank', lte: 10 }] }, tone: 'warm', text: 'She is number {flag:oathRank} in the world. In the WORLD! Not long ago she could not look at me without laughing.' },
   { id: 'kh.d.rosewon', once: true, priority: 7, when: { flag: 'rosebudEnd', eq: 'won' }, tone: 'warm', text: 'Rosebud won. She did not thank me. She spat! It landed on my shoe, and I have not wiped it off.' },
   { id: 'kh.d.rosebroke', once: true, priority: 7, when: { flag: 'rosebudEnd', eq: 'broke' }, tone: 'dark', text: 'They have taken Rosebud’s name off her locker. You can still read it, because the paint is a different color underneath.' },
   { id: 'kh.d.sunwon', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'won' }, tone: 'warm', text: 'Sunrise did it. She said on television that she had nobody to thank. She said it right into the camera, and I knew that she meant me!' },
   { id: 'kh.d.sunbroke', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'broke' }, tone: 'dark', text: 'Sunrise does not shout anymore. I went past her door on purpose, singing, and there was not a sound.' },
   // what it costs
   { id: 'kh.d.alone', cooldown: 20, priority: 2, when: { all: [CAMPUS, { flag: 'trouble', gte: 22 }] }, text: ['I had a table to myself again. It seats eight! I put my things on all of it.', 'Someone wrote a word on my door. She spelled it wrong. I corrected it.', 'I counted, and today I was spoken to by four people, and two of them were on the telephone.'] },
-  { id: 'kh.d.trouble', cooldown: 18, priority: 4, when: { flag: 'trouble', gte: 50 }, tone: 'dark', text: 'They all look at me in the same way now. I used to be able to tell them apart.' },
+  { id: 'kh.d.trouble', cooldown: 18, priority: 4, when: { all: [JAPAN, { flag: 'trouble', gte: 50 }] }, tone: 'dark', text: 'They all look at me in the same way now. I used to be able to tell them apart.' },
   { id: 'kh.d.drank', once: true, priority: 8, when: { flag: 'tried_alcohol' }, tone: 'dark', text: 'I drank. I will not write how much. I have turned this page toward the wall.' },
-  { id: 'kh.d.drink', cooldown: 14, priority: 4, when: { meter: 'alcohol', gte: 30 }, tone: 'dark', text: ['It is for sleeping. I do not dream when I do it, so it is not even very good for that.', 'I put ¥600 in the machine, and I wrote it down as candles. You know that it was not candles.'] },
+  { id: 'kh.d.drink', cooldown: 14, priority: 4, when: { meter: 'alcohol', gte: 30 }, tone: 'dark', text: ['It is for sleeping. I do not dream when I do it, so it is not even very good for that.', 'I bought a bottle, and I wrote it down as candles. You know that it was not candles.'] },
   { id: 'kh.d.bet', once: true, priority: 6, when: { flag: 'tried_gambling' }, text: 'I bet on a race. I will tithe if it goes on winning. I will tithe if it stops, too, but less.' },
   { id: 'kh.d.vigil', cooldown: 10, priority: 3, when: { flag: 'vigilRun', gte: 1 }, text: ['I stayed up with you. I hope that you noticed. I know that you noticed.', 'I kept vigil. At four in the morning the floor was going up and down, very slowly, and I thought how nice it was to be breathed.'] },
   { id: 'kh.d.vigil3', cooldown: 12, priority: 5, when: { flag: 'vigilRun', gte: 3 }, tone: 'dark', text: 'I have forgotten how to spell my name. I looked it up at the front.' },
@@ -1525,9 +1544,11 @@ const DIARY = [
   { id: 'kh.d.expelled', once: true, priority: 10, when: { flag: 'expelled' }, text: 'Bus, ¥210. I have a bed behind a stove. The Program is finished with me, and I am not finished with anything.' },
   // 2005
   { id: 'kh.d.home', once: true, priority: 8, when: STEPPE, tone: 'warm', text: 'I am home. I put my hand on the door frame, and it was in the right place. Airplane, ¥74,000. Van, 30,000 tögrög and a mandarin.' },
-  { id: 'kh.d.steppe', cooldown: 12, priority: 1, when: STEPPE, text: ['I saw nobody. I saw sixty goats, one dog, one grandmother and one truck, far away, going somewhere else.', 'Stamps, 2,400 tögrög. I have written to her on both sides of the paper.', 'It is so big here. I shouted for a while today, and it did not come back.'] },
+  { id: 'kh.d.steppe', cooldown: 12, priority: 1, when: STEPPE, text: ['I saw nobody. I saw sixty goats, one dog, one grandmother and one truck, far away, going somewhere else.', 'It is so big here. I shouted for a while today, and it did not come back.'] },
+  { id: 'kh.d.steppemail', cooldown: 24, priority: 1, when: { all: [STEPPE, HER_RACE, { flag: 'post_wrote' }] }, text: 'Stamps, 2,400 tögrög. I have written to her on both sides of the paper.' },
   { id: 'kh.d.churchhome', cooldown: 14, priority: 1, when: { all: [CHURCH, { phase: 'post' }] }, text: ['Rent, ¥0. I offered, and the priestess laughed until she had to sit down on the coal scuttle.', 'I can hear the statues at night. It is only the wood drying. I say goodnight to it anyway.'] },
-  { id: 'kh.d.followhome', cooldown: 14, priority: 1, when: { all: [FOLLOW, HER_RACE] }, text: ['Train to where she was racing, ¥8,300. Train back, ¥8,300. She saw me on the platform and got into the next carriage.', 'The new girls call me Khan-senpai, and they do not come closer than a door.'] },
+  { id: 'kh.d.followhome', cooldown: 14, priority: 1, when: { all: [FOLLOW, HER_RACE, { not: { all: [oath('luft'), { rstage: 'luft', gte: 3 }] } }] }, text: 'Train to where she was racing, ¥8,300. Train back, ¥8,300. She saw me on the platform and got into the next carriage.' },
+  { id: 'kh.d.followhome2', cooldown: 14, priority: 1, when: FOLLOW, text: 'The new girls call me Khan-senpai, and they do not come closer than a door.' },
   { id: 'kh.d.dec1', once: true, priority: 9, when: after(2005, 20), tone: 'flat', text: 'I have added it all up, the candles, the trains, the milk. It is a lot of money. I do not owe anyone anything now.' },
   { id: 'kh.d.dec2', once: true, priority: 9, when: after(2005, 21), tone: 'flat', text: 'There are only a few pages left in this book. I bought it for four years, so that is very good counting.' },
   { id: 'kh.d.dec3', once: true, priority: 9, when: after(2005, 22), tone: 'flat', text: 'Dear goddesses. I have been thinking about what to say to you, and it is just hello.' },
