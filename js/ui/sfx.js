@@ -334,8 +334,14 @@ export const sfx = {
     if (musicMuffle) musicMuffle.frequency.setTargetAtTime(muffled ? 380 : 20000, ctx.currentTime, 0.2);
   },
 
+  // Effects made elsewhere (ui/khan/snd.js) go out through the same gain as these: { ctx, bus } or null.
+  out() { return live() ? { ctx, bus: master } : null; },
+  // hook(name) → true if it dealt with the sound itself (ui/khan/wrong.js: buttons that knock). null: off.
+  hook: null,
+
   play(name, { gap = 30 } = {}) {
     if (!live() || !SOUNDS[name]) return;
+    if (sfx.hook?.(name)) return;
     const now = performance.now();
     if (now - (lastAt[name] || 0) < gap) return;
     lastAt[name] = now;
