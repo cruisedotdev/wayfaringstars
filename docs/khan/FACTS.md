@@ -51,6 +51,12 @@ Written from the finished files (Dec 23 2026). Where two files disagree, the pro
 - Lady Pastel: politest runner in Japan, eight months of it, told Khan to go fuck herself in March, won the 2001 Oaks. She doesn't speak to her.
 - Trot Star: a funny sprinter, won the Takamatsunomiya Kinen in March 2001, both shins split that June. Went home.
 - Rosebud was second to Lady Pastel in the Oaks. Rosebud and Sunrise come in later. Khan has done this to two girls when she meets Lüft.
+## Only in the horror (`horror/`)
+- **The girl who had Room 214 before Khan**: fifteen, from the countryside, not a good runner, homesick, a younger brother, no name. She heard them too, and nobody believed her. In December 2001 she recorded the training tapes with the school's video camera, putting on her mom's telephone voice, and hid them behind the radiator, which is why it clanks. She opened the door to somebody with her mom's voice in Late December 2001. Khan had asked the goddesses for a better room, and got hers. A silver ring, worn on the thumb.
+- Rules One to Four on the tapes are hers and they're true. The CORRECTION is the goddesses, in her voice. Tape 4 isn't hers either.
+- **The mitten**: Khan tells everybody she wiped her mother's mouth once. She went back and held the mitten there, to stop her saying it, and then her mother stopped. She's told nobody (night 8, the letter). It wasn't that: she was still breathing (night 13).
+- The four things Eejee ever says: Have you eaten? Are you hurt? Put your boots on. It's nearly dark.
+- On the last three nights a man with a lamp goes from house to house, looking for who's left. The small footprints next to hers are her own, at six.
 ## The church in Fuchū
 - Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
 ## Zange

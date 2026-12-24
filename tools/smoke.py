@@ -72,7 +72,8 @@ if (!window.__errs) {
 
 CLICKER = r"""
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-if (/SOMETHING BROKE/.test(document.body.innerText)) return 'CRASH: ' + (document.querySelector('textarea')?.value || '');
+// (Khan's ninth night shows one that's only pretending: ui/khan/wrong.js crash.)
+if (/SOMETHING BROKE/.test(document.body.innerText) && !document.querySelector('[data-pretend]')) return 'CRASH: ' + (document.querySelector('textarea')?.value || '');
 const SKIPPY = /^(SKIP|AUTO|LOG|SAVE|OPTIONS|MENU|Return|Copy code|Download file|EXPORT|IMPORT|SETTINGS|CODEX|DELETE|EDITOR|Retire|RETIRE)/i;
 const vis = (root) => [...root.querySelectorAll('button')].filter((b) => !b.disabled && b.offsetParent && !SKIPPY.test(b.textContent.trim()));
 const mroot = document.getElementById('modal-root');

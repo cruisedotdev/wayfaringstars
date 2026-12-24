@@ -42,9 +42,22 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 25-war-high-danger | L·FEB 2005 | They’re at the door (danger 96). One more loud order and it’s over, unless you hide. | oath luft #6, Heresy 7, war, danger 96 |
 | 26-heresy-warning | L·FEB 2004 | Heresy at 85: the last warning, this turn. | oath caviar #21, Heresy 86 |
 | 27-heresy-95 | E·MAR 2004 | Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t. | oath caviar #15, Heresy 95 |
-| 28-horror-act-1 | L·MAR 2004 | The horror, night one of ten. Lüft, Flora and Flight love you (bond 80), so somebody could come for you. | oath caviar #21, Heresy 100, night 1 |
-| 29-horror-act-2 | E·FEB 2005 | The horror, night four. Something’s wrong with Tracen. | oath caviar #10, Heresy 100, night 4 |
-| 30-horror-act-3 | L·DEC 2005 | The horror, night seven. The table. | oath caviar #15, Heresy 100, night 7 |
-| 31-horror-last-night | L·DEC 2005 | The horror, the last night. The door. (You read three people right, and kept looking on the ninth night.) | oath caviar #15, Heresy 100, night 10 |
+| 28-horror-night-01 | L·MAR 2004 | The horror, night 1: the first tape, and a file. Leave the tab while it’s playing. Let a question run out. | oath caviar #21, Heresy 100, night 1 |
+| 28-horror-night-02 | L·MAY 2004 | Night 2: the second tape, and two mails. | oath caviar #16, Heresy 100, night 2 |
+| 28-horror-night-03 | L·JUL 2004 | Night 3: the third tape, its correction, and a visit. | oath caviar #11, Heresy 100, night 3 |
+| 28-horror-night-04 | E·OCT 2004 | Night 4: somebody else’s career. Your own saves are in the list. | oath caviar #17, Heresy 100, night 4 |
+| 28-horror-night-05 | E·DEC 2004 | Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds. | oath caviar #9, Heresy 100, night 5 |
+| 28-horror-night-06 | E·FEB 2005 | Night 6: a race with nobody in it. Slow down twice and she catches up with you. | oath caviar #10, Heresy 100, night 6 |
+| 28-horror-night-07 | E·APR 2005 | Night 7: EATEN and SLEPT. Wash, and your browser asks for the camera. | oath caviar #11, Heresy 100, night 7 |
+| 28-horror-night-08 | E·JUN 2005 | Night 8: the fourth tape, the letter (type anything), and a file. | oath caviar #11, Heresy 100, night 8 |
+| 28-horror-night-09 | L·AUG 2005 | Night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks. | oath caviar #12, Heresy 100, night 9 |
+| 28-horror-night-10 | L·OCT 2005 | Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space. | oath caviar #12, Heresy 100, night 10 |
+| 28-horror-night-11 | L·DEC 2005 | Night 11: one thing on the table, and the walk to the pump. | oath caviar #15, Heresy 100, night 11 |
+| 28-horror-night-12 | L·DEC 2005 | Night 12: two things, a file, and the walk to your house. Stop and listen. | oath caviar #15, Heresy 100, night 12 |
+| 28-horror-night-13 | L·DEC 2005 | Night 13: three things, and the walk to the church. The man can catch you. Then the window. | oath caviar #15, Heresy 100, night 13 |
+| 28-horror-night-14 | L·DEC 2005 | Night 14: the door. | oath caviar #15, Heresy 100, night 14 |
+| 29-horror-the-door-good | L·DEC 2005 | The last night, with everything done right: you read three people right, passed the tapes, posted the letter and kept looking. Up to seven questions. | oath caviar #15, Heresy 100, night 14 |
+| 30-horror-the-door-bad | L·DEC 2005 | The last night, with everything done wrong: he caught you, and all four of your questions are on the table. One question, and none of them can be asked. | oath caviar #15, Heresy 100, night 14 |
+| 31-horror-nobody-comes | L·DEC 2005 | The last night, and there’s nobody left who’d come for you. All three voices are copies. | oath caviar #15, Heresy 100, night 14 |
 | 32-2005-10-last-months | E·OCT 2005 | Early October 2005, and nobody’s first yet. Three months to the last day. | oath flora #27, Heresy 33 |
 | 33-2005-12-the-last-day | L·DEC 2005 | Late December 2005, the last day. No canon, no war: the rite (Offerance), unless a goddess has chosen you. | oath flora #35, Heresy 20 |

@@ -4,6 +4,7 @@ Branch: `agnes-khan-career`. Merges to main as **2.2.0**, all at once.
 Source brief: `docs/khan/Agnes Khan Career Outline.pdf`. Research: `docs/khan/research/`.
 
 Read this whole file before any Khan pass. Don't re-ask §1.
+**The horror had a second pass on Dec 23 2026: `docs/khan/HORROR2.md`. Where the two disagree (7, 57, the number of nights, the drone), that one wins.**
 
 ## 1. Decisions (Soup's answers, 2026-12-23)
 

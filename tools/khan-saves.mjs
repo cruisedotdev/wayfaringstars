@@ -32,7 +32,25 @@ const calm = (s) => { s.m.energy = Math.max(s.m.energy, 80); s.m.stress = Math.m
 
 // `guard`: these runs are for testing scenes, not the balance. Heresy is held under 35 (so no run falls
 // into the horror by itself) and she stays in the Program (standing, money), unless a save turns it off.
-export const RUNS = [
+export // The horror, one save for each night (docs/khan/HORROR2.md 4).
+const NIGHTS = [
+  'The horror, night 1: the first tape, and a file. Leave the tab while it’s playing. Let a question run out.',
+  'Night 2: the second tape, and two mails.',
+  'Night 3: the third tape, its correction, and a visit.',
+  'Night 4: somebody else’s career. Your own saves are in the list.',
+  'Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds.',
+  'Night 6: a race with nobody in it. Slow down twice and she catches up with you.',
+  'Night 7: EATEN and SLEPT. Wash, and your browser asks for the camera.',
+  'Night 8: the fourth tape, the letter (type anything), and a file.',
+  'Night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks.',
+  'Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space.',
+  'Night 11: one thing on the table, and the walk to the pump.',
+  'Night 12: two things, a file, and the walk to your house. Stop and listen.',
+  'Night 13: three things, and the walk to the church. The man can catch you. Then the window.',
+  'Night 14: the door.',
+];
+
+const RUNS = [
   { name: 'luft', seed: 31007, bot: { strong: true, oath: 'luft', god: 'byerley' }, guard: true, hold: () => false, saves: [
     { file: '01-2002-01-program-start', note: 'The last prologue scene (Room 214), then Early January 2002.', when: (s) => s.time.phase === 'pre' && s.time.pre === PROLOGUE - 1 },
     { file: '02-2002-01-first-dream', note: 'Early January 2002. The first night is the first dream.', any: true, when: (s) => at(s, 2002, 0) },
@@ -86,13 +104,24 @@ export const RUNS = [
   { name: 'horror', seed: 86017, bot: { strong: true, oath: 'caviar', god: 'byerley' }, guard: true, saves: [
     { file: '26-heresy-warning', note: 'Heresy at 85: the last warning, this turn.', when: (s) => at(s, 2004, 3), tweak: (s) => { s.m.heresy = 86; s.unguarded = true; } },
     { file: '27-heresy-95', note: 'Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t.', when: (s) => at(s, 2004, 4), tweak: (s) => { s.m.heresy = 95; s.unguarded = true; for (const n of [1, 2, 3]) s.seen[`khan.warn.${n}`] ||= 1; } },
-    { file: '28-horror-act-1', note: 'The horror, night one of ten. Lüft, Flora and Flight love you (bond 80), so somebody could come for you.', when: (s) => at(s, 2004, 5), tweak: horror, then: horror },
-    { file: '29-horror-act-2', note: 'The horror, night four. Something’s wrong with Tracen.', when: (s) => s.kh?.hor?.night === 3 },
-    { file: '30-horror-act-3', note: 'The horror, night seven. The table.', when: (s) => s.kh?.hor?.night === 6 },
-    { file: '31-horror-last-night', note: 'The horror, the last night. The door. (You read three people right, and kept looking on the ninth night.)', when: (s) => s.kh?.hor?.night === 9,
-      tweak: (s) => { s.kh.hor.eye = 3; s.kh.hor.truth = true; s.kh.hor.answered = true; s.kh.hor.given = s.kh.hor.given.filter((x) => !s.bonds[x]); for (const id of ['luft', 'flora', 'flight']) bond(s, id, 82); } },
+    ...NIGHTS.map((note, i) => ({
+      file: `28-horror-night-${String(i + 1).padStart(2, '0')}`, note, when: i ? (s) => s.kh?.hor?.night === i : (s) => at(s, 2004, 5), ...(i ? {} : { then: horror }),
+      // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
+      tweak: i ? kept : horror,
+    })),
+    { file: '29-horror-the-door-good', note: 'The last night, with everything done right: you read three people right, passed the tapes, posted the letter and kept looking. Up to seven questions.', when: (s) => s.kh?.hor?.night === 13,
+      tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 3, quiz: 6, caught: 0, truth: true, answered: true, letter: true, given: s.kh.hor.given.filter((x) => !['letters', 'photo', 'rosary', 'drum'].includes(x)) }); } },
+    { file: '30-horror-the-door-bad', note: 'The last night, with everything done wrong: he caught you, and all four of your questions are on the table. One question, and none of them can be asked.', when: (s) => s.kh?.hor?.night === 13,
+      tweak: (s) => { kept(s); Object.assign(s.kh.hor, { eye: 0, quiz: 0, caught: 1, truth: false, answered: false, given: ['letters', 'photo', 'rosary', 'drum', 'labels'] }); } },
+    { file: '31-horror-nobody-comes', note: 'The last night, and there’s nobody left who’d come for you. All three voices are copies.', when: (s) => s.kh?.hor?.night === 13,
+      tweak: (s) => { for (const id of Object.keys(s.bonds)) s.bonds[id].bond = Math.min(s.bonds[id].bond, 20); s.flags.love = s.flags.love && null; } },
   ] },
 ];
+// Somebody could still come for her, whatever the bot put on the table.
+function kept(s) {
+  for (const id of ['luft', 'flora', 'flight']) bond(s, id, 82);
+  if (s.kh.hor) s.kh.hor.given = s.kh.hor.given.filter((x) => !s.bonds[x]);
+}
 function horror(s) {
   s.m.heresy = 100; s.flags.horror = 1; s.flags.horrorAt = s.absTurn; s.unguarded = true;
   for (const id of ['luft', 'flora', 'flight']) bond(s, id, 82);
