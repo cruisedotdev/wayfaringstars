@@ -8,14 +8,15 @@ import { drone } from './drone.js';
 import { snd } from './snd.js';
 import { shimmer, still } from './shimmer.js';
 import { picture, photo, W as PW, H as PH } from './picture.js';
-import { breakUp, gaps, CHURCH } from './cable.js';
+import { virus, CHURCH } from './virus.js';
 import { runWidget } from './run.js';
 import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
 import { tapeWidget, voice } from './tape.js';
 import { walkWidget, pictureWidget, churchShot } from './walk.js';
-import { tapeRoomWidget, corridorWidget, seatWidget, boxWidget, doorWidget, labels, CALL } from './rooms.js';
+import { tapeRoomWidget, corridorWidget, seatWidget, boxWidget, CALL } from './rooms.js';
+import { doorWidget, doorText } from './door.js';
 import { ready3d } from './view.js';
-import { swallow, letGo } from './dark.js';
+import { letGo } from './dark.js';
 import { outside } from './outside.js';
 import { knows } from './knows.js';
 import { wrong, WRONG_FX } from './wrong.js';
@@ -26,7 +27,7 @@ export const gentle = () => document.body.classList.contains('gentle');
 
 export const HORROR_FX = {
   ...WRONG_FX,
-  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); if (a.on === false) { drone.set(null, 3); wrong.stop(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
+  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock'); if (a.on === false) { drone.set(null, 3); wrong.stop(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
   // title: what the tab says. away: what it says while they're looking at another one.
   tab(io, a) { outside.tab(a.title || a.away ? { title: a.title, away: a.away, icon: a.icon } : null); },
   silence() { drone.cut(); },
@@ -250,9 +251,8 @@ function villageWidget(io, spec) {
 async function behind(io) {
   const c = picture('behind', 'cover'); c.full(); const frame = document.getElementById('frame') || document.body; const show = async (ms) => { const el = h('div.kh-scare', { 'aria-hidden': 'true' }, c.el); frame.append(el); await sleep(ms); el.remove(); };
   if (gentle()) { await show(2200); return; }
-  drone.cut(); document.body.classList.add('kw-hang'); snd.stuck(3); await sleep(3000); document.body.classList.remove('kw-hang');
-  snd.scream('church', { gaps: gaps(CHURCH) });
-  if (still()) await show(1700); else await breakUp(frame, CHURCH, { source: c.el });
+  drone.cut(); document.body.classList.add('kw-hang'); const sick = still() ? null : virus(frame); snd.stuck(3); sick?.first(3); await sleep(3000); document.body.classList.remove('kw-hang');
+  snd.scream('church'); if (sick) await sick.spread(CHURCH, { source: c.el }); else await show(1700);
 }
 // …and the picture finishes coming up by itself.
 async function drawnPicture(io, spec) {
@@ -293,28 +293,6 @@ async function seatText(io) {
   const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }, h('p', 'It’s still in your seat.')); root.append(win('THE CANTEEN', [say]));
   for (const [b, l] of [['GO OVER TO IT', 'It’s got your tray.'], ['CONTINUE', null]]) { await io.waitAdvance(b, true); if (!root.isConnected) return null; if (l) say.append(h('p', l)); }
   clear(io.stage); return null;
-}
-
-// ───────────────────────── the door ─────────────────────────
-function doorText(io, spec) {
-  return new Promise((resolve) => {
-    const root = stage(io, 'door'); let left = spec.secs; const timed = !gentle(); const time = () => `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-    const end = async (res, line) => {
-      clearInterval(iv); if (!root.isConnected) return; io.record({ s: 'chosen', t: line }); const v = spec.voices.find((x) => x.id === res.open);
-      // Nobody's there, and the black comes in.
-      if (res.left || (v && !v.real)) { const r = root.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; drone.duck(0, 2); snd.play('lid', { v: 0.7 }); snd.hush(0, 2.4); await swallow({ x0: x - 40, x1: x + 40, y0: y - 90, y1: y + 90 }, { secs: gentle() ? 5 : 13 }); if (!root.isConnected) { letGo(); return; } drone.cut(); clear(io.stage); await sleep(2600); snd.hush(1, 0.5); drone.duck(1, 0.5); }
-      clear(io.stage); resolve(res);
-    };
-    const talk = labels(spec, { end });
-    const iv = timed ? setInterval(() => {
-      if (!root.isConnected) { clearInterval(iv); talk.stop(); return; }
-      if (document.hidden || modalOpen() || talk.last) return;
-      left -= 1; talk.tick(time()); if (left % 20 === 0) drone.thump(left < 60 ? 0.6 : 0.35);
-      if (left <= 0) { talk.stop(); end({ shut: true, sent: [] }, 'You didn’t open it.'); }
-    }, 1000) : 0;
-    if (timed) talk.tick(time());
-    root.append(win('THE DOOR', talk.el)); talk.begin(); talk.start();
-  });
 }
 
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL

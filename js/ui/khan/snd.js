@@ -1,20 +1,20 @@
 // The horror's sounds. Each one is worked out sample by sample into a short buffer the first time it's
 // needed, and played through the game's own effects gain (Options → Sound). Some are recordings (RECORDED): her
 // steps in the snow and the handle of a real hand pump, which have a made one until the file's loaded, and the
-// two screams, the cart and the eggs, which don't.
+// ones that don't: the scream, everything at a door (knocks, paper, a pen, a label maker), the cart and the eggs.
 //
 //   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false })    names: see MAKE
-//   snd.knock(3, { pan: 0.8, far: true })   several, unevenly, like a hand does it
+//   snd.knock(3, { pan: 0.8, far: true })   that many, one after the other (1 to 6). hard: with a fist
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
-//   snd.scream('church' | 'track', { v, secs, gaps })    a real one. gaps: where the signal drops (cable.js)
+//   snd.scream('church' | 'track', { v })    a throat and a machine. virus.js has the picture that goes with it
 //   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
-//   snd.stuck(secs, which)     what a computer does when it hangs in the middle of one: the same slice, over and over
+//   snd.stuck(secs, { v })     what a computer does when it hangs: one tone, and it's breaking up as it goes
 //
 // `far` puts it behind a wall. OPTIONS → Gentler horror keeps the quiet ones and drops LOUD.
 import { sfx } from '../sfx.js';
 
 const gentle = () => document.body.classList.contains('gentle');
-const LOUD = new Set(['scream', 'glitch', 'slam', 'blare']);
+const LOUD = new Set(['glitch', 'slam', 'blare']);
 const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial', 'line']);
 
 // A small seeded noise source, so a sound is the same sound every time.
@@ -28,8 +28,6 @@ const ring = (t, parts) => parts.reduce((a, [f, d, g]) => a + Math.sin(TAU * f *
 
 // name: [seconds, (sr) => (t, i, n) => sample]
 const MAKE = {
-  // Knuckles on a wooden door.
-  knock: [0.34, (sr) => { const r = noise(3); const l = lp(sr); return (t) => ring(t, [[118, 0.05, 0.8], [187, 0.035, 0.5], [411, 0.016, 0.3], [902, 0.007, 0.2]]) + l(r(), 1800) * Math.exp(-t / 0.006) * 1.4; }],
   // The flat of a hand.
   slam: [0.7, (sr) => { const r = noise(4); const l = lp(sr); return (t) => ring(t, [[62, 0.16, 1], [97, 0.11, 0.7], [173, 0.05, 0.4]]) + l(r(), 900) * Math.exp(-t / 0.03) * 1.6 + (t > 0.09 ? ring(t - 0.09, [[340, 0.03, 0.2], [517, 0.02, 0.14]]) : 0); }],
   // A boot going into dry snow: it squeaks as it packs.
@@ -53,14 +51,9 @@ const MAKE = {
   blare: [1.1, () => { let held = 0; return (t, i, n) => { if (i % 6 === 0) held = Math.tanh(3 * (Math.sin(TAU * 440 * t) + Math.sin(TAU * 466 * t) + Math.sin(TAU * 311 * t))); return held * 0.45 * Math.min(1, (1 - i / n) * 9); }; }],
   // The number two girl, half a length behind: two feet, on turf.
   hoof: [0.17, (sr) => { const r = noise(14); const l = lp(sr); return (t) => ring(t, [[58, 0.04, 1], [92, 0.02, 0.4]]) + l(r(), 520) * Math.exp(-t / 0.02) * 1.1; }],
-  // A lid, a bolt, somebody writing on a label maker one letter at a time, and the strip coming out.
+  // A lid, and one key of something.
   lid: [0.5, (sr) => { const r = noise(17); const l = lp(sr); return (t) => ring(t, [[88, 0.07, 0.9], [146, 0.05, 0.5], [230, 0.03, 0.3]]) + l(r(), 1100) * Math.exp(-t / 0.02) * 1.2; }],
   key: [0.09, (sr) => { const r = noise(18); const g = hp(sr); return (t) => g(r(), 1500) * Math.exp(-t / 0.003) * 0.8 + ring(t, [[640, 0.008, 0.5], [1480, 0.005, 0.3]]) + (t > 0.045 ? g(r(), 2200) * Math.exp(-(t - 0.045) / 0.003) * 0.35 : 0); }],
-  strip: [0.62, (sr) => { const r = noise(19); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 3200), 700) * (0.35 + 0.65 * Math.abs(Math.sin(TAU * 21 * t))) * Math.min(1, x * 14, (1 - x) * 8) * 0.7; }; }],
-  // A strip of paper being pushed along the boards.
-  slide: [0.5, (sr) => { const r = noise(20); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 2400 + 1600 * x), 900) * Math.sin(Math.PI * x) * 0.55; }; }],
-  // A page torn out of a notebook.
-  tearing: [0.55, (sr) => { const r = noise(21); const g = hp(sr); let k = 0; return (t, i, n) => { if (i % 90 === 0) k = Math.abs(r()); return g(r(), 1300) * (0.25 + 0.75 * k) * Math.sin(Math.PI * Math.min(1, i / n * 1.1)) * 0.8; }; }],
   // Outside the box, a long way off. A bell in a small tower, and one shot.
   bell: [3.4, () => (t) => ring(t, [[392, 1.5, 0.42], [786, 0.9, 0.24], [1011, 0.55, 0.2], [1180, 0.4, 0.12], [1987, 0.2, 0.08], [196, 1.9, 0.2]]) * (1 - Math.exp(-t / 0.002))],
   shot: [1.3, (sr) => { const r = noise(22); const l = lp(sr); return (t) => l(r(), 260 + 3000 * Math.exp(-t / 0.03)) * (Math.exp(-t / 0.05) * 2.4 + Math.exp(-t / 0.4) * 0.35); }],
@@ -106,22 +99,35 @@ function into({ ctx, bus }) {
 const RECORDED = {
   snow: { v: 1.05, takes: [[0.25, 0.45], [0.95, 0.62], [1.82, 0.62], [2.69, 0.62], [3.56, 0.62], [4.43, 0.595], [5.275, 0.616], [6.142, 0.62], [7.012, 0.62], [7.882, 0.586], [8.717, 0.589], [9.557, 0.62], [10.427, 0.45]] },
   pump: { v: 0.9, takes: [[0, 1.488], [1.738, 1.888], [3.875, 1.912], [6.038, 1.2]] },
-  scream: { v: 1.15, takes: [[0.1, 1.72], [2.07, 1.42]] },
+  // The church, the track, and what it does while the game's hung, which gets louder up to the end.
+  scream: { v: 1.5, takes: [[0.1, 3.372], [3.672, 1.55], [5.422, 3.33]] },
+  // All of these are in one file. A knock has the times of its hits as well: the first three are knuckles in an
+  // empty hallway, and the others are a fist.
+  knock: { file: 'door', v: 0.95, takes: [[0.1, 1.074, [0.012, 0.237, 0.454]], [1.294, 1.096, [0.012, 0.246, 0.476]], [2.51, 1.057, [0.012, 0.316, 0.594]], [3.687, 0.907, [0.012, 0.209, 0.407]], [4.714, 1.479, [0.012, 0.218, 0.405, 0.595, 0.784, 0.979]], [6.313, 1.493, [0.012, 0.2, 0.405, 0.61, 0.788, 0.993]]] },
+  press: { file: 'door', v: 0.6, takes: [[7.926, 0.359], [8.406, 0.265], [8.79, 0.29], [9.2, 0.299], [9.619, 0.299], [10.039, 0.344], [10.503, 0.299], [10.922, 0.275], [11.317, 0.28]] },
+  print: { file: 'door', v: 0.5, takes: [[11.717, 2.28]] },
+  slide: { file: 'door', v: 0.75, takes: [[14.117, 1.36]] },
+  tearing: { file: 'door', v: 0.7, takes: [[15.597, 0.62]] },
+  writing: { file: 'door', v: 0.6, takes: [[16.337, 1.7], [18.157, 1.7], [19.977, 1.7]] },
+  creak: { file: 'door', v: 0.9, takes: [[21.797, 3.5]] },
   cart: { v: 0.75, takes: [[0, 15.5]] },
   eggs: { v: 0.7, takes: [[0, 16]] },
 };
-const SCREAMS = { church: 0, track: 1 };
+const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {
   const R = RECORDED[name]; const out = sfx.out();
   if (!out || R.buf || R.loading) return R.loading;
-  return (R.loading = fetch(new URL(`../../../assets/horror/${name}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { R.buf = b; }).catch(() => { R.loading = null; }));
+  const file = R.file || name; const all = Object.values(RECORDED).filter((x, i, l) => (x.file || Object.keys(RECORDED)[i]) === file && l.includes(x));
+  const loading = fetch(new URL(`../../../assets/horror/${file}.mp3`, import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => out.ctx.decodeAudioData(b)).then((b) => { for (const x of all) x.buf = b; }).catch(() => { for (const x of all) x.loading = null; });
+  for (const x of all) x.loading = loading;
+  return loading;
 }
 
 function chain(out, { v = 1, pan = 0, far = false }) {
   const { ctx } = out;
   const g = ctx.createGain(); g.gain.value = v;
   let last = g;
-  if (far) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; last.connect(f); last = f; }
+  if (far) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = typeof far === 'number' ? far : 420; last.connect(f); last = f; }
   let p = null;
   if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = pan; last.connect(p); last = p; }
   last.connect(into(out));
@@ -149,7 +155,16 @@ export const snd = {
       s.start(out.ctx.currentTime + (opts.at || 0));
     } catch { /* never let a sound break the game */ }
   },
-  knock(n = 3, opts = {}) { let at = opts.at || 0; for (let i = 0; i < n; i++) { snd.play('knock', { ...opts, at, v: (opts.v ?? 1) * (0.85 + Math.random() * 0.3), rate: (opts.rate || 1) * (0.97 + Math.random() * 0.06) }); at += 0.2 + Math.random() * 0.07; } },
+  // The last `n` hits of one of them, so that it always ends the way it did. Behind a wall a knock keeps more of itself.
+  knock(n = 3, opts = {}) {
+    const out = sfx.out(); const R = RECORDED.knock; if (!out) return;
+    if (!R.buf) { load('knock')?.then(() => { if (R.buf) snd.knock(n, opts); }); return; }
+    try {
+      const fit = R.takes.map((t, i) => i).filter((i) => R.takes[i][2].length >= n && (n > 3 || i > 2 === !!opts.hard)); let k = fit[Math.floor(Math.random() * fit.length)] ?? R.takes.length - 1; if (k === R.last && fit.length > 1) k = fit[(fit.indexOf(k) + 1) % fit.length]; R.last = k;
+      const [at, long, hits] = R.takes[k]; const skip = Math.max(0, hits[Math.max(0, hits.length - n)] - 0.012);
+      const s = out.ctx.createBufferSource(); s.buffer = R.buf; s.playbackRate.value = opts.rate || 1; s.connect(chain(out, { ...opts, far: opts.far ? 900 : false, v: (opts.v ?? 1) * R.v }).g); s.start(out.ctx.currentTime + (opts.at || 0), at + skip, long - skip);
+    } catch { /* as above */ }
+  },
   loop(name, opts = {}) {
     const out = sfx.out();
     const none = { set() {}, stop() {} };
@@ -165,28 +180,23 @@ export const snd = {
       stop(secs = 0.4) { if (!on) return; on = false; const t = ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0.0001, t, secs / 3); s.stop(t + secs + 0.1); },
     };
   },
-  // At v: 1 the one in the church is the loudest thing in the route.
-  scream(which = 'church', { v = 1, secs = 0, gaps = [] } = {}) {
+  // The loudest thing in the route.
+  scream(which = 'church', { v = 1 } = {}) {
     if (gentle()) return;
     const out = sfx.out(); const R = RECORDED.scream;
     if (!out || !R.buf) return;
-    try {
-      const { ctx } = out; const [from, long] = R.takes[SCREAMS[which]]; const l = secs ? Math.min(secs, long) : long; const t = ctx.currentTime;
-      const s = ctx.createBufferSource(); s.buffer = R.buf; const c = chain(out, { v: R.v * v }); s.connect(c.g);
-      for (const [a, b] of gaps) { c.g.gain.setValueAtTime(0, t + a); c.g.gain.setValueAtTime(R.v * v, t + a + b); }
-      s.start(t, from, l);
-    } catch { /* as above */ }
+    try { const s = out.ctx.createBufferSource(); s.buffer = R.buf; s.connect(chain(out, { v: R.v * v }).g); s.start(out.ctx.currentTime, ...R.takes[SCREAMS[which]]); } catch { /* as above */ }
   },
   // Everything here, down to k. Whatever's playing already goes with it.
   hush(k = 1, secs = 0.8) { k = Math.max(0, Math.min(1, k)); if (Math.abs(k - quiet) < 0.004) return; quiet = k; if (room) { const t = room.context.currentTime; room.gain.cancelScheduledValues(t); room.gain.setTargetAtTime(k, t, Math.max(0.005, secs / 3)); } },
   get quiet() { return quiet; },
-  // It got as far as the first moment of the scream, and that's all it's got to play until it lets go.
-  stuck(secs = 3, which = 'church') {
+  // The end of it, however long it's been told to take, and then nothing at all for a moment. hush() doesn't touch it.
+  stuck(secs = 3, { v = 1 } = {}) {
     if (gentle()) return;
     const out = sfx.out(); const R = RECORDED.scream; if (!out || !R.buf) return;
     try {
-      const { ctx, bus } = out; const from = R.takes[SCREAMS[which]][0] + 0.09; const long = which === 'church' ? 0.052 : 0.074;
-      const s = ctx.createBufferSource(); s.buffer = R.buf; s.loop = true; s.loopStart = from; s.loopEnd = from + long; const g = ctx.createGain(); g.gain.value = 0.2; s.connect(g).connect(bus); s.start(0, from); s.stop(ctx.currentTime + secs);
+      const { ctx, bus } = out; const [at, long] = R.takes[HUNG]; const l = Math.min(long, secs - 0.07); const t = ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = R.buf;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * v, t); g.gain.exponentialRampToValueAtTime(0.7 * v, t + l); s.connect(g).connect(bus); s.start(t, at + long - l, l);
     } catch { /* as above */ }
   },
   // Worked out ahead, so nothing hitches when it's needed.

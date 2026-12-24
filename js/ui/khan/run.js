@@ -13,8 +13,8 @@ import { snd } from './snd.js';
 import { stage, LOOKS } from './nights.js';
 import { still } from './shimmer.js';
 import { mesh, person } from './places.js';
-import { breakUp, TRACK } from './cable.js';
-import { hang } from './walk.js';
+import { virus, TRACK } from './virus.js';
+import { hang, spotOf } from './walk.js';
 import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, gentle, wrap, clamp, ease, loud } from './view.js';
 
 // ───────────────────────── the course ─────────────────────────
@@ -111,10 +111,10 @@ export function runWidget(io, spec) {
       if (busy || over) return; busy = true; C.walk = C.look = false; C.release(); lines.length = 0; said = 1e12; const yaw = onTrack(s).yaw;
       if (soft) { S.clear(); call.classList.remove('on'); const p = onTrack(s + 24, lat); her.face = [p.x, 0, p.z]; her.on = true; play = () => { v *= 0.95; head *= 0.9; }; S.say('She’s in front of you.'); await sleep(2800); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: true }); return; }
       const put = (d) => { cam.yaw = yaw; cam.pitch = cam.roll = 0; her.face = [cam.x + Math.sin(yaw) * d, 0, cam.z - Math.cos(yaw) * d]; her.on = true; G.frame(scene, performance.now()); };
-      head = 0; v = 0; play = () => {}; put(3.4); loud(0.01); drone.cut(); const go = hang(V);
-      snd.stuck(1.5, 'track'); await sleep(1500); go(); if (over || !V.alive) return;
-      snd.scream('track', { v: 0.75, secs: calm ? 0 : 0.86 });
-      if (calm) { V.box.querySelector('.k3-hung')?.remove(); put(1); await sleep(1100); root.classList.add('k3-black', 'k3-now'); await sleep(1500); } else { await breakUp(document.getElementById('frame') || root, TRACK, { source: V.cv, begin: (s) => put(s.d), hold: 1.6 }); }
+      head = 0; v = 0; play = () => {}; put(3.4); loud(0.01); drone.cut(); const go = hang(V); const sick = calm ? null : virus(document.getElementById('frame') || root, { at: spotOf(V, cam, her) });
+      snd.stuck(1.5); sick?.first(1.5); await sleep(1500); go(); if (over || !V.alive) { sick?.stop(); return; }
+      snd.scream('track');
+      if (calm) { V.box.querySelector('.k3-hung')?.remove(); put(1); await sleep(1100); root.classList.add('k3-black', 'k3-now'); await sleep(1500); } else { await sick.spread(TRACK, { source: V.cv, begin: (s) => { if (s.d) put(s.d); }, hold: 1.6 }); }
       finish({ met: true });
     };
 

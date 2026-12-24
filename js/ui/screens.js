@@ -334,8 +334,8 @@ function aboutScreen(app) {
     h('p', h('b', 'Wayfaring Stars'), ' is a non-profit, text-based fan RPG set in an alternate universe of Umamusume, with noble houses, bloodlines and the real 2002–2004 racing calendar.'),
     h('p', 'Main characters are original to the Wayfaring Stars AU. Some Umamusume characters do make it in, though, so pay attention!'),
     h('p.dim', 'Themes: gambling, addiction, violence, grief, family abuse, religious fanaticism, and self-harm.'),
-    h('p.dim', 'Font: VT323 by Peter Hull (SIL Open Font License). Code: BSD-3-Clause.'),
-    h('p.dim', 'Music: VHS Dreams by Shane Ivers - https://www.silvermansound.com (CC BY 4.0), shortened. Footsteps in snow: Corsica_S and IgnasD on Freesound (CC0). Breathing: helenavelikaja and dynamique on Freesound (CC0). Screams: peridactyloptrix and starnezio on Freesound (CC0). Hospital cart: hja on Freesound (CC0). Frying egg: karinalarasart on Freesound (CC0). Hand pump: BigSoundBank (CC0).'),
+    h('p.dim', 'Fonts: VT323 by Peter Hull and Reenie Beanie by James Grieshaber (SIL Open Font License). Code: BSD-3-Clause.'),
+    h('p.dim', 'Music: VHS Dreams by Shane Ivers - https://www.silvermansound.com (CC BY 4.0), shortened. Footsteps in snow: Corsica_S and IgnasD on Freesound (CC0). Breathing: helenavelikaja and dynamique on Freesound (CC0). Screams: gpag1, nigelnix, greysound, ItsThatRoboGuy, staticpony1, Qvantor and Miselaineous on Freesound (CC0). Knocking, paper, pen, label maker and door: Ultra-Edward, HunteR4708, BeeProductive, eyesonlegs, sgrowe, rivernile7 and Ryding on Freesound (CC0). Hospital cart: hja on Freesound (CC0). Frying egg: karinalarasart on Freesound (CC0). Hand pump: BigSoundBank (CC0).'),
     h('div.actions', btn('Close', () => close(), { cls: 'on' })),
   ]));
 }

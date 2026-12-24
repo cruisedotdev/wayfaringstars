@@ -16,9 +16,10 @@ import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { photo, W as PW, H as PH } from './picture.js';
 import { create3d, mat4 } from './gl.js';
-import { breakUp, gaps, CHURCH } from './cable.js';
+import { virus, CHURCH } from './virus.js';
 import { textures, village, dorm, corridor, gate, canteen, home, oneDoor, person, mesh, THINGS, SPOT } from './places.js';
 import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, hush, loud } from './view.js';
+import { onPage } from './dark.js';
 
 // ───────────────────────── the village ─────────────────────────
 const HINT = {
@@ -210,11 +211,11 @@ export function walkWidget(io, spec) {
       if (roam.turned || over) return; roam.turned = true; busy = true; C.walk = false;
       if (gentle()) { S.clear(); S.say('She’s behind you.'); await sleep(2600); C.look = false; loud(1); black({ turned: true }, 1400); return; }
       // The game hangs. The picture, the mouse, the clock and the sound all stop where they were.
-      play = () => {}; C.look = false; S.clear(); G.frame(scene, performance.now()); const go = hang(V);
-      snd.stuck(3); await sleep(3000); go();
-      if (over || !V.alive) return;
+      play = () => {}; C.look = false; S.clear(); G.frame(scene, performance.now()); const go = hang(V); const sick = still() ? null : virus(document.getElementById('frame') || document.body, { at: spotOf(V, cam, her) });
+      snd.stuck(3); sick?.first(3); await sleep(3000); go();
+      if (over || !V.alive) { sick?.stop(); return; }
       loud(0.01); drone.cut();
-      await getsOut(V, scene, her, (f) => { play = f; });
+      await getsOut(V, scene, her, (f) => { play = f; }, sick);
       if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, turned: true });
     };
 
@@ -258,13 +259,13 @@ export function walkWidget(io, spec) {
       if (!said.a && d < 27 && walked > 4) { said.a = 1; dark.next = 8; S.say('There’s somebody out here with a lamp. He’s looking for who’s left.', { ms: 7000 }); }
       if (!said.b && dark.n && isLit() && d < 14) { said.b = 1; S.say('He’s nearer than he was. He moves when it’s dark.', { ms: 6500 }); } else if (!said.q && d < 7.5) { said.q = 1; S.say('It’s gone very quiet.'); } else if (!said.c && d < 4.2) { said.c = 1; S.say(Math.abs(b) > 1.2 ? 'He’s right behind you.' : 'He’s right there.', { cls: 'hi' }); }
       if (d > 11) said.c = 0; hush(d, 9, 2.6);
-      G.fx.link = !calm && !gentle() && d < 3.6 ? 0.25 * (1 - d / 3.6) : 0;
+      G.fx.sick = !calm && !gentle() && d < 3.6 ? 0.25 * (1 - d / 3.6) : 0;
       if (d < 1.3 && !never()) caught();
     };
     // His lamp, in her face.
     const caught = async () => {
       if (over || him.gone || busy) return;
-      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.link = 0;
+      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.sick = 0;
       const from = { yaw: cam.yaw, pitch: cam.pitch, i: him.light.i }; const t0 = performance.now(); him.held = true;
       grab = (now) => { const k = ease((now - t0) / 420); cam.yaw = from.yaw + wrap(Math.atan2(him.x - cam.x, -(him.z - cam.z)) - from.yaw) * k; cam.pitch = from.pitch * (1 - k); him.light.i = from.i + 9 * ease((now - t0 - 250) / 500); him.light.y = cam.y - 0.25 * (1 - k); };
       await sleep(1050);
@@ -329,19 +330,24 @@ export function walkWidget(io, spec) {
 }
 
 // ───────────────────────── the scare ─────────────────────────
-// The game's hung: whatever's on the screen stays there, with nothing moving, until cable.js draws over it.
+// The game's hung: whatever's on the screen stays there, with nothing moving, until virus.js has got all of it.
 export function hang(V) {
   const { cv } = V; const c = h('canvas.k3-hung', { 'aria-hidden': 'true' }); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); V.box.append(c);
   document.body.classList.add('kw-hang'); const go = () => document.body.classList.remove('kw-hang'); V.onEnd(go); return go;
 }
-// Then it isn't. She's in front of you, and nearer each time that the picture comes back, and the screen's coming
-// apart around her. The page itself doesn't move.
-async function getsOut(V, sc, her, run) {
+// Where on the page she is, for the first dot to be on her: her face, if you can see it. [x, y], 0 to 1.
+export function spotOf(V, cam, her) {
+  const f = (document.getElementById('frame') || document.body).getBoundingClientRect(); const [x, y, z] = her.face; const p = onPage(cam, V.cv, [[x, y + her.h * 0.87, z]]); const k = (v) => clamp(v, 0.06, 0.94);
+  return [k((p.x0 - f.left) / f.width), k((p.y0 - f.top) / f.height)];
+}
+// Then it isn't. It's in all of the screen at once, and she's what it leaves behind it, and she's nearer each time
+// that it goes over. The page itself doesn't move.
+async function getsOut(V, sc, her, run, sick) {
   const { G } = V; const { cam } = sc; const frame = document.getElementById('frame') || document.body;
   const [hx, hy, hz] = her.face; const yaw = Math.atan2(hx - cam.x, -(hz - cam.z)); cam.yaw = yaw; cam.pitch = 0; cam.roll = 0;
   const put = (d) => { her.face = [cam.x + Math.sin(yaw) * d, hy + (d < 1 ? 0.12 : 0), cam.z - Math.cos(yaw) * d]; };
-  snd.scream('church', { gaps: gaps(CHURCH) }); run((dt, now) => G.frame(sc, now));
-  if (still()) { put(1.5); V.box.querySelector('.k3-hung')?.remove(); await sleep(1700); const el = h('div.kh-cut', { 'aria-hidden': 'true' }); frame.append(el); await sleep(1100); el.remove(); } else await breakUp(frame, CHURCH, { source: V.cv, begin: (s) => { put(s.d); G.frame(sc, performance.now()); } });
+  snd.scream('church'); run((dt, now) => G.frame(sc, now));
+  if (!sick) { put(1.5); V.box.querySelector('.k3-hung')?.remove(); await sleep(1700); const el = h('div.kh-cut', { 'aria-hidden': 'true' }); frame.append(el); await sleep(1100); el.remove(); } else await sick.spread(CHURCH, { source: V.cv, begin: (s) => { if (s.d) put(s.d); G.frame(sc, performance.now()); } });
   run(() => {});
 }
 

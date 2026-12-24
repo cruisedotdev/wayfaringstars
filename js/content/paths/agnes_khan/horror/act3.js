@@ -269,13 +269,14 @@ export const ACT3 = [
         '~ We’ve been telling you what you do for four years. You get up at five. You pray. You find her on the outer track. Did you think that you were talking to yourself?',
         '--',
         'We’re under the door. You can see us on the floorboards. You thought that it was only the light in the corridor. It’s warm, isn’t it? You’ve been so cold.',
-        'Three people are coming to your door tonight. They’re coming one at a time, and you’re going to know every one of those voices.',
+        'Three people are coming to your door tonight. They’re coming one at a time, and you’re going to know every one of them.',
         'If you send one of them away, she won’t come back.',
-        'You know that you can’t go by a voice. You had a tape about it.',
-        labels ? 'You get your label maker out of the drawer. If they want to come in, they’re going to have to write it down.' : 'If they want to come in, they’re going to have to write it down. You go to get your label maker, and you remember where it is. You tear some pages out of a notebook.',
+        'You know that you can’t go by a voice. You had a tape about it. So nobody’s going to talk tonight.',
+        labels ? `Your label maker’s on the ${at.room === 'kitchen' ? 'table' : 'desk'}. You’ll print out whatever you want to know and push it under the door, and she can write down the answer and push it back.`
+          : `You go to get your label maker, and you remember where it is. There’s a notebook on the ${at.room === 'kitchen' ? 'table' : 'desk'}. You’ll write down whatever you want to know and push it under the door, and she can write down the answer and push it back.`,
         {
           widget: 'door',
-          spec: { secs: 300, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
+          spec: { secs: 360, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
             hand: !labels, stolen: !labels, room: at.room, look: { otherBed: H.given.includes('luft') || !at.mine ? 'stripped' : 'made', given: H.given }, sees: lastLook(H, at),
             bot: (r) => {
               const x = r(); const to = (i) => ({ open: order[i].id, sent: order.slice(0, i).map((v) => v.id) });
@@ -320,7 +321,7 @@ const LIGHTS = [
 // her: { name, sent } if somebody real was coming, and whether she'd been sent away already.
 const wrong = (her) => [
   'There’s nobody there. There’s only us.',
-  'The voice says thank you. It’s still the voice that you know when it starts, and it isn’t when it finishes.',
+  'We say thank you. It’s the voice that you know when it starts, and it isn’t when it finishes.',
   her ? (her.sent ? `You’d already sent ${her.name} away. That one was really her.` : `${her.name} was on her way up the stairs. She’d have been here in a minute.`) : null,
   'We come in over the step. We start with your feet, because they’re the nearest, and then we do your knees. You’ve been so cold, and it’s warm in here, and it doesn’t hurt at all.',
   her ? `You shout for ${her.name} until we get as far as your throat.` : 'You shout for your mother until we get as far as your throat.',

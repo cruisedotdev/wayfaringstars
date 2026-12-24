@@ -93,6 +93,9 @@ export function picture(id, cls = '') { const f = SCENES[id] || SCENES.snow; ret
 // lum: W × H brightnesses, 0 to 1, a row at a time from the top.
 export function photo(lum, label = 'A picture.', cls = '') { return make((x, y) => lum[y * W + x], label, cls); }
 
+const soft = (x, y, n) => { const a = Math.floor(x); const b = Math.floor(y); const u = (x - a) ** 2 * (3 - 2 * (x - a)); const v = (y - b) ** 2 * (3 - 2 * (y - b)); const m = (p, q, k) => p + (q - p) * k; return m(m(rnd(a, b, n), rnd(a + 1, b, n), u), m(rnd(a, b + 1, n), rnd(a + 1, b + 1, n), u), v); };
+const stain = (x, y) => Math.min(1, Math.max(0, (0.6 * soft(x / 11, y / 9, 11) + 0.4 * soft(x / 4, y / 3.5, 13) - 0.2) * 1.65));
+
 function make(f, label, cls) {
   const c = h(`canvas.kh-pic${cls ? '.' + cls : ''}`, { role: 'img', 'aria-label': label });
   c.width = W; c.height = H;
@@ -101,8 +104,8 @@ function make(f, label, cls) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
     on[i] = f(x, y) > BAYER[(y & 3) * 4 + (x & 3)] ? 1 : 0;
-    // It comes up from the edges in, in blotches, and the middle's last.
-    when[i] = 0.25 * rnd(x >> 3, y >> 3, 11) + 0.15 * rnd(x, y, 12) + 0.6 * (1 - smooth(0.05, 1, Math.min(1, disc(x, y, W / 2, H / 2, W * 0.55, H * 0.55))));
+    // It comes up from the edges in, in stains with no straight sides, and the middle's last.
+    when[i] = 0.3 * stain(x, y) + 0.1 * rnd(x, y, 12) + 0.6 * (1 - smooth(0.05, 1, Math.min(1, disc(x, y, W / 2, H / 2, W * 0.55, H * 0.55))));
   }
   const img = g.createImageData(W, H);
   const paint = (p) => {

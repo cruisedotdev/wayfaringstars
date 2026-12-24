@@ -6,7 +6,7 @@
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
-//   G.fx                                { link, wobble, dim, bulge }: how it breaks. link: a loose cable (cable.js)
+//   G.fx                                { sick, wobble, dim, bulge }: how it breaks. sick: what virus.js does, a little of it, for as long as somebody's near
 //   G.dispose()
 //
 // A place (places.js) is { items, walls, ground(x, z), lights, env }.
@@ -166,13 +166,16 @@ const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye;uniform float t,px
 void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
 const SF = `precision mediump float;varying float d;uniform float lamp;void main(){float a=lamp*.75/(1.+.05*d*d)+.16;if(d>7.5||d<.35)discard;gl_FragColor=vec4(vec3(a),1.);}`;
 const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const PF = `precision highp float;varying vec2 u;uniform sampler2D s,z;uniform vec2 r;uniform float t,link,wobble,dim,lift,ink,hasz,curve,bulge;
+const PF = `precision highp float;varying vec2 u;uniform sampler2D s,z;uniform vec2 r;uniform float t,sick,wobble,dim,lift,ink,hasz,curve,bulge;
 float far(vec2 q){float a=texture2D(z,q).r;return .1400754/(1.0005385-a);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p);vec2 f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bay(vec2 a){return b2(.25*a)*.0625+b2(.5*a)*.25+b2(a);}
 void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c,c));if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}float row=floor(q.y*r.y);
- if(link>0.){float b=floor(row/2.);float n=floor(t*2.5);if(h(vec2(b,n))<link*.4)q.x=min(q.x,h(vec2(b,n+9.)));}
+ float bad=0.;vec3 strain=vec3(1.);
+ if(sick>0.){vec2 c=floor(u*r);float k=floor(t*1.4);float m=.52*vn(c*vec2(.013,.03)+k*.13)+.3*vn(c*vec2(.05,.13)+7.)+.18*h(c+floor(t*2.7));bad=step(1.-.92*sick,m);
+  if(bad>0.){float w=6.+42.*h(vec2(row,k));q.x=(floor(q.x*r.x/w)+.5)*w/r.x;float g=vn(c*vec2(.006,.02)+31.);strain=g<.5?vec3(1.,.22,.88):g<.8?vec3(.18,1.,.45):vec3(.18,.8,1.);}}
  if(wobble>0.){q.x+=wobble*(.0011*sin(row*.21+t*5.)+.0006*sin(row*1.7+t*31.));if(u.y<.03)q.x+=wobble*.03*(h(vec2(row,floor(t*18.)))-.5);}
  vec4 px=texture2D(s,q);vec3 c=px.rgb;float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
@@ -182,7 +185,7 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
    if(hasz>.5){float d0=far(q);float d1=far(q+k);float d2=far(q-k);if(abs(d1+d2-2.*d0)>.035*d0+.02&&d0<min(d1,d2)+.02)e=1.;}}
   if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5);}
  v*=dim;
- if(link>0.){float k=h(floor(u*r/vec2(2.,1.))+floor(t*9.)*7.);if(k<link*.03)v=step(.5,fract(k*977.));}
+ if(bad>0.){v=max(v*.95,.12+.5*h(vec2(row,floor(u.x*r.x/9.))));hue=strain;}
  float th=bay(floor(u*r))+.008;
  float on=step(th,v);
  gl_FragColor=vec4(mix(vec3(.022),hue*.9,on),1.);}`;
@@ -326,7 +329,7 @@ export function create3d(canvas, textures) {
   let ss = 2; let slow = 16; let last = 0; let seen = 0;
   const G = {
     gl, canvas, box: null,
-    fx: { link: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7 },
+    fx: { sick: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7 },
     set across(v) { across = v; dot = 0; },
     get size() { return { w: cw, h: ch, ss }; },
     mesh(m, extra = {}) {
@@ -362,7 +365,7 @@ export function create3d(canvas, textures) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.DEPTH_TEST);
       gl.useProgram(post.p); if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
       gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform1f(u.bulge, F.bulge || 0); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.link, F.link); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
+      const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform1f(u.bulge, F.bulge || 0); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.sick, F.sick); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     shot(sc, w, h, { flash = 2.4 } = {}) {

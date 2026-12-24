@@ -4,7 +4,7 @@
 //   wrong.night(n)        how wrong the interface is tonight (0: not at all)      wrong.stop()
 //   wrong.buttons(mode)   'normal' | 'knock' | 'silent', or null to go back to tonight's own mix
 //   wrong.text(el, ms)    letters in an element go wrong, and come back
-//   wrong.smear(ms)       the page comes apart for a moment, like the cable's loose (cable.js)
+//   wrong.smear(ms)       one dot goes wrong, and it spreads over the page and goes away again (virus.js)
 //   wrong.line(io, el)    a line of the story that's just come up (webio.js)
 //   wrong.crash(io, { message, lines }), wrong.restart(io), wrong.slots(io)   → when they're over
 //
@@ -17,7 +17,7 @@ import { slotMeta, SLOTS } from '../store.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
 import { still } from './shimmer.js';
-import { breakUp } from './cable.js';
+import { virus } from './virus.js';
 import { outside } from './outside.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -215,13 +215,13 @@ export async function text(el, ms = 1400, amount = 0.14) {
 }
 
 // ───────────────────────── the page ─────────────────────────
-// The cable's loose for a moment (cable.js), and the sound cuts out with the picture.
+// One dot of it goes wrong, and then all of the ones around it (virus.js), and everything else goes quiet.
 export async function smear(ms = 900) {
   if (gentle() || still()) return;
   const frame = document.getElementById('frame');
   if (!frame || document.querySelector('.kc')) return;
-  const n = Math.max(1, Math.round(ms / 360)); const was = snd.quiet; snd.hush(0, 0.01); drone.duck(0, 0.01);
-  await breakUp(frame, Array.from({ length: n }, (_, i) => ({ secs: 0.36, got: 0, below: 'page', noise: 0.22 + 0.2 * (i % 2), spark: 0.5 })), { hold: 0 });
+  const was = snd.quiet; snd.hush(0, 0.01); drone.duck(0, 0.01); snd.stuck(ms / 1000 + 0.3, { v: 0.5 });
+  const v = virus(frame, { at: [0.15 + Math.random() * 0.7, 0.2 + Math.random() * 0.6] }); v.el.classList.add('over'); await v.spread([{ secs: ms / 1000 + 0.3, into: 'page', most: 0.6, sharp: 3 }], { hold: 0 });
   snd.hush(was, 0.05); drone.duck(1, 0.05);
 }
 

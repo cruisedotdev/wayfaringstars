@@ -66,11 +66,13 @@ Add `?dev` to the URL for a dev panel (press `` ` ``).
 
 - Wayfaring Stars AU and its original characters: the project author.
 - Font: [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, SIL Open Font License (`assets/fonts/OFL.txt`).
+- Handwriting: [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie) by James Grieshaber, SIL Open Font License (`assets/fonts/OFL-ReenieBeanie.txt`).
 - Music: VHS Dreams by Shane Ivers - https://www.silvermansound.com, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened and worn down for the training tapes (`assets/horror/jingle.mp3`).
 - Footsteps in snow (`assets/horror/snow.mp3`): recordings by Corsica_S and IgnasD on Freesound, CC0.
 - The hand pump in the village (`assets/horror/pump.mp3`): "Manual water pump and metal bucket" from BigSoundBank (no. 0542), CC0.
 - Breathing on training tape 3 (`assets/horror/breath.mp3`): recordings by helenavelikaja and dynamique on Freesound, CC0.
-- The two screams (`assets/horror/scream.mp3`): ["Scream, female x2"](https://freesound.org/people/peridactyloptrix/sounds/208893/) by peridactyloptrix and ["woman scream"](https://freesound.org/people/starnezio/sounds/609973/) by starnezio on Freesound, CC0.
+- The screams (`assets/horror/scream.mp3`), cut together from recordings on Freesound, all CC0: ["Monster screams"](https://freesound.org/s/391552/) by gpag1, ["growling zombie"](https://freesound.org/s/221688/) by nigelnix, ["FreakenFurby_Glitch_37"](https://freesound.org/s/90335/) by greysound, ["Glitchy Robotic Vocalizations"](https://freesound.org/s/848756/) by ItsThatRoboGuy, ["Data Corruption 2"](https://freesound.org/s/729585/) by staticpony1, ["Data Corruption Spreading"](https://freesound.org/s/881755/) by Qvantor and ["elaine-growl"](https://freesound.org/s/63668/) by Miselaineous.
+- The last night at the door (`assets/horror/door.mp3`), also from Freesound and all CC0: ["Apartment Door Knock"](https://freesound.org/s/828194/) by Ultra-Edward, ["Knock on the door"](https://freesound.org/s/256513/) by HunteR4708, ["label maker"](https://freesound.org/s/430065/) by BeeProductive, ["PaperSlide"](https://freesound.org/s/464302/) by eyesonlegs, ["Fast Paper Rip"](https://freesound.org/s/342541/) by sgrowe, ["Writing On Paper"](https://freesound.org/s/234016/) by rivernile7 and ["Opening a creaking door"](https://freesound.org/s/125957/) by Ryding.
 - The cart and the eggs in Khan's last ending (`assets/horror/cart.mp3`, `eggs.mp3`): ["Hospital food cart wheeled"](https://freesound.org/people/hja/sounds/67286/) by hja and ["Frying an Egg"](https://freesound.org/people/karinalarasart/sounds/541884/) by karinalarasart on Freesound, CC0.
 - The Tracen Academy crest on the training tapes (`assets/horror/crest.png`) is from Umamusume: Pretty Derby and belongs to Cygames.
 - Race calendar based on the real 2003 JRA graded schedule and international G1s.

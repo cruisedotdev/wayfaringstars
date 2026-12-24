@@ -10,7 +10,7 @@ import { outside } from './outside.js';
 import { wrong } from './wrong.js';
 import { picture } from './picture.js';
 import { still } from './shimmer.js';
-import { breakUp, TRACK } from './cable.js';
+import { virus, TRACK } from './virus.js';
 import { SLOTS } from '../store.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -150,8 +150,8 @@ export async function raceWidget(io, spec) {
       // …until she isn't behind you.
       drone.cut(); mute = true; at = 0; clearInterval(run); const p = picture('behind', 'cover'); p.full(); const frame = document.getElementById('frame') || root;
       if (gentle() || still()) { clear(root); await sleep(700); const el = h('div.kh-scare', { 'aria-hidden': 'true' }, p.el); frame.append(el); await sleep(1800); el.remove(); await sleep(1100); } else {
-        document.body.classList.add('kw-hang'); snd.stuck(1.5, 'track'); await sleep(1500); document.body.classList.remove('kw-hang'); if (!root.isConnected) return { looks, waits };
-        snd.scream('track', { v: 0.75, secs: 0.86 }); await breakUp(frame, TRACK, { source: p.el, hold: 1.6 });
+        document.body.classList.add('kw-hang'); const sick = virus(frame); snd.stuck(1.5); sick.first(1.5); await sleep(1500); document.body.classList.remove('kw-hang'); if (!root.isConnected) { sick.stop(); return { looks, waits }; }
+        snd.scream('track'); await sick.spread(TRACK, { source: p.el, hold: 1.6 });
       }
       clear(io.stage); io.record({ s: 'sys', t: spec.name });
       return { looks, waits: 0, met: true };
