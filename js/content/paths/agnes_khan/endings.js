@@ -54,6 +54,10 @@ const CHAIR = {
     chair: ['Red Desire was asleep in the chair, sitting up straight with her hands folded. She was snoring.', 'reddesire: Dearest Khan! You have come back to us! Are you hurt?'],
     after: ['She’d taken her headband off, and she was folding it up on her knee, smaller and smaller.', 'reddesire: I should like to tell you that it was a trial.', 'player: Was it?', 'reddesire: No. I think that some men did it, Khan.', 'She blew her nose. Then she asked me if I’d eaten, and she took a pudding out from under the chair. She’d been keeping it for me for two days, and she said that THAT was a trial.', 'I ate it with the wrong end of the spoon, because my hands were shaking.'],
   },
+  counselor: {
+    chair: ['Ms. Sakuma was in the chair with her coat over her pajamas and her knitting in her lap. She’d sat there for two nights with her bad hip.', 'counselor: There you are. Does it hurt anywhere?'],
+    after: ['She’d stopped knitting. She got up, which took her two tries, and she held my head against her cardigan and didn’t say anything for a long time.', 'counselor: Thank you for telling me. I bet you’re hungry, aren’t you?', 'There was a machine down the hall, and all that it had in it was corn soup. We had three cans each.'],
+  },
 };
 const chair = (id) => ({ if: { flag: 'cameFor', eq: id }, then: [
   '--',
@@ -68,6 +72,27 @@ const chair = (id) => ({ if: { flag: 'cameFor', eq: id }, then: [
   ] },
   ...CHAIR[id].after,
 ] });
+
+// Somebody told the school about her (horror/form.js). If she's the one who came to the door as well, she says so
+// herself. If it was somebody else, Khan finds it out from the card on some flowers.
+const TOLD = {
+  luft: ['luft: It was me who told that counselor. I went in there to yell at her, and I ended up crying on her carpet.', 'player: For two hours.', 'luft: Who the fuck told you that?!'],
+  zange: ['zange: I tell the school lady about you. You say to me, never tell anybody. And I tell.', 'player: I’m glad that you did.', 'zange: I did not listen to you!', 'She thought about it, and then she got so happy that she had to hold on to the bed.'],
+  flight: ['flight: I REPORTED you! I went to the counselor and I filled in the form! I wrote on the back of it, too, because there wasn’t enough room on the front!', 'player: It was you?', 'flight: Yes! And I’d do it again! I’d do it every day of the week!', 'Then she put her head down on my knees and cried until the blanket was wet.'],
+  flora: ['flora: I did something, and you can be mad at me. I went to the counselor. I told her everything.', 'player: I said that I’d pray for your teeth to fall out.', 'She went around all of them with her tongue.', 'flora: They’re fine! You didn’t mean it!'],
+  caviar: ['caviar: It was me! I told on you! I knocked on the counselor’s door, and I ran away, and then I felt bad, so I went back and I knocked again!', 'player: You cried for two hours.', 'caviar: I was so scared that you’d hate me! Do you hate me?', 'I told her that I didn’t. She made me say it three times.'],
+  reddesire: ['reddesire: I must confess something to you. I went to the school, and I told a woman there that you were ill.', 'player: You informed on me!', 'reddesire: I did. I prayed about it for a week first. Nobody answered me, so I took the bus.'],
+};
+const told = (ctx) => {
+  const id = ctx.game.state.kh?.hor?.told; if (!id) return []; const came = ctx.game.state.flags.cameFor;
+  if (id === came) return TOLD[id] || [];
+  const who = id === 'trainer' ? 'Hisame-sama' : id === 'priestess' ? 'the priestess in Fuchū' : called(ctx.game, id);
+  return [
+    came === 'counselor' ? 'I asked her who’d told her about me. She said that she’d promised.' : 'Ms. Sakuma came to see me on the Thursday, with half a cheesecake. I asked her who’d told her about me, and she said that she’d promised.',
+    'Then she looked at the flowers next to my bed, and she went on looking at them until I read the card.',
+    `They were from ${who}. She’d written “Please don’t be angry with me” on it, and then she’d crossed it out, and then she’d written it again.`,
+  ];
+};
 
 // How she feels about you, when she's the best in the world.
 const herBond = (test) => ({ fn: (ctx) => { const g = ctx.game; const id = g.state.flags.oath; return !!id && test(g.bond(id)); } });
@@ -303,9 +328,18 @@ export const ENDINGS = [
       'Then a cart went past in the corridor with a bad wheel on it.',
       'I asked for them. I asked for all four of them, out loud, by their names. There was a crack in the ceiling, and a fly.',
       ...Object.keys(CHAIR).map(chair),
+      told,
       '--',
       'It took a long time. I don’t want to tell it like it was a door that I walked through.',
       'There’s a doctor. Her name’s on the badge and I got it wrong for a month, and she never minded. There are two pills, a white one in the morning and half of a yellow one at night. They made me fat and slow, and I screamed at her about it, and she wrote it down and changed the dose.',
+      // What she said to the last door (horror/strange.js).
+      (ctx) => (ctx.game.state.kh?.hor?.said ? [
+        'doctor: Did you know that something was wrong?',
+        'player: I said it once. I was talking to a door.',
+        'doctor: What did you say to it?',
+        'player: That I was losing my mind.',
+        'It was a lot easier to say it to the door.',
+      ] : []),
       'She didn’t tell me that they weren’t real. She asked me what they’d wanted. I talked for three hours, and at the end of it she asked me what I’d wanted, and I couldn’t think of one thing.',
       'It was February before I had an answer for her. I wanted a mandarin.',
       '--',

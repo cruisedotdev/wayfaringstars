@@ -1,0 +1,50 @@
+// Places that make no sense, on their own nights (docs/khan/HORROR7.md). Khan's the only one talking in them, in
+// whispers. Before the eighth night it's a bend that doesn't end (ui/khan/bend.js), and before the thirteenth it's a
+// corridor where every door's bigger than the last one (ui/khan/toobig.js). The other three belong to nights of their
+// own: the log at the end of the tenth, the wrong doors in the eleventh (act2.js), and the canteen on Wednesday (days.js).
+import { hor } from '../horror_mech.js';
+
+export const STRANGE = [
+  {
+    id: 'khan.hor.bend', title: 'THE LEFT TURN', sub: 'Ten to five', card: true,
+    beats: () => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: 7 }, { fx: 'tab', away: 'It’s left-handed' },
+      { fx: 'hum', bed: 'empty', secs: 5 },
+      'You’ve been lying there since two, so you get up, and you put your running shoes on, and you go down to the track.',
+      'You haven’t trained in weeks. You’re so stiff that you have to go down the steps sideways.',
+      'You could always do this, though. You can’t sing, and you can’t cook, and you can’t make people like you, but you’ve always been able to run in a circle.',
+      'You start at the timing gate, and it beeps.',
+      { widget: 'bend', spec: { bot: () => null } },
+      { fx: 'silence' },
+      'The gate beeps, and it puts your time up. It’s fifty-one minutes.',
+      'You’ve done one lap. The best that you’ve ever done it in is a minute and fifty.',
+      'There’s skin off both of your shoulders, and there are bits of hedge in your hair.',
+      'eejee: ..!',
+      'player: I went the wrong way. That’s all that I did.',
+      'You don’t know how you’d go the wrong way around a circle.',
+    ],
+  },
+  {
+    id: 'khan.hor.big', title: 'A DRINK OF WATER', sub: 'Ten past three', card: true,
+    beats: () => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: 12 }, { fx: 'tab', away: 'It’s only a door' },
+      { fx: 'hum', bed: 'empty', secs: 5 },
+      'You’re so thirsty that your tongue’s stuck to your teeth.',
+      'The tap’s at the end of the corridor. It’s twenty-six steps, and there’s one door in the way.',
+      { widget: 'toobig', spec: { bot: () => null } },
+      { fx: 'silence' },
+      'You’re sitting in the snow in your pajamas.',
+      'You’ve said it now. You said it out loud, and nobody’s come to take you away. Nobody heard you.',
+      'eejee: ...',
+      'player: Did you know?',
+      'eejee: ...',
+      'They’ve known for months. They didn’t know how to tell you.',
+      '--',
+      'You go back in through the front doors, and up the stairs. All of the handles are where they always are.',
+      { fx: 'jingle', n: 5 },
+      'You’re humming. You’ve gone up a whole flight of stairs before you work out what it is. It’s the music off the tapes.',
+      'You never got your water.',
+      { do: { fn: (c) => { hor(c.game).said = true; } }, silent: true },
+    ],
+  },
+];

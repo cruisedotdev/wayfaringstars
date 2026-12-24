@@ -6,10 +6,14 @@
 //   Act 2, nights 5–11    the empty academy: the hub, with nobody in it, and then with somebody else at it
 //   Act 3, nights 12–15   the offerings, the village, and the door
 //
-// Four normal days go in between (horror/days.js). `days` has the ones that have happened.
+// More goes in between (docs/khan/HORROR7.md), and `days` has whatever's already happened: the normal days
+// (horror/days.js), the day with the form (form.js), three strange places (strange.js), and from the fourth night
+// on, a minute in her own room every evening (evenings.js).
 // What the player does is kept in kh.hor: `eye` (people read right), `given` (what went on the table), `quiz`
 // (tape questions right), `caught` (on the way to the church), `truth` (she turned around on the fourteenth
-// night), `rec` (the mouse, from the ninth night to the tenth). They decide the last night.
+// night), `rec` (the mouse, from the ninth night to the tenth), `milk` (evenings that she filled the bowl, out of
+// how many), `told` (who reported her) and `form` (how much of the truth she told the counselor). They decide the
+// last night.
 import { playEvent } from '../../../engine/scenes.js';
 import { eventById } from '../../../engine/events.js';
 import { resolveEnding } from '../../../engine/progression.js';
@@ -40,6 +44,7 @@ export function hor(game) {
     k.hor.night = OLD_NIGHTS[k.hor.at.length]?.[k.hor.night] ?? k.hor.night;
     k.hor.at = spread(Math.min(game.state.absTurn, DEADLINE), k.hor.night);
   }
+  k.hor.milk ||= { n: 0, of: 0 };
   return k.hor;
 }
 
@@ -89,14 +94,19 @@ export function give(game, ids) {
   }
 }
 // How many questions she gets at the door, for the three of them together: whoever's out there answers it. Being
-// caught costs one, however often it happened, and so does having no label maker.
-export const asks = (game) => { const H = hor(game); return Math.min(7, Math.max(3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0) - (H.given.includes('labels') ? 1 : 0))); };
+// caught costs one, however often it happened, and so does having no label maker, or hardly any strength left.
+// Telling the counselor the truth is worth one.
+export const asks = (game) => { const H = hor(game); const w = weak(game); return Math.min(7, Math.max(w ? 2 : 3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0) - (H.given.includes('labels') ? 1 : 0) + (honest(game) ? 1 : 0) - (w ? 1 : 0))); };
+// She drinks the milk herself, asleep. Without it there isn't much left of her by the end.
+export const weak = (game) => { const M = hor(game).milk; return M.of >= 4 && M.n * 2 < M.of; };
+export const honest = (game) => (hor(game).form || 0) >= 3;
 
-// The normal day that comes before night `n`, if there is one. The last one needs a friend on the table.
-function dayBefore(H, n) {
+// What comes before night `n`, in order: a normal day or a strange place, and then the evening. The last normal
+// day needs a friend on the table.
+const BEFORE = { 4: 'd1', 7: 'form', 8: 'bend', 9: 'd2', 12: 'd4', 13: 'big' };
+function before(H, n) {
   const had = H.days || (H.days = []);
-  const id = n === 4 ? 'd1' : n === 9 ? 'd2' : n === 12 ? 'd4' : (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null;
-  return id && !had.includes(id) ? id : null;
+  return [BEFORE[n], (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !had.includes(id));
 }
 
 function finish(game, how) {
@@ -127,8 +137,7 @@ export async function horrorTurn(game, io, { skipTurn }) {
   }
   s.time.step = 'hub';
   await io.checkpoint();
-  const day = dayBefore(H, n);
-  if (day) { await playEvent(game, io, eventById(game, `khan.hor.${day}`)); H.days.push(day); await io.checkpoint(); }
+  for (const id of before(H, n)) { await playEvent(game, io, eventById(game, `khan.hor.${id}`)); H.days.push(id); await io.checkpoint(); }
   await playEvent(game, io, eventById(game, `khan.hor.n${n}`));
   H.night = n;
   if (s.pendingEnding) return;

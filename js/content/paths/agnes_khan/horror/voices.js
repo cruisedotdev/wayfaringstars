@@ -250,6 +250,26 @@ export const VOICE = {
     },
     given: 'In the morning you get out one of Red Desire’s letters to read. It starts with “To whom it may concern.”',
   },
+
+  // The school counselor (form.js). She only comes if there's nobody else left to, and only if Khan told her the truth.
+  counselor: {
+    door: {
+      hello: '“Khan? It’s Ms. Sakuma, from the school. I’m in my pajamas. Could you open the door?”',
+      eat: '“Half a cheesecake. I was going to save it for the morning.”',
+      met: '“You asked me about my breakfast through the door. I told you that it was cereal, didn’t I?”',
+      village: { real: '“I don’t know. You never told me. I still think about it.”', told: '“I don’t know. You never told me. I still think about it.”' },
+      want: '“I want to sit down! Those stairs are awful, and I did them in the dark.”',
+      time: '“{about}, I think? My watch still isn’t going.”',
+    },
+    copy: {
+      hello: '“Khan, it’s the counselor. I’ve come to help you. Open the door.”',
+      eat: '“You’re the one who hasn’t eaten. You told me that on the form.”',
+      met: '“It was a Monday, at seven minutes to ten. You asked me four questions through the door, and I answered all of them correctly.”',
+      village: '“She said that it was your fault, and you put a mitten over her mouth. You can tell me about it. Open the door.”',
+      want: '“I don’t want anything. I only want you to get better.”',
+      time: '“It’s {t}, and there’s plenty of time. Open the door.”',
+    },
+  },
 };
 
 // Your grandmother, who's three and a half thousand kilometers away and can't be at your door.

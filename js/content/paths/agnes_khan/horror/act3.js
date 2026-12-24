@@ -1,6 +1,6 @@
 // The horror, nights 12 to 15: the offerings, the village, and the door. All four nights are the last week
 // of December 2005. The narration isn't on her side any more, and by the last night it says who it is.
-import { hor, real, copyOf, offerings, give, asks, endNight, THINGS } from '../horror_mech.js';
+import { hor, real, copyOf, offerings, give, asks, weak, honest, endNight, THINGS } from '../horror_mech.js';
 import { called, willingly } from './door.js';
 import { VOICE, EMEE_COPY } from './voices.js';
 import { night, home } from './act1.js';
@@ -235,7 +235,8 @@ export const ACT3 = [
       const g = ctx.game;
       const H = hor(g);
       const truth = H.truth;
-      const mine = real(g)[0] || null;
+      // If there's nobody left who'd come, and she told the counselor the truth, then it's her.
+      const mine = real(g)[0] || (honest(g) ? 'counselor' : null);
       const at = home(ctx); const labels = !H.given.includes('labels');
       const toldRaid = g.state.flags.toldRaid;
       const say = (id) => {
@@ -262,6 +263,13 @@ export const ACT3 = [
         { fx: 'silence' },
         at.room === 'kitchen' ? 'You wake up in the church kitchen, in the dark, on your own bench.' : 'You wake up in your own room, in the dark, in your own bed.',
         `You’re very thin. You smell awful. There’s a glass of water by ${at.room === 'kitchen' ? 'your head' : 'the bed'}, and somebody has been changing it, because it’s clean.`,
+        // The bowl on the shelf, since the fourth night (evenings.js).
+        'There’s a bowl on the shelf, and it’s empty. You’ve been filling it for us every night. It was a sweet thought. We don’t drink milk.',
+        'You do. You get up at three with your eyes shut, and you hold it in both hands, and you drink it, and you lick the bowl. Then you go back to bed. You haven’t kept anything else down for months.',
+        ...(weak(g) ? [
+          'You forgot about it a lot, though. You can’t sit up without holding on to the wall.',
+          { text: 'One question fewer on the last night', style: 'sys' },
+        ] : ['You’d be dead by now if you hadn’t. We only noticed it last week. We’d very much like to know who’s been waking you up for it.']),
         truth ? 'The light at your feet is very small tonight.' : 'Eejee is at your feet.',
         'eejee: ..?',
         'You’ve been asleep for a long time, and it’s the last week of December, and it’s 2005.',
@@ -277,7 +285,7 @@ export const ACT3 = [
         {
           widget: 'door',
           spec: { secs: 360, voices: order.map((v) => ({ id: v.id, real: !!v.real, hello: v.hello, eat: v.eat, met: v.met, village: v.village, want: v.want, time: v.time })), questions: Q, asks: asks(g),
-            hand: !labels, stolen: !labels, room: at.room, look: { otherBed: H.given.includes('luft') || !at.mine ? 'stripped' : 'made', given: H.given }, sees: lastLook(H, at),
+            hand: !labels, stolen: !labels, room: at.room, weak: weak(g), look: { bowl: 'ring', otherBed: H.given.includes('luft') || !at.mine ? 'stripped' : 'made', given: H.given }, sees: lastLook(H, at),
             bot: (r) => {
               const x = r(); const to = (i) => ({ open: order[i].id, sent: order.slice(0, i).map((v) => v.id) });
               return x < 0.45 && mine ? to(order.findIndex((v) => v.id === mine)) : x < 0.62 ? to(Math.floor(r() * 3)) : x < 0.74 ? { left: true, sent: order.map((v) => v.id) } : x < 0.86 ? { lights: true } : { shut: true, sent: order.slice(0, Math.floor(r() * 3)).map((v) => v.id) };

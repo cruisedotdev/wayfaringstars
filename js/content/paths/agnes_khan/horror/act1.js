@@ -26,7 +26,7 @@ export const tape = (no, title, pages) => ({
   done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },
 });
 // How wrong the game is on this night (ui/khan/wrong.js), and what the tab says while they're looking away.
-export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
+export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
 
 export const ACT1 = [
   {

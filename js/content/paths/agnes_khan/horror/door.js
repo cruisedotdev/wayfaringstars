@@ -38,8 +38,15 @@ const AT_DOOR = {
     'reddesire: No. I don’t think that it is one. I think that you’re ill, and I’ve come to take you to the doctor.',
     'She’s never said anything to you without putting the goddesses in it before.',
   ],
+  counselor: [
+    'It’s Ms. Sakuma. She’s got her coat on over her pajamas, and she’s holding on to the wall, because of her hip.',
+    'counselor: I said that I’d come, didn’t I?',
+    'player: You’re in your pajamas.',
+    'counselor: I am. I’ve also got a taxi downstairs, and I came out without my purse. Have you got any money?',
+    'You’ve got four hundred yen. She puts her arm around you and says that it’ll do.',
+  ],
 };
 export const willingly = (id, name) => AT_DOOR[id] || [`It’s ${name}.`];
 // What Khan calls them, without the family name.
-const CALLED = { luft: 'Lüft', zange: 'Zange', flight: 'Flight', flora: 'Flora', caviar: 'Caviar', reddesire: 'Red Desire' };
+const CALLED = { luft: 'Lüft', zange: 'Zange', flight: 'Flight', flora: 'Flora', caviar: 'Caviar', reddesire: 'Red Desire', counselor: 'Ms. Sakuma' };
 export const called = (game, id) => CALLED[id] || game.name(id);

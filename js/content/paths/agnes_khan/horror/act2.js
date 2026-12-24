@@ -51,6 +51,8 @@ export const ACT2 = [
             { id: 'social', label: 'Socialize', desc: 'Spend time with someone.', beats: [
               { widget: 'names', spec: { title: 'SOCIALIZE', names: [], text: '', bot: () => null } },
               'You go to the canteen instead. It’s laid for five hundred. There’s a tray at every place and the rice is still steaming.',
+              { fx: 'jingle', n: 2 },
+              'There’s a radio on in the kitchen. It’s playing the music off the tapes. It gets to the end, and it starts again.',
               'You sit down in your chair at the Agnes table and say good morning to it. You tell it about the tapes. You talk to it for about an hour, and you leave gaps for them to answer you.',
             ] },
             { id: 'rest', label: 'Rest', desc: 'Recover energy.', beats: [
@@ -190,6 +192,7 @@ export const ACT2 = [
           ] },
           { id: 'wash', label: 'Wash', desc: 'There’s something on your face.', beats: [
             'All the showers are on, and there’s nobody in them. You wipe the steam off the mirror with your sleeve.',
+            'You’ve got something white dried in the corners of your mouth. You get it off with your thumbnail.',
             { widget: 'mirror', spec: { bot: (r) => (r() < 0.4 ? 'yes' : r() < 0.7 ? 'no' : 'none') }, done: (c, res) => (res === 'yes' ? [
               'There isn’t anybody in it. There’s the wall behind you, and the hooks, and the door.',
               'It’s the mirror that was looking. It’s seen you now.',
@@ -313,7 +316,7 @@ export const ACT2 = [
         'You go to get up, and you’re already getting up.',
         { widget: 'replay', spec: { ...prayHub(ctx.game), note: 'You don’t have to do anything.', rec: H.rec, bot: (r) => ({ took: r() < 0.8 }) },
           done: (c, res) => [
-            { do: { fn: (x) => { hor(x.game).rec = null; } }, silent: true },
+            { do: { fn: (x) => { const o = hor(x.game); o.rec = null; o.took = !!res?.took; } }, silent: true },
             ...(res?.took ? [
               'You get hold of her by the wrist. It’s your own wrist, and it pulls like a dog on a rope.',
               'You get your hands back at about four in the morning. The skin’s come off both of your knees, and you’ve got no idea how long she was at it.',
@@ -328,14 +331,19 @@ export const ACT2 = [
             'You used to think that you were the only one who could do this. You were so proud of it. It turns out that they can do it without you.',
           ] },
         '--',
+        'It’s all going to be in the log. You want to see what it did with you.',
+        (c) => [{ widget: 'oldlog', spec: { took: hor(c.game).took, bot: () => null } }],
+        'You shut it. Your hands won’t keep still, so you sit on them.',
+        'player: I can’t read. That’s what it is. I’m too tired to read.',
+        '--',
         'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
         'You push the door open. It’s only the corridor.',
       ];
     },
   },
 
-  // Eight times through, and nothing asks her anything (ui/khan/rooms.js corridorWidget). It says for itself
-  // when it isn't the corridor any more.
+  // One long walk with no cuts in it (ui/khan/doors.js). Khan does the talking, and there's a rule: the footprints
+  // are hers.
   {
     id: 'khan.hor.n11', title: 'THE ELEVENTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: () => [
@@ -345,12 +353,12 @@ export const ACT2 = [
       'You’re going to go and tell the caretaker that it’s snowing in your room. You’re quite angry about it. You’ve worked out what you’re going to say to him.',
       'You’ve got your hand on the door before you remember that he’s gone, too.',
       'You go out and look for him all the same. You don’t want to be in there with it.',
-      { widget: 'corridor', spec: { bot: () => null } },
+      { widget: 'doors', spec: { bot: () => null } },
       { fx: 'silence' },
       'You put your hand flat on the door. The wood’s warm.',
       'eejee: ..!',
       'They don’t want you to touch it.',
-      'You look back the way you came. You’ve been down that corridor eight times tonight, and there’s one set of footprints in the snow.',
+      'You look back the way you came. It’s only the corridor. It’s got eleven doors on it, and it doesn’t have a corner anywhere, and there’s one set of footprints going down the middle.',
     ],
   },
 ];

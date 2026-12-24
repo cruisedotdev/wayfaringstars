@@ -369,6 +369,7 @@ export const CAST = {
   itsuki: { name: 'Itsuki-san', short: 'ITSUKI', color: '#f0f0f0', noSocial: true },   // Japan Racing Live
   yuki: { name: 'Yuki', short: 'YUKI', color: '#e8dcf0', noSocial: true },
   nurse: { name: 'Nurse', short: 'NURSE', color: '#d8d8d8', noSocial: true },
+  counselor: { name: 'Ms. Sakuma', short: 'SAKUMA', color: '#d9d2c4', noSocial: true },
   doctor: { name: 'Doctor', short: 'DOCTOR', color: '#cfd8dc', noSocial: true },
   reporter: { name: 'Reporter', short: 'PRESS', color: '#d0d0d0', noSocial: true },
   bartender: { name: 'Bartender', short: 'BARKEEP', color: '#c0b090', noSocial: true },
