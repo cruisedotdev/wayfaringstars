@@ -2,6 +2,7 @@
 
 Soup's edits of Dec 24 2026, given with "no questions this pass". So section 2 is Claude's own calls, made alone:
 change any of them freely. Where this and `HORROR5.md` disagree, this one wins. `HORROR2.md` §3 (the limits) holds.
+**There was a seventh pass after it, `HORROR7.md`, and that one wins over this.**
 
 ## 1. Asked for
 - The color glitches looked odd as squares and solid shapes. It should be one pixel that changes color, then smears and

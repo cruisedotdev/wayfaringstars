@@ -8,7 +8,8 @@ Read this whole file before any Khan pass. Don't re-ask §1.
 **It had a third pass after that, `docs/khan/HORROR3.md`, which wins over both. There are fifteen nights now.**
 **And a fourth on Dec 24, `docs/khan/HORROR4.md`, which wins over those three.**
 **And a fifth the same day, `docs/khan/HORROR5.md`, which wins over those.**
-**And a sixth, `docs/khan/HORROR6.md`, which wins over all of them.**
+**And a sixth, `docs/khan/HORROR6.md`.**
+**And a seventh, `docs/khan/HORROR7.md`, which wins over all of them.**
 
 ## 1. Decisions (Soup's answers, 2026-12-23)
 
