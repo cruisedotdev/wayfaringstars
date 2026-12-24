@@ -37,21 +37,28 @@ Collected from the code before her career was written. Where the outline disagre
 
 Written from the finished files (Dec 23 2026). Where two files disagree, the prologue and the horror win.
 
-## The raid and her family
-- The village was raided at night when she was five going on six. Three trucks on the road. She hid in the dung box behind the house; there's a pump, not a well. Ninety-four dead. Her mother went back, and her last breath is Eejee. Its question was "Are you hurt? Have you eaten?" Khan has never been told what Eejee is, and **no scene outside the horror may say it or hint that it's her mother.**
-- Eejee is a gold light, "they", and keeps to her LEFT side. Others can't see them.
-- Emee has no telephone: Khan rings a wool shop in Mörön, and a boy runs to fetch her. On the steppe Khan rings Tokyo from the same shop.
-- The frog visit: Chitose, summer 1989, with her mother. Flight was five, Khan four.
-## The four (before Lüft)
-- Lady Pastel, Trot Star (can't feel her right foot), Rosebud (her mother always came second), Sunrise. Rosebud and Sunrise are met in the prologue years and can end in more than one way.
+## The raid and her family (`prologue.js`, `horror/act3.js`)
+- A village of about thirty houses on the steppe, a day's walk south of Mörön: a school, a water pump, a shop, a small wooden church with one door and a back window. Her father looked after the pump. Her mother (blue good coat, laughed easily) sewed and looked after the church.
+- 1991, she's six. Her mother asks her to church every evening ("Put your boots on. It's nearly dark.") and she says no. The last dumpling waits under a bowl.
+- That January, at night, three trucks. Her father puts her in the box they keep dried dung in, by the door, and goes out and is shot. The men bar the church door and burn it. Ninety-four dead. Their own house is the one left standing.
+- She finds her mother behind the church, under the window, burned. **What Khan remembers her saying:** "Chinii buruu" (it's your fault) and "Ted chamaig khezee ch orkhikhgüi" (they will never leave you). The horror shows it wasn't that. Khan has told no one before the game, and only Lüft or Zange can be told (`toldRaid`). To other people her parents are "with the goddesses".
+- Eejee came that February, at five in the morning: a yellow light, warm, always down her LEFT side, "they", with no voice. Nobody else sees them. **No scene outside the horror may say what Eejee is, or hint that it's her mother.**
+- Emee is her mother's mother. She has no telephone: Khan rings a wool shop in Mörön, and a boy runs to fetch her. On the steppe Khan rings Tokyo from the same shop.
+- One visit to Japan at four, summer 1989, with her mother (the frog, Flora, Flight).
+- She carved the three statues herself, out of a fence post. The Third one looks furious. At ten she ran the Naadam children's race and made another girl win it. That girl knocked out one of her teeth.
+- Tracen from fourteen (2000). Room 214 is her fourth room.
+## The girls before Lüft (`prologue.js` V)
+- Lady Pastel: politest runner in Japan, eight months of it, told Khan to go fuck herself in March, won the 2001 Oaks. She doesn't speak to her.
+- Trot Star: a funny sprinter, won the Takamatsunomiya Kinen in March 2001, both shins split that June. Went home.
+- Rosebud was second to Lady Pastel in the Oaks. Rosebud and Sunrise come in later. Khan has done this to two girls when she meets Lüft.
 ## The church in Fuchū
 - Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
 ## Zange
-- Found in Room 6, spring to summer 2003. The Director writes her down as an Agnes cousin. Works mornings at a bakery behind Fuchū station. She turns 17 at Tsagaan Sar 2004. If she isn't turned: the attack, Early September 2003, and Lüft breaks her collarbone and two ribs.
+- Found in Room 6, spring to summer 2003, or not found. The Director writes her down as an Agnes cousin. Works mornings at a bakery behind Fuchū station. She turns 17 at Tsagaan Sar 2004. If she isn't turned: the attack, Early September 2003, and Lüft breaks her collarbone and two ribs.
 - She's in Dormitory D (`dormD` when Khan moves in with her), or at the church.
 ## Others
 - The drum game: arcade by Fuchū station, her initials KHN, rival AAA (a boy of ten).
 - Hisame-sama: raced eleven times without a win, grew up over her mom's bar in Kawasaki, lives in Chōfu, has a cat.
-- Flora moves to her greenhouse in Chiba at the end of 2003 or so (`flo_gone`). Flight can be asked to Tsukuba in winter 2003–04 (only as the sworn rival).
+- Flora stops racing in December 2003 and moves to her aunt's greenhouses in Chiba in January 2004 (`flo_gone`), unless she's the sworn rival. Flight can be asked to Tsukuba in winter 2003–04 (only as the sworn rival).
 - Red Desire is in Sapporo with an uncle who keeps bees; from `redMoved` she lives over a rice shop in Fuchū. Her letters come on the flip phone.
 - Man O' War calls Khan "Mongolia" and Lüft "Bavaria".
