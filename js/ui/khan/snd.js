@@ -111,6 +111,7 @@ const RECORDED = {
   writing: { file: 'door', v: 0.6, takes: [[16.337, 1.7], [18.157, 1.7], [19.977, 1.7]] },
   creak: { file: 'door', v: 0.9, takes: [[21.797, 3.5]] },
   cart: { v: 0.75, takes: [[0, 15.5]] },
+  breath: { v: 0.9, takes: [[0, 20.5]] }, // her own (tape 3's, and under everything that she whispers)
   eggs: { v: 0.7, takes: [[0, 16]] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
@@ -167,10 +168,12 @@ export const snd = {
   },
   loop(name, opts = {}) {
     const out = sfx.out();
-    const none = { set() {}, stop() {} };
-    if (!out || !MAKE[name]) return none;
+    const none = { set() {}, stop() {} }; const R = RECORDED[name];
+    if (!out || !(MAKE[name] || R)) return none;
+    // A recording that isn't loaded yet starts when it is, unless it's been told to stop by then.
+    if (R && !R.buf) { let real = null; let off = false; let last = null; load(name)?.then(() => { if (R.buf && !off) { real = snd.loop(name, opts); if (last) real.set(last); } }); return { set(o) { last = { ...last, ...o }; real?.set(o); }, stop(secs) { off = true; real?.stop(secs); } }; }
     const { ctx } = out;
-    const s = ctx.createBufferSource(); s.buffer = buffer(ctx, name); s.loop = true;
+    const s = ctx.createBufferSource(); s.buffer = R ? R.buf : buffer(ctx, name); s.loop = true;
     const c = chain(out, { ...opts, v: 0.0001 });
     c.g.gain.setTargetAtTime((opts.v ?? 1) * 0.4, ctx.currentTime, 0.4);
     s.connect(c.g); s.start();

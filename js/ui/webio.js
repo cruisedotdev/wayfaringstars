@@ -23,6 +23,7 @@ import { knows } from './khan/knows.js';
 import { wrong } from './khan/wrong.js';
 import { outside } from './khan/outside.js';
 import { leak } from './khan/leak.js';
+import { lost } from './khan/lost.js';
 import { haunt } from './khan/haunt.js';
 
 export class WebIO {
@@ -76,6 +77,7 @@ export class WebIO {
     );
     wrong.topbar(this, bar);
     leak.topbar(this, bar);
+    lost.topbar(this, bar);
   }
 
   // LOG: every scene, action and result, newest first. Entries with a transcript reopen the scene.
@@ -248,7 +250,7 @@ export class WebIO {
     const st = this.ensureStory();
     let el;
     if (l.style === 'say' && l.speaker) {
-      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color } }, l.speaker.short), l.intrude ? wobbly(l.text) : l.speaker.tint ? tinted('span.what', l.text, l.speaker.tint) : h('span.what', l.text));
+      el = h(`div.ln.say${l.intrude ? '.intrude' : ''}`, h('span.who', { style: { color: l.speaker.color }, 'data-by': l.speaker.id }, l.speaker.short), l.intrude ? wobbly(l.text) : l.speaker.tint ? tinted('span.what', l.text, l.speaker.tint) : h('span.what', l.text));
       this.record({ s: 'say', who: l.speaker.short, c: l.speaker.color, t: l.text, x: l.intrude ? 1 : 0, ...(l.speaker.tint ? { tc: l.speaker.tint } : {}) });
     } else if (l.style === 'pause') {
       st.append(h('div.ln.pause'));

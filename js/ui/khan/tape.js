@@ -156,8 +156,14 @@ const OPENERS = { 1: { rate: 1, sag: 0, secs: 11.4 }, 2: { rate: 0.93, sag: 0.03
 async function jingle(o) {
   if (!o.rate) return; const buf = await load('jingle'); const out = sfx.out(); if (!buf || !out) return;
   const { ctx, bus } = out; const s = ctx.createBufferSource(); const g = ctx.createGain(); const t = ctx.currentTime; s.buffer = buf; s.playbackRate.setValueAtTime(o.rate, t); if (o.sag) s.playbackRate.linearRampToValueAtTime(o.rate - o.sag, t + o.secs); g.gain.value = 0.75;
-  s.connect(g).connect(bus); s.start(0); s.stop(t + o.secs); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); };
+  // Out of something with a small speaker in it, it hasn't got a top or a bottom.
+  let last = s; if (o.small) for (const [type, f] of [['highpass', 620], ['lowpass', 2300]]) { const q = ctx.createBiquadFilter(); q.type = type; q.frequency.value = f; last.connect(q); last = q; } if (o.pan && ctx.createStereoPanner) { const q = ctx.createStereoPanner(); q.pan.value = o.pan; last.connect(q); last = q; } if (o.v) g.gain.value = o.v;
+  last.connect(g).connect(bus); s.start(0); s.stop(t + o.secs); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); };
 }
+// The other places that it turns up in, in order (docs/khan/HORROR7.md): Flora's call, the empty canteen, the
+// counselor's phone, a kitchen in the fog, and then it's Khan who's humming it.
+const PLACES = [{ rate: 1, sag: 0, secs: 6.2, v: 0.5 }, { rate: 0.9, sag: 0.04, secs: 6.8, v: 0.34 }, { rate: 0.96, sag: 0, secs: 2.9, v: 0.42 }, { rate: 0.76, sag: 0.1, secs: 5, v: 0.4 }, { rate: 0.58, sag: 0.2, secs: 3.2, v: 0.22 }];
+voice.jingle = (n = 1, more = {}) => jingle({ ...PLACES[Math.max(0, Math.min(PLACES.length, n) - 1)], small: true, ...more });
 
 export async function tapeWidget(io, spec) {
   const root = stage(io, 'tape');

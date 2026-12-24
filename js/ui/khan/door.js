@@ -30,6 +30,7 @@ const LAST = 'That’s everybody. We’re coming in now, lamb.';
 const clean = (s) => String(s).replace(/[“”]/g, '');
 // The real time, for whoever's got it from you. Somebody real has a watch that's a few minutes out.
 function fill(text) {
+  text = text.replace('{t}.', '{t}'); // it's got a period on the end already
   if (gentle()) return text.replace('{t}', '3:10 A.M.').replace('{about}', 'ten past three');
   const { h12, min, ampm } = knows.time(); const m = (Math.round((min + 9) / 5) * 5); const hr = m >= 60 ? (h12 % 12) + 1 : h12; const q = m % 60;
   return text.replace('{t}', `${h12}:${String(min).padStart(2, '0')} ${ampm}`).replace('{about}', q === 0 ? `${hr} o’clock` : `${hr}:${String(q).padStart(2, '0')}`);
@@ -211,6 +212,8 @@ export function doorWidget(io, spec) {
     let knock = 14; let told = 0; const base = under.light.i;
     V.loop((dt, now) => {
       for (const p of papers) if (p.t) { if (lay(p, now)) p.t = 0; } if (out && lay(out, now)) { out.m.on = false; out = null; }
+      // She's hardly had anything to drink for a week, and the room won't stay level (spec.weak).
+      if (spec.weak && !calm) cam.roll = Math.sin(now / 1700) * 0.04 + Math.sin(now / 730) * 0.012;
       if (opened) {
         // On her feet, in front of it.
         const o = opened; const u = calm ? 1 : ease((now - o.at) / 1500); cam.x = o.from.x + (0 - o.from.x) * u; cam.y = o.from.y + (1.5 - o.from.y) * u; cam.z = o.from.z + (0.42 - o.from.z) * u; cam.yaw = wrap(o.from.yaw + wrap(Math.PI - o.from.yaw) * u); cam.pitch = o.from.pitch + (-0.12 - o.from.pitch) * u;

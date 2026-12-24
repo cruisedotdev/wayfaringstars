@@ -374,6 +374,8 @@ body:has(.k3w) .adv { color: var(--hi); background: #000; padding: 2px 10px; }
 .bond-row .bars { display: flex; flex-direction: column; gap: 2px; }
 .log { max-height: 260px; overflow: auto; font-size: 0.82em; scrollbar-width: thin; }
 .log div { padding: 2px 0; border-bottom: 1px dotted var(--ghost); }
+.log.old { max-height: 44vh; font-size: 0.9em; }
+.old-say { min-height: 3.2em; margin-top: 10px; }
 .log .d { color: var(--dim); margin-right: 6px; }
 .log .logrow.open { cursor: pointer; }
 .log .logrow.open:hover, .log .logrow.open:focus { background: var(--ghost); outline: none; }
@@ -1114,6 +1116,16 @@ body.kw-hang #stage { pointer-events: none; }
 .kd-dawn.off { opacity: 0; transition: opacity 5s ease-in-out !important; transition-duration: 5s !important; }
 body.kw-hang * { animation-play-state: paused !important; transition: none !important; cursor: wait !important; }
 
+/* What the windows have lost by now (js/ui/khan/lost.js). It's all still there for a screen reader, and it all still works. */
+body[data-lost~="keys"] #stage .btn .k { color: transparent; }
+body[data-lost~="lines"] #stage .win { border-color: transparent; }
+body[data-lost~="lines"] #stage .win > .wt::before { visibility: hidden; }
+body[data-lost~="lines"] .story .scene-head { border-color: transparent; }
+body[data-lost~="me"] .ln.say .who[data-by="khan"], body[data-lost~="who"] .ln.say .who { color: transparent !important; }
+body[data-lost~="brand"] #topbar .brand { color: transparent; }
+body[data-lost~="next"] .adv { color: transparent; }
+body[data-lost~="next"] .adv::after { color: var(--dim); }
+
 /* the horror's 3D (js/ui/khan/walk.js, rooms.js): the village, the rooms, the corridor, the tapes' pictures */
 .kh-w.k3w { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .k3-view { position: absolute; inset: 0; overflow: hidden; background: #050505; }
@@ -1125,6 +1137,9 @@ body.kw-hang * { animation-play-state: paused !important; transition: none !impo
 .k3-say p.hi { color: #fff; }
 .k3-say p.gone { opacity: 0; }
 @keyframes k3in { from { opacity: 0; } }
+.k3-say p.whisper { color: #9d9d9d; font-size: .84em; letter-spacing: .02em; }
+.k3-say p.whisper::first-letter { color: #c4c4c4; }
+.story .ln.whisper, .transcript .ln.whisper, .kh-say p.whisper, .old-say p.whisper { color: var(--dim); font-size: .86em; }
 .k3-keys { position: absolute; left: 14px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: calc(100% - 28px); font-family: var(--pixel); font-size: 19px; color: #bdbdbd; background: #000; padding: 2px 10px; transition: opacity 1.4s; pointer-events: none; z-index: 3; }
 .k3-keys b { font-weight: normal; color: #fff; margin-right: 7px; }
 .k3-keys.gone { opacity: 0; }

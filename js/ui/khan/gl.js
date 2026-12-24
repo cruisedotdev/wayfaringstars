@@ -2,7 +2,7 @@
 // fog that catches the light, and then turned into black and white dots, the same as the pictures.
 //
 //   const G = create3d(canvas)          null when WebGL can't be had
-//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card. gone (0 to 1): how much of it has faded away, a grain at a time. A decal fades by its gain
+//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card. gone (0 to 1): how much of it has faded away, a grain at a time. A decal fades by its gain. clip: [x0, y0, x1, y1], the only part of the view it's drawn in (0 to 1, from the bottom left): what's behind a doorway
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
@@ -305,9 +305,11 @@ export function create3d(canvas, textures) {
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
     const pass = (it, decal) => {
+      const q = it.clip; if (q) { const x = Math.floor(q[0] * T.w); const y = Math.floor(q[1] * T.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(0, Math.ceil(q[2] * T.w) - x), Math.max(0, Math.ceil(q[3] * T.h) - y)); }
       gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr();
       gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0);
       for (const b of it.batches) { if (!b.count) continue; const M = material(b.mat); gl.bindTexture(gl.TEXTURE_2D, M.tex); gl.uniform1f(u.mode, it.flat ? 3 : M.mode); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
+      if (q) gl.disable(gl.SCISSOR_TEST);
     };
     if (env.sky) { sky.m = mat4.at(e[0], e[1], e[2]); pass(sky, 0); }
     for (const it of sc.items) if (it.on !== false && !it.decal && !it.flat) pass(it, 0);
@@ -354,6 +356,7 @@ export function create3d(canvas, textures) {
       it.clear = () => { n = 0; it.batches[0].count = 0; };
       return it;
     },
+    free(it) { if (!dead && it.vb) { gl.deleteBuffer(it.vb); it.vb = null; it.on = false; } },
     warm(sc) { for (const it of sc.items) for (const b of it.batches) material(b.mat); },
     frame(sc, now) {
       if (dead || gl.isContextLost()) return;

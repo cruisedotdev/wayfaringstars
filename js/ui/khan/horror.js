@@ -13,13 +13,20 @@ import { runWidget } from './run.js';
 import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
 import { tapeWidget, voice } from './tape.js';
 import { walkWidget, pictureWidget, churchShot } from './walk.js';
-import { tapeRoomWidget, corridorWidget, seatWidget, boxWidget, CALL } from './rooms.js';
+import { tapeRoomWidget, boxWidget } from './rooms.js';
+import { doorsWidget, doorsText } from './doors.js';
+import { tooBigWidget, tooBigText } from './toobig.js';
+import { lunchWidget, lunchText } from './lunch.js';
+import { bendWidget, bendText } from './bend.js';
+import { oldLogWidget } from './oldlog.js';
 import { doorWidget, doorText } from './door.js';
 import { ready3d } from './view.js';
 import { letGo } from './dark.js';
 import { outside } from './outside.js';
 import { knows } from './knows.js';
 import { wrong, WRONG_FX } from './wrong.js';
+import { lost } from './lost.js';
+import { eveningWidget, eveningText } from './evening.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
 import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
 
@@ -27,10 +34,14 @@ export const gentle = () => document.body.classList.contains('gentle');
 
 export const HORROR_FX = {
   ...WRONG_FX,
-  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock'); if (a.on === false) { drone.set(null, 3); wrong.stop(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
+  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock'); if (a.on === false) { drone.set(null, 3); wrong.stop(); lost.stop(); io.renderTopbar?.(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
   // title: what the tab says. away: what it says while they're looking at another one.
   tab(io, a) { outside.tab(a.title || a.away ? { title: a.title, away: a.away, icon: a.icon } : null); },
   silence() { drone.cut(); },
+  // What the windows have lost by night n (lost.js).
+  lost(io, a) { lost.night(a.n); io.renderTopbar?.(); },
+  // The tapes' jingle, coming out of something else. n: which time it is. There's less of it every time (tape.js).
+  jingle(io, a) { voice.jingle(a.n); },
   // What came in through the door goes away again (dark.js).
   dark(io, a) { if (a.on === false) letGo(); },
   // Black, and then it gets light, slowly, and stays that way for a moment. Then the page is there.
@@ -97,7 +108,7 @@ export function stopHorror() {
   document.body.classList.remove('khan-horror');
   document.querySelectorAll('.kh-cut, .kh-scare, .kc, .kn-over').forEach((x) => x.remove());
   document.querySelectorAll('.kd-dawn').forEach((x) => x.remove()); letGo();
-  voice.stop(); wrong.stop(); outside.stop();
+  voice.stop(); wrong.stop(); lost.stop(); outside.stop();
 }
 
 function namesWidget(io, spec) {
@@ -263,7 +274,7 @@ async function drawnPicture(io, spec) {
   return null;
 }
 
-// Without WebGL: the room, and the corridor, in words.
+// Without WebGL: the room, in words.
 function roomText(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, spec.first ? h('p', spec.first) : null); let has = !!spec.inIt;
@@ -272,32 +283,9 @@ function roomText(io, spec) {
     root.append(win(spec.room === 'kitchen' ? 'THE KITCHEN' : spec.room === 'av' ? 'THE A/V ROOM' : 'ROOM 214', [out, h('div.kh-names', Object.entries(spec.sees || {}).map(([k, t]) => btn(words[k] || k, () => { clear(out); out.append(h('p', t)); }))), h('div.actions', go)]));
   });
 }
-const HALL = [
-  'It’s the corridor.', 'It’s the corridor. All the shoes have been turned around, and the payphone’s ringing.', 'It’s the corridor. Somebody’s left the phone off the hook.',
-  'It’s the corridor. The lights are out, and the shoes are in a line down the middle. There’s snow at the end.', 'It’s the corridor. All the doors are open. There’s somebody at the far end, and then the lights go out and there isn’t.',
-  'It’s the corridor. There aren’t any doors. There’s somebody standing halfway down it, and you have to go past them.', 'It’s the corridor. There’s somebody in every doorway, and you can’t hear your own feet.', 'It isn’t the corridor. The walls have been on fire. There’s a church door at the end, with a bar across it.',
-];
-function hallText(io) {
-  return new Promise((resolve) => {
-    const root = stage(io, 'room'); let n = 0; const p = h('p', HALL[0]);
-    const say = h('div.kh-say', { 'aria-live': 'polite' }, p);
-    // The wool shop (rooms.js CALL), a line at a time.
-    let c = 0; const call = btn('PICK IT UP', () => { if (c >= CALL.length) return; const l = CALL[c++]; if (c === 1) { clear(say); snd.play('key', { v: 0.9, rate: 0.7 }); } say.append(h('p', l)); call.textContent = 'KEEP LISTENING'; if (c >= CALL.length) { say.append(h('p', 'The line goes dead.')); snd.play('switch', { v: 0.9 }); call.hidden = true; } }, { cls: 'pixel' }); call.hidden = true;
-    const go = btn('WALK TO THE END', () => { n += 1; call.hidden = n !== 1; if (n === 1) snd.play('bells', { v: 0.6 }); clear(say); say.append(p); if (n >= HALL.length) { clear(io.stage); resolve(null); return; } snd.play(n > 3 ? 'snow' : 'floor'); if (n >= 5) drone.cut(); p.textContent = HALL[n]; }, { cls: 'pixel' });
-    root.append(win('THE CORRIDOR', [say, h('div.actions', call, go)]));
-  });
-}
-
-// Without WebGL: her seat, in words.
-async function seatText(io) {
-  const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }, h('p', 'It’s still in your seat.')); root.append(win('THE CANTEEN', [say]));
-  for (const [b, l] of [['GO OVER TO IT', 'It’s got your tray.'], ['CONTINUE', null]]) { await io.waitAdvance(b, true); if (!root.isConnected) return null; if (l) say.append(h('p', l)); }
-  clear(io.stage); return null;
-}
-
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
 export const HORROR_WIDGETS = {
-  tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), corridor: flat(corridorWidget, hallText), seat: flat(seatWidget, seatText),
+  evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
   village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
 };

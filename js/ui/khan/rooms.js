@@ -2,7 +2,6 @@
 // the camera, places.js has the rooms.
 //
 //   tapeRoomWidget(io, spec)   get up, and put the tape in yourself → null
-//   corridorWidget(io, spec)   the corridor, eight times → null
 //   boxWidget(io, spec)        in the box by the door, with your fingers in your ears → { found }
 //   inRoom(io, root, V, P, o)  getting up and walking around in one, with one thing at a time that she can do. The
 //                              last night has it as well (door.js)
@@ -15,8 +14,8 @@ import { drone } from './drone.js';
 import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { mat4 } from './gl.js';
-import { dorm, kitchen, avRoom, corridor, canteen, boxRoom, person, tapeBox, tapeGlow } from './places.js';
-import { gentle, KEYS, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, near, hush, loud } from './view.js';
+import { dorm, kitchen, avRoom, boxRoom, person, tapeBox, tapeGlow } from './places.js';
+import { gentle, KEYS, wrap, clamp, ease, bearing, dist, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, near, loud } from './view.js';
 
 export const ROOMS = { dorm, kitchen, av: avRoom };
 // Which way something is, for somebody who can't find it.
@@ -93,95 +92,6 @@ export function tapeRoomWidget(io, spec) {
     G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 7000 });
     setTimeout(() => { if (V.alive && !R.over && !R.up) S.say(av ? 'You can get up.' : 'You could get up.'); }, 14000);
     if (window.WFS?.test) window.WFS.walk = { cam, P, C: R.C, V, scene: R.scene, R, put, tape: true, get has() { return has; } };
-  });
-}
-
-// ───────────────────────── the corridor ─────────────────────────
-// Eight times. Nobody says what's changed, and there isn't a way to do it wrong.
-const HALL = 'It’s the corridor.';
-// The second time, the payphone rings. It's the wool shop, where somebody has to run and get her grandmother.
-export const CALL = ['“Wool shop.”', '“This is Agnes Khan! Send the boy for my grandmother!”', '“She’s here. She’s on the other line with you.”', '“That isn’t me.”', '“You rang us at midnight and got everybody out of bed. She’s laughing so much that she’s had to sit down.”', '“That isn’t me! Take it away from her!”', '“I’ll hold it up. You can hear yourself.”', 'It’s your voice. You’re telling your grandmother that you’ve been eating, and that you’re warm, and that she’s not to worry if you don’t ring for a while.', 'She tells you that she loves you. You say it back to her.', '“So who’s this?”'];
-export function corridorWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
-  if (!supported3d()) return instead();
-  return new Promise((resolve) => {
-    const root = stage(io, 'k3w'); const V = open3d('A long corridor with a door at the end of it.');
-    if (!V) { resolve(instead()); return; }
-    const { G } = V; const calm = still(); const cam = { x: 0.1, y: 1.5, z: 1.8, yaw: 0, pitch: -0.03, roll: 0, fov: 1.12 }; const S = sayer();
-    let n = 0; let P = null; let scene = null; let walk = null; let who = []; let over = false; let busy = false; let t = 0; let dial = null; let flick = 0; let out = 0; const once = {}; const phone = { state: '', bell: 1.4, line: null };
-    const act = btn('PICK IT UP', () => { act.blur(); answer(); }, { cls: 'pixel on' }); act.hidden = true;
-    const C = controls(V, cam, { press: { KeyF: () => { if (!act.hidden) answer(); } } }); const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
-    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster']]);
-    root.append(V.box, S.el, keys, h('div.k3-btns', act, fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
-    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor', 'snow', 'dial', 'line', 'bells', 'switch'); V.onEnd(() => { dial?.stop(0.2); phone.line?.stop(0.2); });
-    // Somebody in it: [x, z].
-    const stand = (list) => { who = list.map(([x, z]) => { const p = person(G, { w: 0.6, h: 1.78 }); p.face = [x, 0, z]; return p; }); return who; };
-    const next = () => {
-      n += 1; t = 0; flick = 0; out = 0; who = []; dial?.stop(0.1); dial = null; loud(0.8);
-      P = corridor(G, { pass: n }); if (n === 5) stand([[0.1, P.endZ + 1.2]]); if (n === 6) stand([[0.36, P.endZ / 2 + 0.6]]); if (n === 7) stand(P.spots.filter(([, z]) => z > P.endZ + 1)); if (n === 3) dial = snd.loop(phone.state === 'done' ? 'line' : 'dial', { v: 0 });
-      scene = { items: [...P.items, ...who], lights: P.lights, env: P.env, cam, hand: n >= 4 ? { x: 0, y: 1, z: 0, i: n === 8 ? 1.2 : n === 4 ? 1.05 : 0.35 } : null };
-      Object.assign(cam, { x: 0.1, z: 1.8, yaw: 0, pitch: -0.03, roll: 0 }); walk = feet(cam, P, { speed: 1.7, eye: 1.5, sound: (x, z) => (P.snowy(x, z) || P.bare ? 'snow' : 'floor') }); G.warm(scene);
-      drone.set(n >= 4 ? 'empty' : 'tape', 2); S.say(n === 8 ? 'It isn’t the corridor.' : HALL, { ms: 4200 });
-    };
-    // She answers it, and she can't put it back afterwards.
-    const answer = async () => {
-      if (phone.state || n !== 2 || busy) return; phone.state = 'on'; act.hidden = true; C.walk = false; C.release(); walk.stop(); P.phone.lift(); snd.play('key', { v: 0.9, rate: 0.7 }); phone.line = snd.loop('line', { v: 0.3 }); drone.duck(0.25, 0.6);
-      for (const [i, l] of CALL.entries()) { await sleep(i ? clamp(CALL[i - 1].length * 62, 2100, 7600) : 700); if (over || !V.alive || n !== 2) return; S.say(l, { ms: clamp(l.length * 62, 2100, 7600) + 600, cls: l[0] === '“' && i % 2 === 0 && i < 7 || i === 9 ? 'hi' : '' }); }
-      await sleep(2300); if (over || !V.alive) return;
-      phone.line?.stop(0.02); phone.line = null; snd.play('switch', { v: 0.9 }); phone.state = 'done'; S.clear(); C.walk = true; drone.duck(1, 2); dial = snd.loop('dial', { v: 0.3 });
-    };
-    const through = async () => {
-      if (busy || phone.state === 'on') return; busy = true; act.hidden = true; C.walk = C.look = false; snd.play('switch', { v: 0.6, rate: 0.6 }); snd.play('lid', { v: 0.4, rate: 1.35, at: 0.16 }); root.classList.add('k3-black'); await sleep(n >= 6 ? 900 : 560);
-      if (over || !V.alive) return;
-      if (n >= 8) { over = true; V.close(); clear(io.stage); resolve(null); return; }
-      next(); C.walk = C.look = true; C.release(); root.classList.remove('k3-black'); busy = false;
-    };
-    V.loop((dt, now) => {
-      if (!busy) walk(C, dt); t += dt; const base = P.lights;
-      // The tubes: one that isn't seated right, and in the fifth one all of them at once.
-      base.forEach((l, i) => { l.i0 ??= l.i; const k = Math.floor(now / 420); const dip = !calm && n > 1 && i === n % Math.max(1, base.length) && Math.abs(Math.sin(k * 91.7) * 43758.5) % 1 > 0.84 ? 0.5 : 1; l.i = l.i0 * dip * (out > 0 ? 0 : 1); });
-      if (scene.hand) { const s = Math.sin(cam.yaw); const c = Math.cos(cam.yaw); Object.assign(scene.hand, { x: cam.x - c * 0.4 + s * 0.2, z: cam.z - s * 0.4 - c * 0.2, y: 1.08 }); }
-      if (out > 0) out -= dt;
-      const d = near(cam, who); if (n >= 5) hush(d, n === 7 ? 40 : 7, n === 7 ? 9 : 2.2);
-      if (!busy) {
-        if (n === 3) { const k = dist(cam, P.phone.x, P.phone.z); dial?.set({ v: clamp(0.5 / (0.6 + k * 0.7), 0, 0.55), pan: panOf(bearing(cam, P.phone.x, P.phone.z)) }); if (k < 2.6) say1('dial', phone.state === 'done' ? 'You can still hear yourself on it. You’re laughing.' : 'Somebody’s left the phone off the hook.'); }
-        if (n === 2) { const { x, z } = P.phone; const k = dist(cam, x, z); const b = bearing(cam, x, z); if (!phone.state) { phone.bell -= dt; if (phone.bell <= 0) { phone.bell = 3.1; snd.play('bells', { v: clamp(1.5 / (0.8 + k * 0.28), 0.16, 0.85), pan: panOf(b), far: k > 9 }); if (k > 5) say1('ring', 'The payphone’s ringing.'); } act.hidden = !(k < 1.35 && Math.abs(b) < 1.15); } else dial?.set({ v: clamp(0.4 / (0.6 + k * 0.7), 0, 0.4), pan: panOf(b) }); }
-        // There's somebody at the far end of the fifth one, until the lights have been out.
-        if (n === 5 && who[0]?.on !== false && !flick && d < 11.5) { flick = 1; out = 0.9; snd.play('switch', { v: 0.8 }); setTimeout(() => { if (who[0]) who[0].on = false; }, 420); setTimeout(() => { if (V.alive) snd.play('switch', { v: 0.8 }); }, 880); }
-        // In the sixth she has to go past them, and then they're behind her.
-        if (n === 6 && who[0] && cam.z < who[0].face[2] - 1.6 && Math.abs(bearing(cam, who[0].face[0], who[0].face[2])) > 1.4) { who[0].face = [0.02, 0, cam.z + 1.7]; G.fx.sick = 0; }
-        if (cam.z > 2.15 && Math.abs(wrap(cam.yaw - Math.PI)) < 0.9) say1(`back${n}`, 'That door won’t open.');
-        if (dist(cam, 0, P.endZ) < 1.25 && Math.abs(bearing(cam, 0, P.endZ)) < 1) through();
-      }
-      G.fx.sick = !calm && !gentle() && n === 6 && d < 2.4 ? 0.36 * (1 - d / 2.4) : 0;
-      G.frame(scene, now);
-    });
-    next();
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, get P() { return P; }, get scene() { return scene; }, get n() { return n; }, through, answer, phone, hall: true };
-  });
-}
-
-// ───────────────────────── her seat ─────────────────────────
-// The canteen on the fourth normal day (days.js d4), when lunch is over. Somebody's still sitting there, and it's
-// over once she's gone up to them.
-export function seatWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
-  if (!supported3d()) return instead();
-  return new Promise((resolve) => {
-    const root = stage(io, 'k3w'); const V = open3d('The canteen, with nobody in it but whoever’s in your seat.');
-    if (!V) { resolve(instead()); return; }
-    const { G } = V; const P = canteen(G, { day: true }); const cam = { x: 3.2, y: 1.5, z: 1.9, yaw: 0.1, pitch: -0.06, roll: 0, fov: 1.12 }; const it = person(G, { w: 0.56, h: 1.3 }); it.face = [P.seat.x, 0, P.seat.z]; P.items.push(it);
-    const scene = { items: P.items, lights: P.lights, env: P.env, cam, hand: null }; const S = sayer(); const C = controls(V, cam); const walk = feet(cam, P, { speed: 1.5 }); let t = 0; let over = false; let near2 = 0; const once = {}; const say1 = (k, l) => { if (!once[k]) { once[k] = 1; S.say(l); } };
-    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look']]); root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
-    const end = async () => { if (over) return; over = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(1300); V.close(); clear(io.stage); resolve(null); };
-    V.lost = () => { if (!over) { over = true; resolve(instead()); } }; snd.ready('floor'); G.warm(scene);
-    V.loop((dt, now) => {
-      if (!over) walk(C, dt); t += dt; const d = dist(cam, P.seat.x, P.seat.z); hush(d, 9, 2.6);
-      if (t > 1.2) say1('there', 'It’s still in your seat.'); if (t > 16 && d > 3) say1('seat', `Your seat’s ${way(cam, P.seat.x, P.seat.z)}.`);
-      if (d < 1.9) { near2 += dt; say1('close', 'It’s got your tray.'); if (near2 > 3.4) end(); } if (t > 80) end();
-      G.frame(scene, now);
-    });
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, P, scene, seat: true };
   });
 }
 
