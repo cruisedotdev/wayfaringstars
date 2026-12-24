@@ -7,7 +7,7 @@
 // mum on the phone) · cav_looked (the photographer) · cav_cover (she knitted the drum a cover) ·
 // cav_hymn · cav_dark (the bushfire) · cav_wardrobe · cav_told (she knows about the oath) · cav_guard
 // (König walks her down to the phone) · cav_hate (she's said it out loud) · cav_parcel · cav_losses (races
-// she's lost, counted at turn start)
+// she's lost, counted at turn start) · cav_heard (Khan was outside 216 when she broke)
 import { afterBreak, addStrain, addDrive, strainOf } from './mech.js';
 
 const OATH = { flag: 'oath', eq: 'caviar' };
@@ -23,10 +23,22 @@ const STEPPE = { flag: 'kHome', eq: 'steppe' };
 const HERE = { not: STEPPE };
 // Khan can still walk into Dormitory B: she's a student, or she stayed on in 2005.
 const DORM = { all: [{ notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] };
-const ALONE = { phase: 'post' }; // König's in Europe, and Caviar has 216 to herself
+// In 214, through the wall from her (2005 too). HERE and not DORM: at the church, or expelled.
+const NEXT = { all: [DORM, { notFlag: 'dormD' }] };
+const OUT = { all: [HERE, { not: DORM }] };
+// 2005: König's in Europe, and Caviar has 216 to herself. (Not `phase: post`: being expelled starts that early.)
+const ALONE = { calYear: { gte: 2005 } };
+// Flora's still at Tracen, and she's still speaking to Khan.
+const FLORA = { all: [{ met: 'flora' }, { here: 'flora' }, { not: { flag: 'oath', eq: 'flora' } }] };
+const WINTER = { month: [11, 12, 1, 2, 3] };
 const drive = (n) => ({ fn: (ctx) => (ctx.game.state.kh?.push?.caviar?.drive ?? 0) >= n });
+const LONG_G1 = { fn: (ctx) => (ctx.game.state.lastCastResults || []).some((r) => r.id === 'caviar' && r.place === 1 && r.grade === 'G1' && (ctx.game.content.calendar.byId[r.raceId]?.distance ?? 0) >= 2000) };
 const under = (n) => ({ fn: (ctx) => (ctx.game.state.kh?.push?.caviar?.drive ?? 0) < n });
 const ranking = (n) => ({ flag: 'oathBest', gte: 1, lte: n });
+// Khan let her go after the first break, and she's still about (a second break and the war set oathLost too).
+const DROPPED = { all: [OATH, PROG, { flag: 'oathAfter', eq: 'drop' }] };
+// König isn't standing outside the phone booth with her arms folded.
+const NO_GUARD = { any: [{ notFlag: 'cav_guard' }, ALONE] };
 const cost = (n) => ({ do: { fn: addStrain(n, 'caviar') }, silent: true });
 
 // ═════════════════════════ FRIENDS ═════════════════════════
@@ -84,7 +96,7 @@ const MEET = [
 const social = (ev) => ({ pool: 'social:caviar', card: false, sub: 'Black Caviar', ...ev, when: ev.when ? { all: [F, ev.when] } : F });
 const SOCIAL = [
   social({
-    id: 'khan.cav.s.milo', once: true, title: 'MILO',
+    id: 'khan.cav.s.milo', once: true, title: 'MILO', when: HALL,
     beats: [
       'Caviar’s made you a Milo. It’s a chocolate malt drink that her mum posts over in a green tin, and Caviar gives it to anyone who sits down.',
       'You put salt in it.',
@@ -100,7 +112,7 @@ const SOCIAL = [
     ],
   }),
   social({
-    id: 'khan.cav.s.cards', once: true, title: 'FIVE HUNDRED', when: { met: 'konig' },
+    id: 'khan.cav.s.cards', once: true, title: 'FIVE HUNDRED', when: { all: [{ met: 'konig' }, FLORA] },
     beats: [
       'Caviar needs a fourth for cards. König’s already sitting down, and Flora’s your partner.',
       'The game’s called Five Hundred. You say how many tricks you’re going to take, and then you have to take them.',
@@ -120,7 +132,7 @@ const SOCIAL = [
     ],
   }),
   social({
-    id: 'khan.cav.s.drum', once: true, title: 'THE DRUM', when: { bond: 'caviar', gte: 12 },
+    id: 'khan.cav.s.drum', once: true, title: 'THE DRUM', when: { all: [{ bond: 'caviar', gte: 12 }, HALL] },
     beats: [
       'Caviar wants to know if she’s allowed to hit your drum.',
       'caviar: Just one go. I hear it every morning, so I feel like I know it a bit.',
@@ -137,7 +149,7 @@ const SOCIAL = [
     ],
   }),
   social({
-    id: 'khan.cav.s.wrestle', once: true, title: 'WRESTLING', when: { bond: 'caviar', gte: 10 },
+    id: 'khan.cav.s.wrestle', once: true, title: 'WRESTLING', when: { all: [{ bond: 'caviar', gte: 10 }, HALL] },
     beats: [
       'You want to wrestle. Flight said no, and Lüft said “dude, no,” so you’ve come next door.',
       'caviar: What are the rules?',
@@ -163,7 +175,7 @@ const SOCIAL = [
       'caviar: It opens in the night. By itself. König says it’s the hinge.',
       'player: And what do you say?',
       'caviar: I say it’s the hinge too, in the daytime.',
-      'So you go and look. There’s a coat in there, some shoes and a bag of wool. You get in and pull the door shut behind you, to show her that a person can be in there and be completely fine.',
+      'So you go and look. There’s a coat in there, some shoes and a bag of wool. You get in, and you pull the door shut behind you so hard that it jams, to show her that a person can be in there and be completely fine.',
       'It’s very dark, and it smells of mothballs. After a while you feel around for the handle.',
       'There’s only a handle on the outside.',
       'player: Caviar.',
@@ -178,7 +190,7 @@ const SOCIAL = [
     ],
   }),
   social({
-    id: 'khan.cav.s.hymn', once: true, title: 'THE SHOWERS', when: { bond: 'caviar', gte: 8 },
+    id: 'khan.cav.s.hymn', once: true, title: 'THE SHOWERS', when: { all: [{ bond: 'caviar', gte: 8 }, HALL] },
     beats: [
       'You sing in the shower. Today somebody two stalls down is humming along.',
       'player: Who dares?!',
@@ -208,7 +220,7 @@ const SOCIAL = [
       'player: Does he know?!',
       { prompt: 'She’s pouring you the second one.', choice: [
         { text: 'Drink one for each goddess.', do: { bond: { caviar: 5 }, m: { heresy: -4, stress: -4, gGodolphin: 1 } },
-          then: ['You say a name over each cup, and she waits for you to finish before she pours the next. It’s very bitter, and it’s the best coffee you’ve ever had.', 'You don’t sleep until Tuesday.'] },
+          then: ['You say a prayer over each cup, and she waits for you to finish before she pours the next. It’s very bitter, and it’s the best coffee you’ve ever had.', 'You don’t sleep until Tuesday.'] },
         { text: 'Write her father a letter.', do: { bond: { caviar: 4 }, stats: { charisma: 3 } },
           then: ['You write him two pages about his destiny. Caviar translates it at her desk, with a lot of crossing out.', 'He writes back the next month. He says thank you for the lovely letter, he’s glad she’s got a friend with some spirit, and he’s put in a photo of his best hen.'] },
       ] },
@@ -276,7 +288,7 @@ const SOCIAL = [
       'You’ve got a very good answer to this one. You’ve given it to priests. You open your mouth and it isn’t there, so you eat a mandarin.',
       'caviar: I’d clap for you. If you won something. I’d be really loud.',
       { do: { bond: { caviar: 5 }, m: { stress: -4, mood: 0 }, stats: { willpower: 3 } } },
-      'She’s got a bit of peel stuck on her chin. She thinks you don’t want anything because you’re kind.',
+      'She’s got a bit of peel stuck on her chin.',
     ],
   }),
   social({
@@ -338,7 +350,7 @@ const EVENING = [
       'player: I have prayed for her!',
       '“Good. You keep an eye on her for me, all right? She won’t tell you when she’s sad. She just gets very helpful.”',
       'Then she wants her daughter back. Caviar says love you, love you, bye, love you, and hangs up, and stands there with her hand still on the receiver.',
-      'caviar: They wait up for it. It’s eleven there. If I miss one, I don’t think any of us would sleep.',
+      'caviar: They wait up for it. It’s really late there. If I miss one, I don’t think any of us would sleep.',
       'player: Have you ever missed one?',
       'caviar: Not one! Not since I got here.',
       'eejee: ..!',
@@ -682,6 +694,9 @@ const FRIEND_ARC = [
         { text: '“Not you.”', do: { bond: { caviar: 4 }, m: { stress: 2 } },
           then: ['player: Not you. I give you my word.', 'caviar: Okay.', 'She doesn’t ask why it’s other people and not her. She goes in, and she says good night to you, and there’s a click, and then a chain.'] },
       ] },
+      'The chain stays on for six days. Then there’s a knock at 214, and it’s Caviar, with a mug of Milo in each hand.',
+      'caviar: I don’t like being scared of you. It’s horrible. Can you just not do it to anybody?',
+      'You tell her that it isn’t up to you. She thinks about that. Then she comes in and sits down on your floor, right by the door, and she drinks hers so fast that she burns her tongue.',
     ],
   },
   {
@@ -725,7 +740,7 @@ const FRIEND_MAIL = [
   { id: 'kc.wool', once: true, when: { all: [F, { bond: 'caviar', gte: 15 }] }, text: 'What’s your favorite color?? It’s not for anything. It’s for a normal reason.' },
   { id: 'kc.soap', once: true, when: { seen: 'khan.cav.e.tape' }, text: ['The new tape came!!', 'He told her in the CAR. In the first five minutes. Come over!!'] },
   { id: 'kc.prayer', cooldown: 14, when: { all: [F, { seen: 'khan.cav.s.sick' }] }, text: 'I did the prayer in the toilet and I wasn’t sick! Can you please tell her thank you from me??' },
-  { id: 'kc.sleep', cooldown: 10, when: { all: [F, { meter: 'energy', lte: 40 }] }, text: 'I can hear you walking up and down in there. Are you sleeping?? You can come and sit with me if you want. The lamp’s on.' },
+  { id: 'kc.sleep', cooldown: 10, when: { all: [FH, { meter: 'energy', lte: 40 }] }, text: 'I can hear you walking up and down in there. Are you sleeping?? You can come and sit with me if you want. The lamp’s on.' },
   { id: 'kc.flora', once: true, when: { all: [F, { met: 'flora' }, { calYear: { lte: 2003 } }] }, text: ['Flora let me water everything!! I think I drowned a mint.', 'She said it’s fine. Is it fine?? What does her face do when it’s not fine?'] },
   { id: 'kc.hisame', once: true, when: { all: [F, { met: 'trainer' }] }, text: 'Your trainer smiled at me today. I didn’t know what to do so I bowed. Then I bowed again. Then I ran into the gate.' },
 ];
@@ -801,7 +816,7 @@ const OATH_ARC = [
     when: { all: [RUN, HERE] },
     title: 'ROOM 216', sub: 'Dormitory B',
     beats: [
-      'You go next door to tell her the good news.',
+      { if: OUT, then: ['They won’t let you in at the front anymore, so you come in through the laundry, by the door behind the dryers, and you go up to 216 to tell her the good news.'], else: ['You go next door to tell her the good news.'] },
       'König’s out. Caviar’s on her bed with her lamp on, sewing a button back onto a blouse. It’s one of König’s.',
       'player: You have been chosen!',
       'caviar: Oh! For what? Is it the festival thing?',
@@ -852,7 +867,7 @@ const OATH_ARC = [
       '~ “No, I’m good! I’m really good, Mum. I had two bowls. Did Dad fix the gate? Oh, good. Can you put him on? I just want to hear him say it.”',
       'She laughs at something. She wipes her face with the back of her wrist while she’s laughing.',
       'A girl comes through the front door with a disposable camera, sees who it is, and holds it up. Caviar turns to the wall so fast that she cracks her elbow on the phone. She doesn’t stop talking. She pulls her hood up and gets as far down into the corner as the cord will let her.',
-      'She does this at nine every night. You’ve been stepping over the cord for a year.',
+      'She does this at nine every night. You’ve been walking past that booth for a year.',
       { do: { flags: { sore_caviar: true } }, silent: true },
       'eejee: ...',
       'The light goes back down to where it was. You carry the milk up.',
@@ -872,7 +887,7 @@ const OATH_ARC = [
       'caviar: I did yours too. I didn’t want you to think I’d left you out.',
       'eejee: ..!',
       { prompt: 'She’s got the iron in her hand and she’s looking at your shoes.', choice: [
-        { text: 'Tip it onto the floor.', eejee: 'byerley', do: { rivalry: { caviar: 9 }, bond: { caviar: -5 }, add: { trouble: 4 } },
+        { text: 'Tip your tracksuit onto the floor.', eejee: 'byerley', do: { rivalry: { caviar: 9 }, bond: { caviar: -5 }, add: { trouble: 4 } },
           then: [
             'You push it off the edge with one finger. It lands in the water from the mop bucket.',
             'caviar: Why would you do that?',
@@ -880,7 +895,7 @@ const OATH_ARC = [
             'She picks it up, wrings it out, and puts it back in the machine. She’s crying, and she still remembers to check the pockets.',
             cost(8),
           ] },
-        { text: 'Take it and say thank you.', do: { rivalry: { caviar: -4 }, bond: { caviar: 5 }, m: { heresy: 3 } },
+        { text: 'Take your tracksuit and say thank you.', do: { rivalry: { caviar: -4 }, bond: { caviar: 5 }, m: { heresy: 3 } },
           then: [
             'player: Thank you. It is well folded.',
             'She looks up at you then, all lit up, as if everything might be about to go back to how it was. She asks if you’ve got anything else that needs doing.',
@@ -934,7 +949,7 @@ const OATH_ARC = [
             'player: Do you see?! The sprint is leaving you! There will be room for the rest!',
             'She screams. It’s only fright, at first. Then she gets a proper look at who it is, and it changes.',
             'caviar: I was the best at it! I was the best there was! It’s the only thing I’ve ever been good at, and you just… you TOOK it!',
-            'There’s spit on her chin. She throws the stopwatch at you, and it hits you on the eyebrow, and you bleed into your eye all the way back to the dorm. It’s the happiest you’ve been in weeks.',
+            'There’s spit on her chin. She throws the stopwatch at you, and it hits you on the eyebrow, and you bleed into your eye all the way home. It’s the happiest you’ve been in weeks.',
             cost(8),
           ] },
       ] },
@@ -943,7 +958,7 @@ const OATH_ARC = [
   {
     // Drive ≥ .21: 2,400.
     id: 'khan.cav.oath.cramp', trigger: 'turn', group: 'oathBody', priority: 24,
-    when: { all: [RUN, DORM, drive(0.21)] },
+    when: { all: [RUN, NEXT, drive(0.21)] },
     title: 'THREE IN THE MORNING', sub: 'Dormitory B',
     beats: [
       'There’s a noise coming from 216. It’s been going on for a week. You thought it was the pipes.',
@@ -965,7 +980,7 @@ const OATH_ARC = [
             cost(-16),
           ] },
         { text: 'Go back to bed.', do: { rivalry: { caviar: 2 }, m: { stress: 7, heresy: -2 } },
-          then: ['You go back to bed. You can hear it through two walls, now that you know what it is.', cost(5)] },
+          then: ['You go back to bed. You can hear it through the wall, now that you know what it is.', cost(5)] },
         { text: 'Kneel outside and pray for her.', eejee: 'godolphin', do: { m: { heresy: -5, stress: 4, gGodolphin: 1.5 } },
           then: ['You kneel down on the boards and pray for her legs, with your lips against the paint. There’s still a smell of milk on it.', 'It stops at about four. You thank them. At five you get up and get the drum.'] },
       ] },
@@ -974,11 +989,11 @@ const OATH_ARC = [
   {
     // Her first loss.
     id: 'khan.cav.oath.lost', trigger: 'turn', group: 'oathRace', priority: 34,
-    when: { all: [RUN, HERE, { seen: 'khan.cav.oath.first' }, { castRace: { id: 'caviar', won: false } }] },
+    when: { all: [RUN, DORM, { seen: 'khan.cav.oath.first' }, { castRace: { id: 'caviar', won: false } }] },
     title: 'BEATEN', sub: 'The TV in the common room',
     beats: [
       { if: { flag: 'cav_losses', gte: 2 }, then: ['Black Caviar’s been beaten again.'], else: ['Black Caviar’s been beaten for the first time in her life.'] },
-      (ctx) => [`They’re showing the ${ctx.game.state.flags.oathLastRace || 'race'} again on the late news. You’ve got a chair pulled right up to the set.`],
+      (ctx) => [`They’re showing the ${ctx.game.state.flags.oathLastRace || 'race'} again on the evening news. You’ve got a chair pulled right up to the set.`],
       'The finish isn’t what you’re watching. It’s what comes after it. She pulls up with another girl in front of her, and she looks at the back of that girl’s head for a second, sort of puzzled. Then she looks up at the board.',
       'And then she smiles.',
       'It’s tiny. Her shoulders come right down, and she lets out a breath, and for a moment she looks about ten years old. Then somebody puts a microphone in her face.',
@@ -1002,7 +1017,7 @@ const OATH_ARC = [
         { text: 'Make her watch it until she stops smiling.', do: { rivalry: { caviar: 9 }, bond: { caviar: -4 } },
           then: ['You sit her down and rewind it. She laughs a bit, the first time. By the ninth she’s got her hand up in front of her eyes, and you take hold of her wrist and put it back in her lap.', 'player: Again.', cost(8)] },
         { text: 'Let her have it.', do: { rivalry: { caviar: -5 }, bond: { caviar: 5 }, m: { heresy: 5, stress: -2 } },
-          then: ['You switch the set off.', 'player: Go to bed, Caviar.', 'caviar: Yeah. I think I will!', 'She takes the stairs two at a time. You can hear her telling König about it.', cost(-14)] },
+          then: ['You switch the set off.', 'player: Go to bed, Caviar.', 'caviar: Yeah. I think I will!', { if: ALONE, then: ['She takes the stairs two at a time. You can hear her humming all the way up.'], else: ['She takes the stairs two at a time. You can hear her telling König about it.'] }, cost(-14)] },
       ] },
     ],
   },
@@ -1047,7 +1062,7 @@ const OATH_ARC = [
         '“Is that Khan? Oh, thank goodness. It’s Caviar’s mum, darling. We’ve talked before.”',
       ], else: [
         '“Hello? Hello, who’s that? It’s Caviar’s mum, darling, I’m ringing from Australia. Do you know my daughter?”',
-        'player: I live next door to her.',
+        { if: NEXT, then: ['player: I live next door to her.'], else: ['player: I know her.'] },
         '“Oh, thank goodness.”',
       ] },
       '“She hasn’t rung since Sunday. She’s never missed one, not in all this time. Her dad’s sitting here in his boots. He was going to drive to the airport.” She laughs, and it goes wrong halfway. “Is she eating? Is she all right? Last time we had her on, she sounded so small.”',
@@ -1100,8 +1115,9 @@ const OATH_ARC = [
     // "I hate you."
     id: 'khan.cav.oath.hate', trigger: 'turn', group: 'oathArc', priority: 32,
     when: { all: [RUN, HERE, { rivalry: 'caviar', gte: 68 }] },
-    title: 'SHE SAYS IT', sub: 'The canteen, lunch',
+    title: 'SHE SAYS IT', sub: 'Lunch',
     beats: [
+      { if: OUT, then: ['You’re having lunch at the rice place by the station, because you can’t go in the canteen anymore.'] },
       'Caviar sits down across from you. She hasn’t got a tray.',
       'She’s lost weight in her face, so her eyes look too big for it. She puts both hands flat on the table. They’ve got little half-moons in the palms, all in a row, some of them new.',
       'caviar: I hate you.',
@@ -1109,7 +1125,7 @@ const OATH_ARC = [
       'caviar: I’ve never said that to anyone, so I practiced. I did it in the mirror. I hate you. I think about you when I’m running. I think about you falling over. Last night I dreamed you were under a car, and I woke up, and I was sad it was a dream.',
       'Her voice is shaking so much that the girls at the next table have stopped eating.',
       'caviar: I was nice. I was a nice person. What did you do that for?',
-      'She’s hating you with everything she’s got, and it’s magnificent. You could weep. It’s taken you {flag:pushes} separate tries.',
+      'She’s hating you with everything she’s got, and it’s magnificent. You could weep. It’s taken you so many tries.',
       { do: { flags: { cav_hate: true }, m: { heresy: -4 } }, silent: true },
       { prompt: 'She’s waiting for an answer.', choice: [
         { text: '“Say it again.”', do: { rivalry: { caviar: 8 }, bond: { caviar: -6 }, m: { stress: -4 } },
@@ -1124,22 +1140,22 @@ const OATH_ARC = [
   {
     // The first long G1, on live television.
     id: 'khan.cav.oath.tv', trigger: 'turn', group: 'oathRace', priority: 36,
-    when: { all: [RUN, HERE, drive(0.14), { castRace: { id: 'caviar', won: true, grade: 'G1' } }] },
+    when: { all: [RUN, HERE, drive(0.14), LONG_G1] },
     title: 'JAPAN RACING LIVE', sub: 'The winner’s interview',
     beats: [
       (ctx) => [`Caviar’s won the ${ctx.game.state.flags.oathLastRace || 'race'}. Two years ago she ran half that far and had to lie down.`],
-      'They’ve got her in front of the board with a sash on. She’s gray. There’s a man holding her up by the elbow on the side the camera can’t see, but you can see it, because you know where to look.',
+      'They’ve got her in front of the board with a sash on. She’s gray. There’s a man holding her up by the elbow on the side the camera can’t see, but you can see it from the rail.',
       'yuki: From the best sprinter in the world to THIS! Black Caviar, who do you want to thank?!',
       'She looks into the lens. She’s never done that before. She usually finds a bit of carpet.',
       'caviar: Can somebody please make Agnes Khan stop?',
       'It’s live, so there’s nothing they can do about it.',
       'yuki: I’m… sorry, could you–',
-      'caviar: She lives next door to me. I’ve asked her. I’ve asked really nicely. Can somebody please come and make her stop?',
+      { if: NEXT, then: ['caviar: She lives next door to me. I’ve asked her. I’ve asked really nicely. Can somebody please come and make her stop?'], else: ['caviar: She used to live next door to me. I’ve asked her. I’ve asked really nicely. Can somebody please come and make her stop?'] },
       'itsuki: And we’ll go to the weather.',
       { do: { m: { standing: -5, renown: 120 }, add: { trouble: 9 }, rivalry: { caviar: 3 } } },
-      { prompt: 'The phone in the lobby’s ringing. So is the one in the office.', choice: [
-        { text: 'Watch the tape again.', do: { m: { stress: -3, heresy: -2 } },
-          then: ['You watch the race again instead. At the four hundred, where sprinters die, she turns her head and looks for you in the stand. Then she goes. You’ve got your forehead against the glass of the television, and you’re saying thank you, thank you, thank you.'] },
+      { prompt: 'Your phone won’t stop. It’s Tazuna, and then it’s the Director, and then it’s a number you don’t know.', choice: [
+        { text: 'Watch the race again.', do: { m: { stress: -3, heresy: -2 } },
+          then: ['You let it ring, and you watch the race again on the big screen. At the four hundred, where sprinters die, she turns her head and looks for you in the stand. Then she goes. You’ve got both hands on the rail, and you’re saying thank you, thank you, thank you.'] },
         { text: 'Go and find her.', do: { bond: { caviar: 2 }, m: { stress: 5 } },
           then: ['She’s in the taxi rank with a towel over her head. The driver won’t take her because she’s been sick on her shoes.', 'You pay him. You hold the door. She gets in, and pulls it shut, and locks it, and looks straight ahead.', cost(-6)] },
       ] },
@@ -1148,8 +1164,8 @@ const OATH_ARC = [
   {
     // 2005: 216 with one person in it.
     id: 'khan.cav.oath.alone', trigger: 'turn', group: 'oathArc', priority: 33,
-    when: { all: [RUN, DORM, ALONE, { calYear: 2005 }] },
-    title: 'ROOM 216', sub: 'January 2005',
+    when: { all: [RUN, DORM, ALONE, { month: [1, 2] }] },
+    title: 'ROOM 216', sub: 'Dormitory B',
     beats: [
       'König’s gone back to Europe. Caviar has 216 to herself.',
       'The other bed’s been stripped to the mattress. On König’s desk there’s a clean square in the dust, where the fan stood for three years.',
@@ -1161,7 +1177,7 @@ const OATH_ARC = [
         { text: 'Sit down on König’s bed.', do: { rivalry: { caviar: 7 }, bond: { caviar: -2 } },
           then: ['The springs creak. Her head comes up so fast. For half a second, before she sees that it’s you, her face is wide open.', 'caviar: Get off that.', 'player: It is only a bed!', 'caviar: Get OFF it!', cost(7)] },
         { text: 'Bring her something that makes a noise.', do: { bond: { caviar: 4 }, rivalry: { caviar: -3 }, m: { heresy: 3, money: -3000 } },
-          then: ['You go to the electrical shop by the station, and you put the cheapest fan they’ve got on the clean square and switch it on. It rattles. It’s January.', 'She doesn’t say thank you. But she takes the chair out of the door that night, and it shuts.', cost(-12)] },
+          then: ['You go to the electrical shop by the station, and you put the cheapest fan they’ve got on the clean square and switch it on. It rattles. It’s the middle of winter.', 'She doesn’t say thank you. But she takes the chair out of the door that night, and it shuts.', cost(-12)] },
         { text: 'Tell her it’s good for her.', eejee: 'byerley', do: { rivalry: { caviar: 5 }, m: { heresy: -3 } },
           then: ['player: It is good! She was making you soft!', 'caviar: She used to leave me the last yogurt.', 'She says it to the lamp. You wait, but that’s all there is.', cost(4)] },
       ] },
@@ -1170,7 +1186,7 @@ const OATH_ARC = [
   {
     // The drum's cover.
     id: 'khan.cav.oath.cover', trigger: 'turn', group: 'oathArc', priority: 22, chance: 0.5, card: false,
-    when: { all: [RUN, HERE, { flag: 'cav_cover' }, { rivalry: 'caviar', gte: 50 }] },
+    when: { all: [RUN, DORM, { flag: 'cav_cover' }, { rivalry: 'caviar', gte: 50 }] },
     title: 'THE COVER', sub: 'Five in the morning',
     beats: [
       'Caviar’s waiting outside your door at five in the morning with her hand out.',
@@ -1195,7 +1211,7 @@ const STARS = [
   star('providence', { title: 'NUMBER FIVE', sub: 'After the race',
     beats: [
       (ctx) => [`Caviar’s beaten Strike Providence in the ${lastRace(ctx)}.`],
-      'Providence comes over to her with her cap in her hand, Godolphin blue, not a hair out of place, and says it was well run. Caviar shakes her hand. She’s nodding, but she isn’t listening. She’s looking past her, along the rail, at the faces.',
+      'Providence comes over to her with her cap in her hand, all in blue, not a hair out of place, and says it was well run. Caviar shakes her hand. She’s nodding, but she isn’t listening. She’s looking past her, along the rail, at the faces.',
       'She’s looking for you.',
       'She used to win with her eyes on the ground. You wave. She finds you, and she stands there with her chest going up and down, and she stares at you until somebody turns her around for the photograph.',
       'That one was for you. You’ve got gooseflesh all the way up your neck.',
@@ -1312,12 +1328,14 @@ const RANKS = [
     title: 'THE BOARD', sub: 'Outside the Director’s office',
     beats: [
       'The rankings go up on the board outside the Director’s office on Monday morning, and you’ve been sitting under it since Sunday night.',
+      { if: OUT, then: ['You’re not allowed in here anymore. You came over the back gate in the dark.'] },
       'Tazuna pins up the sheet. She looks at it, and she looks down at you, and she walks away very fast in her heels.',
       '{flag:oathRank}. BLACK CAVIAR.',
-      'You get down on your knees in the corridor. You put your forehead on the lino, and you say all three of their names, and you can’t stop laughing. You picked the one that everybody said was too hard, a girl who couldn’t run a mile, and she’s nearly there!',
+      'You get down on your knees in the corridor. You put your forehead on the lino, and you thank all three of them, and you can’t stop laughing. You picked the one that everybody said was too hard, a girl who couldn’t run a mile, and she’s nearly there!',
       'eejee: ..!',
       'It’s so bright in the corridor that you can’t see the board.',
-      'When you can see again, Caviar’s there in her uniform with her school bag on. She’s reading the sheet from the bottom up, slowly, as if there’s a mistake in it somewhere and she’s going to find it.',
+      { if: ALONE, then: ['When you can see again, Caviar’s there in her tracksuit with her bag on.'], else: ['When you can see again, Caviar’s there in her uniform with her school bag on.'] },
+      'She’s reading the sheet from the bottom up, slowly, as if there’s a mistake in it somewhere and she’s going to find it.',
       'caviar: What happens when it says one?',
       'player: Then it is finished!',
       'caviar: And I can stop?',
@@ -1325,11 +1343,11 @@ const RANKS = [
       'caviar: You promise? On your goddesses?',
       { prompt: 'She’s put her little finger out.', choice: [
         { text: 'Promise.', do: { rivalry: { caviar: 4 }, bond: { caviar: 2 }, m: { heresy: -4 } },
-          then: ['You hook your little finger around hers. It’s all bone, and it’s hot.', 'caviar: Okay. Then I’ll do it.', 'She says it like she’s about to have a tooth out. She goes straight past her classroom and down the stairs to the track, with her school bag still on.', cost(8)] },
+          then: ['You hook your little finger around hers. It’s all bone, and it’s hot.', 'caviar: Okay. Then I’ll do it.', 'She says it like she’s about to have a tooth out. She goes straight down the stairs and out to the track, with her bag still on.', cost(8)] },
         { text: '“Then you must stay there.”', eejee: 'darley', do: { rivalry: { caviar: 10 }, m: { heresy: -6, stress: 2 } },
-          then: ['player: Then they will all come for you, and you will have to hold it!', 'She looks at her finger. She folds it back up with the others.', 'caviar: I thought you’d say that.', 'She gets a pen out of her bag, and she draws a very small line through her own name. Then she goes to class.', cost(8)] },
+          then: ['player: Then they will all come for you, and you will have to hold it!', 'She looks at her finger. She folds it back up with the others.', 'caviar: I thought you’d say that.', 'She gets a pen out of her bag, and she draws a very small line through her own name. Then she goes to training.', cost(8)] },
         { text: 'Let her rest for a while.', do: { rivalry: { caviar: -8 }, bond: { caviar: 5 }, m: { heresy: 5 } },
-          then: ['player: You may sleep first.', 'caviar: Okay.', 'She sits down on the floor under the board with her bag in her lap, right there in the corridor, and she’s asleep before the bell goes. You stand in front of her so that nobody takes a picture.', cost(-30)] },
+          then: ['player: You may sleep first.', 'caviar: Okay.', 'She sits down on the floor under the board with her bag in her lap, right there in the corridor, and she’s asleep in about a minute. You stand in front of her so that nobody takes a picture.', cost(-30)] },
       ] },
     ],
   },
@@ -1352,7 +1370,7 @@ const COLD = [
         { text: '“You did nothing.”', do: { rivalry: { caviar: 4 }, m: { stress: 5 } },
           then: ['player: You did nothing.', 'caviar: Then I can’t fix it.', 'player: No.', 'She writes that down. She underlines it, and she puts the cap back on the pen.'] },
         { text: 'Make something up.', do: { rivalry: { caviar: -2 }, bond: { caviar: 2 }, m: { heresy: 3 } },
-          then: ['player: It was the cards!', 'caviar: Oh! Oh, I knew it! I’m so sorry! I’ll let you win!', 'She’s so happy to have found it. She’s back at your door in ten minutes with the deck, and she loses to you four times, very badly, on purpose.', cost(-10)] },
+          then: ['player: It was the cards!', 'caviar: Oh! Oh, I knew it! I’m so sorry! I’ll let you win!', 'She’s so happy to have found it. She’s back in ten minutes with the deck, and she loses to you four times, very badly, on purpose.', cost(-10)] },
       ] },
     ],
   }),
@@ -1360,7 +1378,7 @@ const COLD = [
     id: `khan.cav.c.chain.${where}`, pool: `${where}:caviar`, once: false, cooldown: 4, title: '216', when: DORM,
     beats: [
       { random: [
-        ['Caviar talks to you through the gap, with the chain on. She says she’s got a headache. She says she’s got homework. She says that König’s asleep, and König’s standing right behind her.'],
+        [{ if: ALONE, then: ['Caviar talks to you through the gap, with the chain on. She says she’s got a headache. She says she’s got a cold. She says that she’s asleep.'], else: ['Caviar talks to you through the gap, with the chain on. She says she’s got a headache. She says she’s got homework. She says that König’s asleep, and König’s standing right behind her.'] }],
         ['You knock. The light under the door goes out, which is something, for her. She’d rather sit in the dark than have you know she’s in.'],
         ['Caviar opens up, sees that it’s you, and says “no thank you,” as if you’re selling something.'],
         ['She lets you in. She sits on the edge of the bed with her coat on and says yes, and no, and I don’t mind, and she doesn’t take her eyes off your hands.'],
@@ -1369,7 +1387,7 @@ const COLD = [
     ],
   })),
   cold({
-    id: 'khan.cav.c.canteen', pool: 'social:caviar', once: false, cooldown: 5, title: 'THE CANTEEN',
+    id: 'khan.cav.c.canteen', pool: 'social:caviar', once: false, cooldown: 5, title: 'THE CANTEEN', when: DORM,
     beats: [
       { random: [
         ['You sit down with Caviar. She picks up her tray and moves to the next table. You move as well. She goes around the room like that, a table at a time, until she’s standing by the bins with a full plate, eating out of her hand.'],
@@ -1380,7 +1398,7 @@ const COLD = [
     ],
   }),
   cold({
-    id: 'khan.cav.c.mum', pool: 'evening:caviar', once: true, priority: 1, title: 'THE BOOTH', when: { all: [DORM, { flag: 'sore_caviar' }] },
+    id: 'khan.cav.c.mum', pool: 'evening:caviar', once: true, priority: 1, title: 'THE BOOTH', when: { all: [DORM, { flag: 'sore_caviar' }, NO_GUARD] },
     beats: [
       'It’s nine. Caviar’s in the booth. She’s seen you sit down on the bench, and she’s turned the other way, but it’s only glass.',
       '~ “No, I’m good. I’m good, Mum. Yeah. No, just a bit tired. It’s only because of the longer ones. No, she’s… Khan’s good.”',
@@ -1396,11 +1414,11 @@ const COLD = [
 const OATH_MAIL = [
   { id: 'kco.entry', once: true, weight: 30, when: { all: [RUN, under(0.14)] }, text: ['Did you put my name down for an 1800??', 'I don’t run 1800. Can you please take it back? They said they can’t do it over the phone.'] },
   { id: 'kco.why', once: true, weight: 20, when: { all: [RUN, { rivalry: 'caviar', lt: 60 }] }, text: ['Did I do something?? If I did, I’m really sorry.', 'Can you please just tell me what it was?'] },
-  { id: 'kco.stand', cooldown: 6, when: RUN, text: 'Please don’t stand at the four hundred tomorrow. You can stand anywhere else.' },
+  { id: 'kco.stand', cooldown: 6, when: { all: [RUN, HERE] }, text: 'Please don’t stand at the four hundred tomorrow. You can stand anywhere else.' },
   { id: 'kco.mum', cooldown: 10, when: { all: [RUN, { flag: 'cav_mum' }] }, text: ['Mum asked about you again.', 'I said you’re good.'] },
   { id: 'kco.paper', once: true, when: { all: [RUN, { flag: 'pushes', gte: 6 }] }, text: 'I know it was you who told the magazine what time I train. They said “the loud one.”' },
   { id: 'kco.legs', cooldown: 8, when: { all: [RUN, drive(0.12)] }, text: ['I can’t get down the stairs. I’m going down on my bum.', 'I thought you’d like to know.'] },
-  { id: 'kco.won', cooldown: 4, weight: 24, when: { all: [RUN, { castRace: { id: 'caviar', won: true } }] }, text: ['I won.', 'I looked for you. You were clapping.'] },
+  { id: 'kco.won', cooldown: 4, weight: 24, when: { all: [RUN, HERE, { castRace: { id: 'caviar', won: true } }] }, text: ['I won.', 'I looked for you. You were clapping.'] },
   { id: 'kco.off', once: true, weight: 20, when: { all: [RUN, { rivalry: 'caviar', gte: 80 }] }, text: 'I’m getting a new number. Please don’t ask anyone for it.' },
   { id: 'kco.sleep', cooldown: 8, when: { all: [RUN, HALL, strainOf('caviar')({ gte: 55 })] }, text: 'Can you please do the drum at six? Just this week? I only fall asleep at about four.' },
 ];
@@ -1410,12 +1428,12 @@ const OATH_CHATTER = [
   { when: { all: [RUN, HERE] }, text: 'Caviar’s eating an egg. She looks at you, and stops, and puts it back in her pocket with the shell off.' },
   { when: { all: [RUN, HERE] }, text: 'You tell Caviar what her last four hundred was. She already knows. She gives it to you to the tenth, with her teeth together.' },
   { when: { all: [RUN, HERE] }, text: 'Caviar’s got tape on both shins and both ankles, and a new hole punched in her belt. You ask how she is. She says “fast.”' },
-  { when: { all: [RUN, HERE] }, text: 'Caviar’s friends stand up when you come in, and they stay standing until you go. There are more of them than there used to be.' },
-  { when: { all: [RUN, DORM] }, text: 'You leave a mandarin outside 216. It’s back outside 214 before you’ve got your shoes off.' },
-  { when: { all: [RUN, HERE, { rivalry: 'caviar', gte: 60 }] }, text: 'Caviar holds the canteen door open for a dozen girls, and lets it go on you.' },
+  { when: { all: [RUN, DORM] }, text: 'Caviar’s friends stand up when you come in, and they stay standing until you go. There are more of them than there used to be.' },
+  { when: { all: [RUN, NEXT] }, text: 'You leave a mandarin outside 216. It’s back outside 214 before you’ve got your shoes off.' },
+  { when: { all: [RUN, DORM, { rivalry: 'caviar', gte: 60 }] }, text: 'Caviar holds the canteen door open for a dozen girls, and lets it go on you.' },
   { when: { all: [RUN, HERE, drive(0.15)] }, text: 'Caviar’s asleep on a bench outside the gym with her mouth open. There’s a pigeon standing on her bag.' },
-  { when: { all: [OATH, { flag: 'oathLost' }] }, text: 'Caviar walks past you with her bag on her shoulder, and her eyes go over you like you’re a door.' },
-  { when: { all: [OATH, { flag: 'oathLost' }] }, text: 'You say good morning to Caviar. The girl next to her says it back, by accident.' },
+  { when: DROPPED, text: 'Caviar walks past you with her bag on her shoulder, and her eyes go over you like you’re a door.' },
+  { when: DROPPED, text: 'You say good morning to Caviar. The girl next to her says it back, by accident.' },
 ];
 
 const AFTER = [
@@ -1483,6 +1501,7 @@ const BREAKS = [
         'She’s more scared of that wardrobe than of anything in the world. She’s been in it since lunch.',
         'caviar: Is she there? Is she out there? Don’t let her look at me. Please don’t let her look.',
         'You’re standing right there.',
+        { do: { flags: { cav_heard: true } }, silent: true },
         { if: ALONE, then: [
           'The dorm mother turns around and sees you. She gets up off her knees, and she shuts the door of 216 in your face.',
         ], else: [
@@ -1520,7 +1539,7 @@ const BREAKS = [
         'There’s a spot of pink coming through the cotton on her left thumb. She puts it behind her back.',
       ] },
       { prompt: 'You swore her to the goddesses.', choice: [
-        { text: 'Let her go. The oath is over.', hint: 'Ends the oath', do: { fn: afterBreak('drop') },
+        { text: 'Let her go. The oath is over.', hint: 'Ends the oath · Heresy up', do: { fn: afterBreak('drop') },
           then: [{ if: STEPPE, then: [
             'You write back one line, that it’s finished, that she’s free. You walk an hour to post it.',
           ], else: [
@@ -1536,7 +1555,7 @@ const BREAKS = [
           then: [{ if: STEPPE, then: [
             'You write “I am sorry” in the middle of a big piece of paper. It looks so stupid by itself that you nearly don’t send it.',
           ], else: [
-            'player: I’m… I am sorry. I heard you. In there. I am sorry.',
+            { if: { flag: 'cav_heard' }, then: ['player: I’m… I am sorry. I heard you. In there. I am sorry.'], else: ['player: I’m… I am sorry. They told me what you said. In there. I am sorry.'] },
             'She starts crying before you’ve finished. She isn’t upset. It’s only that somebody’s said it.',
             'caviar: Thank you. Nobody’s said that. They all keep asking me what I need.',
             'You’re crying as well. The girl with the camera gets the two of you, holding on to the same bit of rail.',
@@ -1559,7 +1578,7 @@ const BREAKS = [
     beats: [
       { if: STEPPE, then: [
         'It’s in the paper that comes with the flour. The paper’s nine days old.',
-        '~ BLACK CAVIAR: CAREER OVER',
+        '~ BLACK CAVIAR’S CAREER IS OVER',
         'She was doing twenty-two hundred alone, in the evening, and her shin went. It went right through, the paper says. A groundsman heard it from the other side of the track, and he thought it was a gate.',
         'There’s a photo of her on the stretcher. She’s got her eyes shut. She’s smiling.',
         'You light the stove with the rest of the paper. You keep that page, and then you light the stove with that as well.',
@@ -1576,7 +1595,8 @@ const BREAKS = [
         'She lies back. Her shoulders come right down. She’s got a bit of grass on her lip, and she’s smiling at the sky, and her eyes are running into her ears.',
         'caviar: So I can go home?',
         '--',
-        'Her parents fly in to pack up the room. Her dad’s a big man with a gray beard, and he’s got his arms so full of boxes that he can’t see over them. You’re in the corridor, so you hold the door of 216 for him.',
+        'Her parents fly in to pack up the room. Her dad’s a big man with a gray beard, and he’s got his arms so full of boxes that he can’t see over them.',
+        { if: DORM, then: ['You’re in the corridor, so you hold the door of 216 for him.'], else: ['You’re standing at the front gate, so you hold it open for him.'] },
         'He’s carrying the lamp. It’s still got the bulb in it.',
         '“Thanks, love,” he says. “You’re a good girl.”',
       ] },
@@ -1587,7 +1607,6 @@ const BREAKS = [
 
 // ═════════════════════════ PUSH ═════════════════════════
 const NEAR = DORM;            // she can get into the building
-const OUT = { all: [HERE, { not: DORM }] };   // she lives at the church, or she's been expelled
 const PUSH = {
   open: [
     { when: HERE, text: 'Caviar’s on the outer track at six, before the photographers are up. Her breath’s coming out in little white puffs, and she hasn’t heard you.' },
@@ -1601,7 +1620,7 @@ const PUSH = {
     { when: { all: [HERE, strainOf('caviar')({ gte: 60 })] }, text: 'Caviar’s sitting on the grass with one shoe on. She’s got the other one in her lap. It looks like she’s been there for some time.' },
     { when: { all: [HERE, drive(0.14)] }, text: 'Caviar’s walking down the stand steps backwards, holding on with both hands. She can’t do it forwards the day after a long one.' },
     { when: { all: [NEAR, ALONE] }, text: 'Caviar’s got a chair in the door of 216 again. You can see the lamp from the end of the corridor.' },
-    { when: STEPPE, text: 'You write to Caviar on the lid of the salt chest, with your gloves on. It takes a letter two weeks to get to her.' },
+    { when: { all: [STEPPE, WINTER] }, text: 'You write to Caviar on the lid of the salt chest, with your gloves on. It takes a letter two weeks to get to her.' },
     { when: STEPPE, text: 'It’s half a day by van to the post office. You think about Caviar all the way there, so that it’ll be fresh.' },
     { when: STEPPE, text: 'The shop in Mörön has a satellite dish. You’ve watched Caviar’s last race on it, between two lots of wrestling, and you’ve taken notes.' },
   ],
@@ -1609,45 +1628,45 @@ const PUSH = {
     // ── mild ──
     { id: 'slot', label: 'Take her six o’clock slot', level: 'mild', when: HERE, beats: [
       ['She trains at six because there isn’t anyone there to see her. So today you’re there.', 'You’ve brought the drum. You sit on the rail and play her every stride, a bit faster than she’s going.', 'caviar: Could you maybe not?', 'player: Run faster, and I shall not be able to keep up!', 'She runs faster. You keep up.'],
-      ['You’ve booked the outer track from five until eight, in your best handwriting, for a “procession.”', 'caviar: But I’m always six. I’ve always been six.', 'player: Then today you are eight!', 'At eight there are forty people along the fence and a man selling corn. She stands there in the tunnel with her hood up. She does go out, in the end. She runs with her face turned to the inside the entire way round.'],
+      { when: NEAR, beats: ['You’ve booked the outer track from five until eight, in your best handwriting, for a “procession.”', 'caviar: But I’m always six. I’ve always been six.', 'player: Then today you are eight!', 'At eight there are forty people along the fence and a man selling corn. She stands there in the tunnel with her hood up. She does go out, in the end. She runs with her face turned to the inside the entire way round.'] },
       ['You’re lying across the inside lane with your arms out.', 'caviar: Khan? Are you okay?', 'player: I am praying! Go around!', 'She goes around. She has to go four wide on every lap, and by the tenth she’s stopped saying excuse me.'],
       ['You run three meters behind her in the dark and breathe. That’s all. You don’t say a word.', 'She looks back on the first bend, and on the second, and then she can’t stop looking. When it gets light, she’s run an entire lap further than she meant to, and she’s shaking.'],
     ] },
     { id: 'entry', label: 'Enter her in a longer race', level: 'mild', when: HERE, beats: [
       { when: under(0.06), beats: ['You fill in the entry form for her in pink pen, with a circle over each ‘i’. Sixteen hundred meters.', 'caviar: They rang me up to confirm it! I said there must be a mistake, and they said, is this your signature? And it IS! It looks exactly like it!', 'player: Then you must have wanted to!', 'She looks at the form for a long time. She’s actually wondering.'] },
       { when: { all: [drive(0.06), under(0.21)] }, beats: ['Two thousand meters, at Tokyo. You hand her the slip yourself.', 'caviar: I can’t do two thousand.', 'player: You said that about sixteen!', 'caviar: I couldn’t do sixteen! I was sick for two days!', 'player: And you won!', 'She folds the slip up, very small, and pushes it down into the bin. Then she fishes it out again, because there’s a fine if you don’t turn up, and she worries about fines.'] },
-      { when: drive(0.21), beats: ['Twenty-four hundred. You’ve written it on her mirror in soap, so that she has to look at it with her own face behind it.', 'She’s wiped off the zeros by lunch. You write them back on.'] },
+      { when: { all: [NEAR, drive(0.21)] }, beats: ['Twenty-four hundred. You’ve written it on her mirror in soap, so that she has to look at it with her own face behind it.', 'She’s wiped off the zeros by lunch. You write them back on.'] },
       ['You’ve signed her up for the long group. When she gets to training, there’s her name on the whiteboard, under the stayers, between two girls who are both a head taller than her.', '~ “Aren’t you the sprinter?” one of them says.', 'caviar: Yeah. I think there’s been a mix-up.', 'They wait for her at the first bend, the second, and the third. They’re very nice about it. You’d hoped they would be, because that’s what makes it burn.'],
       ['You stand up at the entries desk and tell the clerk that Black Caviar’s afraid of anything over a mile.', 'clerk: Is she?', 'caviar: No! I mean, it’s not that I’m… I just don’t do them.', 'player: You see? She is shaking!', 'There’s a reporter behind you in the line. It’s in the morning paper, and on Friday she enters the race herself, so that they’ll stop printing it.'],
     ] },
     { id: 'cheer', label: 'Announce her in public', level: 'mild', when: HERE, beats: [
-      ['You get up on a chair in the canteen.', 'player: Silence! BLACK CAVIAR IS EATING!', 'Everyone turns around. Caviar’s got a noodle hanging out of her mouth.', 'player: Look at her! The fastest legs in the world, and she chews with the left side!', 'She can’t bite through it, and she can’t suck it up, not with three hundred people watching. She just sits there with her eyes filling up.'],
+      { when: NEAR, beats: ['You get up on a chair in the canteen.', 'player: Silence! BLACK CAVIAR IS EATING!', 'Everyone turns around. Caviar’s got a noodle hanging out of her mouth.', 'player: Look at her! The fastest legs in the world, and she chews with the left side!', 'She can’t bite through it, and she can’t suck it up, not with three hundred people watching. She just sits there with her eyes filling up.'] },
       ['You’ve made a banner out of a bedsheet. It says BLACK CAVIAR SHALL RUN TWENTY-FOUR HUNDRED METERS, and you’ve hung it from the gym roof. She has to walk under it four times a day.', 'By Wednesday she’s going the long way, past the bins. You move it to the bins.'],
       ['On the platform at Fuchū you ask, at the top of your voice, if anyone would like to meet Black Caviar.', 'Quite a lot of people would.', 'She’s backed up against the vending machine with her bag held in front of her. She signs a hat, and a newspaper, and somebody’s arm. She says thank you to all of them. She misses three trains.'],
-      ['You’ve started a clap. You do it whenever she walks into a room. By the end of the week you don’t have to start it. Someone else does.', 'caviar: Can you tell them to stop? They think it’s nice. They think I like it.', 'player: Then tell them!', 'She can’t. You both know that she can’t.'],
+      { when: NEAR, beats: ['You’ve started a clap. You do it whenever she walks into a room. By the end of the week you don’t have to start it. Someone else does.', 'caviar: Can you tell them to stop? They think it’s nice. They think I like it.', 'player: Then tell them!', 'She can’t. You both know that she can’t.'] },
     ] },
     // ── hard ──
     { id: 'laps', label: 'Run her past her limit', level: 'hard', when: HERE, beats: [
       ['She’s finished. She’s bent over with her hands on her knees, and there’s a string of spit going from her lip to the grass.', 'player: Again!', 'caviar: I can’t. I did it. I did what it said on the sheet.', 'player: The sheet is for sprinters!', 'You start running straight at her. She doesn’t want to be where you’ll be, so she goes. You keep that up for another eight hundred meters, and at the end of it she lies down on her side and brings up something clear.'],
-      ['You sit on her heels the whole way round, singing, and each time she slows down you step on the back of her shoe.', 'It comes off on the fourth lap. She doesn’t stop for it. When you go back to get it, there’s blood in the heel, already going brown.', 'You put it outside her door with the laces done up.'],
+      ['You sit on her heels the whole way round, singing, and each time she slows down you step on the back of her shoe.', 'It comes off on the fourth lap. She doesn’t stop for it. When you go back to get it, there’s blood in the heel, already going brown.', 'You leave it on the front step of the dorm with the laces done up.'],
       ['It’s raining so hard that they’ve shut the track. You’ve got her by the sleeve.', 'player: Twenty-four hundred! Then you may go in!', 'caviar: It’s shut! Khan, there’s a chain on it!', 'You’re very good at gates. She does it in the dark, in the mud, on her toes, and she falls down twice. The second time, she stays on her hands and knees for a bit, and you can hear her teeth.', 'player: Eight hundred more.', 'She does them.'],
       { when: drive(0.18), beats: ['She can go two thousand now without stopping. It’s after that. It’s the last four hundred where she’s got nothing, and her knees have stopped bending.', 'You run it backwards in front of her, so that she’s got your face to look at.', 'player: Hate me! Hate me! Where is it?! HATE ME!', 'She makes a noise you’ve never heard out of a person, and she comes at you. You only just get out of the way. She goes past the post with her hands out in front of her, still trying to get hold of your neck.'] },
     ] },
     { id: 'lamp', label: 'Take her lamp', level: 'hard', when: NEAR, beats: [
-      { when: { flag: 'cav_dark' }, beats: ['You know what the lamp’s for. She told you, the night of the typhoon, with her hand on your sleeve.', 'You take it while she’s in the shower. You put it on your own desk, and you plug it in, so that the pink comes out under your door and she can see where it is.', 'At eleven somebody’s sitting in the corridor with her back to the wall, in the bit of light from the gap. She’s got her knees up under her nightshirt. She doesn’t knock.', 'She’s still there when you get up to pray. She looks up at you, and she says “good morning.”'] },
+      { when: { all: [NEXT, { flag: 'cav_dark' }] }, beats: ['You know what the lamp’s for. She told you, the night of the typhoon, with her hand on your sleeve.', 'You take it while she’s in the shower. You put it on your own desk, and you plug it in, so that the pink comes out under your door and she can see where it is.', 'At eleven somebody’s sitting in the corridor with her back to the wall, in the bit of light from the gap. She’s got her knees up under her nightshirt. She doesn’t knock.', 'She’s still there when you get up to pray. She looks up at you, and she says “good morning.”'] },
       { when: ALONE, beats: ['She’s alone in there now, so there isn’t anybody to give her a torch.', 'You unscrew the bulb and put it in your pocket. It’s still hot.', 'She goes to bed at nine, and she gets up again at ten past. All night long you can hear the light in the bathroom going on and off, on and off, whenever the timer runs out.'] },
-      ['You unscrew the bulb from her lamp and put it in your pocket.', 'König lends her a torch. The batteries last until about two. After that you can hear Caviar through the wall, talking to herself in a very cheerful voice about chickens.'],
+      { when: { all: [NEXT, { not: ALONE }] }, beats: ['You unscrew the bulb from her lamp and put it in your pocket.', 'König lends her a torch. The batteries last until about two. After that you can hear Caviar through the wall, talking to herself in a very cheerful voice about chickens.'] },
       ['You give the lamp to a first-year who’s homesick. You tell her it’s a present from Black Caviar.', 'The first-year writes her a thank-you card. It’s got a drawing on it. So now Caviar can’t ask for it back, and she says you’re welcome, and she goes red, and she sleeps in the lobby by the drinks machine.'],
     ] },
     { id: 'cameras', label: 'Tell the photographers', level: 'hard', sore: true, when: { all: [HERE, { flag: 'sore_caviar' }] }, beats: [
       ['You ring up four newspapers and tell them that Black Caviar trains at six.', 'She comes out of the tunnel with her sleeves pulled down over her hands, and the lot of them go off at once, white, white, white. She actually puts her arm up over her head, as if it’s falling on her.', 'You’re at the far end of the track.', 'player: Over here, Caviar! It is only me over here! Come to me!', 'She runs to you. She’d run to anything. That’s eighteen hundred meters, and she does it faster than she ever has.'],
       ['There’s a man from a weekly magazine who wants to know what she’s like when she’s not winning. You let him into the stand and show him where to put his tripod.', 'She’s crying on the back straight, where she thinks it’s private. It’s a very long lens.', 'It’s on page three. They’ve called it THE LONELIEST GIRL IN FUCHŪ. She buys up all the copies in the konbini by the gate, and she carries them back in both arms, and then she has to walk past the other konbini.'],
-      { when: { flag: 'cav_looked' }, beats: ['You go across the road to the girl on the wall, the one with the folder, and you give her Caviar’s timetable. You’ve colored it in for her.', 'So she’s there when Caviar comes out of class, and at the dentist, and by the swimming pool. She’s always so pleased. She always waves.', 'Caviar waves back. Her neck’s gone red all the way up into her hair, and she’s scratched it, and it’s wet.', 'caviar: Hi! Hi. Hello.', 'On Thursday she runs the last six hundred with her eyes shut.'] },
+      { when: { flag: 'cav_looked' }, beats: ['You go across the road to the girl on the wall, the one with the folder, and you give her Caviar’s timetable. You’ve colored it in for her.', 'So she’s there when Caviar comes out of the gym, and at the dentist, and by the swimming pool. She’s always so pleased. She always waves.', 'Caviar waves back. Her neck’s gone red all the way up into her hair, and she’s scratched it, and it’s wet.', 'caviar: Hi! Hi. Hello.', 'On Thursday she runs the last six hundred with her eyes shut.'] },
       ['It’s a big race, and the paddock’s five deep. You go along the rail telling people that if they shout her name, she’ll turn around.', 'They all shout. She turns around. She turns around again. She’s going around on the spot in the middle of the ring with her hands half up, trying to look at everybody, and they love it, and they shout louder.', 'She gets to the gate breathing so fast that you can see it through her silks. She’d run anywhere to get out of there. It’s sixteen hundred meters to the other side, and she takes the shortest way.'],
     ] },
     // ── cruel ──
-    { id: 'phone', label: 'Take the phone at nine', level: 'cruel', sore: true, when: { all: [NEAR, { flag: 'sore_caviar' }] }, beats: [
-      ['It’s nine o’clock, and you’re in the booth with the door shut and the receiver at your ear. You aren’t calling anyone.', 'She stands outside with her cards. At five past, she knocks on the glass with one knuckle.', 'caviar: Will you be long?', 'You turn your back. At a quarter past she’s got her palm flat on the door. At half past she’s sitting on the floor against it, and you can feel her shaking the whole booth.', 'caviar: They’re waiting up. Khan, please. They’ll think something’s happened. PLEASE.', 'It’s eleven o’clock over there. Then it’s half past eleven, and then it’s midnight, and you hang up.', 'player: You may go now.', 'She rings. It rings out. They’ve gone to a neighbor’s, to ask if the line’s down, but she won’t find that out until tomorrow.'],
+    { id: 'phone', label: 'Take the phone at nine', level: 'cruel', sore: true, when: { all: [NEAR, { flag: 'sore_caviar' }, NO_GUARD] }, beats: [
+      ['It’s nine o’clock, and you’re in the booth with the door shut and the receiver at your ear. You aren’t calling anyone.', 'She stands outside with her cards. At five past, she knocks on the glass with one knuckle.', 'caviar: Will you be long?', 'You turn your back. At a quarter past she’s got her palm flat on the door. At half past she’s sitting on the floor against it, and you can feel her shaking the whole booth.', 'caviar: They’re waiting up. Khan, please. They’ll think something’s happened. PLEASE.', 'It’s nearly midnight over there when you hang up.', 'player: You may go now.', 'She rings. It rings out. They’ve gone to a neighbor’s, to ask if the line’s down, but she won’t find that out until tomorrow.'],
       ['You buy every phone card in the machine, and the ones in the konbini, and the ones at the station. It takes all your church money. You sit on the bottom stair and break them in half, one at a time, while she watches.', 'caviar: Can I have one? Just one. You can break the rest.', 'You hold the last one up. It’s got a kingfisher on it.', 'player: Twenty-four hundred. In front of me. Now!', 'She runs it in her slippers, in the dark, and she comes in crying so hard that she runs into the door frame. You give her the card. It’s got four units on it. That’s about a minute.', 'You can hear her through the glass, telling them that she’s fine. Then it cuts off, in the middle of a word.'],
       { when: { flag: 'cav_mum' }, beats: ['The phone rings at nine, and you get there first.', '“Is she there, darling?” says her mum.', 'player: She does not want to talk to you tonight.', 'Caviar’s coming down the last flight of stairs. She’s heard. She’s stopped with one foot in the air.', '“Oh,” says her mum. “Oh. Is it something we said?”', 'player: She did not tell me.', 'You hang up. Caviar’s mouth is open, and there’s no noise coming out of it. She gets hold of the receiver and dials, and she gets it wrong, and dials, and gets it wrong. Her hands are going so badly that she can’t hit the numbers. In the end she’s just pressing them all with her palm.'] },
       ['You’ve told the dorm mother that somebody’s been making calls to Australia on the Program’s account. So there’s a lock on the booth now, and a form.', 'The form takes four days. Caviar fills it in at the desk, and then she goes and stands next to the booth at nine, the same as always, with her hand on the glass. She stands there for twenty minutes. Her lips are moving.', 'She’s telling them about her day.'],
@@ -1655,20 +1674,20 @@ const PUSH = {
     { id: 'parents', label: 'Tell her they don’t miss her', level: 'cruel', sore: true, when: { all: [HERE, { flag: 'sore_caviar' }] }, beats: [
       ['You sit down next to her, close, and you say it in a normal voice.', 'player: Do you know why they always sound so happy on the telephone?', 'caviar: What?', 'player: They have a big house, and a lot of family, and a lot of noise. You call them for twenty minutes. Then they put it down, and they go back to it. Did you think that they all sat there in the dark until the next night?', 'She laughs. It isn’t a laugh. She’s gone a horrible color, and she’s put her hand on her stomach.', 'caviar: They wait up.', 'player: They are polite people.', 'She doesn’t say anything. When she gets up, there’s a wet mark on the bench where she’s been holding on to the edge of it.'],
       ['player: What will your father do with all those chickens if you come home a loser?', 'caviar: He… nothing? He’d just be happy I’m home.', 'player: He has told everybody. He has told the man at the feed shop. They have a picture of you in the pub, Caviar. What does he say to them?', 'You’re only guessing about the pub. But she’s got both hands over her ears, so you’ve guessed right.', 'player: You have never come home to them without a trophy. You do not know what they are like.', 'She runs until it gets dark, and she goes on after it’s dark. She hates the dark.'],
-      { when: { castRace: { id: 'caviar', won: false } }, beats: ['player: They watched it. All thirty of them, with the plates on their knees.', 'caviar: Mum said I did really well.', 'player: What was your father doing?', 'caviar: He… she said he was out with the chooks.', 'You let her listen to that.', 'player: At eleven at night?', 'It takes a second or two, and then her entire face folds up. She sits down on the grass, and she pulls out two big handfuls of it, and holds on to them.'] },
-      ['You’ve cut a picture out of the magazine her mum sends. It’s a family at a barbecue. There are about thirty of them, and they’re all laughing. You put it on her tray.', 'player: How many are missing?', 'caviar: What?', 'player: In the picture. Which one is not there?', 'She looks. She really does look, with her finger, face by face.', 'caviar: I don’t know. I don’t know who they are.', 'player: No. You would not notice, would you?', 'She gets it about three seconds later. She puts her chopsticks down so neatly that they line up, and then she’s sick on the tray.'],
+      { when: { castRace: { id: 'caviar', won: false } }, beats: ['player: They watched it. All thirty of them, with the plates on their knees.', 'caviar: Mum said I did really well.', 'player: What was your father doing?', 'caviar: He… she said he was out with the chooks.', 'You let her listen to that.', 'player: At that time of night?', 'It takes a second or two, and then her entire face folds up. She sits down on the grass, and she pulls out two big handfuls of it, and holds on to them.'] },
+      { when: NEAR, beats: ['You’ve cut a picture out of the magazine her mum sends. It’s a family at a barbecue. There are about thirty of them, and they’re all laughing. You put it on her tray.', 'player: How many are missing?', 'caviar: What?', 'player: In the picture. Which one is not there?', 'She looks. She really does look, with her finger, face by face.', 'caviar: I don’t know. I don’t know who they are.', 'player: No. You would not notice, would you?', 'She gets it about three seconds later. She puts her chopsticks down so neatly that they line up, and then she’s sick on the tray.'] },
     ] },
     // ── by letter, from the steppe ──
     { id: 'lsplits', label: 'Send her her own splits', level: 'mild', when: STEPPE, beats: [
       ['You write out her last race for her, two hundred meters at a time, with a remark beside each one. Beside the last furlong you put “Here you thought about your bed.”'],
       ['~ “Dear Caviar. I have shown your race to my grandmother. She asked if you were carrying something heavy. I said no.”'],
       ['You send her the time that König did over the same course. There’s nothing else in the envelope.'],
-      ['~ “Dear Caviar. It is minus thirty here. I have been out since four. What did you do today?”', 'You put a goat’s hair in with it, so that she knows it’s real.'],
+      { when: WINTER, beats: ['~ “Dear Caviar. It is minus thirty here. I have been out since four. What did you do today?”', 'You put a goat’s hair in with it, so that she knows it’s real.'] },
     ] },
     { id: 'lchallenge', label: 'Dare her in the newspaper', level: 'mild', when: STEPPE, beats: [
       ['You telephone the racing paper from the shop in Mörön, and you tell them Black Caviar’s privately afraid of the Japan Cup. It takes three men and a dictionary. They print it.'],
       ['You write an open letter to the editor. “I knew her,” it starts. She reads it on the train, going by the postmark on what she sends back, which is the page, in four pieces.'],
-      ['~ TRACEN GRADUATE: “SHE WILL STOP AT 2,000. SHE ALWAYS DOES”', 'They’ve used an old photo of you with the drum. You post her a copy, in case she’s missed it.'],
+      ['~ TRACEN GRADUATE SAYS “SHE WILL STOP AT 2,000. SHE ALWAYS DOES”', 'They’ve used an old photo of you with the drum. You post her a copy, in case she’s missed it.'],
     ] },
     { id: 'lnight', label: 'Ring the dorm at night', level: 'hard', when: STEPPE, beats: [
       ['It’s three in the morning in Fuchū. You let it ring until somebody goes and gets her.', 'caviar: Mum? Mum, what’s happened?!', 'player: It is not your mother.', 'You can hear her sit down on the floor. You only wanted to tell her that her stride’s too short.'],
@@ -1678,7 +1697,7 @@ const PUSH = {
     { id: 'lhome', label: 'Write to her parents', level: 'cruel', sore: true, when: { all: [STEPPE, { flag: 'sore_caviar' }] }, beats: [
       ['You write to a farm in Victoria. You say that you’re a friend. You say that she cries at night, and that she’s asked you not to tell them, because she thinks it’ll make them ashamed of her.', 'It’s all true, is the thing. You address it in block letters.', 'Three weeks later there’s a card from Caviar. It only says “They’re selling the truck to pay for the plane.” You can see where the pen’s gone through.'],
       ['~ “Dear Caviar. I wrote to your mother. She writes back very nicely. She says that you were a nervous baby. She says it was hard for them.”', 'Her mother didn’t write that second part. She’ll never ask, though. She’s much too scared of the answer.'],
-      ['You send her parents the magazine with THE LONELIEST GIRL IN FUCHŪ in it, and you mark the page.', 'You think about it on the walk home. It’s so cold that your eyelashes stick. Somewhere in Australia a man’s opening it with his thumb, standing by the letterbox, in the sun.'],
+      ['You send her parents the magazine with THE LONELIEST GIRL IN FUCHŪ in it, and you mark the page.', { if: WINTER, then: ['You think about it on the walk home. It’s so cold that your eyelashes stick. Somewhere in Australia a man’s opening it with his thumb, standing by the letterbox, in the sun.'], else: ['You think about it on the walk home. Somewhere in Australia a man’s opening it with his thumb, standing by the letterbox, with the dog next to him.'] }],
     ] },
     // ── mercy ──
     { id: 'milo', label: 'Leave her a phone card', level: 'mercy', when: HERE, beats: [
@@ -1688,9 +1707,9 @@ const PUSH = {
       ['You hand it to her. You can’t think of a way to do it that’s cruel.', 'caviar: What’s this for? What do I have to do?', 'player: Nothing.', 'She doesn’t take it until you’ve put it down on the grass and backed away.'],
     ] },
     { id: 'ice', label: 'Ice her legs and go', level: 'mercy', when: HERE, beats: [
-      ['She’s asleep on the grass. You fill two socks with ice from the canteen and lay them on her shins, very gently, and she sighs, but she doesn’t wake up.', 'You sit there and keep the flies off. You could look at her for hours. She’s doing so well.'],
+      ['She’s asleep on the grass. You fill two socks with ice and lay them on her shins, very gently, and she sighs, but she doesn’t wake up.', 'You sit there and keep the flies off. You could look at her for hours. She’s doing so well.'],
       ['player: Give me your leg.', 'She’s too tired to argue. You rub her calf with goose fat, the way they do it for the wrestlers at home, from the ankle up, and she puts her arm over her eyes.', 'caviar: Why are you like this? You could just be like this.', 'You do the other one.'],
-      ['You carry her in. She weighs nothing now. She used to be able to throw you across a lawn.', 'You put her down on her bed with her shoes on, and you turn on the lamp.'],
+      { when: NEAR, beats: ['You carry her in. She weighs nothing now. She used to be able to throw you across a lawn.', 'You put her down on her bed with her shoes on, and you turn on the lamp.'] },
     ] },
     { id: 'lcard', label: 'Send her a phone card', level: 'mercy', when: STEPPE, beats: [
       ['You send her a phone card. They don’t sell Japanese ones in Mörön. You had it in your coat, from before. It’s got a temple on it, and eleven units.'],

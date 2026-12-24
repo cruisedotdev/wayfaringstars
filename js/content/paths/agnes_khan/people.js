@@ -11,6 +11,8 @@ const PROG = { all: [{ phase: 'program' }, { notFlag: 'expelled' }] };
 const HALL = { all: [PROG, { notFlag: 'dormD' }] };
 const JAPAN = { all: [{ not: { phase: 'pre' } }, { not: { flag: 'kHome', eq: 'steppe' } }] };
 const CAV = { flag: 'oath', eq: 'caviar' };
+// Flora's still at Tracen, and she's still speaking to Khan.
+const FLORA = { all: [{ met: 'flora' }, { here: 'flora' }, { not: { flag: 'oath', eq: 'flora' } }] };
 const on = (base) => (w) => (w ? { all: [base, w] } : base);
 const inProg = on(PROG);
 // The runner she's sworn to the goddesses, by name, for scenes that fit all four.
@@ -23,7 +25,8 @@ const oathPlace = (test) => ({ fn: (ctx) => {
 } });
 
 // ═════════════════════════ KÖNIG ═════════════════════════
-// Khan never raises her voice to her. No friendship; a few real scenes.
+// Khan never raises her voice to her. No friendship; a few real scenes, and none of the easy ones once
+// Khan's sworn Caviar to the goddesses.
 const KONIG = [
   {
     id: 'khan.ppl.konig.meet', trigger: 'turn', group: 'cohort', priority: 6, chance: 0.7,
@@ -51,7 +54,7 @@ const KONIG = [
     ],
   },
   {
-    id: 'khan.ppl.konig.bucket', pool: 'social:konig', once: true, priority: 1, card: false, when: inProg(),
+    id: 'khan.ppl.konig.bucket', pool: 'social:konig', once: true, priority: 1, card: false, when: inProg({ all: [{ month: [12, 1, 2] }, FLORA, { not: CAV }] }),
     title: 'THE OUTSIDE TAP', sub: 'Twenty past four in the morning',
     beats: [
       'There’s a tap behind the dorm with a bucket under it, and you go there before prayer to pour cold water over your head. It wakes you up, and it’s good for the soul.',
@@ -69,8 +72,8 @@ const KONIG = [
     ],
   },
   {
-    // Kōrakuen Hall. They both love it.
-    id: 'khan.ppl.konig.ring', pool: 'outing:town', once: true, weight: 14, priority: 2, card: false, when: { all: [PROG, { met: 'konig' }] },
+    // Kōrakuen Hall. They both love it, and neither of them would say so. It's never arranged.
+    id: 'khan.ppl.konig.ring', pool: 'outing:town', once: true, weight: 14, priority: 2, card: false, when: { all: [PROG, { met: 'konig' }, { not: CAV }] },
     title: 'KŌRAKUEN HALL', sub: 'Saturday night, the cheap seats',
     beats: [
       'You go to the wrestling on your own, because the only people you’ve ever talked into coming have asked to leave.',
@@ -90,29 +93,29 @@ const KONIG = [
         { text: 'Throw your drink.', do: { bond: { konig: 4 }, m: { money: -400, stress: -10 } },
           then: ['You throw it. It’s a good throw, and it gets the one in gold in the back of the head.', 'A man in a vest comes to ask who did that. König’s taller than he is. She looks him in the eye and says that it was somebody in the row behind.', 'You take the same train home, at opposite ends of the carriage. At Fuchū she holds the gate open for you and doesn’t say anything about it.', { do: { flags: { ppl_ring: true } }, silent: true }] },
         { text: 'Ask her what happens next month.', do: { bond: { konig: 3 }, m: { stress: -9 } },
-          then: ['konig: There’s a cage.', 'You’ve never heard anyone say a word so seriously.', 'player: A cage.', 'konig: The brother will be back from hospital.', 'You shall have to come. You don’t tell her that. On Tuesday there’s a ticket under your door with the seat number circled, and no note.', { do: { flags: { ppl_ring: true } }, silent: true }] },
+          then: ['konig: There’s a cage.', 'You’ve never heard anyone say a word so seriously.', 'player: A cage.', 'konig: The brother will be back from hospital.', 'You shall have to come. You don’t tell her that, and she doesn’t ask.', { do: { flags: { ppl_ring: true } }, silent: true }] },
       ] },
     ],
   },
   {
-    id: 'khan.ppl.konig.cage', pool: 'evening:konig', once: false, cooldown: 7, priority: 1, card: false, when: { all: [PROG, { flag: 'ppl_ring' }] },
-    title: 'KŌRAKUEN HALL', sub: 'The same two seats',
+    id: 'khan.ppl.konig.cage', pool: 'evening:konig', once: false, cooldown: 7, priority: 1, card: false, when: { all: [PROG, { flag: 'ppl_ring' }, { not: CAV }] },
+    title: 'KŌRAKUEN HALL', sub: 'The cheap seats',
     beats: [
-      'There’s a ticket under your door again. She’s sitting where she always sits. Your coats go in the middle.',
+      'You go to the wrestling, and König’s in the next seat again. Neither of you arranged it. She nods at you, and you both look at the ring.',
       { random: [
-        ['There’s a cage tonight. The brother climbs out over the top and falls off. König breathes in through her teeth, and grabs hold of your coat, thinking it’s hers.'],
+        ['There’s a cage tonight. The brother climbs out over the top and falls off. König breathes in through her teeth, and then she looks at you to see if you heard.', 'You did. You look at the cage.'],
         ['The one in gold has hurt his knee, and he comes out on crutches and says that he’s sorry, and that he’s changed.', 'player: He is lying.', 'konig: Yes.', 'He hits the referee with a crutch. Neither of you says I told you so.'],
         ['A woman half your size does a somersault off the top rope and lands on three people. You scream. König claps, four times, very evenly.', 'konig: Her takeoff was good.'],
-        ['It’s a dull one. Halfway through, König offers you a boiled sweet out of a tin. It tastes of cough medicine. You eat it.'],
+        ['It’s a dull one, and it’s nearly all headlocks. You’re waiting for her to leave first, and she’s waiting for you to. You both miss the good train.'],
       ] },
       'You don’t talk on the way home.',
-      { do: { bond: { konig: 2 }, m: { stress: -9, money: -2000 } } },
+      { do: { bond: { konig: 1 }, m: { stress: -9, money: -2000 } } },
     ],
   },
   {
     // After Spießkönig (Late July 2003).
     id: 'khan.ppl.konig.mother', trigger: 'turn', group: 'cohort', priority: 16,
-    when: { all: [PROG, { met: 'konig' }, { calYear: 2003 }, { turn: { gte: 14, lte: 18 } }] },
+    when: { all: [HALL, { met: 'konig' }, { calYear: 2003 }, { turn: { gte: 14, lte: 18 } }] },
     title: 'HALF PAST FOUR', sub: 'The shoe lockers, Dormitory B',
     beats: [
       'König’s mother died in July. König flew to Bavaria and buried her, and they put a crown on her head, and she’s back in time for training.',
@@ -141,7 +144,7 @@ const KONIG = [
     ],
   },
   {
-    id: 'khan.ppl.konig.sister', pool: 'social:konig', once: true, card: false, when: inProg({ all: [{ met: 'luft' }, { not: { flag: 'oath', eq: 'luft' } }, { notFlag: 'dormD' }] }),
+    id: 'khan.ppl.konig.sister', pool: 'social:konig', once: true, card: false, when: inProg({ all: [{ met: 'luft' }, { not: { flag: 'oath', eq: 'luft' } }, { not: CAV }, { notFlag: 'dormD' }] }),
     title: 'THE CORRIDOR', sub: 'Zugzwang König',
     beats: [
       'König stops you outside 214. She’s got a paper bag from the bakery in her hand, and she’s holding it as though it’s nothing to do with her.',
@@ -157,7 +160,7 @@ const KONIG = [
     ],
   },
   {
-    id: 'khan.ppl.konig.chess', pool: 'social:konig', once: false, cooldown: 6, card: false, when: inProg(),
+    id: 'khan.ppl.konig.chess', pool: 'social:konig', once: false, cooldown: 6, card: false, when: inProg({ not: CAV }),
     title: 'THE COMMON ROOM', sub: 'Zugzwang König',
     beats: [
       { random: [
@@ -170,7 +173,7 @@ const KONIG = [
     ],
   },
   {
-    id: 'khan.ppl.konig.wall', pool: 'evening:konig', once: false, cooldown: 5, card: false, when: inProg(),
+    id: 'khan.ppl.konig.wall', pool: 'evening:konig', once: false, cooldown: 5, card: false, when: inProg({ not: CAV }),
     title: 'THE GYM, LATE', sub: 'Zugzwang König',
     beats: [
       { random: [
@@ -183,7 +186,7 @@ const KONIG = [
   },
   {
     id: 'khan.ppl.konig.bye', at: { calYear: 2004, turn: 23 }, group: 'cohort', priority: 12,
-    when: { all: [PROG, { met: 'konig' }, { not: CAV }, { bond: 'konig', gte: 6 }] },
+    when: { all: [HALL, { met: 'konig' }, { not: CAV }, { bond: 'konig', gte: 6 }] },
     title: 'THE LAST MORNING', sub: 'Dormitory B',
     beats: [
       'König’s flying home today. Her trunk’s at the bottom of the stairs with a strap around it, and she’s next to it in her coat at five in the morning, listening.',
@@ -201,18 +204,18 @@ const KONIG = [
   },
 ];
 const KONIG_CHATTER = [
-  { when: PROG, text: 'König’s on the stairs with her watch at five. You start at five. You’ve never been so on time in your life, and you hate her for it.' },
+  { when: HALL, text: 'König’s on the stairs with her watch at five. You start at five. You’ve never been so on time in your life, and you hate her for it.' },
   { when: PROG, text: 'You leave a prayer card on König’s tray. She reads both sides, corrects the date, and gives it back.' },
   { when: PROG, text: 'König says “good morning.” You say “good morning.” It’s the longest talk you’ve had this week.' },
   { when: PROG, text: 'König folds her napkin in three. You’ve started doing it as well, and you’d rather die than have her notice.' },
   { when: PROG, text: 'König runs the last four hundred of a training lap as if there’s somebody in front of her. There isn’t. You look twice.' },
-  { when: PROG, text: 'König’s got a photograph of an old woman in her trunk, and nothing else on her walls. You’ve only seen it because the door was open. She shuts the door.' },
-  { when: { all: [PROG, { flag: 'ppl_ring' }] }, text: 'You pass König in the corridor. She says, to the wall next to you, “He has a new partner.” You say, “I saw.”' },
+  { when: PROG, text: 'König keeps a photograph of an old woman inside the lid of her trunk, and there’s nothing at all on her walls. You’ve only seen it because the door was open. She shuts the door.' },
+  { when: { all: [PROG, { flag: 'ppl_ring' }, { not: CAV }] }, text: 'You pass König in the corridor. She says, to the wall next to you, “He has a new partner.” You say, “I saw.”' },
   { when: { all: [PROG, { met: 'caviar' }, { not: CAV }] }, text: 'König’s carrying Caviar’s wool. It’s unwinding behind her, all the way down the stairs. You don’t tell her.' },
   { when: { all: [PROG, CAV] }, text: 'König looks at you across the canteen, and she goes on looking until you’ve finished eating.' },
   { when: { all: [PROG, CAV, { rivalry: 'caviar', gte: 50 }] }, text: 'You say good morning to König. She steps around you as if you’re something that’s been left on the stairs.' },
   { when: { all: [PROG, { flag: 'trouble', gte: 45 }] }, text: 'König asks if you sleep well. You say yes. She says, “I thought so,” and picks up her tray.' },
-  { when: { all: [PROG, { lastRace: { won: true, recent: 2 } }] }, text: 'König says that you were eleven lengths behind at the thousand, and it was a waste of eleven lengths. Then she says that it was well run.' },
+  { when: { all: [PROG, { not: CAV }, { lastRace: { won: true, recent: 2 } }] }, text: 'König says that you were eleven lengths behind at the thousand, and it was a waste of eleven lengths. Then she says that it was well run.' },
 ];
 
 // ═════════════════════════ MAN O' WAR ═════════════════════════
@@ -377,7 +380,11 @@ const MANOWAR = [
     beats: [
       { if: { any: [{ flag: 'ppl_top' }, { flag: 'life_drum' }] }, then: [
         { random: [
-          ['Somebody’s beaten your score on the drum game. It says TAI. You take your coat off.', 'It’s two hours, and two thousand yen, and there’s a blister on each thumb. It says KHA again.', 'manowar: That’s my GIRL! Who the fuck is TAI?!', 'There’s a boy of about eight by the change machine. He gives you a very long look, and he leaves.'],
+          [{ if: { flag: 'life_drum', gte: 2 }, then: [
+            'AAA’s beaten your score again. You take your coat off.', 'It’s two hours, and two thousand yen, and there’s a blister on each thumb. It says KHN again.', 'manowar: That’s my GIRL! Who the fuck is AAA?!', 'player: He is ten!', 'manowar: You’re doing this to a TEN-YEAR-OLD?!',
+          ], else: [
+            'Somebody’s beaten your score on the drum game. It says AAA. You take your coat off.', 'It’s two hours, and two thousand yen, and there’s a blister on each thumb. It says KHN again.', 'manowar: That’s my GIRL! Who the fuck is AAA?!', 'There’s a boy of about ten by the change machine. He gives you a very long look, and he leaves.',
+          ] }],
           ['The man at the arcade has put new strings on the sticks, because of you. They’re chains.'],
           ['There’s a new song on the drum game. It’s got eleven hundred notes in it. You get all of them. Man O’ War throws herself on the floor.'],
         ] },
@@ -476,7 +483,7 @@ const MOW_MAIL = [
   { id: 'kpm.movie', once: true, when: { seen: 'khan.ppl.mow.e.film' }, text: ['theres water on my floor', 'im not joking theres WATER on my FLOOR', 'come over'] },
   { id: 'kpm.race', cooldown: 6, weight: 16, when: { all: [MOW, { castRace: { id: 'manowar', won: true } }] }, text: ['I WON', 'did u see my hair', 'it didnt even move'] },
   { id: 'kpm.lostown', cooldown: 6, weight: 16, when: { all: [MOW, { castRace: { id: 'manowar', won: false } }] }, text: ['tell ur goddesses theyre fired'] },
-  { id: 'kpm.fast', cooldown: 10, when: { all: [MOW, { meter: 'energy', lte: 40 }] }, text: ['flora says ur not eating again', 'thats dumb. im bringing u a sandwich n im gonna watch'] },
+  { id: 'kpm.fast', cooldown: 10, when: { all: [MOW, FLORA, { meter: 'energy', lte: 40 }] }, text: ['flora says ur not eating again', 'thats dumb. im bringing u a sandwich n im gonna watch'] },
   { id: 'kpm.knows', once: true, weight: 24, when: { all: [MOW, { flag: 'ppl_mowKnows' }] }, text: ['i keep thinking abt it', 'u bit my hand in a handshake n i thought ur so cute', 'fuck u honestly'] },
 ];
 const MOW_INVITES = [
@@ -489,14 +496,14 @@ const MOW_INVITES = [
 const MOW_CHATTER = [
   { when: MOW, text: 'Man O’ War’s telling the table about her last race. You do the drums for it. By the end there are girls standing on the benches.' },
   { when: MOW, text: 'Man O’ War asks if there’s a goddess of hair. You tell her that it’s the First. You’re fairly sure.' },
-  { when: MOW, text: 'Man O’ War’s taken up yoga. She gets stuck. You fetch Flora.' },
+  { when: { all: [MOW, FLORA] }, text: 'Man O’ War’s taken up yoga. She gets stuck. You fetch Flora.' },
   { when: MOW, text: 'Man O’ War introduces you to a boy from the next school. You ask him what he’s ashamed of. He’s thinking about it when his friends pull him away.' },
   { when: MOW, text: '“You’ve got rice on your face,” says Man O’ War. She eats it off with her finger, and she keeps talking.' },
   { when: MOW, text: 'Man O’ War’s got a cold sore. You offer to burn it. She says no, and an hour later she says how, exactly.' },
   { when: MOW, text: 'Man O’ War shows you a video of herself on her keitai. You can’t see it because of the sun. You say that it’s the best one yet.' },
   { when: MOW, text: 'Man O’ War sleeps on the bus with her mouth open. You put a mandarin in it. It’s in there for four stops.' },
   { when: { all: [MOW, { lastRace: { won: true, recent: 2 } }] }, text: 'Man O’ War’s made the whole middle table stand up and bow to you. You bow back. It takes a while for it to stop.' },
-  { when: { all: [MOW, { flag: 'ppl_top' }] }, text: 'Man O’ War’s printed out your score from the drum game, and it’s taped up over the middle table. KHA.' },
+  { when: { all: [MOW, { flag: 'ppl_top' }] }, text: 'Man O’ War’s printed out your score from the drum game, and it’s taped up over the middle table. KHN.' },
   { when: { all: [MOW, { flag: 'ppl_mowKnows' }] }, text: 'Man O’ War still lets you sit there. She doesn’t do the handshake.' },
   { when: { all: [PROG, { flag: 'ppl_mowOut' }] }, text: 'Man O’ War sees you, and she turns her chair around so that it’s facing the other way. The scrape goes on for a long time.' },
   { when: { all: [PROG, { flag: 'ppl_mowOut' }] }, text: 'You say hello to Man O’ War. “Nope,” she says.' },
@@ -616,7 +623,7 @@ const HISAME = [
     ] }),
   his('social:trainer', { id: 'khan.ppl.his.clips', priority: 3, title: 'TWO CLIPPINGS', when: { all: [{ calYear: 2002 }, { flag: 'pushes', gte: 4 }] },
     beats: [
-      'Hisame-sama calls you into her office and pushes the door shut with her foot. There are two newspaper clippings on the desk.',
+      'Hisame-sama calls you into her office and pushes the door shut with her foot. There are two newspaper clippings on the desk, and they’ve come out of a folder with your name on the tab, in pencil.',
       'One’s Lady Pastel, on the day of the Oaks. The other’s Trot Star, with a wreath around her neck.',
       'trainer: They weren’t mine. So I went and asked around.',
       'player: Were they not wonderful, Hisame-sama?',
@@ -628,14 +635,14 @@ const HISAME = [
       { do: { flags: { ppl_clippings: true } }, silent: true },
       { prompt: 'She’s watching your shoulders.', choice: [
         { text: '“She won, Hisame-sama.”', do: { bond: { trainer: -4 }, m: { heresy: -2 } },
-          then: ['player: She won, Hisame-sama.', 'trainer: She did.', 'She puts them both back into the folder. She writes your name on the tab, in pencil, and she slides it into the drawer, and she doesn’t lock it, because she wants you to know it’s there.'] },
+          then: ['player: She won, Hisame-sama.', 'trainer: She did.', 'She puts them both back into the folder, and she slides it into the drawer, and she doesn’t lock it, because she wants you to know it’s there.'] },
         { text: 'Tell her how it works.', do: { bond: { trainer: -2 }, m: { stress: 3 } },
           then: ['You tell her how it works. She listens to all of it. She’s the first person who’s ever let you get to the end.', 'trainer: And what happens to them if they don’t win?', 'You’ve got an answer to that as well, and you start on it. You can hear yourself. She’s picked up her pen, but she isn’t writing anything down.'] },
         { text: 'Ask what the blood test said.', do: { bond: { trainer: 3 }, m: { heresy: 3, stress: 5 } },
           then: ['player: What did they find?', 'trainer: Nothing. She was fine. There wasn’t anything the matter with her at all.', 'She lets you sit there with that for a while. Then she says that you’ve got a session at four.'] },
       ] },
     ] }),
-  his('social:trainer', { id: 'khan.ppl.his.what', priority: 3, title: 'WHAT DID YOU SAY TO HER?', when: { all: [SWORN, { flag: 'pushes', gte: 8 }] },
+  his('social:trainer', { id: 'khan.ppl.his.what', priority: 3, title: 'WHAT DID YOU SAY TO HER?', when: { all: [SWORN, { notFlag: 'oathOut' }, { flag: 'pushes', gte: 8 }] },
     beats: [
       (ctx) => [`Hisame-sama saw you at the rail this morning. She saw ${oathName(ctx)} as well, walking away from you with her hand over her face.`],
       'trainer: What did you say to her?',
@@ -728,7 +735,7 @@ const HISAME = [
         { text: 'Put your coat over her.', do: { bond: { trainer: 5 }, m: { stress: -2 } },
           then: ['You put your coat over her. It smells of incense and mandarins, and it only comes down to her elbows. She says a name in her sleep. It isn’t yours. It isn’t anyone you’ve heard of.', 'It’s hanging on the rail for you in the morning, and it’s been washed.'] },
         { text: 'Look in the drawer.', if: { flag: 'ppl_clippings' }, do: { m: { stress: 8 } },
-          then: ['The folder’s still got your name on the tab. It’s gone into pen now. It’s a lot thicker than it was.', 'There are dates in it. There’s one for nearly all of them, in her small square writing, with what you said, as near as she could hear it. It doesn’t say what she thinks. You read it down to last Tuesday, and you put it back.', 'When you turn around, her eyes are open.', 'trainer: Good night, Khan.'] },
+          then: ['The folder’s still got your name on the tab. It’s gone into pen now. It’s a lot thicker than it was.', 'There are dates in it, in her small square writing. Next to each one she’s put who it was and what you said to her, as near as she could hear it. It doesn’t say what she thinks. You read it down to last Tuesday, and you put it back.', 'When you turn around, her eyes are open.', 'trainer: Good night, Khan.'] },
         { text: 'Stop the watch and go.', do: { bond: { trainer: 2 } },
           then: ['You press the button. It makes a very small click. She sleeps through it.'] },
       ] },
@@ -800,7 +807,7 @@ const COUSINS = [
   },
   {
     id: 'khan.ppl.tachyon.sister', trigger: 'turn', group: 'cohort', priority: 17,
-    when: { all: [PROG, SWORN, { flag: 'oath', in: ['flight', 'flora'] }, { flag: 'pushes', gte: 7 }] },
+    when: { all: [PROG, SWORN, { notFlag: 'oathOut' }, { flag: 'oath', in: ['flight', 'flora'] }, { flag: 'pushes', gte: 7 }] },
     title: 'THE LAB', sub: 'Agnes Tachyon',
     beats: [
       'Tachyon’s asked you to come by. There aren’t any wires. She’s sitting down, which she doesn’t do when there’s somebody to see it.',
@@ -840,7 +847,7 @@ const COUSINS = [
   },
   {
     id: 'khan.ppl.digital.sketch', pool: 'canon', once: true, card: false,
-    when: { all: [PROG, SWORN, { flag: 'pushes', gte: 8 }, { flag: 'cruelties', gte: 1 }] },
+    when: { all: [PROG, SWORN, { notFlag: 'oathOut' }, { flag: 'pushes', gte: 8 }, { flag: 'cruelties', gte: 1 }] },
     title: 'THE HEDGE', sub: 'By the outer track',
     beats: [
       'There’s somebody in the hedge. It’s Digital, with leaves in her hair and a sketchbook.',
@@ -909,10 +916,11 @@ const CANON = [
       'It IS behind your ear. You take hold of it, and you look at her, and you shuffle down two steps.',
       'player: Witch!',
       'fuji: Haha! No, no. Look, it’s just this finger. Want me to teach you?',
-      'You want that more than you’ve wanted anything in a while. You’re at it until dark. By the weekend you can make a mandarin pip disappear, and you do it to Flora all through dinner.',
-      { do: { m: { stress: -6 }, stats: { intelligence: 2 }, bond: { flora: 1 } } },
+      'You want that more than you’ve wanted anything in a while. You’re at it until dark.',
+      { if: FLORA, then: ['By the weekend you can make a mandarin pip disappear, and you do it to Flora all through dinner.', { do: { bond: { flora: 1 } } }], else: ['By the weekend you can make a mandarin pip disappear, and you do it to the girl next to you all through dinner.'] },
+      { do: { m: { stress: -6 }, stats: { intelligence: 2 } } },
     ] }),
-  canon({ id: 'khan.canon.zenith.sponsor', when: PROG, title: 'THE CANTEEN', sub: 'Team Zenith’s table',
+  canon({ id: 'khan.canon.zenith.sponsor', when: { all: [PROG, { flag: 'churchFound' }] }, title: 'THE CANTEEN', sub: 'Team Zenith’s table',
     beats: [
       'Little Cocon, from Team Zenith, is on the phone to a shoe company, and you’re standing behind her because you want the soy sauce.',
       'cocon: Yeah. Yeah, she’s got visibility. She’s got a fucking drum. No, she’s a religious– hang on.',
@@ -951,7 +959,7 @@ const CANON = [
       'You’re on your feet, with your arms crossed. You’ve got a good idea of what’s wrong with her. There isn’t anyone in that field who’s ever been unkind to her. It’d only take a month.',
       'She comes in tenth. She turns around, and she waves to all of them, and they’re crying. There are grown men with her face on a towel.',
       'player: They are cheering for the wrong one.',
-      { if: { met: 'flora' }, then: ['flora: Do you think she’d like it better if she won, sweetheart?'], else: ['~ “Do you think she’d like it better if she won?” somebody asks.'] },
+      { if: FLORA, then: ['flora: Do you think she’d like it better if she won, sweetheart?'], else: ['~ “Do you think she’d like it better if she won?” somebody asks.'] },
       'It’s a stupid question. Everybody would like it better.',
       'She’s still waving. You wait for her to stop, so that you can see what her face does when she thinks that they’ve gone. They cut to the weather.',
       { do: { m: { stress: 3, heresy: 2 } } },
@@ -967,12 +975,12 @@ const CANON = [
       'You walk around the outside, and she runs around the inside, and you don’t say anything to each other until it’s light.',
       { do: { m: { stress: -7 }, stats: { stamina: 2 } } },
     ] }),
-  canon({ id: 'khan.canon.elcondor', when: JAPAN, title: PAPER, sub: 'Abroad',
+  canon({ id: 'khan.canon.elcondor', when: { all: [JAPAN, { flag: 'churchFound' }] }, title: PAPER, sub: 'Abroad',
     beats: [
       '~ EL CONDOR PASA WINS MASKED DEBUT IN MEXICO CITY',
       'She was second in the Arc in 1999, and now she’s a wrestler. There’s a photo of her in the air, in a mask with a beak on it, with both boots in somebody’s chest.',
       'You read it out loud to the priestess, and to the old women, and to the man who comes about the gas.',
-      { if: { flag: 'ppl_ring' }, then: ['You cut it out and push it under the door of 216. An hour later it comes back under yours, with one line in very neat writing.', '~ “I’ve ordered the tape.”'], else: ['You wonder what they pay. You’d want a mask with teeth.'] },
+      { if: { all: [HALL, { flag: 'ppl_ring' }, { not: CAV }] }, then: ['You leave it open on the table in the common room. When you come back, König’s reading it standing up, with her coat on.', 'konig: I’ve ordered the tape.', 'She folds the paper up and takes it with her. It’s your paper.'], else: ['You wonder what they pay. You’d want a mask with teeth.'] },
       { do: { m: { stress: -4 } } },
     ] }),
   canon({ id: 'khan.canon.creek', when: JAPAN, title: 'THE BOOKSHOP', sub: 'By Fuchū station',
@@ -1047,7 +1055,7 @@ const CANON = [
         { text: 'Exorcise him.', do: { m: { heresy: -2, stress: -5 } },
           then: ['You go around him twice with the milk. Transcend gets the plug out of the wall just in time.', 'parcae: Did she just– is that DAIRY?!'] },
         { text: 'Ask where you’ll finish.', do: { m: { heresy: 3 }, stats: { intelligence: 4 } },
-          then: ['parcae: Ohhh, NOW she wants to know! What about your ladies?', 'player: They need not hear of it.', 'He tells you, and he tells you why. It’s quite useful. You feel dirty all afternoon.'] },
+          then: ['parcae: Ohhh, NOW she wants to know! What about your goddesses?', 'player: They need not hear of it.', 'He tells you, and he tells you why. It’s quite useful. You feel dirty all afternoon.'] },
       ] },
     ] }),
   canon({ id: 'khan.canon.journey', when: { all: [JAPAN, { calYear: { gte: 2003 } }] }, title: 'JOURNEY TRAVEL', sub: 'A shopfront in Shinjuku',
@@ -1069,7 +1077,7 @@ const CANON = [
     beats: [
       'The konbini’s playing the single off Air Shakur’s album again. It’s called TRIPLE, and it’s everywhere.',
       'You don’t hold with it. But there’s a drum on track two that comes in half a beat behind, and it makes your neck go. You stand by the rice balls until it’s over. You buy a rice ball, so as not to be rude, and it comes on again.',
-      { if: { met: 'flight' }, then: ['When you get in, Flight wants to know what you’re humming. You tell her that it’s a psalm.', 'flight: That is Shakur’s. That’s Shakur’s song. Get out of my room.'], else: ['It’s in the morning prayer by Friday. No one’s noticed.'] },
+      { if: { all: [PROG, { met: 'flight' }] }, then: ['You’re still humming it when you go to see Flight, and she wants to know what it is. You tell her that it’s a psalm.', 'flight: That is Shakur’s. That’s Shakur’s song. Get out of my room.'], else: ['It’s in the morning prayer by Friday. No one’s noticed.'] },
       { do: { m: { stress: -4 } } },
     ] }),
   canon({ id: 'khan.canon.orfevre', priority: 1, when: { all: [HALL, { calYear: [2002, 2003] }, { month: [10, 11] }] }, title: 'THE COMMON ROOM', sub: 'The Arc, on tape',
@@ -1090,9 +1098,9 @@ const CANON = [
       'You read the bit about the onions twice. You didn’t know that it could go on to that.',
       { do: { m: { stress: -2, heresy: 1 } } },
     ] }),
-  canon({ id: 'khan.canon.teio.steps', when: { all: [JAPAN, { calYear: 2005 }, { month: [3, 4, 5] }] }, title: PAPER, sub: 'Tracen',
+  canon({ id: 'khan.canon.teio.steps', when: { all: [JAPAN, { seen: 'khan.canon.teio.drum' }, { calYear: 2005 }, { month: [3, 4, 5] }] }, title: PAPER, sub: 'Tracen',
     beats: [
-      '~ TRACEN STUDENT COUNCIL: TOKAI TEIO STEPS DOWN',
+      '~ TOKAI TEIO STEPS DOWN FROM TRACEN STUDENT COUNCIL',
       'The new president’s called Kitasan Black. In her first week she’s found an agreement in the files about a drum, behind the gym, on Mondays and Thursdays.',
       'She’s sent you a card. She’d like to know if you do festivals.',
       { do: { m: { stress: -4 } } },
@@ -1372,7 +1380,7 @@ const TRAIN = [
     ] },
     { do: { bond: { caviar: 2 }, stats: { speed: 1 }, m: { stress: -4 } } },
   ] }),
-  friend('manowar', { who: 'manowar', sub: 'With Man O’ War', beats: [
+  friend('manowar', { who: 'manowar', sub: 'With Man O’ War', when: { notFlag: 'ppl_mowOut' }, beats: [
     { random: [
       ['Man O’ War trains with music on so loud that you can hear it from the other side of the track. You’ve started to run in time to it. It’s about a man named Ricky.'],
       ['manowar: Okay! Loser has to eat a worm!', 'You lose. You eat the worm. She’s screaming before it’s even in your mouth.', 'manowar: I was KIDDING! You were supposed to say NO!'],
@@ -1380,7 +1388,7 @@ const TRAIN = [
     ] },
     { do: { bond: { manowar: 2 }, stats: { strength: 1 }, m: { stress: -4 } } },
   ] }),
-  friend('konig', { who: 'konig', sub: 'With König', beats: [
+  friend('konig', { who: 'konig', sub: 'With König', when: { not: CAV }, beats: [
     { random: [
       ['König does two hundreds in the dark at half past four. You do them as well, one lane over. She doesn’t slow down for you, and you don’t ask her to. After the twentieth she hands you a towel.'],
       ['konig: Your left knee turns in.', 'player: Yes.', 'konig: Turn it out.', 'You do another. She nods. You both go back to pretending that you’re alone.'],
@@ -1422,14 +1430,14 @@ const konigLife = {
     { id: 'kpk.early', cooldown: 14, when: HALL, text: 'It was eight minutes to five. Please check your clock. K.' },
     { id: 'kpk.test', cooldown: 14, when: { all: [HALL, { not: CAV }, { met: 'caviar' }] }, text: 'Caviar has an examination tomorrow. Please play quietly. You may play as you like on Saturday. K.' },
     { id: 'kpk.door', once: true, when: { all: [HALL, { calYear: 2002 }] }, text: 'I have washed our door. I assume that it was meant kindly. K.' },
-    { id: 'kpk.won', cooldown: 6, weight: 16, when: { all: [PROG, { lastRace: { won: true, recent: 2 } }] }, text: 'You came from last again. It is inefficient. It was a very good race. K.' },
-    { id: 'kpk.ring', cooldown: 8, weight: 16, when: { all: [PROG, { flag: 'ppl_ring' }] }, text: 'Saturday at seven. He has been given a manager. I don’t trust the manager. K.' },
-    { id: 'kpk.cav', once: true, weight: 40, when: { all: [HALL, CAV, { flag: 'pushes', gte: 9 }] }, text: 'I am asking you to stop. I have not asked anyone for anything since I was a child. K.' },
+    { id: 'kpk.won', cooldown: 6, weight: 16, when: { all: [PROG, { not: CAV }, { lastRace: { won: true, recent: 2 } }] }, text: 'You came from last again. It is inefficient. It was a very good race. K.' },
+    { id: 'kpk.ring', once: true, weight: 16, when: { all: [PROG, { flag: 'ppl_ring' }, { not: CAV }] }, text: 'He has been given a manager. I don’t trust the manager. K.' },
+    { id: 'kpk.cav', once: true, weight: 40, when: { all: [HALL, CAV, { flag: 'pushes', gte: 9 }] }, text: 'I am asking you to stop. She cries in her sleep, and I don’t know what to do about it. K.' },
   ],
   goals: [
     { when: PROG, text: 'Sleep until half past four.' },
     { when: PROG, text: 'Move the drum. To another building.' },
-    { when: { all: [PROG, { flag: 'ppl_ring' }] }, text: 'Find out about the manager.' },
+    { when: { all: [PROG, { flag: 'ppl_ring' }, { not: CAV }] }, text: 'Find out about the manager.' },
     { when: { all: [PROG, { calYear: 2004 }] }, text: 'The Arc.' },
     { when: { all: [PROG, CAV] }, text: 'Walk Caviar to the phone.' },
   ],

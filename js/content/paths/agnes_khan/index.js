@@ -290,7 +290,7 @@ export default {
     },
     zange: {
       thorn: (game) => !!game.state.flags.zWithKhan && game.bond('zange').bond >= 40,
-      ready: { all: [{ bond: 'zange', gte: 60 }, { flag: 'zLearnedNo' }, { any: [{ flag: 'dormD' }, { flag: 'z_church' }] }, M.after(2004, 16), { not: { rstage: 'luft', gte: 3 } }] },
+      ready: { all: [{ bond: 'zange', gte: 60 }, { flag: 'zLearnedNo' }, { any: [{ flag: 'dormD' }, { flag: 'z_church' }, steppe] }, M.after(2004, 16), { not: { rstage: 'luft', gte: 3 } }] },
       yes: 'khan.zange.move.yes', no: 'khan.zange.move.no', cooldown: 6,
     },
   },
