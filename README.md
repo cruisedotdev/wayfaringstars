@@ -43,7 +43,9 @@ Underneath:
 | Path | Status |
 |---|---|
 | **Eureka Lüft** — *The Exiled Duchess* | Playable demo, 7 endings |
-| Zugzwang König, Man O' War, Agnes Flight, Black Caviar, Agnes Khan | Sealed (planned) |
+| **Zugzwang König** — *The New Age King of Europe* | Playable |
+| **Agnes Khan** — *Khanate of the Goddesses* | Playable, 11 endings |
+| Man O' War, Agnes Flight, Black Caviar | Sealed (planned) |
 
 ## Develop
 
