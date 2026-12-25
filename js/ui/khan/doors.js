@@ -146,6 +146,8 @@ export function doorsWidget(io, spec) {
     if (n.area === 'school' && w === 'in' && n.odd && !d.rang) { d.rang = true; setTimeout(() => { if (E.V.alive && !E.over && !d.mute) snd.play('chime', { v: 0.6, take: 1, far: 2600 }); }, 3200 + Math.random() * 6000); }
   };
 
+  // On some of the runs the town's chime plays once, a long way off, and it's the one from the walk home (milk.js). Nobody reads anything out after it.
+  let chime = Math.random() < 0.4 ? Math.floor(main.length * (0.3 + Math.random() * 0.45)) : 1e9;
   // ── over the top of it ──
   const todo = plan.nerves.filter((q) => q.at > from); let run = null; let quiet = 4;
   const START = {
@@ -181,7 +183,8 @@ export function doorsWidget(io, spec) {
     step(E, dt) {
       const { d, cam, cur } = E; const n = by[cur.id]; const busy = phone.state === 'on' || !!cur.busy; if (n) D.step(dt, n, busy || !!d.mute); O.step(dt); E.nerve.hold = busy || !!run;
       // The next one of them, once she's far enough along, and nothing else is going on.
-      quiet -= dt; if (run && !busy) orders(E, dt); if (n && todo.length && n.p >= todo[0].at && !busy && !run && !O.busy && quiet < 0 && cur.t > 1.5) { const q = todo.shift(); quiet = 5; START[q.what](E, q); }
+      quiet -= dt; if (n && n.p >= chime && !busy && !run && !d.mute && !n.odd && cur.t > 3) { chime = 1e9; snd.play('pachime', { v: 0.32, far: 650 }); }
+      if (run && !busy) orders(E, dt); if (n && todo.length && n.p >= todo[0].at && !busy && !run && !O.busy && quiet < 0 && cur.t > 1.5) { const q = todo.shift(); quiet = 5; START[q.what](E, q); }
       // The phone that's off the hook, and hers after she's dropped it.
       const p = ((n?.kind === 'phone' && phone.state === 'done') || n?.kind === 'off') && cur.at.phone; d.dial.set(p ? { v: clamp(0.9 / (0.6 + dist(cam, p.x, p.z) * 0.7), 0, 0.9), pan: panOf(bearing(cam, p.x, p.z)) } : { v: 0.0001 });
     },

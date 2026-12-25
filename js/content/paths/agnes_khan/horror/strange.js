@@ -33,7 +33,7 @@ export const STRANGE = [
       { fx: 'silence' },
       'There isn’t any milk left for the bowl.',
       'You can’t sleep, so you put your coat on over your pajamas, and you take five hundred yen out of the drawer.',
-      'The konbini’s open all night. It’s only four streets away.',
+      'The konbini’s open all night. It’s only two streets away.',
       { widget: 'milk', spec: { bot: () => null } },
       { fx: 'silence' },
       'You put the carton on the shelf, and you go to bed.',

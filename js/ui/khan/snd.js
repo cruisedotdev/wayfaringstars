@@ -181,6 +181,19 @@ const RECORDED = {
   tick: { file: 'hums', v: 0.8, takes: [[137.76, 8.2]], loop: [137.86, 145.86] },
   crowd: { file: 'crowd', v: 0.9, takes: [[0, 24.2]], loop: [0.1, 24.1] },
   night: { v: 0.9, takes: [[0, 29.2]], loop: [0.1, 29.1] },
+  // The twelfth pass (docs/khan/HORROR12.md): a town's loudspeakers, a train, a telephone, and what there is to hear outside at night.
+  pachime: { file: 'town', v: 0.8, takes: [[0, 8.8], [8.92, 8.9]] },
+  pavoice: { file: 'town', v: 0.8, takes: [[17.94, 8.6], [26.66, 8.6], [35.38, 8.6], [44.1, 8.6]] },
+  train: { file: 'town', v: 1, takes: [[52.82, 15.1]] },
+  phone: { file: 'town', v: 0.7, takes: [[68.04, 1.8], [69.96, 1.8]] },
+  frogs: { file: 'town2', v: 0.9, takes: [[0, 28.2]], loop: [0.1, 28.1] },
+  canal: { file: 'town2', v: 0.8, takes: [[28.32, 12.2]], loop: [28.42, 40.42] },
+  crossing: { file: 'town2', v: 0.8, takes: [[40.64, 8.26]], loop: [40.74, 48.8] },
+  van: { file: 'town2', v: 0.9, takes: [[49.02, 10]], loop: [49.12, 58.92] },
+  idle: { file: 'town2', v: 0.9, takes: [[59.14, 8.2]], loop: [59.24, 67.24] },
+  whir: { file: 'town2', v: 0.7, takes: [[67.46, 6.24]], loop: [67.56, 73.6] },
+  ramp: { file: 'town2', v: 0.9, takes: [[73.82, 16.2]], loop: [73.92, 89.92] },
+  ballast: { file: 'town2', v: 0.7, takes: [[90.14, 6.01]], loop: [90.24, 96.05] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {
