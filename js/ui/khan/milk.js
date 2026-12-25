@@ -138,12 +138,16 @@ const SPOTS = [
   ['The phone in the booth by the playground starts to ring when you’ve nearly gone past it. It stops when you go up to it.', 'WALK', 'phone'],
   ['There’s a car in the parking lot with its engine running and all of its doors open. When you look back they’re shut.', 'WALK', 'idle'],
   ['The alley gets so narrow that you have to go through the last of it sideways. Somebody’s television is on behind one of the windows. It goes off when you’re next to it.', 'WALK', 'floor'],
+  // What can go off next to her (fright.js). It's there first, and then, about half of the time, there's the other page.
+  ['There’s a bowl in front of somebody’s gate, and a chain that goes under it. Something’s pulling on the chain from the other side.', 'WALK', 'dogchain', ['Something runs into the gate when you’re right next to it, and it barks at you until you’ve turned the corner. You can’t see it.', 'WALK', 'dog']],
+  ['There’s something wrong with the drinks machine on this street. It buzzes, and its light keeps going down.', 'WALK', 'vend', ['You’ve just gone past it when a can falls down inside of it. It makes you jump.', 'WALK', 'candrop']],
+  ['The barrier’s up at the railroad crossing, and it’s dark along the line both ways.', 'WALK', 'floor', ['You’re in the middle of the tracks when the bell starts, right next to you. You hurry, and the barriers come down behind you. Then there’s a train, so close that you can feel it on your back. All of the lights are on in it, and all of the seats are empty.', 'WALK', 'crossing']],
 ];
 export function milkText(io, spec = {}) {
   return new Promise((resolve) => {
-    const rand = spec.rand || Math.random; const parked = rand() < 0.5; const [a, b, c] = mixed(rand, SPOTS.filter((p) => !parked || p[2] !== 'idle')); const P = PAGES; const pages = [P.gate, P.there, P.shop, P.pay, P.first, a, P.poster, P.shop1, P.coat, P.floors, b, ...(parked ? [P.van] : []), P.milk, gentle() ? P.open : P.shut, P.doors, P.shop2, P.lights, c, ...(gentle() ? [] : [P.four]), P.street, P.home]; let n = 0;
+    const rand = spec.rand || Math.random; const parked = rand() < 0.5; const rails = rand() < 0.5; const loud = new Set(); const [a, b, c] = mixed(rand, SPOTS.filter((p) => (!parked || p[2] !== 'idle') && (p[2] === 'crossing' ? rails : p[3]?.[2] === 'crossing' ? !rails : true))).slice(0, 3).map((p) => { if (!p[3] || loud.size > 1 || rand() < 0.5) return [p]; loud.add(p[3]); return [p, p[3]]; }); const P = PAGES; const pages = [P.gate, P.there, P.shop, P.pay, P.first, ...a, P.poster, P.shop1, P.coat, P.floors, ...b, ...(parked ? [P.van] : []), P.milk, gentle() ? P.open : P.shut, P.doors, P.shop2, P.lights, ...c, ...(gentle() ? [] : [P.four]), P.street, P.home]; let n = 0;
     const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); root.append(win('THREE IN THE MORNING', [say, acts])); drone.set(null, 2); const bed = snd.loop('night', { v: 0.2 });
-    const show = () => { const p = pages[n]; if (!p) { bed?.stop(0.6); clear(io.stage); resolve(null); return; } clear(say); clear(acts); snd.play(p[2], { v: 0.7 }); say.append(h('p', p[0])); acts.append(btn(p[1], () => { n += 1; if (p === P.shop) snd.play('fridgedoor', { v: 0.7 }); show(); }, { cls: 'pixel' })); };
+    const show = () => { const p = pages[n]; if (!p) { bed?.stop(0.6); clear(io.stage); resolve(null); return; } clear(say); clear(acts); snd.play(p[2], { v: loud.has(p) && gentle() ? 0.2 : 0.7 }); say.append(h('p', p[0])); acts.append(btn(p[1], () => { n += 1; if (p === P.shop) snd.play('fridgedoor', { v: 0.7 }); show(); }, { cls: 'pixel' })); };
     show();
   });
 }

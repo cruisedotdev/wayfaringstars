@@ -25,7 +25,7 @@ export function had(what) {
   const walk = Object.keys(WALKS).find((k) => WALKS[k].includes(what)); const all = read(); const was = (all[walk] || []).filter((k) => k !== what); all[walk] = was.length >= WALKS[walk].length - 1 ? [what] : [...was, what];
   own = all; if (testing()) return; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* it'll be new again next time */ }
 }
-export const ready = (E, secs = 70) => E.t - (E.fright ?? -999) > secs && E.t - (E.alarm ?? -999) > 120;
+export const ready = (E, secs = 40) => E.t - (E.fright ?? -999) > secs && E.t - (E.alarm ?? -999) > 120;
 export function bang(E, what, name, x, z, { v = 1, take, kick = null, scare = 1, at = 0, rate = 1 } = {}) {
   const soft = gentle(); E.fright = E.t; had(what); const d = dist(E.cam, x, z); if (name) snd.play(name, { v: v * (soft ? 0.22 : 1), take, rate, pan: panOf(bearing(E.cam, x, z)) * clamp(d / 3, 0, 1) });
   if (window.WFS?.test) (window.WFS.bangs ||= []).push([what, +E.t.toFixed(1)]); if (soft) return; const hit = () => { if (!E.V.alive || E.over) return; const e = bearing(E.cam, x, z) > 0 ? -1 : 1; if (kick) E.V.body.kick({ ...kick, roll: e * (kick.roll || 0) }); E.V.body.scare(scare); }; if (at) setTimeout(hit, at * 1000); else hit();

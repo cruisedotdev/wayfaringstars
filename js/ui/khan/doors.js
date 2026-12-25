@@ -235,6 +235,11 @@ const T = {
   scrape: { say: ['It’s a classroom. You’re nearly at the other door when you hear a chair move. The one that you’ve just gone past is out in the way.'], go: 'GO OUT AT THE FRONT', on: 'scrape' },
   nurse: { say: ['It’s the nurse’s office. Both of the beds are made.'], go: 'KEEP GOING' },
   music: { say: ['It’s the music room, and the piano’s open. All of the pictures on the wall are empty.'], go: 'KEEP GOING' },
+  // What can go off behind her (fright.js). The second one of each of them only comes about half of the time.
+  piano: { say: ['It’s the music room, and the piano’s open. There’s a thin stick holding the lid up, and it’s slipping.'], go: 'KEEP GOING', then: 'piano2' },
+  piano2: { say: ['You’re nearly at the other door when the lid slams shut behind you. You can hear the strings for a while.'], go: 'KEEP GOING', on: 'pianolid', bang: true },
+  locker: { say: ['There are lockers down both sides, and one of them’s rattling. It stops when you get close to it.'], go: 'KEEP GOING', on: 'lockrattle', then: 'locker2' },
+  locker2: { say: ['You’re a few steps past it when its door bangs open. There’s only a ball in there, and it rolls out onto the floor.'], go: 'KEEP GOING', on: 'lockbang', bang: true },
   gym: { say: ['It’s the gym, and it’s dark. It takes you a long time to walk across it.'], go: 'WALK ACROSS' },
   greenhouse: { say: ['You open the door, and you’re in the greenhouse. Everything in the pots is dead.'], go: 'OPEN THE OTHER DOOR', on: 'frozen' },
   yard: { say: ['You’re in the middle of the school, with snow on the ground and windows on all four sides. There are fifty of them, and there isn’t a light on in any of them.'], go: 'KEEP WALKING', on: 'snow' },
@@ -264,7 +269,7 @@ const T = {
 };
 const NUM = ['three', 'five', 'eight', 'eleven', 'fourteen', 'nineteen', 'twenty-two', 'thirty'];
 const some = (n, l) => { const q = [...l]; const o = []; while (o.length < n && q.length) o.push(q.splice(Math.floor(Math.random() * q.length), 1)[0]); return o; };
-const words = () => { const rest = ['hall', 'hall', 'shoes', 'gates', ...some(4, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(3, ['room', 'scrape', 'nurse', 'music', 'gym', 'passage']), ...some(2, ['greenhouse', 'yard', 'roof']), ...some(2, ['pool', 'lamps', 'vast', 'carry']), ...some(3, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); mid.splice(2 + Math.floor(Math.random() * 4), 0, 'phone', 'off'); return ['start', ...mid, 'home', 'lefts', 'crowd', 'out', 'burnt']; };
+const words = () => { const loud = ['piano', 'locker'].filter(() => Math.random() < 0.6); const rest = [...loud, 'hall', 'hall', 'shoes', 'gates', ...some(4, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(3, ['room', 'scrape', 'nurse', ...(loud.includes('piano') ? [] : ['music']), 'gym', 'passage']), ...some(2, ['greenhouse', 'yard', 'roof']), ...some(2, ['pool', 'lamps', 'vast', 'carry']), ...some(3, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); mid.splice(2 + Math.floor(Math.random() * 4), 0, 'phone', 'off'); return ['start', ...mid.flatMap((k) => (T[k].then && Math.random() < 0.5 ? [k, T[k].then] : [k])), 'home', 'lefts', 'crowd', 'out', 'burnt']; };
 
 export function doorsText(io, spec = {}) {
   return new Promise((resolve) => {
@@ -279,7 +284,7 @@ export function doorsText(io, spec = {}) {
     };
     const show = () => {
       if (n === cut) { bed?.stop(0.3); clear(io.stage); resolve({ part: 1, words: list, at: n, mem }); return; }
-      const t = T[list[n]]; if (!t) { bed?.stop(0.3); clear(io.stage); resolve({ mem }); return; } clear(say); clear(acts); if (t.cut) bed?.stop(0.05); snd.play(t.on || 'floor', { v: 0.7 });
+      const t = T[list[n]]; if (!t) { bed?.stop(0.3); clear(io.stage); resolve({ mem }); return; } clear(say); clear(acts); if (t.cut) bed?.stop(0.05); snd.play(t.on || 'floor', { v: t.bang && gentle() ? 0.2 : 0.7 });
       const as = t.as && !(t.as === SAYS.tired && told) ? t.as : []; if (t.as === SAYS.tired) told = true; put(...(typeof t.say === 'function' ? t.say() : t.say)); say.append(...as.map(flatWhisper));
       if (t.call && !call) { snd.play('bells', { v: 0.6 }); button('PICK IT UP', talk); }
       if (t.no) button(t.no[0], (b) => { put(t.no[1]); snd.play('floor'); b.remove(); });
