@@ -27,6 +27,7 @@ import { stage } from './nights.js';
 import { mat4 } from './gl.js';
 import { whispers } from './whisper.js';
 import { load, standing } from './glass.js';
+import { net } from './net.js';
 import { wrap, clamp, ease, bearing, dist, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, free, hush, loud } from './view.js';
 
 // ── where one thing is from another: { x, y, z, ry } ──
@@ -122,13 +123,15 @@ export function maze(io, spec, M) {
     // What's through each of the ways out of the one she's in, and then through theirs, one of them each frame.
     const plan = () => { todo.length = 0; for (const p in cur.next) if (cur.next[p] && !cur.links[p]) todo.push([cur, p]); for (const p in cur.links) { const s = cur.links[p].seg; for (const q in s.next) if (s.next[q] && !s.links[q] && !s.ports[q].door) todo.push([s, q]); } };
     const build = () => { while (todo.length) { const [s, p] = todo.shift(); if (s.links[p] || !s.next[p] || !all.has(s)) continue; const [id, q] = [].concat(s.next[p]); const o = E.make(id); all.add(o); const D = s.ports[p].door; if (D?.lost) D.locked = D.lost = false; E.link(s, p, o, q || 'in'); if (s === cur) for (const r in o.next) if (o.next[r] && !o.links[r] && !o.ports[r].door) todo.push([o, r]); return; } };
-    const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; s.came = from; prune(); rewall(); plan(); if (!s.people.length) hush(99); s.enter?.(E, from); };
+    const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; s.came = from; prune(); rewall(); plan(); inside.enter(s); if (!s.people.length) hush(99); s.enter?.(E, from); };
 
     // ── walking from one into the next ──
     const walk = feet(cam, P, { speed: M.speed || 1.75, v: () => 0.32 * (cur.steps ?? 1), eye: (x, z) => cur.eye?.(x, z) ?? 1.5, sound: (x, z, foot) => { const s = typeof cur.sound === 'function' ? cur.sound(x, z) : cur.sound || 'floor'; return M.barefoot && foot && s !== 'snow' ? 'bare' : s; } });
     // Her eyes stay on the same side of a way through as the rest of her, or there'd be nothing for them to see.
     V.body.keep = (eye) => { for (const p in cur.ports) { const a = cur.ports[p]; const [c, s] = [Math.cos(a.ry), Math.sin(a.ry)]; const side = (o) => s * (o.x - a.x) + c * (o.z - a.z); const off = (o) => Math.abs(c * (o.x - a.x) - s * (o.z - a.z)); if (side(cam) > 0.6 || side(cam) < -0.1 || off(cam) > a.w / 2 + 0.4) continue; const d = 0.004 - side(eye); if (d > 0) { eye.x += s * d; eye.z += c * d; } } };
     const cross = () => { for (const p in cur.links) { const a = cur.ports[p]; const at = join(back(a), { x: cam.x, z: cam.z, ry: 0 }); if (at.z >= -0.001 || Math.abs(at.x) > a.w / 2 + 0.1 || at.z < -1.5) continue; const { seg, port } = cur.links[p]; const T = against(a, seg.ports[port]); const q = join(back(T), { x: cam.x, y: cam.y, z: cam.z, ry: 0 }); cam.x = q.x; cam.y = q.y; cam.z = q.z; cam.yaw = wrap(cam.yaw + T.ry); V.body.turned(T.ry); const was = cur; was.leave?.(E, p); enter(seg, port); return; } };
+    // If the room's ever changed in a way that leaves her on the wrong side of a wall, she blinks, and she's back in it.
+    const inside = net(cam); const caught = () => { const p = inside.check(cur, E.t); if (!p) return; cam.x = p[0]; cam.z = p[1]; walk.stop(); root.classList.add('k3-black', 'k3-now'); setTimeout(() => { if (!over) root.classList.remove('k3-black', 'k3-now'); }, 130); if (window.WFS?.test) (window.WFS.caught ||= []).push([cur.id, +E.t.toFixed(1), ...p.map((v) => +v.toFixed(2))]); };
     // Doors open when she gets to them, and they're shut again when she isn't looking. `locked`: not this one, and she tries it once.
     const doors = (dt) => { const block = []; for (const p in cur.ports) { const a = cur.ports[p]; const D = a.door; if (!D) { if (!cur.links[p]) block.push(a); continue; }
       const d = dist(cam, a.x, a.z); const b = Math.abs(bearing(cam, a.x, a.z)); if (!D.open && !D.locked && !D.shy && cur.links[p] && d < (D.reach || (D.slide ? 1.7 : 1.4)) && b < 1) E.unlatch(D, cur.scale);
@@ -185,7 +188,7 @@ export function maze(io, spec, M) {
       if (over) { G.frame(scene, now); return; }
       if (E.held) { E.held(dt, now); return; } // somebody else is doing the picture (doors.js)
       E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); swing(dt); const shown = look(); air(dt);
-      for (const s of shown) s.live?.(E, dt, now); cur.step?.(E, dt, now); M.step?.(E, dt, now); W.step(now);
+      for (const s of shown) s.live?.(E, dt, now); cur.step?.(E, dt, now); M.step?.(E, dt, now); caught(); W.step(now);
       scene.hand = cur.hand ? { x: cam.x - Math.cos(cam.yaw) * 0.4 + Math.sin(cam.yaw) * 0.2, y: 1.08, z: cam.z - Math.sin(cam.yaw) * 0.4 - Math.cos(cam.yaw) * 0.2, i: cur.hand } : null;
       G.frame(scene, now);
     });

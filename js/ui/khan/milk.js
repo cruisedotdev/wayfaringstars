@@ -38,10 +38,12 @@ export const there = () => plan([dorm({}), street(FIRST), street(SECOND), konbin
 // F: something's in her way. O: a street that doesn't make sense, and R is one that won't stay the same. For the first minute there's nothing wrong with any of it.
 const WAYS = { 2: 'SPGPCKFPCPKGOPOGR', 3: 'SPGCKPFGKCPOKGOPR', soft: 'SPSKGCPKSOGPS' };
 export function milkRoute(rand = Math.random, { loops = null, soft = false, places = null, odd = null, parked = null } = {}) {
-  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const order = [...(soft ? WAYS.soft : WAYS[times] || WAYS[2])]; const many = order.filter((q) => q === 'P').length; const left = places || mixed(rand, Object.keys(PLACES));
-  if (!places) { const swap = (a, b) => { [left[a], left[b]] = [left[b], left[a]]; }; const l = left.indexOf('lot'); if (l >= many && rand() < 0.4) swap(l, many - 1); const at = left.indexOf('roadwork'); if (at > 1 && at < 6) swap(at, Math.floor(rand() * 2)); }
+  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const order = [...(soft ? WAYS.soft : WAYS[times] || WAYS[2])]; const many = order.filter((q) => q === 'P').length; let left = null;
+  // Some of them don't fit next to each other whichever way she turns, so now and then they're dealt out again.
+  const deal = () => { left = places || mixed(rand, Object.keys(PLACES)); if (places) return; const swap = (a, b) => { [left[a], left[b]] = [left[b], left[a]]; }; const l = left.indexOf('lot'); if (l >= many && rand() < 0.4) swap(l, many - 1); const at = left.indexOf('roadwork'); if (at > 1 && at < 6) swap(at, Math.floor(rand() * 2)); };
   const nobody = Math.floor(rand() * times); // the one with the door that opens for nobody
-  for (let n = 0; n < 240; n++) {
+  for (let n = 0; n < 3000; n++) {
+    if (n % 60 === 0) deal();
     // It always turns the one way and then the other, so it never comes back to where it's been.
     let way = 0; const flipped = rand() < 0.5; const turn = () => { way ^= 1; return (way === 1) === flipped ? 'left' : 'right'; }; const list = [konbini({ start: true }), flip(street(SECOND))]; const back = []; let had = null; let lone = 0; const seed = () => int(rand, 1, 9e5); const next = { P: 0, G: 0, C: 0, F: 0, O: 0 };
     const small = mixed(rand, ['pole', 'window', 'mirror']); const big = mixed(rand, ['mirrored', 'higher']); const curves = mixed(rand, Object.keys(CURVES)); const faces = mixed(rand, FACES); const odds = odd || mixed(rand, Object.keys(ODD)); let work = -9; let board = false;
