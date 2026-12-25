@@ -146,6 +146,13 @@ export function maze(io, spec, M) {
       const B = V.body.off; const m = calm ? 0 : 1; const x = hand.at[0] * clamp(V.cv.width / Math.max(1, V.cv.height) / 1.15, 0.4, 1) + m * (hand.x - B.r * 0.9 + 0.004 * Math.sin(hand.t * 0.83)); const y = hand.at[1] - (1 - ease(hand.up)) * 0.3 + m * (hand.y - B.u * 0.8 + 0.009 * Math.sin(hand.t * 1.55)); const to = mat4.mul(new Float32Array([...r, 0, ...u, 0, ...z, 0, eye.x, eye.y, eye.z, 1]), mat4.at(x * CLOSE, y * CLOSE, hand.at[2] * CLOSE, hand.ry + m * (0.05 * Math.sin(hand.t * 0.61) - hand.x * 2), hand.rx + m * 0.02 * Math.sin(hand.t * 1.1), m * hand.x, hand.k * CLOSE));
       for (const it of hand.items) { it.m = to; items.push(it); }
     };
+    // There's only room for five. In a piece with a lot of lamps (even), one that isn't near enough any more fades out before somebody else gets its place.
+    const lamps = new Map(); let lampT = 0; const shared = (l) => {
+      const dt = clamp(E.t - lampT, 0, 0.1); lampT = E.t; const now = new Map(l.map((q) => [q.key, q])); const first = !lamps.size; for (const k of lamps.keys()) if (!now.has(k)) lamps.delete(k);
+      const best = [...l].sort((a, b) => (a.d - (lamps.has(a.key) ? 3 : 0)) - (b.d - (lamps.has(b.key) ? 3 : 0))).slice(0, 5); const quick = best.some((q) => q.pri && !lamps.has(q.key)) ? 7 : 2.6;
+      for (const [k, w] of lamps) { const to = best.includes(now.get(k)); const v = clamp(w + (to ? 3 : -quick) * dt, 0, 1); if (!to && v <= 0) lamps.delete(k); else lamps.set(k, v); }
+      for (const q of best) if (!lamps.has(q.key) && lamps.size < 5) lamps.set(q.key, first ? 1 : 0.001); return [...lamps].map(([k, w]) => { const q = now.get(k); return { ...q, i: q.i * ease(w) }; });
+    };
     const look = () => {
       scene.twist = cur.twist?.(E) || null;
       const eye = V.body.pose(); const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
@@ -154,10 +161,10 @@ export function maze(io, spec, M) {
         for (const it of s.items) { if (it.on === false || it.away) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; const on = deep || it.leaf === s.ports[came]; it.place(on ? D.k : 0, on ? D.turn : 0); }
           const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; items.push(it); if (it.hand) { it.hand.clip = it.clip; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
-        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && l.i > 0) lights.push({ ...l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); }
+        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); }
         if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port); } }
       };
-      visit(cur, HERE, [0, 0, 1, 1], 3, null); inHand(eye, items); scene.items = items; scene.lights = lights.sort((a, b) => a.d - b.d).slice(0, 5); env.sky = sky; return shown;
+      visit(cur, HERE, [0, 0, 1, 1], 3, null); inHand(eye, items); scene.items = items; lights.sort((a, b) => a.d - b.d); scene.lights = cur.even ? shared(lights) : lights.slice(0, 5); env.sky = sky; return shown;
     };
     const air = (dt) => { const k = env.amb == null ? 1 : 1 - Math.exp(-dt * 2.2); for (const n of ['amb', 'fogK', 'fogC', 'fogS']) { const to = (cur.env[n] ?? 0) * (n === 'amb' ? E.mood.amb : E.mood.fog); env[n] = (env[n] ?? to) + (to - (env[n] ?? to)) * k; } env.snow = cur.env.snow || 0; };
 

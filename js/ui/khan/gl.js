@@ -141,16 +141,19 @@ else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;
  if(warp>.5){float e=W0.x*(smoothstep(W0.z,W0.w,-w.z)-W1.x);w.xy=rot(w.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);N.xy=rot(N.xy,e);}}
 q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;gl_Position=vp*vec4(w,1.);}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark;
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];uniform float Q[${NL}];uniform vec4 D[${NL}];
 // A lamp that only shines one way (l.dir): how much of it gets here. k: from here to the lamp.
 float beam(vec4 q,vec3 k){return q.w<-1.5?1.:smoothstep(q.w,q.w+.16,dot(-k,q.xyz));}
 float scat(vec3 a,vec3 v,float d,float soft){vec3 k=a-eye;float b=dot(k,v);float h=sqrt(max(dot(k,k)-b*b,0.)+soft);return (atan((d-b)/h)+atan(b/h))/h;}
+// What's a long way off isn't lit by anything, and it's still a little bit lighter than the sky (env.base). Only what's higher than a wall, and nothing that's near.
+float faint(float d){vec3 n=abs(normalize(N));return base*(.62*n.x+n.z+.8*n.y)*smoothstep(1.7,5.,w.y)*(lone>.5?smoothstep(6.,20.,d):smoothstep(20.,44.,d))*(1.-smoothstep(88.,129.,d));}
 void main(){
  if(w.z<cut)discard;
  if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
+ if(lone>.5){gl_FragColor=vec4(vec3(sh>2.?(sh-2.)*gain*(1.-smoothstep(84.,127.,d)):faint(d)*sh),0.);return;}
  vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
  float a=T.r*sh;
  if(bump>0.){vec3 h0=hand-w;vec2 e=normalize(h0.xz+vec2(.001))*.0035;float k=T.r-texture2D(tex,q+e).r;float k2=texture2D(nz,q*.9).r-texture2D(nz,q*.9+e*3.).r;float big=texture2D(nz,q*.31).r;a=sh*(.5+.55*big+k*bump*3.2+k2*7.+(T.r-.66)*.6);}
@@ -181,7 +184,8 @@ void main(){
  for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;float e=length(L[i].xyz-eye);S+=C[i]*L[i].w*fogS*(.35/K[i])*exp(-e*fogK*.55)*scat(L[i].xyz,V,d,.05)*(.6+.6*f1)*(D[i].w<-1.5?1.:.1*pow(max(0.,dot(D[i].xyz,-V)),6.));}
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
- gl_FragColor=vec4((c*vis+S)*out1,vis>.34&&out1>.3&&mode<3.5?.1+id*.8:0.);}`;
+ c=(c*vis+S)*out1;if(base>0.&&mode<3.5)c=max(c,vec3(faint(d)));
+ gl_FragColor=vec4(c,vis>.34&&out1>.3&&mode<3.5?.1+id*.8:0.);}`;
 // Snow in the air: every flake falls in a box that goes along with her.
 const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye;uniform float t,px;varying float d;
 void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
@@ -330,7 +334,7 @@ export function create3d(canvas, textures) {
     gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i + flash); gl.uniform1f(u.amb, env.amb + flash * 0.04);
     gl.uniform1f(u.fogK, env.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.t, t);
     lv.fill(0); let also = 0; lq.fill(0); ld.fill(-2); (sc.lights || []).filter((l) => l.i > 0).slice(0, NL).forEach((l, i) => { lv.set([l.x, l.y, l.z, l.i], i * 4); lc.set(l.c || [1, 1, 1], i * 3); lk[i] = l.k || 0.35; if (l.on) { lq[i] = l.on; also = 1; } if (l.dir) ld.set(l.dir, i * 4); });
-    gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk); gl.uniform1fv(u.Q, lq); gl.uniform4fv(u.D, ld); gl.uniform1f(u.also, also); gl.uniform1f(u.dark, env.dark || 0);
+    gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk); gl.uniform1fv(u.Q, lq); gl.uniform4fv(u.D, ld); gl.uniform1f(u.also, also); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.base, env.base || 0);
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
     const tw = sc.twist; const ps = sides(vp); let bound = null; let bent = -1; let tex = null; G.count = { drawn: 0, all: 0, tris: 0 };
@@ -339,7 +343,7 @@ export function create3d(canvas, textures) {
       const K = it.track; const w = K ? 2 : tw && it !== sky && !it.flat ? 1 : 0; if (w !== bent) { gl.uniform1f(u.warp, w); bent = w; if (w === 1) { gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, 0, 0, 0); } } if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); gl.uniform4f(u.W2, K.tail || 0, K.slide || 0, K.close || 0, 0); }
       const q = it.clip; if (q) { const x = Math.floor(q[0] * T.w); const y = Math.floor(q[1] * T.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(0, Math.ceil(q[2] * T.w) - x), Math.max(0, Math.ceil(q[3] * T.h) - y)); }
       if (bound !== it.vb) { gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr(); bound = it.vb; }
-      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6);
+      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0);
       for (const b of it.batches) { if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };

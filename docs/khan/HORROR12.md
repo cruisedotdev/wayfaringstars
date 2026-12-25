@@ -19,7 +19,7 @@ It wins over HORROR11.md and everything before it. Don't ask about §2 again.
 - What else shows it: posters (a black rectangle where the girl would be), windows that light up as she goes past and stay lit, and front doors and gates that are all open a little. There's never anybody. The only black rectangle is the one on the posters.
 - She stays out of the light of a slow car, two or three times at the most. It rolls by with its headlights on and there's nobody behind the wheel. If it finds her nothing attacks her, but everything goes quiet, and the next announcement says where she was. She can't lose.
 - The way there is short and normal: two streets, about 35 seconds. On the way home the streets are new every time, and the konbini turns up two or three times where home ought to be. 5 to 6 minutes for all of it, and something new every 15 to 25 seconds.
-- Places, some of them on each run: a railroad crossing, road work with a mechanical dummy, an apartment block, an underpass, a path along a canal with frogs, a small park with a phone booth, a parking lot, and an alley that gets narrower.
+- Places, some of them on each run: a railroad crossing, road work with a mechanical dummy (it's a board now, §6), an apartment block, an underpass, a path along a canal with frogs, a small park with a phone booth, a parking lot, and an alley that gets narrower.
 - The konbini, when she's back there: posters all over the inside of the glass, and the door won't stop opening for nobody.
 - The sky's black, and the streets are about as bright as they were.
 - The end: it's the dormitory. The chime plays one last time, she whispers that they've found her, the frogs start again, and she goes in.
@@ -45,14 +45,14 @@ Turned down: the race going over her head, her number on every peg, a first aid 
 - The van comes around the corner behind her and it never runs her over. It stops and waits until she's out of the way. Its lights have to be on her for about a second before it counts. Being behind the truck, in a gateway, in somebody's parking space or around the corner is enough.
 - When it finds her it stops for three seconds, and there isn't any sound at all for a while. Then it drives on.
 - The windows only come on behind her, once she's gone past the house.
-- The dummy from the road work is on another street later. It isn't waving there, and it's turned toward her when she looks back.
+- The board from the road work is on another street later, and there's only the helmet on it there (§6).
 - The frogs get quieter the whole way home, and they're back when she's been found.
 - Gentler horror: two returns, one van, three places, and it doesn't go quiet when the van finds her.
 - The version in words has the same story, and three of the eight places by chance.
 
 **What happens in the eight places**
 - Railroad crossing: the bell starts, the barrier comes down in front of her, and she waits. Either there's a train with its lights on and nobody in it, and then there's an umbrella on the other side, or the barrier goes up and there wasn't any train.
-- Road work: half of the street's dug up, and the dummy waves her past the hole.
+- Road work: half of the street's dug up, and there's a board in front of the hole (§6).
 - Apartment block: every time she looks up there's one more door standing open. If she looks at all four and looks away, only the bottom one's still open.
 - Underpass: her steps come back late, and there are two more when she stops. There are lamps in there that don't work, and they're on in the puddle.
 - Canal: the frogs go quiet around her, and later there's another quiet spot behind her. The chain across the bridge is unhooked when she looks back.
@@ -97,3 +97,28 @@ The dormitory's gate doesn't open until "They found her" has come up, so she can
 - `28-horror-night-11`: race day
 - `28-horror-night-08`: the left turn is the evening before
 - `35-horror-hallway`: the chime's only in some of the runs
+
+## 6. After Soup's first look (Dec 25)
+What Soup said:
+- "I can still see alot of parts load in as i walk to them above walls and such in the milk section."
+- "Remove the mannequins at work that wave and look at you. Maybe make them detailed geometry posterboards? hard to do people/humanoids here. Be very careful with this."
+- "Have the car that patrols be much more detailed and fleshed out. Extremely realistic turning and movement, speakers, etc."
+- "MAke there be primitive background buildings i can somewhat make out as well, for atmosphere."
+- "Missing grass in the academy part. ALso make the academy dorm building much bigger."
+
+What Claude decided:
+- **Loading:** streets were switched on by how many streets away they were, and they curl back on themselves, so one could turn on right behind a wall. It goes by distance now. A street's finished long before she could see it, and it's put there all at once at 49 meters, where it's too dark to see. Until then there's a rough shape in its place. Lamps fade in and out instead of jumping.
+- **The rest of the town** (`far.js`): houses, apartment blocks, pylons, a chimney or a water tower. All of it's there from the start, and it's the same town on the way there and on the way home. It's only a little lighter than the sky, and it's the only thing that can be seen without any light on it.
+- When everybody's told to put their lights on, windows come on over there, too. Some of the blocks have an empty billboard on the roof, and after the halfway point there's a black rectangle on it. Neither of them ever changes while she's looking at it.
+- **The board:** it doesn't move. There's a helmet on it, and a black rectangle under the helmet where the worker ought to be. When she looks back, there's only the helmet. Two streets later it's standing in a street where nobody's working on anything. With gentler horror on it stays the same.
+- **The van** (`van.js`): it's got a real shape now, with gaps between its panels, windows you can see through, four loudspeakers on the roof with their cables going in at the door, two empty seats, a microphone hanging from the dashboard, and a steering wheel that turns by itself. The front wheels steer and the back ones follow, so it swings out before a corner. It slows down first, leans, dips when it brakes, and uses its blinkers. Now and then it stops at somebody's gate.
+- It waits at the end of the last street that it fits into. If she keeps hiding next to it for 13 seconds, it turns its lights and its engine off, and it can't find her then. It's only ever gone when she isn't looking.
+- **The dormitory** (`academy.js`): five floors and 43 meters wide, and it used to be three and 25. There's an entrance hall with shoe lockers that you can see into, open corridors, and lit stairwells. There's grass from wall to wall, a path, hedges, trees, and a bicycle rack. Nobody's in any of the windows, and all of them are dark.
+
+What was measured: on the old code up to 130,000 of the picture's 230,000 dots changed at once when a street came on. With the new code, on one whole way home and parts of seven others, it's never more than about 1,400. The biggest ones on the finished code are doors that are supposed to open. The way home is 440 to 580 meters, the way it was.
+
+What nobody's checked:
+- Nobody's listened to the van. Its engine is the recording from before, and one of it standing still.
+- All of the frame times are from a browser without a graphics card, so they don't say how it runs on Soup's computer. There's a lot more in the picture than there was before.
+- The way there takes about a second longer to load.
+

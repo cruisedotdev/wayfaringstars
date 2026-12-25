@@ -4,7 +4,9 @@
 //   town(G, { list, rand, look, on }, E)     list: what's in it, in order, each one made by a planner (street() here, the others in ends.js and spots*.js)
 //
 // First everything's only planned: where each place goes, and which ground is whose. A house gets its lot only if nobody else has got that ground, so
-// nothing can be inside of anything else. Then it's built, a little in each frame, four places ahead of her, and what's a long way behind her is thrown away.
+// nothing can be inside of anything else. Then it's built, a little in each frame, whatever's nearest first, and what's a long way off is thrown away.
+// How far away it is decides that, and not how many places: the streets turn back on themselves. It's built before it's NEAR, and it's put there all at once at
+// SEEN, where it's too dark for her to see it. Until then there's something rough in its place (far.js), and so is the rest of the town.
 // The light's painted on when it's built, with the shadows (paint). Only what moves is a real light: the van, and a window when it comes on.
 //
 // ── what a place is ──
@@ -31,12 +33,13 @@ import { textures } from './places.js';
 import { make as careful } from './stands.js';
 import * as K from './street.js';
 import { LOTS, blank, poster } from './lots.js';
+import { skyline, rough as plain } from './far.js';
 import { join, back, against } from './maze.js';
 import { snd } from './snd.js';
 import { clamp, ease, bearing, dist, panOf } from './view.js';
 
-export const W = K.W; export const SQ = 2 * W; export const FAR = 46; const PI = Math.PI;
-const AMB = 0.03; const NIGHT = { amb: AMB, fogK: 0.012, fogC: 0, fogS: 0.012, snow: 0 };
+export const W = K.W; export const SQ = 2 * W; export const FAR = 46; const SEEN = FAR + 3; const NEAR = 84; const LOST = 112; const AHEAD = 6; const PI = Math.PI;
+const AMB = 0.03; const NIGHT = { amb: AMB, fogK: 0.012, fogC: 0, fogS: 0.012, snow: 0 }; export const BASE = 0.135; // how light the sky is behind what's far away
 const LAMP = { i: 2.2, k: 0.058 };
 export { K, seeded, poster };
 
@@ -95,7 +98,7 @@ export const turned = (N, turn) => (turn ? { x: (turn === 'left' ? -1 : 1) * W, 
 // Both of its edges, and the end of it.
 export const edges = (N, turn, z0 = 0) => { const open = N + (turn ? SQ : 0); const f = (s, z1) => ({ x: s * W, z: (z0 + z1) / 2, ry: -s * PI / 2, l: z0 - z1 }); return [f(-1, turn === 'left' ? open : N), f(1, turn === 'right' ? open : N), ...(turn ? [{ x: 0, z: N, ry: 0, l: SQ, end: true }] : [])]; };
 export function* road(B, m, N, turn, { z0 = 0, r = B.r } = {}) {
-  m.quad('asphalt', [-W, 0, z0], [W, 0, z0], [W, 0, N], [-W, 0, N], { sh: 1.15 }); for (let i = 0; i < 3; i++) { const [a, z, w, l] = [(r() - 0.5) * 2, z0 + (N - z0) * (0.12 + r() * 0.76), 0.7 + r() * 0.8, 1.2 + r() * 2.4]; const y = 0.002 + i * 0.0015; m.quad('asphalt', [a - w / 2, y, z + l / 2], [a + w / 2, y, z + l / 2], [a + w / 2, y, z - l / 2], [a - w / 2, y, z - l / 2], { sh: r() < 0.5 ? 0.85 : 1.4, off: 0.3 }); }
+  m.quad('asphalt', [-W, 0, z0], [W, 0, z0], [W, 0, N], [-W, 0, N], { sh: 1.15 }); for (let i = 0; i < 3; i++) { const [a, z1, w, l] = [(r() - 0.5) * 2, z0 + (N - z0) * (0.12 + r() * 0.76), 0.7 + r() * 0.8, 1.2 + r() * 2.4]; const z = clamp(z1, N + l / 2 + 0.02, z0 - l / 2 - 0.02); const y = 0.002 + i * 0.0015; m.quad('asphalt', [a - w / 2, y, z + l / 2], [a + w / 2, y, z + l / 2], [a + w / 2, y, z - l / 2], [a - w / 2, y, z - l / 2], { sh: r() < 0.5 ? 0.85 : 1.4, off: 0.3 }); }
   for (const s of [-1, 1]) K.edge(m, W, s, z0, turn && (s < 0) === (turn === 'left') ? N + SQ : N, { lids: true, line: true }); if (turn) K.stopBar(m, -W + 0.8, -0.1, N + SQ + 0.9); K.lid(m, 0.6 - r() * 1.2, z0 + (N - z0) * (0.35 + r() * 0.3)); yield;
 }
 // The same place, walked through from the other end.
@@ -120,13 +123,13 @@ export function plan(list, { first = null } = {}) {
   for (const P of list) {
     P.in ||= { x: 0, z: 0, ry: PI }; if (secs.length) T = against(secs[secs.length - 1].end, P.in); T = { x: Math.round(T.x * 1000) / 1000, z: Math.round(T.z * 1000) / 1000, ry: Math.round(T.ry / (PI / 2)) * PI / 2 };
     const path = P.path.map(([x, z]) => { const q = join(T, { x, z, ry: 0 }); return [q.x, q.z]; }); const len = path.reduce((t, p, i) => t + (i ? Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0), 0);
-    const S = { P, T, i: secs.length, path, len, s0, end: P.out ? join(T, P.out) : null, foot: P.foot.map((b) => box4(T, b)), lots: [], items: [], walls: [], own: [], lights: [], halos: [], sounds: [], homes: [], state: 0 }; s0 += len; secs.push(S); for (const b of S.foot) taken.push(b);
+    const S = { P, T, i: secs.length, path, len, s0, end: P.out ? join(T, P.out) : null, foot: P.foot.map((b) => box4(T, b)), land: P.foot.map((b) => box4(T, b)), lots: [], items: [], walls: [], own: [], lights: [], halos: [], sounds: [], homes: [], state: 0 }; s0 += len; secs.push(S); for (const b of S.foot) taken.push(b);
   }
   // Two places in the same place: this list won't do.
   for (const a of secs) for (const b of secs) if (b.i > a.i + 1) for (const p of a.foot) for (const q of b.foot) if (cross(p, q, -0.6)) return null;
   // Who gets which ground. The ones that have to be the same every time come first.
   for (const S of [...secs].sort((a, b) => (b.P.first || 0) - (a.P.first || 0))) for (const f of S.P.fronts || []) fill(S, f, taken);
-  for (const S of secs) { for (const p of S.P.poles || []) { const F = K.on(null, p.x, 0, p.z, p.ry); if (p.lamp !== false) { const [x, y, z] = F.P(0, 4.72, K.LAMP.c); S.halos.push({ x, y, z, ...LAMP }); } } for (const l of S.P.lamps || []) S.halos.push(l); }
+  for (const S of secs) { for (const p of S.P.poles || []) { const F = K.on(null, p.x, 0, p.z, p.ry); if (p.lamp !== false) { const [x, y, z] = F.P(0, 4.72, K.LAMP.c); S.halos.push({ x, y, z, ...LAMP }); } } for (const l of S.P.lamps || []) S.halos.push(l); S.box = S.land.reduce((q, b) => [Math.min(q[0], b[0]), Math.max(q[1], b[1]), Math.min(q[2], b[2]), Math.max(q[3], b[3])]); }
   return { secs, len: s0 };
 }
 // One edge of a street, from one end of it to the other.
@@ -141,14 +144,17 @@ function fill(S, f, taken) {
     if (!best) { // there's no room here for a house, so it's a wall for as long as that's so
       let w = Math.min(left, 0.6); while (w < left - 0.3 && !free(a + w, Math.min(end, a + w + 4), 3)) w += 0.3; if (left - w < 2.6 && !(free(a + w, end, 1.8) && left - w > 1.5)) w = left; best = { kind: 'blank', w: Math.min(w, left), d: 0.2 };
     }
-    S.lots.push({ ...best, f, a: a + best.w / 2, seed: Math.floor(r() * 1e6) }); if (best.kind !== 'blank') taken.push(at(a, a + best.w, 0, best.d)); last = best.kind; had.add(best.kind); a += best.w;
+    S.lots.push({ ...best, f, a: a + best.w / 2, seed: Math.floor(r() * 1e6) }); if (best.kind !== 'blank') { const b = at(a, a + best.w, 0, best.d); taken.push(b); S.land.push(b); } last = best.kind; had.add(best.kind); a += best.w;
   }
 }
 // Roughly what's on a lot, for the shadows that it throws on somebody else's.
 const rough = (S) => (S.rough ||= S.lots.filter((l) => l.kind !== 'blank' && l.kind !== 'grove' && l.kind !== 'yard' && l.kind !== 'shrine').map((l) => { const F = { x: l.f.x, z: l.f.z, ry: l.f.ry }; const c = { walled: 3.15, flats: 2, old: 0.5, store: 0.35 }[l.kind] ?? 1.15; const p = join(F, { x: l.a - l.w / 2 + 0.65, z: -c, ry: 0 }); const q = join(F, { x: l.a + l.w / 2 - 0.65, z: -l.d + 0.6, ry: 0 }); return { b: box4(S.T, [Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z)]), h: l.kind === 'flats' ? 8 : 5.2 }; }));
 
+// From somewhere to the nearest corner of it.
+const gap = (C, x, z) => Math.hypot(Math.max(C.box[0] - x, 0, x - C.box[1]), Math.max(C.box[2] - z, 0, z - C.box[3]));
+
 export function town(G, o, E) {
-  const { chain, look = () => ({}), ports = {} } = o; const { secs } = chain; const S = { items: [], people: [], env: { ...NIGHT }, sound: () => secs[S.i]?.P.sound || 'floor', hand: 0, secs, chain, ports, next: o.next || {}, i: o.at || 0, s: 0, t: 0, loops: [], extra: [], lamps: [], solid: [] };
+  const { chain, look = () => ({}), ports = {} } = o; const { secs } = chain; const S = { items: [], people: [], env: { ...NIGHT }, sound: () => secs[S.i]?.P.sound || 'floor', hand: 0, secs, chain, ports, next: o.next || {}, i: o.at || 0, s: 0, t: 0, even: true, loops: [], extra: [], lamps: [], solid: [] };
   const local = (T, x, z) => join(back(T), { x, z, ry: 0 }); const own = (it) => { if (S.id != null) E.add(S, it); else S.items.push(it); };
   // ── building one of them ──
   function* build(C) {
@@ -156,10 +162,10 @@ export function town(G, o, E) {
     const LK = { porch: 0.25, open: 0, posters: 0, hide: false, ...look(C) }; const pose = (q) => { const w = join(T, { x: q.x || 0, z: q.z || 0, ry: q.ry || 0 }); return mat4.at(w.x, q.y || 0, w.z, w.ry, q.rx || 0, q.rz || 0); };
     for (const N of near) { const to = (x, z) => local(T, join(N.T, { x, z, ry: 0 }).x, join(N.T, { x, z, ry: 0 }).z); for (const l of N === C ? C.halos : N.halos) { const q = to(l.x, l.z); L.push({ ...l, x: q.x, z: q.z }); } if (N !== C) for (const { b, h } of rough(N)) { const p = local(T, b[0], b[2]); const q = local(T, b[1], b[3]); solids.push({ x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z), h }); } }
     solids.push(...(P.solids || []));
-    const put = (it, q = {}) => { it.m = pose(q); it.set = (x, y, z, ry = 0, rx = 0, rz = 0) => { it.m = pose({ x, y, z, ry, rx, rz }); }; it.away = !!C.away; C.items.push(it); own(it); return it; };
+    const put = (it, q = {}) => { it.m = pose(q); it.set = (x, y, z, ry = 0, rx = 0, rz = 0) => { it.m = pose({ x, y, z, ry, rx, rz }); }; it.away = !C.shown; C.items.push(it); own(it); return it; };
     const wall = (w) => { const v = { ...moved(T, w), on: true }; C.own.push(v); return v; };
     const B = { G, r, look: LK, W, SQ, C, mesh, on: K.on, poster, solids, lamps: L, wall, world: (x, z) => join(T, { x, z, ry: 0 }), light(l) { C.lights.push(l); return l; }, sound(name, x, z, q = {}) { const v = { name, x, z, v: 0.5, reach: 14, on: true, ...q }; C.sounds.push(v); return v; },
-      raw(it) { it.away = !!C.away; C.items.push(it); own(it); return it; },
+      raw(it) { it.away = !C.shown; C.items.push(it); own(it); return it; },
       * add(m, q = {}) { const p = yield* paint(m, q.plain ? [] : L, solids, { T: q, max: q.max, plain: q.plain, amb: q.amb }); yield; const it = put(G.mesh(p), q); yield; return it; }, put };
     // Its lots first, all of them, so that what's on one is in the light of the next.
     const jobs = []; const walls2 = []; const posts = []; const slots = [];
@@ -199,10 +205,15 @@ export function town(G, o, E) {
 
   // ── which of them there are, and which of them are on ──
   const active = (i, a, b) => secs.slice(Math.max(0, i - a), i + b + 1); const jobs = new Map(); const drop = (C) => { for (const it of C.items) { const n = S.items.indexOf(it); if (n >= 0) S.items.splice(n, 1); G.free(it); } C.items = []; C.state = 0; };
-  const work = (ms) => { const t = performance.now(); for (const C of [...active(S.i, 1, 4), ...active(S.i, 3, 0)]) { if (C.state === 2) continue; if (!C.state) { C.state = 1; jobs.set(C, build(C)); } const j = jobs.get(C); while (performance.now() - t < ms) if (j.next().done) { jobs.delete(C); break; } if (performance.now() - t >= ms) return false; } return true; };
-  const fit = () => { S.fit = false; for (const C of secs) if (C.state === 2 && (C.i < S.i - 4 || C.i > S.i + 6)) drop(C); if (S.id != null && E.cur === S) E.rewall(); };
+  const cam0 = S.at = { x: secs[S.i].path[0][0], z: secs[S.i].path[0][1] };
+  // What's next: whatever's been started, and then the nearest one. What's ahead of her counts as nearer than it is. When all of that's done it goes on with the next few.
+  const due = () => { let best = null; let least = 1e9; for (const C of secs) { if (C.state === 2) continue; const d = C.state === 1 ? -1 : C.d < NEAR ? C.d - (C.i >= S.i && C.i < S.i + 4 ? 30 : 0) : C.i > S.i - 2 && C.i <= S.i + AHEAD ? 100 + 10 * Math.abs(C.i - S.i) : 1e9; if (d < least) { least = d; best = C; } } return best; };
+  const work = (ms) => { const t = performance.now(); while (performance.now() - t < ms) { const C = due(); if (!C) return true; if (!C.state) { C.state = 1; C.ms = 0; jobs.set(C, build(C)); } const t1 = performance.now(); const j = jobs.get(C); while (performance.now() - t < ms) if (j.next().done) { jobs.delete(C); break; } C.ms += performance.now() - t1; } return false; };
+  // Where she is decides which of them are there, all of one at the same time. Out at SEEN there's no telling the real one from the rough one.
+  const see = (x, z) => { cam0.x = x; cam0.z = z; for (const C of secs) { C.d = gap(C, x, z); if (C.state === 2 && C.d > LOST && (C.i < S.i - 2 || C.i > S.i + AHEAD)) drop(C); const on = C.state === 2 && C.d < SEEN + (C.shown ? 4 : 0); if (on !== C.shown) { C.shown = on; for (const it of C.items) it.away = !on; if (C.lod) C.lod.away = on; } } };
+  const fit = () => { S.fit = false; if (S.id != null && E.cur === S) E.rewall(); };
   Object.defineProperty(S, 'walls', { get: () => [...active(S.i, 1, 1).flatMap((C) => [...C.walls, ...C.own.filter((w) => w.on), ...(C.state === 2 && C.shut ? C.shut.walls : [])]), ...S.extra.flatMap((x) => x.walls || [])] });
-  Object.defineProperty(S, 'lights', { get: () => { const l = []; for (const C of active(S.i, 2, 2)) { if (!C.world) C.world = [...C.halos, ...(C.homeLamps || [])].map((h) => ({ ...h, ...((q) => ({ x: q.x, z: q.z }))(join(C.T, { x: h.x, z: h.z, ry: 0 })), far: 40 })); if (C.state === 2 && C.homeLamps && !C.full) { C.world = null; C.full = true; } if (C.world) l.push(...C.world); for (const q of C.lights) if (q.i > 0) { const p = join(C.T, { x: q.x, z: q.z, ry: 0 }); l.push({ ...q, x: p.x, z: p.z, pri: q.pri ?? 6 }); } } return [...l, ...S.extra.flatMap((x) => x.lights || [])]; } });
+  Object.defineProperty(S, 'lights', { get: () => { const l = []; for (const C of secs) { if (!(C.d < 42)) continue; if (!C.world) C.world = [...C.halos, ...(C.homeLamps || [])].map((h) => ({ ...h, ...((q) => ({ x: q.x, z: q.z }))(join(C.T, { x: h.x, z: h.z, ry: 0 })), far: 40 })); if (C.state === 2 && C.homeLamps && !C.full) { C.world = null; C.full = true; } if (C.world) l.push(...C.world); for (const q of C.lights) if (q.i > 0 || S.t - (q.was ?? -99) < 5) { if (q.i > 0) q.was = S.t; const p = join(C.T, { x: q.x, z: q.z, ry: 0 }); l.push({ ...q, key: q, x: p.x, z: p.z, pri: q.pri ?? 6 }); } } return [...l, ...S.extra.flatMap((x) => x.lights || [])]; } });
   S.ground = (x, z) => { for (const C of [secs[S.i], secs[S.i + 1], secs[S.i - 1]]) if (C?.P.ground && C.foot.some((b) => x > b[0] - 0.4 && x < b[1] + 0.4 && z > b[2] - 0.4 && z < b[3] + 0.4)) { const q = local(C.T, x, z); const g = C.P.ground(q.x, q.z); if (g) return g; } return 0; };
   // Where she is: which one of them, and how far along all of it.
   const within = (C, x, z, k = 0) => C?.foot.some((b) => x > b[0] - k && x < b[1] + k && z > b[2] - k && z < b[3] + k);
@@ -216,16 +227,17 @@ export function town(G, o, E) {
   const hear = (E2, dt) => { const near = new Set(); for (const C of active(S.i, 1, 1)) for (const q of C.sounds) { const w = q.wx != null && !q.moves ? q : Object.assign(q, ((p) => ({ wx: p.x, wz: p.z }))(join(C.T, { x: q.x, z: q.z, ry: 0 }))); const d = dist(E2.cam, w.wx, w.wz); const v = q.on && !S.hushed ? q.v * clamp(1 - d / q.reach, 0, 1) ** 1.6 : 0; if (v > 0.002) { near.add(q); q.loop ||= snd.loop(q.name, { v: 0.0001, far: q.muffle }); q.now = (q.now || 0) + (v - (q.now || 0)) * (1 - Math.exp(-dt * 5)); q.loop?.set({ v: Math.max(0.0001, q.now), pan: panOf(bearing(E2.cam, w.wx, w.wz)) * clamp(d / 2.5, 0, 1), ...(q.rate ? { rate: q.rate } : {}) }); } } S.loops = S.loops.filter((q) => { if (near.has(q)) return true; q.now *= Math.exp(-dt * 6); if (q.now > 0.004) { q.loop?.set({ v: q.now }); return true; } q.loop?.stop(0.2); q.loop = null; q.now = 0; return false; }); for (const q of near) if (!S.loops.includes(q)) S.loops.push(q); };
   S.quiet = () => { for (const q of S.loops) { q.loop?.stop(0.3); q.loop = null; q.now = 0; } S.loops = []; };
 
-  // The first few are done before she can see any of it.
-  for (const C of active(S.i, 3, o.ready ?? 3)) { C.state = 1; const j = build(C); while (!j.next().done); } fit();
+  // Everything that she could see from the start is done before she can see any of it. S.pre: some more of it, while she's somewhere else.
+  for (const C of secs) { const l = [...rough(C).map((q) => ({ b: q.b, h: q.h })), ...(C.P.solids || []).filter((q) => q.h - (q.y0 || 0) > 3.5).map((q) => ({ b: box4(C.T, [q.x0, q.x1, q.z0, q.z1]), h: q.h }))]; C.lod = plain(G, l); if (C.lod) own(C.lod); C.shown = false; }
+  see(cam0.x, cam0.z); for (const C of secs) if (C.d < SEEN + 6) { C.state = 1; const j = build(C); while (!j.next().done); } see(cam0.x, cam0.z); fit(); S.pre = work;
+  { const q = o.around?.(chain); if (q) S.sky = skyline(G, chain, q, (it) => { own(it); return it; }); }
   S.fresh = () => { S.i = o.at || 0; S.t = 0; };
-  S.live = (E2, dt) => { E2.scene.env.dark = FAR; if (S.fit) fit(); if (E2.cur !== S) { o.tend?.(S, E2, dt); return; } };
-  S.enter = (E2, from) => { S.i = S.along(E2.cam.x, E2.cam.z).i; E2.rewall(); o.enter?.(S, E2, from); if (!S.ended) { S.ended = true; E2.V.onEnd(S.quiet); } };
+  S.live = (E2, dt) => { E2.scene.env.dark = FAR; E2.scene.env.base = BASE; if (S.fit) fit(); if (E2.cur !== S) { o.tend?.(S, E2, dt); return; } };
+  S.enter = (E2, from) => { S.i = S.along(E2.cam.x, E2.cam.z).i; see(E2.cam.x, E2.cam.z); E2.rewall(); o.enter?.(S, E2, from); if (!S.ended) { S.ended = true; E2.V.onEnd(S.quiet); } };
   S.leave = () => { S.quiet(); };
   S.step = (E2, dt) => {
-    const { cam } = E2; S.t += dt; work(5);
+    const { cam } = E2; S.t += dt; work(secs.some((C) => C.state !== 2 && C.d < SEEN + 14) ? 9 : 5); see(cam.x, cam.z);
     { const was = S.i; const here = [secs[S.i], secs[S.i + 1], secs[S.i - 1]].find((C) => within(C, cam.x, cam.z)); if (here && here.i !== was) { S.i = here.i; here.since = S.t; secs[was].P.leave?.(E2); here.P.enter?.(E2, me(here, cam)); fit(); o.moved?.(S, E2, here, was); } const q = S.along(cam.x, cam.z); S.s = q.s; }
-    for (const C of secs) { const away = Math.abs(C.i - S.i) > 3; if (away !== C.away) { C.away = away; for (const it of C.items) it.away = away; } } // it's black past that anyway
     for (const C of active(S.i, 1, 1)) if (C.state === 2) C.P.step?.(E2, dt, me(C, cam)); hear(E2, dt); o.step?.(S, E2, dt);
   };
   return S;

@@ -2,10 +2,10 @@
 //
 //   railway({ seed, train })       a railroad crossing. The bell starts, the barrier comes down in front of her, and she waits. Then there's a train with
 //                                  nobody in it, or there isn't any train
-//   roadwork({ seed, turn })       half of the street's been dug up, and a machine in a jacket and a helmet waves her past it
+//   roadwork({ seed, turn })       half of the street's been dug up. There's a board in front of it with a helmet on it, and it isn't the same when she looks back
 //   flats({ seed, turn })          an apartment block. There's one more door standing open every time she looks up at it
 //   underpass({ seed })            down under a big road and up again. She can hear her own steps in there, and they're late
-//   dummy(B, x, z, ry, { waving }) that machine by itself, for somewhere else. yield* it: { step(E, dt, me), face(ry), watch(E, me), x, z }
+//   board(B, x, z, ry, { there })  that board by itself, for somewhere else. yield* it: { step(E, dt), leave(E, me), who, x, z }
 //
 // What they are, and what B and me are, is at the top of town.js. Nothing in here changes while it's in the picture (inSight), except for what moves by itself.
 import { K, W, SQ, seeded, turned, edges, road, cone } from './town.js';
@@ -171,37 +171,37 @@ export function railway({ seed = 1, train = null } = {}) {
     } };
 }
 
-// ───────────────────────── the one who waves ─────────────────────────
-// They stand where there's work on the road, so that nobody has to. It's a frame with a battery on it, a jacket, a helmet, and a white oval where there'd be
-// a face. Only its one arm goes, up and down, with a light in its hand. ry: which way it's facing, and 0 is toward +z.
-export function* dummy(B, x, z, ry = 0, { waving = true } = {}) {
-  const m = B.mesh(); const F = K.on(m, 0, 0, 0); const calm = still(); const navy = 0.34; const tape = 1.5;
-  for (const e of [-1, 1]) { F.limb('gray', [e * 0.25, 0.03, -0.36], [e * 0.25, 0.03, 0.36], 0.022, 0.022, { n: 6, sh: 1.3 }); F.box('gray', e * 0.12, 0.1, 0, 0.05, 0.16, 0.05, { sh: 1.2 }); } for (const c of [-0.24, 0.24]) F.limb('gray', [-0.25, 0.05, c], [0.25, 0.05, c], 0.018, 0.018, { n: 6, sh: 1.2 }); F.pad('dark', 0, 0.18, -0.24, 0.34, 0.22, 0.2, { r: 0.02, sh: 7 }); F.box('gray', 0, 0.295, -0.24, 0.1, 0.02, 0.04, { sh: 2 }); F.cord('dark', [[0.1, 0.27, -0.16], [0.13, 0.45, -0.13], [0.05, 0.8, -0.11]], 0.012, { sh: 6 });
-  for (const e of [-1, 1]) { F.loft('cloth', [[0.14, 0.078, 0.07], [0.4, 0.08, 0.072], [0.62, 0.088, 0.085], [0.86, 0.098, 0.1]].map(([y, w, d]) => ring(10, (t) => [e * 0.1 + w * Math.cos(t), y, d * Math.sin(t)])), { sh: navy * 0.85, ends: '0' }); F.loft('white', [0.3, 0.35].map((y) => ring(10, (t) => [e * 0.1 + 0.084 * Math.cos(t), y, 0.076 * Math.sin(t)])), { sh: tape * 0.6 }); }
-  // The jacket goes straight down, because there's a board inside of it.
-  const body = [[0.78, 0.215, 0.13], [0.95, 0.205, 0.122], [1.2, 0.212, 0.118], [1.34, 0.2, 0.105], [1.41, 0.13, 0.08], [1.45, 0.07, 0.06]]; const sq = (t, w, d) => [Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.55 * w, Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.55 * d]; const around = (y, w, d) => ring(18, (t) => { const [a, c] = sq(t, w, d); return [a, y, c]; }); F.loft('cloth', body.map((q) => around(...q)), { sh: navy, ends: '01' });
-  for (const [y, w, d] of [[0.9, 0.211, 0.128], [1.08, 0.211, 0.124]]) F.loft('white', [0, 0.055].map((h) => around(y + h, w, d)), { sh: tape }); for (const e of [-1, 1]) for (const f of [-1, 1]) F.quad('white', [e * 0.12 - 0.027, 1.13, f * 0.127], [e * 0.12 + 0.027, 1.13, f * 0.127], [e * 0.105 + 0.027, 1.385, f * 0.098], [e * 0.105 - 0.027, 1.385, f * 0.098], { sh: tape }); F.box('dark', 0, 1.02, 0.131, 0.012, 0.48, 0.006, { sh: 5, faces: 's' });
-  F.limb('cloth', [0.2, 1.33, 0], [0.265, 1.09, 0.015], 0.066, 0.056, { n: 9, sh: navy * 1.05 }); F.limb('cloth', [0.265, 1.09, 0.015], [0.27, 0.86, 0.06], 0.055, 0.047, { n: 9, sh: navy * 1.05 }); F.loft('white', [0.92, 0.965].map((y) => ring(10, (t) => [0.268 + 0.056 * Math.cos(t), y, 0.048 + 0.056 * Math.sin(t)])), { sh: tape * 0.8 }); F.pad('white', 0.272, 0.775, 0.075, 0.06, 0.15, 0.085, { r: 0.028, sh: 0.8 }); F.pad('cloth', -0.21, 1.33, 0, 0.13, 0.15, 0.15, { r: 0.06, sh: navy });
-  // The head. There's nothing on it.
-  F.tube('gray', 0, 1.47, 0, 0.032, 0.1, { seg: 8, sh: 0.9 }); F.loft('white', Array.from({ length: 11 }, (_, i) => { const t = -1 + i / 5; const k = Math.sqrt(Math.max(0.0004, 1 - t * t)); return ring(16, (u) => [0.088 * k * Math.cos(u), 1.62 + 0.132 * t, 0.012 + 0.1 * k * Math.sin(u) * (Math.sin(u) > 0 ? 0.86 : 1)]); }), { sh: 0.62 });
-  F.loft('white', [[1.668, 0.128, 0.146], [1.7, 0.126, 0.143], [1.75, 0.108, 0.122], [1.785, 0.07, 0.08], [1.798, 0.012, 0.014]].map(([y, w, d]) => ring(18, (t) => [w * Math.cos(t), y, d * Math.sin(t)])), { sh: 0.98 }); F.loft('dark', [1.69, 1.712].map((y) => ring(18, (t) => [0.1285 * Math.cos(t), y, 0.1465 * Math.sin(t)])), { sh: 5 }); F.box('white', 0, 1.792, -0.01, 0.03, 0.02, 0.2, { sh: 1.05 }); F.face('white', [...Array.from({ length: 7 }, (_, i) => { const t = 0.35 + i * 0.407; return [0.13 * Math.cos(t), 1.667, 0.148 * Math.sin(t)]; }), ...Array.from({ length: 7 }, (_, i) => { const t = 2.79 - i * 0.407; return [0.128 * Math.cos(t), 1.655, 0.182 * Math.sin(t)]; })], 0.95);
-  const it = yield* B.add(m, { x, z, ry }); const g = B.mesh(); const l = B.mesh(); const A = K.on(g, 0, 0, 0); const at = [-0.262, 1.33, 0];
-  // Its arm, around the shoulder. It points straight ahead.
-  A.limb('cloth', [0, 0, 0], [-0.015, -0.015, 0.26], 0.066, 0.056, { n: 9, sh: navy * 1.05 }); A.limb('cloth', [-0.015, -0.015, 0.26], [0, 0, 0.5], 0.055, 0.047, { n: 9, sh: navy * 1.05 }); A.loft('white', [0.4, 0.445].map((c) => ring(10, (t) => [-0.004 + 0.056 * Math.cos(t), -0.004 + 0.056 * Math.sin(t), c])), { sh: tape * 0.8 }); A.pad('white', 0, 0, 0.6, 0.085, 0.075, 0.13, { r: 0.03, sh: 0.8 }); A.tube('dark', 0, 0, 0.68, 0.02, 0.22, { axis: 'z', seg: 8, sh: 6 }); A.tube('white', 0, 0, 1.0, 0.021, 0.44, { axis: 'z', seg: 9, sh: 0.5 }); K.on(l, 0, 0, 0).tube('glow', 0, 0, 1.0, 0.0225, 0.44, { axis: 'z', seg: 9 }); K.on(l, 0, 0, 0).loft('glow', [[0.0225, 1.22], [0.012, 1.24], [0.001, 1.243]].map(([k, c]) => ring(9, (t) => [k * Math.cos(t), k * Math.sin(t), c])));
-  const arm = yield* B.add(g, { x, y: at[1], z, ry }); const lamp = yield* B.add(l, { x, y: at[1], z, ry }); lamp.on = waving; const w = B.wall(wall(x - 0.27, x + 0.27, z - 0.3, z + 0.3)); if (waving) B.sound('whir', x, z, { v: 0.4, reach: 12 }); const light = waving ? B.light({ x, y: 1.4, z, i: 0.75, k: 0.42, far: 20, on: 1 }) : null;
-  const D = { x, z, ry, it, wall: w, t: 0,
-    // Which way it's facing. Everything that's on it goes with it.
-    face(a) { D.ry = a; it.set(x, 0, z, a); D.pose(); },
-    pose() {
-      // Up and down, the way a motor does it: it stops a little too hard at each end.
-      const u = D.t / (calm ? 15 : 2.3); const f = u - Math.floor(u); const k = f < 0.5 ? ease(f * 2) : 1 - ease(f * 2 - 1); const jolt = calm ? 0 : 0.035 * Math.exp(-(f % 0.5) * 16) * Math.sin(D.t * 40); const rx = waving ? 0.62 - 1.35 * k + jolt : 1.36; const [c, s] = [Math.cos(D.ry), Math.sin(D.ry)]; const p = [x + c * at[0], at[1], z - s * at[0]]; arm.set(...p, D.ry, rx); lamp.set(...p, D.ry, rx);
-      if (light) { const r = Math.cos(rx) * 1.0; light.x = p[0] + s * r; light.z = p[2] + c * r; light.y = p[1] - Math.sin(rx) * 1.0; }
-    },
-    step(E, dt) { if (!waving) return; D.t += dt; D.pose(); },
-    // It turns to her when she isn't looking. It doesn't if it's in the picture.
-    watch(E, me) { const near = Math.hypot(me.x - x, me.z - z); const a = Math.atan2(me.x - x, me.z - z); if (near < 1.1 || Math.abs(wrap(a - D.ry)) < 0.05) return false; if (inSight(E, me, [[x - 0.7, 0.2, z], [x + 0.7, 0.2, z], [x, 0.2, z - 0.8], [x, 0.2, z + 0.8], [x - 0.5, 1.8, z], [x + 0.5, 1.8, z], [x, 1.2, z]], 0.22)) return false; D.face(a); return true; },
-    pts: [[x, 1.7, z], [x, 1.0, z]] };
-  D.pose(); return D;
+// ───────────────────────── the board ─────────────────────────
+// What stands in front of work on the road. It's painted on both sides: a helmet, and under it there's a black rectangle where the worker ought to be. It
+// doesn't move, and it's only a board. ry: which way its front is, and 0 is toward +z. there: whether the rectangle's on it.
+export function* board(B, x, z, ry = 0, { there = true, blinks = true } = {}) {
+  const m = B.mesh(); const F = K.on(m, 0, 0, 0); const calm = still(); const [H, y0, y1] = [0.43, 0.5, 1.74]; const { r } = B;
+  // The stand: a foot on each side with a bag of sand on it, and two braces.
+  for (const e of [-1, 1]) { F.box('gray', e * 0.36, 0.02, 0, 0.04, 0.04, 0.86, { sh: 1.2 }); F.box('gray', e * 0.36, y1 / 2, 0, 0.032, y1, 0.032, { sh: 1.35, faces: 'nsew' }); for (const f of [-1, 1]) { F.limb('gray', [e * 0.36, 0.04, f * 0.36], [e * 0.36, 0.62, f * 0.02], 0.011, 0.011, { n: 5, sh: 1.3 }); F.box('dark', e * 0.36, 0.022, f * 0.425, 0.05, 0.05, 0.02, { sh: 5 }); }
+    const f = e * (r() < 0.5 ? 1 : -1); F.pad('sheet', e * 0.355, 0.095, f * 0.24, 0.25, 0.13, 0.32, { r: 0.055, ry: (r() - 0.5) * 0.25, sh: 0.72, puff: 0.02 }); F.pad('sheet', e * 0.355, 0.14, f * 0.415, 0.07, 0.05, 0.07, { r: 0.02, sh: 0.8 }); F.tube('dark', e * 0.355, 0.135, f * 0.385, 0.03, 0.02, { axis: 'z', seg: 8, sh: 5 }); }
+  F.limb('gray', [-0.36, 0.3, 0], [0.36, 0.3, 0], 0.012, 0.012, { n: 5, sh: 1.2 });
+  // The board, with a steel edge around it that's held on with bolts.
+  F.box('white', 0, (y0 + y1) / 2, 0, 2 * H - 0.02, y1 - y0 - 0.02, 0.026, { sh: 0.95 }); for (const e of [-1, 1]) { F.box('gray', e * H, (y0 + y1) / 2, 0, 0.026, y1 - y0 + 0.026, 0.046, { sh: 1.5 }); F.box('gray', 0, e > 0 ? y1 : y0, 0, 2 * H, 0.026, 0.046, { sh: 1.5 }); }
+  for (const f of [0, PI]) {
+    const Q = K.on(m, 0, 0, 0, f); const q = (mat, a0, a1, b0, b1, o, sh) => Q.quad(mat, [a0, b0, 0.0135 + o], [a1, b0, 0.0135 + o], [a1, b1, 0.0135 + o], [a0, b1, 0.0135 + o], { sh }); const up = (pts, o) => pts.map(([a, y]) => [a, y, 0.0135 + o]);
+    // Slanted stripes along the top and along the bottom.
+    for (const [b0, b1] of [[1.63, 1.722], [0.518, 0.61]]) { q('white', -0.415, 0.415, b0, b1, 0.001, 0.7); const n = 7; const w = 0.83 / n; const lean = 0.06; for (let i = 0; i < n; i++) { const a = -0.415 + i * w; Q.face('dark', up([[a, b0], [a + w * 0.5, b0], [Math.min(0.415, a + w * 0.5 + lean), b1], [a + lean, b1]], 0.002), 2.6); } }
+    // The picture. The helmet's from the front: its edge, the ridge down the middle, and a cross on it, like they all have.
+    q('dark', -0.335, 0.335, 0.895, 1.6, 0.001, 3.2); q('gray', -0.32, 0.32, 0.91, 1.585, 0.002, 0.62);
+    const dome = (w, y, h) => Array.from({ length: 17 }, (_, i) => { const t = i / 16 * PI; return [w * Math.cos(t), y + h * Math.sin(t) ** 0.86]; }); const brim = (w, y, h) => Array.from({ length: 20 }, (_, i) => { const t = i / 20 * TAU; return [w * Math.cos(t), y + h * Math.sin(t)]; });
+    Q.face('ink', up(dome(0.169, 1.318, 0.219), 0.0035), 1); Q.face('ink', up(brim(0.217, 1.322, 0.041), 0.0036), 1); Q.face('white', up(dome(0.157, 1.33, 0.194), 0.005), 1.08); Q.face('white', up(brim(0.204, 1.322, 0.029), 0.006), 1.12); for (const e of [-1, 1]) Q.face('gray', up([[e * 0.03, 1.352], [e * 0.038, 1.352], [e * 0.03, 1.522], [e * 0.024, 1.522]], 0.0066), 0.9); Q.face('gray', up([[-0.15, 1.345], [0.15, 1.345], [0.146, 1.354], [-0.146, 1.354]], 0.0066), 0.8);
+    q('ink', -0.012, 0.012, 1.385, 1.455, 0.0075, 1); q('ink', -0.035, 0.035, 1.408, 1.432, 0.0076, 1);
+    // What it says, and that's only lines from here. The rust has run down from the bolts.
+    q('dark', -0.33, 0.33, 0.835, 0.872, 0.002, 3); for (const [a, y] of [[0.3, 0.79], [0.22, 0.745], [0.27, 0.7], [0.1, 0.655]]) q('dark', -0.33, a, y - 0.011, y + 0.011, 0.002, 3); for (const a of [-0.36, 0.36]) for (const y of [0.63, 1.615]) { Q.tube('gray', a, y, 0.02, 0.013, 0.012, { axis: 'z', seg: 7, sh: 1.6 }); const l = 0.05 + r() * 0.12; Q.face('gray', up([[a - 0.007, y - 0.012], [a + 0.007, y - 0.012], [a + 0.002, y - l], [a - 0.002, y - l]], 0.003), 0.7); }
+  }
+  // A lamp on top of it, that goes on and off.
+  F.box('dark', 0, y1 + 0.05, 0, 0.1, 0.075, 0.06, { sh: 5 }); F.tube('dark', 0, y1 + 0.145, 0, 0.062, 0.046, { axis: 'z', seg: 16, sh: 5 }); const put = { x, z, ry }; yield* B.add(m, put); const g = B.mesh(); K.on(g, 0, 0, 0).tube('glow', 0, 0, 0, 0.049, 0.056, { axis: 'z', seg: 16 }); const lamp = yield* B.add(g, { ...put, y: y1 + 0.145 });
+  const w = B.mesh(); for (const f of [0, PI]) { const Q = K.on(w, 0, 0, 0, f); Q.quad('ink', [-0.13, 0.93, 0.018], [0.13, 0.93, 0.018], [0.13, 1.27, 0.018], [-0.13, 1.27, 0.018]); } const who = yield* B.add(w, put); who.on = there; lamp.gain = blinks ? 0.05 : 0.02;
+  B.wall(wall(x - 0.46, x + 0.46, z - 0.2, z + 0.2)); const light = blinks ? B.light({ x, y: y1 + 0.15, z: z + 0.1, i: 0, k: 0.7, far: 18, on: 1 }) : null; let t = 0;
+  return { x, z, who,
+    step(E, dt) { if (!blinks) return; t += dt; const k = ease(0.5 + 0.62 * Math.sin(t / (calm ? 3.6 : 1.5) * TAU)); lamp.gain = 0.05 + 0.95 * k; light.i = 0.6 * k; },
+    // The rectangle isn't on it any more, if she isn't looking.
+    leave(E, me) { if (!who.on || Math.hypot(me.x - x, me.z - z) < 2 || inSight(E, me, [[x - 0.5, 0.5, z], [x + 0.5, 0.5, z], [x - 0.5, 1.75, z], [x + 0.5, 1.75, z], [x, 1.1, z]], 0.22)) return false; who.on = false; return true; } };
 }
 
 // ───────────────────────── half of the street ─────────────────────────
@@ -246,13 +246,13 @@ export function roadwork({ seed = 1, turn = 'left' } = {}) {
       const cones = [[1.72, zA + 4.0], [1.15, zA + 3.2], [0.6, zA + 2.45], [-0.38, zA + 0.5], [-0.38, zA - 1.6], [-0.38, h1 - 1.5], [-0.38, zE + 0.6], [0.45, zE - 0.85], [1.4, zE - 1.7]]; const F = K.on(m, 0, 0, 0); cones.forEach(([a, z], i) => { cone(F, X(a), z); m.tube('dark', X(a), 0.675, z, 0.036, 0.05, { seg: 9, sh: 6 }); B.wall(wall(X(a) - 0.13, X(a) + 0.13, z - 0.13, z + 0.13)); const n = cones[i + 1]; if (n && (i < 2 || i === 5 || i > 6)) { const l = Math.hypot(X(n[0] - a), n[1] - z); const Q = K.on(m, X(a), 0.6, z, Math.atan2(-(n[1] - z), X(n[0] - a))); for (let j = 0; j < 8; j++) Q.tube(j % 2 ? 'dark' : 'white', (j + 0.5) * l / 8, 0, 0, 0.017, l / 8, { axis: 'x', seg: 6, sh: j % 2 ? 4 : 0.9, cap: false }); } });
       yield; yield* B.add(m, { max: 1.1 }); const g = B.mesh(); g.tube('glow', 0, 0.045, 0, 0.042, 0.08, { r2: 0.036, seg: 10 }); g.loft('glow', [[0.036, 0.085], [0.022, 0.1], [0.001, 0.106]].map(([k, y]) => ring(10, (t) => [k * Math.cos(t), y, k * Math.sin(t)]))); const one = yield* B.add(g, { x: X(cones[0][0]), y: 0.7, z: cones[0][1] });
       const lamps = cones.map(([a, z], i) => { const it = i ? B.put({ ...one }) : one; it.set(X(a), 0.7, z); return { it, x: X(a), z, at: q() * 9, secs: 1.5 * (0.95 + q() * 0.12), k: 0 }; });
-      const D = yield* dummy(B, X(0.14), zA + 1.5, 0); S = { D, lamps, t: 0, near: lamps[0], light: B.light({ x: 0, y: 0.85, z: 0, i: 0, k: 0.8, far: 14, on: 1 }) }; B.sound('ballast', lamp.x, lamp.z, { v: 0.3, reach: 9 });
+      const D = yield* board(B, X(0.18), zA + 1.5, -s * 0.07); S = { D, lamps, t: 0, near: lamps[0], up: 1, light: B.light({ x: 0, y: 0.85, z: 0, i: 0, k: 0.8, far: 14, on: 1 }) }; B.sound('ballast', lamp.x, lamp.z, { v: 0.3, reach: 9 });
       yield* posters(B, [[info, 0, 0.82, 0.03, { k: 0.9 }], [K.on(null, X(W - 0.36), 0, zA - 0.72, 0), 0, 0.3, 0.31, { k: 0.55 }]], q);
     },
     step(E, dt, me) {
       if (!S) return; S.t += dt; const slow = still() ? 2.6 : 1; S.D.step(E, dt, me);
-      for (const l of S.lamps) { l.k = ease(0.5 + 0.62 * Math.sin((S.t / slow / l.secs + l.at) * TAU)); l.it.gain = 0.05 + 0.95 * l.k; } const n = S.lamps.reduce((a, b) => (Math.hypot(b.x - me.x, b.z - me.z) < Math.hypot(a.x - me.x, a.z - me.z) ? b : a)); if (n !== S.near && S.near.k < 0.04) S.near = n; Object.assign(S.light, { x: S.near.x, z: S.near.z, i: 0.5 * S.near.k });
-      if (me.z < S.D.z - 1.2 && !gentle()) S.D.watch(E, me); // she's past it
+      for (const l of S.lamps) { l.k = ease(0.5 + 0.62 * Math.sin((S.t / slow / l.secs + l.at) * TAU)); l.it.gain = 0.05 + 0.95 * l.k; } const n = S.lamps.reduce((a, b) => (Math.hypot(b.x - me.x, b.z - me.z) < Math.hypot(a.x - me.x, a.z - me.z) ? b : a)); if (n !== S.near && S.near.k * S.up < 0.04) { S.near = n; S.up = 0; } S.up = Math.min(1, S.up + dt * 1.6); Object.assign(S.light, { x: S.near.x, z: S.near.z, i: 0.5 * S.near.k * S.up });
+      if (me.z < S.D.z - 2.5 && !gentle()) S.D.leave(E, me); // she's past it
     } };
 }
 
