@@ -5,7 +5,7 @@ import { configureKeys } from './keys.js';
 const NS = 'wfs.';
 
 // ── settings ──
-const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true, gentle: false, keys: {} };
+const DEFAULT_SETTINGS = { textMode: 'click', autoDelay: 1400, storySize: 19, crt: true, calm: false, skipSeen: false, sfx: 0.7, music: 0.7, voices: true, gentle: false, light: 'high', keys: {} };
 export function loadSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(NS + 'settings') || '{}') }; } catch { return { ...DEFAULT_SETTINGS }; }
 }
@@ -14,6 +14,7 @@ export function applySettings(s) {
   document.body.classList.toggle('crt', !!s.crt);
   document.body.classList.toggle('calm', !!s.calm);
   document.body.classList.toggle('gentle', !!s.gentle);
+  document.body.dataset.light = s.light || 'high'; // the 3D (khan/light.js)
   document.documentElement.style.setProperty('--story-fs', `${s.storySize}px`);
   sfx.configure(s);
   configureKeys(s);

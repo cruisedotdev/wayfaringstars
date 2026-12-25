@@ -48,7 +48,7 @@ export function track(G) {
   const lamps = []; for (let i = 0; i < 14; i++) {
     const s = 12 + i * LAP / 14; const p = onTrack(s, -HALF - 3.2); const on = i % 7 !== 4; const yaw = -p.yaw; const H = 9.5; m.tube('iron', p.x, H / 2, p.z, 0.14, H, { r2: 0.08, seg: 8, sh: 1.3, foot: 0.5 });
     const arm = onTrack(s, -HALF - 2.5); m.box('iron', arm.x, H, arm.z, 1.9, 0.62, 0.16, { ry: yaw + Math.PI / 2, sh: 1.2 }); if (on) for (const o of [-0.6, 0, 0.6]) { const a = onTrack(s + o, -HALF - 2.36); m.box('glow', a.x, H, a.z, 0.44, 0.44, 0.1, { ry: yaw + Math.PI / 2, faces: 'nsewtb' }); }
-    if (on) { const q = onTrack(s, -2.5); lamps.push({ x: q.x, y: 7.4, z: q.z, i: 5.2, k: 0.055, s }); }
+    if (on) { const q = onTrack(s, -HALF - 2.2); const c = onTrack(s, 1); const d = Math.hypot(c.x - q.x, 9.4, c.z - q.z); lamps.push({ x: q.x, y: 9.4, z: q.z, i: 8, k: 0.022, s, r: 0.4, dir: [(c.x - q.x) / d, -9.4 / d, (c.z - q.z) / d, 0.08], soft: 0.75, air: 0.9 }); }
   }
   lights.push(...lamps);
   // The stand, along the outside of the home straight: steps of empty seats under a roof, all lit up.
@@ -58,7 +58,7 @@ export function track(G) {
     for (let z = -len / 2 + 1; z < len / 2 - 1; z += 0.62) { if (Math.abs(((z + len / 2) % 12.4)) < 1.2) continue; m.box('white', x + 0.5, y + 0.42, zm + z, 0.05, 0.4, 0.46, { sh: 0.85, faces: 'wet' }); m.box('white', x + 0.3, y + 0.24, zm + z, 0.36, 0.04, 0.46, { sh: 1, faces: 'wt' }); } }
   const top = 1.1 + rows * 0.52; const xb = x0 + rows * 0.95; m.quad('stucco', [xb, 0, zm - len / 2], [xb, 0, zm + len / 2], [xb, top + 4.2, zm + len / 2], [xb, top + 4.2, zm - len / 2], { sh: 0.8 }); m.box('iron', (x0 + xb) / 2 - 1, top + 4.3, zm, xb - x0 + 4, 0.24, len + 2, { sh: 1.4, faces: 'nsewtb' });
   for (let k = 0; k <= 4; k++) { const z = zm - len / 2 + 0.6 + k * (len - 1.2) / 4; m.tube('iron', x0 + 2, (top + 4.3) / 2, z, 0.13, top + 4.3, { seg: 8, sh: 1.5 }); if (k < 4) m.box('glow', x0 + 3.5, top + 4.05, z + len / 8, 0.3, 0.1, 9, { faces: 'nsewb' }); }
-  lights.push({ x: x0 + 3, y: top + 2, z: zm - 17, i: 11, k: 0.05, s: -1 }, { x: x0 + 3, y: top + 2, z: zm + 17, i: 11, k: 0.05, s: -1 });
+  for (const o of [-17, 17]) lights.push({ x: x0 + 3, y: top + 2, z: zm + o, i: 11, k: 0.05, s: -1, long: 28, hood: -0.3, soft: 1.1 });
   // The post, and the board on the other side of it, with all of its lamps out.
   { const p = onTrack(POST, HALF + 0.9); m.tube('white', p.x, 2.6, p.z, 0.09, 5.2, { seg: 10, sh: 1.2 }); m.tube('white', p.x, 5.4, p.z, 0.62, 0.1, { axis: 'z', seg: 22, sh: 1.2 }); m.tube('dark', p.x, 5.4, p.z, 0.42, 0.12, { axis: 'z', seg: 20, sh: 3 }); m.tube('white', p.x, 5.4, p.z, 0.2, 0.14, { axis: 'z', seg: 16, sh: 1.2 });
     const q = onTrack(POST, -HALF - 0.9); m.tube('white', q.x, 1.7, q.z, 0.07, 3.4, { seg: 8, sh: 1.2 }); const l = [onTrack(POST - 0.2, -HALF), onTrack(POST - 0.2, HALF), onTrack(POST + 0.2, HALF), onTrack(POST + 0.2, -HALF)].map((c) => [c.x, 0.012, c.z]); m.quad('white', ...l, { sh: 1.1 });
@@ -66,8 +66,8 @@ export function track(G) {
   // The gate: eighteen stalls. Hers is the first one, on the rail.
   const g = mesh(); const gate = START - 0.4; const stall = HALF * 2 / 18; for (let i = 0; i <= 18; i++) { const p = onTrack(gate, -HALF + i * stall); g.box('enamel', p.x, 1.25, p.z + 0.6, 0.07, 2.3, 2.3, { sh: 1.7, foot: 0.6 }); if (i < 18) { const c = onTrack(gate, -HALF + (i + 0.5) * stall); g.box('enamel', c.x, 2.5, c.z + 0.6, stall, 0.22, 2.3, { sh: 1.9, faces: 'nsewtb' }); } }
   items.push(G.mesh(m), G.mesh(g)); const doors = []; for (let i = 0; i < 18; i++) for (const s of [-1, 1]) { const d = mesh(); d.box('enamel', s * -stall / 4, 0, 0, stall / 2 - 0.03, 0.95, 0.05, { sh: 1.5 }); for (const y of [-0.36, 0, 0.36]) d.box('iron', s * -stall / 4, y, 0.035, stall / 2 - 0.05, 0.05, 0.03, { sh: 2.6 }); const c = onTrack(gate, -HALF + (i + (s < 0 ? 0 : 1)) * stall); doors.push({ it: G.mesh(d), x: c.x, z: c.z - 0.52, s }); }
-  items.push(...doors.map((d) => d.it));
-  return { items, lights, stall, ground: () => 0, env: { amb: 0.03, fogK: 0.011, fogC: 0.035, fogS: 0.0045, snow: 0, sky: true, curve: 0.8, lift: 0.85 },
+  items.push(...doors.map((d) => d.it)); { const c = onTrack(gate, -HALF + 0.5 * stall); lights.unshift({ x: c.x, y: 1.75, z: c.z + 0.7, i: 0.3, k: 0.5, fill: true, low: false }); } // so that there's something to see of the sides of hers
+  return { items, lights, stall, ground: () => 0, env: { amb: 0.1, fogK: 0.011, fogC: 0.02, fogS: 0.0045, snow: 0, sky: true, curve: 0.8, lift: 0.85 },
     // The front of the gate: 0 shut, 1 open.
     open(k) { for (const d of doors) d.it.m = matAt(d.x, 0.86, d.z, d.s * 1.75 * k); } };
 }

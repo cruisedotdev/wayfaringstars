@@ -334,7 +334,7 @@ export const BULGE = 0.085;
 const REELS = { corridor, gate, canteen, home, door: oneDoor, room: (G) => dorm(G, { gap: false, clock: false, otherBed: 'stripped' }) };
 export function reel(canvas, spec) {
   if (!REELS[spec.place] || !supported3d()) return null;
-  const G = create3d(canvas, textures); if (!G) return null;
+  const G = create3d(canvas, textures, { fine: 0 }); if (!G) return null; // the light on the tape's the way that it's always been
   G.across = 360;
   const P = REELS[spec.place](G); const calm = still(); const cam = { ...P.cam }; const base = P.lights.map((l) => l.i);
   let now = { move: 'still', figure: null, secs: 0, ...spec };
