@@ -25,6 +25,7 @@ import { overlay, ORDERS, selfList, isCalm } from './nerves.js';
 import { route } from './route.js';
 import { dread } from './dread.js';
 import { flatWhisper } from './whisper.js';
+import { glances } from './glance.js';
 import { gentle, clamp, ease, wrap, bearing, dist, panOf, hush, steps } from './view.js';
 
 // The payphone's ringing. It's the wool shop, where somebody has to run and get her grandmother.
@@ -65,8 +66,24 @@ const TRICKS = {
   shoes: once(function (E) { const l = this.at.shoes.filter((q) => q.z > E.cam.z + 0.8); return l.length > 1 && E.cam.z < -5 && l.every((q) => aside(E, q.x, q.z, 0.15)); }, function (E) { for (const q of this.at.shoes) if (q.z > E.cam.z + 0.8) q.set(true); }),
 };
 
+// ── what's different when she's looked away (glance.js), in the corridors where nothing else goes on ──
+// A pair of shoes isn't there any more, or one of the tubes is out. Later on there's a door open, or a pair of shoes has come out into the middle and it's pointing at her. null: that corridor can't do it.
+const any = (l) => l[Math.floor(Math.random() * l.length)];
+const around = (x, z, w, h, d) => [x - w, x + w, 0, h, z - d, z + d];
+const LOOKS = {
+  less(s) { const l = s.at.shoes; if (l.length < 3) return null; const q = any(l.slice(1)); return { box: around(q.x, q.z, 0.3, 0.3, 0.35), saw: 0.35, when: (E) => dist(E.cam, q.x, q.z) > 1.5, do() { q.gone(true); }, back() { q.gone(false); } }; },
+  lamp(s) { const l = s.lights.filter((q) => q.set); if (l.length < 2 || s.len < 9.5) return null; const q = any(l); return { box: around(0, q.z, 1.05, 2.5, 2.2), saw: 0.35, when: (E) => dist(E.cam, q.x, q.z) > 5.6, do() { q.gone = true; q.i = 0; q.set(false); }, back() { q.i = q.was ??= q.i; q.gone = false; q.set(true); } }; },
+  open(s) { const l = s.at.doors; if (l.length < 2) return null; const q = any(l.slice(1)); return { box: around(q.x, q.z, 0.7, 2.2, 0.6), saw: 0.35, when: (E) => dist(E.cam, q.x, q.z) > 2.4, do() { q.set(true); }, back() { q.set(false); } }; },
+  middle(s) { const l = s.at.shoes; if (l.length < 2) return null; let q = null; const boxes = () => (q ? [around(q.x, q.z, 0.3, 0.3, 0.35), around(0.06, q.z, 0.3, 0.3, 0.35)] : []); return { at(E) { q = l.filter((v) => v.z > E.cam.z + 2.4).sort((a, b) => a.z - b.z)[0] || null; return boxes(); }, when: () => !!q, do() { q.to(0.06, 0, q.z, Math.PI - 0.05); }, back() { for (const v of l) v.set(false); q = null; } }; },
+};
+// A handful for the whole night, with the ones that were there already (one, shoes), and they're spread out. The small ones come first.
+const looking = (main, soft) => {
+  const had = main.filter((n) => ['one', 'shoes'].includes(n.o.trick)); const on = {}; const ps = had.map((n) => n.p); const l = main.filter((n) => n.kind === 'hall' && !n.o.small && n.o.len >= 6 && n.area !== 'back' && n.p > 3 && !n.who && (!n.o.trick || n.o.trick === 'none' || n.o.trick === 'knock')); const most = soft ? 2 : clamp(5 - had.length, 1, 4);
+  while (l.length && Object.keys(on).length < most) { const n = l.splice(Math.floor(Math.random() * l.length), 1)[0]; if (ps.some((p) => Math.abs(p - n.p) < 2)) continue; ps.push(n.p); const small = Math.random() < 0.5 ? ['less', 'lamp'] : ['lamp', 'less']; const big = Math.random() < 0.5 ? ['open', 'middle'] : ['middle', 'open']; on[n.id] = soft || n.p < main.length * 0.4 ? small : [...big, ...small]; } return on;
+};
+
 export function doorsWidget(io, spec) {
-  const plan = spec.route || route(Math.random, { ...(gentle() ? { cut: false, who: false, heat: 0.1 } : {}), ...(spec.o || {}) }); if (gentle()) plan.nerves = plan.nerves.filter((q) => q.what === 'self'); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const from = spec.start ? by[spec.start].p : 0;
+  const plan = spec.route || route(Math.random, { ...(gentle() ? { cut: false, who: false, heat: 0.1 } : {}), ...(spec.o || {}) }); if (gentle()) plan.nerves = plan.nerves.filter((q) => q.what === 'self'); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const from = spec.start ? by[spec.start].p : 0; plan.looks ??= looking(main, gentle());
   const phone = { state: '', bell: 1.4, line: null }; let D = null; let O = null; let bed = null; let bedIs = ''; let bedFor = 0; const mem = spec.mem || { told: [], obeyed: 0, orders: 0 };
   const said = new Set(); const say = (E, k) => { if (said.has(k)) return; said.add(k); E.W.say(...SAYS[k]); };
   const tone = (what) => { const [name, v] = what || []; if (name === bedIs) return; bedIs = name; bed?.stop(2.2); bed = name ? snd.loop(name, { v: 0.0001 }) : null; bed?.set({ v }); };
@@ -134,6 +151,8 @@ export function doorsWidget(io, spec) {
     let s; try { s = KIND[n.kind](E, n); } catch (e) { console.warn('piece', n.kind, e); s = KIND.hall(E, { ...n, kind: 'hall', who: false, o: { len: 7, din: n.o.din, dout: n.o.dout, mouth: n.o.mouth, way: n.way === 'out' ? 'door' : n.way } }); }
     s.people ||= []; s.next = n.kind === 'change' ? {} : n.kind === 'elevator' ? s.next || {} : n.next;
     if (!n.odd && STILL.has(n.kind)) s.step = s.plain || null; const hide = !n.odd && s.at?.hide;
+    // Not while anything else is going on.
+    if (plan.looks[n.id] && s.at?.doors) for (const k of plan.looks[n.id]) { const q = LOOKS[k](s); if (!q) continue; const g = glances([q]); s.look = q; more(s, { fresh() { g.fresh(); }, step(E2, dt) { if (!this.busy && !run && !O.busy && !E2.d.mute && phone.state !== 'on') g.step.call(this, E2, dt); } }); break; }
     return more(s, { fresh() { if (!n.who) for (const p of this.people) p.it.on = false; if (hide) for (const it of hide) it.on = false; if (n.kind === 'line' && n.who) this.people[0].it.on = true; }, enter(_, w) { arrive(E, n, w); }, leave() { E.offer(null); } });
   };
   const arrive = (E, n, w) => {

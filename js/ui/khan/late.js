@@ -1,25 +1,29 @@
-// Under the stands (docs/khan/HORROR11.md, and what goes wrong in it is in HORROR12.md): it's a race day at Tokyo Racecourse, she's in her silks, and she can't find the way out to the track.
+// Under the stands (docs/khan/HORROR11.md, and what goes wrong in it is in HORROR12.md and HORROR13.md): it's a race day at Tokyo Racecourse, she's in her silks, and she can't find the way out to the track.
 // It isn't a maze. There's always one way on, it always ends, and it's three to four minutes. The rooms go straight into each other, and what's in
 // between them is short and goes around a corner. Nobody says that she's late, and there's nothing on the screen that says it. There are the clocks,
 // and there's the crowd, on the other side of all that concrete.
 //
-//   lateRoute(rand) → { nodes, main, wrong, big, where, tasks, places, long, third, two }
+//   lateRoute(rand, soft) → { nodes, main, wrong, big, where, glances, tasks, places, long, third, two }
 //
 //   nodes   [{ id, kind, o, p, s, long, way, next, at, task, odd }]. p: how many come before it. s: how far she's walked by then, in meters. long: how far it
 //           is. at: what its clock says, in minutes since midnight, or null. odd: which of the things that go wrong it's in, or null, and it's never in two of them
 //   wrong   the small things, in the order that she gets to them (WRONG)
-//   big     the big ones, two to four of them (BIG):
+//   big     the big ones, three to five of them (BIG and FOLD):
 //             'hush'     the crowd gets louder, and then all of them stop for ten seconds
 //             'later'    a room that she's been in, from the other side, and it's hours later
 //             'small'    it gets lower from one door to the next, until she has to duck
 //             'behind'   they get louder the closer she gets to a door, and when she opens it it's silent. It's a room with betting slips coming down in it
 //             'gone'     the door that she came in by isn't there any more. It's a wall
 //             'preview'  a chair's fallen over in a room, and she's seen it already, on one of the screens in another one
-//             'dark'     somebody's switching the lights off in the room that she's just left, three or four times in a row
+//             'dark'     somebody's switching the lights off in the room that she's just left, two to four times in a row
+//             FOLD       places that don't make sense (fold.js). Two or three of them are in the second half, and if there's one where all of the walls change, it's the last one
 //   where   [{ what, big, id, p, ids }], all of them in order. ids: every piece that it takes up. seen: where the screen is, for 'preview'
+//   glances [[id, what]], the rooms where something's different when she looks away and back again (GLANCE, glance.js). Most people are going to miss the first ones
 //
-// There are six to eight of them, and it builds. There's one at the most in the first minute or so, and it's small. Then there are two or three small ones, and
-// then the big ones, and there's always a small one in between two of those.
+// It builds. There's nothing at all in the first minute, and then there's a small one. Around the middle there's something in the way that's been built wrong (FACE), and after that the big ones start.
+// There's never one of those right after another one.
+//
+// Two or three of the rooms are round, or they bend (round.js), and so are some of the short bits. There's nothing wrong with those.
 //
 //   tasks   one or two small things to do, and she can't get them wrong: 'weigh', 'number', 'push'
 //   places  how many rooms there are, without the short bits in between
@@ -28,7 +32,7 @@
 //   lateWidget(io, spec)   spec.route: one of those, or spec.rand: () => number, for testing. It resolves to null when she's been out on the track for a while
 //   lateText(io)           in words, for when there isn't any WebGL
 //
-// The pieces are in stands.js, officials.js and under.js, and maze.js puts them together.
+// The pieces are in stands.js, officials.js, under.js, round.js and fold.js, and maze.js puts them together.
 import { h, win, clear, btn } from '../dom.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
@@ -38,16 +42,23 @@ import { mat4 } from './gl.js';
 import { tunnel, ramp, stair, dressing, concourse, kitchenway, plant, mouth, blank, make, trail, slips, TW, TH } from './stands.js';
 import { weighing, napping, screens, photo, fallen, watched } from './officials.js';
 import { seats, pane, crooked, track } from './under.js';
+import { oval, spiral, rotunda, vault, bow } from './round.js';
+import { shut, longer, tee, toy, slit, nowhere, well, ring, four } from './fold.js';
+import { turning, hangs, follows, over } from './glance.js';
 import { flatWhisper } from './whisper.js';
-import { clamp, ease, bearing, dist, panOf } from './view.js';
+import { gentle, clamp, ease, bearing, dist, panOf } from './view.js';
 
 const SAYS = { start: 'It’s left out of the changing room, and then it’s up the ramp.', third: 'I’ve done this forty times.', two: 'They’ll have loaded everybody else by now.', weigh: 'I haven’t weighed in.', number: 'That’s my number.' };
 
 // ───────────────────────── which way it goes ─────────────────────────
 // How far it is through each of them.
-const LONG = { dressing: 9.5, stair: 12.7, kitchenway: 18.4, plant: 15.5, weighing: 14.5, napping: 11.6, screens: 13.2, photo: 12.9, seats: 19, pane: 15, crooked: 8.5, track: 10 };
+const LONG = { dressing: 9.5, stair: 12.7, kitchenway: 18.4, plant: 15.5, weighing: 14.5, napping: 11.6, screens: 13.2, photo: 12.9, seats: 19, pane: 15, crooked: 8.5, track: 10, spiral: 19.6, rotunda: 16, vault: 11.7, bow: 6.2, shut: 16, longer: 27, tee: 11, toy: 14, slit: 11.8, nowhere: 13, well: 6.8, ring: 23.2, four: 13 };
 export const WRONG = ['room', 'stairs', 'boots', 'scale', 'swing', 'tap', 'counter', 'hum', 'needle', 'blanket', 'monitor', 'print', 'lines', 'umbrella', 'feet', 'chair', 'light', 'wet'];
 export const BIG = ['hush', 'later', 'small', 'behind', 'gone', 'preview', 'dark'];
+export const FOLD = ['shut', 'longer', 'tee', 'toy', 'nowhere', 'ring', 'four']; const OFTENER = ['shut', 'shut', 'shut', 'longer', 'longer', 'tee', 'tee', 'toy', 'nowhere', 'ring', 'ring', 'four', 'four', 'four'];
+export const FACE = ['slit', 'well', 'ceiling']; // it's only been built like that, and the way on's right there
+const BENT = ['oval', 'spiral', 'rotunda', 'vault'];
+const GLANCE = { oval: ['side', 'lamp', 'follows'], vault: ['lamp', 'follows'], rotunda: ['follows'], tunnel: ['side'], weighing: ['chairs', 'clock'], napping: ['clock'], dressing: ['clock'], photo: ['clock'], kitchenway: ['clock'], screens: ['clock'] };
 const OFTEN = ['hush', 'hush', 'later', 'small', 'behind', 'behind', 'gone', 'preview', 'preview', 'dark', 'dark', 'dark']; // some of them are harder to find a place for, so they're asked for more
 const IN = { boots: 'dressing', scale: 'dressing', swing: 'kitchenway', tap: 'kitchenway', counter: 'concourse', hum: 'plant', needle: 'weighing', blanket: 'napping', monitor: 'screens', print: 'photo', lines: 'seats', umbrella: 'pane', feet: 'crooked', chair: 'crooked', light: 'tunnel' }; // which room it's in
 const AGAIN = ['weighing', 'napping', 'screens', 'photo']; // the ones that she can come back to
@@ -56,26 +67,29 @@ const PLAIN = ['weighing', 'napping', 'screens', 'photo']; // what's behind that
 const DAY = ['pane', 'seats']; // a switch doesn't do anything about the daylight
 const ROOMS = ['weighing', 'napping', 'screens', 'photo', 'seats', 'pane', 'kitchenway', 'plant', 'dressing'];
 const PM = [14 * 60 + 33, 17 * 60 + 10]; // when it is, at the start, and as late as any of them says
-const TAKES = { hush: 2.3, later: 1, small: 4, behind: 2, gone: 1, preview: 1, dark: 4.5 }; // how many pieces, about
-const [FEW, SOME] = [80, 155]; // in meters. There's next to nothing before the first of these, and there's nothing big before the second
+const [FEW, SOME, LATE] = [115, 150, 165]; // in meters. There's nothing before the first of these, and there's nothing big before the second, and she can still tell which way she's going until the third
 
-export function lateRoute(rand = Math.random) {
-  const maybe = (k) => rand() < k; for (let i = 0; i < 200; i++) { const n = maybe(0.06) ? 2 : maybe(0.86) ? 3 : 4; const big = []; while (big.length < n) { const k = OFTEN[Math.floor(rand() * OFTEN.length)]; if (!big.includes(k)) big.push(k); } for (let j = 0; j < 60; j++) { const r = once(rand, big); if (r) return r; } }
+// soft: with the gentler horror there are fewer of them.
+export function lateRoute(rand = Math.random, soft = false) {
+  const maybe = (k) => rand() < k; const some = (l, n) => { const q = []; while (q.length < n) { const k = l[Math.floor(rand() * l.length)]; if (!q.includes(k)) q.push(k); } return q; };
+  for (let i = 0; i < 300; i++) { const folds = some(OFTENER, (maybe(0.6) ? 2 : 3) - (soft ? 1 : 0)); const big = some(OFTEN, maybe(0.3) ? 1 : 2); for (let j = 0; j < 60; j++) { const r = once(rand, big, folds, soft); if (r) return r; } }
   throw new Error('late: no way through');
 }
-function once(rand, big) {
+function once(rand, big, folds, soft) {
   const int = (a, b) => a + Math.floor(rand() * (b - a + 1)); const maybe = (k) => rand() < k; const pick = (l) => l[Math.floor(rand() * l.length)]; const mix = (l) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q; };
   const N = (kind, o = {}, more = {}) => ({ kind, odd: null, o: { ...o, seed: int(1, 900) }, ...more }); const things = mix(['crates', 'cart', 'lockers', 'pipes', 'chairs', 'bikes', 'wet']); let used = 0; const bit = (o = {}) => N('crooked', { what: things[used++ % things.length], ...o }); const is = (k) => big.includes(k);
 
   // Which rooms there are. The ones that she hasn't been in on every run are left out by turns.
   // Now and then there's one long one, and it stands out, because none of the rest of it's like that.
-  const far = maybe(0.42) ? (maybe(0.5) ? 'concourse' : 'tunnel') : null; const again = is('later') ? pick(AGAIN) : null; const seen = is('preview') ? pick(watched.filter((k) => k !== again)) : null; if (seen && again === 'screens') return null;
-  const need = [...new Set([again, seen, seen && 'screens'].filter(Boolean))]; const full = big.reduce((s, k) => s + TAKES[k] + 1, 0) > 7; const rooms = [...need, ...mix(ROOMS.filter((k) => !need.includes(k)))].slice(0, (far ? 7 : 8) + (full ? 1 : int(0, 1))); if (far === 'concourse') rooms.push(far);
+  const far = maybe(0.32) ? (maybe(0.5) ? 'concourse' : 'tunnel') : null; const again = is('later') ? pick(AGAIN) : null; const seen = is('preview') ? pick(watched.filter((k) => k !== again)) : null; if (seen && again === 'screens') return null;
+  const need = [...new Set([again, seen, seen && 'screens'].filter(Boolean))]; const rooms = [...need, ...mix(ROOMS.filter((k) => !need.includes(k)))].slice(0, Math.max(need.length, (far ? 4 : 5) + int(0, 1) - (folds.length > 2 ? 1 : 0))); if (far === 'concourse') rooms.push(far);
 
   // Each of these is one or more of them that stay next to each other.
   const bag = rooms.map((k) => [N(k, k === 'concourse' ? { len: int(38, 41) } : {})]);
-  // When there isn't a long one, there's another room to change in, or some more stairs, or both.
-  if (!far) { const l = mix(['dressing', 'stair']).slice(0, full ? 2 : int(1, 2)); for (const k of l) bag.push([N(k, k === 'stair' ? { up: maybe(0.6) } : {})]); }
+  // The ones that aren't straight.
+  for (const k of mix(BENT).slice(0, int(2, 3))) bag.push([N(k, k === 'oval' ? { len: int(21, 26) } : k === 'spiral' ? { up: maybe(0.6) } : k === 'rotunda' ? { gentle: soft } : {})]);
+  // The ones that can't be like that. ceiling: it's the same stairs as in nowhere, and the way out's behind them.
+  for (const k of folds) bag.push([N(k, { gentle: soft, what: k === 'nowhere' ? 'after' : maybe(0.5) ? 'side' : 'end' }, { odd: k, fold: true })]); for (const k of mix(FACE.filter((q) => q !== 'ceiling' || !folds.includes('nowhere'))).slice(0, maybe(0.75) || soft ? 1 : 2)) bag.push([N(k === 'ceiling' ? 'nowhere' : k, k === 'ceiling' ? { what: 'by' } : {}, { odd: k, face: true })]);
   // It's her own room again, and somebody's taken her bag.
   if (maybe(0.2)) bag.push([N('dressing', { mine: true, bag: false }, { odd: 'room' })]);
   // She goes down one floor, and it's two of them to get back up.
@@ -84,28 +98,30 @@ function once(rand, big) {
   if (is('small')) bag.push([bit({ h: 2.36, dh2: 1.86 }), bit({ h: 1.98, dh: 1.86, dh2: 1.5 }), bit({ h: 1.62, dh: 1.5, dh2: 1.5 }), bit({ dh: 1.5 })].map((n) => ({ ...n, odd: 'small', low: true })));
   if (far === 'tunnel') bag.push([N('tunnel', { len: int(26, 33) })]); if (again) bag.push([N(again, { later: true }, { odd: 'later', again: true })]);
   // And the short bits, with a corner in them.
-  for (let i = full ? int(5, 6) : int(3, 5); i > 0; i--) bag.push([bit()]);
-  const longOf = (n) => (n.kind === 'crooked' ? LONG.crooked : n.o.len ? n.o.len + (n.kind === 'concourse' ? 4 : 0) : LONG[n.kind]);
+  const bits = Array.from({ length: int(3, 5) }, (_, i) => (i % 2 ? N('bow', { what: maybe(0.5) ? 'bench' : 'rail' }) : bit())); const short = (n) => n.kind === 'crooked' || n.kind === 'bow';
+  const longOf = (n) => (n.kind === 'crooked' ? LONG.crooked : n.face && n.kind === 'nowhere' ? 9.8 : n.o.len ? n.o.len + (n.kind === 'concourse' ? 4 : 0) : LONG[n.kind]);
 
   // ── what order they're in ──
   const first = [N('dressing', { mine: true, bag: true }), bit({ first: true, turns: 1 }), N('ramp', { up: true, len: int(11, 13) })]; const last = [N('mouth', { len: 20, through: true }), N('track')]; const s0 = first.reduce((s, n) => s + longOf(n), 0);
   const fits = (l) => { let s = s0; return l.every((n, i) => {
-    const b = l[i - 1]; const at = s; s += longOf(n); if ((n.odd === 'room' || n.odd === 'stairs') && at < FEW) return false; if ((n.again || n.low) && at < SOME) return false; if (!b) return n.kind !== 'crooked'; if (n.kind === b.kind && !(n.low && b.low) && n.o.mouth !== 'on') return false; if ((n.kind === 'concourse' || n.kind === 'tunnel') && i < 3) return false;
+    const b = l[i - 1]; const at = s; s += longOf(n); if ((n.odd === 'room' || n.odd === 'stairs') && at < FEW) return false; if ((n.again || n.low) && at < SOME) return false; if ((n.fold && at < LATE) || (n.face && at < FEW)) return false; if (!b) return !short(n); if (n.kind === b.kind && !(n.low && b.low) && n.o.mouth !== 'on') return false; if (short(n) && short(b) && !(n.low && b.low)) return false; if (n.odd && b.odd && n.odd !== b.odd) return false; if (n.fold && (i > l.length - 2 || (n.kind === 'four' && l.slice(i + 1).some((q) => q.fold)))) return false; if (b.kind === 'ring' && ['rotunda', 'spiral', 'bow'].includes(n.kind)) return false; if ((n.kind === 'concourse' || n.kind === 'tunnel') && i < 3) return false;
     if (n.again) { const j = l.findIndex((q) => q.kind === n.kind && !q.again); if (j < 0 || j > i - 5) return false; } return true;
   }); };
   // The big ones are in the second half of it, and the screens that she sees one of them on aren't.
-  const when = ([n]) => (n.again || n.low || n.kind === seen ? 0.45 + 0.55 * rand() : seen && n.kind === 'screens' ? 0.15 + 0.4 * rand() : n.odd ? 0.15 + 0.85 * rand() : rand());
-  let mid = null; for (let i = 0; i < 60 && !mid; i++) { const l = bag.map((g) => [when(g), g]).sort((a, b) => a[0] - b[0]).flatMap((q) => q[1]); if (fits(l)) mid = l; } if (!mid) return null;
+  const when = ([n]) => (n.kind === 'four' ? 0.75 + 0.25 * rand() : n.fold ? 0.5 + 0.5 * rand() : n.face ? 0.3 + 0.45 * rand() : n.again || n.low || n.kind === seen ? 0.45 + 0.55 * rand() : seen && n.kind === 'screens' ? 0.15 + 0.4 * rand() : n.odd ? 0.15 + 0.85 * rand() : GLANCE[n.kind] ? 0.25 + 0.75 * rand() : 0.75 * rand());
+  let long = [...first, ...last, ...bag.flat(), ...bits].reduce((s, n) => s + longOf(n), 0); const places = bag.flat().filter((n) => !short(n)).length + 3; if (long < 275 || long > 385 || places < 12 || places > 18) return null;
+  // The short ones go in between the others, and before that, in between two where something's wrong.
+  let mid = null; for (let i = 0; i < 60 && !mid; i++) { const l = bag.map((g) => [when(g), g]).sort((a, b) => a[0] - b[0]).flatMap((q) => q[1]); for (const n of mix(bits)) { const at = l.map((_, j) => j).filter((j) => j && !short(l[j]) && !short(l[j - 1]) && l[j].o.mouth !== 'on'); const two = at.filter((j) => l[j].odd && l[j - 1].odd); if (at.length) l.splice(pick(two.length ? two : at), 0, n); } if (l.length === bag.flat().length + bits.length && fits(l)) mid = l; } if (!mid) return null;
   const main = [...first, ...mid, ...last]; const like = again && main.find((n) => n.kind === again && !n.again); if (again) { const n = main.find((q) => q.again); n.o.seed = like.o.seed; n.like = like; }
-  let long = 0; main.forEach((n, i) => { n.p = i; n.id = `${n.kind}${i}`; n.long = longOf(n); n.s = long; long += n.long; }); const places = main.filter((n) => n.kind !== 'crooked' && n.kind !== 'mouth').length; if (long < 275 || long > 385 || places < 12 || places > 16) return null;
+  long = 0; main.forEach((n, i) => { n.p = i; n.id = `${n.kind}${i}`; n.long = longOf(n); n.s = long; long += n.long; });
 
   // ── where it goes wrong ──
   // where: what's been put where so far. The room that she comes back to is left alone, so that it's the same one the second time.
-  let where = []; let todo = []; const room = (n) => n && n.p > 0 && n.p < main.length - 2 && !n.odd && n !== like; const put = (what, l, on = l[0]) => { for (const n of l) n.odd = what; const w = { what, big: BIG.includes(what), id: on.id, p: on.p, ids: l.map((n) => n.id) }; where.push(w); return on; };
-  for (const k of ['later', 'small', 'room', 'stairs']) { const l = main.filter((n) => n.odd === k); if (l.length) put(k, l); } const [there, was] = [where, main.map((n) => n.odd)];
+  let where = []; let todo = []; const room = (n) => n && n.p > 0 && n.p < main.length - 2 && !n.odd && !n.look && n !== like; const put = (what, l, on = l[0]) => { for (const n of l) n.odd = what; const w = { what, big: BIG.includes(what) || FOLD.includes(what), id: on.id, p: on.p, ids: l.map((n) => n.id) }; where.push(w); return on; };
+  for (const k of ['later', 'small', 'room', 'stairs', ...FOLD, ...FACE]) { const l = main.filter((n) => n.odd === k); if (l.length) put(k, l); } const [there, was] = [where, main.map((n) => n.odd)];
   const run = (n, k) => { const l = main.slice(n.p, n.p + k); return l.length === k && l.every((q) => room(q) && q.o.mouth !== 'on' && q.o.end !== 'on') ? l : null; };
   const HOW = {
-    dark() { const k = int(3, 4); const l = main.map((n) => n.s >= SOME && run(n, k + 1)).filter((q) => q && !q.slice(0, -1).some((n) => DAY.includes(n.kind))); if (!l.length) return false; const q = pick(l); put('dark', q); todo.push(() => { for (const n of q.slice(0, -1)) { n.off = true; n.o.day = false; } }); return true; },
+    dark() { const k = int(2, 4); const l = main.map((n) => n.s >= SOME && run(n, k + 1)).filter((q) => q && !q.slice(0, -1).some((n) => DAY.includes(n.kind))); if (!l.length) return false; const q = pick(l); put('dark', q); todo.push(() => { for (const n of q.slice(0, -1)) { n.off = true; n.o.day = false; } }); return true; },
     preview() { const s = main.find((n) => n.kind === 'screens' && !n.again); const n = main.find((q) => q.kind === seen && !q.again && !q.o.mine && q.s >= SOME && q.p > s.p + 2); if (!room(s) || !room(n) || s.s < 45) return false; s.odd = 'screen'; put('preview', [n]); where[where.length - 1].seen = s.id; todo.push(() => { n.o.fallen = true; s.o.preview = { kind: seen }; n.on = s; }); return true; },
     behind() { const l = main.filter((n) => PLAIN.includes(n.kind) && main[n.p - 1]?.s >= SOME && run(main[n.p - 1], 2)); if (!l.length) return false; const n = pick(l); put('behind', [main[n.p - 1], n], n); todo.push(() => { n.o.slips = true; main[n.p - 1].near = true; }); return true; },
     gone() { const l = main.filter((n) => n.s >= SOME && LOSES.includes(n.kind) && room(n)); if (!l.length) return false; const n = pick(l); put('gone', [n]); todo.push(() => { n.o.gone = true; }); return true; },
@@ -113,7 +129,7 @@ function once(rand, big) {
     hush() { const l = main.filter((n) => n.s >= SOME).map((n) => { let k = 1; while (k < 3 && main[n.p + k] && main[n.p + k].s - n.s < 24) k += 1; return run(n, k); }).filter(Boolean); if (!l.length) return false; const q = pick(l); put('hush', q); todo.push(() => { q[0].hush = true; }); return true; },
   };
   const at = new Map(main.map((n) => [n.id, n.p])); const start = (w) => at.get(w.ids[0]); const stop = (w) => at.get(w.ids[w.ids.length - 1]); const count = (a, b) => where.filter((w) => !w.big && start(w) >= a && start(w) < b).length; const from = main.findIndex((n) => n.s >= FEW);
-  // A small one goes in between them, and the rest of the small ones come before that.
+  // The small ones. One of them's before any of the big ones, and the rest are anywhere in between.
   const small = (a, b, only = null) => {
     const l = []; for (const n of main.slice(Math.max(1, a), b)) { if (!room(n)) continue; const to = main[n.p + 1]; const has = (k) => where.some((w) => w.what === k); for (const k of WRONG) if (IN[k] === n.kind && !n.o.mine && !n.o.first && !has(k) && !(IN[k] === 'crooked' && ['feet', 'chair', 'wet'].some(has))) l.push([k, n]);
       if (!has('wet') && !has('feet') && n.kind === 'dressing' && !n.o.mine && n.p + 1 < b && room(to) && WALKED.includes(to.kind)) l.push(['wet', n]); if (!has('wet') && !has('feet') && n.kind === 'kitchenway' && n.p + 1 < b && room(to) && WALKED.includes(to.kind)) l.push(['wet', n]); }
@@ -121,12 +137,13 @@ function once(rand, big) {
     const kinds = [...new Set(l.map((q) => q[0]))].filter((k) => (only ? k === only : k !== 'wet')); if (!kinds.length) return false; const other = kinds.filter((k) => IN[k] !== 'crooked'); const k = pick(other.length ? other : kinds); const n = pick(l.filter((q) => q[0] === k))[1];
     if (k === 'wet') { const to = main[n.p + 1]; put('wet', [n, to]); todo.push(() => { n.o.trail = true; to.steps = true; if (to.o.what === 'wet') to.o.what = 'pipes'; }); } else { put(k, [n]); todo.push(() => { n.o.odd = true; n.o.what = k === 'feet' ? 'wet' : k === 'chair' ? 'chairs' : k; }); } return true;
   };
-  const soak = maybe(0.75); const wreck = () => {
-    for (const k of ['dark', 'hush', 'behind', 'preview', 'gone']) if (is(k) && !HOW[k]()) return false; const bigs = where.filter((w) => w.big).sort((a, b) => start(a) - start(b)); const till = start(bigs[0]); if (soak) { const l = [[from, till], ...bigs.map((w, i) => [stop(w) + 1, i + 1 < bigs.length ? start(bigs[i + 1]) : main.length - 2])]; if (!mix(l).some(([a, b]) => small(a, b, 'wet'))) return false; }
-    for (let i = 1; i < bigs.length; i++) { const [a, b] = [stop(bigs[i - 1]) + 1, start(bigs[i])]; if (!count(a, b) && !small(a, b)) return false; }
-    const all = int(Math.max(6, bigs.length + 3), 8); if (maybe(0.45)) small(1, from); while (where.length < all && count(from, till) < 3) if (!small(from, till)) break; const after = stop(bigs[bigs.length - 1]) + 1; if (where.length < all && !count(after, main.length)) small(after, main.length - 2); return count(from, till) > 1 && where.length > 5 && where.length < 9;
+  const soak = maybe(0.6); const wreck = () => {
+    for (const k of ['dark', 'hush', 'behind', 'preview', 'gone']) if (is(k) && !HOW[k]()) return false; const bigs = where.filter((w) => w.big).sort((a, b) => start(a) - start(b)); if (bigs.some((w, i) => i && start(w) - stop(bigs[i - 1]) < 2)) return false;
+    const till = start(bigs[0]); const gaps = [[from, till], ...bigs.map((w, i) => [stop(w) + 1, i + 1 < bigs.length ? start(bigs[i + 1]) : main.length - 2])]; const looks = mix(main.filter((q) => GLANCE[q.kind] && q.s >= FEW && room(q) && !q.o.mine)); if (!looks.length) return false; const bent = looks.filter((n) => BENT.includes(n.kind)); for (const n of [...bent, ...looks.filter((n) => !bent.includes(n)).slice(0, bent.length > 1 ? 0 : maybe(0.6) ? 1 : 2)].slice(0, soft ? 2 : 3)) n.look = true;
+    if (soak) mix(gaps).some(([a, b]) => small(a, b, 'wet')); if (!count(from, till) && !main.slice(from, till).some((n) => n.look) && !small(from, till)) return false;
+    const all = () => where.length - bigs.length; const want = int(3, 4) - (soft ? 1 : 0); for (const [a, b] of mix([...gaps, ...gaps])) if (all() < want && count(a, b) < 2) small(a, b); return all() > 1;
   };
-  let ok = false; for (let i = 0; i < 24 && !ok; i++) { where = [...there]; todo = []; main.forEach((n, j) => { n.odd = was[j]; }); ok = wreck(); } if (!ok) return null; for (const f of todo) f(); where.sort((a, b) => start(a) - start(b));
+  let ok = false; for (let i = 0; i < 24 && !ok; i++) { where = [...there]; todo = []; main.forEach((n, j) => { n.odd = was[j]; n.look = false; }); ok = wreck(); } if (!ok) return null; for (const f of todo) f(); where.sort((a, b) => start(a) - start(b));
 
   // ── how they go together ──
   // There's a door between all of them, except for where the stairs go on, and where it comes out.
@@ -135,31 +152,35 @@ function once(rand, big) {
 
   // ── what there is to do ──
   // It's never in a room where there's something wrong.
-  const tasks = []; const free = (n) => !n.task && !n.again && !n.odd && n.p > 2 && n.p < main.length - 3 && n.o.end === 'door'; const w = main.find((n) => n.kind === 'weighing' && !n.again); if (w && !w.odd && maybe(0.8)) { w.task = 'weigh'; w.o.task = true; tasks.push('weigh'); }
+  const tasks = []; const free = (n) => !n.task && !n.again && !n.odd && !n.look && n.kind !== 'bow' && n.kind !== 'rotunda' && n.p > 2 && n.p < main.length - 3 && n.o.end === 'door'; const w = main.find((n) => n.kind === 'weighing' && !n.again); if (w && !w.odd && maybe(0.8)) { w.task = 'weigh'; w.o.task = true; tasks.push('weigh'); }
   for (const t of mix(['number', 'push'])) { if (tasks.length >= 2 || (tasks.length && maybe(0.45))) continue; const l = main.filter((n) => free(n) && main[n.p + 1].o.mouth === 'door' && !main[n.p + 1].again && (t === 'push' ? n.kind !== 'tunnel' : !['stair', 'crooked', 'tunnel'].includes(n.kind)) && !tasks.some((_, i) => Math.abs(main.filter((q) => q.task)[i].p - n.p) < 4)); if (!l.length) continue; pick(l).task = t; tasks.push(t); } if (!tasks.length) return null;
 
   // ── what time it is ──
   // Each one's later than the last one, and it's never by as much. One of them's earlier, or two of them are, and there's a stretch with none.
-  const quiet = int(3, main.length - 7); const has = main.filter((n, i) => i < main.length - 2 && !n.again && !n.low && !n.o.first && n.o.mouth !== 'on' && n.o.end !== 'on' && (i === 0 || (i > 1 && !(i >= quiet && i < quiet + 4) && maybe(0.6)))); if (has.length < 5) return null; for (const n of main) n.at = null;
+  const quiet = int(3, main.length - 7); const has = main.filter((n, i) => i < main.length - 2 && !n.again && !n.low && !n.o.first && n.o.mouth !== 'on' && n.o.end !== 'on' && (i === 0 || (i > 1 && !(i >= quiet && i < quiet + 4) && maybe(0.6)) || (n.look && n.kind !== 'oval' && n.kind !== 'vault'))); if (has.length < 5) return null; for (const n of main) n.at = null;
   ok = false; for (let i = 0; i < 60 && !ok; i++) { const back = new Set(mix(has.map((_, j) => j).slice(2)).slice(0, maybe(0.5) ? 2 : 1)); if ([...back].some((j) => back.has(j + 1))) continue; let t = PM[0] + int(0, 8); let was = 0; has.forEach((n, j) => { if (j) { let d = 0; do d = back.has(j) ? -int(1, 4) : maybe(0.4) ? int(2, 8) : int(6, 25); while (Math.abs(d - was) < 2); was = d; t += d; } n.at = t; }); ok = t <= PM[1] && Math.max(...has.map((n) => n.at)) <= PM[1] && t > PM[0] + 45; }
   if (!ok) return null; for (const n of has) n.o.clock = hm(n.at);
   // The room that she's been in already. The clock in there says that it's the evening. Nothing else down here does.
   const late = main.find((n) => n.again); if (late) { late.o.clock = hm((late.like.at ?? PM[0] + 40) + int(250, 340)); late.like.o.clock ||= hm(PM[0] + int(20, 60)); }
 
+  // ── what's different when she looks away ──
+  // What's on wheels is only in one of them, and it isn't one of the first ones. The chairs need her to be on the scale.
+  const glances = []; for (const n of main.filter((q) => q.look)) { const l = GLANCE[n.kind].filter((k) => (k === 'follows' ? !soft && n.s >= SOME && !glances.some((g) => g[1] === k) : k === 'chairs' ? n.task === 'weigh' : k === 'clock' ? n.at != null && !n.task && glances.filter((g) => g[1] === k).length < 2 : true)); if (!l.length) continue; const k = pick(l); n.glance = n.o.glance = k; if (k === 'clock') n.o.clock = null; glances.push([n.id, k]); }
+
   // The ones that are long enough for her to say something in.
-  const spot = (k) => { let best = null; for (const n of main) { const off = Math.abs(n.s - long * k); if (n.long < 11 || n.task || n.again || BIG.includes(n.odd) || n.kind === 'mouth' || n.kind === 'track' || n.p < 3) continue; if (!best || off < best[1]) best = [n, off]; } return best?.[0]; }; const [third, two] = [spot(1 / 3), spot(2 / 3)]; if (!third || !two || third === two) return null;
-  return { nodes: main, main, wrong: where.filter((q) => !q.big).map((q) => q.what), big: where.filter((q) => q.big).map((q) => q.what), where, tasks, places, far, long, third: third.id, two: two.id };
+  const spot = (k) => { let best = null; for (const n of main) { const off = Math.abs(n.s - long * k); if (n.long < 11 || n.task || n.again || n.fold || n.face || n.kind === 'rotunda' || BIG.includes(n.odd) || n.kind === 'mouth' || n.kind === 'track' || n.p < 3) continue; if (!best || off < best[1]) best = [n, off]; } return best?.[0]; }; const [third, two] = [spot(1 / 3), spot(2 / 3)]; if (!third || !two || third === two) return null;
+  return { nodes: main, main, wrong: where.filter((q) => !q.big).map((q) => q.what), big: where.filter((q) => q.big).map((q) => q.what), where, glances, tasks, places, far, long, third: third.id, two: two.id };
 }
-const WALKED = ['tunnel', 'concourse', 'weighing', 'photo', 'dressing', 'crooked', 'pane', 'kitchenway']; // where wet feet can go on to, and it's light enough in there to see them
+const WALKED = ['tunnel', 'concourse', 'weighing', 'photo', 'dressing', 'crooked', 'pane', 'kitchenway', 'oval', 'spiral']; // where wet feet can go on to, and it's light enough in there to see them
 const hm = (t) => [Math.floor(t / 60) % 12 || 12, t % 60];
 
 // ───────────────────────── walking it ─────────────────────────
-const KIND = { tunnel, ramp, stair, dressing, concourse, kitchenway, plant, mouth, weighing, napping, screens, photo, seats, pane, crooked, track };
+const KIND = { tunnel, ramp, stair, dressing, concourse, kitchenway, plant, mouth, weighing, napping, screens, photo, seats, pane, crooked, track, oval, spiral, rotunda, vault, bow, shut, longer, tee, toy, slit, nowhere, well, ring, four };
 const both = (a, b) => function twice(...x) { a?.apply(this, x); return b?.apply(this, x); };
 const more = (s, o) => { for (const k of ['enter', 'leave', 'step', 'live', 'fresh']) if (o[k]) o[k] = s[k] ? both(s[k], o[k]) : o[k]; return Object.assign(s, o); };
 
 export function lateWidget(io, spec = {}) {
-  const plan = spec.route || lateRoute(spec.rand); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const times = main.filter((n) => n.at != null); const said = new Set(); const say = (E, k) => { if (!said.has(k)) { said.add(k); E.W.say(SAYS[k]); } };
+  const plan = spec.route || lateRoute(spec.rand, gentle()); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const times = main.filter((n) => n.at != null); const said = new Set(); const say = (E, k) => { if (!said.has(k)) { said.add(k); E.W.say(SAYS[k]); } };
 
   // A clock never moves while she can see it. If she's looked away from one for long enough and she looks at it again, it can be a little later, but
   // never as late as the next one.
@@ -199,12 +220,14 @@ export function lateWidget(io, spec = {}) {
     off(n, s) { let was = null; s.out = (E) => { if (was) return; was = s.items.map((it) => it.tint); s.items.forEach((it) => { it.tint = [0, 0, 0]; }); for (const l of s.lights) { l.i0 = l.i; l.i = 0; } }; return { fresh() { if (!was) return; s.items.forEach((it, i) => { it.tint = was[i]; }); was = null; for (const l of s.lights) l.i = l.i0; } }; },
   };
   const wrongs = (n, s) => { if (n.o.fallen) fallen(s.G, s, n.kind, n.o.flip); for (const k of ['near', 'slips', 'gone', 'steps', 'off']) if (n[k] || n.o[k]) { const q = odd[k](n, s); if (q) more(s, q); } };
+  // What's different when she looks at it again (glance.js), and where else there's room for a clock.
+  const ELSE = { weighing: [-3.5, 2.15, -7.1], napping: [-2.95, 1.95, -8.7], dressing: [2.9, 2.34, -7.7], photo: [TW, 2.2, -9.35], kitchenway: [-1.4, 2.26, -16.1], screens: [-3.2, 2.15, -7.3] }; const glanced = (n, s) => { if (n.glance === 'clock') { const [x, y, z] = ELSE[n.kind]; const f = n.o.flip ? -1 : 1; const e = Math.sign(x) * f; hangs(s.G, s, n.kind === 'screens' ? [f * 2.55, 2.3, -9.488, 0] : over(s.ports.out), [e * (Math.abs(x) - 0.012), y, z, -e * Math.PI / 2], hm(n.at)); } if (n.glance === 'follows') follows(s.G, s, s.stands); if (s.turns) more(s, turning(s)); };
   // She's through it, and it's quiet. The light takes a while to go out of her eyes, and the tunnel's dark behind her.
   const out = (E) => { E.seal(E.cur, 'in'); E.cur.hole.on = true; A.loud = A.wide = 0; A.hush = 1e9; for (const l of [A.crowd, A.open, A.room]) l?.set({ v: 0.0001 }); A.swell?.(0.05); A.horn?.(0.05); };
   // She's come into the next one. If the lights go off in the one that she's been in, it's a second after that, and the door stays open so that she can see it.
   const dark = new Set(); const came = (E, n) => { const b = main[n.p - 1]; if (n.hush) { A.stop = E.t; A.up = 0; } if (b?.off && !dark.has(b.id)) { const l = E.cur.links.in; if (l?.seg.id === b.id) { A.sw = { s: l.seg, p: E.cur.ports.in, here: E.cur, at: E.t + 0.95 }; dark.add(b.id); if (A.sw.p.door) A.sw.p.door.stay = true; } } };
   const segs = { blank: (E) => blank(E.G) };
-  for (const n of nodes) segs[n.id] = (E) => { const s = KIND[n.kind](E.G, n.o, E); s.G = E.G; s.next = { ...s.next, ...n.next }; if (!n.p) s.ports.in.door = { k: 0, open: false, locked: true }; if (n.way === 'in') s.ports.in.door = { k: 0, open: false }; if (n.kind === 'track') { s.done = (E2) => E2.end(null, 1600); const q = make(); q.quad('black', [TW + 0.1, -0.05, 0.3], [-TW - 0.1, -0.05, 0.3], [-TW - 0.1, TH + 0.1, 0.3], [TW + 0.1, TH + 0.1, 0.3]); s.hole = E.G.mesh(q, { on: false, flat: true }); s.items.push(s.hole); } wrongs(n, s); const job = jobs[n.task]?.(n, s); if (job) more(s, job); return more(s, { ...keep(n), enter(_, from) { if (from === 'in') came(E, n); if (!n.p) say(E, 'start'); else if (n.kind === 'track') out(E); if (from === 'in' && n.id === plan.third) say(E, 'third'); else if (from === 'in' && n.id === plan.two) say(E, 'two'); } }); };
+  for (const n of nodes) segs[n.id] = (E) => { const s = KIND[n.kind](E.G, n.o, E); s.G = E.G; s.next = { ...s.next, ...n.next }; if (!n.p) s.ports.in.door = { k: 0, open: false, locked: true }; if (n.way === 'in') s.ports.in.door = { k: 0, open: false }; if (n.kind === 'track') { s.done = (E2) => E2.end(null, 1600); const q = make(); q.quad('black', [TW + 0.1, -0.05, 0.3], [-TW - 0.1, -0.05, 0.3], [-TW - 0.1, TH + 0.1, 0.3], [TW + 0.1, TH + 0.1, 0.3]); s.hole = E.G.mesh(q, { on: false, flat: true }); s.items.push(s.hole); } wrongs(n, s); glanced(n, s); const job = jobs[n.task]?.(n, s); if (job) more(s, job); return more(s, { ...keep(n), enter(_, from) { if (from === 'in') came(E, n); if (!n.p) say(E, 'start'); else if (n.kind === 'track') out(E); if (from === 'in' && n.id === plan.third) say(E, 'third'); else if (from === 'in' && n.id === plan.two) say(E, 'two'); } }); };
 
   // What it sounds like. All of it's a long way up, on the other side of the concrete, and it's never on her left or on her right.
   const A = { crowd: null, open: null, room: null, k: 0, loud: 0.3, wide: 0, next: 15 + Math.random() * 12, at: -99, call: 7 + Math.random() * 6, hush: 0, stop: 1e9, mute: null, sw: null };
@@ -245,6 +268,11 @@ const T = {
     { say: 'You can hear all of them right behind this door. You open it, and there’s nobody there. There are betting slips all over the floor.', go: 'KEEP GOING', hush: true, on: 'handle' }, { say: 'You turn around, and the door that you came in by isn’t there. It’s just a wall.', go: 'KEEP GOING' },
     { say: 'You hear a switch, and the room that you’ve just been in is dark. It does it again in the next one.', go: 'HURRY', on: 'clunk' },
   ],
+  // The ones that don't make sense. There's always one of them, and it's never one of the first few. soft: for the gentler horror, where there's always a way back.
+  fold: [
+    { say: 'You go around a corner and it’s a wall. You turn around, and that’s a wall now, too. There’s a door next to you, and it wasn’t there when you came in.', soft: 'You go around a corner and it’s a wall. You turn around to go back, and there’s a door that wasn’t there when you came in.', go: 'OPEN IT', on: 'handle' },
+    { say: 'This one’s ten steps long, and there’s a wall at the end of it. You go back, and it’s forty steps.', go: 'KEEP GOING' },
+  ],
   last: { say: 'It’s the tunnel out to the track. It’s so bright at the end that you can’t see anything.', go: 'GO OUT' },
   out: { say: 'You’re out on the track. It’s nearly dark, and you can’t hear anything. There’s nobody in the stands.', go: 'GO TO THE GATE', quiet: true },
 };
@@ -252,9 +280,10 @@ const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six']; const PA
 export const inWords = (t) => { const [a, m] = [Math.floor(t / 60) % 12, t % 60]; return m === 0 ? `${HOURS[a]} o’clock` : m <= 30 ? `${PAST[m]} past ${HOURS[a]}` : `${PAST[60 - m]} to ${HOURS[a + 1]}`; };
 // The pages, and what the clock says on some of them. It starts at twenty to three, and it's never later than ten past five.
 export function latePages(rand = Math.random) {
-  const int = (a, b) => a + Math.floor(rand() * (b - a + 1)); const q = [...T.mid]; const mid = []; for (let n = int(8, 11); mid.length < n;) mid.push({ ...q.splice(Math.floor(rand() * q.length), 1)[0] });
+  const int = (a, b) => a + Math.floor(rand() * (b - a + 1)); const q = [...T.mid]; const mid = []; const fold = [...T.fold]; if (rand() < 0.55) fold.splice(int(0, 1), 1); for (let n = int(8, 11) - fold.length; mid.length < n;) mid.push({ ...q.splice(Math.floor(rand() * q.length), 1)[0] });
   // She can't come back to one before she's been anywhere.
   const b = mid.findIndex((t) => t.again); if (b >= 0 && b < 5) { const e = int(5, mid.length - 1); [mid[b], mid[e]] = [mid[e], mid[b]]; }
+  for (const t of fold) { let e; do e = int(4, mid.length); while (T.fold.includes(mid[e - 1]) || T.fold.includes(mid[e])); mid.splice(e, 0, t); } mid.forEach((t, i) => { if (T.fold.includes(t)) mid[i] = { ...t }; });
   const on = new Set(); const want = int(3, Math.min(5, mid.length - 2)); while (on.size < want) { const i = int(0, mid.length - 1); if (!mid[i].again) on.add(i); } const l = [...on].sort((a, b) => a - b); let t = 14 * 60 + 40; let was = 0; l.forEach((i, j) => { if (j) { const most = Math.floor((17 * 60 + 10 - t) / 5) - (l.length - 1 - j) * 2; let d; do d = int(1, Math.min(10, most)); while (d === was); was = d; t += d * 5; } mid[i].at = t; }); return [T.start, ...mid, T.last, T.out];
 }
 export function lateText(io) {
@@ -262,7 +291,7 @@ export function lateText(io) {
     const pages = latePages(); const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); let n = 0; const mid = pages.length - 3; root.append(win('UNDER THE STANDS', [say, acts])); drone.set(null, 2); const crowd = snd.loop('crowd', { v: 0.3, far: 700 }); let was = null;
     const show = () => {
       const t = pages[n]; was?.(0.6); was = null; if (!t) { crowd.stop(1.5); clear(io.stage); resolve(null); return; } clear(say); clear(acts); if (!t.quiet) snd.play('tile', { v: 0.7 }); if (t.on) was = snd.play(t.on, t.on === 'fanfare' ? { v: 0.3, far: 640 } : { v: 0.6 }); crowd.set({ v: t.quiet || t.hush ? 0.0001 : n > mid ? 0.95 : 0.22 + Math.random() * 0.2 });
-      say.append(h('p', t.say)); if (t.at) say.append(h('p', `The clock says ${inWords(t.at)}.`)); const line = n === 0 ? 'start' : n === Math.round(mid / 3) ? 'third' : n === Math.round(mid * 2 / 3) ? 'two' : null; if (line) say.append(flatWhisper(SAYS[line]));
+      say.append(h('p', (gentle() && t.soft) || t.say)); if (t.at) say.append(h('p', `The clock says ${inWords(t.at)}.`)); const line = n === 0 ? 'start' : n === Math.round(mid / 3) ? 'third' : n === Math.round(mid * 2 / 3) ? 'two' : null; if (line) say.append(flatWhisper(SAYS[line]));
       acts.append(btn(t.go, () => { n += 1; show(); }, { cls: 'pixel' }));
     };
     show();
