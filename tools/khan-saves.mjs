@@ -110,7 +110,7 @@ const RUNS = [
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
       tweak: i === 13 ? (s) => { kept(s); s.kh.hor.given.push('flight'); s.bonds.flight.bond = Math.min(s.bonds.flight.bond, 20); } : i ? kept : horror,
     })),
-    { file: '34-horror-milk', note: 'Straight to the milk run: two streets to the konbini at three in the morning, buy a carton, and walk home. The way home’s different whenever you load it. Keep out of the van’s lights.', when: (s) => s.kh?.hor?.night === 8,
+    { file: '34-horror-milk', note: 'Straight to the milk run: two streets to the konbini at three in the morning, buy a carton, and walk home. The way home’s different whenever you load it. There’s a van in the parking lot on about half of them.', when: (s) => s.kh?.hor?.night === 8,
       tweak: (s) => { kept(s); (s.kh.hor.days ||= []).push('d2'); } },
     { file: '35-horror-hallway', note: 'Straight to night 11, and the hallway. It’s different every time you load it: how long it is, what’s in it, how much goes wrong, and whether there’s a morning in the middle of it. Some of them have the long dark part with the lamp, so load it again if yours doesn’t. Let go of the mouse in there (Esc), and take it to the top right.', when: (s) => s.kh?.hor?.night === 10,
       tweak: (s) => { kept(s); (s.kh.hor.days ||= []).push('late', 'e11'); } },

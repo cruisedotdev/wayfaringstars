@@ -1,23 +1,19 @@
-// The van that's looking for her on the way home with the milk (docs/khan/HORROR12.md §2). search.js says when it comes, and what it does then.
-// It's one of the small ones that they deliver things with, it's got loudspeakers on its roof, and there's nobody in it.
+// The van with the loudspeakers on it (docs/khan/HORROR13.md §2). On about half of the nights that she's out for milk it's standing in the parking lot, with its lights
+// off. It doesn't go anywhere. When she's a bit past it the alarm goes off, and that's allowed to scare her. After a quarter of a minute the battery's empty. The next
+// time that she looks one of its doors is open, and the light's on in there, and there's nobody on either of the seats. Then the windows come on, one after the other.
 //
-//   model(G) → a generator     makes it, a little at a time, and gives { items, beams, show(D, on, far), hide(), wake() }. D: a car()
-//   route(S, from, to, rand) → a generator     where it's going to drive, from one meter of the way to another, and gives a road (below)
-//   car(road, { calm, rand, v }) → D     D.step(dt, { cruise, stop, fast }) drives it. stop: how many meters it's got left before it has to have stopped
-//
-// The front wheels go where the road says, and the back ones are pulled along behind them, the way it is with anything that's got four wheels. So it swings
-// out before it turns, and its back cuts the corner. All of that's worked out before it sets off, against every wall and pole and parked truck that's
-// there, and the widest way around is the one that it takes. Nothing's left to chance while she's looking at it.
+//   parked(B, { x, z, ry, door, homes }) → a generator     makes it in one of the places in town.js, a little at a time, and gives { step(E, dt, me) }
+//      door: which of the front doors it is. 1: the driver's, on its right, and -1: the other one. homes: windows around there, that can come on. [[x, y, z], ry, w, h] each
 //
 // In here a goes forward, y is up, and c is to the right. 0 is the middle of it, on the ground.
-import { mat4 } from './gl.js';
 import * as K from './street.js';
 import { ring } from './models.js';
-import { clamp, ease } from './view.js';
+import { snd } from './snd.js';
+import { clamp, ease, gentle, bearing, dist, panOf } from './view.js';
 
 const PI = Math.PI; const TAU = PI * 2;
 // Where its wheels are, how big they are, and how far it reaches.
-export const CAR = { front: 1.17, back: -1.25, base: 2.42, track: 0.625, r: 0.272, hl: 1.735, hw: 0.755, mirror: 0.9, turn: 0.66 };
+export const CAR = { front: 1.17, back: -1.25, base: 2.42, track: 0.625, r: 0.272, hl: 1.735, hw: 0.755 };
 const ARCH = 0.338;
 
 // ───────────────────────── its shape ─────────────────────────
@@ -68,6 +64,9 @@ const WINDOWS = [round([[0.115, 1.045], [1.085, 1.045], [0.745, 1.662], [0.115, 
 const SCREEN = round([[-0.59, 1.055], [0.59, 1.055], [0.522, 1.688], [-0.522, 1.688]], 0.06); const HATCH = round([[-0.575, 1.06], [0.575, 1.06], [0.53, 1.655], [-0.53, 1.655]], 0.07);
 const LAMP = rect(0.512, 0.7, 0.262, 0.182, 0.045); const LEFT = LAMP.map(([c, y]) => [-c, y]); const GRILLE = rect(0, 0.7, 0.62, 0.092, 0.03); const MOUTH = rect(0, 0.285, 0.86, 0.075, 0.03);
 const CUT = { side: WINDOWS.map(hole), front: [SCREEN, GRILLE].map(hole), lamp: hole(LAMP), back: [hole(HATCH)] };
+// The front doors. One of them's a piece of its own, so it can be open.
+const BOW = Array.from({ length: 7 }, (_, i) => { const t = 0.62 + i / 6 * 0.86; const r = ARCH + 0.05; return [CAR.front - r * Math.sin(t), CAR.r + r * Math.cos(t)]; }).filter(([a]) => a > 0.74).slice(1);
+const DOOR = [[0.665, 1.735], [0.76, 1.7], [1.145, 1.03], [1.142, 0.74], [1.1, 0.655], ...BOW, [0.775, 0.262], [0.05, 0.262], [0.032, 0.29], [0.032, 1.735]]; const HINGE = [1.11, 0.69]; const within = hole(DOOR);
 const arch = (a, y) => Math.min(...[CAR.front, CAR.back].map((q) => (y < CAR.r ? Math.abs(a - q) : Math.hypot(a - q, y - CAR.r)) - ARCH));
 const grit = (a, b) => Math.sin(a * 9.1 + b * 4.3) * Math.sin(b * 7.7 - a * 3.1) + 0.5 * Math.sin(a * 23 + b * 17); const smooth = (a, b, v) => ease((v - a) / (b - a));
 // It hasn't been washed for a while. The most of it's low down, and behind the wheels.
@@ -91,26 +90,36 @@ function* skin(F, mat, { ys, n: [nr, nq, ns, nc, nf], off = 0, holes, shade, cro
 // ───────────────────────── what's on the outside ─────────────────────────
 const frame = (m) => { const F = K.on(m, 0, 0, 0, PI / 2); F.N = ([a, y, c]) => [c * 2, y * 2, -a * 2]; return F; }; // twice as long: it's smooth, so nothing gets drawn around it (gl.js)
 const SIDES = [-1, 1]; const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
-function* shell(F) {
-  const ys = [0.19, 0.225, 0.28, 0.35, 0.42, 0.49, 0.55, 0.6, 0.64, 0.69, 0.75, 0.8, 0.845, 0.87, 0.888, 0.905, 0.93, 0.96, 0.99, 1.025, 1.07, 1.15, 1.25, 1.35, 1.45, 1.55, 1.62, 1.665, 1.71, 1.745, 1.775, 1.8, 1.82, 1.838, 1.853, 1.866];
-  const holes = (v) => (v.kind === 'side' ? Math.min(arch(v.a, v.y), ...CUT.side.map((f) => f(v.a, v.y))) : v.kind === 'front' || v.kind === 'nose' ? Math.min(CUT.lamp(Math.abs(v.c), v.y), ...CUT.front.map((f) => f(v.c, v.y)), v.kind === 'nose' ? arch(v.a, v.y) : 9) : v.kind === 'back' ? CUT.back[0](v.c, v.y) : 9);
-  yield* skin(F, 'enamel', { ys, n: [5, 3, 34, 5, 6], holes, shade: (v) => 1.32 * dirt(v.a, v.y, v.c), crown: 1.872 });
+const YS = [0.19, 0.225, 0.28, 0.35, 0.42, 0.49, 0.55, 0.6, 0.64, 0.69, 0.75, 0.8, 0.845, 0.87, 0.888, 0.905, 0.93, 0.96, 0.99, 1.025, 1.07, 1.15, 1.25, 1.35, 1.45, 1.55, 1.62, 1.665, 1.71, 1.745, 1.775, 1.8, 1.82, 1.838, 1.853, 1.866];
+const onDoor = (v, e) => (v.kind === 'side' || v.kind === 'nose') && v.c * e > 0; const paintwork = (v) => 1.32 * dirt(v.a, v.y, v.c);
+function* shell(F, e) {
+  const holes = (v) => Math.min(onDoor(v, e) ? within(v.a, v.y) : 9, v.kind === 'side' ? Math.min(arch(v.a, v.y), ...CUT.side.map((f) => f(v.a, v.y))) : v.kind === 'front' || v.kind === 'nose' ? Math.min(CUT.lamp(Math.abs(v.c), v.y), ...CUT.front.map((f) => f(v.c, v.y)), v.kind === 'nose' ? arch(v.a, v.y) : 9) : v.kind === 'back' ? CUT.back[0](v.c, v.y) : 9);
+  yield* skin(F, 'enamel', { ys: YS, n: [5, 3, 34, 5, 6], holes, shade: paintwork, crown: 1.872 }); reveal(F, 'dark', side(e), DOOR, 0.05, 0.9);
 }
-function* flanks(F) {
-  // The doors: the front ones, and the ones behind them that slide.
+const gap = (F, U, l, o) => line(F, 'black', U, l, 0.0085, { sh: 1, ...o }); const pane = (F, U, w) => { bead(F, 'dark', U, shut(w), 0.0125, { sh: 1.5, step: 0.12 }); reveal(F, 'dark', U, w, 0.05, 1); };
+const handle = (F, U, a) => { plate(F, 'black', U, rect(a, 0.885, 0.142, 0.062, 0.02), 0.0025, { inset: 0.001 }); plate(F, 'dark', U, rect(a, 0.892, 0.122, 0.03, 0.012), 0.02, { sh: 4.6, edge: 2.6 }); };
+// What there is on a front door: the gap around it, its window, a handle, a lock, and a mirror on an arm.
+function onFront(F, e) {
+  const U = side(e); gap(F, U, shut(DOOR)); pane(F, U, WINDOWS[0]); handle(F, U, 0.16); turned(F, 'gray', 0.262, 0.885, e * (sideC(0.262, 0.885) - 0.002), [[0, 0.013], [0.005 * e, 0.012], [0.006 * e, 0.0]], { axis: 'c', seg: 10, sh: 1.6 });
+  F.limb('dark', [1.03, 1.075, e * 0.715], [1.035, 1.09, e * 0.83], 0.014, 0.012, { n: 6, sh: 3 }); F.pad('dark', 1.045, 1.155, e * 0.835, 0.075, 0.215, 0.125, { r: 0.028, sh: 3.4 }); F.quad('gray', [1.0065, 1.06, e * 0.782], [1.0065, 1.06, e * 0.888], [1.0065, 1.25, e * 0.888], [1.0065, 1.25, e * 0.782], { sh: 0.35 });
+}
+// The door that's a piece of its own: the outside of it, and the panel on the inside, with a handle to pull it shut, a crank for the window, and a pocket with nothing in it.
+function* leaf(F, e) { const U = side(e); yield* skin(F, 'enamel', { ys: YS, n: [5, 3, 34, 5, 6], holes: (v) => (onDoor(v, e) ? Math.min(-within(v.a, v.y), CUT.side[0](v.a, v.y), arch(v.a, v.y)) : -9), shade: paintwork }); reveal(F, 'enamel', U, DOOR, 0.05, 0.8); onFront(F, e); }
+function* panel(F, e) {
+  const big = hole(grow(WINDOWS[0], 0.012)); yield* skin(F, 'gray', { ys: [0.24, 0.3, 0.42, 0.56, 0.7, 0.84, 0.96, 1.03, 1.15, 1.4, 1.6, 1.68, 1.74], n: [3, 1, 17, 2, 4], off: -0.05, holes: (v) => (onDoor(v, e) ? Math.min(-within(v.a, v.y), big(v.a, v.y)) : -9), shade: (v) => (v.y < 0.52 ? 0.3 : 0.62) });
+  const U = side(e); const at2 = (a, y, d) => U(a, y, -0.05 - d); F.limb('gray', at2(0.3, 0.86, 0.035), at2(0.62, 0.9, 0.035), 0.016, 0.016, { n: 6, sh: 0.4 }); for (const [a, y] of [[0.3, 0.86], [0.62, 0.9]]) F.limb('gray', at2(a, y, 0), at2(a, y, 0.035), 0.014, 0.016, { n: 6, sh: 0.4 }); F.limb('gray', at2(0.8, 0.72, 0.02), at2(0.7, 0.64, 0.03), 0.008, 0.007, { n: 5, sh: 0.9 }); F.limb('gray', at2(0.7, 0.64, 0.02), at2(0.7, 0.64, 0.06), 0.012, 0.012, { n: 6, sh: 0.3 }); const q = (a0, a1, y0, y1, d, sh) => F.quad('gray', at2(a0, y0, d), at2(a1, y0, d), at2(a1, y1, d), at2(a0, y1, d), { sh }); q(0.16, 0.72, 0.34, 0.47, 0.04, 0.55); q(0.16, 0.72, 0.47, 0.471, 0.04, 0.9); F.quad('gray', at2(0.16, 0.47, 0), at2(0.72, 0.47, 0), at2(0.72, 0.47, 0.04), at2(0.16, 0.47, 0.04), { sh: 0.05 });
+}
+// The rest of the sides. open: the side that has the door that's a piece of its own.
+function* flanks(F, open) {
   for (const e of SIDES) {
-    const U = side(e); const bow = Array.from({ length: 7 }, (_, i) => { const t = 0.62 + i / 6 * 0.86; const r = ARCH + 0.05; return [CAR.front - r * Math.sin(t), CAR.r + r * Math.cos(t)]; }).filter(([a]) => a > 0.74); const gap = (l, o) => line(F, 'black', U, l, 0.0085, { sh: 1, ...o });
-    gap([[0.665, 1.735], [0.76, 1.7], [1.145, 1.03], [1.142, 0.74], [1.1, 0.655], ...bow.slice(1), [0.775, 0.262], [0.05, 0.262], [0.032, 0.29], [0.032, 1.735]]); gap([[0.032, 0.29], [0.012, 0.262], [-0.8, 0.262], [-0.88, 0.32], [-0.915, 0.43], [-0.915, 1.735]]); gap([[-1.56, 1.735], [0.665, 1.735]], { step: 0.09 });
-    for (const w of WINDOWS) { bead(F, 'dark', U, shut(w), 0.0125, { sh: 1.5, step: 0.12 }); reveal(F, 'dark', U, w, 0.05, 1); }
-    line(F, 'black', U, [[-0.91, 0.917], [-1.585, 0.917]], 0.026, { sh: 1 }); bead(F, 'gray', U, [[-0.91, 0.9], [-1.585, 0.9]], 0.005, { sh: 1.5, step: 0.12 }); // what the sliding one runs along
-    for (const a of [0.16, -0.115]) { plate(F, 'black', U, rect(a, 0.885, 0.142, 0.062, 0.02), 0.0025, { inset: 0.001 }); plate(F, 'dark', U, rect(a, 0.892, 0.122, 0.03, 0.012), 0.02, { sh: 4.6, edge: 2.6 }); } yield; turned(F, 'gray', 0.262, 0.885, e * (sideC(0.262, 0.885) - 0.002), [[0, 0.013], [0.005 * e, 0.012], [0.006 * e, 0.0]], { axis: 'c', seg: 10, sh: 1.6 });
-    if (e < 0) { gap(shut(rect(-1.4, 0.775, 0.175, 0.165, 0.03))); plate(F, 'dark', U, rect(-1.32, 0.775, 0.018, 0.04, 0.006), 0.004, { sh: 3 }); } // where the gas goes in
+    const U = side(e); if (e !== open) onFront(F, e); gap(F, U, [[0.032, 0.29], [0.012, 0.262], [-0.8, 0.262], [-0.88, 0.32], [-0.915, 0.43], [-0.915, 1.735]]); gap(F, U, [[-1.56, 1.735], [0.665, 1.735]], { step: 0.09 }); if (e === open) gap(F, U, [[0.026, 0.29], [0.026, 1.735]]);
+    for (const w of WINDOWS.slice(1)) pane(F, U, w); handle(F, U, -0.115);
+    line(F, 'black', U, [[-0.91, 0.917], [-1.585, 0.917]], 0.026, { sh: 1 }); bead(F, 'gray', U, [[-0.91, 0.9], [-1.585, 0.9]], 0.005, { sh: 1.5, step: 0.12 }); yield; // what the sliding one runs along
+    if (e < 0) { gap(F, U, shut(rect(-1.4, 0.775, 0.175, 0.165, 0.03))); plate(F, 'dark', U, rect(-1.32, 0.775, 0.018, 0.04, 0.006), 0.004, { sh: 3 }); } // where the gas goes in
     plate(F, 'gray', U, rect(1.335, 0.8, 0.075, 0.036, 0.012), 0.013, { sh: 1.4, edge: 0.8 });
     for (const q of [CAR.front, CAR.back]) { const l = Array.from({ length: 19 }, (_, i) => { const t = -0.22 + i / 18 * (PI + 0.44); return [q + ARCH * Math.cos(t), CAR.r + ARCH * Math.sin(t)]; }); const ok = l.filter(([, y]) => y > 0.2); bead(F, 'enamel', U, ok, 0.011, { sh: 0.62, step: 1 }); for (let i = 1; i < ok.length; i++) { const [p, r] = [U(...ok[i - 1], -0.004), U(...ok[i], -0.004)]; F.quad('dark', p, r, [r[0], r[1], e * 0.44], [p[0], p[1], e * 0.44], { sh: [1.1, 1.1, 0.2, 0.2] }); } F.face('black', ok.map(([a, y]) => [a, y, e * 0.44]), 1); } yield;
     // The gutter, and the foot of the windshield's post.
-    F.cord('gray', fine([[-1.5, 1.748], [0.72, 1.748]], 0.2).map(([a, y]) => U(a, y, 0.009)), 0.0085, { sh: 0.95 }); F.cord('dark', steps(1.02, 1.71, 8).map((y) => { const b = at(y); return U(b.a1 + b.ra * 0.42, y, 0.002); }), 0.007, { sh: 2 });
-    // The mirrors, on an arm. They're black.
-    F.limb('dark', [1.03, 1.075, e * 0.715], [1.035, 1.09, e * 0.83], 0.014, 0.012, { n: 6, sh: 3 }); F.pad('dark', 1.045, 1.155, e * 0.835, 0.075, 0.215, 0.125, { r: 0.028, sh: 3.4 }); F.quad('gray', [1.0065, 1.06, e * 0.782], [1.0065, 1.06, e * 0.888], [1.0065, 1.25, e * 0.888], [1.0065, 1.25, e * 0.782], { sh: 0.35 }); yield;
+    F.cord('gray', fine([[-1.5, 1.748], [0.72, 1.748]], 0.2).map(([a, y]) => U(a, y, 0.009)), 0.0085, { sh: 0.95 }); F.cord('dark', steps(1.02, 1.71, 8).map((y) => { const b = at(y); return U(b.a1 + b.ra * 0.42, y, 0.002); }), 0.007, { sh: 2 }); yield;
   }
 }
 function* ends(F) {
@@ -180,13 +189,17 @@ function wheel(F) {
 
 // ───────────────────────── the inside ─────────────────────────
 // All the light that there is in there comes from the dials and from the thing that the microphone's plugged into, so it's painted on, and none of the lamps outside get to it.
-const REF = { enamel: 0.42, gray: 0.45, dark: 0.03, white: 1, cloth: 0.6, black: 0 }; const GLOW = [{ a: 0.97, y: 1.1, c: 0.35, i: 0.75, k: 8 }, { a: 0.94, y: 1.1, c: -0.02, i: 0.3, k: 11 }, { a: -0.72, y: 0.92, c: 0.2, i: 0.1, k: 14 }];
-function painted(m, L = GLOW, amb = 0.035) {
-  const o = K.raw(); const to = o.list('lum'); for (const [mat, l] of m.parts) { if (mat === 'lum') { for (const v of l) to.push(v); continue; } const q = REF[mat] ?? 0.4; for (let i = 0; i < l.length; i += 9) { const [x, y, z] = [l[i], l[i + 1], l[i + 2]]; const k = 1 / (Math.hypot(l[i + 3], l[i + 4], l[i + 5]) || 1); let s = amb * (0.65 + 0.35 * l[i + 4] * k); for (const g of L) { const [dx, dy, dz] = [g.c - x, g.y - y, -g.a - z]; const r2 = dx * dx + dy * dy + dz * dz; s += g.i * (0.2 + 0.8 * Math.abs(dx * l[i + 3] + dy * l[i + 4] + dz * l[i + 5]) * k / Math.sqrt(r2 + 1e-6)) / (1 + g.k * r2); } to.push(x, y, z, l[i + 3], l[i + 4], l[i + 5], 0, 0, Math.min(1, l[i + 8] * q * s)); } } return o;
+const REF = { enamel: 0.42, gray: 0.45, dark: 0.03, white: 1, cloth: 0.6, black: 0 };
+// With the door open there's a lamp on in the ceiling. Without it there's next to nothing to see through the glass.
+// On `low` the lamp also shines on what's painted, and on the others it doesn't (gl.js), so there it's got to be brighter from the start.
+const DOME = (b) => [{ a: 0.28, y: 1.74, c: 0, i: 0.5 * b, k: 1.5 }];
+function painted(m, L = [], amb = 0.02, dials = 0.02) {
+  const o = K.raw(); const to = o.list('lum'); for (const [mat, l] of m.parts) { if (mat === 'lum') { for (let i = 0; i < l.length; i++) to.push(i % 9 === 8 ? l[i] * dials : l[i]); continue; } const q = REF[mat] ?? 0.4; for (let i = 0; i < l.length; i += 9) { const [x, y, z] = [l[i], l[i + 1], l[i + 2]]; const k = 1 / (Math.hypot(l[i + 3], l[i + 4], l[i + 5]) || 1); let s = amb * (0.65 + 0.35 * l[i + 4] * k); for (const g of L) { const [dx, dy, dz] = [g.c - x, g.y - y, -g.a - z]; const r2 = dx * dx + dy * dy + dz * dz; s += g.i * (0.2 + 0.8 * Math.abs(dx * l[i + 3] + dy * l[i + 4] + dz * l[i + 5]) * k / Math.sqrt(r2 + 1e-6)) / (1 + g.k * r2); } to.push(x, y, z, l[i + 3], l[i + 4], l[i + 5], 0, 0, Math.min(1, l[i + 8] * q * s)); } } return o;
 }
-function* inside(F) {
+
+function* inside(F, e0) {
   const ys = [0.42, 0.7, 0.96, 1.03, 1.15, 1.4, 1.6, 1.66, 1.72, 1.78, 1.82, 1.85]; const big = { side: WINDOWS.map((w) => hole(grow(w, 0.01))), front: hole(grow(SCREEN, 0.012)), back: hole(grow(HATCH, 0.012)) };
-  yield* skin(F, 'gray', { ys, n: [3, 1, 17, 2, 4], off: -0.045, holes: (v) => (v.kind === 'side' ? Math.min(...big.side.map((f) => f(v.a, v.y))) : v.kind === 'front' || v.kind === 'nose' ? big.front(v.c, v.y) : v.kind === 'back' ? big.back(v.c, v.y) : 9), shade: (v) => (v.y > 1.7 ? 0.32 : 0.2), crown: 1.85 });
+  yield* skin(F, 'gray', { ys, n: [3, 1, 17, 2, 4], off: -0.045, holes: (v) => (onDoor(v, e0) && within(v.a, v.y) < 0.02 ? within(v.a, v.y) - 0.02 : v.kind === 'side' ? Math.min(...big.side.map((f) => f(v.a, v.y))) : v.kind === 'front' || v.kind === 'nose' ? big.front(v.c, v.y) : v.kind === 'back' ? big.back(v.c, v.y) : 9), shade: (v) => (v.y > 1.7 ? 0.32 : 0.2), crown: 1.85 });
   F.box('gray', -0.8, 0.6, 0, 1.62, 0.04, 1.36, { sh: 0.4 }); F.box('gray', 0.55, 0.45, 0, 1.1, 0.04, 1.36, { sh: 0.3 }); F.box('gray', 0.02, 0.52, 0, 0.04, 0.2, 1.36, { sh: 0.4 });
   // The dashboard, with a hood over the dials, and vents, and a radio.
   F.loft('gray', [-0.67, -0.2, 0.2, 0.67].map((c) => [[1.36, 0.99], [1.2, 1.022], [1.05, 1.032], [0.985, 1.022], [0.962, 0.99], [0.97, 0.9], [1.0, 0.8], [1.035, 0.7], [1.05, 0.55], [1.36, 0.55]].map(([a, y]) => [a - (Math.abs(c) < 0.3 ? 0.012 : 0), y, c])), { sh: 0.62, ends: '01' }); F.pad('gray', 1.03, 1.065, 0.35, 0.2, 0.1, 0.35, { r: 0.035, sh: 0.55 }); yield;
@@ -219,103 +232,48 @@ const lit = {
 };
 
 // ───────────────────────── all of it together ─────────────────────────
-export function* model(G) {
-  const items = {}; const make = (name, fill, o = {}) => { const m = K.raw(); fill(frame(m)); items[name] = G.mesh(o.paint ? painted(m, o.paint === true ? undefined : o.paint) : m); }; const slowly = function* slow(name, fill, paint) { const m = K.raw(); yield* fill(frame(m)); yield; const p = paint ? painted(m) : m; yield; items[name] = G.mesh(p); yield; };
-  yield* slowly('shell', shell); yield* slowly('flanks', flanks); yield* slowly('ends', ends); yield* slowly('rack', rack); yield* slowly('inside', inside, true); make('w0', wheel); yield; for (const n of ['w1', 'w2', 'w3']) items[n] = { ...items.w0 }; make('mic', microphone, { paint: [{ a: 0.06, y: 0.05, c: 0.12, i: 0.75, k: 14 }] });
-  { const m = K.raw(); steering(K.on(m, 0, 0, 0, 0)); items.steer = G.mesh(m); } yield; make('head', lit.head); make('tail', lit.tail); make('brake', lit.brake); make('left', lit.blink(-1)); make('right', lit.blink(1));
-  // Its own shadow, so it isn't floating.
-  { const m = K.raw(); const F = frame(m); const q = (a, c, l, w, sh) => F.quad('shade', [a - l / 2, 0.012, c - w / 2], [a - l / 2, 0.012, c + w / 2], [a + l / 2, 0.012, c + w / 2], [a + l / 2, 0.012, c - w / 2], { uv: [0, 0, 1, 1], sh }); q(-0.02, 0, 4.3, 2.1, 1); q(-0.02, 0, 3.9, 1.8, 0.9); for (const a of [CAR.front, CAR.back]) for (const e of SIDES) q(a, e * CAR.track, 0.5, 0.26, 1); items.shade = G.mesh(m, { decal: true }); }
-  const all = Object.values(items); for (const it of all) for (const b of it.batches) { G.warm?.({ items: [{ batches: [b] }] }); yield; } const beams = SIDES.map((e) => ({ x: 0, y: 0, z: 0, i: 0, k: 0.012, far: 90, on: 1, pri: 60, dir: [0, 0, -1, 0.8], e })); const F1 = 0.86;
-  const point = (m, a, y, c) => [m[0] * c + m[4] * y - m[8] * a + m[12], m[1] * c + m[5] * y - m[9] * a + m[13], m[2] * c + m[6] * y - m[10] * a + m[14]];
-  return {
-    items: all, parts: items, beams, tris: all.reduce((s, it) => s + it.count / 3, 0),
-    // Puts all of it where D says. on: how much of its lights are on (0 to 1), and far: how far away she is.
-    show(D, on = 1, far = 0) {
-      const yaw = -D.yaw; const ground = mat4.at(D.x, 0, D.z, yaw); const B = mat4.at(D.x, D.y, D.z, yaw, D.pitch, D.roll); for (const n of ['shell', 'flanks', 'ends', 'rack', 'inside', 'head', 'tail', 'brake', 'left', 'right']) items[n].m = B; items.shade.m = ground;
-      [[CAR.front, -1], [CAR.front, 1], [CAR.back, -1], [CAR.back, 1]].forEach(([a, e], i) => { const turn = i < 2 ? -D.wheels[i] : 0; items[`w${i}`].m = mat4.mul(ground, mat4.mul(mat4.at(e * CAR.track, CAR.r + D.hop[i], -a, turn + (e > 0 ? 0 : PI)), mat4.at(0, 0, 0, 0, e > 0 ? -D.spin[i] : D.spin[i]))); });
-      items.steer.m = mat4.mul(B, mat4.mul(mat4.at(0.35, 1.075, -0.86, 0, -0.62), mat4.at(0, 0, 0, 0, 0, -D.steer * 14))); items.mic.m = mat4.mul(B, mat4.at(-0.085, 1.055, -0.94, 0, D.swing[0], D.swing[1]));
-      const set = (n, k) => { items[n].on = k > 0.02; items[n].gain = k; }; set('head', on); set('tail', on); set('brake', D.brake); set('left', D.blink < 0 ? D.flash : 0); set('right', D.blink > 0 ? D.flash : 0);
-      // Close up it's got two beams. From further away you can't tell, and it only gets one, so there's more left for the street lamps.
-      const two = 1 - ease((far - 13) / 7); beams.forEach((l, i) => { const c = 0.478 * l.e * two; const [x, y, z] = point(B, 1.8, 0.7, c); l.x = x; l.y = y; l.z = z; const [p, q, r] = [point(B, 0, 0, 0), point(B, 1, -0.075, 0.03 * l.e * two), 0.8]; l.dir = [(q[0] - p[0]) * F1, (q[1] - p[1]) * F1, (q[2] - p[2]) * F1, r * F1]; l.i = 5.6 * on * (i ? 0.5 * two : 1 - 0.5 * two); });
-    },
-    hide() { for (const it of all) it.on = false; for (const l of beams) l.i = 0; }, wake() { for (const it of all) it.on = true; },
+// When each of its honks starts, how long it is, and how much of the battery's left for the lights (assets/horror/horn.mp3). It's slower than one and a half a second.
+const HONKS = [...Array.from({ length: 13 }, (_, i) => [0.03 + i * 0.742, 0.42, 1]), [9.676, 0.423, 0.95], [10.436, 0.433, 0.88], [11.236, 0.454, 0.76], [12.116, 0.494, 0.59], [13.116, 0.571, 0.4], [14.276, 0.771, 0.23]]; const DEAD = 15.6;
+const flash = (t) => { for (const [at0, l, k] of HONKS) if (t > at0 && t < at0 + l + 0.12) return k * clamp((t - at0) / 0.04, 0, 1) * (1 - clamp((t - at0 - l) / 0.12, 0, 1)); return 0; };
+// A window with a light on behind the curtains.
+const glow = (F, w, h) => { F.quad('lum', [-w / 2, 0, 0.012], [w / 2, 0, 0.012], [w / 2, h, 0.012], [-w / 2, h, 0.012], { sh: [0.6, 0.6, 0.85, 0.85] }); for (const e of [-1, 1]) F.quad('lum', [e * w / 2, 0, 0.015], [e * w * 0.12, 0, 0.015], [e * w * 0.12, h, 0.015], [e * w / 2, h, 0.015], { sh: 0.42 }); F.box('dark', 0, h / 2, 0.02, 0.05, h, 0.01, { sh: 2, faces: 's' }); };
+
+export function* parked(B, { x, z, ry, door: e = 1, homes = [] }) {
+  const T = { x, z, ry }; const [cs, sn] = [Math.cos(ry), Math.sin(ry)]; const P = (a, c) => ({ x: x + cs * c - sn * a, z: z - sn * c - cs * a }); const all = B.solids; const on = (m, q = T, o = {}) => (function* add() { const keep = all.splice(0); try { return yield* B.add(m, { ...q, max: 3, ...o }); } finally { all.push(...keep); } }()); const raw = (m, q = T) => B.put(B.G.mesh(m), q);
+  const make = function* make1(fill, q = T) { const m = B.mesh(); yield* fill(frame(m)); yield; return yield* on(m, q); };
+  yield* make((F) => shell(F, e)); yield* make((F) => flanks(F, e)); yield* make(ends); yield* make(rack);
+  for (const a of [CAR.front, CAR.back]) for (const s of SIDES) { const m = B.mesh(); wheel(frame(m)); yield; const q = P(a, s * CAR.track); const it = yield* on(m, { x: q.x, y: CAR.r, z: q.z, ry: ry + (s > 0 ? 0 : PI) }); it.set(q.x, CAR.r, q.z, ry + (s > 0 ? 0 : PI), a * 2.3 + s); }
+  // What's in it, twice: with the light off and with the light on.
+  const more = B.G.fine ? 2.6 : 1; const top = DOME(more); const hot = []; const cold = []; { const m = K.raw(); yield* inside(frame(m), e); yield; const st = K.raw(); steering(K.on(st, 0, 0, 0, 0)); const mic = K.raw(); microphone(frame(mic)); cold.push(raw(painted(m))); yield; hot.push(raw(painted(m, top, 0.05 * more, 0.12))); yield; const w = P(0.86, 0.35); const k = P(0.94, -0.085); for (const [l, L, amb, d] of [[cold, [], 0.02, 0.06], [hot, top, 0.1 * more, 1.6]]) { const s1 = raw(painted(st, L, amb, d)); s1.set(w.x, 1.075, w.z, ry, -0.62, 0.3); const s2 = raw(painted(mic, L, amb, d)); s2.set(k.x, 1.055, k.z, ry); l.push(s1, s2); } hot.push(raw(((n) => { frame(n).box('lum', 0.28, 1.795, 0, 0.11, 0.022, 0.17, { sh: 1, faces: 'nsewtb' }); return n; })(K.raw()))); }
+  // The door, shut and open. It turns around the front edge of itself.
+  const [ha, hc] = [HINGE[0], e * HINGE[1]]; const pin = P(ha, hc); const own = (m) => { const F = K.on(m, -hc, 0, ha, PI / 2); F.N = ([a, y, c]) => [c * 2, y * 2, -a * 2]; return F; }; const at0 = { x: pin.x, z: pin.z, ry }; const at1 = { ...at0, ry: ry + e * 1.08 };
+  { const m = B.mesh(); yield* leaf(own(m), e); yield; const it = yield* on(m, at0); cold.push(it); const n = B.mesh(); yield* leaf(own(n), e); yield; hot.push(yield* on(n, at1)); const q = K.raw(); yield* panel(own(q), e); const lampAt = { a: 0.3 - ha, y: 1.5, c: -hc * 0.2, i: 1.5 * (more > 1 ? 1.7 : 1), k: 0.7 }; hot.push(raw(painted(q, [lampAt], 0.05 * more), at1)); yield; }
+  for (const it of hot) it.on = false;
+  // Its lamps, the shadow under it, and what the lamps do to the ground around it.
+  const lamp = (f) => { const m = K.raw(); f(frame(m)); const it = raw(m); it.on = false; return it; }; const lamps = [lit.blink(-1), lit.blink(1), lit.head, lit.tail].map(lamp); yield;
+  { const m = K.raw(); const F = frame(m); const q = (a, c, l, w, sh) => F.quad('shade', [a - l / 2, 0.012, c - w / 2], [a - l / 2, 0.012, c + w / 2], [a + l / 2, 0.012, c + w / 2], [a + l / 2, 0.012, c - w / 2], { uv: [0, 0, 1, 1], sh }); q(-0.02, 0, 4.3, 2.1, 1); q(-0.02, 0, 3.9, 1.8, 0.9); for (const a of [CAR.front, CAR.back]) for (const s of SIDES) q(a, s * CAR.track, 0.5, 0.26, 1); B.put(B.G.mesh(m, { decal: true }), T); }
+  const f1 = P(2.35, 0); const b1 = P(-2.3, 0); const in1 = P(0.3, e * 0.5); const beams = [B.light({ x: f1.x, y: 0.75, z: f1.z, i: 0, k: 0.16, far: 40, on: 1, pri: 40 }), B.light({ x: b1.x, y: 0.8, z: b1.z, i: 0, k: 0.3, far: 34, on: 1, pri: 30 })]; const dome = B.light({ x: in1.x, y: 1.5, z: in1.z, i: 0, k: 0.75, far: 30, on: 1, pri: 20 });
+  B.wall({ x, z, hw: CAR.hw + 0.03, hd: CAR.hl + 0.03, ry }); { const q = P(ha - 0.45 * Math.cos(1.08) - 0.05, hc + e * 0.45 * Math.sin(1.08)); const w = B.wall({ x: q.x, z: q.z, hw: 0.06, hd: 0.5, ry: ry + e * 1.08 }); w.on = false; hot.wall = w; }
+  // The backs of the houses around there have got windows, too.
+  for (const [p, r2, w, h] of homes) { const m = K.raw(); glow(K.on(m, ...p, r2), w, h); const it = raw(m, {}); it.on = false; const o = K.on(m, ...p, r2).P(0, h * 0.4, 0.5); B.C.homes.push({ it, l: B.light({ x: o[0], y: o[1], z: o[2], i: 0, k: 0.34, far: 17, on: 1, want: 1.5 }), x: p[0], z: p[2], on: false }); yield; }
+  snd.ready('horn'); const S = { state: 'still', t: 0, wait: 0 }; let horn = null; let since = 0; const at = B.world(x, z); const loudest = () => (gentle() ? 0.5 : 2.3);
+  const open = (E) => { S.state = 'open'; for (const it of cold) it.on = false; for (const it of hot) it.on = true; hot.wall.on = true; dome.i = B.G.fine ? 3 : 1.1; E.rewall(); };
+  // It goes on without her, too: she can keep walking, and be two streets away by the time it's over.
+  const alarm = (E) => { const home = E.cur; home.alarm = true; since = performance.now(); horn = snd.loop('horn', { v: loudest(), pan: 0, once: true }); E.V.onEnd(() => horn?.stop(0.2));
+    E.V.first.push(() => { if (S.state !== 'alarm') return; const d = dist(E.cam, at.x, at.z); horn?.set({ v: loudest() * clamp(1.25 - d * 0.021, 0.16, 1), pan: panOf(bearing(E.cam, at.x, at.z)) * clamp(d / 3, 0, 1) }); if ((performance.now() - since) / 1000 < DEAD) return;
+      S.state = 'dead'; S.t = 0; horn?.stop(0.4); horn = null; home.alarm = false; if (E.cur === home) home.wake = { x: E.cam.x, z: E.cam.z, t: 1.4 }; if (d > 30) open(E); }); };
+  S.step = (E, dt, me) => {
+    const seen = Math.abs(bearing(me, x, z)) < 1.25; const soft = gentle(); S.t += dt;
+    if (S.state === 'still') {
+      // She's a bit past it. If she's still looking at it, it can wait until she isn't, but not for long.
+      const past = z - me.z; if (!me.here || past < 2.2 || past > 14) return; if (seen && past < 5.5) return; S.state = 'alarm'; S.t = 0; alarm(E);
+      if (!soft) { E.V.body.kick({ y: 0.2, f: -0.16, pitch: 0.42, roll: (bearing(me, x, z) > 0 ? -1 : 1) * 0.16 }); E.V.body.scare(1); }
+    } else if (S.state === 'alarm') {
+      const t = (performance.now() - since) / 1000; const k = flash(t) * (soft ? 0.5 : 1); lamps.forEach((it, i) => { it.on = k > 0.02; it.gain = k * (i > 1 ? 0.8 : 1); }); beams[0].i = 3.4 * k; beams[1].i = 1.5 * k;
+    } else if (S.state === 'dead') {
+      if (beams[0].i) { for (const it of lamps) it.on = false; beams[0].i = beams[1].i = 0; }
+      S.wait = seen ? 0 : S.wait + dt; if (S.wait < 0.5 || S.t < 0.8) return; open(E); if (!soft) E.V.body.scare(0.4);
+    }
   };
-}
-
-// ───────────────────────── which way it goes ─────────────────────────
-const DS = 0.05; const wrap = (a) => a - TAU * Math.round(a / TAU);
-// How much room there is between two boxes that are lying on the ground: less than nothing if they're in each other.
-const room = (x, z, c, s, hl, hw, w) => { const [wc, ws] = [Math.cos(w.ry || 0), Math.sin(w.ry || 0)]; const [dx, dz] = [w.x - x, w.z - z]; const [u, v] = [[wc, -ws], [ws, wc]]; const f = [s, -c]; const r = [c, s]; const dot = (p, q) => Math.abs(p[0] * q[0] + p[1] * q[1]); const D = [dx, dz]; const over = (n, own) => dot(D, n) - own; return Math.max(over(f, hl + w.hw * dot(u, f) + w.hd * dot(v, f)), over(r, hw + w.hw * dot(u, r) + w.hd * dot(v, r)), over(u, w.hw + hl * dot(f, u) + hw * dot(r, u)), over(v, w.hd + hl * dot(f, v) + hw * dot(r, v))); };
-// The same for the whole van, by its middle and which way it's facing. The mirrors stick out.
-export function space(walls, x, z, yaw, stop = -9) { const [c, s] = [Math.cos(yaw), Math.sin(yaw)]; let d = 9; for (const w of walls) { if (Math.abs(w.x - x) > 4 + w.hw + w.hd || Math.abs(w.z - z) > 4 + w.hw + w.hd) continue; d = Math.min(d, room(x, z, c, s, CAR.hl, CAR.hw, w), room(x + s * 1.045, z - c * 1.045, c, s, 0.05, CAR.mirror, w)); if (d < stop) return d; } return d; }
-// The back wheels are pulled along behind the front ones. l: where the front ones go, [x, z] every DS. yaw: how it's standing at the start.
-function pulled(l, yaw) { const n = l.length; const o = { yaw: new Float64Array(n), steer: new Float64Array(n), x: new Float64Array(n), z: new Float64Array(n) }; for (let i = 0; i < n; i++) { const [p, q] = [l[Math.max(0, i - 1)], l[Math.min(n - 1, i + 1)]]; const to = Math.atan2(q[0] - p[0], -(q[1] - p[1])); const d = wrap(to - yaw); o.steer[i] = d; o.yaw[i] = yaw; o.x[i] = l[i][0] - Math.sin(yaw) * CAR.front; o.z[i] = l[i][1] + Math.cos(yaw) * CAR.front; const step = i < n - 1 ? Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]) : 0; yaw += Math.sin(d) * step / CAR.base; } return o; }
-// Takes the corners off of a line: every place on it turns into the middle of what's around it.
-const softly = (l, h) => { const n = l.length; const o = l.map((p) => [...p]); const sum = [[0, 0]]; for (const p of l) { const q = sum[sum.length - 1]; sum.push([q[0] + p[0], q[1] + p[1]]); } for (let i = 0; i < n; i++) { const k = Math.min(h, i, n - 1 - i); const [a, b] = [sum[i - k], sum[i + k + 1]]; o[i] = [(b[0] - a[0]) / (2 * k + 1), (b[1] - a[1]) / (2 * k + 1), ...l[i].slice(2)]; } return o; };
-
-// A road: { n, len, x, z, yaw, steer, s (how far along the whole way the middle of it is), turns: [{ from, to, way }], look: [{ at, d, x, z }], slow, fast (how
-// fast it can go there), tight (the least room that it's got anywhere), read(t) → where it is after t meters, to: how far it goes }. null: it doesn't fit
-export function* route(S, from, to, rand = Math.random) {
-  const i0 = Math.max(0, S.point(from).C.i - 1); const i1 = Math.min(S.secs.length - 1, S.point(to).C.i + 1); const secs = S.secs.slice(i0, i1 + 1); const walls = secs.flatMap((C) => [...(C.walls || []), ...(C.own || []).filter((w) => w.on)]).filter((w) => !w.van);
-  // All of the streets as straight pieces, and the corners between them.
-  const legs = []; for (const C of secs) { let s = C.s0; for (let n = 1; n < C.path.length; n++) { const [a, b] = [C.path[n - 1], C.path[n]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const yaw = Math.atan2(b[0] - a[0], -(b[1] - a[1])); const last = legs[legs.length - 1]; if (last && Math.abs(wrap(last.yaw - yaw)) < 0.01) last.l += l; else legs.push({ x: a[0], z: a[1], yaw, l, s }); s += l; } }
-  const which = (s) => legs.reduce((k, L, i) => (L.s <= s ? i : k), 0); const near = legs.slice(which(from + CAR.front - 2.5), which(to + CAR.front + 0.5) + 1); for (const L of near) { L.d = [Math.sin(L.yaw), -Math.cos(L.yaw)]; L.r = [Math.cos(L.yaw), Math.sin(L.yaw)]; L.at = (t, o) => [L.x + L.d[0] * t + L.r[0] * o, L.z + L.d[1] * t + L.r[1] * o]; }
-  // Where in the street it drives: a little to the left, and around whatever's standing there.
-  for (const L of near) {
-    const n = Math.ceil(L.l / 0.25) + 1; const lo = new Float64Array(n).fill(-2.25); const hi = new Float64Array(n).fill(2.25); const base = new Float64Array(n); const keep = -0.1 - rand() * 0.16;
-    for (let i = 0; i < n; i++) { const C = S.point(clamp(L.s + i * 0.25, 0, S.chain.len)).C; const k = C.shift && Math.abs(wrap(L.yaw + C.T.ry)) < 0.6 && Math.abs(L.s + i * 0.25 - C.s0 - C.len / 2) < C.len / 2 - 3 ? C.shift : keep; base[i] = k; }
-    for (const w of walls) { const [dx, dz] = [w.x - L.x, w.z - L.z]; const t = dx * L.d[0] + dz * L.d[1]; const o = dx * L.r[0] + dz * L.r[1]; const q = Math.abs(Math.sin(L.yaw + (w.ry || 0))); const p = Math.abs(Math.cos(L.yaw + (w.ry || 0))); const [ht, ho] = [w.hw * q + w.hd * p, w.hw * p + w.hd * q]; if (Math.abs(o) > 2.6 + ho || (o - ho < 0.1 && o + ho > -0.1)) continue; for (let i = Math.max(0, Math.floor((t - ht - 2.6) / 0.25)); i <= Math.min(n - 1, Math.ceil((t + ht + 2.6) / 0.25)); i++) if (o < 0) lo[i] = Math.max(lo[i], o + ho); else hi[i] = Math.min(hi[i], o - ho); }
-    const calm = (l) => { for (let k = 0; k < 3; k++) l = l.map((_, i) => { let v = 0; let m = 0; for (let j = Math.max(0, i - 5); j <= Math.min(n - 1, i + 5); j++) { v += l[j]; m += 1; } return v / m; }); return l; }; const fit = (gap) => (_, i) => { const [a, c] = [lo[i] + CAR.mirror + gap, hi[i] - CAR.mirror - gap]; return a > c ? [(a + c) / 2, (a + c) / 2] : [a, c]; };
-    const [a0, a1] = [0, 1].map((q) => calm(Array.from(base, (_b, i) => fit(0.24)(0, i)[q]))); const lane = calm(Array.from(base, (b, i) => clamp(b, ...fit(0.3)(0, i)))); const read = (l) => (t) => { const u = clamp(t / 0.25, 0, n - 1.001); const i = Math.floor(u); return l[i] + (l[i + 1] - l[i]) * (u - i); }; L.lane = read(lane); L.lo = read(a0); L.hi = read(a1); yield;
-  }
-  // Each corner by itself: how far it swings out, how round it goes, and how deep into the next street. The best one is the one that leaves the most room.
-  const corner = (A, B, { so, R, eo }) => { const way = Math.sign(wrap(B.yaw - A.yaw)); return { way, R, e1: -way * so, e2: -way * eo, t1: A.l + eo - R, t2: R - so }; };
-  const arc = (A, c, l, step = DS) => { const n = Math.max(2, Math.round(c.R * PI / 2 / step)); const p = A.at(c.t1, c.e1); const m = [p[0] + A.r[0] * c.way * c.R, p[1] + A.r[1] * c.way * c.R]; for (let i = 0; i < n; i++) { const t = i / n * PI / 2; l.push([m[0] + (-A.r[0] * c.way * Math.cos(t) + A.d[0] * Math.sin(t)) * c.R, m[1] + (-A.r[1] * c.way * Math.cos(t) + A.d[1] * Math.sin(t)) * c.R, null]); } };
-  const straight = (L, t0, t1, a, b, l, step = DS) => { const n = Math.max(1, Math.round((t1 - t0) / step)); for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / n; let o = L.lane(t); if (a) o = a.e2 + (o - a.e2) * ease((t - a.t2) / 6.5); if (b) o = o + (b.e1 - o) * ease((t - (b.t1 - 6.5)) / 6); l.push([...L.at(t, clamp(o, L.lo(t), Math.max(L.lo(t), L.hi(t)))), L.s + t]); } }; const soften = (l, h = 11) => softly(softly(l, h), h);
-  const turns = []; for (let i = 0; i + 1 < near.length; i++) {
-    const [A, B] = [near[i], near[i + 1]]; const px = B.x; const pz = B.z; const here = walls.filter((w) => Math.abs(w.x - px) < 9 + w.hw + w.hd && Math.abs(w.z - pz) < 9 + w.hw + w.hd); let best = null;
-    for (const so of [0.35, 0.6, 0.1, -0.15, -0.4, -0.65]) for (const R of [3.7, 4.2, 3.25]) { for (const eo of [0.1, 0.4, -0.2, 0.75, -0.5]) {
-      // There's something parked where it'd have to be. That's not one of them, then.
-      const c = corner(A, B, { so, R, eo }); if (Math.max(A.lo(c.t1) - c.e1, c.e1 - A.hi(c.t1), B.lo(c.t2) - c.e2, c.e2 - B.hi(c.t2)) > 0.22) continue; const t0 = Math.max(0, c.t1 - 8); const l = []; straight(A, t0, c.t1, null, c, l, 0.12); arc(A, c, l, 0.12); straight(B, c.t2, Math.min(B.l, c.t2 + 8), c, null, l, 0.12); const f = soften(l, 5); const p = pulled(f, A.yaw); let most = 0; for (const v of p.steer) most = Math.max(most, Math.abs(v)); if (most > CAR.turn) continue; let d = 9; for (let j = 14; j < f.length && d > (best ? Math.min(0.25, best.d - 0.05) : -9); j += 2) d = Math.min(d, space(here, p.x[j], p.z[j], p.yaw[j]));
-      const score = Math.min(d, 0.3) * 6 + Math.min(d, 0.6) + Math.min(so, 0.45) * 0.5 - Math.max(0, most - 0.5) * 1.4 + rand() * 0.04; if (!best || score > best.score) best = { ...c, score, d, most }; yield;
-    } } turns.push(best || { ...corner(A, B, { so: 0.35, R: 3.7, eo: 0.1 }), d: -1 });
-  }
-  // Somebody's parked so close to a corner that it can't get around it. Then it only goes as far as that, and if it's the first corner, it can't come this way at all.
-  const no = turns.findIndex((t) => t.d < 0.08); if (!no) return null; if (no > 0) { turns.length = no; near.length = no + 1; to = Math.min(to, near[no].s + near[no].l - 5.2); }
-  const raw = []; const t0 = Math.max(0.05, from - near[0].s + CAR.front - 2.5); near.forEach((L, i) => { const [a, b] = [turns[i - 1], turns[i]]; const end = b ? b.t1 : Math.min(L.l, to - L.s + CAR.front); straight(L, i ? a.t2 : t0, end, a, b, raw); if (b) { b.i0 = raw.length; arc(L, b, raw); b.i1 = raw.length; } }); yield;
-  const f = soften(raw); for (let i = 0; i < f.length; i++) if (f[i][2] == null) { let j = i; while (f[j][2] == null) j += 1; const [s0, s1] = [f[i - 1][2], f[j][2]]; for (let k = i; k < j; k++) f[k][2] = s0 + (s1 - s0) * (k - i + 1) / (j - i + 1); }
-  const p = pulled(f, near[0].yaw); const n = f.length; const s = Float64Array.from(f, (q) => q[2] - CAR.front); const d = new Float64Array(n); for (let i = 1; i < n; i++) d[i] = d[i - 1] + Math.hypot(f[i][0] - f[i - 1][0], f[i][1] - f[i - 1][1]); yield;
-  // How fast it can go there, without anything in the back falling over and without turning the steering wheel faster than somebody could, and so that it's slow enough in time.
-  const limit = (g, b, w) => { const v = new Float64Array(n); for (let i = 0; i < n; i++) { const [j, k] = [Math.max(0, i - 4), Math.min(n - 1, i + 4)]; v[i] = Math.min(9, Math.sqrt(g / Math.max(1e-4, Math.abs(Math.sin(p.steer[i])) / CAR.base)), w / Math.max(1e-3, Math.abs(p.steer[k] - p.steer[j]) / (d[k] - d[j] || 1))); } for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * b * (d[i + 1] - d[i]))); return v; };
-  const R = { n, len: d[n - 1], d, x: p.x, z: p.z, yaw: p.yaw, steer: p.steer, s, slow: limit(1.2, 0.85, 0.36), fast: limit(1.6, 1.2, 0.42), walls, turns: turns.map((t) => ({ from: d[t.i0], to: d[Math.min(n - 1, t.i1)], way: t.way })), tight: 9, to };
-  R.index = (t) => { let [a, b] = [0, n - 1]; while (b - a > 1) { const m = (a + b) >> 1; if (d[m] <= t) a = m; else b = m; } return [a, clamp((t - d[a]) / (d[b] - d[a] || 1), 0, 1)]; }; R.read = (t) => { const [i, k] = R.index(t); const g = (l) => l[i] + (l[i + 1] - l[i]) * k; return { x: g(R.x), z: g(R.z), yaw: g(R.yaw), steer: g(R.steer), s: g(R.s), slow: g(R.slow), fast: g(R.fast) }; };
-  for (let i = Math.round(2.5 / DS); i < n; i += 4) R.tight = Math.min(R.tight, space(walls, p.x[i], p.z[i], p.yaw[i]));
-  // Where somebody who's looking for her would look: into every gateway, and behind every parked truck.
-  R.look = secs.flatMap((C) => (C.hides || []).map((h) => { const q = S.world(C, h.x, h.z); let i = 0; let best = 1e9; for (let j = 0; j < n; j += 4) { const e = Math.hypot(p.x[j] + Math.sin(p.yaw[j]) * 0.5 - q.x, p.z[j] - Math.cos(p.yaw[j]) * 0.5 - q.z); if (e < best) { best = e; i = j; } } return { at: d[i], x: q.x, z: q.z, off: best, ok: best < 4.2 && Math.abs(p.steer[i]) < 0.12 }; })).filter((h) => h.ok && h.at > 5 && h.at < R.len - 3).sort((a, b) => a.at - b.at); return R;
-}
-
-// ───────────────────────── driving it ─────────────────────────
-// Everything on it that moves by itself: its springs, what's hanging from the dashboard, the blinker, and the wheels.
-export function car(R, { calm = false, rand = Math.random, v = 3, at: t = 2.6 } = {}) {
-  const D = { t, v, a: 0, x: 0, z: 0, yaw: 0, s: 0, y: 0, pitch: 0, roll: 0, steer: 0, wheels: [0, 0], spin: [0, 1.3, 2.1, 0.7], hop: [0, 0, 0, 0], swing: [0, 0], blink: 0, flash: 0, tick: 0, brake: 0, foot: 0, since: 1, rpm: 900, gear: 1, load: 0, still: 0 }; const Z = { f: [0, 0], b: [0, 0], r: [0, 0], m: [0, 0], n: [0, 0] }; let clock = 0; let beat = 0;
-  // What's wrong with the road: a manhole, a patch, a crack. The front wheels go over it, and then the back ones do.
-  const bumps = []; for (let u = 1 + rand() * 3; u < R.len; u += 1.6 + rand() * 4.6) bumps.push({ u, w: 0.1 + rand() * 0.16, h: (rand() < 0.3 ? -1 : 1) * (0.004 + 0.009 * rand() ** 2), e: rand() < 0.45 ? 0 : rand() < 0.5 ? -1 : 1 }); const height = (u, e) => { if (calm) return 0; let h = 0.0009 * Math.sin(u * 7.3 + e) + 0.0007 * Math.sin(u * 17.1 - e * 2); for (const b of bumps) { const x = Math.abs(u - b.u); if (x < b.w && (!b.e || b.e === e)) h += b.h * Math.cos(x / b.w * PI / 2) ** 2; } return h; };
-  const spring = (q, to, w, z, dt) => { q[1] += ((to - q[0]) * w * w - 2 * z * w * q[1]) * dt; q[0] += q[1] * dt; };
-  D.place = () => { const q = R.read(D.t); Object.assign(D, { x: q.x, z: q.z, yaw: q.yaw, steer: q.steer, s: q.s }); const k = Math.tan(q.steer) / CAR.base; D.wheels = [Math.atan(CAR.base * k / (1 + k * CAR.track)), Math.atan(CAR.base * k / (1 - k * CAR.track))]; return q; };
-  D.step = (dt, { cruise = 3, stop = 1e9, fast = false } = {}) => {
-    const q = R.read(D.t + D.v * 0.12); const end = Math.min(stop, R.len - D.t - 0.05); const ease1 = 1.15; const near = Math.sqrt(2 * ease1 * Math.max(0, end - 0.04)); const want = end < 0.06 ? 0 : Math.min(cruise, fast ? q.fast : q.slow, near);
-    // The driver's foot: it's gentle, unless there's no room left to be gentle in.
-    const must = D.v * D.v / (2 * Math.max(0.05, end)); let to = clamp((want - D.v) * 2.4, -2.3, fast ? 1.25 : 0.95); if (must > 1.5) to = Math.min(to, -Math.min(6.5, must * 1.12)); if (D.v < 0.4 && want > D.v) to = Math.min(to, 0.6); const jerk = must > 2.6 ? 32 : to < D.a ? 5.5 : 3.2; D.a += clamp(to - D.a, -jerk * dt, jerk * dt); const was = D.v; D.v = Math.max(0, D.v + D.a * dt); if (D.v < 0.05 && want < 0.05) { D.v = 0; D.a = 0; } if (!was && !D.v) D.a = Math.max(0, D.a);
-    const go = Math.min((was + D.v) / 2 * dt, Math.max(0, end)); D.t += go; const now = R.read(D.t); const turn = Math.sin(now.steer) / CAR.base; D.place(); D.still = D.v < 0.02 ? D.still + dt : 0;
-    // Each wheel goes as fast as its own way is long.
-    const own = [1 - turn * -CAR.track, 1 - turn * CAR.track]; const c = Math.cos(now.steer); [Math.hypot(c + turn * CAR.track, Math.sin(now.steer)), Math.hypot(c - turn * CAR.track, Math.sin(now.steer)), c - 1 + own[0], c - 1 + own[1]].forEach((k, i) => { D.spin[i] = (D.spin[i] + go * k / CAR.r) % TAU; });
-    // It dips when it brakes, it leans out of a turn, and it rocks a little when it's stopped.
-    const side = D.v * D.v * turn; const n = Math.max(1, Math.ceil(dt * 120)); const h = dt / n; D.hop = [height(D.t, -1), height(D.t, 1), height(D.t - CAR.base, -1), height(D.t - CAR.base, 1)]; const hold = clamp(D.a, -4.2, 4.2) * 0.0155;
-    if (!calm) { for (let i = 0; i < n; i++) { spring(Z.f, (D.hop[0] + D.hop[1]) / 2 + hold, 9.2, 0.27, h); spring(Z.b, (D.hop[2] + D.hop[3]) / 2 - hold, 9.8, 0.27, h); spring(Z.r, side * 0.0165 + (D.hop[1] + D.hop[3] - D.hop[0] - D.hop[2]) / 2 / (2 * CAR.track), 8.6, 0.24, h); spring(Z.m, D.a * 0.085, 7.4, 0.06, h); spring(Z.n, side * 0.085, 7.4, 0.06, h); } const shake = 0.00045 * Math.sin((clock += dt) * 43) * (D.v < 0.3 ? 1 : 0.4); D.y = Z.f[0] * -CAR.back / CAR.base + Z.b[0] * CAR.front / CAR.base + shake; D.pitch = Math.atan((Z.f[0] - Z.b[0]) / CAR.base); D.roll = Z.r[0] + shake * 0.5; D.swing = [-Z.m[0] - D.pitch, -Z.n[0] - D.roll]; }
-    // The brake lamps (nobody's foot goes up and down faster than twice a second), and the blinker: a little over once a second.
-    const foot = D.v < 0.02 ? 1 : D.a < -0.32 ? 1 : D.a > -0.1 ? 0 : D.foot; if ((D.since += dt) > 0.5 && foot !== D.foot) { D.foot = foot; D.since = 0; } D.brake += (D.foot - D.brake) * (1 - Math.exp(-dt * 16)); const u = R.turns.find((x) => D.t > x.from - Math.max(6.5, D.v * 2.6) && D.t < x.to - 0.2); if (u && !D.blink) beat = 0; D.blink = u ? u.way : 0; const old = beat % 0.8 < 0.42; beat += dt; const lit1 = beat % 0.8 < 0.42; D.tick = D.blink && lit1 !== old ? (lit1 ? 1 : -1) : 0; D.flash += ((D.blink && lit1 ? 1 : 0) - D.flash) * (1 - Math.exp(-dt * 20));
-    // What the engine's doing. It's got a first gear, and two more.
-    const ratio = [0, 640, 372, 240][D.gear]; if (D.v * ratio > 2350 && D.gear < 3) D.gear += 1; else if (D.gear > 1 && D.v * [0, 640, 372, 240][D.gear] < 1000) D.gear -= 1; const spin = Math.max(850 + 260 * clamp(D.a, 0, 1), D.v * [0, 640, 372, 240][D.gear]); D.rpm += (spin - D.rpm) * (1 - Math.exp(-dt * 6)); D.load += (clamp(0.25 + D.a * 0.6, 0, 1) - D.load) * (1 - Math.exp(-dt * 5)); return D;
-  };
-  D.place(); return D;
+  return S;
 }

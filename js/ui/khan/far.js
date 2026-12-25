@@ -2,7 +2,7 @@
 // out at night. It's all there from the start and it stays, so nothing of it ever turns up while she's walking.
 //
 //   skyline(G, chain, F, add) → { step(E, dt, how) }     F: { x, z, ry }, what the town's laid out from. It's the same town for the same F, wherever the streets go
-//   rough(G, boxes) → item                               houses that are too far away for the real ones: [{ b: [x0, x1, z0, z1], h }]
+//   rough(G, boxes, more) → item                         houses that are too far away for the real ones: [{ b: [x0, x1, z0, z1], h }], or [{ t: { x, z, hw, hd, ry }, h }] for one that's turned. more(m): anything else
 //
 // What's drawn with it.lone isn't lit by anything (gl.js): sh is how bright it is against the others, and over 2 it's a light of its own, 2 + how bright.
 import * as K from './street.js';
@@ -33,7 +33,11 @@ function on(m, [x0, x1, z0, z1], n, u0, u1, y0, y1, sh, o = 0.06) {
   const P = [(u) => [x0 + u, z1 + o], (u) => [x1 - u, z0 - o], (u) => [x0 - o, z0 + u], (u) => [x1 + o, z1 - u]][n]; const [a, b] = [P(u0), P(u1)]; face(m, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], sh);
 }
 
-export function rough(G, boxes) { const m = K.raw(); for (const { b, h } of boxes) { const r = seeded(Math.round(b[0] * 7 + b[2] * 13) + 3); if (h > 7) block(m, b, 0, h, 1); else { block(m, b, 0, h, 1, false); gable(m, b, h, 1.15, 1, r() < 0.4 ? 1 : 0, 0.2); } } return boxes.length ? Object.assign(G.mesh(m), { lone: true }) : null; }
+export function rough(G, boxes, more = null) {
+  const m = K.raw(); const one = (m2, b, h, r) => { if (h > 7) block(m2, b, 0, h, 1); else { block(m2, b, 0, h, 1, false); gable(m2, b, h, 1.15, 1, r() < 0.4 ? 1 : 0, 0.2); } };
+  for (const { b, t, h } of boxes) { const r = seeded(Math.round((b ? b[0] : t.x) * 7 + (b ? b[2] : t.z) * 13) + 3); if (b) { one(m, b, h, r); continue; } const n = K.raw(); one(n, [-t.hw, t.hw, -t.hd, t.hd], h, r); const [c, s] = [Math.cos(t.ry), Math.sin(t.ry)]; const l = m.list('lum'); for (const q of n.parts.values()) for (let i = 0; i < q.length; i += 9) { const [x, z, u, w] = [q[i], q[i + 2], q[i + 3], q[i + 5]]; l.push(t.x + c * x + s * z, q[i + 1], t.z - s * x + c * z, c * u + s * w, q[i + 4], c * w - s * u, q[i + 6], q[i + 7], q[i + 8]); } }
+  more?.(m); return m.parts.size ? Object.assign(G.mesh(m), { lone: true }) : null;
+}
 
 // ───────────────────────── where they are ─────────────────────────
 export function skyline(G, chain, F, add) {

@@ -6,7 +6,7 @@
 //
 //   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false }) → stop(secs)    names: see MAKE and RECORDED
 //   snd.knock(3, { pan: 0.8, far: true })   that many, one after the other (1 to 6). hard: with a fist
-//   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
+//   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }    once: it only goes through it once, and it starts all of a sudden
 //   snd.scream('church' | 'track', { v })    a throat and a machine. virus.js has the picture that goes with it
 //   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
 //   snd.mute(on)        nothing, and hush() can't bring any of it back until mute(false)
@@ -189,11 +189,11 @@ const RECORDED = {
   frogs: { file: 'town2', v: 0.9, takes: [[0, 28.2]], loop: [0.1, 28.1] },
   canal: { file: 'town2', v: 0.8, takes: [[28.32, 12.2]], loop: [28.42, 40.42] },
   crossing: { file: 'town2', v: 0.8, takes: [[40.64, 8.26]], loop: [40.74, 48.8] },
-  van: { file: 'town2', v: 0.9, takes: [[49.02, 10]], loop: [49.12, 58.92] },
   idle: { file: 'town2', v: 0.9, takes: [[59.14, 8.2]], loop: [59.24, 67.24] },
   whir: { file: 'town2', v: 0.7, takes: [[67.46, 6.24]], loop: [67.56, 73.6] },
   ramp: { file: 'town2', v: 0.9, takes: [[73.82, 16.2]], loop: [73.92, 89.92] },
   ballast: { file: 'town2', v: 0.7, takes: [[90.14, 6.01]], loop: [90.24, 96.05] },
+  horn: { v: 1, takes: [[0, 16.2]], loop: [0, 16.2] }, // a car alarm, and what happens to it when the battery's empty (van.js)
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {
@@ -258,9 +258,9 @@ export const snd = {
     // A recording that isn't loaded yet starts when it is, unless it's been told to stop by then.
     if (R && !R.buf) { let real = null; let off = false; let last = null; load(name)?.then(() => { if (R.buf && !off) { real = snd.loop(name, opts); if (last) real.set(last); } }); return { set(o) { last = { ...last, ...o }; real?.set(o); }, stop(secs) { off = true; real?.stop(secs); } }; }
     const { ctx } = out;
-    const s = ctx.createBufferSource(); s.buffer = R ? R.buf : buffer(ctx, name); s.loop = true; if (R?.loop) [s.loopStart, s.loopEnd] = R.loop;
+    const s = ctx.createBufferSource(); s.buffer = R ? R.buf : buffer(ctx, name); s.loop = !opts.once; if (R?.loop) [s.loopStart, s.loopEnd] = R.loop;
     const c = chain(out, { ...opts, v: 0.0001 });
-    c.g.gain.setTargetAtTime((opts.v ?? 1) * 0.4, ctx.currentTime, 0.4);
+    if (opts.once) c.g.gain.value = (opts.v ?? 1) * 0.4; else c.g.gain.setTargetAtTime((opts.v ?? 1) * 0.4, ctx.currentTime, 0.4);
     s.connect(c.g); if (R?.loop) s.start(0, R.loop[0]); else s.start();
     let on = true;
     return {

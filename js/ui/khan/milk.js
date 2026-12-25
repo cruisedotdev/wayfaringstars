@@ -5,8 +5,9 @@
 // There are three pieces for maze.js. The way there and the way home are each one long piece (town.js), and the shop's between them. While she's in
 // the shop, the way there is taken away, and the way home's put in its place. What she can see of it from in there is the same in both.
 //
-//   milkRoute(rand, o)   what's on the way home: { list, look(C), back }. o: { loops, soft, places }. It's never the same twice
-//   search.js            the loudspeakers, the windows, and the van
+//   milkRoute(rand, o)   what's on the way home: { list, look(C), back }. o: { loops, soft, places, odd }. It's never the same twice
+//   astray.js            the streets that don't make sense, and what's different when she looks again. bends.js: the ones that aren't straight
+//   search.js            the loudspeakers and the windows. van.js: the van that's parked in the parking lot, on about half of the nights
 import { h, win, clear, btn } from '../dom.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
@@ -15,41 +16,56 @@ import { maze } from './maze.js';
 import { konbini as inside } from './street.js';
 import { town, plan, street, flip } from './town.js';
 import { dorm, konbini } from './ends.js';
-import { search, roads, LIGHTS } from './search.js';
+import { search, LIGHTS } from './search.js';
 import { railway, roadwork, flats, underpass, board } from './spots.js';
 import { canal, park, lot, alley } from './spots2.js';
-import { gentle, clamp } from './view.js';
+import { shut, longer, shorter, around, face, FACES, glance, restless } from './astray.js';
+import { bend, snake, circle, vault } from './bends.js';
+import { gentle, clamp, ease } from './view.js';
 
 const SAYS = { out: 'I’ll be back in ten minutes.', unpaid: 'I haven’t paid for it.', paid: 'There’s nobody here to pay.', back: 'I’ve turned the wrong way.' };
 const HAS = ['vend', 'bike', 'trash', 'pots', 'cones', 'truck'];
-export const PLACES = { railway, roadwork, flats, underpass, canal, park, lot, alley };
+export const PLACES = { railway, roadwork, flats, underpass, canal, park, lot, alley }; export const ODD = { shut, longer, shorter, around }; const CURVES = { bend, snake, circle, vault };
 
 // ───────────────────────── which way it is ─────────────────────────
 const int = (r, a, b) => a + Math.floor(r() * (b - a + 1)); const mixed = (r, l) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q; };
 // The two streets on the way there. The second one's the first one on the way home, too.
 const FIRST = { seed: 31, len: 20, turn: 'left', has: ['vend', 'bike'], horn: false }; const SECOND = { seed: 47, len: 19, turn: 'right', has: ['pots'], horn: true, first: 1 };
 // The board from the road work, on another street, where nobody's working on anything. There's only the helmet on it.
-const again = (P) => { let D = null; const s = P.turn === 'right' ? 1 : -1; return { ...P, again: true, * build(B) { yield* P.build(B); D = yield* board(B, -s * 0.5, P.N + 0.46, 0, { there: false }); }, step(E, dt) { D?.step(E, dt); } }; };
+const again = (P) => { let D = null; const s = P.turn === 'right' ? 1 : -1; return { ...P, again: true, * build(B) { yield* P.build(B); D = yield* board(B, -s * 0.5, P.N + 0.46, 0, { there: false }); }, step(E, dt, me, C) { P.step?.(E, dt, me, C); D?.step(E, dt); } }; };
 export const there = () => plan([dorm({}), street(FIRST), street(SECOND), konbini({ dead: true })]);
-export function milkRoute(rand = Math.random, { loops = null, soft = false, places = null } = {}) {
-  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const left = places || mixed(rand, Object.keys(PLACES)); if (!places) { const at = left.indexOf('roadwork'); if (at > 2 && at < 6) { const to = Math.floor(rand() * 3); [left[at], left[to]] = [left[to], left[at]]; } } let blocks = times === 3 ? [2, 1, 1, 1] : [2, 2, 1]; if (soft) blocks = [1, 1, 1];
-  for (let n = 0; n < 60; n++) {
+// What comes after what. K: the konbini. P: one of the places. S: an ordinary street. G: one where something's different when she looks again, only a little at first. C: it isn't straight.
+// F: something's in her way. O: a street that doesn't make sense, and R is one that won't stay the same. For the first minute there's nothing wrong with any of it.
+const WAYS = { 2: 'SPGPCKFPCPKGOPOGR', 3: 'SPGCKPFGKCPOKGOPR', soft: 'SPSKGCPKSOGPS' };
+export function milkRoute(rand = Math.random, { loops = null, soft = false, places = null, odd = null, parked = null } = {}) {
+  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const order = [...(soft ? WAYS.soft : WAYS[times] || WAYS[2])]; const many = order.filter((q) => q === 'P').length; const left = places || mixed(rand, Object.keys(PLACES));
+  if (!places) { const swap = (a, b) => { [left[a], left[b]] = [left[b], left[a]]; }; const l = left.indexOf('lot'); if (l >= many && rand() < 0.4) swap(l, many - 1); const at = left.indexOf('roadwork'); if (at > 1 && at < 6) swap(at, Math.floor(rand() * 2)); }
+  const nobody = Math.floor(rand() * times); // the one with the door that opens for nobody
+  for (let n = 0; n < 240; n++) {
     // It always turns the one way and then the other, so it never comes back to where it's been.
-    let way = 0; const flipped = rand() < 0.5; const turn = () => { way ^= 1; return (way === 1) === flipped ? 'left' : 'right'; }; const list = [konbini({ start: true }), flip(street(SECOND))]; const back = []; let k = 0; let had = null; let lone = 0; let since = -9;
-    const st = (o = {}) => { const [a, b] = mixed(rand, HAS.filter((q) => q !== had)); had = a; const len = int(rand, 18, 23); lone += 1; since += 1; if (since === 2) { list.push(again(street({ seed: int(rand, 1, 9e5), len, turn: turn(), has: [], horn: true, mirror: false, ...o }))); return; } list.push(street({ seed: int(rand, 1, 9e5), len, turn: turn(), has: rand() < 0.6 ? [a, b] : [a], horn: lone % 2 === 0, ...o })); };
+    let way = 0; const flipped = rand() < 0.5; const turn = () => { way ^= 1; return (way === 1) === flipped ? 'left' : 'right'; }; const list = [konbini({ start: true }), flip(street(SECOND))]; const back = []; let had = null; let lone = 0; const seed = () => int(rand, 1, 9e5); const next = { P: 0, G: 0, C: 0, F: 0, O: 0 };
+    const small = mixed(rand, ['pole', 'window', 'mirror']); const big = mixed(rand, ['mirrored', 'higher']); const curves = mixed(rand, Object.keys(CURVES)); const faces = mixed(rand, FACES); const odds = odd || mixed(rand, Object.keys(ODD)); let work = -9; let board = false;
+    const st = (o = {}) => { const [a, b] = mixed(rand, HAS.filter((q) => q !== had)); had = a; lone += 1; return street({ seed: seed(), len: int(rand, 18, 22), turn: turn(), has: rand() < 0.6 ? [a, b] : [a], horn: lone % 2 === 0, ...o }); };
     // Its own corner decides which way the first one has to turn.
-    way = flipped ? 1 : 0; blocks.forEach((many, b) => {
-      st(); for (let i = 0; i < many; i++) { const name = left[k++ % Math.max(1, left.length)]; if (name) { const P = PLACES[name]({ seed: int(rand, 1, 9e5), turn: 'left' }); if (name === 'roadwork') since = 0; if (P.straight) list.push(P); else list.push(PLACES[name]({ seed: P.seed, turn: turn() })); } st(); } if (b < blocks.length - 1) st();
-      if (b < blocks.length - 1) { back.push(list.length); list.push(konbini({ seed: int(rand, 1, 9e5), turn: turn(), paper: b === 0 ? 0.35 : 1, has: rand() < 0.5 ? ['bike'] : [] })); }
+    way = flipped ? 1 : 0; order.forEach((what, i) => {
+      // There's no lamp on the corner before one of the odd ones, so that no light gets through what's there later.
+      const o = order[i + 1] === 'O' ? { lamp: false, mid: true } : {}; const here = list.length; const sign = !board && here > work + 1 && work > 0 && (what === 'S' || what === 'G'); if (sign) { board = true; Object.assign(o, { has: [], horn: true, mirror: false }); }
+      if (what === 'S') { const P = st(o); list.push(sign ? again(P) : P); }
+      if (what === 'G') { const g = next.G++; const l = g ? big : small; const q = l[g ? (g - 1) % 2 : sign && l[0] === 'mirror' ? 1 : 0]; const P = glance(st({ ...o, ...(q === 'mirror' ? { mirror: false } : {}) }), q); list.push(sign ? again(P) : P); }
+      if (what === 'P') { const name = left[next.P++ % Math.max(1, left.length)]; if (name) { const P = PLACES[name]({ seed: seed(), turn: 'left' }); if (name === 'roadwork') work = here; list.push(P.straight ? P : PLACES[name]({ seed: P.seed, turn: turn() })); } }
+      if (what === 'C') { const name = curves[next.C++ % curves.length]; const straight = name === 'snake' || (name === 'circle' && rand() < 0.4); list.push(CURVES[name]({ seed: seed(), turn: straight ? (name === 'snake' ? (rand() < 0.5 ? 'left' : 'right') : null) : turn() })); }
+      if (what === 'F') list.push(face({ seed: seed(), turn: turn(), what: faces[next.F++] })); if (what === 'O') list.push(ODD[odds[next.O++ % odds.length]]({ seed: seed(), turn: turn() })); if (what === 'R') list.push(restless({ seed: seed(), turn: turn(), len: int(rand, 21, 24) }));
+      if (what === 'K') { const b = back.length; back.push(here); list.push(konbini({ seed: seed(), turn: turn(), paper: b === 0 ? 0.35 : 1, nobody: b === nobody, has: rand() < 0.5 ? ['bike'] : [] })); }
     }); list.push(dorm({ home: true, turn: turn() === 'left' ? 'right' : 'left' }));
-    const chain = plan(list); if (!chain) continue; if (n < 40 && roads(chain).length < 2) continue; const total = chain.len; const F = (C) => C.s0 / total;
+    const chain = plan(list); if (!chain) continue; const total = chain.len; const F = (C) => C.s0 / total;
+    { const L = list.find((P) => P.name === 'lot'); if (L) L.parked = parked ?? rand() < 0.75; }
     return { list, chain, back, names: list.map((P) => P.name), look(C) { const f = F(C); return { posters: C.i < 2 || C.P.name === 'dorm' ? 0 : f < 0.33 ? 1 : f < 0.62 ? 2 : 3, open: C.P.name === 'dorm' ? 0 : clamp((f - 0.4) * 2.1, 0, 0.95), porch: f < 0.55 ? 0.28 : 0.45, hide: C.P.name === 'street' && C.i > 1 }; } };
   }
   return null;
 }
 
 export function milkWidget(io, spec = {}) {
-  const rand = spec.rand || Math.random; const go = there(); const R = milkRoute(rand, { loops: spec.loops, soft: gentle(), places: spec.places }); const state = { milk: false, paid: false }; const run = { said: new Set(), late: 0, n: 0, over: false }; let bed = null; let frogs = null; let out = 0; let Q = null; let home = null; let coming = null; let croak = 1;
+  const rand = spec.rand || Math.random; const go = there(); const R = milkRoute(rand, { loops: spec.loops, soft: gentle(), places: spec.places, odd: spec.odd, parked: spec.parked }); const state = { milk: false, paid: false }; const run = { said: new Set(), late: 0, n: 0, over: false }; let bed = null; let frogs = null; let out = 0; let Q = null; let home = null; let coming = null; let croak = 1; let air = 1;
   const say = (E, k, wait = 0) => { if (run.said.has(k)) return; run.said.add(k); if (wait) run.late = { k, t: wait }; else E.W.say(SAYS[k]); };
   const shops = (chain) => chain.secs.filter((C) => C.P.port).map((C) => ({ C, port: ((q) => ({ ...C.P.port, x: q.x, z: q.z, ry: C.P.port.ry + C.T.ry }))(at(C, C.P.port.x, C.P.port.z)) })); const at = (C, x, z) => { const [c, s] = [Math.cos(C.T.ry), Math.sin(C.T.ry)]; return { x: C.T.x + c * x + s * z, z: C.T.z - s * x + c * z }; };
   const piece = (chain, o) => (E) => { const l = shops(chain); const ports = {}; l.forEach((q, i) => { ports[i ? `shop${i}` : 'in'] = q.port; }); const S = town(E.G, { chain, ports, around: () => l[0].port, ...o }, E); S.shops = l.map((q, i) => ({ ...q, name: i ? `shop${i}` : 'in' })); Object.defineProperty(S, 'front', { get: () => S.shops.find((q) => S.links?.[q.name])?.C.P.glass || null }); if (o.home) coming = S; return S; };
@@ -60,19 +76,21 @@ export function milkWidget(io, spec = {}) {
     there: piece(go, { at: 0, next: { in: ['kon', 'in'] }, look: () => ({ porch: 0.35 }) }),
     kon: (E) => { const s = inside(E.G, { mode: 'street', state, on: (w, E2, it) => { if (w === 'paid') { say(E2, 'paid', 1.6); if (E2.cur.links.in?.seg.id === 'there') E2.swap(E2.cur, 'in', 'home', 'in'); } else if (w === 'taken') E2.carry([it], { at: [0.27, -0.45, -0.68], k: 1.35, ry: -0.35, rx: 0.06 }); else if (w === 'unpaid' && E2.t - (run.asked ?? -99) > 11) { run.asked = E2.t; E2.W.say(SAYS.unpaid); } } }, E); s.next = { in: ['there', 'in'] }; return s; },
     home: piece(R.chain, { at: 0, home: true, look: R.look,
-      step(S, E, dt) { home = S; Q ||= search(S, { E, rand, say: (t) => E.W.say(t), vans: spec.vans, last: () => { run.found = true; } }); Q.step(E, dt); S.sky?.step(E, dt, { lights: Q.stage >= LIGHTS, faces: S.s > R.chain.len * 0.55 }); },
+      step(S, E, dt) { home = S; Q ||= search(S, { E, rand, say: (t) => E.W.say(t), last: () => { run.found = true; } }); Q.step(E, dt); S.sky?.step(E, dt, { lights: Q.stage >= LIGHTS, faces: S.s > R.chain.len * 0.55 }); },
       moved(S, E, C) {
         // The shop's inside goes along to whichever of them she's near. It's the same one every time.
         const q = S.shops.find((x) => Math.abs(x.C.i - C.i) <= 1); if (q && !S.links[q.name]) { for (const x of S.shops) if (S.links[x.name]) E.seal(S, x.name); E.swap(S, q.name, 'kon', 'in'); } if (C.P.name === 'konbini' && C.i && !run.said.has('back')) say(E, 'back', 2.2); if (C.P.name === 'konbini') run.n = S.shops.findIndex((x) => x.C === C);
       } }),
   };
-  const M = { label: 'It’s three in the morning, and it’s warm, and all the houses are dark.', start: 'there', speed: 1.85, segs, all: ['kon', 'home'], from: { ...front.start },
+  const M = { label: 'It’s three in the morning, and it’s warm, and all the houses are dark.', start: 'there', speed: 1.85, segs, all: ['kon', 'home'], from: { ...front.start }, glass: front.glass,
     begin(E) { drone.set(null, 2); bed = snd.loop('night', { v: 0.0001 }); frogs = snd.loop('frogs', { v: 0.0001 }); E.V.onEnd(() => { bed?.stop(0.8); frogs?.stop(0.8); }); spec.test?.({ E, run, state, R }); },
     step(E, dt) {
       if (window.WFS?.test && window.WFS.walk) window.WFS.walk.milk ||= { run, state, R, get Q() { return Q; }, get home() { return home; } };
       E.scene.env.dark = 46; if (coming && E.cur !== coming) coming.pre(4); const inShop = E.cur.id === 'kon'; const f = home && E.cur === home ? clamp(home.s / R.chain.len, 0, 1) : 0; for (const it of E.carried || []) { const to = inShop ? 1 : 0.5; const k = it.tint?.[0] ?? 1; const v = k + (to - k) * (1 - Math.exp(-dt * 3)); it.tint = [v, v, v]; }
-      // It's an ordinary summer night, and there are frogs. On the way home there are fewer and fewer of them, until they've found her.
-      const quiet = home?.hushed ? 0 : 1; out += ((inShop ? 0.12 : 1) * quiet - out) * (1 - Math.exp(-dt * (quiet ? 1.6 : 9))); const want = run.found ? 1 : clamp(1 - f * 1.7, 0, 1); croak += (want - croak) * (1 - Math.exp(-dt * (run.found ? 0.7 : 0.4))); bed?.set({ v: Math.max(0.0001, 0.2 * out * (0.45 + 0.55 * croak)) }); frogs?.set({ v: Math.max(0.0001, 0.26 * out * croak) });
+      // It's an ordinary summer night. On the way home it gets quieter and quieter: first there aren't any frogs, and then there's nothing else out there, either. Then all of
+      // the machines stop humming, and in the end she can't even hear her own steps. That's until they've found her.
+      const gone = (a, b) => (run.found ? 1 : 1 - ease(clamp((f - a) / (b - a), 0, 1))); const go = (k, to, s = 0.5) => k + (to - k) * (1 - Math.exp(-dt * s)); out = go(out, inShop ? 0.12 : 1, 1.6); croak = go(croak, gone(0.05, 0.22)); air = go(air, gone(0.26, 0.42)); if (home) { home.hum = go(home.hum ?? 1, gone(0.44, 0.58)); home.steps = f < 0.6 ? 1 : Math.min(home.steps ?? 1, 1 - ease(clamp((f - 0.6) / 0.17, 0, 1))); }
+      bed?.set({ v: Math.max(0.0001, 0.2 * out * air) }); frogs?.set({ v: Math.max(0.0001, 0.26 * out * croak) });
       if (run.late && (run.late.t -= dt) <= 0) { const { k } = run.late; run.late = 0; E.W.say(SAYS[k]); }
     } };
   return maze(io, spec, M);
@@ -91,9 +109,13 @@ const PAGES = {
   coat: ['The loudspeakers play the chime again. She’s got a coat on, and pajamas under it. You’ve got a coat like that.', 'WALK', 'pachime'],
   milk: ['She went out to buy milk. You’re not missing.', 'WALK', 'pachime'],
   doors: ['All of the front doors on this street are open a little. It’s dark inside, and everybody’s shoes are lined up on the step with their toes to the street.', 'WALK', 'floor'],
-  van: ['A van comes around the corner behind you with its lights on, slowly, and there are loudspeakers on its roof. You step into somebody’s gateway and wait until it’s gone past. There’s nobody at the wheel.', 'WALK', 'van'],
-  shop2: ['It’s the konbini again. They’ve put the same sheet of paper on the inside of all of the windows, and you can’t see in. The door won’t stop opening.', 'WALK', 'shopbell'],
+  van: ['There’s a van with loudspeakers on its roof in the parking lot, and its lights are off. You’ve only just gone past it when the alarm goes off. It takes a while until the battery’s empty. When you look back one of the doors is open, and the light’s on inside, and both seats are empty.', 'WALK', 'horn'],
+  shop2: ['It’s the konbini again. They’ve put the same sheet of paper on the inside of all of the windows, and you can’t see in. You can’t hear anything in there, either.', 'WALK', 'shopbell'],
   lights: ['They want everybody to put their lights on. You go past a house, and a window comes on behind you, and then the next one does.', 'WALK', 'switch'],
+  floors: ['There’s a house with two floors on the corner. You look down at your milk for a second, and when you look up again it’s got three.', 'WALK', 'floor'],
+  shut: ['You turn a corner, and there’s a house standing across the whole street. You turn around, and now there’s a wall where you came in. But there’s another street right next to you, and you’re sure that there was a house there before.', 'WALK', 'floor'],
+  open: ['You turn a corner, and there’s a house standing across the whole street, so you turn around. There’s another street right next to you now, and you’re sure that there was a house there before.', 'WALK', 'floor'],
+  four: ['You turn left four times, and you’re back at the same drinks machine. The street that you came in by isn’t there anymore.', 'WALK', 'vend'],
   street: ['They’ve said which street she’s on.', 'WALK', 'pachime'],
   home: ['You turn the corner, and it’s the dormitory. The chime plays one more time. They found her. After a while the frogs start again.', 'GO IN', 'pachime'],
 };
@@ -109,7 +131,7 @@ const SPOTS = [
 ];
 export function milkText(io, spec = {}) {
   return new Promise((resolve) => {
-    const rand = spec.rand || Math.random; const [a, b, c] = mixed(rand, SPOTS); const P = PAGES; const pages = [P.gate, P.there, P.shop, P.pay, P.first, a, P.poster, P.shop1, P.coat, b, P.van, P.milk, P.doors, P.shop2, P.lights, c, P.street, P.home]; let n = 0;
+    const rand = spec.rand || Math.random; const parked = rand() < 0.5; const [a, b, c] = mixed(rand, SPOTS.filter((p) => !parked || p[2] !== 'idle')); const P = PAGES; const pages = [P.gate, P.there, P.shop, P.pay, P.first, a, P.poster, P.shop1, P.coat, P.floors, b, ...(parked ? [P.van] : []), P.milk, gentle() ? P.open : P.shut, P.doors, P.shop2, P.lights, c, ...(gentle() ? [] : [P.four]), P.street, P.home]; let n = 0;
     const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); root.append(win('THREE IN THE MORNING', [say, acts])); drone.set(null, 2); const bed = snd.loop('night', { v: 0.2 });
     const show = () => { const p = pages[n]; if (!p) { bed?.stop(0.6); clear(io.stage); resolve(null); return; } clear(say); clear(acts); snd.play(p[2], { v: 0.7 }); say.append(h('p', p[0])); acts.append(btn(p[1], () => { n += 1; if (p === P.shop) snd.play('fridgedoor', { v: 0.7 }); show(); }, { cls: 'pixel' })); };
     show();
