@@ -83,7 +83,7 @@ export function tapeRoomWidget(io, spec) {
         if (t) R.offer('PICK IT UP', () => { has = true; tape.on = false; snd.play('slide', { v: 0.6 }); R.offer(null); S.say(spec.label || 'TRAINING TAPE', { cls: 'hi' }); });
         else if (v && has) R.offer(spec.inIt ? 'PLAY' : 'PUT IT IN', put); else R.offer(null);
         // Where it is, every so often, until it's in the machine.
-        if (now - told > 13000 && S.quiet > 6500) { told = now; if (!has) S.say(v ? `There’s nothing in it. The tape’s on the floor by the door, ${way(cam, spot.x, spot.z)}.` : `There’s a tape on the floor by the door, ${way(cam, spot.x, spot.z)}.`); else if (!v && !av) S.say(`The television’s ${way(cam, tv.at.x, tv.at.z)}.`); }
+        if (now - told > 26000 && S.quiet > 11000) { told = now; if (!has) S.say(v ? `There’s nothing in it. The tape’s on the floor by the door, ${way(cam, spot.x, spot.z)}.` : `There’s a tape on the floor by the door, ${way(cam, spot.x, spot.z)}.`); else if (!v && !av) S.say(`The television’s ${way(cam, tv.at.x, tv.at.z)}.`); }
         R.look(spec.sees);
       }
       tv.light.i = 1.5 + 0.08 * Math.sin(now * 0.02); tv.screen.gain = calm ? 1.4 : 1.4 + 0.12 * Math.sin(now * 0.0021) + 0.05 * Math.sin(now * 0.019);
@@ -99,7 +99,7 @@ export function tapeRoomWidget(io, spec) {
 // She's six. What it takes: listening makes her want to cry out, and not listening means that she doesn't hear
 // when it goes quiet. Being found starts it again, twice at the most.
 const VISITS = [[27, 6], [50, 7], [75, 8]]; const LENGTH = 96;
-const HEARD = [[1.5, 'He says to stay in here until he comes back for you.'], [6.5, 'He goes out, and he shuts the door behind him.'], [10, 'He says good evening to somebody.'], [14, 'That was a gun.'], [20, 'There are people running past the window.'], [36, 'The church bell’s ringing.'], [43, 'Somebody’s shouting at them to pray.'], [60, 'There are women screaming. It’s a long way off.'], [68, 'It isn’t a long way off.'], [86, 'The trucks are leaving.']];
+const HEARD = [[1.5, 'He says to stay in here until he comes back for you.'], [6.5], [10, 'He says good evening to somebody.'], [14, 'That was a gun.'], [36, 'The church bell’s ringing.'], [43, 'Somebody’s shouting at them to pray.'], [60, 'There are women screaming. It’s a long way off.'], [68, 'It isn’t a long way off.']];
 export function boxWidget(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'k3w'); const V = supported3d() ? open3d('It’s dark. There’s a gap under the lid, and you can see the room through it.') : null;
@@ -131,7 +131,7 @@ export function boxWidget(io, spec) {
         const [at, line] = HEARD[said++]; const mute = covered && at > 15;
         if (at === 6.5) { snd.play('switch', { v: 0.6, rate: 0.6, pan: -0.5 }); snd.play('lid', { v: 0.6, rate: 1.3, pan: -0.5, at: 0.7 }); } if (at === 14) { snd.play('shot', { v: covered ? 0.2 : 1, pan: -0.4, far: true }); fear = Math.min(0.75, fear + 0.25); } if (at === 36) for (let i = 0; i < 4; i++) snd.play('bell', { v: covered ? 0.05 : 0.5, pan: -0.5, far: true, at: i * 1.7 });
         // With her ears covered she doesn't get told about it.
-        if (!mute) S.say(line, { ms: 5200 });
+        if (line && !mute) S.say(line, { ms: 5200 });
       }
       // Who's in the room. They come in by the door, they stop at the box, and they go out again.
       gap = 0; let still2 = 1; const v = VISITS.find(([a, b]) => t > a - 3 && t < a + b + 2.4);

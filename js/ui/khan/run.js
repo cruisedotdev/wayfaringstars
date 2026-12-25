@@ -123,17 +123,17 @@ export function runWidget(io, spec) {
       const turned = Math.abs(head) > 1.95;
       if (beside) { her.on = false; if (turned || Math.abs(head) > 0.9) say1('grass', 'There’s nobody there. You can see the grass going flat next to you.'); return; }
       if (turned) {
-        if (!looking) { looking = true; seen = 0; if (looks < 3) gap = Math.min(gap, GAPS[looks]); her.on = looks < 3; S.say(LOOKS[Math.min(looks, 3)], { ms: 2600 }); snd.hush(looks < 3 ? 0.12 : 0, 0.15); drone.duck(looks < 3 ? 0.2 : 0, 0.3); }
+        if (!looking) { looking = true; seen = 0; if (looks < 3) gap = Math.min(gap, GAPS[looks]); her.on = looks < 3; if (looks !== 1) S.say(LOOKS[Math.min(looks, 3)], { ms: 2600 }); snd.hush(looks < 3 ? 0.12 : 0, 0.15); drone.duck(looks < 3 ? 0.2 : 0, 0.3); }
         seen += dt; since = 0;
       } else if (looking && Math.abs(head) < (looks >= 3 ? 1.1 : 1.7)) {
         looking = false; her.on = false;
         if (seen > 0.12) { looks += 1; if (looks >= 4) { met(); return; } }
-        snd.hush(1, 0.25); drone.duck(1, 0.5); if (looks === 3 && !quiet) { quiet = 7; say1('stop', 'The feet have stopped.', { ms: 4200 }); }
+        snd.hush(1, 0.25); drone.duck(1, 0.5); if (looks === 3 && !quiet) quiet = 7;
       }
       since += dt; if (quiet > 0) quiet = quiet - dt || 0;
       if (her.on) { const p = onTrack(s - gap, clamp(lat + 0.5, -6.6, 6.6)); her.face = [p.x, 0, p.z]; }
       // Slowing down lets them catch up, if you aren't looking.
-      if (!looking && v < 6 && looks < 3) { slowed += dt; gap -= dt * (8.4 - v) * 0.85; say1('near', 'The feet behind you are getting closer.'); if (gap < 1.2) { beside = true; S.say('She’s next to you now.', { ms: 4200 }); } }
+      if (!looking && v < 6 && looks < 3) { slowed += dt; gap -= dt * (8.4 - v) * 0.85; if (gap < 1.2) { beside = true; S.say('She’s next to you now.', { ms: 4200 }); } }
     };
 
     V.loop((dt, now) => {

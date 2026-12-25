@@ -97,35 +97,13 @@ const turned = (c) => [
   'byerley: Go to bed, greenhorn. We’ll be there tomorrow.',
 ];
 
-// The walk to the church, with somebody else out there, who only comes closer while Eejee's light is out. If he
-// gets to you it starts again, and the first time it costs a question on the last night. After two of those he's
-// gone to look somewhere else. Once she's got the picture, whether she turns around is up to her (`turned`).
-const church = (again) => ({
+// The walk to the church. There's nobody out there but her and Eejee. Once she's got the picture, whether she turns
+// around is up to her (`turned`).
+const church = () => ({
   widget: 'village',
-  spec: { w: 9, h: 7, at: [4, 6], goal: [4, 1], id: 'church', name: 'The church', follow: again < 2 ? 'man' : false, close: true, again,
-    marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: (r) => ({ looks: 1, caught: again < 1 && r() < 0.3, turned: r() < 0.65 }) },
-  done: (c, res) => {
-    if (!res?.caught) return [...(again ? ['You didn’t see him this time. You looked for him all the way there.'] : []), ...(res?.turned ? turned(c) : NEVER)];
-    const first = !hor(c.game).caught;
-    hor(c.game).caught += 1;
-    return [
-      { fx: 'silence' },
-      ...(first ? [
-        'He puts the lamp down first, very carefully, so that it won’t go out.',
-        'He speaks to you in your own language. He says that it’s all right, and that you can come out now.',
-        { fx: 'cut', ms: 1600, wait: true },
-        'You wake up in your bed. There’s snow in your hair, and there’s a taste in your mouth like you’ve been sucking on a coin.',
-        'You had something that you were going to ask her at the door. You can’t think what it was.',
-        { text: 'One question fewer on the last night', style: 'sys' },
-      ] : [
-        { fx: 'cut', ms: 1200, wait: true },
-        'You wake up in your bed again. Your hands smell of lamp oil.',
-      ]),
-      'eejee: ..!',
-      'They’ve got hold of your sleeve. They want you to go back.',
-      church(again + 1),
-    ];
-  },
+  spec: { w: 9, h: 7, at: [4, 6], goal: [4, 1], id: 'church', name: 'The church', close: true,
+    marks: [[4, 5, 'A gatepost.'], [1, 2, 'The pump.'], [7, 3, 'Your house. The lamp’s out.'], [3, 3, 'Somebody’s glove.'], [5, 2, 'It’s warmer here.']], bot: (r) => ({ looks: 1, turned: r() < 0.65 }) },
+  done: (c, res) => (res?.turned ? turned(c) : NEVER),
 });
 
 export const ACT3 = [
@@ -151,7 +129,7 @@ export const ACT3 = [
       'You look away for a second, and the table’s empty, and the cloth hasn’t moved.',
       'Then it gets dark. There isn’t a moon. They want you to go and look at the pump.',
       { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [1, 2], id: 'pump', name: 'The pump', follow: false,
-        marks: [[4, 5, 'A gatepost.'], [6, 4, 'A truck tire, with grass coming up through it.'], [2, 4, 'A battery out of a radio.'], [7, 1, 'A wall about as high as your knee.']], bot: () => ({ looks: 1, caught: false }) } },
+        marks: [[4, 5, 'A gatepost.'], [6, 4, 'A truck tire, with grass coming up through it.'], [2, 4, 'A battery out of a radio.'], [7, 1, 'A wall about as high as your knee.']], bot: () => ({ looks: 1 }) } },
       'You’re in front of the door again, and you don’t remember walking back. The picture’s dry.',
       'It’s only the pump. Your father looked after it. There’s ice hanging off the spout as thick as your arm. There are buckets all around it, and some of them are hats.',
       'It was the only water. Everybody who wasn’t in the church ran to it, and the men had thought of that.',
@@ -213,7 +191,7 @@ export const ACT3 = [
   {
     id: 'khan.hor.n14', title: 'TOMORROW', sub: '', card: true,
     beats: (ctx) => [
-      ...night(14, 'He’s looking for you', 'TOMORROW'),
+      ...night(14, 'They want you to look', 'TOMORROW'),
       { fx: 'silence' },
       { fx: 'buttons', mode: 'silent' },
       'It’s quiet.',
@@ -224,8 +202,7 @@ export const ACT3 = [
       'They don’t ask you to look at anything tonight.',
       'eejee: ..!',
       'It’s Eejee who wants you to. They’ve never pulled at you before. It’s like when somebody’s got hold of your sleeve.',
-      'There’s a lamp down by the road, and it isn’t Eejee. It goes from house to house, and it stops for a while at each one.',
-      church(0),
+      church(),
     ],
   },
 

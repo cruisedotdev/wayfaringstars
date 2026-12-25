@@ -1,7 +1,7 @@
 // The horror's 3D, outside in the snow (Agnes Khan; docs/khan/HORROR2.md §3, docs/khan/HORROR3.md). gl.js
 // draws, places.js has the places, view.js has the keys and the camera, and rooms.js is everything indoors.
 //
-//   walkWidget(io, spec)     the village, nights 12 to 14 → { looks, caught, turned, inside }
+//   walkWidget(io, spec)     the village, nights 12 to 14 → { looks, turned, inside }
 //   pictureWidget(io, spec)  the church picture, once it's finished coming up → null
 //   churchShot()             what church.png is made of, if she took that picture in this session
 //   reel(canvas, spec)       the moving picture in a training tape → { start, stop, set } or null
@@ -17,8 +17,8 @@ import { stage } from './nights.js';
 import { photo, W as PW, H as PH } from './picture.js';
 import { create3d, mat4 } from './gl.js';
 import { virus, CHURCH } from './virus.js';
-import { textures, village, dorm, corridor, gate, canteen, home, oneDoor, person, mesh, THINGS, SPOT } from './places.js';
-import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, hush, loud } from './view.js';
+import { textures, village, dorm, corridor, gate, canteen, home, oneDoor, person, THINGS, SPOT } from './places.js';
+import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, loud } from './view.js';
 import { onPage } from './dark.js';
 
 // ───────────────────────── the village ─────────────────────────
@@ -28,24 +28,22 @@ const HINT = {
 const NEAR = { pump: 6, house: 8.5, church: 8.5 };
 const FLASH = { pump: 0.8, house: 0.75, church: 0.03 };
 const PIC = { pump: 'A picture of a water pump in the snow, with footprints and buckets all around it.', house: 'A picture of a house with a lamp on in the window.', church: 'A picture of a church on fire, from outside. There’s something in the window.' };
-// On the church night, in seconds since the picture: when she's behind you, when you're told that you can't hear
-// yourself, when Eejee goes around there, when they ask you to look, and when you're taken away.
-const HER = { comes: 9, feet: 14, light: 20, says: 28, ends: 95 };
+// On the church night, in seconds since the picture: when she's behind you, when Eejee goes around there, when they ask you to look, and when you're taken away.
+const HER = { comes: 9, light: 20, says: 28, ends: 95 };
 let shots = null; // the church window: { then, fire, out }
 // Taken by the light of the fire and nothing else, from a few steps further back.
 const burnt = (G, sc, P, c) => { const x = c.x - Math.sin(c.yaw) * 2.6; const z = c.z + Math.cos(c.yaw) * 2.6; return G.shot({ ...sc, hand: null, cam: { ...c, x, z, y: P.ground(x, z) + 1.5, pitch: 0.17 } }, PW, PH, { flash: 0.02 }); };
 export const churchShot = () => shots?.out || null;
 
 export function walkWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ looks: 0, caught: false }));
+  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ looks: 0 }));
   if (!supported3d()) return instead();
   return new Promise((resolve) => {
     const root = stage(io, 'k3w');
     const V = open3d('The village at night, in the snow.');
     if (!V) { resolve(instead()); return; }
     const { G } = V; const { id } = spec; const P = village(G, { id });
-    const who = spec.follow === true ? (id === 'church' ? 'man' : 'child') : spec.follow || null;
-    const again = spec.again || 0;
+    const who = spec.follow || null; // 'child'
     const cam = { x: SPOT.start[0], y: 1.5, z: SPOT.start[1], yaw: 0.13, pitch: -0.04, roll: 0, fov: 1.12 };
     const S = sayer(); const calm = still(); if (id === 'church') shots = null;
     const once = {}; const say1 = (k, t, o) => { if (!once[k]) { once[k] = 1; S.say(t, o); } };
@@ -53,25 +51,23 @@ export function walkWidget(io, spec) {
     const C = controls(V, cam, { press: { KeyF: () => snap() } });
     const look = btn('TAKE A PICTURE', () => { look.blur(); snap(); }, { cls: 'pixel' });
     const hold = h('div.k3-photo'); const finder = h('div.k3-finder', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));
-    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster'], ['F', 'take a picture'], ...(who === 'man' && !gentle() ? [['', 'He stands still in the light']] : [])]);
+    const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster'], ['F', 'take a picture']]);
     root.append(V.box, finder, S.el, hold, keys, h('div.k3-btns', look, fullscreen(V)), C.pad);
-    setTimeout(() => keys.classList.add('gone'), who === 'man' ? 14000 : 10000);
+    setTimeout(() => keys.classList.add('gone'), 10000);
 
     const engine = id === 'pump' ? null : snd.loop('engine', { v: 0.1, pan: 0 }); const wind = snd.loop('wind', { v: 0.13 });
     V.onEnd(() => { engine?.stop(0.5); wind.stop(0.5); });
     snd.ready('snow', 'shutter', ...(id === 'pump' ? ['pump'] : id === 'house' ? ['slam', 'bare'] : [])); if (id === 'church' && !gentle()) snd.ready('scream');
     V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, ...res }); };
+    const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, ...res }); };
     const black = async (res, ms = 900) => { if (over) return; busy = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); finish(res); };
 
     // Her feet. She's got one boot on the first night, and none after that.
     const boots = G.prints(420, 'boot'); const bare = G.prints(700, 'bare'); const feet = [id === 'pump' ? boots : bare, bare];
     const small = who === 'child' ? G.prints(500, 'bare') : null;
-    // The man, with a lamp that's lit. The child. The one a long way off on the first night, or behind you on the last.
-    const M = who === 'man' ? person(G, { w: 0.74, h: 1.95 }) : null; const K = id === 'house' ? person(G, { w: 0.36, h: 1.08, on: false }) : null; const far = id === 'pump' ? person(G, { w: 0.66, h: 1.85, on: false }) : null; const her = id === 'church' ? person(G, { w: 0.62, h: 1.75, on: false }) : null;
-    const him = M ? { x: -5, z: again ? 40 : 30, side: 1, turnT: 0, light: { x: 0, y: 1.1, z: 0, i: 0, k: 0.3 } } : null; let lamp = null;
-    if (M) { const m = mesh(); m.box('glow', 0, 0, 0, 0.11, 0.16, 0.11, { faces: 'nsewtb' }); m.box('iron', 0, 0.1, 0, 0.13, 0.03, 0.13, { sh: 2 }); m.box('iron', 0, -0.1, 0, 0.13, 0.03, 0.13, { sh: 2 }); lamp = G.mesh(m); }
-    const scene = { items: [...P.items, boots, bare, ...[small, M, lamp, K, far, her].filter(Boolean)], lights: him ? [him.light, ...P.lights] : P.lights, env: P.env, cam, hand: { x: 0, y: 1, z: 0, i: 1.4 } };
+    // The child. The one a long way off on the first night, or behind you on the last.
+    const K = id === 'house' ? person(G, { w: 0.36, h: 1.08, on: false }) : null; const far = id === 'pump' ? person(G, { w: 0.66, h: 1.85, on: false }) : null; const her = id === 'church' ? person(G, { w: 0.62, h: 1.75, on: false }) : null;
+    const scene = { items: [...P.items, boots, bare, ...[small, K, far, her].filter(Boolean)], lights: P.lights, env: P.env, cam, hand: { x: 0, y: 1, z: 0, i: 1.4 } };
     G.warm(scene);
 
     // ── what she can tell ──
@@ -90,20 +86,16 @@ export function walkWidget(io, spec) {
     };
 
     // ── Eejee's light ──
-    // It's what keeps him where he is. It dips, and then it's out for a few seconds, and then it's back.
-    const dark = { phase: 'on', t: 0, next: 0, k: 1, n: 0 };
+    // It goes out for a moment when somebody's been seen, and they aren't there when it's back.
+    const dark = { phase: 'on', t: 0, k: 1 };
     const blink = (secs = 0.45) => { if (dark.phase === 'on') { dark.phase = 'out'; dark.t = secs; } };
     const lightStep = (dt) => {
-      if (dark.phase === 'on') { dark.k += (1 - dark.k) * (1 - Math.exp(-dt * 11)); if (dark.next > 0 && !busy && !him?.gone) { dark.next -= dt; if (dark.next <= 0) { dark.phase = 'going'; dark.t = 0.95; } } return; }
-      dark.t -= dt;
-      if (dark.phase === 'going') { dark.k = calm ? 0.4 + dark.t * 0.5 : [0.18, 0.75, 0.45][Math.min(2, Math.max(0, Math.floor(dark.t / 0.32)))]; if (dark.t <= 0) { dark.phase = 'out'; dark.t = gentle() ? 1.6 : 2.2 + Math.random() * 1.2; if (!dark.n++) S.say('Eejee’s light has gone out.'); } } else { dark.k = 0.02; if (dark.t <= 0) { dark.phase = 'on'; dark.next = 9 + Math.random() * 7; } }
+      if (dark.phase === 'on') { dark.k += (1 - dark.k) * (1 - Math.exp(-dt * 11)); return; }
+      dark.t -= dt; dark.k = 0.02; if (dark.t <= 0) dark.phase = 'on';
     };
-    const isLit = () => dark.phase !== 'out';
 
     // ── the camera ──
-    const seesHim = () => him && !him.gone && dist(cam, him.x, him.z) < 26 && Math.abs(bearing(cam, him.x, him.z)) < 0.75;
     const wrong = () => {
-      if (seesHim()) return 'It’s snow. He isn’t in it.';
       // What they sent her for, but not a picture of it that's any use.
       if (facing() < 0.6 && dist(cam, ...P.aim) < 16) return !outside() ? (id === 'church' ? 'It’s the wrong side of it. They’re pulling you around to the back.' : 'It’s the wrong side. You can’t see the window from here.') : dist(cam, ...P.aim) < 1 ? 'You’re too close to it.' : 'It’s too far away. You can’t make it out.';
       for (const t of [0.8, 2, 3.5, 5]) {
@@ -116,7 +108,7 @@ export function walkWidget(io, spec) {
       return 'It’s snow.';
     };
     // People don't come out on it.
-    const nobody = (fn) => { const list = [M, lamp, K, far].filter(Boolean); const was = list.map((x) => x.on); for (const x of list) x.on = false; const i = him?.light.i; if (him) him.light.i = 0; try { return fn(); } finally { list.forEach((x, k) => { x.on = was[k]; }); if (him) him.light.i = i; } };
+    const nobody = (fn) => { const list = [K, far].filter(Boolean); const was = list.map((x) => x.on); for (const x of list) x.on = false; try { return fn(); } finally { list.forEach((x, k) => { x.on = was[k]; }); } };
     const expose = (c, f) => G.shot({ ...scene, cam: c }, PW, PH, { flash: f });
     async function snap() {
       if (busy || over || roam || !V.alive) return;
@@ -127,7 +119,6 @@ export function walkWidget(io, spec) {
       const pic = photo(lum, hit ? PIC[id] : 'A picture of snow.');
       clear(hold); hold.append(pic.el); root.classList.add('holding'); held = 1;
       S.clear(); S.say('You wait for it to come up.', { ms: 4200 });
-      if (hit && him) { him.gone = true; loud(1.5); }
       // What it turns into, and what's in the file. Both taken now, from right here, while she's looking at the card.
       if (hit && id === 'church') setTimeout(() => { if (V.alive && !roam) keep(at, lum); }, 900);
       await pic.develop(0, hit && spec.close ? 0.62 : 1, hit ? 5200 : 2200);
@@ -149,7 +140,7 @@ export function walkWidget(io, spec) {
     // themselves. On the last night nobody pulls.
     function after() {
       busy = false; C.walk = C.look = true; roam = { t: 0 }; P.stay();
-      S.say({ pump: 'The buckets are really here. So are the footprints.', house: 'The front door’s open.', church: 'It’s on fire in the picture. It isn’t when you look up.' }[id], { ms: 6000 }); if (id === 'church') setTimeout(() => { if (V.alive && !over && !roam.turned) S.say('You put it inside your shirt.'); }, 4200);
+      S.say({ pump: 'The buckets are really here. So are the footprints.', house: 'The front door’s open.', church: 'It’s on fire in the picture. It isn’t when you look up.' }[id], { ms: 6000 });
     }
     // Somewhere she can stand, that isn't in anything, `d` meters off on that bearing.
     const spotAt = (b, d) => { const a = cam.yaw + b; const x = cam.x + Math.sin(a) * d; const z = cam.z - Math.cos(a) * d; const [x0, x1, z0, z1] = P.bounds; return x > x0 && x < x1 && z > z0 && z < z1 && free(x, z, P.walls, 0.3) ? [x, P.ground(x, z) - 0.03, z] : null; };
@@ -159,35 +150,45 @@ export function walkWidget(io, spec) {
         if (!far.on && !roam.gone && t > 4) for (const b of [1.3, -1.3, 1.7, -1.7, 1, -1]) { const p = spotAt(b, 15); if (p) { far.face = p; far.on = true; break; } }
         if (far.on) {
           const b = Math.abs(bearing(cam, far.face[0], far.face[2])); const d = dist(cam, far.face[0], far.face[2]);
-          if (b < 0.55) { roam.seen = (roam.seen || 0) + dt; say1('far', 'There’s somebody over there.'); }
-          if (roam.seen > 7 || (d < 8 && b < 0.9)) { blink(); far.on = false; roam.gone = true; setTimeout(() => { if (V.alive && !over) S.say('There’s nobody over there.'); }, 1400); }
+          if (b < 0.55) roam.seen = (roam.seen || 0) + dt;
+          if (roam.seen > 7 || (d < 8 && b < 0.9)) { blink(); far.on = false; roam.gone = true; }
         }
         if (t > 30 && !roam.end) { roam.end = 1; S.say('They’re pulling you back.'); setTimeout(() => black({}), 1700); }
       } else if (id === 'house') {
         const { x, z } = P.doorstep; const d = dist(cam, x, z);
         if (t > 2.4 && !legs.on) { legs.on = true; S.say('Your legs have started walking.', { ms: 4200 }); }
-        if (legs.pull > 1.2) say1('pull', 'You pull back. They’re still going, only slower.');
-        if (d < 3.4) say1('lamp', 'The lamp’s gone out.'); if (once.lamp && P.lit()) { snd.play('switch', { v: 0.7 }); P.out(); }
+        if (d < 3.4 && P.lit()) { snd.play('switch', { v: 0.7 }); P.out(); }
         if (legs.on && !roam.end && (d < 0.62 || t > 60)) { roam.end = 1; goIn(); }
       } else herStep(t, dt);
     };
 
     // ── the front door ──
     // Whichever way she's trying to go. Pulling away from it makes it take longer.
-    const legs = { on: false, pull: 0, side: 1, turn: 0 };
+    // They start slowly, and every step's got a push in it, and they turn her a little at a time.
+    const legs = { on: false, pull: 0, side: 1, w: 0, go: null, yv: 0 };
     const march = (c, dt) => {
       const { x, z } = P.doorstep; const d = dist(cam, x, z); const to = Math.atan2(x - cam.x, -(z - cam.z)); let go = to;
       if (d > 1.6) for (const a of [0, 0.5, 1, 1.5, 2.1, -0.6, -1.2]) { const y = to + a * legs.side; if (free(cam.x + Math.sin(y) * 0.8, cam.z - Math.cos(y) * 0.8, P.walls, 0.3)) { go = y; break; } if (a === 2.1) legs.side *= -1; }
       const away = c.f || c.s ? -(Math.sin(cam.yaw) * c.f + Math.cos(cam.yaw) * c.s) * Math.sin(to) - (-Math.cos(cam.yaw) * c.f + Math.sin(cam.yaw) * c.s) * -Math.cos(to) : 0;
-      const k = clamp(away / (Math.hypot(c.f, c.s) || 1), 0, 1); legs.pull += k * dt; const v = 0.95 - 0.62 * k;
-      if (!c.turn && !calm) cam.yaw = wrap(cam.yaw + clamp(wrap(to - cam.yaw), -0.6, 0.6) * dt * 0.7);
-      return [Math.sin(go) * v, -Math.cos(go) * v];
+      const k = clamp(away / (Math.hypot(c.f, c.s) || 1), 0, 1); legs.pull += (k - legs.pull) * (1 - Math.exp(-dt * 3)); legs.w = Math.min(1, legs.w + dt / 1.8); if (legs.go == null) legs.go = go; legs.go = wrap(legs.go + wrap(go - legs.go) * (1 - Math.exp(-dt * 3.4)));
+      const v = (1.02 - 0.66 * legs.pull) * ease(legs.w) * (calm ? 1 : 0.8 + 0.36 * Math.sin(stride / 0.58 * Math.PI) ** 2) * (0.55 + 0.45 * ease((d - 0.4) / 1.2));
+      const turn = !c.turn && !calm ? clamp(wrap(legs.go - cam.yaw), -0.7, 0.7) * 0.85 * ease(legs.w) : 0; legs.yv += (turn - legs.yv) * (1 - Math.exp(-dt * 2.4)); cam.yaw = wrap(cam.yaw + legs.yv * dt);
+      return [Math.sin(legs.go) * v, -Math.cos(legs.go) * v];
     };
+    // How she goes in, from where she's standing. She stops at the step and holds on to the frame, and then she can't hold
+    // on to it. One foot goes over the sill and comes down too hard, and there are two more steps before she's got her
+    // balance, and then she turns around to look at the door. Seconds, and then: how far in, to the side, up, turned, down, tipped.
+    const IN = [[0.75, -0.04, 0.05, -0.015, 0, 0.03, 0.012], [1.35, 0.03, 0.09, -0.03, 0.05, 0.05, 0.02], [1.62, 0.2, 0.06, 0.02, 0.02, -0.06, 0.03], [1.95, 0.72, 0, 0.045, -0.05, -0.24, -0.02], [2.22, 1.08, -0.05, -0.13, -0.04, -0.34, -0.055], [2.62, 1.44, 0.03, -0.045, 0.08, -0.22, 0.03], [3.05, 1.68, 0.04, -0.07, 0.62, -0.13, 0.014], [3.55, 1.76, 0, -0.015, 1.9, -0.05, -0.012], [3.95, 1.78, 0, -0.01, 2.75, -0.03, 0], [4.6, 1.78, 0, -0.01, 3.02, -0.03, 0]];
+    const STEPS = [[0.12, 'snow', 0.45], [1.98, 'bare', 1.15], [2.36, 'bare', 0.95], [2.74, 'bare', 0.75], [3.2, 'bare', 0.5], [3.62, 'bare', 0.4]]; const SHUTS = 4.02;
     const goIn = async () => {
-      busy = true; C.walk = C.look = false; C.release(); S.clear(); const from = { x: cam.x, z: cam.z, yaw: cam.yaw }; const t0 = performance.now(); const { x, z } = P.doorstep; const yaw = Math.PI / 2;
-      grab = (now) => { const k = ease((now - t0) / 1500); cam.x = from.x + (x + 1.3 - from.x) * k; cam.z = from.z + (z - from.z) * k; cam.yaw = from.yaw + wrap(yaw - from.yaw) * Math.min(1, k * 1.6); };
-      snd.play('floor', { v: 0.7, at: 0.45 }); snd.play('floor', { v: 0.7, at: 0.95, rate: 0.95 }); await sleep(1350); if (over || !V.alive) return;
-      P.shutBehind(); if (gentle()) snd.play('lid', { v: 0.8 }); else snd.play('slam', { v: 1.1 }); root.classList.add('k3-black', 'k3-now'); await sleep(1500); finish({ inside: true });
+      busy = true; C.walk = C.look = false; C.release(); S.clear(); snd.ready('bare', 'slam', 'creak'); const { x, z } = P.doorstep; const floor = P.ground(x, z) + 1.52; const east = Math.PI / 2; const keys2 = [[0, cam.x - x, cam.z - z, cam.y - floor, wrap(cam.yaw - east), cam.pitch, cam.roll], ...IN]; const v0 = Math.hypot(vf, vs); let t = 0; const done = new Set(); const end = { go: null }; const shut = new Promise((r) => { end.go = r; });
+      const at = (n) => { let i = 1; while (i < keys2.length - 1 && keys2[i][0] < t) i += 1; const [a, b] = [keys2[i - 1], keys2[i]]; const h2 = b[0] - a[0]; const slope = (k) => { if (!k) return n === 1 ? v0 * 0.7 : 0; if (k === keys2.length - 1) return 0; return (keys2[k + 1][n] - keys2[k - 1][n]) / (keys2[k + 1][0] - keys2[k - 1][0]); }; const u = clamp((t - a[0]) / h2, 0, 1); const [u2, u3] = [u * u, u * u * u]; return (2 * u3 - 3 * u2 + 1) * a[n] + (u3 - 2 * u2 + u) * h2 * slope(i - 1) + (3 * u2 - 2 * u3) * b[n] + (u3 - u2) * h2 * slope(i); };
+      grab = (now, dt) => {
+        t += dt; const live = calm ? 0 : 1; const shiver = live * 0.0035 * ease(t / 0.8) * (1 - ease((t - 1.3) / 0.4)); cam.x = x + at(1) + shiver * Math.sin(now * 0.041); cam.z = z + at(2) + shiver * Math.sin(now * 0.053 + 1); cam.y = floor + at(3) * live + shiver * Math.sin(now * 0.047); cam.yaw = wrap(east + at(4)); cam.pitch = at(5) * (calm ? 0.3 : 1); cam.roll = at(6) * live;
+        STEPS.forEach(([s, name, v], i) => { if (t >= s && !done.has(i)) { done.add(i); snd.play(name, { v, pan: i % 2 ? 0.12 : -0.12, rate: 0.94 + 0.05 * (i % 3) }); } }); if (t > SHUTS - 0.62 && !done.has('creak')) { done.add('creak'); snd.play('creak', { v: 0.35, rate: 1.25 }); } P.env.snow = 900 * (1 - ease((t - 1.5) / 0.6)); P.swing(ease((t - SHUTS + 0.42) / 0.42) ** 1.6); if (t >= SHUTS) end.go();
+      };
+      await shut; if (over || !V.alive) return;
+      P.shutBehind(); if (gentle()) snd.play('lid', { v: 0.8 }); else snd.play('slam', { v: 1.1 }); await sleep(260); root.classList.add('k3-black', 'k3-now'); await sleep(1500); finish({ inside: true });
     };
 
     // ── behind you ──
@@ -195,15 +196,13 @@ export function walkWidget(io, spec) {
     // walk off and leave her there, she's behind you again as soon as you've stopped turning.
     const comeBehind = () => { for (const d of [3.2, 2.7, 2.2, 1.8, 4.2]) for (const a of [0, 0.45, -0.45, 0.9, -0.9]) { const p = spotAt(Math.PI + a, d); if (p) { her.face = p; her.on = true; return; } } };
     const herStep = (t, dt) => {
-      if (t > 7) say1('gone', 'You can’t see his lamp anywhere.');
       const turning = Math.abs(wrap(cam.yaw - (roam.yaw ?? cam.yaw))) > dt * 0.3; roam.yaw = cam.yaw; roam.level = turning ? 0 : (roam.level || 0) + dt;
       if (t < HER.comes) return;
       if (!her.on) comeBehind(); roam.there = (roam.there || 0) + dt;
       let b = Math.abs(bearing(cam, her.face[0], her.face[2])); if (b > 1.6 && roam.level > 0.35 && dist(cam, her.face[0], her.face[2]) > 3.7) { comeBehind(); b = Math.PI; }
-      if (!once.quiet) { say1('quiet', 'It’s gone quiet.'); snd.hush(0, 1.6); drone.duck(0, 1.6); }
-      if (t > HER.feet) say1('feet', 'You can’t hear your own feet.');
+      if (!roam.quiet) { roam.quiet = true; snd.hush(0, 1.6); drone.duck(0, 1.6); }
       if (t > HER.light) say1('light', 'Eejee’s gone around behind you.');
-      for (const [i, at] of [HER.says, HER.says + 20, HER.says + 42].entries()) if (t > at) say1(`turn${i}`, i ? 'Turn around.' : 'They want you to turn around.');
+      for (const [i, at] of [HER.says, HER.says + 30].entries()) if (t > at) say1(`turn${i}`, i ? 'Turn around.' : 'They want you to turn around.');
       if (her.on && roam.there > 0.6 && b < 0.8) { turned(); return; }
       if (t > HER.ends && !roam.end) { roam.end = 1; S.say('They’re pulling you back.'); setTimeout(() => { if (!roam.turned) black({ turned: false }); }, 1700); }
     };
@@ -216,7 +215,7 @@ export function walkWidget(io, spec) {
       if (over || !V.alive) { sick?.stop(); return; }
       loud(0.01); drone.cut();
       await getsOut(V, scene, her, (f) => { play = f; }, sick);
-      if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, caught: false, turned: true });
+      if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, turned: true });
     };
 
     // ── somebody small ──
@@ -234,49 +233,13 @@ export function walkWidget(io, spec) {
       if (!K.on) { const p = trail[trail.length - 14]; if (kidSeen.wait <= 0 && kidSeen.n < 3 && p && trail.length > 24 && Math.abs(bearing(cam, p.x, p.z)) > 1.3 && dist(cam, p.x, p.z) > 5.5) { K.face = [p.x, P.ground(p.x, p.z) - 0.02, p.z]; K.on = true; kidSeen.on = 0; } return; }
       const [x, , z] = K.face; const b = Math.abs(bearing(cam, x, z)); const d = dist(cam, x, z);
       if (b < 0.6) kidSeen.on += dt; else if (d > 11) { K.on = false; return; }
-      if (kidSeen.on > 2.2 || (kidSeen.on && d < 4.5)) { blink(); K.on = false; kidSeen.n += 1; kidSeen.wait = 22; if (kidSeen.n === 1) setTimeout(() => { if (V.alive && !busy) S.say('Somebody small was standing on the path.'); }, 900); }
+      if (kidSeen.on > 2.2 || (kidSeen.on && d < 4.5)) { blink(); K.on = false; kidSeen.n += 1; kidSeen.wait = 22; }
     };
 
-    // ── the man with the lamp ──
-    // He only moves when there's no light on him.
-    const said = {}; let walked = 0; let moving = false;
-    const never = () => gentle() || again >= 2; // asked every time: the setting can change halfway
-    const him2 = (dt, now) => {
-      const d = dist(cam, him.x, him.z); const b = bearing(cam, him.x, him.z); const out = !isLit();
-      M.on = lamp.on = !him.gone; if (him.gone) { him.light.i = 0; return; }
-      const seen = !out && d < 11 && Math.abs(b) < 1.3;
-      let v = seen ? 0 : out ? 3.7 : d > 16 ? 2.3 : 1.25; v *= again ? 0.75 : 1; if ((out && d < 2.3) || (never() && d < 6.5)) v = 0;
-      if (v > 0) {
-        // Straight at her, around whatever's in the way.
-        const to = Math.atan2(cam.x - him.x, -(cam.z - him.z)); let go = to; him.turnT -= dt;
-        if (him.z < 10) { if (him.turnT <= 0) him.side = free(him.x + Math.sin(to + 0.7) * 1.1, him.z - Math.cos(to + 0.7) * 1.1, P.walls, 0.3) ? 1 : -1; for (const a of [0, 0.5, 1, 1.5, 2.1, -0.6, -1.2]) { const y = to + a * him.side; if (free(him.x + Math.sin(y) * 0.8, him.z - Math.cos(y) * 0.8, P.walls, 0.3)) { go = y; if (a) him.turnT = 1.6; break; } } }
-        him.x += Math.sin(go) * v * dt; him.z -= Math.cos(go) * v * dt; if (him.z < 10) unstick(him, P.walls, 0.3, null);
-      }
-      const y = P.ground(him.x, him.z) - 0.03; M.face = [him.x, y, him.z];
-      // The lamp's held out on one side of him, whichever side you're on.
-      const a = Math.atan2(cam.x - him.x, cam.z - him.z); const lx = him.x + Math.cos(a) * 0.5 + Math.sin(a) * 0.06; const lz = him.z - Math.sin(a) * 0.5 + Math.cos(a) * 0.06; lamp.m = mat4.at(lx, y + 1.05, lz, a);
-      Object.assign(him.light, { x: lx + Math.sin(a) * 0.12, y: y + 1.08, z: lz + Math.cos(a) * 0.12, i: 2.4 * (0.93 + 0.07 * Math.sin(now * 0.011)) });
-      if (!said.a && d < 27 && walked > 4) { said.a = 1; dark.next = 8; S.say('There’s somebody out here with a lamp. He’s looking for who’s left.', { ms: 7000 }); }
-      if (!said.b && dark.n && isLit() && d < 14) { said.b = 1; S.say('He’s nearer than he was. He moves when it’s dark.', { ms: 6500 }); } else if (!said.q && d < 7.5) { said.q = 1; S.say('It’s gone very quiet.'); } else if (!said.c && d < 4.2) { said.c = 1; S.say(Math.abs(b) > 1.2 ? 'He’s right behind you.' : 'He’s right there.', { cls: 'hi' }); }
-      if (d > 11) said.c = 0; hush(d, 9, 2.6);
-      G.fx.sick = !calm && !gentle() && d < 3.6 ? 0.25 * (1 - d / 3.6) : 0;
-      if (d < 1.3 && !never()) caught();
-    };
-    // His lamp, in her face.
-    const caught = async () => {
-      if (over || him.gone || busy) return;
-      busy = true; look.disabled = true; C.walk = C.look = false; C.release(); root.classList.remove('holding'); S.clear(); G.fx.sick = 0;
-      const from = { yaw: cam.yaw, pitch: cam.pitch, i: him.light.i }; const t0 = performance.now(); him.held = true;
-      grab = (now) => { const k = ease((now - t0) / 420); cam.yaw = from.yaw + wrap(Math.atan2(him.x - cam.x, -(him.z - cam.z)) - from.yaw) * k; cam.pitch = from.pitch * (1 - k); him.light.i = from.i + 9 * ease((now - t0 - 250) / 500); him.light.y = cam.y - 0.25 * (1 - k); };
-      await sleep(1050);
-      if (over || !V.alive) return;
-      drone.cut(); root.classList.add('k3-black'); await sleep(350);
-      finish({ caught: true });
-    };
     let grab = null;
 
     // ── every frame ──
-    let bob = 0; let stride = 0; let foot = 0; let vf = 0; let vs = 0; let clank = 0.4; let swing = 0; let tug = 5; let hint = 0; let ahead = 0; let wall = -9e9; let round = 0;
+    let bob = 0; let stride = 0; let foot = 0; let vf = 0; let vs = 0; let clank = 0.4; let swing = 0; let tug = 5; let hint = 0; let ahead = 0; let wall = -9e9; let round = 0; let told = 0; let told2 = false; let best = 1e9; let walked = 0; let moving = false;
     V.loop((dt, now) => {
       if (play) { play(dt, now); return; }
       const c = C.read(); cam.yaw = wrap(cam.yaw + c.turn * dt * 1.9); const led = legs.on && !busy ? march(c, dt) : null;
@@ -284,7 +247,7 @@ export function walkWidget(io, spec) {
       vf += (c.f / n * sp * (c.f < 0 ? 0.7 : 1) - vf) * k; vs += (c.s / n * sp * 0.85 - vs) * k; if (led) { vf = led[0] * Math.sin(cam.yaw) - led[1] * Math.cos(cam.yaw); vs = led[0] * Math.cos(cam.yaw) + led[1] * Math.sin(cam.yaw); }
       const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
       if (unstick(p, P.walls, 0.29, P.bounds) && (c.f || c.s) && now - wall > 7000) { wall = now; S.say('A fence. You can’t get over it.'); }
-      const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; walked += went;
+      const went = grab ? 0 : Math.hypot(p.x - cam.x, p.z - cam.z); if (!grab) { cam.x = p.x; cam.z = p.z; } walked += went;
       const was = moving; moving = went / Math.max(dt, 1e-4) > 0.45;
       // Steps, and what they leave behind.
       stride += went; bob += went * 5.4;
@@ -298,14 +261,14 @@ export function walkWidget(io, spec) {
       if (kidAt > 0) { kidAt -= dt; if (kidAt <= 0) kidStep(); }
       if (was && !moving && who === 'child' && trail.length > 5 && !roam) { setTimeout(kidStep, 380); setTimeout(kidStep, 860); if (walked > 12) setTimeout(() => { if (V.alive && !busy) say1('kid', 'There are small footprints next to yours. They stop when you do.', { ms: 6500 }); }, 1100); }
       if (K) kidThere(dt);
-      cam.y = P.ground(cam.x, cam.z) + 1.5 + (calm ? 0 : Math.sin(bob) * 0.028); cam.roll = calm ? 0 : Math.sin(bob * 0.5) * 0.005;
+      cam.y = P.ground(cam.x, cam.z) + 1.5 + (calm ? 0 : Math.sin(bob) * 0.028); cam.roll = calm ? 0 : Math.sin(bob * 0.5) * (0.005 + 0.009 * ease(legs.w));
       // Eejee's on her left, and they're the only light there is. When she's got somebody behind her, that's where they go.
       lampK += ((held ? 0.3 : 1) - lampK) * (1 - Math.exp(-dt * 2.2)); flash = Math.max(0, flash - dt * 3.4); lightStep(dt);
       const back = her?.on && roam?.t > HER.light; round += ((back ? 1 : 0) - round) * (1 - Math.exp(-dt * 1.3));
       const lx = cam.x - Math.cos(cam.yaw) * 0.52 + Math.sin(cam.yaw) * 0.15; const lz = cam.z - Math.sin(cam.yaw) * 0.52 - Math.cos(cam.yaw) * 0.15; const [ex, ez] = back ? [cam.x + (her.face[0] - cam.x) * 0.42, cam.z + (her.face[2] - cam.z) * 0.42] : [lx, lz];
       Object.assign(scene.hand, { x: lx + (ex - lx) * round, y: cam.y - 0.42, z: lz + (ez - lz) * round, i: (1.42 + 0.08 * Math.sin(now * 0.0017) + 0.05 * Math.sin(now * 0.0071)) * lampK * dark.k * (1 - 0.5 * ahead) + flash * 2 });
       // By the church they go on ahead, and wait under the window.
-      if (id === 'church') { const da = dist(cam, ...P.aim); const go = !roam && !busy && !him?.held && da < 17 && outside(); ahead += ((go ? 1 : 0) - ahead) * (1 - Math.exp(-dt * 1.6)); P.winLight.i = 2.1 * ahead * dark.k * (0.94 + 0.06 * Math.sin(now * 0.0031)); if (!roam && !busy) { if (dist(cam, ...SPOT.church) < 15) say1('whole', 'It’s the church. There’s nothing wrong with it.', { ms: 6000 }); if (go && da < 14 && S.quiet > 2600) say1('ahead', 'Eejee’s gone on ahead. They’re waiting under the window.', { ms: 6000 }); } }
+      if (id === 'church') { const da = dist(cam, ...P.aim); const go = !roam && !busy && da < 17 && outside(); ahead += ((go ? 1 : 0) - ahead) * (1 - Math.exp(-dt * 1.6)); P.winLight.i = 2.1 * ahead * dark.k * (0.94 + 0.06 * Math.sin(now * 0.0031)); if (!roam && !busy) { if (dist(cam, ...SPOT.church) < 15) say1('whole', 'It’s the church. There’s nothing wrong with it.', { ms: 6000 }); if (go && da < 14 && S.quiet > 2600) say1('ahead', 'Eejee’s gone on ahead. They’re waiting under the window.', { ms: 6000 }); } }
       // The handle goes up and down until she's nearly there.
       const dp = dist(cam, P.pumpAt[0], P.pumpAt[2]); const bp = bearing(cam, P.pumpAt[0], P.pumpAt[2]);
       if (id === 'pump' && !roam) { clank -= dt; if (clank <= 0 && dp > 4.5) { clank = 3.2; swing = 1; snd.play('pump', { v: clamp(2.4 / (1 + dp * 0.13), 0.12, 0.9), pan: panOf(bp), far: dp > 22 }); } }
@@ -313,19 +276,18 @@ export function walkWidget(io, spec) {
       if (engine) { const e = dist(cam, -2, 28); engine.set({ v: clamp((id === 'church' ? 11 : 6) / (12 + e), 0.05, 0.5), pan: panOf(bearing(cam, -2, 28)) }); }
       // Somebody's got hold of her sleeve.
       if (id === 'church' && !calm && !busy && !roam) { tug -= dt; if (tug <= 0) tug = 6.5; if (tug < 0.7 && !right()) { const [x, z] = P.stand; cam.yaw = wrap(cam.yaw + clamp(bearing(cam, x, z), -1, 1) * Math.sin((0.7 - tug) / 0.7 * Math.PI) * dt * 0.28); } }
-      if (him && !grab) him2(dt, now);
-      grab?.(now);
+      grab?.(now, dt);
       if (roam && !busy && !over) roamStep(dt);
       if (!busy && !over) {
-        for (const m of marks) if (!m.seen && dist(cam, m.x, m.z) < m.r && (!m.look || Math.abs(bearing(cam, m.x, m.z)) < 0.7) && S.quiet > 900 && !(roam && id === 'church')) { m.seen = true; hint = now; S.say(m.t); }
+        for (const m of marks) if (!m.seen && told < 2 && dist(cam, m.x, m.z) < m.r && (!m.look || Math.abs(bearing(cam, m.x, m.z)) < 0.7) && S.quiet > 900 && !(roam && id === 'church')) { m.seen = true; told += 1; hint = now; S.say(m.t); }
         const close = right(); look.classList.toggle('on', close); if (!roam) { finder.classList.toggle('near', dist(cam, ...P.aim) < 15 && facing() < 0.75 && outside()); finder.classList.toggle('on', close); }
-        if (!roam && (now - hint > (close ? 6000 : 13000) && S.quiet > 6200 || (close && !said.there))) { hint = now; if (close) said.there = 1; S.say(where()); }
+        const da = dist(cam, ...P.aim); if (da < best - 4) { best = da; hint = Math.max(hint, now - 8000); } if (!roam && (now - hint > (close ? 14000 : 26000) && S.quiet > 9000 || (close && !told2))) { hint = now; best = da; if (close) told2 = true; S.say(where()); }
       }
       if (!play) G.frame(scene, now);
     });
-    S.say(id === 'church' ? 'The door’s gone. It’s only the table now.' : where(), { ms: 7000 }); if (id === 'church') setTimeout(() => { if (V.alive && !over && !roam && !busy) S.say(where()); }, 6000);
+    S.say(id === 'church' ? 'The door’s gone. It’s only the table now.' : where(), { ms: 7000 });
     // For the tests, which walk around in it.
-    if (window.WFS?.test) window.WFS.walk = { cam, him, her, P, C, snap, right, where, V, scene, dark, legs, get roam() { return roam; } };
+    if (window.WFS?.test) window.WFS.walk = { cam, her, P, C, snap, right, where, V, scene, dark, legs, get roam() { return roam; } };
   });
 }
 

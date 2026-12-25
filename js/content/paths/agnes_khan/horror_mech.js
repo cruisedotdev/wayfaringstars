@@ -10,9 +10,8 @@
 // (horror/days.js), the day with the form (form.js), three strange places (strange.js), and from the fourth night
 // on, a minute in her own room every evening (evenings.js).
 // What the player does is kept in kh.hor: `eye` (people read right), `given` (what went on the table), `quiz`
-// (tape questions right), `caught` (on the way to the church), `truth` (she turned around on the fourteenth
-// night), `rec` (the mouse, from the ninth night to the tenth), `milk` (evenings that she filled the bowl, out of
-// how many), `told` (who reported her) and `form` (how much of the truth she told the counselor). They decide the
+// (tape questions right), `truth` (she turned around on the fourteenth night), `rec` (the
+// mouse, from the ninth night to the tenth), `milk` (evenings that she filled the bowl, out of how many), `told` (who reported her) and `form` (how much of the truth she told the counselor). They decide the
 // last night.
 import { playEvent } from '../../../engine/scenes.js';
 import { eventById } from '../../../engine/events.js';
@@ -36,7 +35,7 @@ export function hor(game) {
     const s = game.state;
     const from = Math.min(s.absTurn, DEADLINE);
     k.hor = {
-      night: 0, eye: 0, given: [], truth: false, visited: null, answered: false, both: null, quiz: 0, caught: 0, rec: null, days: [],
+      night: 0, eye: 0, given: [], truth: false, visited: null, answered: false, both: null, quiz: 0, rec: null, days: [],
       at: spread(from),
     };
   }
@@ -93,10 +92,9 @@ export function give(game, ids) {
     if (PEOPLE.includes(id)) game.bond(id).bond = Math.min(game.bond(id).bond, 20);
   }
 }
-// How many questions she gets at the door, for the three of them together: whoever's out there answers it. Being
-// caught costs one, however often it happened, and so does having no label maker, or hardly any strength left.
-// Telling the counselor the truth is worth one.
-export const asks = (game) => { const H = hor(game); const w = weak(game); return Math.min(7, Math.max(w ? 2 : 3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.caught ? 1 : 0) - (H.given.includes('labels') ? 1 : 0) + (honest(game) ? 1 : 0) - (w ? 1 : 0))); };
+// How many questions she gets at the door, for the three of them together: whoever's out there answers it. Having no
+// label maker costs one, and so does having hardly any strength left. Telling the counselor the truth is worth one.
+export const asks = (game) => { const H = hor(game); const w = weak(game); return Math.min(7, Math.max(w ? 2 : 3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.given.includes('labels') ? 1 : 0) + (honest(game) ? 1 : 0) - (w ? 1 : 0))); };
 // She drinks the milk herself, asleep. Without it there isn't much left of her by the end.
 export const weak = (game) => { const M = hor(game).milk; return M.of >= 4 && M.n * 2 < M.of; };
 export const honest = (game) => (hor(game).form || 0) >= 3;
