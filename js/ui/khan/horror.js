@@ -288,8 +288,8 @@ async function drawnPicture(io, spec) {
 // Without WebGL: the room, in words.
 function roomText(io, spec) {
   return new Promise((resolve) => {
-    const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, spec.first ? h('p', spec.first) : null); let has = !!(spec.inIt || spec.held);
-    const go = btn(spec.held ? 'PUT IT IN' : has ? 'PLAY' : 'PICK UP THE TAPE', () => { if (has) { clear(io.stage); resolve(null); return; } has = true; go.textContent = 'PUT IT IN'; out.append(h('p', spec.label || 'TRAINING TAPE')); }, { cls: 'pixel' });
+    const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, spec.first ? h('p', spec.first) : null); let has = !!(spec.inIt || spec.held); let lit = !!spec.held;
+    const go = btn(lit ? 'TURN THE LIGHT OFF' : has ? 'PLAY' : 'PICK UP THE TAPE', () => { if (lit) { lit = false; snd.play('wallswitch', { v: 0.9 }); clear(out); out.append(h('p', 'You can’t see the picture with the light on, so you turn it off. The television’s the only light in here now.')); go.textContent = 'PUT IT IN'; return; } if (has) { clear(io.stage); resolve(null); return; } has = true; go.textContent = 'PUT IT IN'; out.append(h('p', spec.label || 'TRAINING TAPE')); }, { cls: 'pixel' });
     const words = { photo: 'The photograph', letters: 'The letters', shelf: 'The shelf', drum: 'Your drum', radiator: 'The radiator', window: 'The window', bed: 'The other bed', card: 'The race card', coat: 'Your coat', stove: 'The stove', aprons: 'The aprons', cups: 'The cups', tapes: 'The shelves', board: 'The board', blinds: 'The blinds', door: 'The door', tv: 'The television' };
     root.append(win(spec.room === 'kitchen' ? 'THE KITCHEN' : spec.room === 'av' ? 'THE A/V ROOM' : 'ROOM 214', [out, h('div.kh-names', Object.entries(spec.sees || {}).map(([k, t]) => btn(words[k] || k, () => { clear(out); out.append(h('p', t)); }))), h('div.actions', go)]));
   });

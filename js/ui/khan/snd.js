@@ -195,6 +195,7 @@ const RECORDED = {
   ballast: { file: 'town2', v: 0.7, takes: [[90.14, 6.01]], loop: [90.24, 96.05] },
   horn: { v: 1, takes: [[0, 16.2]], loop: [0, 16.2] }, // a car alarm, and what happens to it when the battery's empty (van.js)
   // The fourteenth pass (docs/khan/HORROR14.md): what goes off behind her (fright.js), and what it sounds like before that.
+  wallswitch: { file: 'wallswitch', v: 0.9, takes: [[0, 0.75]] },
   shutfall: { file: 'bangs', v: 1, takes: [[0, 3]] }, // it hits the floor after 0.44 seconds
   chains: { file: 'bangs', v: 1, takes: [[3.12, 12.2]], loop: [3.22, 15.22] },
   crackling: { file: 'bangs', v: 1, takes: [[15.44, 10.7]], loop: [15.54, 26.04] },

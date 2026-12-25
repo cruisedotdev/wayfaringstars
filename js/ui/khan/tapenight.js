@@ -1,6 +1,7 @@
 // A night with a tape, all of it in one go (Agnes Khan's horror, docs/khan/HORROR11.md). She's in bed with the television on. She gets up,
 // opens her door, goes and gets the tape from the other end of the corridor, brings it back, puts it in, and sits down on the floor
 // in front of it. She can look around while it's on, and she can't get up until it's over. Nothing's cut and nothing's told.
+// Before it goes in she has to turn the light off, with the switch next to the door. From then on there's only what comes off of the tape (shine.js).
 //
 //   tapeNightWidget(io, { no, title, pages, room, look, clock, sees, odd, hint, more }) → { right, asked, late, backs }
 //     odd: 'door' | 'lamp' | 'longer'   what isn't right about the way back, on one of the first three nights (content's odd_night.js)
@@ -19,6 +20,7 @@ import { hall, leaf, DW, DH } from './halls.js';
 import { tapeWidget } from './tape.js';
 import { KEYS, wrap, clamp, ease, bearing, dist, steps } from './view.js';
 
+const IDLE = { l: 0.3, r: 0.3, blue: 1 }; // there's nothing in it, and the screen's blue
 const PART = 4.7; // the corridor comes in pieces with one light and two doors each, so another one can go in where nobody would see it
 const SIT = 0.56; const LOW = 0.86; // how far from the glass she sits, and how high her eyes are
 
@@ -33,7 +35,8 @@ function chamber(G, kind, look, clock) {
 
 export function tapeNightWidget(io, spec) {
   const kind = spec.more ? 'dorm' : spec.room; const watch = spec.more ? 'av' : 'home'; const { odd } = spec;
-  const N = { state: 'bed', has: false, t0: 0, low: 0, page: -1, told: 0, seen: new Set(), off: !odd }; let tape = null; let on = null; // on: the tape while it's playing
+  const N = { state: 'bed', has: false, t0: 0, low: 0, page: -1, told: 0, seen: new Set(), off: !odd, lit: { ...IDLE }, dark: 0 }; // dark: when she turned the light off
+  let tape = null; let on = null; // on: the tape while it's playing
   const parts = (E, o) => hall(E.G, { len: PART, end: 'open', mouth: 'open', shoes: kind === 'kitchen' ? null : 'out', lit: [1], tubes: 1, hand: 0.2, things: true, ...o });
   const segs = {
     home(E) { const s = chamber(E.G, kind, { ...spec.look, tv: !spec.more }, spec.clock); s.next = { in: ['near', 'in'] }; s.eye = eye; return s; },
@@ -46,7 +49,7 @@ export function tapeNightWidget(io, spec) {
     // The A/V room's door, with the light of the television under it.
     end(E) {
       const s = parts(E, { end: 'door', seed: 41, lit: [0] }); s.ports.out.door.shy = true; tape = put(E, s, 0.34, -PART + 1.25); const q = mesh(); q.quad('screen', [-DW / 2, 0.006, -PART + 0.02], [DW / 2, 0.006, -PART + 0.02], [DW / 2, 0.02, -PART + 0.006], [-DW / 2, 0.02, -PART + 0.006]);
-      const line = E.G.mesh(q, { tint: [0.6, 0.75, 1], gain: 1.8 }); const glow = { x: 0, y: 0.1, z: -PART + 0.3, i: 0.7, k: 2, c: [0.55, 0.7, 1] }; s.items.push(line); s.lights.push(glow); const lamp = { x: 0, y: 2.2, z: -PART / 2, i: 0 }; s.lights.push(lamp); s.fresh = () => { lamp.i = 0; }; s.lamp = (v) => { lamp.i = v; }; s.live = () => { const shut = s.ports.out.door.k < 0.02; line.on = shut; glow.i = shut ? 0.7 : 0; }; s.next = { in: ['m3', 'out'], out: 'av' }; return s;
+      const line = E.G.mesh(q, { tint: [0.9, 0.95, 1], gain: 1.8 }); const glow = { x: 0, y: 0.1, z: -PART + 0.3, i: 0.7, k: 2 }; s.items.push(line); s.lights.push(glow); const lamp = { x: 0, y: 2.2, z: -PART / 2, i: 0 }; s.lights.push(lamp); s.fresh = () => { lamp.i = 0; }; s.lamp = (v) => { lamp.i = v; }; s.live = () => { const shut = s.ports.out.door.k < 0.02; line.on = shut; glow.i = shut ? 0.7 : 0; }; s.next = { in: ['m3', 'out'], out: 'av' }; return s;
     },
     av(E) { const s = chamber(E.G, 'av', {}); s.next = { in: ['end', 'out'] }; s.eye = eye; return s; },
   };
@@ -58,7 +61,7 @@ export function tapeNightWidget(io, spec) {
   return maze(io, spec, {
     label: 'Your room at night, and the corridor outside it.', start: 'home', speed: 1.75, all, segs, from: { x: 0, y: 1, z: 0 },
     begin(E) {
-      snd.ready('floor', 'open', 'handle', 'book', 'tapeIn', 'tapeOut'); steps.left = 0; const { P } = E.cur; const { cam, C } = E; N.walls = E.cur.walls; E.cur.walls = []; E.rewall(); N.high = P.bedAt.y;
+      snd.ready('floor', 'open', 'handle', 'book', 'tapeIn', 'tapeOut', 'wallswitch'); steps.left = 0; const { P } = E.cur; const { cam, C } = E; N.walls = E.cur.walls; E.cur.walls = []; E.rewall(); N.high = P.bedAt.y;
       Object.assign(cam, { x: P.bedAt.x, y: P.bedAt.y, z: P.bedAt.z, yaw: Math.PI + 0.35, pitch: 0.08 }); C.walk = false; N.now = 0;
       N.up = () => { if (N.state !== 'bed') return; N.state = 'rise'; N.t0 = E.t; E.offer(null); snd.play('seat', { v: 0.4 }); };
       const wake = (e) => { if (!modalOpen() && KEYS[e.code] && !['tl', 'tr', 'run'].includes(KEYS[e.code])) N.up(); }; document.addEventListener('keydown', wake); E.V.onEnd(() => document.removeEventListener('keydown', wake)); C.pad.addEventListener('pointerdown', N.up);
@@ -66,8 +69,8 @@ export function tapeNightWidget(io, spec) {
     step(E, dt, now) {
       if (window.WFS?.test && window.WFS.walk) window.WFS.walk.night ||= { N, spec, get tape() { return tape; }, get on() { return on; } };
       const { cam, cur } = E; const at = (x, z, far, wide = 0.9) => dist(cam, x, z) < far && Math.abs(bearing(cam, x, z)) < wide; const { P } = cur; const tv = P?.tv; let offer = null;
-      // The television's got its own light, and what's on it changes that.
-      if (tv) { const dark = on?.dark() ? 0.45 : 1; N.glow = (N.glow ?? 1) + (dark - (N.glow ?? 1)) * (1 - Math.exp(-dt * 3)); const q = E.calm ? 1 : 1 + 0.045 * Math.sin(now * 0.0021) + 0.025 * Math.sin(now * 0.013); tv.light.i = 1.5 * N.glow * q; tv.screen.gain = (on ? 0.25 : 1.4) * q; }
+      // The television's light is whatever's on the screen. It takes her eyes a moment when the other one goes off.
+      if (tv) { const to = on?.lit || IDLE; const k = 1 - Math.exp(-dt * (E.calm ? 2.5 : 8)); for (const q in IDLE) N.lit[q] += (to[q] - N.lit[q]) * k; const q = (E.calm ? 1 : 1 + 0.03 * Math.sin(now * 0.0021) + 0.02 * Math.sin(now * 0.013)) * (N.dark ? 0.5 + 0.5 * ease((E.t - N.dark) / 2.6) : 1); tv.shine(N.lit.l * q, N.lit.r * q, N.lit.blue, N.dark ? 1 : 0); tv.screen.gain = on ? 0 : 1.4 * q; }
       if (N.state === 'bed') { if (E.t > 1) offer = ['GET UP', N.up]; if (E.t > 2.4 && !N.heard) { N.heard = 1; snd.play('book', { v: 0.35, far: true, pan: Math.sin(bearing(cam, P.door.x, P.door.z)) * 0.7 }); } if (E.t > 4.2) E.W.say(spec.hint); if (E.t > 24) E.W.say('I should get up.'); }
       else if (N.state === 'rise') {
         const k = ease((E.t - N.t0) / 1.6); cam.x = P.bedAt.x + (P.up.x - P.bedAt.x) * k; cam.z = P.bedAt.z + (P.up.z - P.bedAt.z) * k; N.high = P.bedAt.y + (1.5 - P.bedAt.y) * k; if (k >= 1) { N.state = 'up'; N.high = 1.5; cur.walls = N.walls; E.rewall(); E.go(); }
@@ -75,13 +78,15 @@ export function tapeNightWidget(io, spec) {
         // Her door, or the A/V room's. It stays open while she's out there, and once she's got the tape she pulls it shut behind her.
         const D = cur.ports.in.door || cur.ports.out?.door; const p = cur.ports.in.door ? cur.ports.in : cur.ports.out; if (D && !D.open && at(p.x, p.z, 1.65)) offer = ['OPEN THE DOOR', () => { E.offer(null); E.unlatch(D); D.stay = true; }]; if (D?.open && N.has && cur.id === watch && D.k > 0.5 && p.z - cam.z > 0.75) { D.stay = false; E.shut(D, { secs: 0.55, v: 0.6 }); }
         const L = (cur.id === 'far' || cur.id === 'end') && !N.has && tape.at; if (L && at(L.x, L.z, 1.5)) offer = ['PICK IT UP', () => { N.has = true; N.got = E.t; tape.on = false; E.offer(null); snd.play('book', { v: 0.4 }); E.carry([tape], HAND); if (spec.took) E.W.say(spec.took); }];
-        if (tv && N.has && (cur.id === watch) && at(tv.at.x, tv.at.z, 1.5, 0.8)) offer = ['PUT IT IN', () => sit(E)];
+        // It doesn't go in before the light's off.
+        const sw = tv && N.has && cur.id === watch && !N.dark && P.switchAt; if (sw && at(sw.x, sw.z, 1.5, 0.75)) offer = ['TURN THE LIGHT OFF', () => lightOff(E)];
+        if (tv && N.has && cur.id === watch && at(tv.at.x, tv.at.z, 1.5, 0.8)) { if (N.dark) offer = ['PUT IT IN', () => sit(E)]; else if (E.t - (N.bright ?? -99) > 11 && !E.W.busy) { N.bright = E.t; N.told = 0; E.W.say('I can’t see it with the light on.'); } }
         // What's different on the way back is different before she's turned around.
         if (N.has && !N.off && cur.id === 'far' && E.unseen('in')) wrong(E);
         // What she thinks of the things in her room.
         if (P?.see && spec.sees && cur.id === (spec.more ? 'av' : 'home') && E.S.quiet > 1500 && !E.W.busy) { const see = { ...P.see, tv: tv && [tv.at.x, 0.94, tv.at.z, 2] }; for (const k in spec.sees) { const v = see[k]; if (N.seen.has(k) || !v) continue; const [x, y, z, far] = v; const d = dist(cam, x, z); if (d > far || Math.abs(bearing(cam, x, z)) > 0.34 || Math.abs(Math.atan2(y - cam.y, d) - cam.pitch) > 0.42) continue; N.seen.add(k); E.S.say(spec.sees[k]); break; } }
         // If she's been a while about it, she tells herself.
-        N.told += dt; if (N.has !== N.had) { N.had = N.has; N.told = 0; } if (N.told > 30) { N.told = 0; E.W.say(...(N.has ? [spec.more ? 'There’s a television in the A/V room.' : 'It goes in the television.'] : ['It’s at the other end of the corridor.'])); }
+        N.told += dt; if (N.has !== N.had) { N.had = N.has; N.told = 0; } if (N.told > 30) { N.told = 0; E.W.say(...(N.has ? [cur.id === watch && !N.dark ? 'The switch is next to the door.' : spec.more && cur.id !== watch ? 'There’s a television in the A/V room.' : 'It goes in the television.'] : ['It’s at the other end of the corridor.'])); }
         if (spec.more && N.has && cur.id === 'home') E.W.say('I haven’t got a television any more.');
       } else if (N.state === 'sit') {
         // Down onto the floor, and then it's only the television.
@@ -96,6 +101,10 @@ export function tapeNightWidget(io, spec) {
     },
   });
 
+  function lightOff(E) {
+    const { P } = E.cur; N.dark = E.t; N.told = 0; E.offer(null); snd.play('wallswitch', { v: 0.9, pan: Math.sin(bearing(E.cam, P.switchAt.x, P.switchAt.z)) * 0.5 });
+    for (const l of P.lights) if (!P.tv.lights.includes(l)) l.i = 0; E.cur.env = { ...E.cur.env, amb: 0.01 };
+  }
   function sit(E) {
     const { cam } = E; const { tv } = E.cur.P; snd.play('tapeIn', { v: 0.7 }); E.offer(null); E.carry(null); E.stop(); E.C.look = false; E.cur.walls = []; E.rewall(); E.S.clear(); E.W.drop(); E.root.classList.add('tn-down');
     const c = tv.glass.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4, a[2] + p[2] / 4], [0, 0, 0]); const [u, v] = [tv.front.x - tv.at.x, tv.front.z - tv.at.z]; const l = Math.hypot(u, v);
@@ -124,8 +133,8 @@ export function tapeNightWidget(io, spec) {
       return out;
     };
     return {
-      root, asks: { show(l, bar) { list = l; pick.replaceChildren(...l, bar, h('div.tn-how', { 'aria-hidden': 'true' }, '↑ ↓ to pick, ENTER to answer')); pick.hidden = false; mark(0); }, hide() { pick.hidden = true; pick.replaceChildren(); list = []; } },
-      page(i) { N.page = Math.max(N.page, i); }, dark: () => !!root.querySelector('.tape-pic:not(:empty)') || !!root.querySelector('.tape-screen.off'),
+      root, lit: { ...IDLE }, asks: { show(l, bar) { list = l; pick.replaceChildren(...l, bar, h('div.tn-how', { 'aria-hidden': 'true' }, '↑ ↓ to pick, ENTER to answer')); pick.hidden = false; mark(0); }, hide() { pick.hidden = true; pick.replaceChildren(); list = []; } },
+      page(i) { N.page = Math.max(N.page, i); },
       place() {
         const q = see(); if (!q) { root.style.visibility = 'hidden'; return; } root.style.visibility = '';
         if (!size) { const wide = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]); size = Math.round(clamp(wide / 0.92, 420, 860)); root.style.width = `${size}px`; root.style.height = `${Math.round(size * 0.8)}px`; }

@@ -445,6 +445,7 @@ export function dormDoor(m, x, z, ry, { w = 0.86, open = 0, leaf = m, handle = t
 }
 export const shoes = (m, x, z, ry, sh = 0.5) => pair(m, shoe, x, 0, z, ry, { sh: 0.6 + sh, splay: 0.09 });
 // A television on a trolley with a tape machine under it.
+const TVL = 3; // how much light there is when all of the screen's white
 export function tvSet(G, x, z, ry, { on = true } = {}) {
   const m = mesh(); const L = frame(x, z, ry); const b = (mat, a, y, c, w, h, d, o = {}) => { const [X, Z] = L(a, c); m.box(mat, X, y, Z, w, h, d, { ry, ...o }); };
   for (const s of [-1, 1]) for (const e of [-1, 1]) { b('iron', s * 0.31, 0.36, e * 0.2, 0.025, 0.62, 0.025, { sh: 1.8 }); b('dark', s * 0.31, 0.025, e * 0.2, 0.03, 0.05, 0.05, { sh: 3 }); }
@@ -456,9 +457,14 @@ export function tvSet(G, x, z, ry, { on = true } = {}) {
   for (const s of [-1, 1]) { const [X, Z] = L(s * 0.02, -0.02); const [X2, Z2] = L(s * 0.2, -0.05); limb(m, 'iron', [X, 1.18, Z], [X2, 1.5, Z2], 0.0042, 0.003, { n: 6, sh: 4 }); } soft('dark', 0, 1.172, -0.02, 0.11, 0.035, 0.07, { r: 0.014, sh: 6 });
   // The glass: a grid, swelling out in the middle.
   const s = mesh(); { const [w, h, n] = [0.402, 0.322, 8]; const at = (i, j) => { const [u, v] = [i / n * 2 - 1, j / n * 2 - 1]; const q = 1 - 0.035 * (v * v); const e = 1 - 0.035 * (u * u); const [X, Z] = L(-0.045 + u * w / 2 * q, 0.206 + 0.026 * (1 - (u * u + v * v) / 2)); return [X, 0.94 + v * h / 2 * e, Z]; }; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s.quad('screen', at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), { uv: [i / n, j / n, (i + 1) / n, (j + 1) / n] }); }
-  const [lx, lz] = L(-0.04, 0.5); const [fx, fz] = L(-0.04, 0.85);
+  const [fx, fz] = L(-0.04, 0.85);
+  // Its light comes off of the glass, from the left half of it and the right half, and it only goes into the room. shine(l, r, blue): how bright they are, from 0 to 1 (shine.js).
+  const lights = [-0.146, 0.056].map((a) => { const [X, Z] = L(a, 0.245); return { x: X, y: 0.94, z: Z, i: 0, k: 0.55, c: [1, 1, 1], wide: 0.2, tall: 0.3, face: [Math.sin(ry), 0, Math.cos(ry)], dir: [Math.sin(ry), 0, Math.cos(ry), 0.02], soft: 0.3, glow: 0, air: 0.7, reach: 5.5 }; });
+  // near: what of it lies on the set itself and the shelf in front of it, more on the side where the picture's brighter. That's for when the room's dark.
+  const spill = { x: 0, y: 0.92, z: 0, i: 0, k: 5, c: [1, 1, 1], fill: true }; lights.push(spill);
+  const shine = (l, r, blue = 0, near = 0) => { lights[0].i = TVL * l; lights[1].i = TVL * r; const [X, Z] = L(-0.045 + 0.16 * (r - l) / (r + l + 0.05), 0.46); Object.assign(spill, { x: X, z: Z, i: 2.2 * near * (l + r) / 2 }); for (const q of lights) q.c = [1 - 0.2 * blue, 1 - 0.12 * blue, 1]; }; if (on) shine(0.3, 0.3, 1);
   const glass = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([u, v]) => { const [X, Z] = L(-0.045 + u * 0.201, 0.215); return [X, 0.94 + v * 0.161, Z]; }); // its corners, from the top left
-  return { glass, items: [G.mesh(m)], screen: G.mesh(s, { tint: [0.5, 0.66, 1], gain: 1.5 }), light: { x: lx, y: 0.95, z: lz, i: on ? 1.5 : 0, k: 0.9, c: [0.55, 0.7, 1] }, wall: { x, z, hw: 0.36, hd: 0.26, ry }, at: { x: L(-0.04, 0.2)[0], y: 0.94, z: L(-0.04, 0.2)[1] }, front: { x: fx, z: fz } };
+  return { glass, items: [G.mesh(m)], screen: G.mesh(s, { tint: [0.5, 0.66, 1], gain: 1.5 }), lights, shine, wall: { x, z, hw: 0.36, hd: 0.26, ry }, at: { x: L(-0.04, 0.2)[0], y: 0.94, z: L(-0.04, 0.2)[1] }, front: { x: fx, z: fz } };
 }
 // The gap under a door with the light on in the corridor, and up to three people standing out there. All you
 // can see of them is where the light isn't. Nobody's colored.
@@ -666,8 +672,8 @@ export function dorm(G, { otherBed = 'made', given = [], chair: where = 'desk', 
   let face = null; if (clock) { face = clockFace(G, mesh, W - 0.15, top + 0.103, 0.52, -Math.PI / 2 - 0.35, { r: 0.083 }); items.push(...face.items); }
   const lights = [{ x: 0.1, y: 1.75, z: Z0 + 0.5, i: 1.9, k: 0.3 }, { x: 0.1, y: 1.95, z: 0.9, i: 0.62, k: 0.4 }]; let under = null;
   if (leaves) items.push(...leaves.items); if (gap && !holes && !exit) { under = underDoor(G, Z1); items.push(...under.items); lights.push(under.light); }
-  let set = null; if (tv) { set = tvSet(G, 0, -2.18, 0, { on: true }); items.push(...set.items, set.screen); lights.push(set.light); m.walls.push(set.wall); }
-  return { items, walls: m.walls, ground: () => 0, lights, under, leaves, boots: items[1], tv: set, clock: face, bowl: { x: -W + 0.14, y: 1.36, z: 0.92, ...pour }, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.62, y: 0.92, z: -1.95 }, up: { x: 0.6, z: -0.75 }, door: { x: 0, z: Z1 }, desk: { x: dx - 0.12, z: has('labels') ? 1.3 : 0.95 }, other: { x: -W + 0.55, z: -1.4 }, floorAt: { x: 0.12, z: 1.36 },
+  let set = null; if (tv) { set = tvSet(G, 0, -2.18, 0, { on: true }); items.push(...set.items, set.screen); lights.push(...set.lights); m.walls.push(set.wall); }
+  return { items, walls: m.walls, ground: () => 0, lights, under, leaves, boots: items[1], tv: set, switchAt: { x: 0.74, y: 1.22, z: Z1 }, clock: face, bowl: { x: -W + 0.14, y: 1.36, z: 0.92, ...pour }, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.62, y: 0.92, z: -1.95 }, up: { x: 0.6, z: -0.75 }, door: { x: 0, z: Z1 }, desk: { x: dx - 0.12, z: has('labels') ? 1.3 : 0.95 }, other: { x: -W + 0.55, z: -1.4 }, floorAt: { x: 0.12, z: 1.36 },
     // What there is to look at: x, y, z, and how near.
     see: { photo: [W, 1.62, -1.5, 1.9], letters: [W - 0.14, top, 1.36, 1.3], shelf: [-W + 0.13, 1.5, 0.5, 1.6], drum: [cx, 0.85, 0.3, 1.5], radiator: [0, 0.5, Z0 + 0.13, 1.5], window: [0, 1.55, Z0, 2], bed: [-W + 0.55, 0.6, -1.4, 1.9], card: [W, 1.52, -0.62, 1.5], coat: [W - 0.07, 1.3, 1.82, 1.4], door: [0, 1, Z1, 1.5] },
     cam: { x: 0.35, y: 1.5, z: 2.1, yaw: 0.02, pitch: -0.12, fov: 1.2 }, end: { x: 0, z: -0.6 }, girlAt: { x: 0, z: -1.55 }, near: { x: 0.35, z: 2.1, yaw: 0.02 } };
@@ -705,8 +711,8 @@ export function kitchen(G, { otherBed = 'made', given = [], chair: where = 'desk
   const items = [G.mesh(m), G.mesh(boots), seat]; const pour = milk(G, 0.98, 1.338, Z0 + 0.1, bowl); items.push(...pour.items); if (marks) chalk(G, items, hx - 0.05, hz + 0.02, hq);
   let face = null; if (clock) { face = clockFace(G, mesh, -0.55, 1.95, Z0 + 0.045, 0, { r: 0.15, bells: false }); items.push(...face.items); }
   const lights = [{ x: sx, y: 0.5, z: sz + 0.62, i: 1.3, k: 0.7, c: [1, 0.86, 0.7] }, { x: 1.7, y: 1.7, z: -0.9, i: 1.2, k: 0.35 }, { x: 0, y: 1.9, z: 1.1, i: 0.62, k: 0.4 }]; let under = null; if (leaves) items.push(...leaves.items); if (gap && !exit) { under = underDoor(G, Z1); items.push(...under.items); lights.push(under.light); }
-  let set = null; if (tv) { set = tvSet(G, -1.32, -1.98, 0.5, { on: true }); items.push(...set.items, set.screen); lights.push(set.light); m.walls.push(set.wall); }
-  return { items, walls: m.walls, ground: () => 0, lights, under, leaves, boots: items[1], tv: set, clock: face, bowl: { x: 0.98, y: 1.36, z: Z0 + 0.1, ...pour }, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.4, y: 0.88, z: -1.45 }, up: { x: 1.3, z: -0.95 }, door: { x: 0, z: Z1 }, desk: { x: 0.72, z: 0.8 }, other: { x: -W + 0.36, z: -0.9 }, floorAt: { x: 0.12, z: 1.36 },
+  let set = null; if (tv) { set = tvSet(G, -1.32, -1.98, 0.5, { on: true }); items.push(...set.items, set.screen); lights.push(...set.lights); m.walls.push(set.wall); }
+  return { items, walls: m.walls, ground: () => 0, lights, under, leaves, boots: items[1], tv: set, switchAt: { x: 0.74, y: 1.22, z: Z1 }, clock: face, bowl: { x: 0.98, y: 1.36, z: Z0 + 0.1, ...pour }, surface: 'bare', env: { amb: 0.05, fogK: 0.02, fogC: 0.01, fogS: 0.012, snow: 0 }, bounds: [-W + 0.25, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: W - 0.4, y: 0.88, z: -1.45 }, up: { x: 1.3, z: -0.95 }, door: { x: 0, z: Z1 }, desk: { x: 0.72, z: 0.8 }, other: { x: -W + 0.36, z: -0.9 }, floorAt: { x: 0.12, z: 1.36 },
     see: { photo: [W, 1.35, -1.75, 1.7], letters: [0.74, 0.78, 1.08, 1.3], drum: [-1, 1.55, Z0, 1.8], stove: [sx, 0.7, sz, 1.5], window: [W, 1.55, -0.9, 1.4], bed: [-W + 0.36, 0.55, -0.9, 1.7], aprons: [W, 1.4, 1.55, 1.6], cups: [-W + 0.11, 1.6, 1.35, 1.6], door: [0, 1, Z1, 1.5] },
     cam: { x: 0.35, y: 1.5, z: 2.1, yaw: 0.02, pitch: -0.12, fov: 1.2 } };
 }
@@ -719,6 +725,8 @@ export function avRoom(G, { exit = null } = {}) {
   if (exit) doorway(m, -1.9, Z1, Math.PI, { w: exit[0], h: exit[1] }); else dormDoor(m, -1.9, Z1, Math.PI, { w: 0.92 }); m.box('dark', -1.9, 0.006, Z1 - 0.045, 0.94, 0.01, 0.05);
   // Shelves of tapes down one side, with nothing written on any of them.
   for (const z of [-2.6, -1.0, 0.6]) { for (const s of [-1, 1]) m.box('wood', -W + 0.17, 1.05, z + s * 0.76, 0.32, 2.1, 0.03, { sh: 1.2 }); m.box('wood', -W + 0.02, 1.05, z, 0.02, 2.06, 1.49, { sh: 0.8 }); for (let j = 0; j < 6; j++) { const y = 0.08 + j * 0.37; m.box('wood', -W + 0.18, y, z, 0.3, 0.025, 1.49, { sh: 1.4 }); if (j < 5) for (let i = 0; i < 28; i++) if (r() < 0.86) m.box('dark', -W + 0.17, y + 0.113, z - 0.7 + i * 0.05, 0.12, 0.2, 0.029, { sh: 3 + r() * 5 }); } m.walls.push({ x: -W + 0.17, z, hw: 0.17, hd: 0.78, ry: 0 }); }
+  // The light switch. It's next to the door, and it's in the same place in the other rooms.
+  m.box('iron', -1.16, 1.22, Z1 - 0.01, 0.075, 0.12, 0.02, { sh: 2.2 }); m.box('iron', -1.16, 1.23, Z1 - 0.026, 0.018, 0.035, 0.014, { sh: 3 });
   // Blinds, all the way down. A projector under a cloth, a screen that's been rolled up, a wall clock.
   for (const z of [-2.4, 0.2]) { m.box('dark', W - 0.006, 1.65, z, 1.7, 1.3, 0.01, { ry: -Math.PI / 2, faces: 's' }); for (let i = 0; i < 22; i++) m.box('iron', W - 0.05, 1.04 + i * 0.058, z, 1.74, 0.004, 0.05, { ry: -Math.PI / 2, rx: 0.7, sh: 2.4 }); m.box('iron', W - 0.05, 2.34, z, 1.78, 0.06, 0.07, { ry: -Math.PI / 2, sh: 2 }); }
   tableAt(m, 2.3, 0, 2.5, 0.8, 0.6, { sh: 1.3 }); m.box('cloth', 2.3, 0.86, 2.5, 0.5, 0.22, 0.4, { sh: 0.8 }); m.walls.push({ x: 2.3, z: 2.5, hw: 0.42, hd: 0.32, ry: 0 }); m.tube('iron', 0, H - 0.1, Z0 + 0.12, 0.05, 2.6, { axis: 'x', seg: 8, sh: 2.2 }); for (const s of [-1, 1]) m.box('iron', s * 1.2, H - 0.03, Z0 + 0.1, 0.05, 0.06, 0.2, { sh: 1.6 });
@@ -729,7 +737,7 @@ export function avRoom(G, { exit = null } = {}) {
   const own = G.mesh(cm, { m: mat4.at(-0.45, 0.001, -1.2, Math.PI) }); items.push(own); // the one she's in
   const set = tvSet(G, -0.45, -3.4, 0, { on: true }); items.push(...set.items, set.screen); m.walls.push(set.wall);
   const under = underDoor(G, Z1); for (const it of under.items) it.on = false; // the light's off out there
-  return { items, walls: m.walls, ground: () => 0, lights: [set.light, { x: 2.4, y: 1.7, z: -1.1, i: 0.9, k: 0.3 }, { x: -0.6, y: 2, z: 1.6, i: 0.5, k: 0.35 }], under: null, tv: set, surface: 'bare', env: { amb: 0.035, fogK: 0.024, fogC: 0.01, fogS: 0.014, snow: 0 }, bounds: [-W + 0.4, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: -0.45, y: 1.12, z: -1.24 }, up: { x: -0.45, z: -1.85 }, door: { x: -1.9, z: Z1 }, other: null, floorAt: null,
+  return { items, walls: m.walls, ground: () => 0, lights: [...set.lights, { x: 2.4, y: 1.7, z: -1.1, i: 0.9, k: 0.3 }, { x: -0.6, y: 2, z: 1.6, i: 0.5, k: 0.35 }], under: null, tv: set, switchAt: { x: -1.16, y: 1.22, z: Z1 }, surface: 'bare', env: { amb: 0.035, fogK: 0.024, fogC: 0.01, fogS: 0.014, snow: 0 }, bounds: [-W + 0.4, W - 0.25, Z0 + 0.25, Z1 - 0.3], bedAt: { x: -0.45, y: 1.12, z: -1.24 }, up: { x: -0.45, z: -1.85 }, door: { x: -1.9, z: Z1 }, other: null, floorAt: null,
     see: { tapes: [-W + 0.17, 1.2, -1, 1.7], board: [0.9, 1.6, Z0, 1.8], blinds: [W, 1.65, -1.1, 1.8], door: [-1.9, 1, Z1, 1.4] }, cam: { x: 0, y: 1.5, z: 2.6, yaw: 0, pitch: -0.1, fov: 1.16 } };
 }
 

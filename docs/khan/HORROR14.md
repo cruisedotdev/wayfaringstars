@@ -86,3 +86,13 @@ Not checked: **nobody's listened to the sounds.** How loud they are next to each
 ## 5. Where to start
 
 `js/ui/khan/fright.js` says which ones are out there and when they can go off, and `bang()` is what they all use. The loudness of each one is the `v` where it calls `bang()`, in `loose.js` (raceway), `slam.js` (hallway), `beside.js` (dog, can) and `railway` in `spots.js` (crossing). `net.js` is what puts her back if a room ever changes around her. The recordings are in `assets/horror/bangs.mp3`, and they're credited in the README and in the game.
+
+## 6. Afterwards: the television
+
+Soup, on December 25: "That blue glow the TV has interferes horrible with the tapes. Try to make light emit from the pixels of the tape's screen instead. Also, make it mandatory for khan to shut the lights off before the tapes play, to add eerieness."
+
+- The television used to have a blue light of its own in front of it. That's gone. `js/ui/khan/shine.js` looks at what's on the tape, and how bright its left and right halves are is how much light there is in the room (`shine` in `tvSet`, `places.js`). If something dark comes up to the camera on the tape, it's dark in the room, too. The bright dots also shine a little on the glass around them.
+- Titles and questions are still on the blue. The light from those is only a little cold.
+- The tape doesn't go in before she's turned the light off, with the switch next to the door. It was already there in her room and in the kitchen, and the A/V room's got one now. If she tries it with the light on, she says why she can't, and there's a reminder after a while. Once it's off, the window and the lamps are black. The text version has the same step.
+- The light doesn't go up and down more than twice in a second (all of tape 1 and the end of tape 4). With reduced motion it changes slowly.
+- Tried in Firefox in all three rooms, on Low, Medium and High (the last two rooms only on High), with gentler horror, with reduced motion and without WebGL. The stove in the kitchen goes dark with the lamp, although it says that it's nearly out on the first night.

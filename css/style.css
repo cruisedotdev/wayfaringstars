@@ -979,7 +979,7 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 /* An old tube, as big as it'll go, and nothing around it. It comes out in the middle, it's blue, and it's got its lines. */
 .tape-defs { position: absolute; width: 0; height: 0; }
 .tape-screen { width: 100%; height: 100%; width: min(100cqw, 190cqh); height: min(100cqh, max(56cqw, min(115cqw, 460px))); background: radial-gradient(ellipse 75% 80% at 50% 46%, #2b49d2 0%, #1c33a6 38%, #101f70 72%, #070e38 100%); clip-path: url(#tapeShape); color: #e3eaff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; position: relative; overflow: hidden; }
-.tape-screen::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse 60% 34% at 42% 10%, #ffffff17, transparent 70%), radial-gradient(ellipse 72% 74% at 50% 50%, transparent 52%, #00041399 88%, #000208e6 100%), repeating-linear-gradient(to bottom, #00000038 0 1px, transparent 1px 3px); }
+.tape-screen::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse 60% 34% at 42% 10%, #ffffff17, transparent 70%), radial-gradient(ellipse 72% 74% at 50% 50%, transparent 52%, #00000099 88%, #000000e6 100%), repeating-linear-gradient(to bottom, #00000038 0 1px, transparent 1px 3px); }
 .tape-layer { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 5%; }
 .tape-layer.bends { filter: url(#tapeBulge); }
 .tape-head { position: absolute; left: 0; bottom: 3.2%; width: 100%; height: 12px; z-index: 3; opacity: .6; pointer-events: none; image-rendering: pixelated; }
@@ -1036,6 +1036,10 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .tape-time { width: min(620px, 100%); height: 4px; background: #ffffff22; z-index: 1; }
 .tape-time i { display: block; height: 100%; width: 0; background: #cdd6ea; margin-left: auto; }
 .tape-screen.off .tape-head { display: none; }
+/* There's a picture on. Its dots are the only light there is, so there's no blue behind it, and nothing from the room on the glass. */
+.tape-screen.film { background: #000; }
+.tape-screen.film::after, .tn-tv .tape-screen::after { background: radial-gradient(ellipse 74% 76% at 50% 50%, transparent 58%, #0009 92%, #000c 100%), repeating-linear-gradient(to bottom, #00000030 0 1px, transparent 1px 3px); }
+.tape-glow { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .8; pointer-events: none; }
 .tape-screen.off { background: #000; transition: background .5s; }
 .tape-screen.off::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #dfe4ee; animation: tapeOff .45s ease-in forwards; }
 @keyframes tapeOff { to { left: 50%; right: 50%; opacity: 0; } }

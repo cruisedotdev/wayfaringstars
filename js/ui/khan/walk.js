@@ -364,7 +364,7 @@ export function reel(canvas, spec) {
     const n = Math.floor(at * 2.5); const dip = Math.abs(Math.sin(n * 91.7) * 43758.5) % 1; P.lights.forEach((l, i) => { l.i = base[i] * (i === 0 && !calm && spec.place !== 'gate' && dip > 0.86 ? 0.55 : 1); });
     // The edges of an old tape shake a little, all of the time.
     G.fx.wobble = calm ? 0 : 0.7; G.fx.bulge = BULGE;
-    scene.cam = B.pose(); G.frame(scene, ms);
+    scene.cam = B.pose(); G.frame(scene, ms); spec.drawn?.(canvas);
   };
   const R = {
     start() { if (alive || G.lost) return; alive = true; stand(); G.warm(scene); last = 0; raf = requestAnimationFrame(step); },

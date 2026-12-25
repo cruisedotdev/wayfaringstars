@@ -3,13 +3,14 @@
 // while the tab's hidden or a window's open. If you left the tab, it goes back a little and says so.
 //
 //   tapeWidget(io, { no, title, pages, seen, bot }) → { right, asked, late, backs }
-//     on: { root, asks, page(i) }: it plays in root, on a television in a room, and the answers go in asks, on the player's own screen (tapenight.js)
+//     on: { root, asks, page(i), lit }: it plays in root, on a television in a room, and the answers go in asks, on the player's own screen (tapenight.js). lit is how bright the screen is (shine.js)
 //   voice.play(id) → seconds      one recorded line, anywhere (night 4 uses it)
 import { h, clear, btn, modalOpen } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
 import { snd } from './snd.js';
 import { reel, BULGE } from './walk.js';
+import { shine, PLAIN } from './shine.js';
 import { knows } from './knows.js';
 import { outside } from './outside.js';
 import { stage, keys } from './nights.js';
@@ -210,17 +211,17 @@ export async function tapeWidget(io, spec) {
     return true;
   };
 
-  let film = null; let filmKey = '';
+  let film = null; let filmKey = ''; const lit = on?.lit || {}; const BLUE = 0.3; PLAIN(lit, BLUE, 1);
   const show = (r) => {
     const key = r ? JSON.stringify(r) : '';
     if (key === filmKey) return;
     // The same place, filmed a moment later: carry on from there.
     if (film && r && film.place === r.place && film.set) { film.set({ move: 'still', figure: null, ...r }); filmKey = key; return; }
     film?.stop(); film = null; filmKey = key; clear(pic);
-    if (!r) return;
+    screen.classList.toggle('film', !!r); if (!r) { PLAIN(lit, BLUE, 1); return; }
     const cv = h('canvas.tape-cv', { role: 'img', 'aria-label': r.figure ? 'Somebody’s standing at a door.' : 'A dark place with nobody in it.' });
-    pic.append(cv);
-    const f = reel(cv, r);
+    const S = shine(lit); pic.append(cv, S.el);
+    const f = reel(cv, { ...r, drawn: S.take });
     if (f) { film = f; film.place = r.place; film.start(); } else { clear(pic); if (r.figure || r.place === 'door') pic.append(doorFigure()); }
   };
 
@@ -281,8 +282,8 @@ export async function tapeWidget(io, spec) {
     if (p.static) {
       show(null);
       if (gentle()) return true;
-      pic.append(staticNoise()); snd.play('glitch', { v: p.static > 1000 ? 0.7 : 0.35 });
-      const ok = await wait(p.static / 1000); clear(pic); filmKey = '';
+      screen.classList.add('film'); PLAIN(lit, 0.34); pic.append(staticNoise()); snd.play('glitch', { v: p.static > 1000 ? 0.7 : 0.35 });
+      const ok = await wait(p.static / 1000); clear(pic); filmKey = ''; screen.classList.remove('film'); PLAIN(lit, BLUE, 1);
       return ok;
     }
     // Titles and questions are on the blue. Between those, whatever was being filmed stays up.
@@ -345,7 +346,7 @@ export async function tapeWidget(io, spec) {
   document.removeEventListener('visibilitychange', onHide);
   voice.stop();
   if (full && !on) outside.leaveFullscreen();
-  if (alive()) { snd.play('tapeOut'); clear(words); clear(pic); screen.classList.add('off'); await new Promise((r) => setTimeout(r, 700)); }
+  if (alive()) { snd.play('tapeOut'); clear(words); clear(pic); screen.classList.add('off'); PLAIN(lit, 0); await new Promise((r) => setTimeout(r, 700)); }
   io.record({ s: 'sys', t: `TRAINING TAPE ${spec.no} · ${spec.title}` });
   if (!on) clear(io.stage);
   return { right: st.right, asked: st.asked, late: st.late, backs };
