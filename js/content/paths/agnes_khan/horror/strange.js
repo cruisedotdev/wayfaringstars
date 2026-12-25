@@ -15,7 +15,7 @@ export const STRANGE = [
       'You’ve been lying there since two, so you get up, and you put your running shoes on, and you go down to the track.',
       'You haven’t trained in weeks. You’re so stiff that you have to go down the steps sideways.',
       'You could always do this, though. You can’t sing, and you can’t cook, and you can’t make people like you, but you’ve always been able to run in a circle.',
-      'You start at the timing gate, and it beeps.',
+      'You hang your jacket over the rail, and you put your bottle on the post next to it. Then you start at the timing gate, and it beeps.',
       { widget: 'bend', spec: { bot: () => null } },
       { fx: 'silence' },
       'The gate beeps, and it puts your time up. It’s fifty-one minutes.',
