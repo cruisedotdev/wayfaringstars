@@ -5,7 +5,7 @@
 //   low(G)          the ceiling comes down and the walls come in, and the door at the end's about as high as her waist
 //   away(G)         the door at the end won't come any nearer while she's looking at it
 //   flight(G, o)    half a floor of stairs. o: { up, mouth: 'door', end: 'turn' | 'door' }
-//   twin(G)         windows onto a corridor that's the same as this one, with somebody in it who keeps up with her
+//   twin(G)         windows onto a corridor that's the same as this one. o.who: there's somebody in it who keeps up with her
 //   sheets(G)       the drying room
 //   vast(G)         pillars, and no walls that she can see, and one door with a light over it
 //   chairs(G)       thirty of them, and they're all facing her whenever she looks
@@ -50,9 +50,10 @@ export function washroom(G, o = {}) {
     shut.box('enamel', X - 0.004, 1.12, z, 0.026, 1.56, 0.7, { sh: 1.4 }); shut.box('iron', X - 0.03, 1.08, z + 0.28, 0.03, 0.05, 0.07, { sh: 3 }); wide.box('enamel', X + 0.35, 1.12, z - 0.33, 0.7, 1.56, 0.026, { sh: 1.4 }); }
   const under = mesh(); pair(under, boot, X + 0.42, 0, z0 - 2.5 * w, -Math.PI / 2, { gap: 0.16, slump: 0.1 });
   tube(m, -0.7, H - 0.075, -2.3); tube(m, -0.7, H - 0.075, -5.9, { on: false }); const a = G.mesh(shut); const b = G.mesh(wide, { on: false }); const c = G.mesh(under); let drip = 2;
-  return { items: [...E0.leaves, G.mesh(m), a, b, c], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), { x: -W + 0.25, z: -4, hw: 0.27, hd: 2.7, ry: 0 }, { x: (X + W) / 2, z: z0 - 2 * w, hw: (W - X) / 2 + 0.03, hd: 2 * w, ry: 0 }], lights: [{ x: -0.7, y: H - 0.3, z: -2.3, i: 2.1, k: 0.26 }], env: { ...INDOORS }, sound: 'tile', hand: 0.25,
+  return { items: [...E0.leaves, G.mesh(m), a, b, c], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), { x: -W + 0.25, z: -4, hw: 0.27, hd: 2.7, ry: 0 }, { x: (X + W) / 2, z: z0 - 2 * w, hw: (W - X) / 2 + 0.03, hd: 2 * w, ry: 0 }], lights: [{ x: -0.7, y: H - 0.3, z: -2.3, i: 2.1, k: 0.26 }], env: { ...INDOORS }, sound: 'tile', hand: 0.25, at: { hide: [c] },
     // Once she's gone past, and she isn't looking, they're all open, and there's nobody in there.
-    step(E, dt) { drip -= dt; if (drip <= 0) { drip = 2.2 + Math.random() * 2.6; const z = -1.85 - 1.43 * Math.floor(Math.random() * 4); snd.play('drip', { v: 0.4, rate: 0.8 + Math.random() * 0.3, pan: panOf(bearing(E.cam, -W + 0.27, z)) }); } if (a.on && E.cam.z < -5.6 && [0, 1, 2, 3].every((i) => behind(E, X, z0 - (i + 0.5) * w, 0.35))) { a.on = c.on = false; b.on = true; } } };
+    plain(E, dt) { drip -= dt; if (drip <= 0) { drip = 2.2 + Math.random() * 2.6; const z = -1.85 - 1.43 * Math.floor(Math.random() * 4); snd.play('drip', { v: 0.4, rate: 0.8 + Math.random() * 0.3, pan: panOf(bearing(E.cam, -W + 0.27, z)) }); } },
+    step(E, dt) { this.plain(E, dt); if (a.on && E.cam.z < -5.6 && [0, 1, 2, 3].every((i) => behind(E, X, z0 - (i + 0.5) * w, 0.35))) { a.on = c.on = false; b.on = true; } } };
 }
 
 export function low(G) {
@@ -111,9 +112,9 @@ export function twin(G, o = {}) {
   const them = { x: mid + 0.2, z: -3, it: person(G, { w: 0.58, h: 1.66 }) }; const S = { items: [...E0.leaves, G.mesh(m)], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)], lights, env: { ...INDOORS }, sound: 'floor', people: [them], hand: 0.12, fresh() { S.on = 0; them.x = mid + 0.2; them.z = -3; them.it.on = true; },
     // They walk when she walks, a little way ahead, and they stop when she does.
     step(E) {
-      const { cam } = E; if (S.on === 0) { them.z = Math.min(1, cam.z - 2.5); hush(cam.z < -1.2 && cam.z > -14 ? 4.2 : 99, 9, 2.6); if (cam.z < -14.6 && behind(E, X, win[4], 0.1)) { S.on = 1; if (gentle()) them.it.on = false; else { them.x = -0.02; them.z = -4.4; } } return; }
-      // Then there's only one corridor, and they're in it.
-      const d = them.it.on ? dist(cam, them.x, them.z) : 99; hush(d, 11, 3); if (d < 7.5) { S.on = 2; E.d.dark = 0.7; them.it.on = false; snd.play('clunk', { v: 0.8 }); }
+      const { cam } = E; if (!them.it.on) return; them.z = Math.min(1, cam.z - 2.5); hush(cam.z < -1.2 && cam.z > -14 ? 4.2 : 99, 9, 2.6);
+      // By the last window there's nobody in it.
+      if (cam.z < -10.5 && [win[2], win[3], win[4]].every((z) => behind(E, X, z, 0.05))) { them.it.on = false; hush(99); }
     } }; S.fresh(); return S;
 }
 
@@ -172,8 +173,8 @@ export function lamps(G, { n = 10, gap = 4.6 } = {}) {
   const base = hall(G, { len: n * gap, end: 'door', mouth: 'door', tubes: 0, seed: 31, shoes: 'in', things: false }); const { items, walls, ports, env, sound } = base; const box = mesh(); box.box('iron', 0, 2.47, 0, 0.2, 0.06, 1.3, { sh: 1.5, faces: 'nsewb' }); const b0 = G.mesh(box); const on = mesh(); on.tube('glow', 0, 2.425, 0, 0.022, 1.16, { axis: 'z', seg: 6 }); const o0 = G.mesh(on);
   const at = Array.from({ length: n }, (_, i) => -(i + 0.5) * gap); const glow = at.map((z) => ({ ...o0, m: mat4.at(0, 0, z), on: false })); items.push(...at.map((z) => ({ ...b0, m: mat4.at(0, 0, z) })), ...glow); const lights = at.map((z) => ({ x: 0, y: 2.25, z, i: 0, tube: true, far: 30 }));
   const S = { items, walls, ports, env: { ...env }, sound, lights, hand: 0.08, fresh() { S.back = 0; lights.forEach((l, i) => { l.i = i ? 0 : 1.7; glow[i].on = !i; }); }, step(E) {
-    const { cam } = E; const mine = Math.min(n - 1, Math.max(0, Math.round(-cam.z / gap - 0.5 + 0.12))); S.back = Math.max(S.back, -cam.z); const theirs = S.back > gap * 4.4 && !gentle() ? Math.min(mine - 3, Math.round(S.back / gap - 0.5) - 3) : -1;
-    lights.forEach((l, i) => { const want = i === mine || i === theirs || i === n - 1; if (want === glow[i].on) return; glow[i].on = want; l.i = want ? 1.7 : 0; snd.play('clunk', { v: i === mine ? 0.5 : 0.35, rate: 1.15, pan: panOf(bearing(cam, 0, l.z)), far: i !== mine }); }); } }; S.fresh(); return S;
+    const { cam } = E; const mine = Math.min(n - 1, Math.max(0, Math.round(-cam.z / gap - 0.5 + 0.12))); S.back = Math.max(S.back, -cam.z); const theirs = S.back > gap * 4.4 && S.odd && !gentle() ? Math.min(mine - 3, Math.round(S.back / gap - 0.5) - 3) : -1;
+    S.theirs = theirs > 0 ? at[theirs] : null; lights.forEach((l, i) => { const want = i === mine || i === theirs || i === n - 1; if (want === glow[i].on) return; glow[i].on = want; l.i = want ? 1.7 : 0; snd.play('clunk', { v: i === mine ? 0.5 : 0.35, rate: 1.15, pan: panOf(bearing(cam, 0, l.z)), far: i !== mine }); }); } }; S.fresh(); return S;
 }
 
 export function rattle(G, o = {}) {
