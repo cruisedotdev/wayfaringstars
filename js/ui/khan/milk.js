@@ -15,7 +15,7 @@ import { maze } from './maze.js';
 import { dormGate, lane, shopfront, konbini, cornerOf, hums, WRONG } from './street.js';
 import { clamp } from './view.js';
 
-const SAYS = { out: 'It’s five minutes there and five minutes back.', paid: 'There’s nobody here to pay.', second: 'I’ve turned the wrong way.', fourth: 'I live here. I know where I live.' };
+const SAYS = { out: 'It’s five minutes there and five minutes back.', unpaid: 'I haven’t paid for it.', paid: 'There’s nobody here to pay.', second: 'I’ve turned the wrong way.', fourth: 'I live here. I know where I live.' };
 const some = (l) => l[Math.floor(Math.random() * l.length)];
 const LOOPS = (spec) => spec?.loops ?? 2 + Math.floor(Math.random() * 4);
 
@@ -50,14 +50,14 @@ export function milkWidget(io, spec = {}) {
       s.enter = (E2, from) => { enter(E2, from); if (from !== 'out' || s.told || s.links.out?.seg.id !== 'l1') return; s.told = true; run.n += 1; if (run.n === 1) say(E2, 'second', 2.6); else if (run.n === 3 && run.n < loops) say(E2, 'fourth', 2.6); };
       // Once she's gone far enough past the corner that she can't see around it, there's nothing that way.
       s.step = (E2, dt, t) => { step(E2, dt, t); if (s.told && !s.turned && E2.cam.z > -14 && E2.unseen('out')) { s.turned = true; E2.swap(s, 'out', 'l5', 'in'); } }; return s; },
-    kon: (E) => { const s = konbini(E.G, { mode: 'street', state, now, on: (w, E2) => { if (w === 'paid') say(E2, 'paid', 1.6); } }, E); s.next = { in: ['shop', 'shop'] }; return s; },
+    kon: (E) => { const s = konbini(E.G, { mode: 'street', state, now, on: (w, E2, it) => { if (w === 'paid') say(E2, 'paid', 1.6); else if (w === 'taken') E2.carry([it], { at: [0.27, -0.45, -0.68], k: 1.35, ry: -0.35, rx: 0.06 }); else if (w === 'unpaid' && E2.t - (run.asked ?? -99) > 11) { run.asked = E2.t; E2.W.say(SAYS.unpaid); } } }, E); s.next = { in: ['shop', 'shop'] }; return s; },
   };
   const M = { label: 'It’s three in the morning, and it’s warm, and all the houses are dark except for one.', start: 'dorm', speed: 1.85, segs, all: ['l1', 'l2', 'l3', 'l4', 'shop', 'kon', 'l5', 'l1', 'l2', 'l3', 'l4', 'shop', 'kon', 'dorm'], from: { x: -7.6, z: -6.2, yaw: Math.PI / 2 },
     begin(E) { drone.set(null, 2); bed = snd.loop('night', { v: 0.0001 }); hum = snd.loop('vend', { v: 0.0001 }); E.V.onEnd(() => { bed?.stop(0.8); hum?.stop(0.4); }); spec.test?.({ E, run, state, loops }); },
     step(E, dt) {
       if (window.WFS?.test && window.WFS.walk) window.WFS.walk.milk ||= { run, state, loops };
       // The night's as quiet as it can be. It's quieter in the shop, and the last time that she walks home it goes away altogether.
-      const inside = E.cur.id === 'kon'; out += ((inside ? 0.12 : 1) - out) * (1 - Math.exp(-dt * 4)); if (run.last) level = Math.max(0, level - dt / 20); else level = Math.min(1, level + dt / 3); bed?.set({ v: Math.max(0.0001, 0.2 * out * level) });
+      const inside = E.cur.id === 'kon'; for (const it of E.carried || []) { const to = inside ? 1 : 0.5; const k = (it.tint?.[0] ?? 1); const v = k + (to - k) * (1 - Math.exp(-dt * 3)); it.tint = [v, v, v]; } // it's as bright as where she is out += ((inside ? 0.12 : 1) - out) * (1 - Math.exp(-dt * 4)); if (run.last) level = Math.max(0, level - dt / 20); else level = Math.min(1, level + dt / 3); bed?.set({ v: Math.max(0.0001, 0.2 * out * level) });
       const q = hums(E); hum?.set({ v: q ? Math.max(0.0001, 0.42 / (1 + (q.d / 2.2) ** 2) * out) : 0.0001, pan: clamp(q?.pan || 0, -0.8, 0.8) });
       if (run.late && (run.late.t -= dt) <= 0) { const { k } = run.late; run.late = 0; E.W.say(SAYS[k]); }
     } };

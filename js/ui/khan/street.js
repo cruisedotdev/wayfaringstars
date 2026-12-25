@@ -508,7 +508,7 @@ function shopInside(G, hallway) {
     return { main: G.mesh(m), some: G.mesh(g0), rest: G.mesh(g1), mags: mags.map((n) => G.mesh(n)), door: G.mesh(door), one: G.mesh(one), coins: G.mesh(coins), shine: G.mesh(shine) };
   });
 }
-// o.state: { milk, paid }, which is kept by whoever's asked for it, so that her money's still there the next time. o.on('milk' | 'paid', E).
+// o.state: { milk, paid }, which is kept by whoever's asked for it, so that her money's still there the next time. o.on('milk' | 'taken' | 'unpaid' | 'paid', E).
 // In the street, TAKE THE MILK is offered at the fridges and PUT THE MONEY DOWN at the counter, and the door won't let her out until she's paid.
 // In the hallway there's nothing to press. o.odd: once she's more than halfway to the staff door, the front door opens behind her for nobody.
 export function konbini(G, o = {}, E) {
@@ -530,11 +530,13 @@ export function konbini(G, o = {}, E) {
   S.look = () => (hallway ? null : !state.milk ? [SHOP.milk, -D] : !state.paid ? SHOP.tray : null);
   S.step = (E2, dt) => {
     const { cam } = E2; const a = local(cam); hum ||= snd.loop('fridge', { v: 0 }); { const x = clamp(a.x, -3.3, 1.25); const q = join(T, { x, z: -D, ry: 0 }); const d = dist(cam, q.x, q.z); hum?.set?.({ v: clamp(0.55 / (0.7 + d * 0.45), 0.05, 0.5), pan: panOf(bearing(cam, q.x, q.z)) * 0.7 }); }
-    if (S.ajar) { S.ajar += dt; const u = S.ajar; S.k = u < 0.5 ? ease(u / 0.5) : u < 1.15 ? 1 : 1 - ease(clamp((u - 1.15) / 0.55, 0, 1)); swing(S.k); if (u > 0.62 && milk.on) { milk.on = false; } if (u > 1.7) { S.ajar = 0; S.k = 0; swing(0); } }
+    if (S.ajar) { S.ajar += dt; const u = S.ajar; S.k = u < 0.5 ? ease(u / 0.5) : u < 1.15 ? 1 : 1 - ease(clamp((u - 1.15) / 0.55, 0, 1)); swing(S.k); if (u > 0.62 && milk.on) { milk.on = false; o.on?.('taken', E2, milk); } if (u > 1.7) { S.ajar = 0; S.k = 0; swing(0); } }
     if (hallway) { if (odd && !done && a.z < -3.1 && behind(E2, ...((q) => [q.x, q.z])(join(T, { x: FRONT.door, z: 0, ry: 0 })), 0.3)) { done = true; D0.set(E2, true, Math.hypot(a.x - FRONT.door, a.z), panOf(D0.bear(E2)), 'nobody'); D0.wait = 3; } D0.tend(E2, dt, 99, 99); return; }
     S.links.in?.seg.front?.tend(E2, dt, a.x, a.z, !!state.paid);
+    // She's at the door with the milk, and it doesn't open, because she hasn't paid.
+    if (state.milk && !state.paid && Math.abs(a.x - FRONT.door) < 1.5 && a.z > -1.5) o.on?.('unpaid', E2);
     // The milk, and then the money. After that there's nothing to press in here.
-    const near = (x, z, d) => dist(cam, x, z) < d && Math.abs(bearing(cam, x, z)) < 0.95; if (!state.milk && near(SHOP.milk, -D, 1.35)) E2.offer('TAKE THE MILK', () => { if (state.milk) return; state.milk = true; E2.offer(null); S.ajar = 0.001; snd.play('fridgedoor', { v: 0.8 }); o.on?.('milk', E2); }); else if (state.milk && !state.paid && !S.ajar && near(SHOP.tray[0], SHOP.tray[1], 1.3)) E2.offer('PUT THE MONEY DOWN', () => { if (state.paid) return; state.paid = true; E2.offer(null); coins.on = true; snd.play('coins', { v: 0.8, pan: 0.1 }); o.on?.('paid', E2); }); else E2.offer(null);
+    const near = (x, z, d) => dist(cam, x, z) < d && Math.abs(bearing(cam, x, z)) < 0.95; if (!state.milk && near(SHOP.milk, -D, 1.35)) E2.offer('TAKE THE MILK', () => { if (state.milk) return; state.milk = true; E2.offer(null); S.ajar = 0.001; snd.play('fridgedoor', { v: 0.8 }); o.on?.('milk', E2); }); else if (state.milk && !state.paid && !S.ajar && dist(cam, ...SHOP.tray) < 1.9 && Math.abs(bearing(cam, ...SHOP.tray)) < 1.2) E2.offer('PUT THE MONEY DOWN', () => { if (state.paid) return; state.paid = true; E2.offer(null); coins.on = true; snd.play('coins', { v: 0.8, pan: 0.1 }); o.on?.('paid', E2); }); else E2.offer(null);
   };
   S.enter = (E2) => { if (!S.ended) { S.ended = true; E2.V.onEnd(stop); } }; S.leave = (E2) => { stop(); E2?.offer?.(null); }; S.gone = stop; S.fresh(null); return S;
 }
