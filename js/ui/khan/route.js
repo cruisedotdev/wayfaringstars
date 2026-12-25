@@ -18,14 +18,14 @@ const SCHOOL = new Set(['passage', 'classroom', 'nurse', 'science', 'music', 'li
 const EITHER = new Set([...SCHOOL, 'hall', 'wash', 'twin', 'sheets', 'chairs', 'rattle', 'racket', 'job']);
 export const OUTSIDE = new Set(['greenhouse', 'yard', 'roof', 'arcade', 'openHall', 'out', 'grandstand']);
 // About how many seconds somebody's in one of them.
-export const SECS = { start: 11, phone: 37, off: 9, hall: 6, line: 11, change: 17, wash: 8, low: 9, away: 13, rattle: 11, own: 7, over: 11, turn: 18, flight: 4.2, passage: 12, classroom: 9, nurse: 9, science: 9, music: 9, library: 9, lockers: 11, gym: 13, chairs: 7, twin: 12, sheets: 13, greenhouse: 11, yard: 14, roof: 13, arcade: 13, openHall: 12, pool: 14, lamps: 27, vast: 22, elevator: 26, laundry: 9, bathhouse: 13, staffroom: 9, grandstand: 24, konbini: 14, den: 24, gates: 9, racket: 62, keepshut: 48, hold: 36, job: 24, count: 9, asking: 12, carry: 48, home: 10, past: 11, crowd: 10, out: 19, burnt: 11 };
+export const SECS = { start: 11, phone: 37, off: 9, hall: 6, line: 11, change: 17, wash: 8, low: 9, away: 13, rattle: 11, own: 7, over: 11, turn: 18, flight: 4.2, passage: 12, classroom: 9, nurse: 9, science: 9, music: 9, library: 9, lockers: 11, gym: 13, chairs: 7, twin: 12, sheets: 13, greenhouse: 11, yard: 14, roof: 13, arcade: 13, openHall: 12, pool: 14, lamps: 27, vast: 22, elevator: 26, laundry: 9, bathhouse: 13, staffroom: 9, grandstand: 24, konbini: 14, den: 24, gates: 9, racket: 62, keepshut: 48, hold: 36, job: 24, count: 9, asking: 12, carry: 105, home: 10, past: 11, crowd: 10, out: 19, burnt: 11 };
 // What's enough by itself, so there's never one of these right after another one.
 const HARD = new Set(['racket', 'keepshut', 'hold', 'job', 'carry', 'count', 'phone', 'gates']);
 
 export function route(rand = Math.random, { heat = null, who: only, cut: wake = null, secs = null } = {}) {
   const int = (a, b) => a + Math.floor(rand() * (b - a + 1)); const one = (l) => l[Math.floor(rand() * l.length)]; const half = () => rand() < 0.5;
   const some = (n, l) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q.slice(0, n); };
-  const hot = heat ?? rand(); const long = secs ?? 285 + rand() * 235; const nodes = []; let area = 'dorm'; let sum = 0;
+  const hot = heat ?? rand(); let long = secs ?? 285 + rand() * 235; const nodes = []; let area = 'dorm'; let sum = 0;
   const add = (kind, o = {}) => { const n = { kind, o, area, id: `${kind}${nodes.length}`, way: o.way || 'out', odd: false }; nodes.push(n); if (!o.alt) sum += (SECS[kind] || 9) + (kind === 'gates' ? o.n * 0.75 : 0) - (o.small ? 4 : 0) + (kind === 'hall' && o.len > 8 ? 1.5 : 0); return n; };
 
   // ── corridors with nothing much in them ──
@@ -47,7 +47,7 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
     passage: () => add('passage', { len: int(12, 19), lit: one([[1, 0, 0], [1, 0, 1], [0, 1, 0]]), sink: half(), seed: int(1, 90) }),
     classroom: () => add('classroom', { what: lessons.pop() || 'none', flip: half(), seed: int(1, 90) }),
     phone: () => { const way = one(['left', 'right']); add('phone', { way, mouth: 'door' }); add('off', { mouth: 'open' }); },
-    count: () => { add('count', {}); add('asking', {}); add('count', { again: true }); }, job: () => add('job', { what: things.pop() || 'sink' }), carry: () => add('carry', { n: int(1, 2) }), keepshut: () => add('keepshut', { again: Math.round(3 + hot * 5) }), racket: () => add('racket', { most: Math.round(8 + hot * 6) }), hold: () => add('hold', { seed: int(1, 90) }),
+    count: () => { add('count', {}); add('asking', {}); add('count', { again: true }); }, job: () => add('job', { what: things.pop() || 'sink' }), carry: () => add('carry', { seed: int(1, 9999) }), keepshut: () => add('keepshut', { again: Math.round(3 + hot * 5) }), racket: () => add('racket', { most: Math.round(8 + hot * 6) }), hold: () => add('hold', { seed: int(1, 90) }),
   };
   const SEEDED = new Set(['greenhouse', 'yard', 'roof', 'arcade', 'openHall', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini', 'elevator', 'den']);
   const put = (...l) => { for (const k of l) if (GROUPS[k]) GROUPS[k](); else add(k, SEEDED.has(k) ? { seed: int(1, 400), ...(k === 'konbini' ? { mode: 'hall' } : {}) } : {}); };
@@ -60,7 +60,8 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
     school: some(9, ['classroom', 'nurse', 'science', 'music', 'library', 'lockers', 'gym', 'chairs', 'classroom']),
     outside: some(5, ['greenhouse', 'yard', 'roof', 'arcade', 'openHall']), big: some(5, ['pool', 'lamps', 'vast', 'turn', 'sheets']), building: some(5, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'downs']), away: some(2, ['grandstand', 'konbini']),
   };
-  const last = 62; const strain = some(6, ['racket', 'keepshut', 'hold', 'job', 'count', 'carry']); const much = Math.round(hot * 4.4 + rand() * 0.8); const hard = strain.slice(0, much); if (hot > 0.72 && !hard.includes('job')) hard.push('job'); const doors = hot < 0.2 ? int(0, 1) : int(1, 3); for (let i = 0; i < doors; i++) hard.push('gates'); if (rand() < 0.5) hard.push('den'); const due = some(hard.length, hard); const extra = due.reduce((s, k) => s + (SECS[k] || 9) + (k === 'count' ? 21 : k === 'gates' ? 9 : 0), 0); const every = Math.max(1, (long - last - extra) / (due.length + 1));
+  const last = 62; const strain = some(6, ['racket', 'keepshut', 'hold', 'job', 'count', 'carry']); const much = Math.round(hot * 4.4 + rand() * 0.8); const hard = strain.slice(0, much); if (hard.includes('carry') && secs == null) long += 70; // the one with the lamp's a long one, and the rest of it isn't any shorter for that
+  if (hot > 0.72 && !hard.includes('job')) hard.push('job'); const doors = hot < 0.2 ? int(0, 1) : int(1, 3); for (let i = 0; i < doors; i++) hard.push('gates'); if (rand() < 0.5) hard.push('den'); const due = some(hard.length, hard); const extra = due.reduce((s, k) => s + (SECS[k] || 9) + (k === 'count' ? 21 : k === 'gates' ? 9 : 0), 0); const every = Math.max(1, (long - last - extra) / (due.length + 1));
   add('start', { way: one(['left', 'right']) }); add('hall', plain(int(6, 10), { mouth: 'open' })); let next = every * (0.55 + rand() * 0.6); let called = false; let prev = 'dorm'; let was = null; let dry = 0;
   while (sum < long - last && dry < 40) {
     // The telephone's always on the way somewhere, in the first half.

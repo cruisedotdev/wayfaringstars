@@ -61,3 +61,36 @@ Soup played the tenth pass and sent this back on December 24, 2026. This doc win
 **The milk**
 - She says that she hasn't paid whenever she comes back to the door with it, but not more than once every eleven seconds.
 - You can put the money down from a bit farther away than before.
+
+**The racecourse** (`js/ui/khan/late.js`, and the new rooms are in `officials.js` and `under.js`)
+- She always starts in her changing room, turns left and goes up the ramp, since that's what she whispers. After that it's different every run: 12 to 16 places, and something with a corner in it between a lot of them.
+- It's about three and a half minutes if you walk the whole time and don't look around much.
+- About four runs in ten have one long place, either the hall where they sell the tickets or one long tunnel, and never both.
+- One or two of the big things are wrong per run, sometimes all three (the crowd stops, a room comes back, it gets lower), and then two or three small ones, like the scale or the umbrella.
+- The room that comes back is always the weighing room, the nap room, the room of screens or the finish photo room. She comes in where she went out of it, the lights are off, the clock says that it's the evening, and somebody's cleaned up.
+- When the ceiling gets lower it's four corridors in a row. She ducks by herself, and the last one's as high as it ought to be.
+- Her number's 10. It's a cloth on a string, and it's hanging on the inside of a door. She has to take it off before the door opens.
+- The crowd gets louder for about six seconds before they stop, because it's less noticeable when they're quiet. It never happens in the last tunnel.
+- When she comes out on the track everything stops at once, and it takes two seconds until she can see. You can walk around out there, and it cuts after about seven seconds, or later if you stay in the tunnel. The tunnel's dark behind her.
+- Nothing tells her that she's late, the same as before. The race after it is still an ordinary one.
+- The version in words has the new rooms, the crowd, the room that comes back and the new ending.
+
+**The lamp** (`js/ui/khan/lamp.js`)
+- It's one long stretch with 4 to 6 doors, and it's put together again every run. About 100 seconds if you look around a little. The rest of the hallway sequence isn't any shorter because of it.
+- Some doors take both hands, so she puts the lamp down next to her, holds the door handle until it opens, and turns around for it. Some are open a crack and she pushes them with the lamp in her hand, and some are already open.
+- The lamp stays where she put it. A door never shuts behind her while the lamp's on the other side of it, except on the dark runs, so she can always go back for it. She can go on without it too, and then all she sees is what she could touch.
+- Two or three odd things per run. The light reaching less far is about 40% by the last door.
+- About four runs in ten end in the dark. The next to last door shuts with the lamp behind it, she takes one step that you don't control, and then it's along the wall to the line of light under the last one.
+- She breathes out loud once, quietly, the first time that she walks away from the lamp.
+- With less motion on, the flame doesn't flicker.
+
+## 5. What hasn't been checked
+- Nobody's heard any of it. The sounds are in the right places and at the right times, but how loud they are next to each other is a guess, most of all the crowd stopping, the building's hum stopping, and how quiet the track is.
+- How fast it runs on a slower computer. The space under the seats and the track draw the most.
+- Both of them were walked from one end to the other by a script with real key presses, over and over, but not by a person. So how long they take is an estimate.
+
+## 6. Where to start
+- `28-horror-night-01`, `-02`, `-03` and `-08`: the four tapes
+- `28-horror-night-11`: race day
+- `35-horror-hallway`: the hallway. The lamp isn't in every run, so load it again if it doesn't come up
+- `34-horror-milk`: the milk

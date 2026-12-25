@@ -19,7 +19,8 @@ import { passage, classroom, nurse, science, music, library, lockers, gym } from
 import { greenhouse, yard, roof, arcade, openHall } from './grounds.js';
 import { elevator, brickEnd, laundry, bathhouse, staffroom, grandstand, den } from './annex.js';
 import { konbini } from './street.js';
-import { gates, racket, keepshut, hold, job, count, asking, carry } from './strain.js';
+import { gates, racket, keepshut, hold, job, count, asking } from './strain.js';
+import { carry } from './lamp.js';
 import { overlay, ORDERS, selfList, isCalm } from './nerves.js';
 import { route } from './route.js';
 import { dread } from './dread.js';
@@ -116,7 +117,7 @@ export function doorsWidget(io, spec) {
     greenhouse: (E, n) => greenhouse(E.G, n.o), yard: (E, n) => yard(E.G, n.o), roof: (E, n) => roof(E.G, n.o), arcade: (E, n) => arcade(E.G, n.o), openHall: (E, n) => openHall(E.G, n.o),
     // The tenth pass's.
     elevator: (E, n) => elevator(E.G, { ...n.o, odd: n.odd, to: after(n) }, E), laundry: (E, n) => laundry(E.G, { ...n.o, odd: n.odd }, E), bathhouse: (E, n) => bathhouse(E.G, { ...n.o, odd: n.odd }, E), staffroom: (E, n) => staffroom(E.G, { ...n.o, odd: n.odd }, E), grandstand: (E, n) => grandstand(E.G, { ...n.o, odd: n.odd }, E), den: (E, n) => den(E.G, { ...n.o }, E), konbini: (E, n) => konbini(E.G, { ...n.o, odd: n.odd }, E),
-    gates: (E, n) => gates(E.G, n.o), racket: (E, n) => racket(E.G, n.o), carry: (E, n) => carry(E.G, { ...n.o, odd: plan.heat > 0.3 || n.odd }), hold: (E, n) => hold(E.G, n.o), asking: (E, n) => asking(E.G, n.o), count: (E, n) => count(E.G, n.o),
+    gates: (E, n) => gates(E.G, n.o), racket: (E, n) => racket(E.G, n.o), carry: (E, n) => carry(E.G, n.o, E), hold: (E, n) => hold(E.G, n.o), asking: (E, n) => asking(E.G, n.o), count: (E, n) => count(E.G, n.o),
     keepshut: (E, n) => more(keepshut(E.G, n.o), { enter(_, w) { if (w === 'in') say(E, 'shut'); } }), job: (E, n) => more(job(E.G, { ...n.o, odd: n.odd || Math.random() < 0.3 }), { enter(_, w) { if (w === 'in') say(E, n.o.what === 'dial' ? 'dial' : 'sink'); } }),
     // The one that she started in, and she walks down it to her own door. The first time it's her room, and she goes to bed (horror/act2.js).
     home: (E) => more(hall(E.G, { len: 14.5, end: 'door', mouth: 'door', shoes: 'out', lit: [1, 1, 1], board: -5.2, flip: true }), { quiet: true, enter(_, w) { if (w === 'in' && !plan.cut) say(E, 'home'); } }),
@@ -223,6 +224,7 @@ const T = {
   grandstand: { say: ['You open the door, and you’re in the grandstand. There are nine thousand seats, and you’re the only one here.'], go: 'WALK ALONG THE ROW', on: 'seat' },
   konbini: { say: ['It’s a konbini. The lights are on, and the shelves are full, and there’s nobody at the register.'], go: 'GO OUT THROUGH THE BACK', on: 'shopdoor' },
   den: { say: ['There’s a small room with a stove in it, and a kettle on the stove, and a low table with a quilt around it. It’s warm. Nothing’s the matter with it.'], go: 'KEEP GOING', no: ['SIT DOWN', 'You sit down for a bit. Nothing happens.'], on: 'kettle' },
+  carry: { say: ['There isn’t a light on in here. There’s a lamp on the floor, and you take it with you. Some of the doors take both hands, so you put it down, and you open the door, and then you go back for it.'], go: 'KEEP GOING', no: ['LEAVE IT THERE', 'You open the next door without it, and you can’t see the other side of the room. You go back and get it.'], on: 'lid' },
   // What doesn't leave her alone.
   gates: { say: () => [`There’s a door, and then there’s another one right behind it, and another one. You go through ${NUM[Math.floor(Math.random() * NUM.length)]} of them, and each one shuts behind you a bit sooner than the last.`], go: 'OPEN THE NEXT ONE', on: 'shut' },
   shut: { say: ['There are six doors, and they’re all open. You want them shut. The way out won’t open until they are.'], game: 'shut', go: 'GO OUT' },
@@ -237,7 +239,7 @@ const T = {
 };
 const NUM = ['three', 'five', 'eight', 'eleven', 'fourteen', 'nineteen', 'twenty-two', 'thirty'];
 const some = (n, l) => { const q = [...l]; const o = []; while (o.length < n && q.length) o.push(q.splice(Math.floor(Math.random() * q.length), 1)[0]); return o; };
-const words = () => { const rest = ['hall', 'hall', 'shoes', 'gates', ...some(4, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(3, ['room', 'scrape', 'nurse', 'music', 'gym', 'passage']), ...some(2, ['greenhouse', 'yard', 'roof']), ...some(2, ['pool', 'lamps', 'vast']), ...some(3, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); mid.splice(2 + Math.floor(Math.random() * 4), 0, 'phone', 'off'); return ['start', ...mid, 'home', 'lefts', 'crowd', 'out', 'burnt']; };
+const words = () => { const rest = ['hall', 'hall', 'shoes', 'gates', ...some(4, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(3, ['room', 'scrape', 'nurse', 'music', 'gym', 'passage']), ...some(2, ['greenhouse', 'yard', 'roof']), ...some(2, ['pool', 'lamps', 'vast', 'carry']), ...some(3, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); mid.splice(2 + Math.floor(Math.random() * 4), 0, 'phone', 'off'); return ['start', ...mid, 'home', 'lefts', 'crowd', 'out', 'burnt']; };
 
 export function doorsText(io, spec = {}) {
   return new Promise((resolve) => {
