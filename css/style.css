@@ -1042,6 +1042,21 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 /* The corners are dark. */
 .tape-pic::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 58%, #000a 100%); }
 .tape-as.start { width: auto; grid-auto-flow: column; }
+/* The same thing on the television in a room (js/ui/khan/tapenight.js). It's laid over the glass, and the answers are on the player's own screen. */
+.kh-w.tape.tn-tv { inset: auto; left: 0; top: 0; width: 800px; height: 640px; transform-origin: 0 0; pointer-events: none; background: none; z-index: 2; }
+.tn-tv .tape-screen { width: 100%; height: 100%; }
+.tn-tv .tape-t { font-size: max(21px, 3.7cqw); }
+.tn-tv .tape-card { font-size: max(28px, 6.4cqw); }
+.tn-tv .tape-card.small { font-size: max(24px, 4.6cqw); }
+.tn-tv .tape-sub { font-size: max(19px, 3cqw); }
+.tn-asks { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: min(620px, calc(100% - 32px)); display: grid; gap: 7px; z-index: 6; }
+.tn-asks[hidden] { display: none; }
+.tn-asks .tape-a { color: #bdbdbd; background: #000; border-color: #4a4a4a; }
+.tn-asks .tape-a.sel { color: #000; background: #e8e8e8; border-color: #e8e8e8; }
+.tn-asks .tape-time { width: 100%; }
+.tn-how { font-family: var(--pixel); font-size: 17px; color: #8a8a8a; background: #000; justify-self: center; padding: 0 8px; }
+.tn-down .k3-pad, .tn-down .k3-keys { display: none; }
+@media (pointer: coarse) { .tn-how { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tape-screen.off::before, .kh-pen { animation: none; } }
 /* A title screen doesn't have a top bar, so this one looks like it hasn't. It's still there, and it still works. */
 #frame:has(.kh-w.falsetitle) #topbar { opacity: 0; transition: opacity .2s; }

@@ -32,6 +32,7 @@ import { morningWidget, normalRace } from './double.js';
 import { milkWidget, milkText } from './milk.js';
 import { lateWidget, lateText } from './late.js';
 import { fetchWidget, fetchText } from './fetch.js';
+import { tapeNightWidget } from './tapenight.js';
 import { rowWidget, rowText } from './row.js';
 import { page } from './page.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
@@ -292,9 +293,11 @@ function roomText(io, spec) {
     root.append(win(spec.room === 'kitchen' ? 'THE KITCHEN' : spec.room === 'av' ? 'THE A/V ROOM' : 'ROOM 214', [out, h('div.kh-names', Object.entries(spec.sees || {}).map(([k, t]) => btn(words[k] || k, () => { clear(out); out.append(h('p', t)); }))), h('div.actions', go)]));
   });
 }
+// A night with a tape, in words: the corridor, the room, and then the tape on the whole screen.
+const tapeNightText = async (io, spec) => { await fetchText(io, spec); await roomText(io, { ...spec, room: spec.more ? 'av' : spec.room, inIt: spec.more, label: `TRACEN ACADEMY · STUDENT SAFETY · TRAINING TAPE ${spec.no}` }); return tapeWidget(io, { ...spec, on: null }); };
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
 export const HORROR_WIDGETS = {
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), fetch: flat(fetchWidget, fetchText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), fetch: flat(fetchWidget, fetchText), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
   village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
 };

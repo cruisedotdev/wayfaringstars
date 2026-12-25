@@ -3,6 +3,7 @@
 // while the tab's hidden or a window's open. If you left the tab, it goes back a little and says so.
 //
 //   tapeWidget(io, { no, title, pages, seen, bot }) → { right, asked, late, backs }
+//     on: { root, asks, page(i) }: it plays in root, on a television in a room, and the answers go in asks, on the player's own screen (tapenight.js)
 //   voice.play(id) → seconds      one recorded line, anywhere (night 4 uses it)
 import { h, clear, btn, modalOpen } from '../dom.js';
 import { sfx } from '../sfx.js';
@@ -168,7 +169,7 @@ const PLACES = [{ rate: 1, sag: 0, secs: 6.2, v: 0.5 }, { rate: 0.9, sag: 0.04, 
 voice.jingle = (n = 1, more = {}) => jingle({ ...PLACES[Math.max(0, Math.min(PLACES.length, n) - 1)], small: true, ...more });
 
 export async function tapeWidget(io, spec) {
-  const root = stage(io, 'tape');
+  const on = spec.on || null; const root = on ? on.root : stage(io, 'tape');
   const seen = spec.seen ?? seenBefore(spec.no, io.game?.state.seed ?? 0);
   const screen = h('div.tape-screen');
   const pic = h('div.tape-pic');
@@ -233,7 +234,7 @@ export async function tapeWidget(io, spec) {
     const onKey = (e) => { if (modalOpen() || e.repeat || !['1', '2'].includes(e.key)) return; e.preventDefault(); list[e.key - 1].click(); };
     document.addEventListener('keydown', onKey);
     const fill = h('i'); const bar = h('div.tape-time', { 'aria-hidden': 'true' }, fill);
-    words.append(h('div.tape-t', LINES[p.v].t), h('div.tape-as', list), bar); heard(p.v);
+    if (on) { words.append(h('div.tape-t', LINES[p.v].t)); on.asks.show(list, bar); } else words.append(h('div.tape-t', LINES[p.v].t), h('div.tape-as', list), bar); heard(p.v);
     const done = () => got != null;
     const began = performance.now();
     for (const [i, id] of [p.v, p.a, p.b].entries()) {
@@ -245,7 +246,7 @@ export async function tapeWidget(io, spec) {
     const secs = SECS * (gentle() ? 3 : 1);
     let t = 0;
     while (!done() && t < secs && alive()) { await wait(0.1, done); t += 0.1; fill.style.width = `${Math.min(100, (t / secs) * 100)}%`; if (t > secs - 4 && Math.round(t * 10) % 10 === 0) snd.play('switch', { v: 0.4 }); }
-    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('keydown', onKey); on?.asks.hide();
     voice.stop();
     st.asked += 1;
     st.took = Math.min(60, Math.max(1, Math.round((performance.now() - began) / 1000)));
@@ -255,7 +256,7 @@ export async function tapeWidget(io, spec) {
       // They answer for you, they're pleased about it, and it's the wrong one.
       st.late += 1; st.took = 0;
       const second = p.right === 'a';
-      words.append(h('div.tape-t', LINES[second ? 'late2' : 'late1'].t), h('div.tape-as', h('div.tape-took', LINES[p[second ? 'b' : 'a']].t)));
+      words.append(h('div.tape-t', LINES[second ? 'late2' : 'late1'].t), h('div.tape-as.took', h('div.tape-took', LINES[p[second ? 'b' : 'a']].t)));
       await speak([second ? 'late2' : 'late1']);
       await wait(0.6);
       return;
@@ -302,7 +303,7 @@ export async function tapeWidget(io, spec) {
 
   const all = spec.pages.flatMap((p) => [p.v, p.again, p.a, p.b, p.yes, p.no]).filter(Boolean);
   // The first one's put in by hand, and that's when they can give it the whole screen (Esc always leaves).
-  if (spec.no === 1) {
+  if (spec.no === 1 && !on) {
     state.textContent = 'STOP ■';
     await new Promise((go) => {
       const play = (big) => { off(); full = big; clear(words); go(); };
@@ -312,9 +313,9 @@ export async function tapeWidget(io, spec) {
     });
     state.textContent = 'PLAY ▶';
   }
-  if (full) await outside.fullscreen();
+  if (full && !on) await outside.fullscreen();
   drone.set('tape', 1.5);
-  snd.play('tapeIn');
+  if (!on) snd.play('tapeIn');
   await Promise.race([voice.ready(...all, 'ok', 'w.is'), new Promise((r) => setTimeout(r, 2500))]);
   await wait(0.9);
   // The crest, and the tune that goes with it. Somebody who's seen this tape in another career gets less of it.
@@ -323,7 +324,7 @@ export async function tapeWidget(io, spec) {
   await wait(seen ? Math.min(4, O.secs) : O.secs); voice.stop(); if (O.cut && alive()) { snd.play('switch', { v: 0.5 }); clear(words); await wait(0.5); }
   clear(words);
   for (let i = 0; i < spec.pages.length && alive(); i++) {
-    if (await page(spec.pages[i])) continue;
+    on?.page?.(i); if (await page(spec.pages[i])) continue;
     // Somebody stopped it. A window over the game only pauses it; leaving the tab gets remarked on.
     if (!alive()) break;
     state.textContent = '◀◀ REW';
@@ -343,9 +344,9 @@ export async function tapeWidget(io, spec) {
   film?.stop();
   document.removeEventListener('visibilitychange', onHide);
   voice.stop();
-  if (full) outside.leaveFullscreen();
+  if (full && !on) outside.leaveFullscreen();
   if (alive()) { snd.play('tapeOut'); clear(words); clear(pic); screen.classList.add('off'); await new Promise((r) => setTimeout(r, 700)); }
   io.record({ s: 'sys', t: `TRAINING TAPE ${spec.no} · ${spec.title}` });
-  clear(io.stage);
+  if (!on) clear(io.stage);
   return { right: st.right, asked: st.asked, late: st.late, backs };
 }

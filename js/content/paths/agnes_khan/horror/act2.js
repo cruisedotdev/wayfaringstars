@@ -3,7 +3,7 @@
 // need her for it. Then it's only the corridor.
 import { hor, real } from '../horror_mech.js';
 import { VOICE } from './voices.js';
-import { season, tape, night, fetch, home } from './act1.js';
+import { season, tape, night } from './act1.js';
 import { academy } from './hub.js';
 import { TAPE4 } from './tapes.js';
 
@@ -228,12 +228,7 @@ export const ACT2 = [
     beats: (ctx) => [
       ...night(8, 'Please don’t turn around'),
       { fx: 'hum', bed: 'empty', secs: 6 },
-      'You wake up in Room 214. There’s another tape at the other end of the corridor.',
-      'She only ever made three.',
-      fetch(home(ctx), true),
-      'There isn’t a television in your room any more, so you take it to the A/V room and put it in, and you sit down in front of it.',
-      { widget: 'room', spec: { room: 'av', look: {}, inIt: true, sees: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.', door: 'You could go. You want to see what’s on it.' }, bot: () => null } },
-      tape(4, 'WHO IS THIS FOR?', TAPE4),
+      tape(ctx, { room: 'av' }, 4, 'WHO IS THIS FOR?', TAPE4, { more: true, hint: 'There’s something out there again.', took: 'She only ever made three.', sees: { av: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.' } } }),
       'You get up, and you go and look. There’s nobody in the corridor. Somebody’s left a pen and some paper on the floor outside.',
       'eejee: ..?',
       'They want you to write to your mother.',

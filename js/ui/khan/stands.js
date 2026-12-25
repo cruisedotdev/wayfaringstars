@@ -539,3 +539,5 @@ export function mouth(G, o = {}) {
       if (!white) { white = document.createElement('div'); white.setAttribute('aria-hidden', 'true'); white.style.cssText = 'position:absolute;inset:0;z-index:14;background:#fff;opacity:0;pointer-events:none'; E.root.append(white); } white.style.opacity = String(clamp(this.k, 0, 1)); if (this.k > 0.985) { this.over = 1; white.style.opacity = '1'; E.G.fx.lift = 1; E.end(null, 1200); }
     }, leave(E) { E.G.fx.lift = 1; white?.remove(); white = null; this.k = 0; } }); return S;
 }
+// What the other two files with places under the stands are made out of (officials.js, under.js).
+export { AIR, rnd, block, hazy, grid, nook, SKIN, wall, across, flat, frame, lining, once, lifted, shutDoor, ends, strip, caged, pipe, tray, clockAt, crateAt, carton, thing, bright, put, shadow, from, piece, mat, skylight, cup, jambsAt, suitOf, racer, shutter, materials };
