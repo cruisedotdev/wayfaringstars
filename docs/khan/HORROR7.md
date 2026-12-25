@@ -3,6 +3,8 @@
 Soup's picks of Dec 24 2026, out of the proposals in `research/horror_slow.md`, and the answers to one round of questions.
 Settled: don't re-ask. Where this and the earlier passes disagree, this one wins. `HORROR2.md` §3 (the limits) holds.
 
+**There was an eighth pass after it, `HORROR8.md`, and that one wins over this.**
+
 ## 1. Asked for
 - A minute in her room before every night, with one thing different each time that's never pointed out.
 - The bowl of milk. She fills it, it's empty in the morning, and she's been drinking it herself.
