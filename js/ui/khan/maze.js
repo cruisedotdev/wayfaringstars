@@ -139,10 +139,10 @@ export function maze(io, spec, M) {
 
     V.lost = () => { if (!over) { over = true; W.stop(); resolve(instead()); } }; snd.ready('floor', 'snow', 'switch', 'creak', 'breath');
     const one = E.make(M.start); all.add(one); enter(one, null); while (todo.length) build(); M.begin?.(E);
-    // The rest of them, a few in each frame, and it's black until they're done.
+    // The rest of them, some in each frame, and it's black until they're done.
     const left = [...(M.all || [])]; if (left.length) root.classList.add('k3-black', 'k3-now');
     V.loop((dt, now) => {
-      if (left.length) { const t = performance.now(); while (left.length && performance.now() - t < 14) away(first(left.shift())); if (!left.length) { root.classList.remove('k3-black', 'k3-now'); snd.play('open', { v: 0.5, take: 0 }); } return; }
+      if (left.length) { const t = performance.now(); while (left.length && performance.now() - t < 60) away(first(left.shift())); if (!left.length) { root.classList.remove('k3-black', 'k3-now'); snd.play('open', { v: 0.5, take: 0 }); } return; }
       if (over) { G.frame(scene, now); return; }
       if (E.held) { E.held(dt, now); return; } // somebody else is doing the picture (doors.js)
       E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); const shown = look(); air(dt);

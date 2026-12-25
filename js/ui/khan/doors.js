@@ -117,7 +117,7 @@ export function doorsWidget(io, spec) {
   const segs = { stub: (E) => hall(E.G, { len: 1.3, doors: 0, lit: [0], things: false }) };
   for (const n of nodes) segs[n.id] = (E) => { let s = KIND[n.kind](E, n); s.next = n.kind === 'change' ? {} : n.next; if (n.id === plan.scare && !gentle()) s = trap(E, s); return more(s, { enter(_, from) { if (from === 'in' && n.act === 2 && n.kind !== 'passage') say(E, 'tired'); arrive(E, n, from); } }); };
   const arrive = (E, n, from) => {
-    if (!D) return; D.entered(n, from); if (!E.d.scared || n.act < 4) tone(n.out || n.kind === 'home' || E.d.scared ? null : BED[n.act]);
+    if (!D) return; D.entered(n, from); tone(n.out || n.kind === 'home' || !D.on ? null : BED[n.act]);
     // The bell for the next lesson, and it stops halfway.
     if (n.act === 2 && n.p >= E.d.bell && !E.d.rang) { E.d.rang = true; setTimeout(() => { if (E.V.alive && !E.over) snd.play('chime', { v: 0.75, take: 1, far: 2600 }); }, 3200); }
   };

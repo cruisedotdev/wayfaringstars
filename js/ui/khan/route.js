@@ -38,12 +38,12 @@ export function route(rand = Math.random) {
 
   // ── the dormitory ──
   const turn = one(['left', 'right']); add('start', { way: turn }); add('phone', { way: turn, mouth: 'open' }); add('off', { mouth: 'open' });
-  const first = some(5, ['line', 'nest', 'change', 'wash', 'low', 'away', 'rattle']); const odd = one(['own', 'over']); first.splice(int(1, 4), 0, one(['corner', 'tee'])); first.splice(int(2, 6), 0, odd); put(...first, 'downs');
+  const first = some(6, ['line', 'nest', 'change', 'wash', 'low', 'away', 'rattle']); const odd = one(['own', 'over']); first.splice(int(1, 4), 0, one(['corner', 'tee'])); first.splice(int(2, 6), 0, odd); put(...first, 'downs');
   // ── the school ──
   act = 2; const lessons = some(4, ['scrape', 'up', 'them', 'drawn']); const room = (k) => add(k, k === 'classroom' ? { what: lessons.pop(), flip: half(), seed: int(1, 90) } : {}); const passage = () => add('passage', { len: int(14, 19), lit: one([[1, 0, 0], [1, 0, 1], [0, 1, 0]]), sink: true, seed: int(1, 90) });
-  const rooms = some(5, ['classroom', 'nurse', ...some(2, ['science', 'music', 'library', 'lockers', 'gym']), one(['chairs', 'twin', 'sheets'])]); if (half()) rooms.splice(int(1, 5), 0, 'classroom'); const mid = int(2, 3); passage(); rooms.forEach((k, i) => { if (i === mid) passage(); room(k); });
+  const rooms = some(6, ['classroom', 'nurse', ...some(3, ['science', 'music', 'library', 'lockers', 'gym']), one(['chairs', 'twin', 'sheets'])]); if (half()) rooms.splice(int(1, 6), 0, 'classroom'); const mid = int(3, 4); passage(); rooms.forEach((k, i) => { if (i === mid) passage(); room(k); });
   // ── outside, and then not ──
-  act = 3; const outer = some(3, ['greenhouse', ...some(2, ['yard', 'roof', 'arcade', 'openHall'])]); const inner = some(2, ['pool', 'lamps', 'vast', 'turn']); put(outer[0], inner[0], outer[1], inner[1], outer[2], 'corner');
+  act = 3; const outer = some(4, ['greenhouse', ...some(3, ['yard', 'roof', 'arcade', 'openHall'])]); const inner = some(3, ['pool', 'lamps', 'vast', 'turn']); outer.forEach((k, i) => put(k, ...(inner[i] ? [inner[i]] : []))); put('corner');
   // ── back again ──
   act = 4; put('home', 'lefts'); if (odd === 'own' && half()) put('over'); put('past'); add('crowd', { mouth: 'open' }); put('ups', 'out', 'burnt');
 
