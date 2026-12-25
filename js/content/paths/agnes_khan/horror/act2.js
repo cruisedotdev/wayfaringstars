@@ -3,7 +3,7 @@
 // need her for it. Then it's only the corridor.
 import { hor, real } from '../horror_mech.js';
 import { VOICE } from './voices.js';
-import { season, tape, night } from './act1.js';
+import { season, tape, night, fetch, home } from './act1.js';
 import { academy } from './hub.js';
 import { TAPE4 } from './tapes.js';
 
@@ -19,6 +19,16 @@ const prayHub = (g) => ({
 // The seventeen others on the card, and none of them have come.
 const CARD = ['ladypastel', 'trotstar', 'rosebud', 'sunrise', 'luft', 'flight', 'flora', 'caviar', 'konig', 'manowar', 'venus', 'reddesire', 'zange'];
 const FILL = ['Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan'];
+
+// The eleventh night: in some of them she gets back to bed, and it's morning, and it's a normal one (ui/khan/double.js). One of
+// the buttons is a door, and she's still in there. What she did in the corridor is kept for the last night.
+const keep = (c, res) => { if (res?.mem) hor(c.game).mem = { ...hor(c.game).mem, ...res.mem }; };
+const again = (res) => [
+  { fx: 'silence' }, { fx: 'horror', on: false }, { fx: 'tab' },
+  { widget: 'morning', spec: { turns: 1, bot: () => null } },
+  { fx: 'horror', on: true }, { fx: 'wrong', n: 11 }, { fx: 'lost', n: 11 }, { fx: 'tab' }, { fx: 'silence' },
+  { widget: 'doors', spec: { ...res, bot: () => null }, done: (c, r) => { keep(c, r); return null; } },
+];
 
 export const ACT2 = [
   {
@@ -108,13 +118,13 @@ export const ACT2 = [
           bot: (r) => { const x = r(); return x < 0.3 ? { looks: 4, waits: 0, met: true } : { looks: Math.floor(r() * 3), waits: x < 0.65 ? 2 : 0, met: false }; } },
         done: (c, res) => (res?.met ? [
           { fx: 'silence' },
-          'You’re lying on your back in the grass, and you’ve had all the air knocked out of you.',
-          'Somebody’s running. The feet are going away from you, and they go all the way around and past the post, and they don’t slow down once.',
-          '“It’s Agnes Khan!” the speaker says. “It’s Agnes Khan, and she’s all by herself!”',
-          { text: '1st · AGNES KHAN', style: 'sys' },
+          'You go past the post, and you slow down, and you stop. The speaker’s gone off. You can’t hear anybody.',
+          { text: '1st · AGNES KHAN · 2nd · AGNES KHAN', style: 'sys' },
+          'The board says that there was a head in it.',
+          'You stand there with your hands on your knees, and you read it again.',
           { fx: 'clock', now: 'The clock on the board has stopped at {t}. That’s the time right now.', alt: 'The clock on the board has stopped.', wait: true },
-          'You lie there until you can breathe again, and then you walk back.',
-          'Your silks are on their hanger in the changing room, ironed, with the number 1 on them. You’re wearing what you sleep in, and there’s grass all down the back of it.',
+          'Your silks are on their hanger in the changing room, ironed, with the number 1 on them. You’re wearing what you sleep in.',
+          'There’s something on one of the other hangers now, too. It’s another set of the same silks, and they’re soaked through.',
         ] : [
           { fx: 'silence' },
           'You go past the post, and the grandstand’s all lit up, and there isn’t anybody in it.',
@@ -215,11 +225,13 @@ export const ACT2 = [
 
   {
     id: 'khan.hor.n8', title: 'THE EIGHTH NIGHT', sub: 'Tracen Academy', card: true,
-    beats: () => [
+    beats: (ctx) => [
       ...night(8, 'Please don’t turn around'),
       { fx: 'hum', bed: 'empty', secs: 6 },
-      'You wake up in the A/V room. You’re sitting on a chair in front of a television, and there’s already a tape in it.',
+      'You wake up in Room 214. There’s another tape at the other end of the corridor.',
       'She only ever made three.',
+      fetch(home(ctx), true),
+      'There isn’t a television in your room any more, so you take it to the A/V room and put it in, and you sit down in front of it.',
       { widget: 'room', spec: { room: 'av', look: {}, inIt: true, sees: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.', door: 'You could go. You want to see what’s on it.' }, bot: () => null } },
       tape(4, 'WHO IS THIS FOR?', TAPE4),
       'You get up, and you go and look. There’s nobody in the corridor. Somebody’s left a pen and some paper on the floor outside.',
@@ -352,7 +364,7 @@ export const ACT2 = [
       'You’re going to go and tell the caretaker that it’s snowing in your room. You’re quite angry about it. You’ve worked out what you’re going to say to him.',
       'You’ve got your hand on the door before you remember that he’s gone, too.',
       'You go out and look for him all the same. You don’t want to be in there with it.',
-      { widget: 'doors', spec: { bot: () => null } },
+      { widget: 'doors', spec: { bot: () => null }, done: (c, res) => { keep(c, res); return res?.part ? again(res) : null; } },
       { fx: 'silence' },
       'You put your hand flat on the door. The wood’s warm.',
       'eejee: ..!',

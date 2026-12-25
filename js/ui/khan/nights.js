@@ -10,7 +10,6 @@ import { outside } from './outside.js';
 import { wrong } from './wrong.js';
 import { picture } from './picture.js';
 import { still } from './shimmer.js';
-import { virus, TRACK } from './virus.js';
 import { SLOTS } from '../store.js';
 
 const gentle = () => document.body.classList.contains('gentle');
@@ -114,7 +113,7 @@ export async function raceWidget(io, spec) {
   };
   draw();
   // Your own feet, and from the backstretch, hers.
-  let t = 0; let pace = 1; let mute = false;
+  let t = 0; let pace = 1; let mute = false; let alone = false;
   const run = setInterval(() => {
     if (!root.isConnected) { clearInterval(run); return; }
     if (document.hidden || modalOpen() || !at) return;
@@ -136,7 +135,7 @@ export async function raceWidget(io, spec) {
     clear(ctrl).append(h('div.dim', 'Running…'));
     if (i === 2) { behind = true; gap = 14; }
     draw();
-    for (const l of spec.calls[i]) { say(l); sfx.play('comm'); await sleep(1500); if (!root.isConnected) return { looks, waits }; }
+    if (alone) await sleep(2400); else for (const l of spec.calls[i]) { say(l); sfx.play('comm'); await sleep(1500); if (!root.isConnected) return { looks, waits }; }
     at = i + 1; draw();
     if (i === 4) break;
     // Looking doesn't take up any ground, so she can do it as often as she likes. They're closer every time.
@@ -147,21 +146,15 @@ export async function raceWidget(io, spec) {
       if (go !== 'look') break;
       looks += 1; mute = true; say(LOOKS[looks - 1], 'you'); gap = [9, 4, 1, 0][looks - 1]; draw(); await sleep(2200); mute = false;
       if (looks < 4) continue;
-      // …until she isn't behind you.
-      drone.cut(); mute = true; at = 0; clearInterval(run); const p = picture('behind', 'cover'); p.full(); const frame = document.getElementById('frame') || root;
-      if (gentle() || still()) { clear(root); await sleep(700); const el = h('div.kh-scare', { 'aria-hidden': 'true' }, p.el); frame.append(el); await sleep(1800); el.remove(); await sleep(1100); } else {
-        document.body.classList.add('kw-hang'); const sick = virus(frame); snd.stuck(1.5); sick.first(1.5); await sleep(1500); document.body.classList.remove('kw-hang'); if (!root.isConnected) { sick.stop(); return { looks, waits }; }
-        snd.scream('track'); await sick.spread(TRACK, { source: p.el, hold: 1.6 });
-      }
-      clear(io.stage); io.record({ s: 'sys', t: spec.name });
-      return { looks, waits: 0, met: true };
+      // …until there isn't anybody. It's quiet after that, and the speaker's stopped.
+      drone.cut(); mute = alone = true; behind = false; draw(); await sleep(1600); break;
     }
   }
   clearInterval(run);
   await sleep(900);
   clear(io.stage);
   io.record({ s: 'sys', t: spec.name });
-  return { looks, waits };
+  return { looks, waits: alone ? 0 : waits, met: alone };
 }
 
 // ───────────────────────── night 7: the mirror ─────────────────────────
@@ -302,7 +295,7 @@ export function replayWidget(io, spec) {
       if (ended) return; ended = true;
       clearInterval(iv);
       document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey);
-      ghost.classList.add('gone'); if (took) snd.play('slam', { v: 0.5 });
+      ghost.classList.add('gone'); if (took) snd.play('switch', { v: 0.6 });
       setTimeout(() => { clear(io.stage); resolve({ took }); }, 1300);
     };
     const iv = setInterval(() => {

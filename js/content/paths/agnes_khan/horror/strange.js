@@ -1,6 +1,8 @@
 // Places that make no sense, on their own nights (docs/khan/HORROR7.md, HORROR8.md). Khan's the only one talking in them, in
 // whispers. Before the eighth night it's a bend that doesn't end (ui/khan/bend.js), and before the thirteenth it's a
-// corridor where every door's bigger than the last one (ui/khan/toobig.js). The other three belong to nights of their
+// corridor where every door's bigger than the last one (ui/khan/toobig.js). Before the ninth she goes out for milk
+// (ui/khan/milk.js), and before the eleventh she can't find her way out to the track (ui/khan/late.js). Both of those are only
+// ordinary things that go on for too long, and nobody says anything about it afterwards. The other three belong to nights of their
 // own: the log at the end of the tenth, the wrong doors in the eleventh (act2.js), and the canteen on Wednesday (days.js).
 import { hor } from '../horror_mech.js';
 
@@ -22,6 +24,33 @@ export const STRANGE = [
       'eejee: ..!',
       'player: I went the wrong way. That’s all that I did.',
       'You don’t know how you’d go the wrong way around a circle.',
+    ],
+  },
+  {
+    id: 'khan.hor.milk', title: 'MILK', sub: 'Ten past three', card: true,
+    beats: () => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: 8 }, { fx: 'tab' },
+      { fx: 'silence' },
+      'There isn’t any milk left for the bowl.',
+      'You can’t sleep, so you put your coat on over your pajamas, and you take five hundred yen out of the drawer.',
+      'The konbini’s open all night. It’s only four streets away.',
+      { widget: 'milk', spec: { bot: () => null } },
+      { fx: 'silence' },
+      'You put the carton on the shelf, and you go to bed.',
+    ],
+  },
+  // It's white at the end of the tunnel, and then it's a race, and there's nothing the matter with it (ui/khan/double.js).
+  {
+    id: 'khan.hor.late', title: 'RACE DAY', sub: 'Tokyo Racecourse', card: true,
+    beats: () => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: 10 }, { fx: 'tab' },
+      { fx: 'silence' },
+      'You’re running today. You’ve got your silks on, and you’ve done your shoes up twice.',
+      'Everybody else has gone out already. You only sat down for a minute.',
+      { widget: 'late', spec: { bot: () => null } },
+      { fx: 'horror', on: false }, { fx: 'tab' },
+      { widget: 'anyrace', spec: { bot: () => null } },
+      'You get changed, and you take the train home. Nobody said that you were late.',
     ],
   },
   {

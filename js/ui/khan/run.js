@@ -10,12 +10,10 @@ import { h, clear, sleep, btn } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
 import { snd } from './snd.js';
-import { stage, LOOKS } from './nights.js';
+import { stage } from './nights.js';
 import { still } from './shimmer.js';
 import { mesh, person } from './places.js';
-import { virus, TRACK } from './virus.js';
-import { hang, spotOf } from './walk.js';
-import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, gentle, wrap, clamp, ease, loud } from './view.js';
+import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, wrap, clamp, ease, loud } from './view.js';
 
 // ───────────────────────── the course ─────────────────────────
 // Two straights and two bends, run left-handed. s is how far around it something is, and lat how far out from the middle.
@@ -83,11 +81,11 @@ export function runWidget(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'k3w'); const V = open3d('A racecourse at night, with the lights on and nobody else on it.');
     if (!V) { resolve(instead()); return; }
-    const { G } = V; const calm = still(); const soft = gentle(); const P = track(G); const lane = -HALF + P.stall / 2; const from = onTrack(START - 1.1, lane);
+    const { G } = V; const calm = still(); const P = track(G); const lane = -HALF + P.stall / 2; const from = onTrack(START - 1.1, lane);
     const cam = { x: from.x, y: 1.5, z: from.z, yaw: 0, pitch: 0, roll: 0, fov: 1.15 }; const her = person(G, { w: 0.6, h: 1.72, on: false }); P.items.push(her);
     const scene = { items: P.items, lights: P.lights.slice(0, 5), env: P.env, cam, hand: null }; const S = sayer(); const call = h('div.k3-call.pixel', { 'aria-live': 'polite' });
     let s = START - 1.1; let lat = lane; let head = 0; let v = 0; let t = 0; let off = false; let over = false; let busy = false; let bob = 0; let foot = 0; let gone = 0; let back = 0; let turnTo = false;
-    let looks = 0; let seen = 0; let looking = false; let since = 0; let gap = 34; let behind = false; let beside = false; let slowed = 0; let quiet = 0; let hers = 0; let play = null; let said = 0; let fast = 0; const once = {};
+    let looks = 0; let seen = 0; let looking = false; let since = 0; let gap = 34; let behind = false; let beside = false; let slowed = 0; let quiet = 0; let hers = 0; let play = null; let said = 0; let fast = 0; let alone = false; const once = {};
     const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
     const lookB = btn('LOOK BACK', () => {}, { cls: 'pixel' }); const holdB = (d) => (e) => { e.preventDefault(); back = d; };
     lookB.addEventListener('pointerdown', holdB(1)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) lookB.addEventListener(n, () => { back = 0; });
@@ -96,38 +94,28 @@ export function runWidget(io, spec) {
     document.addEventListener('keyup', up); window.addEventListener('blur', blur); V.onEnd(() => { document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); });
     const keys = keysLine(coarse() ? [['▲', 'run faster'], ['▼', 'slow down'], ['', 'Drag to look around']] : [['W', 'run faster'], ['S', 'slow down'], ['SPACE', 'look back'], ['mouse', 'look']]);
     root.append(V.box, call, S.el, keys, h('div.k3-btns', lookB, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    snd.ready('hoof', ...(soft ? [] : ['scream'])); G.warm(scene); P.open(0); drone.set('empty', 3);
+    snd.ready('hoof'); G.warm(scene); P.open(0); drone.set('empty', 3);
 
     // What the speaker says: a list for each part of the course, one line after the other.
     const lines = []; let nextLine = 0; const comm = (list) => { lines.push(...list); };
     const parts = [[START, 0], [TURN1 + 6, 1], [BACK + 14, 2], [TURN2 + 18, 3], [HOME + 20, 4]]; let part = 0;
     const speak = (now) => { if (!lines.length || now < nextLine) return; const l = lines.shift(); clear(call).append(h('span', l)); call.classList.add('on'); sfx.play('comm'); nextLine = now + clamp(l.length * 62, 2600, 4600); said = now; };
     const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); io.record({ s: 'sys', t: spec.name }); resolve({ looks, waits: beside ? 2 : slowed > 1.5 ? 1 : 0, met: false, ...res }); };
-    const past = async () => { if (busy) return; busy = true; await sleep(2600); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({}); };
+    const past = async () => { if (busy) return; busy = true; await sleep(2600); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: alone }); };
 
-    // She looked once too often. When she faces forward again there's somebody there, and the game hangs. Then it
-    // comes back, and she isn't over there any more.
-    const met = async () => {
-      if (busy || over) return; busy = true; C.walk = C.look = false; C.release(); lines.length = 0; said = 1e12; const yaw = onTrack(s).yaw;
-      if (soft) { S.clear(); call.classList.remove('on'); const p = onTrack(s + 24, lat); her.face = [p.x, 0, p.z]; her.on = true; play = () => { v *= 0.95; head *= 0.9; }; S.say('She’s in front of you.'); await sleep(2800); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: true }); return; }
-      const put = (d) => { cam.yaw = yaw; cam.pitch = cam.roll = 0; her.face = [cam.x + Math.sin(yaw) * d, 0, cam.z - Math.cos(yaw) * d]; her.on = true; G.frame(scene, performance.now()); };
-      head = 0; v = 0; play = () => {}; put(3.4); loud(0.01); drone.cut(); const go = hang(V); const sick = calm ? null : virus(document.getElementById('frame') || root, { at: spotOf(V, cam, her) });
-      snd.stuck(1.5); sick?.first(1.5); await sleep(1500); go(); if (over || !V.alive) { sick?.stop(); return; }
-      snd.scream('track');
-      if (calm) { V.box.querySelector('.k3-hung')?.remove(); put(1); await sleep(1100); root.classList.add('k3-black', 'k3-now'); await sleep(1500); } else { await sick.spread(TRACK, { source: V.cv, begin: (s) => { if (s.d) put(s.d); }, hold: 1.6 }); }
-      finish({ met: true });
-    };
+    // She looked once too often, and there's nobody there. There isn't any sound, either, and she runs the rest of it like that.
+    const quit = () => { alone = true; her.on = behind = false; lines.length = 0; clear(call); call.classList.remove('on'); S.clear(); drone.cut(); snd.hush(0, 0.05); };
 
     // Whoever's behind her. Nobody sees them running.
     const follow = (dt, now) => {
       const turned = Math.abs(head) > 1.95;
       if (beside) { her.on = false; if (turned || Math.abs(head) > 0.9) say1('grass', 'There’s nobody there. You can see the grass going flat next to you.'); return; }
       if (turned) {
-        if (!looking) { looking = true; seen = 0; if (looks < 3) gap = Math.min(gap, GAPS[looks]); her.on = looks < 3; if (looks !== 1) S.say(LOOKS[Math.min(looks, 3)], { ms: 2600 }); snd.hush(looks < 3 ? 0.12 : 0, 0.15); drone.duck(looks < 3 ? 0.2 : 0, 0.3); }
+        if (!looking) { looking = true; seen = 0; if (looks < 3) gap = Math.min(gap, GAPS[looks]); her.on = looks < 3; if (looks === 3) { looks = 4; quit(); return; } snd.hush(0.12, 0.15); drone.duck(0.2, 0.3); }
         seen += dt; since = 0;
       } else if (looking && Math.abs(head) < (looks >= 3 ? 1.1 : 1.7)) {
         looking = false; her.on = false;
-        if (seen > 0.12) { looks += 1; if (looks >= 4) { met(); return; } }
+        if (seen > 0.12) looks += 1;
         snd.hush(1, 0.25); drone.duck(1, 0.5); if (looks === 3 && !quiet) quiet = 7;
       }
       since += dt; if (quiet > 0) quiet = quiet - dt || 0;
@@ -152,12 +140,12 @@ export function runWidget(io, spec) {
         if (gone > 2.55 && v > 1) { gone = 0; foot ^= 1; snd.play('hoof', { v: 0.42, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
         // …and somebody else's.
         if (behind && !looking && !(quiet > 0) && s < POST + 3) { hers -= dt; if (hers <= 0) { hers = beside ? 0.31 : 0.325 + 0.02 * Math.sin(now * 0.001); snd.play('hoof', { v: beside ? 0.5 : clamp(0.62 - gap * 0.013, 0.16, 0.6), rate: 0.86 + (foot ? 0.05 : 0), pan: beside ? 0.7 : 0.12 * Math.sin(now * 0.0007), far: !beside && gap > 15 }); } }
-        while (part < parts.length && s >= parts[part][0] && off) comm(spec.calls[parts[part++][1]]);
+        while (!alone && part < parts.length && s >= parts[part][0] && off) comm(spec.calls[parts[part++][1]]);
         speak(now); if (now - said > 5200) call.classList.remove('on');
-        if (s > BACK + 26 && !behind) { behind = true; say1('feet', 'There are feet behind you.'); }
+        if (s > BACK + 26 && !behind && !alone) { behind = true; say1('feet', 'There are feet behind you.'); }
         if (behind && s < POST && !busy) follow(dt, now);
         if (behind && looks === 0 && s > TURN2 + 30 && !beside) say1('hint', coarse() ? 'You could look back.' : 'You could look back, or slow down.');
-        if (s > POST) { if (her.on) { her.on = false; } if (looking) { looking = false; loud(0.4); } past(); }
+        if (s > POST) { if (her.on) { her.on = false; } if (looking) { looking = false; if (!alone) loud(0.4); } past(); }
       }
       // The five lamps nearest to her, and they come up as she gets there.
       for (const l of P.lights) { l.far = Math.hypot(l.x - cam.x, l.z - cam.z); l.i0 ??= l.i; l.i = l.i0 * ease((92 - l.far) / 30); } scene.lights = [...P.lights].sort((a, b) => a.far - b.far).slice(0, 5);

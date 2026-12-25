@@ -28,6 +28,12 @@ import { knows } from './knows.js';
 import { wrong, WRONG_FX } from './wrong.js';
 import { lost } from './lost.js';
 import { eveningWidget, eveningText } from './evening.js';
+import { morningWidget, normalRace } from './double.js';
+import { milkWidget, milkText } from './milk.js';
+import { lateWidget, lateText } from './late.js';
+import { fetchWidget, fetchText } from './fetch.js';
+import { rowWidget, rowText } from './row.js';
+import { page } from './page.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
 import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
 
@@ -35,12 +41,14 @@ export const gentle = () => document.body.classList.contains('gentle');
 
 export const HORROR_FX = {
   ...WRONG_FX,
-  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock', 'floor'); if (a.on === false) { drone.set(null, 3); wrong.stop(); lost.stop(); io.renderTopbar?.(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
+  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock', 'floor'); if (a.on === false) { drone.set(null, 3); wrong.stop(); lost.stop(); page.stop(); io.renderTopbar?.(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
   // title: what the tab says. away: what it says while they're looking at another one.
   tab(io, a) { outside.tab(a.title || a.away ? { title: a.title, away: a.away, icon: a.icon } : null); },
   silence() { drone.cut(); },
   // What the windows have lost by night n (lost.js).
   lost(io, a) { lost.night(a.n); io.renderTopbar?.(); },
+  // One small thing, somewhere in the middle of the night, or nothing (page.js).
+  nerves(io, a) { page.night(io, a.n); },
   // The tapes' jingle, coming out of something else. n: which time it is. There's less of it every time (tape.js).
   jingle(io, a) { const tag = {}; voice.jingle(a.n, { tag }); cue.add((s) => voice.fade(s, tag)); },
   // What came in through the door goes away again (dark.js).
@@ -109,7 +117,7 @@ export function stopHorror() {
   document.body.classList.remove('khan-horror');
   document.querySelectorAll('.kh-cut, .kh-scare, .kc, .kn-over').forEach((x) => x.remove());
   document.querySelectorAll('.kd-dawn').forEach((x) => x.remove()); letGo();
-  cue.stop(0.1); voice.stop(); wrong.stop(); lost.stop(); outside.stop();
+  cue.stop(0.1); voice.stop(); wrong.stop(); lost.stop(); outside.stop(); page.stop();
 }
 
 function namesWidget(io, spec) {
@@ -287,6 +295,6 @@ function roomText(io, spec) {
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
 export const HORROR_WIDGETS = {
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), fetch: flat(fetchWidget, fetchText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
   village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
 };

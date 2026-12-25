@@ -163,7 +163,8 @@ export const ACT3 = [
         { fx: 'paper', which: 'names' },
         '--',
         'They want you to go home and look in.',
-        { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [7, 3], id: 'house', name: 'Your house', follow: 'child',
+        { widget: 'row', spec: { bot: () => null } },
+        { widget: 'village', spec: { w: 9, h: 7, at: [4, 6], goal: [7, 3], from: [15, -34, 0.86], id: 'house', name: 'Your house', follow: 'child',
           marks: [[4, 5, 'A gatepost.'], [6, 5, 'A truck tire, with grass coming up through it.'], [1, 2, 'The pump.'], [5, 2, 'A bed frame.'], [8, 1, 'Somebody’s shoe.']], bot: () => ({ looks: 1 }) } },
         'Your legs take you in over the step, and the door shuts behind you. You pull at it with both hands, and it won’t move.',
         'Then the lamp comes on again, and it’s your house. It was the last one in the row, and they ran out of gasoline.',
@@ -227,6 +228,8 @@ export const ACT3 = [
       const voices = mine ? [{ id: mine, real: true, ...say(mine) }, { id: `x-${mine}`, ...VOICE[mine].copy }, (g.state.seed || 1) % 2 ? emee : other]
         : [{ id: `x-${c2}`, ...VOICE[c2].copy }, other, emee];
       // A fixed order for this save, so a reload doesn't tell you anything.
+      // One of the ones that aren't real knows something that she did in the corridor, on the eleventh night. She was by herself.
+      const was = knew(H.mem); const spy = was && voices.filter((v) => !v.real)[(g.state.seed || 1) % voices.filter((v) => !v.real).length]; if (spy) spy.hello = spy.hello.replace(/”$/, ` ${was}”`);
       const order = voices.map((v, i) => ({ v, k: ((g.state.seed || 1) * (i + 3) * 7919) % 101 })).sort((a, b) => a.k - b.k).map((o) => o.v);
       const Q = [
         { id: 'eat', need: 'letters', label: 'What did you eat today?' },
@@ -276,6 +279,18 @@ export const ACT3 = [
     },
   },
 ];
+
+// What she did in there (ui/khan/doors.js, `mem`), or null.
+function knew(M) {
+  if (!M) return null;
+  if (M.held > 0) return 'You held the other one shut.';
+  if (M.told?.length) return `You told yourself, ‘${M.told[M.told.length - 1]}’`;
+  if (M.saw && M.saw.said !== M.saw.was) return `There were ${['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][M.saw.was]} chairs.`;
+  if (M.called) return 'You tried to ring somebody.';
+  if (M.washed) return 'Your hands are clean now.';
+  if (M.orders > 5) return M.obeyed * 2 > M.orders ? 'You did what the signs told you.' : 'You didn’t do what the signs told you.';
+  return null;
+}
 
 // What's left in the room on the last night.
 function lastLook(H, at) {

@@ -618,7 +618,7 @@ async function endTurn(game, io, opts = {}) {
 
 // A half-month that goes by unseen (a path's turn mode): the world races, the ranks move, the year
 // rolls over, and nothing else happens. The caller checks for endings.
-function skipTurn(game) {
+export function skipTurn(game) {
   const s = game.state;
   const news = simulateWorldTurn(game, null);
   castRaceResults(game, news.castResults || []);

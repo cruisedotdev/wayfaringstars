@@ -7,7 +7,7 @@
 //   Act 3, nights 12–15   the offerings, the village, and the door
 //
 // More goes in between (docs/khan/HORROR7.md), and `days` has whatever's already happened: the normal days
-// (horror/days.js), the day with the form (form.js), three strange places (strange.js), and from the fourth night
+// (horror/days.js), the day with the form (form.js), five strange places (strange.js), and from the fourth night
 // on, a minute in her own room every evening (evenings.js).
 // What the player does is kept in kh.hor: `eye` (people read right), `given` (what went on the table), `quiz`
 // (tape questions right), `truth` (she turned around on the fourteenth night), `rec` (the
@@ -101,10 +101,10 @@ export const honest = (game) => (hor(game).form || 0) >= 3;
 
 // What comes before night `n`, in order: a normal day or a strange place, and then the evening. The last normal
 // day needs a friend on the table.
-const BEFORE = { 4: 'd1', 7: 'form', 8: 'bend', 9: 'd2', 12: 'd4', 13: 'big' };
+const BEFORE = { 4: ['d1'], 7: ['form'], 8: ['bend'], 9: ['d2', 'milk'], 11: ['late'], 12: ['d4'], 13: ['big'] };
 function before(H, n) {
   const had = H.days || (H.days = []);
-  return [BEFORE[n], (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !had.includes(id));
+  return [...(BEFORE[n] || []), (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !had.includes(id));
 }
 
 function finish(game, how) {

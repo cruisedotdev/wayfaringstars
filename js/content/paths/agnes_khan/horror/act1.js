@@ -17,6 +17,8 @@ export function home(ctx) {
 }
 // Getting up, and putting the tape in (ui/khan/rooms.js tapeRoomWidget). The room's a little different every night,
 // the way it would be if she'd done it and forgotten. `sees` has what she thinks of the things she looks at, by room.
+// She goes down the corridor to get it, and it's always the same (ui/khan/fetch.js).
+export const fetch = (H, more = false) => ({ widget: 'fetch', spec: { home: H.room, more, bot: () => null } });
 const room = (H, no, look, sees, more = {}) => ({ widget: 'room', spec: { room: H.room, look, clock: [3, 10], label: `TRAINING TAPE ${no}`, sees: sees[H.room], ...more, bot: () => null } });
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
@@ -26,7 +28,7 @@ export const tape = (no, title, pages) => ({
   done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },
 });
 // How wrong the game is on this night (ui/khan/wrong.js), and what the tab says while they're looking away.
-export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
+export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, { fx: 'nerves', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
 
 export const ACT1 = [
   {
@@ -54,7 +56,9 @@ export const ACT1 = [
         'eejee: ..!',
         'They want you to look at the floor.',
         '--',
-        'There’s a videotape just inside the door. It has a white label on it, and somebody has typed the label.',
+        'There’s something on the floor at the other end of the corridor. You go and see what it is.',
+        fetch(H),
+        'It’s a videotape. It has a white label on it, and somebody has typed the label.',
         { text: 'TRACEN ACADEMY · STUDENT SAFETY · TRAINING TAPE 1', style: 'sys' },
         room(H, 1, { otherBed: H.mine === false ? 'made' : 'stripped' }, {
           dorm: {
@@ -133,7 +137,9 @@ export const ACT1 = [
         H.who === 'priestess' ? 'priestess: What?' : 'trainer: What?',
         'So she was probably real. She was crying when she left, but the tape doesn’t say anything about that.',
         '--',
-        'There’s another tape on the floor. You’d locked the door.',
+        'You hear somebody put something down in the corridor. You wait until they’ve gone.',
+        fetch(H),
+        'It’s another tape. Tonight you lock your door.',
         room(H, 2, { otherBed: 'made', chair: 'bed', drawer: true, wet: true }, {
           dorm: { radiator: 'It hasn’t clanked tonight.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', coat: 'Your coat. There’s a dumpling in the pocket, in a napkin.' },
           kitchen: { stove: 'It’s gone out.', window: 'You look for the lights.', letters: 'You owe her about eleven letters.', drum: 'You’ve started to forget how the morning one goes.', cups: 'One of them’s yours.' },
@@ -160,7 +166,9 @@ export const ACT1 = [
         ...night(3, 'Are you still there?'),
         `Somebody’s been putting food outside. You’ve been letting it go cold and then asking it questions.`,
         'You know how that sounds. You did it again yesterday.',
-        'There’s a third tape. The label on this one has been typed by somebody who pressed much too hard.',
+        'There’s a third tape out there.',
+        fetch(home(ctx)),
+        'The label on this one has been typed by somebody who pressed much too hard.',
         room(H, 3, { chair: 'door', wardrobe: true }, {
           dorm: { window: 'You don’t look for the lights any more.', shelf: 'You can’t tell if they’re pleased.', photo: 'You and Flora.', door: 'You must have put the chair there. You can’t remember doing it.' },
           kitchen: { window: 'You don’t look for the lights any more.', door: 'You must have put the chair there. You can’t remember doing it.', stove: 'It’s gone out.', photo: 'You and Flora.' },
@@ -168,7 +176,7 @@ export const ACT1 = [
         tape(3, 'WHAT THEY KNOW', tape3(flag(ctx, 'toldRaid'), flag(ctx, 'toldRaid') ? g.name(flag(ctx, 'toldRaid')) : null)),
         ...(who ? [
           'You’re still looking at the blue screen when somebody bangs on the door.',
-          { fx: 'snd', name: 'slam' },
+          { fx: 'snd', name: 'knock' },
           ...V.visit.map((x) => (x.startsWith('voice: ') ? { say: 'voice', text: x.slice(7) } : x)),
           { prompt: 'She’s cold, and she wants something from you.', choice: [
             { text: 'Do what the correction says. Leave it shut.', then: [
