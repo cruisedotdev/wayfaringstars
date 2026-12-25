@@ -41,29 +41,48 @@ What each of them is, as it was offered:
 - **The vending machine.** It buzzes and its light stutters. As you go past, a can drops into the tray with a bang.
 - **The crossing.** See 13.
 
-## 3. Where it stands (stopped partway on Dec 25, 2026)
+## 3. Calls Claude made on its own
 
-Everything in §2 is built and can be played. It isn't finished being checked.
+Any of these can be changed.
 
-Built: the dots, no houses in the konbinis, nobody ends up behind a wall (`net.js`), the longer raceway and hallway, and all eight of the scares (`fright.js` says which and when, `loose.js` raceway, `slam.js` hallway, `beside.js` and the crossing in `spots.js` for milk).
+- **Which one's where.** The shutter always gets its own tunnel. The loudspeaker's in a tunnel, the ticket hall, the way past the kitchen or the oval. The chairs are only in tunnels, because they didn't fit anywhere else. Neither of the hallway's is ever in a room where something's wrong.
+- **The chairs** are folded and stacked flat, with an open one on top, and that's the one that slips.
+- **The crossing** that doesn't go off never rings at all. It's only open and quiet.
+- **The can** stays stuck in the flap.
+- **The dog's street and the drinks machine's street** don't have anything else standing in them, so that there's room.
+- **How far apart.** At least 95 meters in the raceway and 125 in milk, and 225 from the van. There are always at least 40 seconds between two of them, 100 seconds from one of them to the alarm, and 2 minutes after the alarm. If you'd get to the next one before that, it just doesn't go off.
+- **When she wakes up halfway through the hallway**, the loud one's in the first half.
+- **More strange rooms in the hallway** come from the group with the pool, the lamps and the big dark room, which is picked more often now.
+- **Gentler horror** has all of them, but they're quiet and nothing pushes her. With reduced motion there's no push and nothing shakes.
+- **The text versions** have all eight, on two pages: what's there, and then, about half of the time, what it does. The raceway's text is one page longer.
+- **What it remembers** is only which ones somebody's had (`wfs.frights` in the browser's storage). It isn't in the save.
+- **The changelog** is the way it was. The line about the horror route covers this, and 2.2.0 isn't out yet.
 
-Measured:
+Fixed on the way:
 
-- Raceway 375 m on average (344 to 435). Hallway about 9 minutes and a quarter (6:27 to 12:48 in 150 routes, by the estimate in `route.js`). Milk 514 m, the same as before.
-- The van's parked on 44 to 49% of the runs. The dog, the can and the crossing are at least 125 m from each other and 225 m from the van.
-- She was walked into the walls of 357 rooms and streets, with the scares in them. She never got out of one.
-- All eight have been seen going off in Firefox.
-- In the bathhouse she could walk through the front wall of the big room, on both sides of the changing room. That's closed now (`annex.js`), and checked by the numbers, not by walking there.
+- In the bathhouse she could walk through the front wall of the big room, on both sides of the changing room.
+- The piano's lid had a corner missing, in the ordinary music room, too.
+- The raceway took up to a second and a half to work out which rooms there are and in what order. It's about 50 milliseconds on average now, and half a second at the most, with other tests running at the same time.
 
-Still to do:
+## 4. What was measured
 
-1. Check every room for a hole like the bathhouse's. The first try at it tested the wrong side of the door, so its results don't mean anything, and the second one was stopped before it finished.
-2. Some raceway routes took up to 1.5 seconds to lay out, with other tests running at the same time (half of them take 42 ms or less). Find out which ones and make it faster (`lateRoute` in `late.js`).
-3. Look at the milk ones when they don't go off, with gentler horror and with reduced motion. Look at the piano's lid again after its last change.
-4. The text versions don't have any of the new things in them.
-5. Pictures of the finer dots in the raceway, the hallway and a tape (a tape has to stay 360 across), and on Low and Medium.
-6. Things loading in, whole walks of all three, no WebGL, the headless story check, and whether it remembers which ones somebody's had.
-7. The changelog in `screens.js`, and the credits for `assets/horror/bangs.mp3` in the README and `screens.js`. They're below.
-8. Nobody's listened to the sounds yet.
+| | |
+|---|---|
+| Dots | 949 across in a 1920 window, on Low, Medium and High. A tape's 370. |
+| Raceway | 370 meters on average, 342 to 438. 360 with gentler horror. |
+| Hallway | About 9 minutes and a quarter, 6:27 to 12:48 in 150 routes, by the estimate in `route.js`. |
+| Milk | 514 meters, the same as before. The van's there on 44 to 49% of the runs. |
+| How many go off | None in 28% of the walks, one in 49%, two in 23% (raceway, 2,000 deals). |
+| Holes in the walls | 676 different rooms in the hallway and the raceway, and all of them are closed. The snow outside has its own edge. |
+| Walking into walls | 704 rooms and streets, and she never got out of one. |
+| Things loading in | At most 118 of the picture's 230,000 dots (in a 1280 window), when something's switched on ahead of her. Lamps change up to 738. In the last pass it was 255 and 654. |
+| Text versions | 480 times through each of them, with nothing missing. |
+| The story | 16 times from Heresy 100, without errors. |
 
-The recordings in `bangs.mp3`, all from Freesound and CC0 (`https://freesound.org/s/<number>/`): 250515 "Garagedeur-Sluiten3.mp3" by abro, 587442 "Dropping sheet metal" and 587443 "Scrap metal dropping / crashing" by SamsterBirdies, 162156 "metal chain" by Mediapaja2009, 764969 "SPKRstatic_speaker static feedback_CL_SERP" by 241002, 568244 "Bad Connection Plug" by danlucaz, 411441 "Microphone Feedback" by CreationsByJacobFilms, 178202 "CrashingMetalObjects.wav" by Sclolex, 115924 "Two chairs crash.wav" by issalcake, 533483 "Folding Chair being placed and then picked up.m4a" by Elijahman, 188219 "Unfolding metal chair.wav" by SpliceSound, 478081 "Piano slam lid move chair" by kentspublicdomain, 338284 "Piano Lid Tap (Open)" by Werra, 528280 "Baldwin Upright Piano Lid Open Close" by C_Sander, 391724 "jp_circuitbox_locked01.flac" by JPolito, 763084 "Dog Chain Rattling (2)" by Theatre_Veritas, 474007 "Body Hit On Metal Fence 1" by Gammelsmurfen778, 440866 "Angry big dog barking - Close [d15].wav" by v23, 250194 "Vending machine" by Emma7073. The loudspeaker also has a second of the fanfare from `more.mp3`, and the locker has a bit of `hall.mp3`. Both of those are credited already.
+All eight were seen going off in Firefox. The three in milk were also tried when they don't go off, with gentler horror and with reduced motion. One raceway was walked from beginning to end. The hallway was only tested room by room, and milk in pieces from two walks.
+
+Not checked: **nobody's listened to the sounds.** How loud they are next to each other and next to the van's alarm is a guess.
+
+## 5. Where to start
+
+`js/ui/khan/fright.js` says which ones are out there and when they can go off, and `bang()` is what they all use. The loudness of each one is the `v` where it calls `bang()`, in `loose.js` (raceway), `slam.js` (hallway), `beside.js` (dog, can) and `railway` in `spots.js` (crossing). `net.js` is what puts her back if a room ever changes around her. The recordings are in `assets/horror/bangs.mp3`, and they're credited in the README and in the game.
