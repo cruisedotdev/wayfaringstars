@@ -1,4 +1,4 @@
-// Places that make no sense, on their own nights (docs/khan/HORROR7.md). Khan's the only one talking in them, in
+// Places that make no sense, on their own nights (docs/khan/HORROR7.md, HORROR8.md). Khan's the only one talking in them, in
 // whispers. Before the eighth night it's a bend that doesn't end (ui/khan/bend.js), and before the thirteenth it's a
 // corridor where every door's bigger than the last one (ui/khan/toobig.js). The other three belong to nights of their
 // own: the log at the end of the tenth, the wrong doors in the eleventh (act2.js), and the canteen on Wednesday (days.js).
