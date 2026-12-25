@@ -4,6 +4,7 @@
 //   boot shoe glove        what people leave behind        pillow mattress                      beds
 //   coat bag               on a hook                       limb cord                            what the rest are made of
 //   clockFace(G, …)        a round clock with real hands: { items, set(hours, minutes) }
+import { jacket } from './cloth.js';
 import { mat4 } from './gl.js';
 
 const TAU = Math.PI * 2;
@@ -69,8 +70,13 @@ export const pillow = (m, x, y, z, ry = 0, { w = 0.6, d = 0.36, sh = 1.35 } = {}
 export const mattress = (m, x, y, z, w, h, d, o = {}) => m.pad('cloth', x, y + h / 2, z, w, h, d, { r: 0.035, foot: 0.7, ...o });
 
 // ───────────────────────── on a hook ─────────────────────────
-// A winter coat. y is the hook. Its back's to the wall, which is behind it at local z = 0.
-export function coat(m, x, y, z, ry, { sh = 0.55, k = 1 } = {}) {
+// A winter coat. y is the hook. Its back's to the wall, which is behind it at local z = 0. kind: long · shut · open, and it's on a hanger, or
+// loop · loop2, and it hangs by the loop in its collar (cloth.js). Those two aren't as wide, so there can be a row of them.
+export function coat(m, x, y, z, ry, { sh = 0.55, k = 1, kind = Math.abs(Math.round((x + z) * 50)) % 2 ? 'loop' : 'loop2', fur = false, flip = false, mat = 'wool' } = {}) {
+  const loop = kind.startsWith('loop'); jacket(m, at(...at(x, y, z, ry, 0, 0, k)(0, 0, loop ? 0.052 : 0.09), ry, 0, 0, k), { name: kind, sh: sh * 1.5, fur, flip, mat }); if (loop) { const P = at(x, y, z, ry); cord(m, 'iron', [[0, 0.005, -0.03], [0, -0.004, 0.06], [0, 0.008, 0.088 * k], [0, 0.034, 0.092 * k]].map((p) => P(...p)), 0.0045, { sh: 3.4, n: 6 }); }
+}
+// The one that's in the tape scene (tapenight.js), and that one stays as it is.
+export function coatOnTape(m, x, y, z, ry, { sh = 0.55, k = 1 } = {}) {
   const P = at(x, y, z, ry, 0, 0, k); const n = 26; const back = (c) => Math.max(0.006, c);
   const cut = [[-0.02, 0.04, 0.03, 0], [-0.05, 0.085, 0.042, 0], [-0.085, 0.15, 0.05, 0], [-0.13, 0.19, 0.056, 0.02], [-0.25, 0.185, 0.062, 0.05], [-0.42, 0.18, 0.066, 0.09], [-0.62, 0.2, 0.074, 0.13], [-0.8, 0.225, 0.084, 0.16], [-0.9, 0.235, 0.088, 0.17], [-0.905, 0.21, 0.07, 0.17]];
   m.loft('cloth', cut.map(([b, w, d, f]) => ring(n, (t) => { const q = 1 + f * Math.sin(t * 7 + b * 2.4) * 0.8; return P(w * q * Math.cos(t), b, back(0.05 + d * q * Math.sin(t))); })), { sh: cut.map(([b]) => sh * (b < -0.6 ? 0.8 : 1)), ends: '01' });

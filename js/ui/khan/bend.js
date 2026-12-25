@@ -12,7 +12,7 @@
 // picture, it's an ordinary bend again. Nothing that's next to her moves when it does.
 //
 // She goes past the same place again and again, and it's sooner every time (docs/khan/HORROR12.md): it's 13 seconds the first
-// time, and 3 in the end. Her jacket's over the rail there and her water's on the post, and it's never quite how it was. On
+// time, and 3 in the end. Her towel's over the rail there and her water's on the post, and it's never quite how it was. On
 // the other side of the circle there's something else, and there are two more things that are different, and they aren't
 // the same ones every run. A place (spot) stays where it is on the grass until she's half a circle past it, and then it's
 // in front of her, so it's never seen moving. Somebody's running on the other side of the hedge, and it's her.
@@ -23,12 +23,13 @@ import { stage } from './nights.js';
 import { still } from './shimmer.js';
 import { mat4 } from './gl.js';
 import { mesh, seeded } from './places.js';
-import { limb, cord, ring } from './models.js';
+import { limb, ring, at } from './models.js';
+import { towel, scrap } from './cloth.js';
 import { whispers, flatWhisper } from './whisper.js';
 import { TAU, clamp, ease, wrap, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, loud } from './view.js';
 
 const FIRST = 24; const LONG = 299;                        // meters: the straight before it · where it's as tight as it gets
-const WIDE = [3.2, 0.46]; const TALL = [1.05, 3.35]; const FLARE = 5; const RISE = 9; const GATE = 15; const SIGHT = 2.2; const TAIL = 14; const HERS = 9; // HERS: how far in front of the bend she left her jacket
+const WIDE = [3.2, 0.46]; const TALL = [1.05, 3.35]; const FLARE = 5; const RISE = 9; const GATE = 15; const SIGHT = 2.2; const TAIL = 14; const HERS = 9; // HERS: how far in front of the bend she left her towel
 // The circle's as wide as any other bend at first, it's half of that after a few seconds, and then it only ever loses a little.
 const radius = (run) => { const q = Math.max(0, run - FIRST); return 1.4 + 10.6 * (1 - clamp(q / (LONG - FIRST), 0, 1)) ** 0.8 + 14 * Math.exp(-((q / 24) ** 1.6)); };
 const shape = (run) => { const t = clamp((run - FIRST) / (LONG - FIRST), 0, 1); const r = radius(run); return { r, wide: WIDE[1] + (WIDE[0] - WIDE[1]) * (1 - Math.exp(-(r - 1.4) * 0.22)), tall: TALL[0] + (TALL[1] - TALL[0]) * ease((t - 0.08) / 0.62), close: 0.3 * ease((t - 0.3) / 0.6) }; };
@@ -68,32 +69,16 @@ function lampPost(G) {
 const HER = {
   post(m) { m.box('white', 0.085, 0.58, 0, 0.12, 1.16, 0.12, { sh: 0.95, foot: 0.5 }); m.box('dark', 0.085, 0.86, 0, 0.126, 0.13, 0.126, { faces: 'nsew', sh: 3 }); m.box('white', 0.085, 1.178, 0, 0.19, 0.036, 0.19, { faces: 'nsewtb', sh: 1.1 }); },
   bottle(m) { const o = (list) => list.map(([y, r]) => ring(14, (t) => [r * Math.cos(t), y, r * Math.sin(t)])); m.loft('white', o([[0, 0.034], [0.01, 0.041], [0.07, 0.041], [0.1, 0.037], [0.13, 0.041], [0.185, 0.04], [0.21, 0.028], [0.222, 0.02]]), { sh: 1.05, ends: '0' }); m.loft('dark', o([[0.022, 0.0415], [0.024, 0.0425], [0.064, 0.0425], [0.066, 0.0415]]), { sh: 5 }); m.loft('dark', o([[0.216, 0.02], [0.218, 0.026], [0.248, 0.026], [0.252, 0.018]]), { sh: 6, ends: '1' }); },
-  // Over the rail by its shoulders. The sleeves hang down on either side of it.
-  over(m) {
-    const R = 17; const path = [[0.185, 0.72], [0.172, 0.92], [0.152, 1.07], [0.118, 1.11], [0.085, 1.117], [0.048, 1.108], [0.014, 1.06], [-0.012, 0.9], [-0.022, 0.72], [-0.026, 0.54], [-0.032, 0.36]]; const T = 0.022; const wide = [0.17, 0.18, 0.19, 0.2, 0.2, 0.2, 0.195, 0.18, 0.172, 0.176, 0.19];
-    const at = (i, u) => { const [x, y] = path[i]; const f = Math.max(0, (i - 5) / 5); return [x + f * 0.011 * Math.sin(u * 5 + 0.6), y - (i === 10 ? 0.014 * Math.cos(u * 4) : 0), u * wide[i]]; };
-    const rings = Array.from({ length: R }, (_, j) => { const u = j / (R - 1) * 2 - 1; const out = path.map((_p, i) => at(i, u)); return [...out, ...[...out].reverse().map(([x, y, z], i) => { const k = path.length - 1 - i; return [x + (k < 3 ? -T : k > 5 ? T : 0), y - (k >= 3 && k <= 5 ? T : 0), z]; })]; }); m.loft('cloth', rings, { sh: 1.5, ends: '01' });
-    // The zipper, and what's around the bottom of it.
-    cord(m, 'dark', [5, 6, 7, 8, 9, 10].map((i) => { const [x, y, z] = at(i, 0); return [x - 0.004, y, z]; }), 0.007, { sh: 3 }); for (let j = 0; j < R - 1; j++) { const [p, q] = [j, j + 1].map((i) => at(10, i / (R - 1) * 2 - 1)); const d = 0.004; m.quad('dark', [p[0] - d, p[1] - 0.004, p[2]], [q[0] - d, q[1] - 0.004, q[2]], [q[0] - d, q[1] + 0.05, q[2]], [p[0] - d, p[1] + 0.05, p[2]], { sh: 2.6 }); }
-    m.loft('cloth', [[1.085, 0.6], [1.12, 1], [1.165, 1.06], [1.172, 0.95], [1.12, 0.8]].map(([y, k]) => ring(18, (t) => [0.075 + 0.055 * k * Math.cos(t), y - 0.01 * Math.cos(t), 0.095 * k * Math.sin(t)])), { sh: [1.2, 1.35, 1.6, 0.7, 0.3] });
-    for (const [s, l] of [[-1, 0], [1, 0.05]]) { const a = [0.05, 1.075, s * 0.19]; const b = [-0.03, 0.82, s * 0.31]; const c = [-0.035, 0.53 + l, s * 0.325]; limb(m, 'cloth', a, b, 0.05, 0.05, { n: 12, sh: 1.5 }); limb(m, 'cloth', b, c, 0.05, 0.041, { n: 12, sh: 1.5 }); limb(m, 'dark', [c[0], c[1] - 0.025, c[2]], [c[0], c[1] - 0.085, c[2]], 0.04, 0.037, { n: 12, sh: 2.6 }); }
-  },
-  // It's slid down, and all that's still up there is one sleeve.
-  slid(m) {
-    limb(m, 'dark', [0.165, 0.78, 0.03], [0.165, 0.84, 0.03], 0.038, 0.04, { n: 10, sh: 2.8 }); limb(m, 'cloth', [0.165, 0.85, 0.03], [0.14, 1.09, 0.02], 0.042, 0.046, { n: 10, sh: 1.3 }); limb(m, 'cloth', [0.14, 1.09, 0.02], [0.02, 1.08, 0], 0.046, 0.047, { n: 10, sh: 1.45 }); limb(m, 'cloth', [0.02, 1.08, 0], [-0.03, 0.74, -0.03], 0.047, 0.06, { n: 10, sh: 1.4 });
-    const cut = [[0.8, 0.05, 0.06, -0.02, -0.02], [0.72, 0.07, 0.1, -0.03, -0.03], [0.58, 0.075, 0.15, -0.05, -0.06], [0.4, 0.08, 0.19, -0.07, -0.1], [0.22, 0.11, 0.23, -0.1, -0.13], [0.1, 0.16, 0.28, -0.14, -0.15], [0.03, 0.21, 0.32, -0.17, -0.16], [0.004, 0.2, 0.31, -0.17, -0.16]]; m.loft('cloth', cut.map(([y, a, b, x, z]) => ring(26, (t) => { const f = 1 + 0.13 * Math.sin(t * 6 + y * 5) * (1 - y); return [x + a * f * Math.cos(t), y, z + b * f * Math.sin(t)]; })), { sh: [1.45, 1.45, 1.5, 1.45, 1.4, 1.5, 1.4, 1.2], ends: '0' });
-    limb(m, 'cloth', [-0.24, 0.07, -0.32], [-0.42, 0.045, -0.5], 0.05, 0.045, { n: 10, sh: 1.35 }); limb(m, 'cloth', [-0.42, 0.045, -0.5], [-0.36, 0.04, -0.72], 0.045, 0.04, { n: 10, sh: 1.3 }); limb(m, 'dark', [-0.36, 0.04, -0.73], [-0.345, 0.04, -0.79], 0.039, 0.037, { n: 10, sh: 2.8 }); cord(m, 'dark', [[-0.095, 0.7, -0.06], [-0.13, 0.5, -0.09], [-0.16, 0.3, -0.12], [-0.25, 0.12, -0.16], [-0.39, 0.03, -0.18]], 0.006, { sh: 3 });
-  },
-  // On the grass, with its arms out.
-  heap(m) {
-    const cut = [[0.0, 1, 1], [0.035, 1.02, 1.02], [0.07, 0.9, 0.86], [0.095, 0.62, 0.55], [0.1, 0.2, 0.2]]; m.loft('cloth', cut.map(([y, a, b]) => ring(30, (t) => { const f = 1 + 0.07 * Math.sin(t * 5 + 1) + 0.05 * Math.sin(t * 9); return [0.24 * a * f * Math.cos(t) * (1 + 0.2 * Math.sin(t)), y * (1 + 0.25 * Math.sin(t * 3)), 0.3 * b * f * Math.sin(t)]; })), { sh: [1.1, 1.4, 1.6, 1.6, 1.6], ends: '1' });
-    m.loft('cloth', [[0.05, 0.12, 0.05], [0.1, 0.13, 0.055], [0.125, 0.1, 0.04], [0.12, 0.05, 0.02]].map(([y, a, b]) => ring(16, (t) => [0.02 + a * Math.cos(t), y, 0.26 + b * Math.sin(t)])), { sh: 1.2, ends: '1' }); for (const pts of [[[-0.2, 0.05, 0.14], [-0.44, 0.045, 0.2], [-0.55, 0.04, -0.02]], [[0.2, 0.05, 0.12], [0.36, 0.045, -0.1], [0.3, 0.04, -0.36]]]) { limb(m, 'cloth', pts[0], pts[1], 0.052, 0.047, { n: 10, sh: 1.4 }); limb(m, 'cloth', pts[1], pts[2], 0.047, 0.041, { n: 10, sh: 1.35 }); const d = pts[2].map((v, i) => v + (v - pts[1][i]) * 0.22); limb(m, 'dark', pts[2], d, 0.04, 0.037, { n: 10, sh: 2.8 }); }
-    cord(m, 'dark', [[0.03, 0.13, 0.2], [0.02, 0.125, 0.05], [0.045, 0.12, -0.1], [0.03, 0.09, -0.22], [0.035, 0.03, -0.31]], 0.006, { sh: 3 });
-  },
+  // A white towel that she threw over the rail, and that's how it fell (cloth.js). The second time it isn't quite where it was.
+  over(m) { towel(m, 'over', at(0, 0, 0)); }, askew(m) { towel(m, 'over2', at(0, 0, 0)); },
+  // It's slid off, nearly. There's only a corner of it left behind the rail.
+  slid(m) { towel(m, 'slid', at(0, 0, 0)); },
+  // On the grass.
+  heap(m) { towel(m, 'heap', at(0, 0.004, 0), { sh: 0.85 }); }, heap2(m) { towel(m, 'heap2', at(0, 0.004, 0), { sh: 0.85 }); },
   // Two meters of the rail are down. One end of it's still on.
   bits(m) { m.box('white', -0.1, 0.545, -1.11, 0.07, 0.085, 1.66, { ry: 0.23, rx: -0.66, sh: 0.95, faces: 'nsewtb' }); for (const [z, d] of [[-0.45, -1], [-2.55, 1]]) for (const [y, l] of [[0.99, 0.05], [1.018, 0.12], [1.05, 0.08]]) m.box('white', 0.085, y, z + d * l / 2, 0.06, 0.022, l, { sh: 1 }); m.box('white', 0.085, 0.4, -0.75, 0.025, 0.09, 0.03, { rz: 0.2, sh: 0.9 }); for (const [x, z, l, a] of [[-0.45, -0.9, 0.22, 0.9], [-0.3, -2.3, 0.3, 2.2], [0.2, -1.6, 0.16, 0.3]]) m.box('white', x, 0.02, z, 0.05, 0.03, l, { ry: a, sh: 0.9 }); },
-  // Something that somebody was wearing.
-  cloth(m) { m.loft('cloth', [[1.09, 0.035, 0.05], [1.06, 0.05, 0.055], [0.98, 0.036, 0.06], [0.86, 0.02, 0.055], [0.74, 0.014, 0.075], [0.66, 0.008, 0.05]].map(([y, a, b], j) => ring(14, (t) => [0.07 + a * Math.cos(t) - (j > 1 ? 0.02 * j - 0.02 : 0), y + (j === 5 ? 0.03 * Math.sin(t * 3) : 0), -2.6 + b * Math.sin(t) + 0.01 * Math.sin(j * 2)])), { sh: 1.35, ends: '01' }); limb(m, 'cloth', [0.03, 0.96, -2.67], [-0.015, 0.62, -2.72], 0.016, 0.01, { n: 6, sh: 1.2 }); },
+  // What's left of somebody else's towel. It's next to where the rail broke off.
+  scrap(m) { scrap(m, at(0, 0, 0), { sh: 0.8 }); },
   // How far it is to the finish. There's a bar for every furlong that's left.
   ...Object.fromEntries([0, 1, 2, 3, 4].map((n) => [`pole${n}`, (m) => { m.tube('white', 0, 1.15, 0, 0.055, 2.3, { seg: 12, sh: 1, foot: 0.6 }); m.tube('white', 0, 2.34, 0, 0.085, 0.1, { r2: 0.07, seg: 12, sh: 1.1 }); for (let i = 0; i < n; i++) m.tube('dark', 0, 2.08 - i * 0.36, 0, 0.0565, 0.19, { seg: 12, sh: 2.2, cap: false }); }])),
 };
@@ -109,12 +94,12 @@ const rot = (x, z, a) => { const [c, s] = [Math.cos(a), Math.sin(a)]; return [x 
 // ───────── what's different ─────────
 // What's at her place each time that she goes by it: [what, which side (1 is the outside, 0 is the middle), how far outside the
 // edge, how far along, how high, how it's turned]. The first one's how she left it. After that it's one of each row.
-const ON = ['bottle', 1, 0.085, 0, 1.196]; const OVER = ['over', 1, 0, 0.62]; const SLID = ['slid', 1, 0, 0.62];
+const ON = ['bottle', 1, 0.085, 0, 1.196]; const OVER = ['over', 1, 0, 0.62]; const SLID = ['slid', 1, 0, 0.62]; const ASKEW = ['askew', 1, 0, 0.62];
 const LEFT = [
   [[OVER, ON]],
-  [[SLID, ON], [OVER, ['bottle', 1, -0.34, 0.12, 0.041, 0.7, 1]]],
+  [[SLID, ON], [ASKEW, ['bottle', 1, -0.34, 0.12, 0.041, 0.7, 1]]],
   [[SLID, ['bottle', 1, -0.4, -0.25, 0.041, 0.5, 1]], [['heap', 1, -0.42, 0.7, 0, 0.4], ['bottle', 1, -0.3, -0.2, 0.041, -0.5, 1]]],
-  [[['heap', -1, -0.44, 0.3, 0, 2.2], ['bottle', 1, -0.3, 0.1, 0.041, 0.9, 1]], [['over', -1, 0, 0.3, 0, Math.PI], ON]],
+  [[['heap2', -1, -0.44, 0.3, 0, 2.2], ['bottle', 1, -0.3, 0.1, 0.041, 0.9, 1]], [['askew', -1, 0, 0.3, 0, Math.PI], ON]],
   [[ON], [['bottle', 0, 0.3, 0.2, 0]]],
   [[ON], [['bottle', 1, -0.2, 0.1, 0.041, 0.6, 1]]],
   [[]],
@@ -126,7 +111,7 @@ export function bendWidget(io, spec) {
   const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
   if (!supported3d()) return instead();
   return new Promise((resolve) => {
-    const root = stage(io, 'k3w'); const V = open3d('A track before it gets light, with a white rail down each side of it. There’s a jacket over the rail and a bottle on the post next to it.'); if (!V) { resolve(instead()); return; }
+    const root = stage(io, 'k3w'); const V = open3d('A track before it gets light, with a white rail down each side of it. There’s a towel over the rail and a bottle on the post next to it.'); if (!V) { resolve(instead()); return; }
     const { G } = V; const cam = { x: 0, y: 1.52, z: 0, yaw: 0, pitch: -0.05, roll: 0, fov: 1.16 }; const S = sayer(); const W = whispers(io, V, S); const C = controls(V, cam);
     const env = { amb: 0.04, fogK: 0.05, fogC: 0, fogS: 0.0035, snow: 0, sky: true }; const scene = { items: [], lights: [], env, cam, hand: null };
     const stripe = (v) => (v % 6 < 3 ? 1.1 : 0.84); const big = piece(G, 6, 16, stripe); const small = [1.1, 0.84].map((k) => piece(G, 1.5, 10, () => k)); const post = gate(G); const post2 = { ...post }; const lamp = lampPost(G);
@@ -134,7 +119,7 @@ export function bendWidget(io, spec) {
     const none = pick(REST);
     const what = { place: spec.place || pick(PLACES), rest: spec.rest || REST.filter((x) => x !== none), left: LEFT.map(pick) };
     const thing = {}; const make = (n) => { const m = mesh(); HER[n](m); return G.mesh(m); }; const use = (n) => (thing[n] ||= make(n)); const cut = {}; const three = (k, o) => (cut[k] ||= [0, 3].map((v0) => piece(G, 3, 20, () => stripe(v0), o)));
-    for (const n of ['post', 'bottle', 'over', 'slid', 'heap']) use(n); if (what.place === 'rail') { use('bits'); use('cloth'); three('rail', { rail: [1, 0.45, 2.55] }); } else if (what.place === 'gap') { three('gap', { hedge: [1, 0.5, 2.5] }); three('bare', { bare: -1 }); thing.over2 = { ...thing.over }; thing.bottle2 = { ...thing.bottle }; thing.post2 = { ...thing.post }; } else for (const n of [0, 1, 2, 3, 4]) use(`pole${n}`);
+    for (const n of ['post', 'bottle', ...new Set(what.left.flat().map((q) => q[0]))]) use(n); if (what.place === 'rail') { use('bits'); use('scrap'); three('rail', { rail: [1, 0.45, 2.55] }); } else if (what.place === 'gap') { three('gap', { hedge: [1, 0.5, 2.5] }); three('bare', { bare: -1 }); thing.over2 = { ...thing.over }; thing.bottle2 = { ...thing.bottle }; thing.post2 = { ...thing.post }; } else for (const n of [0, 1, 2, 3, 4]) use(`pole${n}`);
     const trod = what.rest.includes('marks') ? [1, 2, 4, 8, 14].map((n, i) => [0, 1, 2].map((j) => marks(G, n, seeded(i * 7 + j * 31 + 3)))) : null; const cells = new Map();
     // u: how far along it she is, and u0 is where the bend starts. dir: which way it's going where she is. run: every meter
     // she's done in the bend, either way, and that's what makes it smaller. round: how far around she is, all together.
@@ -181,13 +166,13 @@ export function bendWidget(io, spec) {
       const odd = spare(); const bent = (base, w) => items.push({ ...base, track: { ...T, at: w - u0, slide: (w / 2.4) % 1 } }); const bit = (i) => small[((Math.floor(i / 2) % 2) + 2) % 2];
       for (let i = Math.floor(lo / len); i * len < hi; i++) { const w = i * len; if (odd && w < odd.at * 3 + 3 && w + len > odd.at * 3) { if (len > 3) for (let j = 0; j < 4; j++) { const w2 = w + j * 1.5; if (w2 < odd.at * 3 || w2 >= odd.at * 3 + 3) bent(bit(i * 4 + j), w2); } continue; } bent(len > 3 ? big : bit(i), w); }
       if (odd) bent(cut[odd.mesh][((odd.at % 2) + 2) % 2], odd.at * 3);
-      const lights = [{ x: cam.x, y: 3, z: cam.z, i: 1.05, k: 0.062 }]; const put = (it, p, { y = 0, ry = 0, rx = 0, rz = 0 } = {}) => { it.m = mat4.at(p.x, y, p.z, ry - p.yaw, rx, rz); items.push(it); return p; }; const near = (p) => Math.hypot(p.x - cam.x, p.z - cam.z); put.items = items;
+      const lights = [{ x: cam.x, y: 3, z: cam.z, i: 1.05, k: 0.062 }, { x: cam.x, y: 1.5, z: cam.z, i: 0.42, k: 0.03, fill: true, low: false }]; const put = (it, p, { y = 0, ry = 0, rx = 0, rz = 0 } = {}) => { it.m = mat4.at(p.x, y, p.z, ry - p.yaw, rx, rz); items.push(it); return p; }; const near = (p) => Math.hypot(p.x - cam.x, p.z - cam.z); put.items = items;
       const stand = (it, d) => { const p = put(it, where(d)); if (near(p) < 40) lights.push({ x: p.x, y: 1.4, z: p.z, i: 0.85, k: 0.5 }); };
       // Her place, and the other one.
       const side = (d, e, off) => (e ? e * (half(d) + off) : off); const show = (list, d) => { for (const [n, e, off, along, y = 0, ry = 0, flat = 0] of list) put(thing[n], where(d + along, side(d + along, e, off)), flat ? { y, ry, rx: Math.PI / 2 } : { y, ry }); };
       const home = at === 'out' || at === 'over'; const d1 = home ? -HERS : hers.u - u0; if (home || hers.n < LEFT.length) show([['post', 1, 0, 0], ...what.left[home ? 0 : hers.n]], d1);
       const d2 = its.u - u0; if (what.place === 'pole' && !home && its.n < 5) show([[`pole${4 - its.n}`, 1, -0.13, 0]], d2);
-      if (odd) { const d = odd.at * 3 - u0; if (odd.mesh === 'rail') { show([['bits', 1, 0, 0]], d); if (its.n) show([['cloth', 1, 0, 0]], d); } else lights.push(beyond(d + 1.5, put)); }
+      if (odd) { const d = odd.at * 3 - u0; if (odd.mesh === 'rail') { show([['bits', 1, 0, 0]], d); if (its.n) show([['scrap', 1, 0, 2.66]], d); } else lights.push(beyond(d + 1.5, put)); }
       if (trod && at !== 'over') { for (let i = Math.floor((u - Math.min(20, turn)) / 3); i * 3 < u + Math.min(20, turn); i++) { if (!cells.has(i)) cells.set(i, (round < 4.4 ? -1 : round < 9.5 ? 0 : round < 15 ? 1 : round < 21.5 ? 2 : round < 29 ? 3 : 4)); const n = cells.get(i); if (n >= 0 && i * 3 > u0) items.push({ ...trod[n][((i * 7) % 3 + 3) % 3], track: { ...T, wide: 0, close: 0, at: i * 3 - u0, slide: 0 } }); } for (const i of cells.keys()) if (Math.abs(i * 3 + 1.5 - u) > Math.max(24, turn + 6)) cells.delete(i); }
       // The lamp's next to the gate. Going around, it's only the lamp.
       const hang = (d) => { const p = put(lamp, where(d, side(d, 1, 2.6))); if (near(p) < 45) { const q = where(d, side(d, 1, 1.65)); lights.push({ x: q.x, y: 5.1, z: q.z, i: 0.95, k: 0.055 }); } };
@@ -230,15 +215,15 @@ export function bendText(io) {
   return new Promise((resolve) => {
     const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); let n = 0; root.append(win('THE TRACK', [say, acts]));
     const at = [
-      'It’s the clubhouse turn, and it goes left. You run past your jacket.',
-      'It’s still going left. You go past your jacket again, and it’s slid halfway down the rail.',
+      'It’s the clubhouse turn, and it goes left. You run past your towel.',
+      'It’s still going left. You go past your towel again, and it’s slid halfway off the rail.',
       'It’s getting tighter. The bottle’s lying in the grass now. There’s nobody else out here.',
-      'The rails have come in, and you could touch both of them. Your jacket’s on the ground on the other side of the track. Somebody’s running behind the hedge, and when you stop, they stop a moment later.',
-      'The bottle’s back on the post, and your jacket’s gone.',
+      'The rails have come in, and you could touch both of them. Your towel’s on the ground on the other side of the track. Somebody’s running behind the hedge, and when you stop, they stop a moment later.',
+      'The bottle’s back on the post, and your towel’s gone.',
       'You’re going sideways. The hedges are over your head, and it goes left. There’s nothing on the post.',
       'It goes left.',
     ];
-    const show = () => { const k = Math.min(n, at.length - 1); clear(say); clear(acts); say.append(h('p', at[k]), ...(SAYS[k] ? [flatWhisper(SAYS[k][1])] : []), ...(n > 6 ? [h('p', 'Something’s beeping behind you.'), flatWhisper(HELP)] : [])); acts.append(btn('KEEP RUNNING', () => { n += 1; snd.play('snow', { rate: 1.25 }); show(); }, { cls: 'pixel' })); if (n >= 2) acts.append(btn('TURN AROUND', () => { clear(say); clear(acts); say.append(h('p', 'It’s the straight. Your jacket’s over the rail, and the bottle’s on the post. The timing gate’s right behind them, and you’re about ten steps away from it.'), flatWhisper(OUT)); acts.append(btn('CONTINUE', () => { clear(io.stage); resolve(null); }, { cls: 'pixel' })); }, { cls: 'pixel' })); };
+    const show = () => { const k = Math.min(n, at.length - 1); clear(say); clear(acts); say.append(h('p', at[k]), ...(SAYS[k] ? [flatWhisper(SAYS[k][1])] : []), ...(n > 6 ? [h('p', 'Something’s beeping behind you.'), flatWhisper(HELP)] : [])); acts.append(btn('KEEP RUNNING', () => { n += 1; snd.play('snow', { rate: 1.25 }); show(); }, { cls: 'pixel' })); if (n >= 2) acts.append(btn('TURN AROUND', () => { clear(say); clear(acts); say.append(h('p', 'It’s the straight. Your towel’s over the rail, and the bottle’s on the post. The timing gate’s right behind them, and you’re about ten steps away from it.'), flatWhisper(OUT)); acts.append(btn('CONTINUE', () => { clear(io.stage); resolve(null); }, { cls: 'pixel' })); }, { cls: 'pixel' })); };
     show();
   });
 }

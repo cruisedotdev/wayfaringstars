@@ -12,6 +12,7 @@
 //   pool(G)         a swimming pool with no water in it. The way out's at the bottom of the deep end
 //   rattle(G)       more doors than there's room for, and somebody's trying all of the handles
 //   lamps(G)        a long corridor, and only the lamp over her is on. After a while there's another one, behind her
+import { curtain } from './cloth.js';
 import { mat4 } from './gl.js';
 import { mesh, person, dormDoor, doorway, chair } from './places.js';
 import { pair, boot, at as spot } from './models.js';
@@ -50,7 +51,7 @@ export function washroom(G, o = {}) {
     shut.box('enamel', X - 0.004, 1.12, z, 0.026, 1.56, 0.7, { sh: 1.4 }); shut.box('iron', X - 0.03, 1.08, z + 0.28, 0.03, 0.05, 0.07, { sh: 3 }); wide.box('enamel', X + 0.35, 1.12, z - 0.33, 0.7, 1.56, 0.026, { sh: 1.4 }); }
   const under = mesh(); pair(under, boot, X + 0.42, 0, z0 - 2.5 * w, -Math.PI / 2, { gap: 0.16, slump: 0.1 });
   tube(m, -0.7, H - 0.075, -2.3); tube(m, -0.7, H - 0.075, -5.9, { on: false }); const a = G.mesh(shut); const b = G.mesh(wide, { on: false }); const c = G.mesh(under); let drip = 2;
-  return { items: [...E0.leaves, G.mesh(m), a, b, c], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), { x: -W + 0.25, z: -4, hw: 0.27, hd: 2.7, ry: 0 }, { x: (X + W) / 2, z: z0 - 2 * w, hw: (W - X) / 2 + 0.03, hd: 2 * w, ry: 0 }], lights: [{ x: -0.7, y: H - 0.3, z: -2.3, i: 2.1, k: 0.26 }], env: { ...INDOORS }, sound: 'tile', hand: 0.25, at: { hide: [c] },
+  return { items: [...E0.leaves, G.mesh(m), a, b, c], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), { x: -W + 0.25, z: -4, hw: 0.27, hd: 2.7, ry: 0 }, { x: (X + W) / 2, z: z0 - 2 * w, hw: (W - X) / 2 + 0.03, hd: 2 * w, ry: 0 }], lights: [{ x: -0.7, y: H - 0.3, z: -2.3, i: 1.7, k: 0.32, tube: true }], env: { ...INDOORS }, sound: 'tile', hand: 0.25, at: { hide: [c] },
     // Once she's gone past, and she isn't looking, they're all open, and there's nobody in there.
     plain(E, dt) { drip -= dt; if (drip <= 0) { drip = 2.2 + Math.random() * 2.6; const z = -1.85 - 1.43 * Math.floor(Math.random() * 4); snd.play('drip', { v: 0.4, rate: 0.8 + Math.random() * 0.3, pan: panOf(bearing(E.cam, -W + 0.27, z)) }); } },
     step(E, dt) { this.plain(E, dt); if (a.on && E.cam.z < -5.6 && [0, 1, 2, 3].every((i) => behind(E, X, z0 - (i + 0.5) * w, 0.35))) { a.on = c.on = false; b.on = true; } } };
@@ -74,7 +75,7 @@ export function away(G, { k = 0.6 } = {}) {
   // As many of them as she could see before it gets too dark, in front of her and behind her.
   const unit = G.mesh(m); const [AHEAD, BACK] = [5, 9]; const row = Array.from({ length: AHEAD + BACK }, () => ({ ...unit })); const e = mesh(); across(e, 0, W, H, { w: DW, h: DH, low: ['wood', 0.95] }); doorway(e, 0, 0, 0, { w: DW, h: DH }); const wall = G.mesh(e); const fr = mesh(); const [w, h] = [DW * k, DH * k]; across(fr, -0.06, W, H, { w, h, low: ['wood', 0.95] }); doorway(fr, 0, -0.06, Math.PI, { w, h }); lining(fr, w, h);
   const at = { x: 0, z: -19, ry: 0 }; const ports = { in: { x: 0, z: 0, ry: Math.PI, w, h }, out: { x: 0, z: -19, ry: 0, w: DW, h: DH, door: { k: 0, open: false } } }; const post = jambs(0, W, DW);
-  const lights = [0, 1, 2, 3, 4].map(() => ({ x: 0, y: H - 0.25, z: 0, i: 1.6, far: 13, tube: true })); const lamp = { x: 0, y: 2.2, z: 0, i: 0.8, k: 0.6 };
+  const lights = [0, 1, 2, 3, 4].map(() => ({ x: 0, y: H - 0.25, z: 0, i: 1.3, far: 13, tube: true })); const lamp = { x: 0, y: 2.2, z: 0, i: 0.8, k: 0.6 };
   const S = { items: [leaf(G, ports.in, { x: 0, z: 0, ry: 0 }, { k }), leaf(G, ports.out, at), G.mesh(fr), wall, ...row], ports, walls: [side(-W - 0.1, 0, -400), side(W + 0.1, 0, -400), ...jambs(-0.03, W, w), ...post], lights: [...lights, lamp], env: { ...INDOORS }, sound: 'floor', hand: 0.1, t0: 0,
     fresh() { S.end = -19; S.gap = 19; S.t0 = 0; }, eye: (x, z) => 1.1 + 0.4 * ease((-z - 0.3) / 1.1),
     put(cam) { at.z = ports.out.z = S.end; wall.m = mat4.at(0, 0, S.end); for (const p of post) p.z = S.end - 0.03; lamp.z = S.end + 0.9; const i0 = Math.max(0, Math.floor(-cam.z / U) - BACK); row.forEach((it, i) => { it.m = mat4.at(0, 0, -(i0 + i) * U); it.cut = S.end; it.on = -(i0 + i) * U > S.end; }); const c = Math.floor(-cam.z / U); lights.forEach((l, i) => { const n = c - 2 + i; l.z = -(n + 0.5) * U; l.i = n >= 0 && l.z > S.end + 0.4 ? 1.6 : 0; }); },
@@ -123,10 +124,10 @@ export function sheets(G, o = {}) {
   const walls = [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)]; const rows = [-1.75, -3.35, -4.95, -6.55, -8.15]; rows.forEach((z, r) => {
     const right = r % 2 === 0; const [a, b] = right ? [-W, W - 1.35] : [-W + 1.35, W]; m.tube('white', 0, 2.06, z, 0.006, 2 * W, { axis: 'x', seg: 4, sh: 0.7 }); const n = 3; const w = (b - a) / n;
     // Three on each line, and they don't hang straight.
-    for (let i = 0; i < n; i++) { const c = 14; const x0 = a + i * w + 0.05; const lo = 0.46 + ((r * 3 + i * 5) % 4) * 0.045; const P = (u, v) => { const q = (1 - v) * 0.055; return [x0 + u * (w - 0.1), lo + v * (2.06 - lo) - (v > 0.5 ? 0.02 * Math.sin(u * Math.PI) : 0), z + q * Math.sin(u * 11 + r * 2 + i) + 0.02 * Math.sin(u * 23)]; }; const nr = (u, v) => { const [p, q] = [P(u - 0.01, v), P(u + 0.01, v)]; const [x, z2] = [q[0] - p[0], q[2] - p[2]]; const l = Math.hypot(x, z2); return [-z2 / l, 0, x / l]; }; const uv = (u, v) => [i * 0.37 + u * 1.4, r * 0.21 + v * 1.5]; const sh = (u, v) => (1.0 + 0.16 * Math.sin(u * 11 + r * 2 + i)) * (0.92 + 0.2 * v); for (let j = 0; j < c; j++) for (let k = 0; k < 2; k++) { const e = [[j / c, k / 2], [(j + 1) / c, k / 2], [(j + 1) / c, (k + 1) / 2], [j / c, (k + 1) / 2]]; for (const [a1, b1, c1] of [[0, 1, 2], [0, 2, 3]]) { const t = [e[a1], e[b1], e[c1]]; m.tri('cloth', ...t.map((g) => P(...g)), ...t.map((g) => uv(...g)), t.map((g) => sh(...g)), t.map((g) => nr(...g))); } } for (const u of [0.08, 0.92]) m.box('wood', x0 + u * (w - 0.1), 2.05, z, 0.02, 0.09, 0.03, { sh: 1.8 }); }
+    for (let i = 0; i < n; i++) { const x0 = a + i * w + 0.05; const lo = 0.46 + ((r * 3 + i * 5) % 4) * 0.045; curtain(m, [x0, z], [x0 + w - 0.1, z], lo, 2.055, { waves: 2.6 + ((r + i) % 3) * 0.7, deep: 0.05, sh: 0.8, seed: r * 3 + i + 1 }); for (const u of [0.08, 0.92]) m.box('wood', x0 + u * (w - 0.1), 2.05, z, 0.02, 0.09, 0.03, { sh: 1.8 }); }
     walls.push({ x: (a + b) / 2, z, hw: (b - a) / 2, hd: 0.07, ry: 0 });
   });
-  const lights = [[0.9, -2.6], [-0.9, -7.3]].map(([x, z]) => { m.tube('iron', x, H - 0.12, z, 0.01, 0.24, { seg: 5, sh: 2 }); m.tube('glow', x, H - 0.27, z, 0.04, 0.09, { seg: 8 }); return { x, y: H - 0.45, z, i: 1.7, k: 0.2 }; });
+  const lights = [[0.9, -2.6], [-0.9, -7.3]].map(([x, z]) => { m.tube('iron', x, H - 0.12, z, 0.01, 0.24, { seg: 5, sh: 2 }); m.tube('glow', x, H - 0.27, z, 0.04, 0.09, { seg: 8 }); return { x, y: H - 0.45, z, i: 2.9, k: 0.24 }; });
   const b = mesh(); pair(b, boot, 0, 0, 0, 0, { gap: 0.17, slump: 0.15 }); const boots = G.mesh(b); const [bx, bz] = [-0.35, -5.35];
   const S = { items: [...E0.leaves, G.mesh(m), boots], ports: E0.ports, walls, lights, env: { ...INDOORS, amb: 0.03 }, sound: 'floor', hand: 0.25, fresh() { boots.m = mat4.at(bx, 0, bz, 0); S.turned = false; },
     // Somebody's boots, on the other side of the third line. They're the other way around once she's gone by.
@@ -139,7 +140,7 @@ export function vast(G) {
   const p = mesh(); p.box('plaster', 0, H / 2, 0, 0.85, H, 0.85, { sh: 0.95, foot: 0.8 }); p.box('plaster', 0, 0.12, 0, 1.0, 0.24, 1.0, { sh: 0.8 }); const post = G.mesh(p); const walls = [side(-W, 0, N), side(W, 0, N), { x: -W / 2 - 0.25, z: -0.03, hw: W / 2 - 0.22, hd: 0.05, ry: 0 }, { x: W / 2 + 0.25, z: -0.03, hw: W / 2 - 0.22, hd: 0.05, ry: 0 }, { x: ox - W - DW / 2 - 0.02, z: N - 0.03, hw: W, hd: 0.05, ry: 0 }, { x: ox + W + DW / 2 + 0.02, z: N - 0.03, hw: W, hd: 0.05, ry: 0 }];
   for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) { const [x, z] = [-16.5 + i * 5.5 + (j % 2) * 0.4, -5.2 - j * 5.6]; items.push({ ...post, m: mat4.at(x, 0, z) }); walls.push({ x, z, hw: 0.45, hd: 0.45, ry: 0 }); }
   const ports = { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH }, out: { x: ox, z: N, ry: 0, w: DW, h: DH, door: { k: 0, open: false, secs: 1.1 } } }; items.push(leaf(G, ports.in, { x: 0, z: 0, ry: 0 }), leaf(G, ports.out, { x: ox, z: N, ry: 0 }), G.mesh(m));
-  return { items, ports, walls, lights: [{ x: ox, y: 2.4, z: N + 0.9, i: 5.5, k: 0.1, far: 90 }], env: { amb: 0.028, fogK: 0.022, fogC: 0.022, fogS: 0.02, snow: 0 }, sound: 'tile', hand: 0.5 };
+  return { items, ports, walls, lights: [{ x: ox, y: 2.4, z: N + 0.9, i: 8, k: 0.08, far: 90, hood: 0.02 }], env: { amb: 0.028, fogK: 0.022, fogC: 0.022, fogS: 0.02, snow: 0 }, sound: 'tile', hand: 0.5 };
 }
 
 export function chairs(G, o = {}) {
@@ -161,7 +162,7 @@ export function pool(G) {
   // The end of it, with a door at the bottom.
   across(m, N, P, H - D1, { w: DW, h: DH, mat: 'tile', y: D1 }); for (const s of [-1, 1]) q('tile', [s < 0 ? -W : P, 0, N], [s < 0 ? -P : W, 0, N], [s < 0 ? -P : W, H, N], [s < 0 ? -W : P, H, N], { sh: 0.85 }); const f = mesh(); doorway(f, 0, N, 0, { w: DW, h: DH }); items.push(G.mesh(f, { m: mat4.at(0, D1, 0) }));
   const ports = { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH }, out: { x: 0, y: D1, z: N, ry: 0, w: DW, h: DH, door: { k: 0, open: false, secs: 1.1 } } }; items.push(leaf(G, ports.in, { x: 0, z: 0, ry: 0 }), leaf(G, ports.out, { x: 0, y: D1, z: N, ry: 0 }));
-  const lights = []; for (const [x, z, on] of [[-2, -3, 1], [2, -8.5, 0], [-2, -14, 1]]) { tube(m, x, H - 0.1, z, { on: !!on, axis: 'x' }); if (on) lights.push({ x, y: H - 0.5, z, i: 2.8, k: 0.15 }); } items.push(G.mesh(m));
+  const lights = []; for (const [x, z, on] of [[-2, -3, 1], [2, -8.5, 0], [-2, -14, 1]]) { tube(m, x, H - 0.1, z, { on: !!on, axis: 'x' }); if (on) lights.push({ x, y: H - 0.3, z, i: 2.6, k: 0.24, long: 1.16, across: true }); } lights.push({ x: 2.4, y: 2, z: -6, i: 0.3, k: 0.09, fill: true, low: false }); items.push(G.mesh(m));
   walls.push(side(-P - 0.1, Z0, N), side(P + 0.1, Z0, N), side(-W - 0.1, 0, Z0), side(W + 0.1, 0, Z0), ...[-1, 1].map((s) => ({ x: s * (P + W) / 2, z: Z0 - 0.02, hw: (W - P) / 2 + 0.05, hd: 0.08, ry: 0 })), ...jambs(-0.03, W, DW), ...jambs(N - 0.03, P + 0.1, DW)); let drip = 1;
   // Somebody's up on the side, where she can see them once she's down in it.
   const them = { x: 3.95, z: -10.4, it: person(G, { w: 0.56, h: 1.7 }) }; const S = { items, ports, walls, lights, env: { ...INDOORS, amb: 0.03, fogK: 0.028 }, people: [them], sound: 'tile', ground: (x, z) => g(z), hand: 0.12, fresh() { S.seen = 0; }, step(E, dt) {
@@ -181,7 +182,7 @@ export function rattle(G, o = {}) {
   const m = mesh(); const [W, H, N] = [1.05, 2.5, -15.6]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95], ...o }); const items = [...E0.leaves]; m.quad('lino', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.75 }); for (const s of [-1, 1]) { m.quad('wood', [s * W, 0, 0], [s * W, 0, N], [s * W, 0.95, N], [s * W, 0.95, 0], { sh: [0.7, 0.7, 1, 1] }); m.quad('plaster', [s * W, 0.95, 0], [s * W, 0.95, N], [s * W, H, N], [s * W, H, 0], { sh: [1, 1, 0.8, 0.8] }); }
   // They're side by side the whole way, with no wall in between.
   const q = mesh(); lever(q, spot(0, 0, 0), { back: false }); const one = G.mesh(q); const all = []; for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const z = -0.72 - i * 1.07 - (s > 0 ? 0.05 : 0); const ry = -s * Math.PI / 2; dormDoor(m, s * W, z, ry, { handle: false }); const p = spot(s * W, 0, z, ry)(0.86 / 2 - 0.085, 1.0, 0.0215); const it = { ...one }; items.push(it); all.push({ it, s, z: p[2], pin: mat4.at(p[0], p[1], p[2], ry), t: -1, last: 9 }); }
-  const lights = [-2.6, -7.8, -13].map((z, i) => { tube(m, 0, H - 0.075, z, { on: i !== 1 }); return { x: 0, y: H - 0.25, z, i: i === 1 ? 0 : 1.5, tube: true }; }); items.push(G.mesh(m)); const put = (h, k) => { h.it.m = mat4.mul(h.pin, mat4.at(0, 0, 0, 0, 0, k * 0.68)); };
+  const lights = [-2.6, -7.8, -13].map((z, i) => { tube(m, 0, H - 0.075, z, { on: i !== 1 }); return { x: 0, y: H - 0.25, z, i: i === 1 ? 0 : 1.35, tube: true }; }); items.push(G.mesh(m)); const put = (h, k) => { h.it.m = mat4.mul(h.pin, mat4.at(0, 0, 0, 0, 0, k * 0.68)); };
   const S = { items, ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)], lights, env: { ...INDOORS }, sound: 'floor', hand: 0.18, fresh() { S.deep = 0; S.say = 0; for (const h of all) { h.t = -1; h.last = 9; put(h, 0); } },
     // One behind her, and then the ones that she's next to, and then every one of them. It stops when she's got to the end.
     step(E, dt) { const { cam } = E; S.deep = Math.max(S.deep, -cam.z); S.say -= dt; const far = S.deep / -N; const done = S.deep > -N - 1.7;

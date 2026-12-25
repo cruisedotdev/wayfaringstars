@@ -7,6 +7,7 @@
 import { Mesh, mat4 } from './gl.js';
 import { mesh, seeded, textures, doorway } from './places.js';
 import { at as spot, ring, limb, cord, pair, shoe } from './models.js';
+import { sheeted, ready } from './cloth.js';
 import { leaf, lining, DW, DH } from './halls.js';
 import { behind, side } from './odd.js';
 import { join, back, against } from './maze.js';
@@ -60,6 +61,7 @@ function foliage(N) {
 let known = null; const scales = () => { known ||= { ...mesh().scale, ...Object.fromEntries(Object.entries(MINE).map(([k, q]) => [k, q.m || 1])) }; return known; };
 function stock() {
   if (fog) return; fog = textures('fog').data;
+  ready('car');
   for (const [name, R] of Object.entries(MINE)) { const t = textures(name); if (R.alpha) { Object.assign(t, foliage(R.size), { once: true }); continue; } const N = R.size; const data = new Uint8Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) data[y * N + x] = clamp(Math.round(R.f(x / N, y / N) * 255), 0, 255); Object.assign(t, { size: N, data, mode: R.mode || 0, gain: 1, bump: 0, once: !!R.once }); }
 }
 const make = () => new Mesh(scales());
@@ -93,9 +95,9 @@ function pot(F, a, c, k, r, { tall = 0.5 } = {}) { F.tube('leather', a, k * 0.75
 // Its front's at c = 0 and it goes back from there. wins gets where its windows are, so that somebody can still be up in one of them.
 function pane(F, a, y, w, h, r, { mat = 'gray', shut = false, split = 2, box = false, wins = null } = {}) {
   const t = 0.045; if (box) F.box('siding', a + w / 2 + 0.36, y + h / 2, 0.05, 0.62, h + 0.12, 0.12, { sh: 0.9 }); if (shut) { F.quad('slats', [a - w / 2, y, 0.03], [a + w / 2, y, 0.03], [a + w / 2, y + h, 0.03], [a - w / 2, y + h, 0.03], { sh: 0.75 }); } else {
-    F.quad('dark', [a - w / 2, y, 0.012], [a + w / 2, y, 0.012], [a + w / 2, y + h, 0.012], [a - w / 2, y + h, 0.012], { sh: 1.6 }); const cl = 0.25 + r() * 0.35; for (const e of [-1, 1]) if (r() < 0.8) F.quad('cloth', [a + e * w / 2, y, 0.016], [a + e * w / 2 * (1 - cl * (0.6 + r())), y, 0.016], [a + e * w / 2 * (1 - cl * (0.6 + r())), y + h, 0.016], [a + e * w / 2, y + h, 0.016], { sh: 0.2 + r() * 0.12 }); }
+    F.quad('dark', [a - w / 2, y, 0.012], [a + w / 2, y, 0.012], [a + w / 2, y + h, 0.012], [a - w / 2, y + h, 0.012], { sh: 1.6 }); const cl = 0.25 + r() * 0.35; for (const e of [-1, 1]) if (r() < 0.8) F.quad('cloth', [a + e * w / 2, y, 0.024], [a + e * w / 2 * (1 - cl * (0.6 + r())), y, 0.024], [a + e * w / 2 * (1 - cl * (0.6 + r())), y + h, 0.024], [a + e * w / 2, y + h, 0.024], { sh: 0.2 + r() * 0.12 }); }
   for (const e of [-1, 1]) F.box(mat, a + e * w / 2, y + h / 2, 0.035, t, h + t, 0.07, { sh: 1.1 }); for (const e of [0, 1]) F.box(mat, a, y + e * h, 0.04, w + t, t, 0.08, { sh: 1.1, faces: 'nsewtb' }); if (!shut) for (let i = 1; i < split; i++) F.box(mat, a - w / 2 + i * w / split, y + h / 2, 0.03, t, h, 0.05, { sh: 1 }); F.box(mat, a, y - 0.05, 0.07, w + 0.1, 0.03, 0.14, { sh: 1.2 });
-  if (!shut && wins) wins.push([F.P(a, y, 0.022), F.ry, w, h]);
+  if (!shut && wins) wins.push([F.P(a, y, 0.032), F.ry, w, h]);
 }
 // The part of an air conditioner that's outside, and the pipe that goes up from it.
 function cooler(F, a, y, c, r, { up = 1.6 } = {}) { F.pad('enamel', a, y + 0.29, c + 0.15, 0.78, 0.54, 0.28, { r: 0.015, sh: 1.35 }); F.tube('dark', a - 0.12, y + 0.29, c + 0.293, 0.21, 0.004, { axis: 'z', seg: 18, sh: 3 }); for (let i = 0; i < 4; i++) F.box('gray', a - 0.12, y + 0.29, c + 0.297, 0.42, 0.008, 0.004, { rz: i * Math.PI / 4, sh: 0.9, faces: 's' }); for (const q of [0.07, 0.14, 0.2]) F.loft('gray', [q - 0.004, q + 0.004].map((k) => ring(16, (t) => [a - 0.12 + Math.cos(t) * k, y + 0.29 + Math.sin(t) * k, c + 0.298])), { sh: 0.9 }); for (const e of [-0.28, 0.28]) F.box('gray', a + e, y + 0.01, c + 0.15, 0.1, 0.04, 0.34, { sh: 0.7 }); F.cord('gray', [[a + 0.36, y + 0.16, c + 0.12], [a + 0.47, y + 0.24, c + 0.05], [a + 0.48, y + 0.5, c + 0.035], [a + 0.48, y + up, c + 0.035]], 0.032, { sh: 1.2, n: 6 }); }
@@ -213,8 +215,8 @@ function truck(F) {
   // A crate and some rope that somebody's left on the back.
   F.box('gray', -0.2, 0.86, 0.3, 0.52, 0.3, 0.37, { ry: 0.1, sh: 0.8 }); F.box('dark', -0.2, 1.012, 0.3, 0.46, 0.004, 0.31, { ry: 0.1, sh: 4, faces: 't' }); F.cord('straw', Array.from({ length: 40 }, (_, i) => { const t = i / 39 * TAU * 4; return [-1.2 + 0.2 * Math.cos(t), 0.72 + i * 0.002, -0.2 + 0.17 * Math.sin(t)]; }), 0.014, { sh: 2, n: 4 });
 }
-// A car with a sheet over it. You can only see the bottoms of its wheels.
-function covered(F) { const [L, w] = [1.75, 0.74]; const top = [[-1.82, 0.5], [-1.76, 0.92], [-1.4, 1.22], [-0.9, 1.44], [-0.1, 1.5], [0.42, 1.44], [0.86, 1.02], [1.5, 0.9], [1.78, 0.72], [1.84, 0.42]]; F.loft('cloth', top.map(([a, h]) => { const q = Math.min(1, (2.2 - Math.abs(a)) * 1.4); return Array.from({ length: 13 }, (_, i) => { const t = i / 12; const e = Math.abs(t * 2 - 1); const c = (t * 2 - 1) * w * (h > 1.2 ? 1 - 0.0 * e : 1) * (0.92 + 0.08 * q); const y = e > 0.8 ? 0.2 + (h - 0.2 - 0.12 * (1 - q)) * (1 - e) / 0.2 * 0.94 : h - 0.05 * e * e; return [a + 0.012 * Math.sin(i * 2.3 + a * 5), Math.max(0.19, y), c * (e > 0.8 ? 1.04 + 0.02 * Math.sin(a * 11) : e > 0.6 ? 0.94 : 0.9)]; }); }), { sh: 0.85, ends: '01' }); for (const a of [-1.1, 1.12]) for (const c of [-0.63, 0.63]) F.tube('dark', a, 0.27, c, 0.28, 0.17, { axis: 'z', seg: 16, sh: 5 }); F.cord('straw', [[-1.79, 0.62, w * 0.9], [-0.6, 0.5, w * 1.08], [0.6, 0.5, w * 1.08], [1.8, 0.5, w * 0.92]], 0.01, { sh: 1.6, n: 4 }); }
+// A car with a sheet over it (cloth.js). You can only see the bottoms of its wheels.
+function covered(F) { sheeted(F.m, F.P); F.box('dark', 0, 0.36, 0, 3.1, 0.26, 1.1, { sh: 1.5, faces: 'nsewb' }); for (const a of [-1.12, 1.12]) for (const c of [-0.6, 0.6]) F.tube('dark', a, 0.27, c, 0.268, 0.16, { axis: 'z', seg: 16, sh: 5 }); }
 
 // Bags that are waiting for the morning, with a net over them so that the crows can't get in.
 function trash(F, r) { for (const [a, c, k] of [[-0.55, 0.36, 1], [-0.08, 0.32, 1.1], [0.4, 0.4, 0.95], [0.72, 0.3, 0.8], [-0.28, 0.62, 0.8], [0.18, 0.66, 0.85]]) { F.pad('cloth', a, 0.2 * k, c, 0.46 * k, 0.4 * k, 0.4 * k, { r: 0.15 * k, ry: r() * 3, sh: 0.85, puff: 0.05, foot: 0.8 }); F.tube('cloth', a, 0.46 * k, c, 0.03, 0.12 * k, { r2: 0.055, seg: 7, sh: 0.9 }); } const at = (i, j) => { const [a, c] = [-1.05 + i * 0.35, -0.02 + j * 0.24]; const e = Math.min(1, Math.min(i, 6 - i) * 0.6, (4 - j) * 0.55); return [a + 0.04 * Math.sin(j * 3 + i), e <= 0 ? 0.02 : (0.5 + 0.09 * Math.sin(i * 2.1 + j)) * e ** 0.5, c + (j === 4 ? 0.05 * Math.sin(i * 2) : 0)]; }; for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) F.quad('link', at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), { sh: 1.7 }); F.cord('dark', Array.from({ length: 7 }, (_, i) => { const p = at(i, 4); return [p[0], 0.025, p[2]]; }), 0.012, { sh: 5 }); F.box('white', 0, 1.25, 0.012, 0.62, 0.46, 0.012, { sh: 0.6 }); for (const [y, w] of [[1.41, 0.42], [1.32, 0.5], [1.26, 0.46], [1.2, 0.5], [1.14, 0.3]]) F.box('dark', -0.28 + w / 2, y, 0.02, w, y > 1.4 ? 0.05 : 0.018, 0.003, { sh: 3, faces: 's' }); }
@@ -260,7 +262,7 @@ function glass(G, S, T, { still: dead = false } = {}) {
   const at = mat4.at(T.x, 0, T.z, T.ry); S.items.push(copy(B.m, { m: at })); const two = [copy(B.l), copy(B.l)]; S.items.push(...two); const D = { k: 0, open: false, wait: 0, by: null }; const slide = () => { const k = ease(D.k) * (half - 0.05); two[0].m = mat4.mul(at, mat4.at(door - half - k, 0, 0.14)); two[1].m = mat4.mul(at, mat4.at(door + k, 0, 0.14)); if (D.also) D.also.forEach((q, i) => { q.m = mat4.mul(at, mat4.at(door + (i ? k : -half - k), 0, 0.14)); }); };
   const fixed = [block(-w / 2, door - half, -0.02, 0.12), block(door + half, w / 2, -0.02, 0.12)].map((q) => put(q, T)); const shut = put(block(door - half, door + half, 0.02, 0.16), T); S.walls.push(...fixed, shut);
   const solid = (E2, v) => { const i = S.walls.indexOf(shut); if (v === i >= 0) return; if (v) S.walls.push(shut); else S.walls.splice(i, 1); E2?.rewall?.(); };
-  D.reset = () => { D.k = 0; D.open = false; D.wait = 0; D.once = false; slide(); solid(null, true); }; const far = (d) => clamp(1.8 / (0.9 + d * 0.32), 0.07, 0.85);
+  D.reset = () => { D.k = 0; D.open = false; D.wait = 0; D.once = false; slide(); solid(null, true); }; const far = (d) => (D.by === 'nobody' ? 0.8 * clamp(1 - d / 10, 0, 1) ** 1.5 : clamp(1.8 / (0.9 + d * 0.32), 0.07, 0.85)); // when it opens for nobody, she only hears that from close by
   D.set = (E2, v, d, pan, why = 'her') => { if (D.open === v) return; D.open = v; D.by = v ? why : D.by; snd.play('shopdoor', { v: far(d) * 0.8, pan, far: d > 14 ? 1400 : false }); if (v) snd.play('shopbell', { v: far(d) * 0.75, pan, far: d > 14 ? 1400 : false }); };
   D.tend = (E2, dt, a, c, let_ = true) => { const d = Math.hypot(a - door, c); const pan = panOf(D.bear?.(E2) ?? 0); const near = Math.abs(a - door) < 1.35 && Math.abs(c) < 1.75; if (near && let_) { D.set(E2, true, d, pan); D.wait = 1.1; } else if (D.open) { D.wait -= dt; if (D.wait <= 0 && !(Math.abs(a - door) < half + 0.25 && Math.abs(c) < 0.5)) D.set(E2, false, d, pan); } const was = D.k; D.k = clamp(D.k + (D.open ? dt : -dt) / 0.75, 0, 1); if (D.k !== was) slide(); solid(E2, D.k < 0.72); }; if (dead) D.tend = () => {};
   slide(); return D;
@@ -370,4 +372,4 @@ export function konbini(G, o = {}, E) {
   S.enter = (E2) => { if (!S.ended) { S.ended = true; E2.V.onEnd(stop); } }; S.leave = (E2) => { stop(); E2?.offer?.(null); }; S.gone = stop; S.fresh(null); return S;
 }
 // The kit, for the streets that she walks home through (town.js, lots.js).
-export { make as raw, on, run, pillar, pole, bulbOf, LAMP, house, pane, cooler, roofOn, vending, VEND, bush, leafy, pot, truck, covered, trash, shrine, garage, GAR, gateway, edge, lid, stopBar, wire, sag, roundMirror, mirrorPole, keep, copy, poseOf, block, put, slab, glass, FRONT };
+export { make as raw, on, run, pillar, pole, bulbOf, LAMP, house, door, pane, cooler, roofOn, vending, VEND, bush, leafy, pot, truck, covered, trash, shrine, garage, GAR, gateway, edge, lid, stopBar, wire, sag, roundMirror, mirrorPole, keep, copy, poseOf, block, put, slab, glass, FRONT };

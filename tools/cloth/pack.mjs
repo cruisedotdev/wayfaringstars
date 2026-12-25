@@ -1,0 +1,13 @@
+// out/*.json → one line of text for each piece (cloth.js reads them). Seven bytes for every point: how far it is from the one before
+// it, which way it faces, and how much light gets to either side of it (0: nobody can see that side from anywhere).
+import { load } from './keep.mjs'; import { writeFileSync } from 'node:fs';
+const NAMES = { over: 'over1', over2: 'over5', slid: 'slid3', heap: 'pile3', heap2: 'pile4', scrap: 'strip1', peg: 'peg2', bar: 'bar1', bar2: 'bar2', apron: 'apron1', apron2: 'apron2', cover: 'cover1', slept: 'cover3', silk: 'silk1', silk2: 'silk3', open: 'coat5', shut: 'coat6', long: 'coat7', loop: 'coat1', loop2: 'coat2', car: 'car1' };
+const oct = (n) => { const s = Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2]); let [x, y] = [n[0] / s, n[1] / s]; if (n[2] < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]; return [Math.round(x * 127), Math.round(y * 127)]; };
+const lines = []; let sum = 0;
+for (const [k, f] of Object.entries(NAMES)) {
+  const o = load(f); if (k.startsWith('heap')) for (const p of o.patches) { const c = [0, 2].map((e) => p.pos.reduce((a, v) => a + v[e], 0) / p.pos.length); for (const v of p.pos) { v[0] -= c[0]; v[2] -= c[1]; } } for (const p of o.patches) if (!['towel', 'strip', 'collar', 'car'].includes(p.is)) { p.nrm = p.nrm.map((n) => n.map((v) => -v)); [p.a, p.b] = [p.b, p.a]; [p.sa, p.sb] = [p.sb, p.sa]; } const B = []; const heads = [];
+  for (const p of o.patches) { const w = p.nu + 1; const order = []; for (let j = 0; j <= p.nv; j++) for (let i = 0; i <= p.nu; i++) order.push(j * w + (j % 2 ? p.nu - i : i)); let big = 0; for (let q = 1; q < order.length; q++) for (let e = 0; e < 3; e++) big = Math.max(big, Math.abs(p.pos[order[q]][e] - p.pos[order[q - 1]][e])); const unit = Math.ceil(big / 125 * 1e5) / 1e5; const at = p.pos[0].map((v) => Math.round(v * 1e4)); const even = p.vs.every((v, j) => Math.abs(v - j / p.nv) < 0.004); heads.push(`${p.is},${p.nu},${p.nv},${Math.round(unit * 1e5)},${at.join(',')}${even ? '' : `,${p.vs.map((v) => Math.round(v * 1000)).join('.')}`}`); const now = at.map((v) => v / 1e4);
+    for (const q of order) { const d = p.pos[q].map((v, e) => { const s = Math.max(-127, Math.min(127, Math.round((v - now[e]) / unit))); now[e] += s * unit; return s; }); const ao = (a, s) => (s ? Math.max(1, Math.round(a * 255)) : 0); B.push(...d, ...oct(p.nrm[q]), ao(p.a[q], p.sa[q]), ao(p.b[q], p.sb[q])); } }
+  const s = Buffer.from(Int8Array.from(B.map((v) => (v > 127 ? v - 256 : v))).buffer).toString('base64'); sum += s.length; lines.push(`  ${k}: ['${heads.join(' ')}', '${s}'],`);
+}
+writeFileSync('cut.txt', `${lines.join('\n')}\n`); console.log('characters', sum, lines.length);

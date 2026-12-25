@@ -14,6 +14,7 @@ import { mat4 } from './gl.js';
 import { mesh, textures } from './places.js';
 import { at as spot, limb, cord, ring } from './models.js';
 import { extinguisher, locker, lever, keyplate } from './fixtures.js';
+import { towel, jacket, folded } from './cloth.js';
 import { DW, DH } from './halls.js';
 import { behind } from './odd.js';
 import { join } from './maze.js';
@@ -158,20 +159,20 @@ function yard(g, sd, r, X, s, A) {
     line('dark', Array.from({ length: 9 }, (_, j) => [c - 0.95 + 0.07 * Math.cos(j / 8 * TAU), 1.45 + 0.07 * Math.sin(j / 8 * TAU), REAR - 0.06]), 0.016, { sh: 2, n: 4 }); line('dark', [[c - 0.95, 1.4, REAR - 0.07], [c - 0.97, 1.0, REAR - 0.09], [c - 0.93, 0.5, REAR - 0.12], [c - 0.97, 0.06, REAR - 0.2], [c - 0.65, 0.03, REAR - 0.5], [c - 0.5, 0.03, REAR - 0.4]], 0.024, { sh: 2, n: 4 });
   }
   const pail = (x, d, over = 0) => { const y = 0.17; const Q = over ? spot(...P(x, 0.17, d), over, 0, Math.PI / 2) : spot(...P(x, y, d), 0.4); const R = (h, q) => ring(14, (t) => Q(q * Math.cos(t), h, q * Math.sin(t))); g.loft('gray', [R(-0.17, 0.15), R(0.16, 0.2), R(0.17, 0.212)], { sh: [2.4, 3.0, 3.6], ends: '0' }); g.loft('black', [R(0.165, 0.198), R(-0.14, 0.14)], { sh: 1, ends: '1' }); if (!over) g.loft('white', [R(0.1, 0.185), R(0.1, 0.002)], { sh: 0.8, ends: '1' }); cord(g, 'dark', Array.from({ length: 7 }, (_, i) => Q(0.21 * Math.cos(i / 6 * Math.PI), 0.16 + 0.12 * Math.sin(i / 6 * Math.PI) * (over ? 1 : 0.2), 0.18 * Math.sin(i / 6 * Math.PI) * (over ? 0.1 : 1))), 0.009, { sh: 3, n: 4 }); };
-  const wet = (pts) => { const m0 = [0, 1].map((k) => pts.reduce((t, p) => t + p[k], 0) / pts.length); pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; sd.tri('black', P(m0[0], 0.014, m0[1]), P(p[0], 0.014, p[1]), P(q[0], 0.014, q[1]), [0, 0], [0, 0], [0, 0], 0.62); }); }; const cloth = (x, d, w, k, edge) => { for (const e of [-1, 1]) { const V = (t, y) => P(x + e * (0.07 + (y < 1.2 ? 0.02 : 0)), y, d + t); g.quad('white', V(-w / 2, 0.86), V(w / 2, 0.9), V(w / 2, 1.42), V(-w / 2, 1.42), { sh: k }); if (edge) g.quad('dark', V(-w / 2, 0.92).map((v, i) => v + (i ? 0 : e * s * 0.004)), V(w / 2, 0.96).map((v, i) => v + (i ? 0 : e * s * 0.004)), V(w / 2, 1.02).map((v, i) => v + (i ? 0 : e * s * 0.004)), V(-w / 2, 0.98).map((v, i) => v + (i ? 0 : e * s * 0.004)), { sh: 3 }); } g.quad('white', P(x - 0.07, 1.42, d - w / 2), P(x + 0.07, 1.42, d - w / 2), P(x + 0.07, 1.42, d + w / 2), P(x - 0.07, 1.42, d + w / 2), { sh: k * 1.1 }); };
+  const wet = (pts) => { const m0 = [0, 1].map((k) => pts.reduce((t, p) => t + p[k], 0) / pts.length); pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; sd.tri('black', P(m0[0], 0.014, m0[1]), P(p[0], 0.014, p[1]), P(q[0], 0.014, q[1]), [0, 0], [0, 0], [0, 0], 0.62); }); }; const cloth = (x, d, i) => towel(g, i % 2 ? 'over2' : 'over', (a, b, c) => P(x + (a - 0.085) * 1.85, 1.42 + (b - 1.076) * 1.25, d + c * 1.4), { sh: i % 2 ? 0.7 : 1.9, plain: i % 2 > 0 });
   // What they were doing. x: the left side of the stall.
   const coil = (x, y, d, q = 0.24) => { for (let i = 0; i < 4; i++) line('dark', Array.from({ length: 17 }, (_, j) => [x + (q + i * 0.02) * Math.sin(j / 16 * TAU), y - (q + 0.05) * Math.cos(j / 16 * TAU) - i * 0.03, d - i * 0.03]), 0.024, { sh: 3 }); box('gray', x, y + 0.26, d - 0.03, 0.09, 0.07, 0.2, { sh: 1 }); };
   // A coat on a hook, with the arms hanging down.
-  const hung = (x, d) => { const y = 1.86; g.loft('dark', [[0, 0.09, 0.05], [-0.07, 0.24, 0.08], [-0.4, 0.25, 0.1], [-0.86, 0.31, 0.11]].map(([h, w, q]) => ring(12, (t) => P(x + w * Math.cos(t), y + h, d - 0.1 + q * Math.sin(t)))), { sh: [4, 3.4, 2.4, 2], ends: '01' }); for (const e of [-1, 1]) limb(g, 'dark', P(x + e * 0.22, y - 0.09, d - 0.1), P(x + e * 0.35, y - 0.72, d - 0.13), 0.075, 0.06, { n: 8, sh: 3 }); g.quad('white', P(x - 0.012, y - 0.82, d - 0.216), P(x + 0.012, y - 0.82, d - 0.216), P(x + 0.012, y - 0.12, d - 0.19), P(x - 0.012, y - 0.12, d - 0.19), { sh: 1 }); };
+  const hung = (x, d) => jacket(g, (a, b, c) => P(x + a, 1.86 + b, d - 0.1 - c), { name: 'shut', sh: 0.42, lining: 0.8 });
   const JOBS = {
     // A hose, and it goes all the way out to the drain. It's still wet there.
     hose(x) { const c = x + 1.45; coil(c, 1.45, REAR - 0.08, 0.27); line('dark', [[c + 0.28, 1.4, REAR - 0.18], [c + 0.36, 0.7, REAR - 0.2], [c + 0.3, 0.06, REAR - 0.4], [c - 0.1, 0.04, REAR - 0.9], [c - 0.5, 0.04, REAR - 1.5], [c - 0.2, 0.04, REAR - 2.2], [c + 0.35, 0.04, REAR - 2.8], [c + 0.3, 0.04, REAR - 3.4], [c + 0.05, 0.04, REAR - 3.9]], 0.032, { sh: 0, n: 6 }); wet([[c - 0.4, 4.5], [c, 4.2], [c + 0.55, 4.3], [c + 0.75, 4.6], [c + 0.6, 5.08], [c - 0.4, 5.08], [c - 0.62, 4.8]]); },
     // The bucket's gone over, and it's all run out to the front.
     over(x) { pail(x + 1.0, POSTS - 0.5, 0.5); wet([[x + 0.9, POSTS - 0.72], [x + 1.3, POSTS - 0.66], [x + 1.9, POSTS - 0.7], [x + 2.2, POSTS - 0.92], [x + 1.6, POSTS - 0.98], [x + 0.9, POSTS - 0.98]]); hung(x + 1.75, REAR); },
     // A bench with a towel on it and a cup, and a pair of boots in front.
-    bench(x) { const d = REAR - 0.45; box('dark', x + 1.4, 0.5, d, 1.7, 0.07, 0.36, { sh: 3 }); for (const e of [0.65, 2.15]) box('dark', x + e, 0.24, d, 0.07, 0.48, 0.32, { sh: 2 }); g.pad('white', ...P(x + 0.95, 0.6, d), 0.46, 0.14, 0.32, { r: 0.04, sh: 1.5 }); g.tube('white', X(x + 1.85), G0 + 0.62, Z(d), 0.055, 0.17, { r2: 0.065, seg: 9, sh: 1.6 }); for (const e of [1.25, 1.46]) { box('dark', x + e, 0.2, d - 0.42, 0.13, 0.4, 0.14, { sh: 0.6 }); box('dark', x + e, 0.05, d - 0.52, 0.13, 0.1, 0.3, { sh: 0.6 }); } hung(x + 1.75, REAR); },
+    bench(x) { const d = REAR - 0.45; box('dark', x + 1.4, 0.5, d, 1.7, 0.07, 0.36, { sh: 3 }); for (const e of [0.65, 2.15]) box('dark', x + e, 0.24, d, 0.07, 0.48, 0.32, { sh: 2 }); folded(g, (a, b, c) => P(x + 0.95 + a, 0.536 + b, d - c), { n: 3, w: 0.44, d: 0.3, h: 0.05, sh: 1.5 }); g.tube('white', X(x + 1.85), G0 + 0.62, Z(d), 0.055, 0.17, { r2: 0.065, seg: 9, sh: 1.6 }); for (const e of [0.5, 0.71]) { box('dark', x + e, 0.2, d - 0.42, 0.13, 0.4, 0.14, { sh: 0.6 }); box('dark', x + e, 0.05, d - 0.52, 0.13, 0.1, 0.3, { sh: 0.6 }); } hung(x + 1.75, REAR); },
     // Three towels over the wall, and a bucket that's still full.
-    cloths(x) { for (let i = 0; i < 3; i++) cloth(x + BAYW, POSTS + 0.5 + i * 0.8, 0.62, i % 2 ? 0.45 : 1.9, true); pail(x + 1.7, POSTS - 0.1); },
+    cloths(x) { for (let i = 0; i < 3; i++) cloth(x + BAYW, POSTS + 0.5 + i * 0.8, i); pail(x + 1.7, POSTS - 0.1); },
     // They were sweeping. The broom's leaning on the wall, and there's a heap of straw.
     broom(x) { bar('dark', [x + 1.2, 1.9, REAR - 0.06], [x + 1.62, 0.2, REAR - 0.5], 0.026, 2); g.pad('dark', ...P(x + 1.64, 0.11, REAR - 0.52), 0.56, 0.18, 0.14, { r: 0.02, sh: 2 }); for (let i = 0; i < 70; i++) { const [a, d, t] = [x + 1.3 + (r() + r() - 1) * 0.5, POSTS - 0.25 + (r() + r() - 1) * 0.24, r() * 3]; const y = 0.16 * Math.max(0, 1 - Math.hypot((a - x - 1.3) / 0.5, (d - POSTS + 0.25) / 0.24)); g.quad('white', P(a - 0.1 * Math.cos(t), y + 0.02, d - 0.1 * Math.sin(t)), P(a + 0.1 * Math.cos(t), y + 0.04, d + 0.1 * Math.sin(t)), P(a + 0.1 * Math.cos(t) + 0.02, y + 0.06, d + 0.1 * Math.sin(t)), P(a - 0.1 * Math.cos(t) + 0.02, y + 0.04, d - 0.1 * Math.sin(t)), { sh: 1.9 }); } },
     // A wheelbarrow, and the fork's still in it.
@@ -366,3 +367,4 @@ export function track(G, o = {}, E) {
     } });
   return S;
 }
+export { bakeBy, reaches };
