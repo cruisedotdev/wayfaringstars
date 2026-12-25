@@ -24,10 +24,10 @@ export function rowWidget(io, spec) {
     const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster']]); root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
     const wind = snd.loop('wind', { v: 0.13 }); snd.ready('snow'); V.onEnd(() => wind.stop(0.5)); let over = false; V.lost = () => { if (!over) { over = true; resolve(instead()); } };
     const bare = G.prints(700, 'bare'); const scene = { items: [...P.items, bare], lights: [], env: P.env, cam, hand: { x: 0, y: 1, z: 0, i: 1.4 } }; for (const i of [-1, 1]) scene.items.push(Object.assign(Object.create(bare), { m: at(i * ROW) })); G.warm(scene);
-    const walk = feet(cam, { walls: P.walls, bounds: P.bounds, ground: P.ground }, { speed: 1.95, sound: 'snow' }); const need = gentle() ? ROW * 1.3 : ROW * (2.1 + Math.random() * 1.1); let far = 0; let t = 0; let stride = 0; let foot = 0; let lamp = 1; let out = 0; let px = cam.x; let pz = cam.z;
+    const walk = feet(cam, { walls: P.walls, bounds: P.bounds, ground: P.ground }, { speed: 1.95, sound: 'snow' }); const need = gentle() ? ROW * 1.3 : ROW * (2.1 + Math.random() * 1.1); let far = 0; let t = 0; let stepped = 0; let lamp = 1; let out = 0; let px = cam.x; let pz = cam.z;
     V.loop((dt, now) => {
-      t += dt; const went = walk(C, dt); far += went; stride += went;
-      if (stride > 0.62) { stride = 0; foot ^= 1; const s = foot ? 1 : -1; const yaw = Math.atan2(cam.x - px, -(cam.z - pz)); const x = cam.x + Math.cos(yaw) * 0.12 * s; const z = cam.z + Math.sin(yaw) * 0.12 * s; bare.add(x, P.ground(x, z) + 0.03, z, yaw, 0.15, 0.33, s < 0); px = cam.x; pz = cam.z; }
+      t += dt; const went = walk(C, dt); far += went;
+      if (walk.n > stepped) { stepped = walk.n; const s = stepped % 2 ? 1 : -1; const yaw = Math.atan2(cam.x - px, -(cam.z - pz)); const x = cam.x + Math.cos(yaw) * 0.12 * s; const z = cam.z + Math.sin(yaw) * 0.12 * s; bare.add(x, P.ground(x, z) + 0.03, z, yaw, 0.15, 0.33, s < 0); px = cam.x; pz = cam.z; }
       // She's back at the other end of it, and nothing about it's changed except for what she's left there.
       if (cam.z < -ROW) { cam.z += ROW; pz += ROW; } else if (cam.z > 0) { cam.z -= ROW; pz -= ROW; }
       // Eejee's light goes out, and when it comes on again there's her house (walk.js).

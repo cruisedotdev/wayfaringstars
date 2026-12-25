@@ -154,7 +154,7 @@ export function doorsWidget(io, spec) {
     // Whatever she's picked, she says it, and she can't say it again.
     self: (E) => { const l = selfList(mem.told); O.ask(null, l, { ms: 17000, cls: 'low' }).then((i) => { if (i == null || !E.V.alive || E.over) return; mem.told.push(l[i].t); mem.calm = isCalm(l[i].t); E.W.say(l[i].t); }); },
   };
-  const dark = async (E) => {
+  const dark = async (E) => { E.V.body.scare(0.8);
     snd.play('clunk', { v: 0.8, take: 0 }); E.root.classList.add('k3-black', 'k3-now'); const s = E.cur; await sleep(2400 + Math.random() * 2400); if (!E.V.alive || E.over) return;
     // Every door that there is in the room.
     for (const x of new Set([s, E.cur])) { for (const q of x.at?.doors || []) q.set(true); for (const p in x.ports) { const a = x.ports[p]; if (a.door && !a.door.locked && x.links[p]) Object.assign(a.door, { open: true, k: 1, t: 9, turn: 0, q: 1, shut: 0, jig: 0, ask: 0, stay: true }); } } mem.dark = true;

@@ -84,7 +84,7 @@ export function runWidget(io, spec) {
     const { G } = V; const calm = still(); const P = track(G); const lane = -HALF + P.stall / 2; const from = onTrack(START - 1.1, lane);
     const cam = { x: from.x, y: 1.5, z: from.z, yaw: 0, pitch: 0, roll: 0, fov: 1.15 }; const her = person(G, { w: 0.6, h: 1.72, on: false }); P.items.push(her);
     const scene = { items: P.items, lights: P.lights.slice(0, 5), env: P.env, cam, hand: null }; const S = sayer(); const call = h('div.k3-call.pixel', { 'aria-live': 'polite' });
-    let s = START - 1.1; let lat = lane; let head = 0; let v = 0; let t = 0; let off = false; let over = false; let busy = false; let bob = 0; let foot = 0; let gone = 0; let back = 0; let turnTo = false;
+    let s = START - 1.1; let lat = lane; let head = 0; let v = 0; let t = 0; let off = false; let over = false; let busy = false; let foot = 0; let gone = 0; let back = 0; let turnTo = false;
     let looks = 0; let seen = 0; let looking = false; let since = 0; let gap = 34; let behind = false; let beside = false; let slowed = 0; let quiet = 0; let hers = 0; let play = null; let said = 0; let fast = 0; let alone = false; const once = {};
     const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
     const lookB = btn('LOOK BACK', () => {}, { cls: 'pixel' }); const holdB = (d) => (e) => { e.preventDefault(); back = d; };
@@ -94,7 +94,7 @@ export function runWidget(io, spec) {
     document.addEventListener('keyup', up); window.addEventListener('blur', blur); V.onEnd(() => { document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); });
     const keys = keysLine(coarse() ? [['▲', 'run faster'], ['▼', 'slow down'], ['', 'Drag to look around']] : [['W', 'run faster'], ['S', 'slow down'], ['SPACE', 'look back'], ['mouse', 'look']]);
     root.append(V.box, call, S.el, keys, h('div.k3-btns', lookB, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    snd.ready('hoof'); G.warm(scene); P.open(0); drone.set('empty', 3);
+    V.body.glance = false; snd.ready('hoof'); G.warm(scene); // she's only got one reason to look around P.open(0); drone.set('empty', 3);
 
     // What the speaker says: a list for each part of the course, one line after the other.
     const lines = []; let nextLine = 0; const comm = (list) => { lines.push(...list); };
@@ -136,8 +136,9 @@ export function runWidget(io, spec) {
         head = wrap(cam.yaw - w); if (c.turn) head += c.turn * dt * 2.6;
         if (back) { turnTo = true; head += (Math.PI * 0.985 * (head < 0 ? -1 : 1) - head) * (1 - Math.exp(-dt * 11)); } else if (turnTo) { head *= Math.exp(-dt * 10); if (Math.abs(head) < 0.03) { head = 0; turnTo = false; } }
         head = clamp(head, -3.12, 3.12); cam.yaw = wrap(w + dy + head);
-        const p = onTrack(s, lat); cam.x = p.x; cam.z = p.z; gone += v * dt; bob += v * dt * 1.2; cam.y = 1.5 + (calm ? 0 : Math.sin(bob * 2) * 0.035 * Math.min(1, v / 6)); cam.roll = calm ? 0 : Math.sin(bob) * 0.006; fast += ((v > 9 ? 1 : 0) - fast) * dt; cam.fov = 1.15 + (calm ? 0 : 0.07 * fast);
-        if (gone > 2.55 && v > 1) { gone = 0; foot ^= 1; snd.play('hoof', { v: 0.42, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
+        const p = onTrack(s, lat); cam.x = p.x; cam.z = p.z; gone += v * dt; cam.y = 1.5; fast += ((v > 9 ? 1 : 0) - fast) * dt; cam.fov = 1.15 + (calm ? 0 : 0.07 * fast);
+        const run = clamp((v - 2) / 4, 0, 1); V.body.gait({ phase: Math.min(1, gone / 2.55), foot, speed: v, side: off ? c.s * 2.2 : 0, run });
+        if (gone > 2.55 && v > 1) { gone = 0; foot ^= 1; V.body.fall({ foot, run }); snd.play('hoof', { v: 0.42, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
         // …and somebody else's.
         if (behind && !looking && !(quiet > 0) && s < POST + 3) { hers -= dt; if (hers <= 0) { hers = beside ? 0.31 : 0.325 + 0.02 * Math.sin(now * 0.001); snd.play('hoof', { v: beside ? 0.5 : clamp(0.62 - gap * 0.013, 0.16, 0.6), rate: 0.86 + (foot ? 0.05 : 0), pan: beside ? 0.7 : 0.12 * Math.sin(now * 0.0007), far: !beside && gap > 15 }); } }
         while (!alone && part < parts.length && s >= parts[part][0] && off) comm(spec.calls[parts[part++][1]]);

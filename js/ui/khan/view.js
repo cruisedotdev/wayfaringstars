@@ -4,7 +4,8 @@
 //   open3d(label) → V        V.G (gl.js), V.box, V.loop(fn), V.onEnd(fn), V.close()
 //   controls(V, cam, o) → C  C.f, C.s, C.turn, C.run every frame, C.walk and C.look to switch them off
 //   sayer() → S              S.say(line), S.clear(), S.quiet
-//   feet(cam, P, o) → step   walking on a floor: step(C, dt, now)
+//   feet(cam, P, o) → step   walking on a floor: step(C, dt, now). step.n: how many steps she's taken
+//   V.body                   how she moves, and what's drawn is seen from her eyes (body.js)
 //   near(cam, people)        how far the nearest of them is; hush(d) makes it as quiet as that
 import { h, clear, btn, modalOpen } from '../dom.js';
 import { snd } from './snd.js';
@@ -14,6 +15,7 @@ import { create3d, supported3d as can } from './gl.js';
 import { textures, prepare } from './places.js';
 import { refusing } from './head.js';
 import { unsteady } from './nerves.js';
+import { body, strideAt } from './body.js';
 
 export const gentle = () => document.body.classList.contains('gentle');
 export const TAU = Math.PI * 2;
@@ -37,8 +39,10 @@ export function open3d(label) {
   const G = create3d(cv, textures);
   if (!G) return null;
   let raf = 0; let alive = true; const ends = []; steps.left = Math.random() < 0.3 ? 1 : 0;
+  // What's drawn is what she sees, and her eyes are never quite where cam is.
+  const raw = G.frame; G.frame = (sc, now) => { const { cam } = sc; if (!V.body || cam !== V.body.cam) { raw(sc, now); return; } sc.cam = V.body.pose(); try { raw(sc, now); } finally { sc.cam = cam; } };
   const V = {
-    G, cv, box, lost: null, first: [], // first: what's done before each frame, wherever she is
+    G, cv, box, lost: null, body: null, first: [], // first: what's done before each frame, wherever she is
     onEnd: (f) => ends.push(f),
     get alive() { return alive; },
     close() { if (!alive) return; alive = false; cancelAnimationFrame(raf); for (const f of ends) { try { f(); } catch { /* the rest still have to go */ } } loud(); G.dispose(); },
@@ -50,7 +54,7 @@ export function open3d(label) {
         if (!cv.isConnected) { V.close(); return; }
         if (G.lost) { const f = V.lost; V.close(); f?.(); return; }
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-        const busy = document.hidden || modalOpen(); if (busy) V.away = (V.away || 0) + (now - was); was = now; if (!busy) { for (const f of V.first) f(dt, now); fn(dt, now); V.away = 0; }
+        const busy = document.hidden || modalOpen(); if (busy) V.away = (V.away || 0) + (now - was); was = now; if (!busy) { for (const f of V.first) f(dt, now); V.body?.tick(dt); fn(dt, now); V.away = 0; }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
@@ -60,6 +64,7 @@ export function open3d(label) {
 }
 
 export const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', KeyQ: 'tl', KeyE: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
+const BODY = new WeakMap(); // cam → body
 // Keys, mouse and touch, for a view with a camera in it.
 export function controls(V, cam, { press = {}, pad = true } = {}) {
   const held = new Set(); let drag = null;
@@ -86,7 +91,7 @@ export function controls(V, cam, { press = {}, pad = true } = {}) {
   on(V.cv, 'pointercancel', () => { drag = null; });
   on(document, 'mousemove', (e) => { if (document.pointerLockElement === V.cv) turn(e.movementX, e.movementY, 0.0022); });
   on(V.cv, 'contextmenu', (e) => e.preventDefault());
-  V.onEnd(() => C.release()); refusing(V, cam, C); unsteady(V, cam, C);
+  V.onEnd(() => C.release()); refusing(V, cam, C); unsteady(V, cam, C); V.body = body(cam, C); BODY.set(cam, V.body);
   // Buttons to hold, where there's no keyboard.
   C.pad = pad ? h('div.k3-pad', [['tl', '↶', 'Turn left'], ['f', '▲', 'Forward'], ['tr', '↷', 'Turn right'], ['l', '◀', 'Left'], ['b', '▼', 'Back'], ['r', '▶', 'Right']].map(([k, t, name]) => {
     const b = h(`button.btn.k3-k.${k}`, { type: 'button', 'aria-label': name }, t); const up = () => held.delete(k);
@@ -143,24 +148,36 @@ export const free = (x, z, walls, r) => { const p = { x, z }; unstick(p, walls, 
 // ───────────────────────── one step too many ─────────────────────────
 // She stops, and there's one more footstep. It's a chance and not a promise, and it's once or twice in a place at the most.
 export const steps = { left: 0, chance: 0.3 };
-function after(name, v) { if (!name || steps.left < 1 || Math.random() > steps.chance) return; steps.left -= 1; snd.play(name, { v: v * (name === 'snow' ? 1.1 : 0.8), pan: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.3), far: 1700, rate: 0.9 + Math.random() * 0.06, at: 0.36 + Math.random() * 0.24 }); }
+function after(name, v) { if (!name || steps.left < 1 || Math.random() > steps.chance) return; steps.left -= 1; snd.play(name, { v: v * (name === 'snow' ? 1.1 : 0.8), pan: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.3), far: 1700, rate: 0.9 + Math.random() * 0.06, at: 0.6 + Math.random() * 0.3 }); }
 
 // ───────────────────────── on a floor ─────────────────────────
-// o: { speed, sound: name | (x, z, foot) => name, v, eye: meters | (x, z) => meters, stride } → step(C, dt) → how far she went
+// o: { speed, sound: name | (x, z, foot) => name, v, eye: meters | (x, z) => meters } → step(C, dt) → how far she went
 // P.ground(x, z) is how high the floor is there.
-export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5, stride = 0.62 } = {}) {
-  let vf = 0; let vs = 0; let gone = 0; let bob = 0; let foot = 0; const calm = still(); let far = 0; let last = null;
+//
+// She doesn't start or stop at once, and she goes a little faster with each push off. Her steps get longer when she's faster,
+// and each one's a different length. When she stops halfway through one, the other foot comes down next to it.
+export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5 } = {}) {
+  let vf = 0; let vs = 0; let spin = 0; let phase = 0.4; let foot = 0; let len = 1; const calm = still(); let far = 0; let last = null; let floor = null; let rest = 0; let trip = 0; let bump = 0; let was = 0;
+  const down = (B, run, k = 1) => {
+    foot ^= 1; len = 0.93 + Math.random() * 0.14; step.n += 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z, foot) : sound; last = name; const soft = name === 'snow' ? 1 : 0;
+    snd.play(name, { v: (soft ? v * 1.4 : v) * k * (0.9 + Math.random() * 0.2) * (1 + 0.2 * run), pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); B?.fall({ foot, run: run * k, soft });
+  };
   const step = (C, dt) => {
-    const c = C.read(); cam.yaw = wrap(cam.yaw + c.turn * dt * 1.7);
-    const q = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * 9); const sp = speed * (c.run ? 1.45 : 1) * (c.slow ?? 1); vf += (c.f / q * sp - vf) * k; vs += (c.s / q * sp * 0.87 - vs) * k;
+    const B = BODY.get(cam); const c = C.read(); spin += (c.turn * 1.7 - spin) * (1 - Math.exp(-dt * (c.turn ? 9 : 14))); if (Math.abs(spin) < 1e-3 && !c.turn) spin = 0; cam.yaw = wrap(cam.yaw + spin * dt);
+    const q = Math.hypot(c.f, c.s) || 1; const go = c.f || c.s; const k = 1 - Math.exp(-dt * (go ? 6.6 : 9)); const push = calm ? 1 : 1 + 0.055 * Math.cos((phase - 0.12) * TAU); const sp = speed * (c.run ? 1.45 : 1) * (c.slow ?? 1) * push; vf += (c.f / q * sp * (c.f < 0 ? 0.86 : 1) - vf) * k; vs += (c.s / q * sp * 0.87 - vs) * k;
     const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
-    unstick(p, P.walls, 0.24, P.bounds); const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; gone += went; bob += went * 4.6;
-    if (gone > stride) { gone = 0; foot ^= 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z, foot) : sound; last = name; snd.play(name, { v: name === 'snow' ? v * 1.4 : v, pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); }
+    unstick(p, P.walls, 0.24, P.bounds); const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; const now = went / Math.max(dt, 1e-3); const run = clamp((now - 1.9) / 0.7, 0, 1) * (c.run ? 1 : 0);
+    phase += went / (strideAt(now) * len); if (phase >= 1) { phase = Math.min(phase - 1, 0.5); down(B, run); }
+    // She's walked into something.
+    bump -= dt; if (B && was > 1.1 && now < 0.35 && go && bump <= 0) { bump = 0.9; B.kick({ f: -0.16 * was, pitch: -0.12 * was, y: -0.02 * was, roll: (Math.random() - 0.5) * 0.1 }); } was += (now - was) * (1 - Math.exp(-dt * 20));
+    // She's stopped, and she puts her feet together.
+    rest = now < 0.3 ? rest + dt : 0; trip += went; if (rest > 0.1 && trip) { if (phase > 0.42 && trip > 0.6) down(B, 0, 0.45); phase = 0.4; trip = 0; }
     far += went; if (went < dt * 0.2 && far) { if (far > 5) after(last, v); far = 0; }
-    cam.y = (P.ground?.(cam.x, cam.z) || 0) + (typeof eye === 'function' ? eye(cam.x, cam.z) : eye) + (calm ? 0 : Math.sin(bob) * 0.02);
+    const g = P.ground?.(cam.x, cam.z) || 0; const up = floor == null || went < 1e-4 ? 0 : clamp((g - floor) / went, -1, 1); floor = g; cam.y = g + (typeof eye === 'function' ? eye(cam.x, cam.z) : eye);
+    B?.gait({ phase, foot, speed: now, side: vs, run, soft: last === 'snow' ? 1 : 0, slope: Math.abs(up) > 0.99 ? 0 : up });
     return went;
   };
-  step.stop = () => { vf = vs = 0; };
+  step.n = 0; step.stop = () => { vf = vs = spin = 0; };
   return step;
 }
 

@@ -131,8 +131,8 @@ export function hold(G, o = {}) {
       if (S.on > 1) return; S.t += dt; S.next -= dt; S.hit = Math.max(0, S.hit - dt * 5); D.push = S.hit; const near = dist(cam, 0, 0) < 1.15; const has = near && E.holding;
       if (near && Math.abs(bearing(cam, 0, 0)) < 1.2) E.offer('HOLD IT SHUT', () => {}); else E.offer(null);
       // It's somebody's whole weight, and then it isn't for a while, and there's no telling when.
-      if (S.next <= 0 && S.sum < S.need) { const u = S.sum / S.need; S.next = Math.random() < 0.3 ? rnd(0.3, 0.6) : rnd(0.8, 3.4) * (1 + u); S.hit = 1; put(E, 'lean', 0, 0, { v: rnd(0.55, 1.05), rate: rnd(0.92, 1.05) }); if (Math.random() < 0.35) D.turn = 0.5; if (has && !E.calm) { cam.pitch -= 0.007; cam.yaw += rnd(-0.006, 0.006); } } D.turn *= Math.exp(-dt * 2.5);
-      if (has) { S.had = true; S.sum += dt; if (!S.air && S.sum > 5) S.air = snd.play('breath', { v: 0.13 }); if (S.air && S.sum > 13) { S.air(3); S.air = () => {}; } }
+      if (S.next <= 0 && S.sum < S.need) { const u = S.sum / S.need; S.next = Math.random() < 0.3 ? rnd(0.3, 0.6) : rnd(0.8, 3.4) * (1 + u); S.hit = 1; put(E, 'lean', 0, 0, { v: rnd(0.55, 1.05), rate: rnd(0.92, 1.05) }); if (Math.random() < 0.35) D.turn = 0.5; if (has) E.V.body.kick({ f: -rnd(0.2, 0.36), y: -0.05, pitch: rnd(0.12, 0.3), roll: rnd(-0.25, 0.25) }); } D.turn *= Math.exp(-dt * 2.5);
+      if (has) { S.had = true; S.sum += dt; E.V.body.scare(Math.min(1, S.sum / 4)); if (!S.air && S.sum > 5) S.air = snd.play('breath', { v: 0.13 }); if (S.air && S.sum > 13) { S.air(3); S.air = () => {}; } }
       // She lets go, or she never took hold of it. Either way it stays shut, and there wasn't anybody.
       if ((S.had && !has) || (!S.had && S.t > 21)) { S.on = 2; D.push = 0; D.k = 0; D.turn = 0; S.air?.(1.2); S.air = null; E.offer(null); D.shy = false; E0.ports.out.door.locked = false; E.d.mem.held = S.had ? Math.round(S.sum) : -1; E.d.mute = 2; snd.mute(true, 0.3); }
     },
@@ -193,7 +193,7 @@ export function carry(G, o = {}) {
   for (let z = -2.2; z > N + 1.2; z -= 3.6) for (const s of [-1, 1]) { const q = z - (s > 0 ? 1.3 : 0); if (q < N + 0.8 || all.some((g) => Math.abs(g.z - q) < 0.8)) continue; dormDoor(m, s * W, q, -s * Math.PI / 2); } for (let i = 0; i <= n; i++) tube(m, 0, H - 0.075, -(i + 0.5) * step, { on: false }); const lamp = lantern(G); items.push(...lamp, G.mesh(m)); const light = { x: 0, y: 0.32, z: -1, i: 0, k: 0.55, far: 16 }; const fill = { x: 0, y: 1.3, z: -1, i: 0, k: 0.5, far: 16 };
   const out = E0.ports.out; all.push({ z: N, get D() { return out.door; }, last: true }); const set = (x, z) => { S.at = { x, z }; for (const it of lamp) { it.m = mat4.at(x, 0, z, 0.6); it.on = true; } }; const REST = { k: 0, open: false, t: 0, turn: 0, jig: 0, ask: 0, tried: false, q: 1, shut: 0, push: 0 };
   const S = { items, walls, ports: E0.ports, lights: [light, fill], people: [], env: { ...INDOORS, amb: 0.0035, fogK: 0.05, fogC: 0.01, fogS: 0.01 }, sound: 'floor', hand: 0, busy: true,
-    fresh() { for (const g of all) if (!g.last) { Object.assign(g.D, REST); g.w.x = 0; g.seen = false; } S.has = false; S.dark = 0; S.sum = 0; S.moved = 0; S.puff = false; S.near = null; out.door.shy = true; set(0.62, -1.15); }, enter() { out.door.shy = true; }, leave() { S.air?.(0.5); },
+    fresh() { for (const g of all) if (!g.last) { Object.assign(g.D, REST); g.w.x = 0; g.seen = false; } S.has = false; S.dark = 0; S.sum = 0; S.moved = 0; S.puff = false; S.near = null; out.door.shy = true; set(0.62, -1.15); Object.assign(light, { x: S.at.x, y: 0.3, z: S.at.z, i: 1.25 }); Object.assign(fill, { x: S.at.x * 0.6, y: 1.2, z: S.at.z, i: 0.45 }); }, enter() { out.door.shy = true; }, leave() { S.air?.(0.5); },
     // Somewhere else that isn't where she put it. She was facing the door the whole time.
     shift(E, g) { if (!o.odd || S.moved > 1 || Math.random() > 0.65) return; const back2 = Math.random() < 0.7 || g.last; const z = back2 ? Math.min(g.z + step - 1.1, S.at.z + rnd(1.3, 2.6)) : g.z - rnd(1.5, 2.4); if (back2 && !behind(E, S.at.x, S.at.z, 0.1)) return; S.moved += 1; set(back2 ? -S.at.x : 0.55, z); },
     step(E, dt) {
@@ -204,7 +204,7 @@ export function carry(G, o = {}) {
       else if (at && S.has) E.offer('PUT THE LAMP DOWN', () => { S.has = false; S.put = g; S.sum = 0; S.dark = 0.01; const [s, c] = [Math.sin(cam.yaw), Math.cos(cam.yaw)]; set(clamp(cam.x - s * 0.55 + c * 0.45, -0.85, 0.85), cam.z + c * 0.55 + s * 0.45); put(E, 'lid', S.at.x, S.at.z, { v: 0.35, rate: 1.5 }); });
       else if (at) { E.offer('OPEN THE DOOR', () => {}); if (E.holding) { if (!S.sum) snd.play('handle', { v: 0.7, rate: 0.8 }); S.sum += dt; g.D.turn = clamp(S.sum * 3, 0, 1); if (S.sum > 0.5) g.D.k = Math.min(0.09, (S.sum - 0.5) * 0.07); if (S.sum > 1.9) { S.sum = 0; S.shift(E, g); if (g.last) { g.D.stay = true; g.D.shy = false; } E.unlatch(g.D, 2.2, 0.7, true); E.offer(null); } } else if (S.sum) { S.sum = 0; g.D.turn = 0; g.D.k = 0; } } else E.offer(null);
       // The only time that she can hear herself is when it's out of her hands.
-      if (!S.puff && !S.has && S.put && dist(cam, S.at.x, S.at.z) > 1.7) { S.puff = true; S.air = snd.play('breath', { v: 0.11 }); setTimeout(() => S.air?.(2.5), 7000); }
+      if (!S.has && S.put && dist(cam, S.at.x, S.at.z) > 1.7) E.V.body.scare(0.7); if (!S.puff && !S.has && S.put && dist(cam, S.at.x, S.at.z) > 1.7) { S.puff = true; S.air = snd.play('breath', { v: 0.11 }); setTimeout(() => S.air?.(2.5), 7000); }
     },
     bot(E) { const g = all.find((q) => !q.D.open && E.cam.z > q.z); if (!S.put && !S.has) return [S.at.x, S.at.z, 'press']; if (!g) return null; if (E.cam.z - g.z > 1.1) return [0, g.z + 0.8]; return [0, g.z + 0.8, S.has ? 'press' : 'hold', 0, g.z]; } }; S.fresh(); return S;
 }

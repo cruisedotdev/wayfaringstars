@@ -66,11 +66,26 @@ limits) holds.
 - **Four small shocks were softened** too: the bang on night 3, the bang when the mouse breaks, the door of her house, and a loud glitch.
 - **Gentler horror** has no orders, no clocks and no false morning, one hard room at most, and nobody standing anywhere. **Reduced motion** turns off the head shake, the jitter and her turning her head by herself.
 
-## 5. Not checked
+## 5. How she moves
+Soup asked for this one after the rest was done: "Sway, simulated breathing, sprint turning the camera here and there, tilts, simulated steps, etc, everything to make it feel more as if your movement is human." All of it's in `js/ui/khan/body.js`, and every 3D place has it.
+
+- **What she sees isn't where she is.** `cam` is exact, and walls, doors and everything that's out of sight go by it. The picture's drawn from her eyes, which are on top of a neck and two legs.
+- **Steps.** She's lowest when a foot comes down, and that's when the sound is. She shifts from one leg to the other, no two steps are the same length, and they get longer when she's faster. When she stops halfway through one, the other foot comes down next to it.
+- **Tilts.** Into a turn, into a step to the side, back when she starts and forward when she stops. Looking down takes her eyes down and forward.
+- **Breathing.** You see it and you don't hear it. After about ten seconds of running she's out of breath, and it takes longer than that to get it back. It's faster when she's holding a door shut, or in the dark.
+- **Running.** Her head swings, and every few seconds she looks to the side.
+- **Standing still.** She sways a little, and she changes legs.
+- **When something's moving her,** she only breathes.
+- **The cameras on the tapes** are held by somebody now, and it's the same body.
+- `MUCH`, at the top of `body.js`, is how much of it there is. 1 is how it was made, and 0.6 is a lot calmer.
+- With less motion there isn't any of it.
+
+## 6. Not checked
 - **Nothing's been heard.** Every volume and every fade in this pass was set by number: the breathing, the crowd, the fanfare, the elevator, the laundry, the alarms when everything's on.
 - **Chrome, Safari and a real phone.** All of the tests ran in Firefox, without a window. The pieces fit a phone's screen, and nobody's walked them with a thumb.
 - **How smooth it is on a normal computer.** The staffroom, the bathhouse and the grandstand are the biggest places so far, at 60,000 to 75,000 triangles, and building one takes up to a tenth of a second.
+- **Whether it makes anybody feel sick.** The swaying's been measured, and nobody's sat in front of it for ten minutes.
 - **What it feels like.** A bot walks straight to the way out. How long the hard rooms seem when you're the one in them is something that only a person can say.
 
-## 6. Where to start
+## 7. Where to start
 `tools/saves/khan/35-horror-hallway.wfs` goes straight to the hallway, and it's different every time you load it. `34-horror-milk.wfs` goes straight to the milk run. `28-horror-night-11.wfs` has the race day under the stands, and then the hallway. The other `28-horror-night-…` ones are the nights one at a time, and `29-horror-the-door-good.wfs` has a copy at the door that remembers something.

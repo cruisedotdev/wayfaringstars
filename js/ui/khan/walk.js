@@ -19,6 +19,7 @@ import { create3d, mat4 } from './gl.js';
 import { virus, CHURCH } from './virus.js';
 import { textures, village, dorm, corridor, gate, canteen, home, oneDoor, person, THINGS, SPOT } from './places.js';
 import { gentle, TAU, wrap, clamp, ease, bearing, dist, panOf, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, unstick, free, loud } from './view.js';
+import { body } from './body.js';
 import { onPage } from './dark.js';
 
 // ───────────────────────── the village ─────────────────────────
@@ -239,20 +240,20 @@ export function walkWidget(io, spec) {
     let grab = null;
 
     // ── every frame ──
-    let bob = 0; let stride = 0; let foot = 0; let vf = 0; let vs = 0; let clank = 0.4; let swing = 0; let tug = 5; let hint = 0; let ahead = 0; let wall = -9e9; let round = 0; let told = 0; let told2 = false; let best = 1e9; let walked = 0; let moving = false;
+    let stride = 0; let foot = 0; let spin = 0; let len = 1; let floor = null; let vf = 0; let vs = 0; let clank = 0.4; let swing = 0; let tug = 5; let hint = 0; let ahead = 0; let wall = -9e9; let round = 0; let told = 0; let told2 = false; let best = 1e9; let walked = 0; let moving = false;
     V.loop((dt, now) => {
       if (play) { play(dt, now); return; }
-      const c = C.read(); cam.yaw = wrap(cam.yaw + c.turn * dt * 1.9); const led = legs.on && !busy ? march(c, dt) : null;
-      const sp = c.run ? 3.1 : 1.95; const n = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * 9);
+      const c = C.read(); spin += (c.turn * 1.9 - spin) * (1 - Math.exp(-dt * 10)); cam.yaw = wrap(cam.yaw + spin * dt); const led = legs.on && !busy ? march(c, dt) : null;
+      const step = legs.on ? 0.58 : c.run ? 1.02 : 0.72; const sp = (c.run ? 3.1 : 1.95) * (c.slow ?? 1) * (calm ? 1 : 1 + 0.08 * Math.cos((stride / step - 0.12) * TAU)); const n = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * (c.f || c.s ? 5.6 : 8));
       vf += (c.f / n * sp * (c.f < 0 ? 0.7 : 1) - vf) * k; vs += (c.s / n * sp * 0.85 - vs) * k; if (led) { vf = led[0] * Math.sin(cam.yaw) - led[1] * Math.cos(cam.yaw); vs = led[0] * Math.cos(cam.yaw) + led[1] * Math.sin(cam.yaw); }
       const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
       if (unstick(p, P.walls, 0.29, P.bounds) && (c.f || c.s) && now - wall > 7000) { wall = now; S.say('A fence. You can’t get over it.'); }
       const went = grab ? 0 : Math.hypot(p.x - cam.x, p.z - cam.z); if (!grab) { cam.x = p.x; cam.z = p.z; } walked += went;
       const was = moving; moving = went / Math.max(dt, 1e-4) > 0.45;
       // Steps, and what they leave behind.
-      stride += went; bob += went * 5.4;
-      if (stride > (c.run ? 0.86 : 0.58)) {
-        stride = 0; foot ^= 1; const s = foot ? 1 : -1; const yaw = Math.atan2(Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs, Math.cos(cam.yaw) * vf - Math.sin(cam.yaw) * vs);
+      stride += went; const pace = went / Math.max(dt, 1e-3); const run = legs.on ? 0 : clamp((pace - 2.1) / 0.8, 0, 1);
+      if (stride > step * len) {
+        stride = 0; foot ^= 1; len = 0.91 + Math.random() * 0.18; V.body.fall({ foot, run, soft: 1 }); const s = foot ? 1 : -1; const yaw = Math.atan2(Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs, Math.cos(cam.yaw) * vf - Math.sin(cam.yaw) * vs);
         const x = cam.x + Math.cos(yaw) * 0.12 * s; const z = cam.z + Math.sin(yaw) * 0.12 * s; const boot = feet[foot] === boots;
         feet[foot].add(x, P.ground(x, z) + 0.03, z, yaw, boot ? 0.16 : 0.15, boot ? 0.37 : 0.33, s < 0);
         snd.play('snow', { v: c.run ? 0.75 : 0.6, pan: s * 0.12, rate: (boot ? 0.95 : 1.05) + Math.random() * 0.07 }); trail.push({ x: cam.x, z: cam.z, yaw }); if (trail.length > 60) trail.shift();
@@ -261,7 +262,7 @@ export function walkWidget(io, spec) {
       if (kidAt > 0) { kidAt -= dt; if (kidAt <= 0) kidStep(); }
       if (was && !moving && who === 'child' && trail.length > 5 && !roam) { setTimeout(kidStep, 380); setTimeout(kidStep, 860); if (walked > 12) setTimeout(() => { if (V.alive && !busy) say1('kid', 'There are small footprints next to yours. They stop when you do.', { ms: 6500 }); }, 1100); }
       if (K) kidThere(dt);
-      cam.y = P.ground(cam.x, cam.z) + 1.5 + (calm ? 0 : Math.sin(bob) * 0.028); cam.roll = calm ? 0 : Math.sin(bob * 0.5) * (0.005 + 0.009 * ease(legs.w));
+      const g = P.ground(cam.x, cam.z); V.body.limp = ease(legs.w); V.body.gait({ phase: stride / (step * len), foot, speed: pace, side: led ? 0 : vs, run, soft: 1, slope: floor == null || went < 1e-4 ? 0 : clamp((g - floor) / went, -1, 1) }); floor = g; cam.y = g + 1.5;
       // Eejee's on her left, and they're the only light there is. When she's got somebody behind her, that's where they go.
       lampK += ((held ? 0.3 : 1) - lampK) * (1 - Math.exp(-dt * 2.2)); flash = Math.max(0, flash - dt * 3.4); lightStep(dt);
       const back = her?.on && roam?.t > HER.light; round += ((back ? 1 : 0) - round) * (1 - Math.exp(-dt * 1.3));
@@ -345,6 +346,7 @@ export function reel(canvas, spec) {
     const { x, z } = P.girlAt; if (now.figure === 'friend') { who.face = [x, 0, z]; return; }
     const d = Math.hypot(cam.x - x, cam.z - z) || 1; const k = clamp((d - 1.75) / d, 0, 1); who.face = [x + (cam.x - x) * k, 0, z + (cam.z - z) * k];
   };
+  const B = body(cam); let trod = 0; let foot = 0; let lx = cam.x; let lz = cam.z; // whoever's holding the camera
   let raf = 0; let t0 = 0; let at = 0; let last = 0; let alive = false; let from = { x: cam.x, z: cam.z, yaw: cam.yaw };
   const step = (ms) => {
     if (!alive) return;
@@ -352,16 +354,17 @@ export function reel(canvas, spec) {
     raf = requestAnimationFrame(step); if (document.hidden) { last = ms; return; }
     const dt = Math.min(0.05, (ms - (last || ms)) / 1000); last = ms; at += dt;
     // Tape runs at twenty-five pictures a second.
-    if (ms - t0 < 38) return; t0 = ms;
-    const f = 1 - Math.exp(-at * 1.5); const shake = calm ? 0 : 1; const go = (v) => { const d = Math.hypot(P.end.x - from.x, P.end.z - from.z) || 1; const k = clamp(at * v * f / d, 0, 1); cam.x = from.x + (P.end.x - from.x) * k; cam.z = from.z + (P.end.z - from.z) * k; return k < 1; };
+    if (ms - t0 < 38) return; const gap = Math.min(0.1, (ms - (t0 || ms)) / 1000); t0 = ms;
+    const f = 1 - Math.exp(-at * 1.5); const go = (v) => { const d = Math.hypot(P.end.x - from.x, P.end.z - from.z) || 1; const k = clamp(at * v * f / d, 0, 1); cam.x = from.x + (P.end.x - from.x) * k; cam.z = from.z + (P.end.z - from.z) * k; return k < 1; };
     cam.yaw = from.yaw; cam.y = P.cam.y;
-    if (now.move === 'walk') { const on = go(1.05); if (on && !calm) { cam.y += Math.sin(at * 5.6) * 0.022; cam.roll = Math.sin(at * 2.8) * 0.007; } } else if (now.move === 'creep') go(0.17); else if (now.move === 'pan') cam.yaw = from.yaw + Math.sin(Math.min(1, at / (now.secs || 9)) * Math.PI * 2) * 0.42;
-    cam.yaw += Math.sin(at * 0.9) * 0.004 * shake; cam.pitch = P.cam.pitch + Math.sin(at * 0.7 + 1) * 0.003 * shake;
+    if (now.move === 'walk') go(1.05); else if (now.move === 'creep') go(0.17); else if (now.move === 'pan') cam.yaw = from.yaw + Math.sin(Math.min(1, at / (now.secs || 9)) * Math.PI * 2) * 0.42;
+    cam.pitch = P.cam.pitch; const went = Math.hypot(cam.x - lx, cam.z - lz); [lx, lz] = [cam.x, cam.z]; if (went < 0.5) trod += went; if (trod > 0.6) { trod = 0; foot ^= 1; B.fall({ foot }); }
+    B.gait({ phase: trod / 0.6, foot, speed: went < 0.5 && gap ? went / gap : 0 }); B.tick(gap);
     // A tube that's going: never more than three changes in a second.
     const n = Math.floor(at * 2.5); const dip = Math.abs(Math.sin(n * 91.7) * 43758.5) % 1; P.lights.forEach((l, i) => { l.i = base[i] * (i === 0 && !calm && spec.place !== 'gate' && dip > 0.86 ? 0.55 : 1); });
     // The edges of an old tape shake a little, all of the time.
     G.fx.wobble = calm ? 0 : 0.7; G.fx.bulge = BULGE;
-    G.frame(scene, ms);
+    scene.cam = B.pose(); G.frame(scene, ms);
   };
   const R = {
     start() { if (alive || G.lost) return; alive = true; stand(); G.warm(scene); last = 0; raf = requestAnimationFrame(step); },

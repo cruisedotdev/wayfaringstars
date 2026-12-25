@@ -22,7 +22,7 @@ import { gentle, ease, bearing, dist, panOf, hush } from './view.js';
 
 export const INDOORS = { amb: 0.022, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: 0 };
 // How far to one side something has to be before none of it's in the picture.
-export const behind = (E, x, z, more = 0.3) => { const a = E.V.cv.width / Math.max(1, E.V.cv.height); return Math.abs(bearing(E.cam, x, z)) > Math.atan(Math.tan(E.cam.fov / 2) * a) + more; };
+export const behind = (E, x, z, more = 0.3) => { const a = E.V.cv.width / Math.max(1, E.V.cv.height); return Math.abs(bearing(E.cam, x, z)) > Math.atan(Math.tan(E.cam.fov / 2) * a) + more + (E.V.body?.spill || 0); };
 // A wall straight across, with a way through the middle of it.
 export function across(m, z, W, H, { w = 0, h = 0, mat = 'plaster', low = null, y = 0 } = {}) {
   const part = (a, b, y0, y1, t) => { if (b - a > 0.001 && y1 - y0 > 0.001) m.quad(t, [a, y + y0, z], [b, y + y0, z], [b, y + y1, z], [a, y + y1, z], { sh: [0.9, 0.9, 0.85, 0.85] }); }; const [l, D] = low || [mat, 0];

@@ -53,12 +53,12 @@ export function bendWidget(io, spec) {
   if (!supported3d()) return instead();
   return new Promise((resolve) => {
     const root = stage(io, 'k3w'); const V = open3d('A track before it gets light, with a white rail down each side of it.'); if (!V) { resolve(instead()); return; }
-    const { G } = V; const calm = still(); const cam = { x: 0, y: 1.52, z: 0, yaw: 0, pitch: -0.05, roll: 0, fov: 1.16 }; const S = sayer(); const W = whispers(io, V, S); const C = controls(V, cam);
+    const { G } = V; const cam = { x: 0, y: 1.52, z: 0, yaw: 0, pitch: -0.05, roll: 0, fov: 1.16 }; const S = sayer(); const W = whispers(io, V, S); const C = controls(V, cam);
     const env = { amb: 0.055, fogK: 0.05, fogC: 0.13, fogS: 0.045, snow: 0, sky: true }; const scene = { items: [], lights: [], env, cam, hand: null };
     const big = piece(G, 6, 16, (v) => (v < 3 ? 1.1 : 0.84)); const small = [1.1, 0.84].map((k) => piece(G, 1.5, 10, () => k)); const post = gate(G); const post2 = { ...post };
     // u: how far along it she is, and u0 is where the bend starts. dir: which way it's going where she is. run: every meter
     // she's done, either way, and that's what makes it smaller.
-    let u = 2.5; let u0 = FIRST; let lat = 0; let dir = 0; let run = u; let at = 'in'; let v = 0; let vs = 0; let gone = 0; let foot = 0; let bob = 0; let tight = 0; let beep = 2; let over = false; let F = shape(0); let small1 = false; const pose = [0, 0, 0];
+    let u = 2.5; let u0 = FIRST; let lat = 0; let dir = 0; let run = u; let at = 'in'; let v = 0; let vs = 0; let gone = 0; let foot = 0; let tight = 0; let beep = 2; let over = false; let F = shape(0); let small1 = false; const pose = [0, 0, 0];
     const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'run'], ['mouse', 'look']]); root.append(V.box, S.el, keys, h('div.k3-btns', fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
     const end = async () => { if (over) return; over = true; C.walk = C.look = false; C.release(); snd.play('key', { v: 0.8, rate: 1.7 }); W.say(OUT); await sleep(2600); root.classList.add('k3-black'); await sleep(1200); W.stop(); V.close(); clear(io.stage); loud(0.6); resolve(null); };
     const half = (s) => WIDE[0] + (F.wide - WIDE[0]) * (s > 0 ? 1 : ease(1 + s / FLARE));
@@ -71,8 +71,8 @@ export function bendWidget(io, spec) {
       if (s * (s + ds) < 0) { step(-s, 0); step(s + ds, l2 - lat); } else step(ds, l2 - lat); lat = l2;
       // Her legs know the way. The bend turns her, too, whichever way she's going.
       if (Math.abs(Math.cos(rel)) > 0.2) cam.yaw = wrap(cam.yaw - turn); if (at === 'in' || at === 'around') run += Math.abs(ds);
-      const w = Math.hypot(ahead, across) * dt; gone += w; bob += w * 2.2; if (gone > 1.15 + Math.abs(v) * 0.06) { gone = 0; foot ^= 1; snd.play('snow', { v: 0.2, rate: 1.25, pan: foot ? 0.12 : -0.12 }); }
-      cam.y = 1.52 + (calm ? 0 : Math.sin(bob) * 0.035 * clamp(Math.abs(v) / 5, 0, 1)); return wrap(cam.yaw - dir);
+      const w = Math.hypot(ahead, across) * dt; gone += w; const reach = 1.15 + Math.abs(v) * 0.06; const hard = clamp((Math.abs(v) - 1.8) / 2.4, 0, 1); V.body.gait({ phase: Math.min(1, gone / reach), foot, speed: w / Math.max(dt, 1e-3), side: vs, run: hard }); if (gone > reach) { gone = 0; foot ^= 1; V.body.fall({ foot, run: hard }); snd.play('snow', { v: 0.2, rate: 1.25, pan: foot ? 0.12 : -0.12 }); }
+      cam.y = 1.52; return wrap(cam.yaw - dir);
     };
     // Where something is that's so far along it. pose: the place where the bend starts, worked out from where she is.
     const where = (s, x = 0) => { const k = 1 / F.r; const a = s > 0 ? s * k : 0; const g = s > 0 ? [-F.r + (F.r + x) * Math.cos(a), -(F.r + x) * Math.sin(a)] : [x, -s]; const [X, Z] = rot(g[0], g[1], pose[2]); return { x: pose[0] + X, z: pose[1] + Z, yaw: pose[2] - a }; };
@@ -86,7 +86,7 @@ export function bendWidget(io, spec) {
       scene.items = items; scene.lights = lights;
     };
     // None of the bend, or the way into it, is in the picture.
-    const unseen = () => { const a = Math.atan(Math.tan(cam.fov / 2) * V.cv.width / Math.max(1, V.cv.height)) + 0.14; return [[-RISE - 0.2, -5], [-RISE - 0.2, 5], [0, 0], [-RISE - 0.2, 0], ...[4, 9, 14, 20].map((x) => [-1.5, -x])].every(([d, x]) => { const p = where(d, x); return Math.abs(wrap(Math.atan2(p.x - cam.x, -(p.z - cam.z)) - cam.yaw)) > a; }); };
+    const unseen = () => { const a = Math.atan(Math.tan(cam.fov / 2) * V.cv.width / Math.max(1, V.cv.height)) + 0.14 + V.body.spill; return [[-RISE - 0.2, -5], [-RISE - 0.2, 5], [0, 0], [-RISE - 0.2, 0], ...[4, 9, 14, 20].map((x) => [-1.5, -x])].every(([d, x]) => { const p = where(d, x); return Math.abs(wrap(Math.atan2(p.x - cam.x, -(p.z - cam.z)) - cam.yaw)) > a; }); };
     V.lost = () => { if (!over) { over = true; W.stop(); resolve(instead()); } }; snd.ready('snow', 'key', 'breath'); drone.set('empty', 2); lay(); G.warm({ items: [big, ...small, post] });
     V.loop((dt, now) => {
       const rel = move(dt); const s = u - u0; const facing = Math.abs(rel) < 1; if (at === 'in' || at === 'around') F = shape(run);
