@@ -259,14 +259,14 @@ export function* parked(B, { x, z, ry, door: e = 1, homes = [] }) {
   snd.ready('horn'); const S = { state: 'still', t: 0, wait: 0 }; let horn = null; let since = 0; const at = B.world(x, z); const loudest = () => (gentle() ? 0.5 : 2.3);
   const open = (E) => { S.state = 'open'; for (const it of cold) it.on = false; for (const it of hot) it.on = true; hot.wall.on = true; dome.i = B.G.fine ? 3 : 1.1; E.rewall(); };
   // It goes on without her, too: she can keep walking, and be two streets away by the time it's over.
-  const alarm = (E) => { const home = E.cur; home.alarm = true; since = performance.now(); horn = snd.loop('horn', { v: loudest(), pan: 0, once: true }); E.V.onEnd(() => horn?.stop(0.2));
+  const alarm = (E) => { const home = E.cur; home.alarm = true; E.alarm = E.t; since = performance.now(); horn = snd.loop('horn', { v: loudest(), pan: 0, once: true }); E.V.onEnd(() => horn?.stop(0.2));
     E.V.first.push(() => { if (S.state !== 'alarm') return; const d = dist(E.cam, at.x, at.z); horn?.set({ v: loudest() * clamp(1.25 - d * 0.021, 0.16, 1), pan: panOf(bearing(E.cam, at.x, at.z)) * clamp(d / 3, 0, 1) }); if ((performance.now() - since) / 1000 < DEAD) return;
       S.state = 'dead'; S.t = 0; horn?.stop(0.4); horn = null; home.alarm = false; if (E.cur === home) home.wake = { x: E.cam.x, z: E.cam.z, t: 1.4 }; if (d > 30) open(E); }); };
   S.step = (E, dt, me) => {
     const seen = Math.abs(bearing(me, x, z)) < 1.25; const soft = gentle(); S.t += dt;
     if (S.state === 'still') {
       // She's a bit past it. If she's still looking at it, it can wait until she isn't, but not for long.
-      const past = z - me.z; if (!me.here || past < 2.2 || past > 14) return; if (seen && past < 5.5) return; S.state = 'alarm'; S.t = 0; alarm(E);
+      const past = z - me.z; if (!me.here || past < 2.2 || past > 14) return; if (seen && past < 5.5) return; if (E.t - (E.fright ?? -999) < 100) return; S.state = 'alarm'; S.t = 0; alarm(E);
       if (!soft) { E.V.body.kick({ y: 0.2, f: -0.16, pitch: 0.42, roll: (bearing(me, x, z) > 0 ? -1 : 1) * 0.16 }); E.V.body.scare(1); }
     } else if (S.state === 'alarm') {
       const t = (performance.now() - since) / 1000; const k = flash(t) * (soft ? 0.5 : 1); lamps.forEach((it, i) => { it.on = k > 0.02; it.gain = k * (i > 1 ? 0.8 : 1); }); beams[0].i = 3.4 * k; beams[1].i = 1.5 * k;

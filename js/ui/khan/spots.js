@@ -1,7 +1,7 @@
 // Four places for the streets at night (town.js), and each of them does something while she's there (docs/khan/HORROR12.md):
 //
-//   railway({ seed, train })       a railroad crossing. The bell starts, the barrier comes down in front of her, and she waits. Then there's a train with
-//                                  nobody in it, or there isn't any train
+//   railway({ seed, train, sudden }) a railroad crossing. The bell starts, the barrier comes down in front of her, and she waits. Then there's a train with
+//                                  nobody in it, or there isn't any train. sudden: it's open and it's quiet, and nothing starts until she's in the middle of it (fright.js). false: nothing starts at all
 //   roadwork({ seed, turn })       half of the street's been dug up. There's a board in front of it with a helmet on it, and it isn't the same when she looks back
 //   flats({ seed, turn })          an apartment block. There's one more door standing open every time she looks up at it
 //   underpass({ seed })            down under a big road and up again. She can hear her own steps in there, and they're late
@@ -12,6 +12,7 @@ import { K, W, SQ, seeded, turned, edges, road, cone } from './town.js';
 import { ring } from './models.js';
 import { still } from './shimmer.js';
 import { snd } from './snd.js';
+import { ready, bang } from './fright.js';
 import { clamp, ease, panOf, wrap, gentle } from './view.js';
 
 const PI = Math.PI; const TAU = PI * 2; const EDGE = 49; // how far a line goes off to each side, and it's black by then
@@ -84,11 +85,11 @@ function umbrella(m) {
   const [s, c] = [Math.sin(tip), Math.cos(tip)]; const at = (y) => [0, 0.4 + y * c, y * s]; F.limb('gray', at(0.27), at(-0.42), 0.008, 0.008, { n: 6, sh: 2 }); F.cord('dark', [at(-0.4), at(-0.52), [0.04, 0.4 - 0.58 * c, -0.58 * s], [0.09, 0.4 - 0.53 * c, -0.53 * s]], 0.014, { sh: 5 });
 }
 
-export function railway({ seed = 1, train = null } = {}) {
+export function railway({ seed = 1, train = null, sudden = null } = {}) {
   const r = seeded(seed * 613 + 41); const two = r() < 0.6; const wide = two ? 10.4 : 6.6; const zB = -(12 + r() * 2.4); const zF = zB - wide; const N = zF - (10.5 + r() * 2.8); const s = r() < 0.7 ? -1 : 1; // s: which side the post's on that's in front of her
-  const comes = train ?? r() < 0.55; const zA = zB - 0.6; const zC = zF + 0.6; const tracks = two ? [zB - 3.3, zB - 7.1] : [zB - 3.3]; const zT = tracks[two && r() < 0.35 ? 1 : 0]; const dir = r() < 0.5 ? -1 : 1; const waits = 7 + r() * 4; const PX = W + 0.5; let S = null;
+  const comes = sudden ?? (r() < 0.55 && train == null || !!train); const zA = zB - 0.6; const zC = zF + 0.6; const tracks = two ? [zB - 3.3, zB - 7.1] : [zB - 3.3]; const zT = tracks[two && r() < 0.35 ? 1 : 0]; const dir = r() < 0.5 ? -1 : 1; const waits = 7 + r() * 4; const PX = W + 0.5; let S = null;
   const along = (e, z, ry) => ({ x: e * (W + 21) / 2, z, ry, l: 21 - W, kinds: ['narrow', 'old', 'grove'] });
-  return { name: 'railway', seed, straight: true, comes, in: { x: 0, z: 0, ry: PI }, out: turned(N, null), path: [[0, 0], [0, N]], N, foot: [[-W, W, N, 0], [-EDGE, EDGE, zF, zB]], has: r() < 0.5 ? ['bike'] : ['pots'], lamps: [], turn: null,
+  return { name: 'railway', seed, straight: true, comes, ...(sudden == null ? {} : { fright: 'crossing', goes: sudden }), in: { x: 0, z: 0, ry: PI }, out: turned(N, null), path: [[0, 0], [0, N]], N, foot: [[-W, W, N, 0], [-EDGE, EDGE, zF, zB]], has: r() < 0.5 ? ['bike'] : ['pots'], lamps: [], turn: null,
     fronts: [side(-1, 0, zB), side(1, 0, zB), side(-1, zF, N), side(1, zF, N), ...[-1, 1].flatMap((e) => [along(e, zB - 0.04, PI), along(e, zF + 0.04, 0)])],
     poles: [{ x: -s * (W - 0.27), z: zB + 2.7, ry: s * PI / 2, lamp: true, can: r() < 0.4 }, { x: s * (W - 0.27), z: zF - 3.2, ry: -s * PI / 2, lamp: true, can: r() < 0.4 }],
     solids: [], walls: [wall(-W - 1.4, -W - 0.02, zF, zB), wall(W + 0.02, W + 1.4, zF, zB)],
@@ -134,19 +135,21 @@ export function railway({ seed = 1, train = null } = {}) {
         const parts = [yield* B.add(g, o), yield* B.add(h, o), yield* B.add(p, o)]; const n2 = still() || gentle() ? 3 : 4 + Math.floor(r() * 3); const g2 = B.mesh(); g2.box('dark', 0, 2.1, 0, CAR.gap, 2.2, 1.5, { sh: 5 }); const link = yield* B.add(g2, o); for (let i = 0; i < n2; i++) cars.push([...parts.map((it) => (i ? B.put({ ...it }) : it)), ...(i ? [i > 1 ? B.put({ ...link }) : link] : [])]); // what's between two of them goes with the second one
         const nose = yield* B.add(n, o); const eyes = B.mesh(); for (const e of [-1, 1]) eyes.tube('glow', 0.4, 1.42, e * 0.98, 0.125, 0.02, { axis: 'x', seg: 14 }); cars.ends = [nose, B.put({ ...nose })]; cars.eyes = yield* B.add(eyes, o); for (const it of [...cars.flat(), ...cars.ends, cars.eyes]) it.on = false;
       }
-      let left = null; if (comes) { const g = B.mesh(); umbrella(g); left = yield* B.add(g, { x: -s * 0.95, z: zC - 3.1, ry: 0.6 }); left.on = false; left.wall = B.wall(wall(-s * 0.95 - 0.3, -s * 0.95 + 0.3, zC - 3.4, zC - 2.8)); left.wall.on = false; }
+      let left = null; if (comes && !sudden) { const g = B.mesh(); umbrella(g); left = yield* B.add(g, { x: -s * 0.95, z: zC - 3.1, ry: 0.6 }); left.on = false; left.wall = B.wall(wall(-s * 0.95 - 0.3, -s * 0.95 + 0.3, zC - 3.4, zC - 2.8)); left.wall.on = false; }
       const F1 = K.on(null, -s * (W + 2.1), 0, zB - 0.52, PI); yield* posters(B, [[F1, 0.28, 1.05, 0.285], [K.on(null, -s * (W + 2.1), 0, zB - 0.52, PI), -0.3, 0.98, 0.285]], q);
       const post = { x: s * PX, z: zA }; const other = { x: -s * PX, z: zC }; S = { state: 0, t: 0, over: 0, arms, L2, T2, G2, cars, left, bell: B.sound('crossing', post.x, post.z, { v: 0.62, reach: 44, on: false }), bell2: B.sound('crossing', other.x, other.z, { v: 0.62, reach: 44, on: false }), a: B.light({ x: post.x, y: 2.36, z: zA + 0.4, i: 0, k: 0.3, far: 26, on: 1 }), b: B.light({ x: other.x, y: 2.36, z: zC - 0.4, i: 0, k: 0.3, far: 26, on: 1 }) }; B.sound('hum', -s * (W + 2.1), zB - 0.6, { v: 0.16, reach: 5 });
     },
     step(E, dt, me) {
       if (!S) return; const calm = still(); const { arms } = S; const inside = me.z < zA + 0.1 && me.z > zC - 0.1 && Math.abs(me.x) < 4; const long = S.cars.length * (CAR.l + CAR.gap) - CAR.gap; const v = calm || gentle() ? 8.5 : Math.max(17, long / TRAIN.loud);
-      if (S.state === 0 && me.here && me.z < zA + 9.4 && me.z > zA) Object.assign(S, { state: 1, t: 0 }); // she's nearly there, and it starts
-      const down = 3.6; const at = down + waits + (comes ? 0 : -2.4); const hear = at - TRAIN.peak; const gone = at + long / v + 0.5;
+      if (S.state === 0 && sudden == null && me.here && me.z < zA + 9.4 && me.z > zA) Object.assign(S, { state: 1, t: 0 }); // she's nearly there, and it starts
+      // Or she's in the middle of it. There's more than enough time to get off, and nothing comes before she has.
+      if (S.state === 0 && sudden && !this.mute && inside && Math.abs(me.z - (zB + zF) / 2) < 0.8 && ready(E)) { Object.assign(S, { state: 1, t: 0 }); S.bell.on = S.bell2.on = true; for (const q of [S.bell, S.bell2]) Object.assign(q, { v: gentle() ? 0.5 : 1.25, now: gentle() ? 0.05 : 0.9 }); bang(E, 'crossing', null, 0, me.z, { kick: { y: 0.08, f: -0.08, pitch: 0.2, roll: 0.08 }, scare: 0.8 }); }
+      const down = 3.6; const skip = sudden ? 2 : 0; const at = sudden ? 4.6 : down + waits + (comes ? 0 : -2.4); const hear = at - TRAIN.peak + skip; const gone = at + long / v + 0.5;
       if (S.state === 1) {
         // Nothing comes while she's on the line. If she won't get off it, nothing comes at all.
         if (comes && inside && !S.off && S.t < hear && S.t + dt >= hear) { S.held = (S.held || 0) + dt; if (S.held > 12) S.off = true; } else S.t += dt;
-        const { t } = S; const real = comes && !S.off; const end = real ? gone : at; if (real && !S.rang && t >= hear) { S.rang = true; snd.play('train', { v: gentle() ? 0.45 : 0.95 }); }
-        const bell = t < end + (real ? 0.7 : 0); S.bell.on = bell; lamps(bell ? t : null); S.T2.forEach((it, i) => { it.on = bell && t > 0.9 && (!real || (i ? 1 : -1) === dir); });
+        const { t } = S; const real = comes && !S.off; const end = real ? gone : at; if (real && !S.rang && t >= hear) { S.rang = true; snd.play('train', { v: gentle() ? 0.45 : sudden ? 2.4 : 0.95, skip }); if (sudden && !gentle()) setTimeout(() => { if (E.V.alive && !E.over) { E.V.body.kick({ y: 0.08, f: -0.1, pitch: 0.16, roll: 0.05 }); E.V.body.scare(0.7); } }, 1250); }
+        const bell = t < end + (real ? 0.7 : 0); S.bell.on = bell; if (sudden) S.bell2.on = bell; lamps(bell ? t : null); S.T2.forEach((it, i) => { it.on = bell && t > 0.9 && (!real || (i ? 1 : -1) === dir); });
         // Hers goes down first. When there wasn't anything, the other one's up again before hers is.
         const [up0, up1] = real ? [end + 1.2, end + 1.2] : [end + 2.4, end + 0.9]; const go = (a, t0, t1, hold) => { const to = t < t0 || t > t1 || hold ? 1 : 0; const k = clamp(a.k + clamp(to - a.k, -dt / 2.5, dt / 2.9), 0, 1); if (k === a.k) return; if (to === 0 && k <= 0 && a.k > 0) snd.play('clunk', { v: 0.22, pan: heard(me, 0, a.z), rate: 1.3 }); if (to && a.k <= 0 && k > 0) snd.play('clunk', { v: 0.16, pan: heard(me, 0, a.z), rate: 1.45 }); a.k = k; a.set(ease(k)); };
         go(arms[0], 0.8, up0, false); go(arms[1], 1.5, up1, inside); if (real) pass(t); if (t > Math.max(up0, up1) + 3.4 && !(real && t < gone + 46 / v)) S.state = 2;
@@ -155,7 +158,7 @@ export function railway({ seed = 1, train = null } = {}) {
       }
       for (const a of arms) { const on = a.up < 0.6 && (a.wall.on || Math.abs(me.z - a.z) > 0.36); if (on !== a.wall.on) { a.wall.on = on; E.rewall(); } }
       // She's across. It starts once more behind her, and stops in the middle.
-      if (S.state === 2 && me.here && me.z < zC - 5.2) { S.state = 3; S.t = 0; } if (S.state === 3) { S.t += dt; const on = S.t > 0.4 && S.t < 3.1; S.bell2.on = on; lamps(on ? S.t : null); if (S.t > 4) S.state = 4; }
+      if (S.state === 2 && !sudden && me.here && me.z < zC - 5.2) { S.state = 3; S.t = 0; } if (S.state === 3) { S.t += dt; const on = S.t > 0.4 && S.t < 3.1; S.bell2.on = on; lamps(on ? S.t : null); if (S.t > 4) S.state = 4; }
       if (S.left?.on) { S.rock += dt; const k = calm ? 0 : Math.exp(-S.rock / 3.2); S.left.set(-s * 0.95, 0, zC - 3.1, 0.6 + 0.5 * k * Math.sin(S.rock * 2.1), 0, 0.16 * k * Math.sin(S.rock * 2.9)); }
       function lamps(t2) { const half = calm ? 1.2 : 0.5; const n = t2 == null ? -1 : Math.floor(t2 / half) % 2; S.L2.forEach((it, i) => { it.on = i === n; }); const i = n < 0 ? 0 : 1.7; const e = n ? 1 : -1; S.a.i = i; S.a.x = s * PX + e * 0.33; S.b.i = i; S.b.x = -s * PX + e * 0.33; S.b.z = zC - 0.4; S.a.z = zA + 0.4; S.a.k = S.b.k = 0.2; S.a.y = S.b.y = 2.36; S.a.far = S.b.far = 26; }
       function pass(t) {

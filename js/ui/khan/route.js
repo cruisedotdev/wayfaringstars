@@ -1,16 +1,16 @@
 // What's on the way, on the eleventh night (doors.js; docs/khan/HORROR9.md and HORROR10.md). It's picked again every time she goes
 // out there, so nobody can tell anybody else what's behind the next door, or how much of it there is.
 //
-//   route(rand, o) → { nodes, main, heat, who, cut, nerves }
+//   route(rand, o) → { nodes, main, heat, who, cut, nerves }. o.frights: { piano, locker }, what fright.js has dealt
 //
 //   nodes   [{ id, kind, o, p, area, way, next, out, odd, who }]. p: how many come before it. way: the port that she leaves by.
-//           next: what's through each of them (maze.js). odd: something's wrong in there. who: there's somebody in it
+//           next: what's through each of them (maze.js). odd: something's wrong in there. who: there's somebody in it. fright, goes: see slam.js
 //   heat    0 to 1, how much this one leaves her alone. Some of them are nearly empty, and some hardly let go of her
 //   who     the one place with somebody in it, or null. There's never more than one of them on the way
 //   cut     the id of the one that she wakes up at the end of, or null (horror/act2.js has the morning)
 //   nerves  [{ at, what, … }]: what goes on over the top of it (nerves.js), and from which one on
 //
-// It's between five and nine minutes long, by SECS. Two of them are joined by a door, or a sliding one (`din` and `dout`), or there's
+// It's between six and ten minutes long, by SECS. Two of them are joined by a door, or a sliding one (`din` and `dout`), or there's
 // nothing between them (`mouth: 'open'`).
 
 // These have the kind of door that goes into the wall, if whatever's on the other side of it can have one, too.
@@ -22,10 +22,13 @@ export const SECS = { start: 11, phone: 37, off: 9, hall: 6, line: 11, change: 1
 // What's enough by itself, so there's never one of these right after another one.
 const HARD = new Set(['racket', 'keepshut', 'hold', 'job', 'carry', 'count', 'phone', 'gates']);
 
-export function route(rand = Math.random, { heat = null, who: only, cut: wake = null, secs = null } = {}) {
+// Where each of the frights is.
+const HOME = { piano: 'music', locker: 'lockers' };
+
+export function route(rand = Math.random, { heat = null, who: only, cut: wake = null, secs = null, frights = {} } = {}) {
   const int = (a, b) => a + Math.floor(rand() * (b - a + 1)); const one = (l) => l[Math.floor(rand() * l.length)]; const half = () => rand() < 0.5;
   const some = (n, l) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q.slice(0, n); };
-  const hot = heat ?? rand(); let long = secs ?? 285 + rand() * 235; const nodes = []; let area = 'dorm'; let sum = 0;
+  const hot = heat ?? rand(); let long = secs ?? 345 + rand() * 255; const nodes = []; let area = 'dorm'; let sum = 0;
   const add = (kind, o = {}) => { const n = { kind, o, area, id: `${kind}${nodes.length}`, way: o.way || 'out', odd: false }; nodes.push(n); if (!o.alt) sum += (SECS[kind] || 9) + (kind === 'gates' ? o.n * 0.75 : 0) - (o.small ? 4 : 0) + (kind === 'hall' && o.len > 8 ? 1.5 : 0); return n; };
 
   // ── corridors with nothing much in them ──
@@ -60,6 +63,9 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
     school: some(9, ['classroom', 'nurse', 'science', 'music', 'library', 'lockers', 'gym', 'chairs', 'classroom']),
     outside: some(5, ['greenhouse', 'yard', 'roof', 'arcade', 'openHall']), big: some(5, ['pool', 'lamps', 'vast', 'turn', 'sheets']), building: some(5, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'downs']), away: some(2, ['grandstand', 'konbini']),
   };
+  // What can go off behind her has its own room, and it's somewhere in the first half or somewhere in the second. If she's going to wake up halfway, the one that goes off is in the first.
+  const ends = wake ?? rand() < 0.5; const loud = Object.keys(frights).filter((k) => HOME[k]); if (rand() < 0.5) loud.reverse(); if (ends) loud.sort((a, b) => frights[b] - frights[a]); const early = loud.length > 1 || ends || rand() < 0.5; const slots = loud.map((k, i) => [k, i || !early ? 0.56 + rand() * 0.18 : 0.2 + rand() * 0.18]);
+  if (loud.length) AREAS.school = AREAS.school.filter((k) => !loud.some((f) => HOME[f] === k));
   const last = 62; const strain = some(6, ['racket', 'keepshut', 'hold', 'job', 'count', 'carry']); const much = Math.round(hot * 4.4 + rand() * 0.8); const hard = strain.slice(0, much); if (hard.includes('carry') && secs == null) long += 70; // the one with the lamp's a long one, and the rest of it isn't any shorter for that
   if (hot > 0.72 && !hard.includes('job')) hard.push('job'); const doors = hot < 0.2 ? int(0, 1) : int(1, 3); for (let i = 0; i < doors; i++) hard.push('gates'); if (rand() < 0.5) hard.push('den'); const due = some(hard.length, hard); const extra = due.reduce((s, k) => s + (SECS[k] || 9) + (k === 'count' ? 21 : k === 'gates' ? 9 : 0), 0); const every = Math.max(1, (long - last - extra) / (due.length + 1));
   add('start', { way: one(['left', 'right']) }); add('hall', plain(int(6, 10), { mouth: 'open' })); let next = every * (0.55 + rand() * 0.6); let called = false; let prev = 'dorm'; let was = null; let dry = 0;
@@ -67,7 +73,8 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
     // The telephone's always on the way somewhere, in the first half.
     if (!called && sum > long * (0.08 + rand() * 0.3)) { area = 'dorm'; put('phone'); called = true; was = 'phone'; continue; }
     if (due.length && sum > next && !HARD.has(was)) { const k = due.pop(); area = 'building'; put(k); was = k; next = sum + every * (0.6 + rand() * 0.8); continue; }
-    const open = Object.keys(AREAS).filter((a) => AREAS[a].length); if (!open.length) { area = 'dorm'; put('corner'); dry += 1; continue; } area = open.includes(prev) && rand() < 0.62 ? prev : one(open); if (area === 'school' && (prev !== 'school' || rand() < 0.22)) put('passage'); prev = area;
+    if (slots.length && sum > long * slots[0][1] && !HARD.has(was)) { const [k] = slots.shift(); area = 'school'; put('passage'); Object.assign(add(HOME[k], {}), { fright: k, goes: frights[k] }); prev = 'school'; was = HOME[k]; continue; }
+    const open = Object.keys(AREAS).filter((a) => AREAS[a].length); if (!open.length) { area = 'dorm'; put('corner'); dry += 1; continue; } area = open.includes(prev) && rand() < (prev === 'big' ? 0.7 : 0.62) ? prev : one(open.includes('big') ? [...open, 'big', 'big'] : open); if (area === 'school' && (prev !== 'school' || rand() < 0.22)) put('passage'); prev = area;
     const k = AREAS[area].pop(); if (OUTSIDE.has(k) && OUTSIDE.has(nodes[nodes.length - 1].kind)) { area = 'dorm'; put('hall'); area = prev; } put(k); was = k; if (rand() < 0.42) { area = 'dorm'; put(one(['hall', 'hall', 'corner'])); }
   }
   if (!called) { area = 'dorm'; put('phone'); }
@@ -75,11 +82,11 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
   area = 'back'; if (OUTSIDE.has(nodes[nodes.length - 1].kind) || nodes[nodes.length - 1].kind === 'hall') put('downs'); put('home', 'lefts'); add('crowd', {}); put('ups', 'out', 'burnt');
 
   // ── what's wrong with it ──
-  const main0 = nodes.filter((n) => !n.alt); for (const n of main0) n.odd = rand() < 0.16 + hot * 0.42; for (const n of main0) if (n.kind === 'hall' && !n.o.small && n.o.len > 6 && n.area !== 'back') n.o.trick = n.odd ? one(['behind', 'knock', 'ajar', 'one', 'shoes', 'one', 'shoes']) : 'none';
+  const main0 = nodes.filter((n) => !n.alt); for (const n of main0) n.odd = rand() < 0.16 + hot * 0.42 && !n.fright; for (const n of main0) if (n.kind === 'hall' && !n.o.small && n.o.len > 6 && n.area !== 'back') n.o.trick = n.odd ? one(['behind', 'knock', 'ajar', 'one', 'shoes', 'one', 'shoes']) : 'none';
   // There's somebody in one of them, or there isn't anybody. Most of these are easy to walk past without seeing.
   const HIDE = ['twin', 'library', 'pool', 'greenhouse', 'line', 'classroom', 'lamps', 'hall']; const spots = main0.filter((n) => HIDE.includes(n.kind) && n.area !== 'back' && !(n.kind === 'hall' && (n.o.small || n.o.len < 9 || n.way !== 'out')) && !n.o.alt); const who = only === null || (only == null && rand() < 0.36) || !spots.length ? null : one(spots); if (who) { who.who = true; who.odd = true; if (who.kind === 'classroom') who.o.what = 'them'; if (who.kind === 'hall') who.o.trick = 'none'; }
   // One of them leads to one that isn't there.
-  const cut = (wake ?? rand() < 0.5) ? (() => { const l = main0.map((n, i) => [n, i]).filter(([n, i]) => i > main0.length * 0.44 && i < main0.length * 0.78 && n.way === 'out' && n.kind === 'hall' && !n.o.small && main0[i + 1]?.o.mouth !== 'open' && !HARD.has(main0[i + 1]?.kind)); return l.length ? one(l)[0] : null; })() : null; if (cut) Object.assign(cut, { kind: 'bed', o: { mouth: cut.o.mouth || 'door' }, odd: false, who: false });
+  const cut = ends ? (() => { const l = main0.map((n, i) => [n, i]).filter(([n, i]) => i > main0.length * 0.44 && i < main0.length * 0.78 && n.way === 'out' && n.kind === 'hall' && !n.o.small && main0[i + 1]?.o.mouth !== 'open' && !HARD.has(main0[i + 1]?.kind)); return l.length ? one(l)[0] : null; })() : null; if (cut) Object.assign(cut, { kind: 'bed', o: { mouth: cut.o.mouth || 'door' }, odd: false, who: false });
 
   // ── how they go together ──
   const main = main0; main.forEach((n, i) => { n.p = i; n.out = OUTSIDE.has(n.kind); });
@@ -89,7 +96,7 @@ export function route(rand = Math.random, { heat = null, who: only, cut: wake = 
 
   // ── and what goes on over the top of it ──
   // at: a share of the way. They don't run into each other, or into the ones that are enough by themselves.
-  const nerves = []; const L = main.length; const free = (i) => i > 1 && i < L - 8 && !HARD.has(main[i].kind) && !HARD.has(main[i + 1]?.kind) && !['asking', 'den', 'bed', 'elevator'].includes(main[i].kind) && !main[i].who && nerves.every((q) => Math.abs(q.at - i) > 3); const where = (a, b) => { const l = []; for (let i = Math.floor(L * a); i < L * b; i++) if (free(i)) l.push(i); return l.length ? one(l) : -1; }; const plan = (p, a, b, q) => { if (rand() > p) return false; const at = where(a, b); if (at < 0) return false; nerves.push({ at, ...q }); return true; };
+  const nerves = []; const L = main.length; const free = (i) => i > 1 && i < L - 8 && !HARD.has(main[i].kind) && !HARD.has(main[i + 1]?.kind) && !['asking', 'den', 'bed', 'elevator'].includes(main[i].kind) && !main[i].who && !main[i].fright && !main[i + 1]?.fright && nerves.every((q) => Math.abs(q.at - i) > 3); const where = (a, b) => { const l = []; for (let i = Math.floor(L * a); i < L * b; i++) if (free(i)) l.push(i); return l.length ? one(l) : -1; }; const plan = (p, a, b, q) => { if (rand() > p) return false; const at = where(a, b); if (at < 0) return false; nerves.push({ at, ...q }); return true; };
   if (plan(0.2 + hot * 0.55, 0.1, 0.55, { what: 'count', secs: int(24, 70) })) plan(0.72, 0.5, 0.95, { what: 'count', secs: int(20, 45), dark: true });
   plan(0.12 + hot * 0.7, 0.15, 0.85, { what: 'orders', n: int(7, 13) }); const talks = Math.round(hot * 3 + rand()); for (let i = 0; i < talks; i++) plan(1, 0.1 + i * 0.2, 0.4 + i * 0.2, { what: 'self' });
   nerves.sort((a, b) => a.at - b.at); return { nodes, main, heat: hot, who: who?.id || null, cut: cut?.id || null, nerves, secs: Math.round(sum), body: Math.round(rand() * (0.6 + hot * 2.2)), step: rand() < 0.35 + hot * 0.35 ? int(1, 2) : 0 };

@@ -7,6 +7,7 @@
 //
 //   milkRoute(rand, o)   what's on the way home: { list, look(C), back }. o: { loops, soft, places, odd }. It's never the same twice
 //   astray.js            the streets that don't make sense, and what's different when she looks again. bends.js: the ones that aren't straight
+//                        o.frights: { dog, can, crossing }, what fright.js has dealt. fr: where they are, [[what, goes, meters], …]
 //   search.js            the loudspeakers and the windows. van.js: the van that's parked in the parking lot, on about half of the nights
 import { h, win, clear, btn } from '../dom.js';
 import { snd } from './snd.js';
@@ -21,6 +22,8 @@ import { railway, roadwork, flats, underpass, board } from './spots.js';
 import { canal, park, lot, alley } from './spots2.js';
 import { shut, longer, shorter, around, face, FACES, glance, restless } from './astray.js';
 import { bend, snake, circle, vault } from './bends.js';
+import { dog, can } from './beside.js';
+import { deal } from './fright.js';
 import { gentle, clamp, ease } from './view.js';
 
 const SAYS = { out: 'I’ll be back in ten minutes.', unpaid: 'I haven’t paid for it.', paid: 'There’s nobody here to pay.', back: 'I’ve turned the wrong way.' };
@@ -37,11 +40,13 @@ export const there = () => plan([dorm({}), street(FIRST), street(SECOND), konbin
 // What comes after what. K: the konbini. P: one of the places. S: an ordinary street. G: one where something's different when she looks again, only a little at first. C: it isn't straight.
 // F: something's in her way. O: a street that doesn't make sense, and R is one that won't stay the same. For the first minute there's nothing wrong with any of it.
 const WAYS = { 2: 'SPGPCKFPCPKGOPOGR', 3: 'SPGCKPFGKCPOKGOPR', soft: 'SPSKGCPKSOGPS' };
-export function milkRoute(rand = Math.random, { loops = null, soft = false, places = null, odd = null, parked = null } = {}) {
-  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const order = [...(soft ? WAYS.soft : WAYS[times] || WAYS[2])]; const many = order.filter((q) => q === 'P').length; let left = null;
+export function milkRoute(rand = Math.random, { loops = null, soft = false, places = null, odd = null, parked = null, frights = {} } = {}) {
+  const times = loops ?? (soft ? 2 : 2 + (rand() < 0.45 ? 1 : 0)); const order = [...(soft ? WAYS.soft : WAYS[times] || WAYS[2])]; const many = order.filter((q) => q === 'P').length; let left = null; const loud = Object.keys(frights).filter((k) => frights[k]); const van = parked ?? rand() < 0.5; // whether it's parked there is settled first, so that nothing else has got a say in it
   // Some of them don't fit next to each other whichever way she turns, so now and then they're dealt out again.
-  const deal = () => { left = places || mixed(rand, Object.keys(PLACES)); if (places) return; const swap = (a, b) => { [left[a], left[b]] = [left[b], left[a]]; }; const l = left.indexOf('lot'); if (l >= many && rand() < 0.4) swap(l, many - 1); const at = left.indexOf('roadwork'); if (at > 1 && at < 6) swap(at, Math.floor(rand() * 2)); };
+  const deal = () => { left = places || mixed(rand, Object.keys(PLACES)); if (places) return; const swap = (a, b) => { [left[a], left[b]] = [left[b], left[a]]; }; const l = left.indexOf('lot'); if (van ? l >= many : l < many && rand() < 0.45) swap(l, van ? Math.floor(rand() * many) : many + Math.floor(rand() * (left.length - many))); const at = left.indexOf('roadwork'); if (at > 1 && at < 6) swap(at, Math.floor(rand() * 2)); if (van && loud.length) { const e = !frights.can && rand() < 0.5 ? 0 : many - 1; swap(left.indexOf('lot'), e); if (frights.crossing) { swap(left.indexOf('railway'), e ? Math.floor(rand() * 2) : many - 1 - Math.floor(rand() * 2)); return; } } if ('crossing' in frights) { const c = left.indexOf('railway'); if (c < 1 || c >= many) { let to = 1 + Math.floor(rand() * (many - 1)); if (left[to] === 'lot' && van) to = to > 1 ? to - 1 : to + 1; swap(c, to); } } };
   const nobody = Math.floor(rand() * times); // the one with the door that opens for nobody
+  // What can go off is never close to anything else that does, or to the van. If it can't be done it's only standing there.
+  const APART = 125; const VAN = 225; const over = 'crossing' in frights; const cross = () => (over && !places ? { sudden: frights.crossing } : {}); let good = 0;
   for (let n = 0; n < 3000; n++) {
     if (n % 60 === 0) deal();
     // It always turns the one way and then the other, so it never comes back to where it's been.
@@ -54,20 +59,23 @@ export function milkRoute(rand = Math.random, { loops = null, soft = false, plac
       const o = order[i + 1] === 'O' ? { lamp: false, mid: true } : {}; const here = list.length; const sign = !board && here > work + 1 && work > 0 && (what === 'S' || what === 'G'); if (sign) { board = true; Object.assign(o, { has: [], horn: true, mirror: false }); }
       if (what === 'S') { const P = st(o); list.push(sign ? again(P) : P); }
       if (what === 'G') { const g = next.G++; const l = g ? big : small; const q = l[g ? (g - 1) % 2 : sign && l[0] === 'mirror' ? 1 : 0]; const P = glance(st({ ...o, ...(q === 'mirror' ? { mirror: false } : {}) }), q); list.push(sign ? again(P) : P); }
-      if (what === 'P') { const name = left[next.P++ % Math.max(1, left.length)]; if (name) { const P = PLACES[name]({ seed: seed(), turn: 'left' }); if (name === 'roadwork') work = here; list.push(P.straight ? P : PLACES[name]({ seed: P.seed, turn: turn() })); } }
+      if (what === 'P') { const name = left[next.P++ % Math.max(1, left.length)]; if (name) { const P = PLACES[name]({ seed: seed(), turn: 'left', ...(name === 'railway' ? cross() : {}) }); if (name === 'roadwork') work = here; list.push(P.straight ? P : PLACES[name]({ seed: P.seed, turn: turn() })); } }
       if (what === 'C') { const name = curves[next.C++ % curves.length]; const straight = name === 'snake' || (name === 'circle' && rand() < 0.4); list.push(CURVES[name]({ seed: seed(), turn: straight ? (name === 'snake' ? (rand() < 0.5 ? 'left' : 'right') : null) : turn() })); }
       if (what === 'F') list.push(face({ seed: seed(), turn: turn(), what: faces[next.F++] })); if (what === 'O') list.push(ODD[odds[next.O++ % odds.length]]({ seed: seed(), turn: turn() })); if (what === 'R') list.push(restless({ seed: seed(), turn: turn(), len: int(rand, 21, 24) }));
       if (what === 'K') { const b = back.length; back.push(here); list.push(konbini({ seed: seed(), turn: turn(), paper: b === 0 ? 0.35 : 1, nobody: b === nobody, has: rand() < 0.5 ? ['bike'] : [] })); }
     }); list.push(dorm({ home: true, turn: turn() === 'left' ? 'right' : 'left' }));
-    const chain = plan(list); if (!chain) continue; const total = chain.len; const F = (C) => C.s0 / total;
-    { const L = list.find((P) => P.name === 'lot'); if (L) L.parked = parked ?? rand() < 0.75; }
-    return { list, chain, back, names: list.map((P) => P.name), look(C) { const f = F(C); return { posters: C.i < 2 || C.P.name === 'dorm' ? 0 : f < 0.33 ? 1 : f < 0.62 ? 2 : 3, open: C.P.name === 'dorm' ? 0 : clamp((f - 0.4) * 2.1, 0, 0.95), porch: f < 0.55 ? 0.28 : 0.45, hide: C.P.name === 'street' && C.i > 1 }; } };
+    // The gate and the drinks machine go into ordinary streets. The machine's in the first part, while all of the others are still humming.
+    const free = list.map((P, i) => i).filter((i) => list[i].name === 'street' && i > 1 && !list[i].again); const put = (k, f, l) => { if (!(k in frights) || !l.length) return; const i = l[Math.floor(rand() * l.length)]; free.splice(free.indexOf(i), 1); list[i] = f(list[i], frights[k]); }; put('can', can, free.filter((i) => i < 6)); put('dog', dog, [...free]);
+    const chain = plan(list); if (!chain) continue; const total = chain.len; const F = (C) => C.s0 / total; good += 1; const lot = list.find((P) => P.name === 'lot'); const stands = !!lot && van; const mid = (P) => { const C = chain.secs[list.indexOf(P)]; return C.s0 + C.len / 2; };
+    const bad = []; { const on = []; for (const P of list) { if (!P.goes) continue; const m = mid(P); if ((stands && Math.abs(mid(lot) - m) < VAN) || on.some((q) => Math.abs(q - m) < APART)) bad.push(P); else on.push(m); } } if (bad.length && n < 1500 && good < 12) continue; for (const P of bad) P.mute = true;
+    if (lot) lot.parked = stands; const fr = list.filter((P) => P.fright).map((P) => [P.fright, !!P.goes && !P.mute, Math.round(mid(P))]);
+    return { list, chain, back, fr, names: list.map((P) => P.name), look(C) { const f = F(C); return { posters: C.i < 2 || C.P.name === 'dorm' ? 0 : f < 0.33 ? 1 : f < 0.62 ? 2 : 3, open: C.P.name === 'dorm' ? 0 : clamp((f - 0.4) * 2.1, 0, 0.95), porch: f < 0.55 ? 0.28 : 0.45, hide: C.P.name === 'street' && C.i > 1 }; } };
   }
   return null;
 }
 
 export function milkWidget(io, spec = {}) {
-  const rand = spec.rand || Math.random; const go = there(); const R = milkRoute(rand, { loops: spec.loops, soft: gentle(), places: spec.places, odd: spec.odd, parked: spec.parked }); const state = { milk: false, paid: false }; const run = { said: new Set(), late: 0, n: 0, over: false }; let bed = null; let frogs = null; let out = 0; let Q = null; let home = null; let coming = null; let croak = 1; let air = 1;
+  const rand = spec.rand || Math.random; const go = there(); const R = milkRoute(rand, { loops: spec.loops, soft: gentle(), places: spec.places, odd: spec.odd, parked: spec.parked, frights: spec.frights || deal('milk', rand) }); snd.ready('dog'); const state = { milk: false, paid: false }; const run = { said: new Set(), late: 0, n: 0, over: false }; let bed = null; let frogs = null; let out = 0; let Q = null; let home = null; let coming = null; let croak = 1; let air = 1;
   const say = (E, k, wait = 0) => { if (run.said.has(k)) return; run.said.add(k); if (wait) run.late = { k, t: wait }; else E.W.say(SAYS[k]); };
   const shops = (chain) => chain.secs.filter((C) => C.P.port).map((C) => ({ C, port: ((q) => ({ ...C.P.port, x: q.x, z: q.z, ry: C.P.port.ry + C.T.ry }))(at(C, C.P.port.x, C.P.port.z)) })); const at = (C, x, z) => { const [c, s] = [Math.cos(C.T.ry), Math.sin(C.T.ry)]; return { x: C.T.x + c * x + s * z, z: C.T.z - s * x + c * z }; };
   const piece = (chain, o) => (E) => { const l = shops(chain); const ports = {}; l.forEach((q, i) => { ports[i ? `shop${i}` : 'in'] = q.port; }); const S = town(E.G, { chain, ports, around: () => l[0].port, ...o }, E); S.shops = l.map((q, i) => ({ ...q, name: i ? `shop${i}` : 'in' })); Object.defineProperty(S, 'front', { get: () => S.shops.find((q) => S.links?.[q.name])?.C.P.glass || null }); if (o.home) coming = S; return S; };

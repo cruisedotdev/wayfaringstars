@@ -34,7 +34,7 @@
 //   view is for how long that spot has. C.turn(name, on) puts it there, or takes it away. slot: only one of the lots with the same one is there at a time. loose: nobody else is in its shadow, and it can stand on the road.
 //   C.lo and C.hi: between how many meters of this place she can be, where the way crosses itself.
 //
-//   B: { G, r, look, mesh(), on(m, x, y, z, ry), *add(m, { x, z, ry, y, max, plain }) → item, wall(w), light(l), sound(name, x, z, { v, reach, muffle, rate }) → { on, v }, world(x, z), poster(F, a, y, c, o) }
+//   B: { G, r, look, mesh(), on(m, x, y, z, ry), *add(m, { x, z, ry, y, max, plain }) → item, wall(w), light(l), sound(name, x, z, { v, reach, muffle, rate }) → { on, v }, world(x, z), poster(F, a, y, c, o), take(w, test) → { F, a0, a1, kind } }
 //     add: paints it and puts it there. A thing that moves gets a mesh of its own, around its own 0, and x, z, ry says where it's when it's painted. item.set(x, y, z, ry, rx, rz) moves it
 //     light: { x, y, z, i, k, far, on, c }: a real one. on: how much of it gets onto what's painted. i can change
 import { mat4, LUX } from './gl.js';
@@ -241,9 +241,11 @@ export function town(G, o, E) {
     const kinds = new Map(); const things = (w) => { if (!kinds.has(w)) kinds.set(w, mesh()); return kinds.get(w); }; let some = 0; for (const n of P.has || []) { const w = { vend: 1.9, bike: 2, trash: 2.3, pots: 1.7, truck: 3.7, cones: 1.2 }[n]; const c = slots.filter((q) => q.a1 - q.a0 > w && !(n === 'trash' && q.kind === 'hedge') && !(n === 'truck' && q.end)); if (!c.length) continue; const q = c[Math.floor(r() * c.length)]; slots.splice(slots.indexOf(q), 1); const a = q.a0 + w / 2 + r() * (q.a1 - q.a0 - w); some += stand(n, q.F.to(things(q.w)).sub(a, 0, 0), r, { L, solids, walls2, B, C, w: q.w, wide }); q.used = [a - w / 2, a + w / 2]; }
     for (const { at, ...o } of P.poles || []) { const p = at || o; const F = K.on(things(way), p.x, 0, p.z, p.ry); K.pole(F, r, { lamp: p.lamp !== false, can: !!p.can }); if (p.lamp !== false) K.bulbOf(F); if (p.horn) horns(F); wide({ x: p.x, z: p.z, hw: 0.17, hd: 0.17, ry: 0 }, way, walls2); posts.push([F, 0, 1.45, 0.17, way]); some += 1; }
     wires(C, things(null)); yield; for (const q of P.walls || []) wide(q, way, walls2); C.walls = walls2.map((q) => moved(T, q));
+    // Room along the walls that nobody's taken: test gives a number for each one that would do, and it's the one with the least.
+    B.take = (w, test) => { const l = slots.filter((q) => !q.used && q.a1 - q.a0 >= w).map((q) => [test(q), q]).filter(([v]) => v != null).sort((a, b) => a[0] - b[0]); if (!l.length) return null; const [, q] = l[0]; q.used = [q.a0, q.a1]; slots.splice(slots.indexOf(q), 1); return q; };
+    if (P.build) yield* P.build(B);
     // The paper with the black rectangle on it.
     if (LK.posters) { const each = new Map(); const m = (w) => { if (!each.has(w)) each.set(w, mesh()); return each.get(w); }; let n = 0; const some2 = LK.posters; for (const [F, a, y, c, w] of posts) if (r() < some2 * 0.55 && n < 3 + some2 * 4) { poster(F.to(m(w)), a + (r() - 0.5) * 0.12, y + (r() - 0.5) * 0.08, c + 0.004, { rz: (r() - 0.5) * 0.09 }); n += 1; } if (some2 >= 2) for (const q of slots) if (!q.used && q.kind !== 'hedge' && q.kind !== 'rails' && r() < (some2 - 1.4) * 0.6) { const k = Math.min(some2 > 2.5 ? 9 : 5, Math.floor((q.a1 - q.a0 - 0.6) / 0.5)); const a0 = (q.a0 + q.a1) / 2 - (k - 1) * 0.25; for (let i = 0; i < k; i++) { poster(q.F.to(m(q.w)), a0 + i * 0.5, 1.2, 0.008, { rz: (r() - 0.5) * 0.05 }); n += 1; } } for (const [w, g] of each) yield* B.add(g, { max: 2, way: w }); }
-    if (P.build) yield* P.build(B);
     for (const [w, g] of kinds) if (g.parts.size) yield* B.add(g, { way: w }); for (const j of jobs) {
       now = j.pt; yield* B.add(j.m, { way: j.w }); if (j.dim) { const it = yield* B.add(j.dim, { plain: true, way: j.w }); it.gain = 0.05; } now = null;
       // One or two of its windows, for when they come on.

@@ -194,6 +194,20 @@ const RECORDED = {
   ramp: { file: 'town2', v: 0.9, takes: [[73.82, 16.2]], loop: [73.92, 89.92] },
   ballast: { file: 'town2', v: 0.7, takes: [[90.14, 6.01]], loop: [90.24, 96.05] },
   horn: { v: 1, takes: [[0, 16.2]], loop: [0, 16.2] }, // a car alarm, and what happens to it when the battery's empty (van.js)
+  // The fourteenth pass (docs/khan/HORROR14.md): what goes off behind her (fright.js), and what it sounds like before that.
+  shutfall: { file: 'bangs', v: 1, takes: [[0, 3]] }, // it hits the floor after 0.44 seconds
+  chains: { file: 'bangs', v: 1, takes: [[3.12, 12.2]], loop: [3.22, 15.22] },
+  crackling: { file: 'bangs', v: 1, takes: [[15.44, 10.7]], loop: [15.54, 26.04] },
+  blast: { file: 'bangs', v: 1, takes: [[26.26, 1.5]] },
+  topple: { file: 'bangs', v: 1, takes: [[27.88, 3.9]] },
+  slipping: { file: 'bangs', v: 1, takes: [[31.9, 0.8], [32.82, 0.75], [33.69, 0.73]] },
+  pianolid: { file: 'bangs', v: 1, takes: [[34.54, 6]] },
+  stick: { file: 'bangs', v: 1, takes: [[40.66, 0.32], [41.1, 0.4]] },
+  lockrattle: { file: 'bangs', v: 1, takes: [[41.62, 0.73], [42.47, 0.79]] },
+  lockbang: { file: 'bangs', v: 1, takes: [[43.379, 2.2]] },
+  dogchain: { file: 'bangs', v: 1, takes: [[45.7, 1.32], [47.14, 1.28]] },
+  dog: { file: 'bangs', v: 1, takes: [[48.539, 5.4]] },
+  candrop: { file: 'bangs', v: 1, takes: [[54.059, 1.03]] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {

@@ -571,4 +571,4 @@ export function mouth(G, o = {}) {
     }, leave(E, p) { E.G.fx.lift = 1; if (through && p === 'out') E.white = white; else white?.remove(); white = null; this.k = this.over = 0; } }); return S;
 }
 // What the other two files with places under the stands are made out of (officials.js, under.js).
-export { AIR, rnd, block, hazy, grid, nook, SKIN, wall, across, flat, frame, lining, once, lifted, shutDoor, ends, strip, caged, pipe, tray, clockAt, crateAt, carton, thing, bright, put, shadow, from, piece, trail, slips, mat, skylight, cup, jambsAt, suitOf, racer, shutter, materials };
+export { AIR, rnd, block, hazy, grid, nook, SKIN, wall, across, flat, frame, lining, once, lifted, shutDoor, ends, strip, caged, pipe, tray, clockAt, crateAt, carton, thing, bright, put, shadow, from, piece, trail, slips, mat, skylight, cup, jambsAt, suitOf, racer, shutter, materials, EVEN };

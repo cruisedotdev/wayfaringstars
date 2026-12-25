@@ -23,6 +23,8 @@ import { gates, racket, keepshut, hold, job, count, asking } from './strain.js';
 import { carry } from './lamp.js';
 import { overlay, ORDERS, selfList, isCalm } from './nerves.js';
 import { route } from './route.js';
+import { deal } from './fright.js';
+import { slam, ROOM } from './slam.js';
 import { dread } from './dread.js';
 import { flatWhisper } from './whisper.js';
 import { glances } from './glance.js';
@@ -83,7 +85,7 @@ const looking = (main, soft) => {
 };
 
 export function doorsWidget(io, spec) {
-  const plan = spec.route || route(Math.random, { ...(gentle() ? { cut: false, who: false, heat: 0.1 } : {}), ...(spec.o || {}) }); if (gentle()) plan.nerves = plan.nerves.filter((q) => q.what === 'self'); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const from = spec.start ? by[spec.start].p : 0; plan.looks ??= looking(main, gentle());
+  const plan = spec.route || route(Math.random, { frights: deal('hall'), ...(gentle() ? { cut: false, who: false, heat: 0.1 } : {}), ...(spec.o || {}) }); if (gentle()) plan.nerves = plan.nerves.filter((q) => q.what === 'self'); const { nodes, main } = plan; const by = Object.fromEntries(nodes.map((n) => [n.id, n])); const from = spec.start ? by[spec.start].p : 0; plan.looks ??= looking(main, gentle());
   const phone = { state: '', bell: 1.4, line: null }; let D = null; let O = null; let bed = null; let bedIs = ''; let bedFor = 0; const mem = spec.mem || { told: [], obeyed: 0, orders: 0 };
   const said = new Set(); const say = (E, k) => { if (said.has(k)) return; said.add(k); E.W.say(...SAYS[k]); };
   const tone = (what) => { const [name, v] = what || []; if (name === bedIs) return; bedIs = name; bed?.stop(2.2); bed = name ? snd.loop(name, { v: 0.0001 }) : null; bed?.set({ v }); };
@@ -130,7 +132,7 @@ export function doorsWidget(io, spec) {
     // Room 214, and she's come in where the window is.
     own: (E) => more(own(E.G, spec.look || {}), { hand: 0.3, enter(_, w) { if (w === 'in') say(E, 'tired'); }, ...shutBehind(3) }),
     turn: (E) => more(hall(E.G, { len: 30, end: 'door', mouth: 'door', lit: [1, 1, 0, 1, 1], hand: 0.3, seed: 11, things: false, fine: 0.3 }), { twist(_E, me) { return E.calm ? null : { k: Math.PI * 2, y: 1.25, z0: 2, z1: 28, at: ease((-me.z - 2) / 26) }; } }),
-    passage: (E, n) => passage(E.G, n.o), classroom: (E, n) => classroom(E.G, n.o), nurse: (E, n) => nurse(E.G, n.o), science: (E, n) => science(E.G, n.o), music: (E, n) => music(E.G, n.o), library: (E, n) => library(E.G, n.o), lockers: (E, n) => lockers(E.G, n.o), gym: (E, n) => gym(E.G, n.o),
+    passage: (E, n) => passage(E.G, n.o), classroom: (E, n) => classroom(E.G, n.o), nurse: (E, n) => nurse(E.G, n.o), science: (E, n) => science(E.G, n.o), music: (E, n) => music(E.G, { ...n.o, ...ROOM[n.fright] }), library: (E, n) => library(E.G, n.o), lockers: (E, n) => lockers(E.G, { ...n.o, ...ROOM[n.fright] }), gym: (E, n) => gym(E.G, n.o),
     greenhouse: (E, n) => greenhouse(E.G, n.o), yard: (E, n) => yard(E.G, n.o), roof: (E, n) => roof(E.G, n.o), arcade: (E, n) => arcade(E.G, n.o), openHall: (E, n) => openHall(E.G, n.o),
     // The tenth pass's.
     elevator: (E, n) => elevator(E.G, { ...n.o, odd: n.odd, to: after(n) }, E), laundry: (E, n) => laundry(E.G, { ...n.o, odd: n.odd }, E), bathhouse: (E, n) => bathhouse(E.G, { ...n.o, odd: n.odd }, E), staffroom: (E, n) => staffroom(E.G, { ...n.o, odd: n.odd }, E), grandstand: (E, n) => grandstand(E.G, { ...n.o, odd: n.odd }, E), den: (E, n) => den(E.G, { ...n.o }, E), konbini: (E, n) => konbini(E.G, { ...n.o, odd: n.odd }, E),
@@ -151,6 +153,7 @@ export function doorsWidget(io, spec) {
     let s; try { s = KIND[n.kind](E, n); } catch (e) { console.warn('piece', n.kind, e); s = KIND.hall(E, { ...n, kind: 'hall', who: false, o: { len: 7, din: n.o.din, dout: n.o.dout, mouth: n.o.mouth, way: n.way === 'out' ? 'door' : n.way } }); }
     s.people ||= []; s.next = n.kind === 'change' ? {} : n.kind === 'elevator' ? s.next || {} : n.next;
     if (!n.odd && STILL.has(n.kind)) s.step = s.plain || null; const hide = !n.odd && s.at?.hide;
+    if (n.fright && (n.fright === 'piano' ? s.lid : s.cells)) { s.G = E.G; more(s, slam[n.fright](s, n.goes, () => !run && !O.busy && !E.d.mute && phone.state !== 'on')); }
     // Not while anything else is going on.
     if (plan.looks[n.id] && s.at?.doors) for (const k of plan.looks[n.id]) { const q = LOOKS[k](s); if (!q) continue; const g = glances([q]); s.look = q; more(s, { fresh() { g.fresh(); }, step(E2, dt) { if (!this.busy && !run && !O.busy && !E2.d.mute && phone.state !== 'on') g.step.call(this, E2, dt); } }); break; }
     return more(s, { fresh() { if (!n.who) for (const p of this.people) p.it.on = false; if (hide) for (const it of hide) it.on = false; if (n.kind === 'line' && n.who) this.people[0].it.on = true; }, enter(_, w) { arrive(E, n, w); }, leave() { E.offer(null); } });
@@ -193,7 +196,7 @@ export function doorsWidget(io, spec) {
   return maze(io, spec, {
     label: 'A corridor that keeps turning.', start: spec.start || nodes[0].id, stub: 'stub', speed: 1.85, barefoot: true, segs, all: [...nodes.filter((n) => n.p >= from && n.id !== (spec.start || nodes[0].id)).map((n) => n.id), 'stub', 'stub', ...(nodes.some((n) => n.kind === 'elevator') ? ['brick'] : [])],
     begin(E) {
-      O = E.O = overlay(E.root); Object.assign(E.d, { said, mem, bed: false, is: { chairs: 3 + Math.floor(Math.random() * 3), coat: Math.random() < 0.6, door: Math.random() < 0.5 } }); E.route = plan; D = E.dread = dread(E, { heat: plan.heat }); drone.set(null, 2); snd.ready('shut', 'line', 'bare', 'tile', 'hum', 'empty', 'inside', 'gale', 'breath', 'knock', 'handle', 'lean', 'washer', 'crowd', 'night'); E.d.dial = snd.loop('dial', { v: 0.0001 });
+      O = E.O = overlay(E.root); Object.assign(E.d, { said, mem, bed: false, is: { chairs: 3 + Math.floor(Math.random() * 3), coat: Math.random() < 0.6, door: Math.random() < 0.5 } }); E.route = plan; D = E.dread = dread(E, { heat: plan.heat }); drone.set(null, 2); snd.ready('pianolid', 'shut', 'line', 'bare', 'tile', 'hum', 'empty', 'inside', 'gale', 'breath', 'knock', 'handle', 'lean', 'washer', 'crowd', 'night'); E.d.dial = snd.loop('dial', { v: 0.0001 });
       steps.left = plan.step; const N = E.V.nerve = { body: plan.body, pause: gentle() ? 0 : 1 + Math.round(plan.heat * 2), back() { const s = E.cur; if (s.busy) return true; if (Math.random() < 0.45) return false; const p = s.ports.in; const l = s.at?.doors?.filter((q) => aside(E, q.x, q.z, -0.5)) || []; if (l.length && Math.random() < 0.5) { l[Math.floor(Math.random() * l.length)].set(true); return true; } if (p?.door && !p.door.locked && s.links.in && !p.door.open) { Object.assign(p.door, { open: true, k: 1, t: 9, stay: true }); return true; } return false; } }; E.nerve = N;
       E.V.onEnd(() => { O.stop(); steps.left = 0; E.d.dial?.stop(0.2); phone.line?.stop(0.2); E.d.wind?.stop(0.2); bed?.stop(0.4); snd.mute(false, 0.5); }); const n = by[E.cur.id]; if (n && spec.start) arrive(E, n, null);
       // The door that she's just opened, out there, is this one, and it's locked.
