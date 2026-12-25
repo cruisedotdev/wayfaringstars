@@ -44,7 +44,7 @@ export function walkWidget(io, spec) {
     if (!V) { resolve(instead()); return; }
     const { G } = V; const { id } = spec; const P = village(G, { id });
     const who = spec.follow || null; // 'child'
-    const cam = { x: SPOT.start[0], y: 1.5, z: SPOT.start[1], yaw: 0.13, pitch: -0.04, roll: 0, fov: 1.12 };
+    const cam = { x: (spec.from || SPOT.start)[0], y: 1.5, z: (spec.from || SPOT.start)[1], yaw: spec.from?.[2] ?? 0.13, pitch: -0.04, roll: 0, fov: 1.12 }; // from: where the row lets go of her (row.js)
     const S = sayer(); const calm = still(); if (id === 'church') shots = null;
     const once = {}; const say1 = (k, t, o) => { if (!once[k]) { once[k] = 1; S.say(t, o); } };
     let looks = 0; let busy = false; let over = false; let held = 0; let lampK = 1; let flash = 0; let roam = null; let play = null;
@@ -57,7 +57,7 @@ export function walkWidget(io, spec) {
 
     const engine = id === 'pump' ? null : snd.loop('engine', { v: 0.1, pan: 0 }); const wind = snd.loop('wind', { v: 0.13 });
     V.onEnd(() => { engine?.stop(0.5); wind.stop(0.5); });
-    snd.ready('snow', 'shutter', ...(id === 'pump' ? ['pump'] : id === 'house' ? ['slam', 'bare'] : [])); if (id === 'church' && !gentle()) snd.ready('scream');
+    snd.ready('snow', 'shutter', ...(id === 'pump' ? ['pump'] : id === 'house' ? ['shut', 'bare'] : [])); if (id === 'church' && !gentle()) snd.ready('scream');
     V.lost = () => { if (!over) { over = true; resolve(instead()); } };
     const finish = (res) => { if (over) return; over = true; V.close(); clear(io.stage); resolve({ looks, ...res }); };
     const black = async (res, ms = 900) => { if (over) return; busy = true; C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); finish(res); };
@@ -181,14 +181,14 @@ export function walkWidget(io, spec) {
     const IN = [[0.75, -0.04, 0.05, -0.015, 0, 0.03, 0.012], [1.35, 0.03, 0.09, -0.03, 0.05, 0.05, 0.02], [1.62, 0.2, 0.06, 0.02, 0.02, -0.06, 0.03], [1.95, 0.72, 0, 0.045, -0.05, -0.24, -0.02], [2.22, 1.08, -0.05, -0.13, -0.04, -0.34, -0.055], [2.62, 1.44, 0.03, -0.045, 0.08, -0.22, 0.03], [3.05, 1.68, 0.04, -0.07, 0.62, -0.13, 0.014], [3.55, 1.76, 0, -0.015, 1.9, -0.05, -0.012], [3.95, 1.78, 0, -0.01, 2.75, -0.03, 0], [4.6, 1.78, 0, -0.01, 3.02, -0.03, 0]];
     const STEPS = [[0.12, 'snow', 0.45], [1.98, 'bare', 1.15], [2.36, 'bare', 0.95], [2.74, 'bare', 0.75], [3.2, 'bare', 0.5], [3.62, 'bare', 0.4]]; const SHUTS = 4.02;
     const goIn = async () => {
-      busy = true; C.walk = C.look = false; C.release(); S.clear(); snd.ready('bare', 'slam', 'creak'); const { x, z } = P.doorstep; const floor = P.ground(x, z) + 1.52; const east = Math.PI / 2; const keys2 = [[0, cam.x - x, cam.z - z, cam.y - floor, wrap(cam.yaw - east), cam.pitch, cam.roll], ...IN]; const v0 = Math.hypot(vf, vs); let t = 0; const done = new Set(); const end = { go: null }; const shut = new Promise((r) => { end.go = r; });
+      busy = true; C.walk = C.look = false; C.release(); S.clear(); snd.ready('bare', 'shut', 'creak'); const { x, z } = P.doorstep; const floor = P.ground(x, z) + 1.52; const east = Math.PI / 2; const keys2 = [[0, cam.x - x, cam.z - z, cam.y - floor, wrap(cam.yaw - east), cam.pitch, cam.roll], ...IN]; const v0 = Math.hypot(vf, vs); let t = 0; const done = new Set(); const end = { go: null }; const shut = new Promise((r) => { end.go = r; });
       const at = (n) => { let i = 1; while (i < keys2.length - 1 && keys2[i][0] < t) i += 1; const [a, b] = [keys2[i - 1], keys2[i]]; const h2 = b[0] - a[0]; const slope = (k) => { if (!k) return n === 1 ? v0 * 0.7 : 0; if (k === keys2.length - 1) return 0; return (keys2[k + 1][n] - keys2[k - 1][n]) / (keys2[k + 1][0] - keys2[k - 1][0]); }; const u = clamp((t - a[0]) / h2, 0, 1); const [u2, u3] = [u * u, u * u * u]; return (2 * u3 - 3 * u2 + 1) * a[n] + (u3 - 2 * u2 + u) * h2 * slope(i - 1) + (3 * u2 - 2 * u3) * b[n] + (u3 - u2) * h2 * slope(i); };
       grab = (now, dt) => {
         t += dt; const live = calm ? 0 : 1; const shiver = live * 0.0035 * ease(t / 0.8) * (1 - ease((t - 1.3) / 0.4)); cam.x = x + at(1) + shiver * Math.sin(now * 0.041); cam.z = z + at(2) + shiver * Math.sin(now * 0.053 + 1); cam.y = floor + at(3) * live + shiver * Math.sin(now * 0.047); cam.yaw = wrap(east + at(4)); cam.pitch = at(5) * (calm ? 0.3 : 1); cam.roll = at(6) * live;
         STEPS.forEach(([s, name, v], i) => { if (t >= s && !done.has(i)) { done.add(i); snd.play(name, { v, pan: i % 2 ? 0.12 : -0.12, rate: 0.94 + 0.05 * (i % 3) }); } }); if (t > SHUTS - 0.62 && !done.has('creak')) { done.add('creak'); snd.play('creak', { v: 0.35, rate: 1.25 }); } P.env.snow = 900 * (1 - ease((t - 1.5) / 0.6)); P.swing(ease((t - SHUTS + 0.42) / 0.42) ** 1.6); if (t >= SHUTS) end.go();
       };
       await shut; if (over || !V.alive) return;
-      P.shutBehind(); if (gentle()) snd.play('lid', { v: 0.8 }); else snd.play('slam', { v: 1.1 }); await sleep(260); root.classList.add('k3-black', 'k3-now'); await sleep(1500); finish({ inside: true });
+      P.shutBehind(); snd.play('shut', { v: 0.75, take: 1 }); await sleep(260); root.classList.add('k3-black', 'k3-now'); await sleep(1500); finish({ inside: true });
     };
 
     // ── behind you ──

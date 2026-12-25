@@ -1164,13 +1164,25 @@ body[data-lost~="next"] .adv::after { color: var(--dim); }
 .k3-call span { background: #000; color: #d8d8d8; padding: 2px 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .k3-time { position: absolute; right: 16px; top: 10px; font-size: 34px; line-height: 1; color: var(--hi); background: #000; padding: 2px 8px; z-index: 3; }
 .k3-time:empty, .k3-time[hidden] { display: none; }
+.kn-order { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); width: min(820px, calc(100% - 40px)); text-align: center; pointer-events: none; z-index: 4; }
+.kn-order p { display: inline-block; margin: 0; padding: 3px 14px 2px; background: #000; color: #e6e6e6; font-family: var(--pixel); font-size: 27px; line-height: 1.1; }
+.kn-count { position: absolute; right: 16px; top: 10px; font-family: var(--pixel); font-size: 34px; line-height: 1; color: var(--hi); background: #000; padding: 2px 8px; z-index: 4; pointer-events: none; }
+.kn-count[hidden], .kn-ask[hidden] { display: none; }
+.kn-ask { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); background: #000; border: 1px solid var(--line); padding: 10px 14px 12px; z-index: 5; display: grid; gap: 6px; }
+.kn-ask p { margin: 0 0 4px; font-family: var(--pixel); font-size: 23px; line-height: 1.15; color: var(--hi); }
+.kn-ask .btn { display: flex; gap: 12px; text-align: left; background: #000; }
+.kn-ask .btn b { color: var(--dim); font-weight: normal; }
+.kn-ask .x { color: #7d7d7d; padding: 3px 11px; }
+.kn-page { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.kn-page[hidden] { display: none; }
+.kn-page .kn-count { top: 60px; }
 .k3-photo { position: absolute; right: 5%; bottom: 0; width: min(330px, 42%); padding: 10px 10px 40px; background: #b9b9b9; transform: translateY(106%); transition: transform .5s ease-out; pointer-events: none; z-index: 5; }
 .holding .k3-photo { transform: translateY(26px); }
 .holding .k3-btns { display: none; }
 .k3-photo .kh-pic { border: 0; }
 .k3-pad { display: none; position: absolute; left: 14px; bottom: 14px; grid-template-columns: repeat(3, 58px); gap: 6px; z-index: 4; touch-action: none; }
 .k3-k { height: 54px; padding: 0; font-size: 20px; text-align: center; touch-action: none; }
-@media (pointer: coarse) { .k3-pad { display: grid; } .k3-say { bottom: 206px; } .k3-btns { flex-direction: column; align-items: flex-end; } }
+@media (pointer: coarse) { .k3-pad { display: grid; } .kn-ask { bottom: 218px; } .kn-order p { font-size: 22px; } .k3-say { bottom: 206px; } .k3-btns { flex-direction: column; align-items: flex-end; } }
 /* Talking through the door: the lower part of the view, and the door's still there above it. */
 .k3-talk { position: absolute; left: 50%; bottom: 0; width: min(1040px, 100%); max-height: 66%; overflow: auto; transform: translate(-50%, 104%); visibility: hidden; transition: transform .35s ease-out, visibility 0s .35s; background: #000; border: 1px solid var(--line); border-bottom: 0; padding: 14px 18px 16px; z-index: 6; user-select: text; -webkit-user-select: text; }
 .k3-talk.up { transform: translate(-50%, 0); visibility: visible; transition: transform .35s ease-out; }

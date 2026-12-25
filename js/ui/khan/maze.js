@@ -14,6 +14,9 @@
 // All of them (M.all) are built before she can see anything, and used again when they come around again: fresh(E) puts
 // one back the way it was. So nothing's ever made while she's walking. M.barefoot: she's only got one boot on.
 //
+// E.holding: she's holding down whatever's been offered. E.shut(door, o): it shuts, and she can see it. door.push: something's leaning on it.
+// door.shy: it doesn't open by itself. door.locked: she tries it, once. door.stay: it doesn't shut behind her.
+//
 // Everything's worked out from where she's standing, so her own seg is always the right way up at 0, 0, and the others
 // are put around it. What's through a port is only drawn inside its opening (gl.js clip), so it can be anywhere it likes.
 import { h, clear, btn, sleep } from '../dom.js';
@@ -45,10 +48,14 @@ function opening(cam, aspect, T, p, clip) {
 // ── how a door moves ──
 // The handle's down in a sixth of a second, the door starts to come away just after that, and then the handle's let go of and it
 // springs back up past where it was. The door goes fast at first, the way it does when it's been pushed. A sliding one just goes.
-const REST = { k: 0, open: false, t: 0, turn: 0, jig: 0, ask: 0, tried: false, q: 1 };
+const REST = { k: 0, open: false, t: 0, turn: 0, jig: 0, ask: 0, tried: false, q: 1, shut: 0, push: 0 };
 const pushed = (t) => { const f = (x) => 1 - (1 + 4.6 * x) * Math.exp(-4.6 * x); return t <= 0 ? 0 : t >= 1.4 ? 1 : f(t) / f(1.4); };
 const pressed = (t) => { if (t < 0.4) return ease(t / 0.16); const u = t - 0.4; return u > 0.9 ? 0 : Math.exp(-u * 8.5) * Math.cos(u * 15); };
-function move(D, dt) {
+export function move(D, dt) {
+  // It's being shut (E.shut): it starts off slowly and it's going at its fastest when it hits the frame.
+  if (D.shut) { D.t += dt; const u = clamp(D.t / D.shut, 0, 1); D.k = D.from * (1 - u ** 2.2); D.turn = 0; if (u >= 1) Object.assign(D, REST); return; }
+  // Something's leaning on it from the other side. push: how hard, 0 to 1.
+  if (D.push && !D.open) { D.k += (D.push * 0.03 - D.k) * (1 - Math.exp(-dt * 26)); return; }
   if (D.jig) { D.jig += dt; const t = D.jig; const on = t < 0.82; D.turn = on && !D.slide ? 0.78 * Math.abs(Math.sin(t * 11.4)) : D.turn * Math.exp(-dt * 16); D.k = on ? Math.max(0, 0.0085 * Math.sin(t * 34)) : 0; if (t > 1.2) { D.jig = 0; D.turn = 0; } return; }
   if (D.ask) { D.ask += dt; const t = D.ask; D.turn = ease(t / 2.6) - ease((t - 4.3) / 1.5); if (t > 5.9) { D.ask = 0; D.turn = 0; } return; }
   if (!D.open) return; D.t += dt; const secs = D.secs || 0.8; if (D.slide) { const u = clamp((D.t - 0.12) / 0.86, 0, 1); D.k = u < 1 ? ease(u) * 0.35 + (1 - (1 - u) ** 2.2) * 0.65 : 1; return; }
@@ -64,6 +71,9 @@ export function maze(io, spec, M) {
     const { G } = V; const calm = still(); const cam = { x: 0, y: 1.5, z: -0.9, yaw: 0, pitch: -0.03, roll: 0, fov: 1.12, ...M.from }; const S = sayer(); const W = whispers(io, V, S);
     const P = { walls: [], bounds: null, ground: (x, z) => cur?.ground?.(x, z) ?? 0 }; let cur = null; let over = false; let go = null; const todo = []; const env = {}; const scene = { items: [], lights: [], env, cam, hand: null };
     const act = btn('', () => { act.blur(); go?.(); }, { cls: 'pixel on' }); act.hidden = true; const act2 = btn('', () => { act2.blur(); go2?.(); }, { cls: 'pixel' }); act2.hidden = true; let go2 = null;
+    // Holding it down: the key, the button, or the mouse's, once it's locked.
+    let holding = false; const down = (e) => { if (e.type === 'keydown' ? e.code === 'KeyF' && !e.repeat : e.type === 'mousedown' ? !e.button && document.pointerLockElement === V.cv : true) holding = true; }; const up = (e) => { if (e.type !== 'keyup' || e.code === 'KeyF') holding = false; };
+    const hear = (t, n, f) => { t.addEventListener(n, f); V.onEnd(() => t.removeEventListener(n, f)); }; hear(act, 'pointerdown', down); hear(document, 'keydown', down); hear(document, 'mousedown', down); for (const n of ['pointerup', 'pointercancel', 'keyup', 'mouseup']) hear(document, n, up); hear(window, 'blur', up);
     const C = controls(V, cam, { press: { KeyF: () => { if (!act.hidden) go?.(); } } });
     const keys = keysLine(coarse() ? [['', 'Drag to look around']] : [['W A S D', 'walk'], ['mouse', 'look'], ['shift', 'faster']]);
     root.append(V.box, S.el, keys, h('div.k3-btns', act2, act, fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
@@ -71,7 +81,7 @@ export function maze(io, spec, M) {
     // ── making them, and taking them away again ──
     const own = (s, it) => { it.seg = s; if (it.hand) own(s, it.hand); if (it.flat) return it; let real = it.m; Object.defineProperty(it, 'm', { configurable: true, get: () => (s.T ? (real ? mat4.mul(s.T, real) : s.T) : real), set: (v) => { real = v; } }); return it; };
     const E = {
-      G, V, cam, S, W, C, io, calm, scene, t: 0, d: {}, held: null, mood: { fog: 1, amb: 1, lamp: 1 }, get cur() { return cur; }, get over() { return over; },
+      G, V, cam, S, W, C, io, calm, scene, t: 0, d: {}, held: null, mood: { fog: 1, amb: 1, lamp: 1 }, get cur() { return cur; }, get over() { return over; }, root, get holding() { return holding && !act.hidden; },
       make(id) {
         const s = pool[id]?.pop() || first(id); s.links = {}; s.next = { ...s.next0 }; s.t = 0; s.T = null; for (const it of s.items) if (it.was0 != null) it.on = it.was0;
         for (const p in s.ports) { const D = s.ports[p].door = s.doors0[p]; if (D) Object.assign(D, { ...REST, stay: false, locked: D.locked0 }); } s.fresh?.(E); return s;
@@ -90,6 +100,8 @@ export function maze(io, spec, M) {
         D.open = true; D.q = Math.sqrt(k); const t0 = D.t = held ? 0.17 * D.q : 0; D.jig = D.ask = 0; if (D.slide) { snd.play('panel', { v }); return; } const r = 1 / k ** 0.42; const n = 1 + (Math.random() * 2 | 0); if (!held) snd.play('handle', { v, rate: r, take: n });
         const [take, peak] = [[0, 0.3], [2, 0.16]][Math.random() * 2 | 0]; const at = 0.19 * D.q - t0 - peak / r; snd.play('open', { v, rate: r * 0.96, take, at: Math.max(0, at), skip: Math.max(0, -at * r) }); if (k > 1.6) snd.play('creak', { v: 0.32 + k * 0.05, rate: 0.95 - k * 0.09, at: Math.max(0, 0.26 * D.q - t0) });
       },
+      // It shuts, and she can see it do that. ends: the sound that it makes when it gets there. Without one it doesn't make any.
+      shut(D, { secs = 0.45, v = 0.8, ends = 'shut', pan = 0, rate = 1, far = false } = {}) { if (D.shut || D.k < 0.02) return false; D.shut = secs; D.from = D.k; D.t = 0; D.jig = D.ask = D.push = 0; if (ends) snd.play(ends, { v, pan, rate, far, at: Math.max(0, secs - 0.06) }); return true; },
       // Somebody tries the handle from the other side. It goes all the way down, slowly, and it stays there, and it comes back up.
       ask(D, v = 1, pan = 0) { if (D.open || D.ask || D.slide) return false; D.ask = 0.001; snd.play('handle', { v: 0.45 * v, pan, rate: 0.5, take: 1 }); return true; },
       async end(res = null, ms = 900) { if (over) return; over = true; E.offer(null); C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); W.stop(); V.close(); clear(io.stage); loud(0.6); resolve(res); },
@@ -115,7 +127,7 @@ export function maze(io, spec, M) {
     // Doors open when she gets to them, and they're shut again when she isn't looking. `locked`: not this one, and she tries it once.
     const doors = (dt) => { const block = []; for (const p in cur.ports) { const a = cur.ports[p]; const D = a.door; if (!D) { if (!cur.links[p]) block.push(a); continue; }
       const d = dist(cam, a.x, a.z); const b = Math.abs(bearing(cam, a.x, a.z)); if (!D.open && !D.locked && !D.shy && cur.links[p] && d < (D.reach || (D.slide ? 1.7 : 1.4)) && b < 1) E.unlatch(D, cur.scale);
-      if (D.locked && !D.open && !cur.links[p] && C.walk) { if (d < 0.95 && b < 0.8 && !D.tried) { D.tried = true; D.jig = 0.001; snd.play('rattle', { v: 0.7, take: D.slide ? 0 : 1 + (Math.random() * 2 | 0) }); } else if (d > 2) D.tried = false; }
+      if (D.locked && !D.open && C.walk) { if (d < 0.95 && b < 0.8 && !D.tried) { D.tried = true; D.jig = 0.001; snd.play('rattle', { v: 0.7, take: D.slide ? 0 : 1 + (Math.random() * 2 | 0) }); } else if (d > 2) D.tried = false; }
       if (D.open && d > 2.4 && D.k >= 1 && E.unseen(p, 2.4) && !D.stay) Object.assign(D, REST);
       move(D, dt); if (D.k < 0.55) block.push(a); } P.walls = block.length ? [...solid, ...block.map((a) => ({ x: a.x, z: a.z, hw: a.w / 2 + 0.05, hd: 0.06, ry: a.ry }))] : solid; };
     // Everything that can be seen from here.

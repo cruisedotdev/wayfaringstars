@@ -220,7 +220,7 @@ export async function smear(ms = 900) {
   if (gentle() || still()) return;
   const frame = document.getElementById('frame');
   if (!frame || document.querySelector('.kc')) return;
-  const was = snd.quiet; snd.hush(0, 0.01); drone.duck(0, 0.01); snd.stuck(ms / 1000 + 0.3, { v: 0.5 });
+  const was = snd.quiet; snd.hush(0, 0.01); drone.duck(0, 0.01);
   const v = virus(frame, { at: [0.15 + Math.random() * 0.7, 0.2 + Math.random() * 0.6] }); v.el.classList.add('over'); await v.spread([{ secs: ms / 1000 + 0.3, into: 'page', most: 0.6, sharp: 3 }], { hold: 0 });
   snd.hush(was, 0.05); drone.duck(1, 0.05);
 }

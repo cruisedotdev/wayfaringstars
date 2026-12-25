@@ -169,7 +169,7 @@ export const THINGS = [
   [/shoe/i, 29.5, -38.5, 2.8, true], [/glove/i, -6, -34, 2.8, true], [/warm/i, -2.2, -50, 4, false], [/pump/i, -30, -40, 6.5, true], [/house/i, 33.5, -46, 8.5, true],
 ];
 const TURN = -1.12; // the way the church's back wall faces, from north toward the last house
-const ground = (x, z) => 0.17 * Math.sin(x * 0.31) * Math.cos(z * 0.27) + 0.07 * Math.sin(x * 0.9 + z * 0.7) + 0.1 * Math.sin(x * 0.11 + 1) * Math.sin(z * 0.13);
+const hills = (x, z) => 0.17 * Math.sin(x * 0.31) * Math.cos(z * 0.27) + 0.07 * Math.sin(x * 0.9 + z * 0.7) + 0.1 * Math.sin(x * 0.11 + 1) * Math.sin(z * 0.13); let ground = hills;
 
 // What's left of one house: charred walls, down to whatever height they stopped burning at.
 function ruin(m, r, x, z, ry, w, d, { mat = 'burnt', pipe = true, low = 0 } = {}) {
@@ -235,6 +235,25 @@ function fence(m, x0, z0, x1, z1, r, { broken = 0, solid = true, ends = true } =
 
 // opts: { id: 'pump' | 'house' | 'church' } → the place, with `then`: how it was, which only the camera sees. On the
 // church night the church is standing there with nothing wrong with it, and its door isn't out by the table.
+// A piece of the road that her house is on, and it goes on into itself: the far end of it's the same as the near one, every ROW
+// meters (row.js). Everything's drawn five times over.
+export const ROW = 34;
+export function row(G) {
+  const w = Math.PI * 2 / ROW; const hilly = (x, z) => 0.15 * Math.sin(x * 0.31) * Math.cos(z * w) + 0.06 * Math.sin(x * 0.9 + z * w * 3) + 0.06 * Math.sin(x * 0.4) * Math.sin(z * w * 2); ground = hilly;
+  try {
+    const r = seeded(411); const m = mesh(); const l = m.list('snow'); const S = SCALE.snow; const n = 28; const step = ROW / n; const X = 46; const tone = (x, z) => 1 - 0.16 * Math.exp(-(((x - Math.sin(z * w) * 0.7) / 1.4) ** 2));
+    const pt = (x, z) => { const e = 0.3; const a = hilly(x - e, z) - hilly(x + e, z); const b = hilly(x, z - e) - hilly(x, z + e); const k = Math.hypot(a, 2 * e, b); return [x, hilly(x, z), z, a / k, 2 * e / k, b / k, x / S, z * Math.round(ROW / S) / ROW, tone(x, z)]; };
+    for (let x = -X; x < X; x += step) for (let i = 0; i < n; i++) { const z = -i * step; const [a, b, c, d] = [pt(x, z - step), pt(x + step, z - step), pt(x + step, z), pt(x, z)]; l.push(...d, ...c, ...b, ...d, ...b, ...a); }
+    const HOMES = [[-6.6, -4.4, 0.08, 5, 5.6], [6.9, -6.4, -0.05, 5.2, 4.8], [-7.1, -13.2, -0.06, 5.6, 5], [6.5, -15.4, 0.1, 4.8, 5.8], [-6.7, -21.8, 0.03, 4.8, 5.4], [7, -24, -0.09, 5.4, 5], [-6.9, -29.6, 0.07, 5.2, 4.6]]; for (const [x, z, ry, a, b] of HOMES) ruin(m, r, x, z, ry, a, b);
+    for (const [x, z, k] of [[-13, -9, 1.5], [14, -20, 1.4], [-14.5, -26, 1.3], [12.5, -31, 1.2]]) tree(m, x, hilly(x, z) - 0.1, z, k, r);
+    { const [x, z] = [3.1, -11.3]; const y = hilly(x, z); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; m.box('dark', x + Math.cos(a) * 0.42, y + 0.14, z + Math.sin(a) * 0.42, 0.24, 0.3, 0.2, { ry: -a, sh: 3 }); m.box('snow', x + Math.cos(a) * 0.42, y + 0.3, z + Math.sin(a) * 0.42, 0.22, 0.04, 0.18, { ry: -a }); } }
+    bedFrame(m, -3.4, hilly(-3.4, -26.4), -26.4, 0.7); shoe(m, 1.4, hilly(1.4, -20.2) + 0.01, -20.2, 0.8, { k: 0.78, rz: 0.42, rx: -0.22, sh: 0.9 }); bucket(m, 2.6, hilly(2.6, -30.6), -30.6, 0.16, { tip: 1.35, ry: 0.8 });
+    const one = G.mesh(m); const items = []; for (let i = -2; i <= 2; i++) items.push({ ...one, m: mat4.at(0, 0, i * ROW) }); const walls = []; for (let i = -1; i <= 1; i++) for (const q of m.walls) walls.push({ ...q, z: q.z + i * ROW });
+    // She can't get off it. There's a fence behind the houses, a long way back, and it's dark.
+    return { items, walls, ground: hilly, bounds: [-4.6, 4.6, -1e6, 1e6], env: { amb: 0.075, fogK: 0.05, fogC: 0.15, fogS: 0.045, snow: 900, sky: true, curve: 0.75, lift: 0.7 } };
+  } finally { ground = hills; }
+}
+
 export function village(G, { id = 'pump' } = {}) {
   const whole = id === 'church';
   const r = seeded(1992); const m = mesh(); const items = [];
@@ -423,7 +442,7 @@ export function dormDoor(m, x, z, ry, { w = 0.86, open = 0, leaf = m, handle = t
 }
 export const shoes = (m, x, z, ry, sh = 0.5) => pair(m, shoe, x, 0, z, ry, { sh: 0.6 + sh, splay: 0.09 });
 // A television on a trolley with a tape machine under it.
-function tvSet(G, x, z, ry, { on = true } = {}) {
+export function tvSet(G, x, z, ry, { on = true } = {}) {
   const m = mesh(); const L = frame(x, z, ry); const b = (mat, a, y, c, w, h, d, o = {}) => { const [X, Z] = L(a, c); m.box(mat, X, y, Z, w, h, d, { ry, ...o }); };
   for (const s of [-1, 1]) for (const e of [-1, 1]) { b('iron', s * 0.31, 0.36, e * 0.2, 0.025, 0.62, 0.025, { sh: 1.8 }); b('dark', s * 0.31, 0.025, e * 0.2, 0.03, 0.05, 0.05, { sh: 3 }); }
   b('wood', 0, 0.685, 0, 0.7, 0.03, 0.46, { sh: 1.5 }); b('wood', 0, 0.3, 0, 0.6, 0.025, 0.38, { sh: 1.2 });
