@@ -1176,7 +1176,7 @@ body[data-lost~="next"] .adv::after { color: var(--dim); }
 .k3-talk.up { transform: translate(-50%, 0); visibility: visible; transition: transform .35s ease-out; }
 .k3-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .k3-talk .kh-ends { margin-top: 12px; }
-@media (max-width: 760px) { .k3-talk { max-height: 78%; } .k3-photo { width: min(260px, 56%); } .k3-keys { font-size: 17px; } }
+@media (max-width: 760px) { .k3-talk { max-height: 78%; } .k3-photo { width: min(260px, 56%); } .holding .k3-say { top: 64px; bottom: auto; } .k3-keys { font-size: 17px; } }
 /* What's gotten into it (js/ui/khan/virus.js), over everything, and the picture that the game hung on. over: only the page's own colors go wrong. */
 .kc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 61; image-rendering: pixelated; pointer-events: none; }
 .kc.over { mix-blend-mode: difference; }
