@@ -342,8 +342,7 @@ export const ACT2 = [
     },
   },
 
-  // One long walk with no cuts in it (ui/khan/doors.js). Khan does the talking, and there's a rule: the footprints
-  // are hers.
+  // One long walk with no cuts in it (ui/khan/doors.js), and it's a different one each time (ui/khan/route.js).
   {
     id: 'khan.hor.n11', title: 'THE ELEVENTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: () => [
@@ -358,7 +357,7 @@ export const ACT2 = [
       'You put your hand flat on the door. The wood’s warm.',
       'eejee: ..!',
       'They don’t want you to touch it.',
-      'You look back the way you came. It’s only the corridor. It’s got eleven doors on it, and it doesn’t have a corner anywhere, and there’s one set of footprints going down the middle.',
+      'You look back the way you came. It’s only the corridor. It’s got eleven doors on it, and it doesn’t have a corner anywhere.',
     ],
   },
 ];

@@ -44,7 +44,7 @@ const NIGHTS = [
   'The left turn: run until it’s too tight, and then turn around. Then night 8: the A/V room, the fourth tape, the letter (type anything), and something to read.',
   'A Sunday with nothing wrong with it, and then night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks.',
   'Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space. Afterwards, scroll to the bottom of the log.',
-  'Night 11: the wrong doors, all in one walk. Follow the footprints, or don’t. You can pick the payphone up. Go to the far end of the changing room, and turn around.',
+  'Night 11: the wrong doors, all in one walk. It’s a different way each time you load it, and there’s one jumpscare in it. You can pick the payphone up. If there’s a changing room, go to the far end of it and turn around.',
   'A Wednesday that somebody else is having instead of you, and the canteen afterwards: follow whoever’s in your seat. Then night 12: one thing on the table, and the walk to the pump. Look around afterwards.',
   'A drink of water: every door’s bigger than the last one. Then night 13: two things, something to read, the walk to your house, and the box. After the picture, try to walk away from the house. Hold Space in the box.',
   'Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. Take the picture at the window around the back. Then wait until you’re told to turn around, and turn any way you like.',
