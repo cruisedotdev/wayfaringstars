@@ -124,17 +124,17 @@ export function hold(G, o = {}) {
   for (const y of [0.4, 0.85, 1.3, 1.75]) { m.box('wood', -W + 0.24, y, -2.5, 0.46, 0.025, 2.9, { sh: 1.5 }); for (let z = -1.25; z > -3.8; z -= 0.42) if (r() < 0.8) for (let i = 0; i < 1 + Math.floor(r() * 4); i++) m.pad('cloth', -W + 0.24, y + 0.045 + i * 0.065, z, 0.36 + r() * 0.03, 0.06, 0.34, { r: 0.022, sh: 0.9 + r() * 0.35, ry: (r() - 0.5) * 0.06 }); } for (const z of [-1.06, -3.94]) m.box('wood', -W + 0.24, 1.0, z, 0.46, 2.0, 0.03, { sh: 1.4 });
   for (const s of [-1, 1]) { limb(m, 'wood', [1.2, 0, -3.3 + s * 0.2], [1.36, 1.35, -3.3 + s * 0.15], 0.018, 0.018, { n: 4, sh: 1.6 }); } for (let i = 1; i < 5; i++) m.box('wood', 1.2 + 0.16 * i / 4.6, i * 0.29, -3.3, 0.09, 0.022, 0.38, { sh: 1.7 }); m.tube('iron', 0, H - 0.06, -2.2, 0.012, 0.12, { seg: 5, sh: 2 }); m.tube('glow', 0, H - 0.16, -2.2, 0.035, 0.08, { seg: 8 }); items.push(G.mesh(m));
   const S = { items, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), block(-W, -W + 0.5, -1.05, -3.95), block(1.12, W, -3.0, -3.6)], ports: E0.ports, lights: [{ x: 0, y: H - 0.3, z: -2.2, i: 1.3, k: 0.4 }], people: [], env: { ...INDOORS }, sound: 'floor', hand: 0.12, busy: true,
-    fresh() { S.on = 0; S.t = 0; S.next = 0; S.sum = 0; S.need = gentle() ? 7 : rnd(12, 38); S.air = null; S.hit = 0; S.had = false; E0.ports.out.door.locked = true; },
+    fresh() { S.on = 0; S.age = 0; S.wait = 0; S.sum = 0; S.need = gentle() ? 7 : rnd(12, 38); S.air = null; S.hit = 0; S.had = false; E0.ports.out.door.locked = true; },
     leave() { S.air?.(0.5); S.air = null; },
     step(E, dt) {
-      const { cam } = E; const D = E0.ports.in.door; if (!D) return; if (!S.on) { if (cam.z < -1.9) { S.on = 1; S.next = 0.6; D.shy = true; D.stay = false; if (D.open) E.shut(D, { secs: 0.3, v: 0.7 }); } return; }
-      if (S.on > 1) return; S.t += dt; S.next -= dt; S.hit = Math.max(0, S.hit - dt * 5); D.push = S.hit; const near = dist(cam, 0, 0) < 1.15; const has = near && E.holding;
+      const { cam } = E; const D = E0.ports.in.door; if (!D) return; if (!S.on) { if (cam.z < -1.9) { S.on = 1; S.wait = 0.6; D.shy = true; D.stay = false; if (D.open) E.shut(D, { secs: 0.3, v: 0.7 }); } return; }
+      if (S.on > 1) return; S.age += dt; S.wait -= dt; S.hit = Math.max(0, S.hit - dt * 5); D.push = S.hit; const near = dist(cam, 0, 0) < 1.15; const has = near && E.holding;
       if (near && Math.abs(bearing(cam, 0, 0)) < 1.2) E.offer('HOLD IT SHUT', () => {}); else E.offer(null);
       // It's somebody's whole weight, and then it isn't for a while, and there's no telling when.
-      if (S.next <= 0 && S.sum < S.need) { const u = S.sum / S.need; S.next = Math.random() < 0.3 ? rnd(0.3, 0.6) : rnd(0.8, 3.4) * (1 + u); S.hit = 1; put(E, 'lean', 0, 0, { v: rnd(0.55, 1.05), rate: rnd(0.92, 1.05) }); if (Math.random() < 0.35) D.turn = 0.5; if (has) E.V.body.kick({ f: -rnd(0.2, 0.36), y: -0.05, pitch: rnd(0.12, 0.3), roll: rnd(-0.25, 0.25) }); } D.turn *= Math.exp(-dt * 2.5);
+      if (S.wait <= 0 && S.sum < S.need) { const u = S.sum / S.need; S.wait = Math.random() < 0.3 ? rnd(0.3, 0.6) : rnd(0.8, 3.4) * (1 + u); S.hit = 1; put(E, 'lean', 0, 0, { v: rnd(0.55, 1.05), rate: rnd(0.92, 1.05) }); if (Math.random() < 0.35) D.turn = 0.5; if (has) E.V.body.kick({ f: -rnd(0.2, 0.36), y: -0.05, pitch: rnd(0.12, 0.3), roll: rnd(-0.25, 0.25) }); } D.turn *= Math.exp(-dt * 2.5);
       if (has) { S.had = true; S.sum += dt; E.V.body.scare(Math.min(1, S.sum / 4)); if (!S.air && S.sum > 5) S.air = snd.play('breath', { v: 0.13 }); if (S.air && S.sum > 13) { S.air(3); S.air = () => {}; } }
       // She lets go, or she never took hold of it. Either way it stays shut, and there wasn't anybody.
-      if ((S.had && !has) || (!S.had && S.t > 21)) { S.on = 2; D.push = 0; D.k = 0; D.turn = 0; S.air?.(1.2); S.air = null; E.offer(null); D.shy = false; E0.ports.out.door.locked = false; E.d.mem.held = S.had ? Math.round(S.sum) : -1; E.d.mute = 2; snd.mute(true, 0.3); }
+      if ((S.had && !has) || (!S.had && S.age > 21)) { S.on = 2; D.push = 0; D.k = 0; D.turn = 0; S.air?.(1.2); S.air = null; E.offer(null); D.shy = false; E0.ports.out.door.locked = false; E.d.mem.held = S.had ? Math.round(S.sum) : -1; E.d.mute = 2; snd.mute(true, 0.3); }
     },
     bot() { return S.on === 1 ? (S.sum > S.need + 1 ? [0, -0.5] : [0, -0.55, 'hold']) : null; } }; S.fresh(); return S;
 }

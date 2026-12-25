@@ -84,13 +84,13 @@ export function maze(io, spec, M) {
       G, V, cam, S, W, C, io, calm, scene, t: 0, d: {}, held: null, mood: { fog: 1, amb: 1, lamp: 1 }, get cur() { return cur; }, get over() { return over; }, root, get holding() { return holding && !act.hidden; },
       make(id) {
         const s = pool[id]?.pop() || first(id); s.links = {}; s.next = { ...s.next0 }; s.t = 0; s.T = null; for (const it of s.items) if (it.was0 != null) it.on = it.was0;
-        for (const p in s.ports) { const D = s.ports[p].door = s.doors0[p]; if (D) Object.assign(D, { ...REST, stay: false, locked: D.locked0 }); } s.fresh?.(E); return s;
+        for (const p in s.ports) { const D = s.ports[p].door = s.doors0[p]; if (D) Object.assign(D, { ...REST, stay: false, lost: false, locked: D.locked0 }); } s.fresh?.(E); return s;
       },
       add(s, it) { s.items.push(own(s, it)); return it; },
       // Whatever's at port p of s is `id` from now on, and she gets to it by its own port q.
       link(s, p, o, q = 'in') { const a = s.ports[p]; const b = o.ports[q]; if (a.door || b.door) a.door = b.door = a.door || b.door; s.links[p] = { seg: o, port: q }; o.links[q] = { seg: s, port: p }; rewall(); return o; },
       swap(s, p, id, q = 'in') { const was = s.links[p]; if (was) delete was.seg.links[was.port]; const D = s.ports[p].door; if (D) Object.assign(D, { ...REST, locked: false }); const o = E.link(s, p, E.make(id), q); prune(); plan(); return o; },
-      seal(s, p) { const was = s.links[p]; if (was) { delete was.seg.links[was.port]; delete s.links[p]; } const D = s.ports[p].door; if (D) Object.assign(D, { ...REST, locked: true }); s.next[p] = null; prune(); rewall(); plan(); },
+      seal(s, p) { const was = s.links[p]; if (was) { delete was.seg.links[was.port]; delete s.links[p]; } const D = s.ports[p].door; if (D) Object.assign(D, { ...REST, locked: true, lost: false }); s.next[p] = null; prune(); rewall(); plan(); },
       // Out of sight from where she is, and not right next to her.
       unseen(p, far = 1.6) { const q = cur.ports[p]; return dist(cam, q.x, q.z) > far && !opening(cam, 1.9, HERE, q, [0, 0, 1, 1]) && !opening(V.body.pose(), 1.9, HERE, q, [0, 0, 1, 1]); },
       offer(label, fn, label2 = null, fn2 = null) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; go2 = label2 ? fn2 : null; act2.hidden = !label2; if (label2 && act2.textContent !== label2) act2.textContent = label2; },
@@ -109,16 +109,16 @@ export function maze(io, spec, M) {
     const pool = {}; const first = (id) => { const s = M.segs[id](E); s.id = id; s.links = {}; s.people ||= []; s.next0 = s.next || {}; s.ports.in ||= { x: 0, z: 0, ry: Math.PI, w: 2.1, h: 2.5 }; s.doors0 = {}; for (const p in s.ports) { const D = s.ports[p].door; if (D) D.locked0 = !!D.locked; s.doors0[p] = D; } for (const it of s.items) { it.was0 = it.on !== false; own(s, it); } G.warm(s); return s; };
     const away = (s) => { s.gone?.(); (pool[s.id] ||= []).push(s); };
     let solid = []; E.rewall = () => rewall(); const rewall = () => { if (!cur) return; solid = [...cur.walls]; P.bounds = cur.bounds || null; if (!cur.bounds) for (const p in cur.links) { const { seg, port } = cur.links[p]; const T = against(cur.ports[p], seg.ports[port]); for (const v of seg.walls) { const w = close(v, seg.ports[port]); if (!w) continue; const q = join(T, { x: w.x, z: w.z, ry: 0 }); solid.push({ ...w, x: q.x, z: q.z, ry: w.ry + T.ry }); } } };
-    // Only as much of the next one's walls as she could touch from here, since the rest of it can be in the same place as this.
-    const close = (w, p) => { const R = 1; const s = Math.abs(Math.sin(p.ry)) > 0.7; const [a, b] = s ? [R, p.w / 2 + R] : [p.w / 2 + R, R]; if (Math.abs(Math.sin(2 * w.ry)) > 0.01) return Math.hypot(w.x - p.x, w.z - p.z) < p.w / 2 + 2 ? w : null; const [hw, hd] = Math.abs(Math.sin(w.ry)) > 0.7 ? [w.hd, w.hw] : [w.hw, w.hd]; const x0 = Math.max(w.x - hw, p.x - a); const x1 = Math.min(w.x + hw, p.x + a); const z0 = Math.max(w.z - hd, p.z - b); const z1 = Math.min(w.z + hd, p.z + b); return x1 > x0 && z1 > z0 ? { x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, ry: 0 } : null; };
+    // Only as much of the next one's walls as she could touch from here, and only on its own side of the way through, since the rest of it can be in the same place as this.
+    const close = (w, p) => { const R = 1; const s = Math.abs(Math.sin(p.ry)) > 0.7; const [a, b] = s ? [0, p.w / 2 + R] : [p.w / 2 + R, 0]; const [u, v] = s ? [Math.sign(Math.sin(p.ry)), 0] : [0, Math.sign(Math.cos(p.ry))]; const B = 0.1; if (Math.abs(Math.sin(2 * w.ry)) > 0.01) return Math.hypot(w.x - p.x, w.z - p.z) < p.w / 2 + 2 ? w : null; const [hw, hd] = Math.abs(Math.sin(w.ry)) > 0.7 ? [w.hd, w.hw] : [w.hw, w.hd]; const x0 = Math.max(w.x - hw, p.x - a - (u > 0 ? B : u < 0 ? R : 0)); const x1 = Math.min(w.x + hw, p.x + a + (u > 0 ? R : u < 0 ? B : 0)); const z0 = Math.max(w.z - hd, p.z - b - (v > 0 ? B : v < 0 ? R : 0)); const z1 = Math.min(w.z + hd, p.z + b + (v > 0 ? R : v < 0 ? B : 0)); return x1 > x0 && z1 > z0 ? { x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, ry: 0 } : null; };
     // As far as she could see, if all of the doors were open.
     const near2 = () => { let edge = [cur]; const live = new Set(edge); for (let n = 0; n < 3; n++) { const next = []; for (const s of edge) for (const p in s.links) { const a = s.links[p].seg; if (!live.has(a)) { live.add(a); next.push(a); } } edge = next; } return live; };
     // What was through there isn't any more. A door's locked, and where there wasn't one there's a dead end now.
-    const forget = ({ seg, port }) => { delete seg.links[port]; const D = seg.ports[port].door; if (D) Object.assign(D, { ...REST, locked: true }); else seg.next[port] ??= M.stub || null; };
+    const forget = ({ seg, port }) => { delete seg.links[port]; const D = seg.ports[port].door; if (D) Object.assign(D, { ...REST, locked: true, lost: !D.locked || D.lost }); else seg.next[port] ??= M.stub || null; };
     const all = new Set(); const prune = () => { const live = near2(); for (const s of all) if (!live.has(s)) { for (const p in s.links) forget(s.links[p]); all.delete(s); away(s); } for (const s of live) all.add(s); };
     // What's through each of the ways out of the one she's in, and then through theirs, one of them each frame.
     const plan = () => { todo.length = 0; for (const p in cur.next) if (cur.next[p] && !cur.links[p]) todo.push([cur, p]); for (const p in cur.links) { const s = cur.links[p].seg; for (const q in s.next) if (s.next[q] && !s.links[q] && !s.ports[q].door) todo.push([s, q]); } };
-    const build = () => { while (todo.length) { const [s, p] = todo.shift(); if (s.links[p] || !s.next[p] || !all.has(s)) continue; const [id, q] = [].concat(s.next[p]); const o = E.make(id); all.add(o); E.link(s, p, o, q || 'in'); if (s === cur) for (const r in o.next) if (o.next[r] && !o.links[r] && !o.ports[r].door) todo.push([o, r]); return; } };
+    const build = () => { while (todo.length) { const [s, p] = todo.shift(); if (s.links[p] || !s.next[p] || !all.has(s)) continue; const [id, q] = [].concat(s.next[p]); const o = E.make(id); all.add(o); const D = s.ports[p].door; if (D?.lost) D.locked = D.lost = false; E.link(s, p, o, q || 'in'); if (s === cur) for (const r in o.next) if (o.next[r] && !o.links[r] && !o.ports[r].door) todo.push([o, r]); return; } };
     const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; s.came = from; prune(); rewall(); plan(); if (!s.people.length) hush(99); s.enter?.(E, from); };
 
     // ── walking from one into the next ──
@@ -164,7 +164,7 @@ export function maze(io, spec, M) {
       scene.hand = cur.hand ? { x: cam.x - Math.cos(cam.yaw) * 0.4 + Math.sin(cam.yaw) * 0.2, y: 1.08, z: cam.z - Math.sin(cam.yaw) * 0.4 - Math.cos(cam.yaw) * 0.2, i: cur.hand } : null;
       G.frame(scene, now);
     });
-    E.look = look; if (window.WFS?.test) window.WFS.walk = { E, cam, C, V, scene, maze: true, act, act2, get seg() { return cur.id; }, get cur() { return cur; }, get n() { return all.size; }, W };
+    E.look = look; if (window.WFS?.test) window.WFS.walk = { E, cam, C, V, scene, maze: true, act, act2, get seg() { return cur.id; }, get cur() { return cur; }, get n() { return all.size; }, W, get solid() { return solid; }, hop(p) { const { seg, port } = cur.links[p]; enter(seg, port); while (todo.length) build(); }, jump(id) { for (const x of [...all]) { x.links = {}; away(x); } all.clear(); cur = null; const x = E.make(id); all.add(x); enter(x, 'in'); while (todo.length) build(); } };
   });
 }
 export { join, back, against };

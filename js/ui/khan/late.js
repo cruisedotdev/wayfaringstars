@@ -92,10 +92,10 @@ export function lateWidget(io, spec = {}) {
 
   // A clock never moves while she can see it. If she's looked away from one for long enough and she looks at it again, it can be a little later, but
   // never as late as the next one.
-  const keep = (n) => ({ fresh() { this.told = n.at; this.seen = 0; this.last = -99; this.again = 0; }, live(E, dt) {
+  const keep = (n) => ({ fresh() { this.told = n.at; this.saw = 0; this.last = -99; this.again = 0; }, live(E, dt) {
     const c = this.clocks[0]; if (!c || n.at == null) return; const here = E.cur === this; const see = !here || Math.abs(bearing(E.cam, c.x, c.z)) < 1.25; const gap = E.t - this.last;
-    if (this.seen > 0.4 && gap > 5 && this.again < 2) { const next = times[times.indexOf(n) + 1]; const most = (next ? next.at : PM[1]) - 1; const t = Math.min(most, this.told + 2 + Math.floor(Math.random() * 7)); this.seen = 0; if (t > this.told) { this.again += 1; this.told = t; c.set(...hm(t)); } }
-    if (see) { this.last = E.t; this.seen += dt; }
+    if (this.saw > 0.4 && gap > 5 && this.again < 2) { const next = times[times.indexOf(n) + 1]; const most = (next ? next.at : PM[1]) - 1; const t = Math.min(most, this.told + 2 + Math.floor(Math.random() * 7)); this.saw = 0; if (t > this.told) { this.again += 1; this.told = t; c.set(...hm(t)); } }
+    if (see) { this.last = E.t; this.saw += dt; }
   } });
   const segs = { blank: (E) => blank(E.G) };
   for (const n of nodes) segs[n.id] = (E) => { const s = KIND[n.kind](E.G, n.o, E); s.next = { ...s.next, ...n.next }; if (!n.p) s.ports.in.door = { k: 0, open: false, locked: true }; return more(s, { ...keep(n), enter(_, from) { if (!n.p) say(E, 'start'); else if (from === 'in' && n.id === plan.third) say(E, 'third'); else if (from === 'in' && n.id === plan.two) say(E, 'two'); } }); };
