@@ -11,6 +11,7 @@
 // Nothing in here has writing on it: letters don't survive being turned into dots. Lengths are meters. −z is north, +x is east. What's in the village follows docs/khan/FACTS.md.
 import { Mesh, mat4 } from './gl.js';
 import { boot, shoe, pair, glove, pillow, mattress, coat, bag, clockFace, limb, at, at as hang, coatOnTape } from './models.js';
+import { skin, both, block, bar, tubeOf, turned as lathe, cushion, stamp } from './shape.js';
 import { apron, cover as covers, curtain, towel } from './cloth.js';
 import { payphone, lever, keyplate } from './fixtures.js';
 
@@ -47,23 +48,23 @@ const RECIPES = {
   // Wood that's been on fire: split into scales, with ash along the splits.
   burnt: { m: 1.5, size: 512, f(u, v) { const r = Math.floor(v * 8); const f = fr(v * 8); const cu = u * 26 + h2(r, 3, 21) * 9 + fb(u, v, 8, 8, 22, 2) * 3; const e = Math.min(fr(cu), 1 - fr(cu)); let a = 0.13 + 0.15 * h2(Math.floor(cu), r, 23) + (fb(u, v, 10, 40, 24, 3) - 0.5) * 0.16; if (e < 0.09) a *= 0.22; const ash = fb(u, v, 6, 6, 25, 4); if (ash > 0.58) a += (ash - 0.58) * 2.3 * (0.4 + 0.6 * h2(Math.floor(u * 256), Math.floor(v * 256), 26)); if (f < 0.09) a *= 0.2; else if (f < 0.17) a += 0.07; return a; } },
   brick: { m: 1.5, size: 256, f(u, v) { const r = Math.floor(v * 16); const x = u * 6 + (r % 2) * 0.5; const f = fr(v * 16); const g = fr(x); if (f < 0.16 || g < 0.05) return 0.5 + 0.1 * fb(u, v, 40, 40, 31, 2); return (0.2 + 0.18 * h2(Math.floor(x) % 6, r, 32) + (fb(u, v, 30, 30, 33, 3) - 0.5) * 0.18) * (fb(u, v, 4, 4, 34, 3) > 0.6 ? 0.45 : 1); } },
-  plaster: { m: 3, size: 256, f(u, v) { const c = fb(u, v, 5, 5, 41, 5); const crack = Math.abs(c - 0.5) < 0.0035 && fb(u, v, 3, 3, 44, 2) > 0.52; return crack ? 0.2 : 0.5 + (fb(u, v, 3, 3, 42, 4) - 0.5) * 0.34 + (fb(u, v, 70, 70, 43, 2) - 0.5) * 0.08; } },
-  lino: { m: 2, size: 256, f(u, v) { const x = Math.floor(u * 6); const y = Math.floor(v * 6); const e = Math.min(fr(u * 6), fr(v * 6)); let a = ((x + y) % 2 ? 0.3 : 0.44) + (h2(x, y, 51) - 0.5) * 0.06 + (fb(u, v, 90, 90, 52, 2) - 0.5) * 0.14; if (e < 0.02) a *= 0.4; const s = fb(u, v, 3, 22, 53, 3); if (s > 0.64) a += 0.16; if (fb(u, v, 4, 4, 54, 3) < 0.36) a *= 0.7; return a; } },
+  plaster: { m: 3, size: 512, f(u, v) { const c = fb(u, v, 4, 4, 41, 2) + 0.05 * (fb(u, v, 22, 22, 46, 3) - 0.5); const crack = (1 - st(0.001, 0.0046, Math.abs(c - 0.5))) * st(0.52, 0.6, fb(u, v, 3, 3, 44, 2)); return (0.5 + (fb(u, v, 3, 3, 42, 4) - 0.5) * 0.3 + (fb(u, v, 90, 90, 43, 2) - 0.5) * 0.09 + (fb(u, v, 24, 9, 45, 2) - 0.5) * 0.07) * (1 - 0.62 * crack); } },
+  lino: { m: 2, size: 512, f(u, v) { const x = Math.floor(u * 6); const y = Math.floor(v * 6); const [a1, b1] = [fr(u * 6), fr(v * 6)]; const e = Math.min(a1, b1, 1 - a1, 1 - b1); const veins = 1 - st(0, 0.05, Math.abs(fb(u, v, (x + y) % 2 ? 16 : 5, (x + y) % 2 ? 5 : 16, 50 + (x * 5 + y) % 7, 3) - 0.5)); const worn = st(0.4, 0.75, fb(u, v, 3, 5, 53, 3)); return ((x + y) % 2 ? 0.31 : 0.43) * (1 - 0.72 * (1 - st(0.004, 0.016, e))) + (h2(x, y, 51) - 0.5) * 0.05 + veins * 0.045 + worn * 0.09 + (fb(u, v, 110, 110, 52, 2) - 0.5) * 0.09 - 0.1 * st(0.62, 0.8, fb(u, v, 4, 4, 54, 3)); } },
   tile: { m: 1.2, size: 256, f(u, v) { const x = Math.floor(u * 8); const y = Math.floor(v * 8); const e = Math.min(fr(u * 8), fr(v * 8), 1 - fr(u * 8), 1 - fr(v * 8)); return e < 0.045 ? 0.2 : 0.62 + (h2(x, y, 121) - 0.5) * 0.12 + (fb(u, v, 6, 6, 122, 3) - 0.5) * 0.22; } },
   floor: { m: 1.6, size: 256, f: (u, v) => boards(v, u, 12, 61, { lo: 0.26, hi: 0.4, gap: 0.05, nails: false, grain: 0.16 }) * (0.8 + 0.35 * fb(u, v, 4, 4, 62, 3)) },
-  wood: { m: 0.9, size: 256, f: (u, v) => 0.27 + (fb(u, v, 26, 3, 71, 4) - 0.5) * 0.3 + (fr(u * 3) < 0.02 ? -0.14 : 0) },
+  wood: { m: 0.9, size: 256, f(u, v) { const w = u + 0.02 * (fb(u, v, 3, 3, 72, 2) - 0.5); const ring = Math.abs(fr(fb(w, v, 9, 2, 74, 2) * 5) - 0.5) * 2; return 0.27 + (fb(u, v, 26, 3, 71, 3) - 0.5) * 0.17 + (ring - 0.5) * 0.075 + (fb(u, v, 100, 9, 75, 2) - 0.5) * 0.12 - 0.09 * st(0.68, 0.78, fb(u, v, 90, 7, 76, 1)); } },
   door: { m: 1, size: 256, once: true, f(u, v) { const p = (x0, x1, y0, y1) => { const x = Math.min(u - x0, x1 - u); const y = Math.min(v - y0, y1 - v); const d = Math.min(x, y); return d < 0 ? 0 : d < 0.018 ? -0.17 : d < 0.036 ? 0.12 : -0.03; }; return 0.33 + (fb(u, v, 30, 3, 73, 4) - 0.5) * 0.18 + p(0.14, 0.86, 0.54, 0.92) + p(0.14, 0.86, 0.1, 0.46) - (v < 0.05 ? 0.08 : 0); } },
-  iron: { m: 1, size: 256, f: (u, v) => 0.16 + (fb(u, v, 9, 9, 81, 4) - 0.5) * 0.24 + (fb(u, v, 40, 4, 82, 2) > 0.63 ? 0.14 : 0) },
+  iron: { m: 0.6, size: 256, k: 1, f: (u, v) => 0.165 + (fb(u, v, 4, 4, 81, 3) - 0.5) * 0.07 + (fb(u, v, 70, 70, 82, 2) - 0.5) * 0.09 + 0.09 * st(0.8, 0.9, fb(u, v, 60, 3, 84, 1)) * st(0.45, 0.7, fb(u, v, 5, 5, 85, 2)) - 0.07 * st(0.66, 0.78, fb(u, v, 12, 12, 87, 3)) },
   sheet: { m: 1.4, size: 256, f: (u, v) => 0.3 + 0.17 * Math.sin(u * Math.PI * 2 * 16) + (fb(u, v, 5, 9, 83, 4) - 0.5) * 0.36 },
-  cloth: { m: 1, size: 256, f: (u, v) => 0.6 + (fb(u, v, 4, 7, 86, 4) - 0.5) * 0.5 + (Math.floor(u * 128) + Math.floor(v * 128)) % 2 * 0.05 },
+  cloth: { m: 0.5, size: 256, k: 1, f: (u, v) => 0.62 + (fb(u, v, 3, 4, 86, 3) - 0.5) * 0.1 + (fb(u, v, 5, 128, 90, 1) - 0.5) * 0.13 + (fb(u, v, 128, 5, 92, 1) - 0.5) * 0.13 + ((Math.floor(u * 256) + Math.floor(v * 256)) % 2 - 0.5) * 0.06 },
   ice: { m: 1, size: 256, f: (u, v) => 0.86 + (fb(u, v, 20, 3, 88, 3) - 0.5) * 0.5 },
   straw: { m: 0.8, size: 256, f: (u, v) => 0.2 + 0.5 * st(0.5, 0.7, fb(u, v, 50, 6, 89, 3)) },
-  asphalt: { m: 3, size: 256, f: (u, v) => 0.2 + (fb(u, v, 70, 70, 95, 2) - 0.5) * 0.24 + (fb(u, v, 4, 4, 96, 3) - 0.5) * 0.1 },
+  asphalt: { m: 2.4, size: 512, k: 1.2, f: (u, v) => 0.17 + (fb(u, v, 120, 120, 95, 2) - 0.5) * 0.2 + 0.17 * st(0.7, 0.85, fb(u, v, 150, 150, 94, 1)) + (fb(u, v, 4, 4, 96, 3) - 0.5) * 0.09 },
   // What boots and bags are made of, sheep's wool, painted metal, and grass that's been cut for a race.
-  leather: { m: 0.5, size: 256, f: (u, v) => 0.24 + (fb(u, v, 9, 9, 101, 4) - 0.5) * 0.16 + (Math.abs(fb(u, v, 6, 6, 104, 4) - 0.5) < 0.012 ? 0.1 : 0) },
-  felt: { m: 0.4, size: 256, f: (u, v) => 0.34 + (fb(u, v, 6, 6, 106, 3) - 0.5) * 0.16 + (fb(u, v, 60, 60, 107, 2) - 0.5) * 0.24 },
-  fleece: { m: 0.16, size: 256, f: (u, v) => 0.3 + 0.75 * st(0.3, 0.72, fb(u, v, 9, 9, 108, 3)) },
-  enamel: { m: 1.2, size: 256, f: (u, v) => 0.42 + (fb(u, v, 5, 5, 111, 3) - 0.5) * 0.1 - (fb(u, v, 22, 22, 112, 3) > 0.77 ? 0.16 : 0) },
+  leather: { m: 0.3, size: 256, k: 1, f(u, v) { const c = fb(u, v, 7, 7, 101, 3); return 0.23 + (c - 0.5) * 0.07 + (fb(u, v, 84, 84, 102, 2) - 0.5) * 0.14 - 0.08 * (1 - st(0, 0.035, Math.abs(fb(u, v, 11, 5, 104, 3) - 0.5))) * st(0.45, 0.65, c) + 0.05 * st(0.62, 0.8, fb(u, v, 9, 26, 103, 2)); } },
+  felt: { m: 0.4, size: 256, k: 1, f: (u, v) => 0.33 + (fb(u, v, 5, 5, 106, 2) - 0.5) * 0.08 + (fb(u, v, 50, 90, 107, 2) - 0.5) * 0.15 + (fb(u, v, 128, 60, 105, 1) - 0.5) * 0.12 },
+  fleece: { m: 0.2, size: 256, k: 1, f(u, v) { const N = 13; const [x, y] = [u * N + 0.5 * (fb(u, v, 7, 7, 108, 2) - 0.5), v * N + 0.5 * (fb(u, v, 7, 7, 109, 2) - 0.5)]; let [d, a, t] = [9, 0, 0]; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const [cx, cy] = [Math.floor(x) + i, Math.floor(y) + j]; const [mx, my] = [((cx % N) + N) % N, ((cy % N) + N) % N]; const [e, g] = [cx + 0.15 + 0.7 * h2(mx, my, 110) - x, cy + 0.15 + 0.7 * h2(mx, my, 113) - y]; const q = Math.hypot(e, g); if (q < d) { d = q; a = Math.atan2(g, e); t = h2(mx, my, 114); } } return 0.8 - 0.42 * d * d + 0.045 * Math.sin(d * 21 + a + t * 6) + 0.06 * (t - 0.5); } },
+  enamel: { m: 1.2, size: 256, k: 1, f(u, v) { const c = fb(u, v, 24, 24, 112, 3); return 0.42 + (fb(u, v, 4, 4, 111, 3) - 0.5) * 0.06 + (fb(u, v, 90, 90, 114, 1) - 0.5) * 0.025 - 0.24 * st(0.79, 0.82, c) + 0.05 * st(0.765, 0.79, c); } },
   turf: { m: 2.4, size: 512, bump: 0.8, f: (u, v) => 0.3 + (fb(u, v, 6, 6, 115, 3) - 0.5) * 0.18 + (fb(u, v, 90, 34, 116, 2) - 0.5) * 0.5 - 0.16 * st(0.62, 0.75, fb(u, v, 26, 26, 117, 2)) },
   sand: { m: 3, size: 256, f: (u, v) => 0.4 + (fb(u, v, 5, 5, 118, 3) - 0.5) * 0.14 + (fb(u, v, 80, 80, 119, 2) - 0.5) * 0.22 },
   paper: { size: 64, once: true, f: (u, v) => (u > 0.12 && u < 0.86 && fr(v * 11) < 0.35 && h2(Math.floor(u * 14), Math.floor(v * 11), 97) > 0.2 && v < 0.88 ? 0.28 : 0.86) },
@@ -75,7 +76,13 @@ const RECIPES = {
   frost: { m: 0.9, size: 256, f: (u, v) => 0.42 + (fb(u, v, 5, 5, 138, 4) - 0.5) * 0.5 + (Math.abs(fb(u, v, 9, 9, 139, 3) - 0.5) < 0.02 ? 0.2 : 0) },
   // The backs of books on a shelf: how thick each one is, how tall, and how old.
   books: { m: 0.9, size: 256, raw: true, f(u, v) { const n = 30; const x = u * n + 0.35 * Math.sin(u * 6.2832 * 3); const i = Math.floor(x); const g = fr(x); const h = h2(((i % n) + n) % n, 1, 141); const tall = 0.72 + 0.26 * h2(((i % n) + n) % n, 2, 142); if (v > tall || g < 0.07) return 0.03; const band = Math.abs(v - 0.62) < 0.02 || Math.abs(v - 0.16) < 0.014 ? 0.13 : 0; return Math.max(0.03, (0.12 + 0.34 * h * h + band) * (g < 0.2 || g > 0.9 ? 0.6 : 1) + (fb(u, v, 20, 20, 143, 2) - 0.5) * 0.1); } },
-  white: { size: 4, f: () => 1 }, dark: { size: 4, f: () => 0.03 }, gray: { size: 4, f: () => 0.45 },
+  // Paint, plastic and whatever else is one color. It's never quite even.
+  white: { m: 0.5, size: 128, k: 1, f: (u, v) => 0.985 - 0.05 * fb(u, v, 5, 5, 151, 3) - 0.035 * fb(u, v, 60, 60, 152, 1) }, dark: { m: 0.5, size: 128, k: 1, f: (u, v) => 0.027 + 0.012 * (fb(u, v, 6, 6, 153, 2) - 0.5) + 0.016 * (fb(u, v, 64, 64, 154, 1) - 0.3) }, gray: { m: 0.5, size: 128, k: 1, f: (u, v) => 0.45 + 0.05 * (fb(u, v, 5, 5, 155, 3) - 0.5) + 0.03 * (fb(u, v, 60, 60, 156, 1) - 0.5) },
+  // Rubber and what soles are made of, cardboard, porcelain, sheets and pillowcases, wool that's been knitted, chrome, brass, rope, and wood with varnish on it.
+  rubber: { m: 0.2, size: 128, k: 1, f: (u, v) => 0.075 + 0.05 * (fb(u, v, 64, 64, 161, 1) - 0.5) + 0.03 * (fb(u, v, 6, 6, 162, 3) - 0.5) }, card: { m: 0.8, size: 256, k: 1, f: (u, v) => 0.4 + 0.045 * Math.sin(v * 6.2832 * 96) + 0.09 * (fb(u, v, 30, 60, 163, 2) - 0.5) + 0.09 * (fb(u, v, 4, 4, 164, 3) - 0.5) }, glaze: { m: 0.8, size: 128, k: 1, f: (u, v) => 0.86 + 0.04 * (fb(u, v, 5, 5, 165, 3) - 0.5) - 0.2 * (1 - st(0, 0.012, Math.abs(fb(u, v, 7, 7, 166, 3) - 0.5))) * st(0.58, 0.7, fb(u, v, 3, 3, 167, 2)) },
+  linen: { m: 0.36, size: 256, k: 1, f: (u, v) => 0.8 + 0.05 * (fb(u, v, 4, 4, 171, 2) - 0.5) + 0.12 * (fb(u, v, 6, 128, 172, 1) - 0.5) + 0.12 * (fb(u, v, 128, 6, 173, 1) - 0.5) }, knit: { m: 0.2, size: 256, k: 1, f(u, v) { const n = 22; const x = fr(u * n) - 0.5; const y = fr(v * n * 1.25 + Math.abs(x) * 1.1); const q = Math.min(Math.abs(Math.abs(x) - 0.24) / 0.24, 1); return 0.62 - 0.3 * q * q - 0.24 * (2 * Math.abs(y - 0.5)) ** 4 + 0.08 * (fb(u, v, 90, 90, 174, 1) - 0.5); } },
+  chrome: { m: 0.5, size: 128, k: 1, f: (u, v) => 0.3 + 0.05 * (fb(u, v, 4, 4, 175, 3) - 0.5) - 0.1 * st(0.74, 0.84, fb(u, v, 30, 30, 176, 2)) }, brass: { m: 0.4, size: 128, k: 1, f: (u, v) => 0.33 + 0.14 * (fb(u, v, 5, 5, 177, 4) - 0.5) + 0.04 * (fb(u, v, 60, 60, 178, 1) - 0.5) }, rope: { m: 0.05, size: 64, k: 1, f: (u, v) => { const t = fr((u + v) * 4); return 0.24 + 0.42 * Math.sin(t * Math.PI) ** 0.8 + 0.08 * (fb(u, v, 30, 30, 179, 1) - 0.5); } },
+  varnish: { m: 0.9, size: 256, k: 1, f(u, v) { const ring = Math.abs(fr(fb(u + 0.03 * fb(u, v, 3, 3, 181, 2), v, 7, 2, 182, 2) * 6) - 0.5) * 2; return 0.25 + 0.09 * (ring - 0.5) + 0.09 * (fb(u, v, 30, 3, 183, 3) - 0.5) + 0.05 * (fb(u, v, 100, 9, 184, 1) - 0.5); } },
   glow: { size: 4, mode: 1, gain: 2.4, f: () => 1 },
   sky: { size: 4, mode: 4, f: () => 0 },
   fire: { size: 4, mode: 2, gain: 1.6, f: () => 1 },
@@ -83,6 +90,13 @@ const RECIPES = {
   // No light gets onto it, and there's no haze in front of it, either.
   ink: { size: 4, mode: 3, f: () => 0 },
   screen: { size: 64, once: true, mode: 1, raw: true, f: (u, v) => 0.8 - 0.42 * ((u - 0.5) ** 2 + (v - 0.5) ** 2) * 2 - (Math.floor(v * 64) % 2) * 0.1 },
+};
+// What it's like to the touch: how deep its grain is in meters (less than nothing if what's lighter is further down), how much a lamp shines in it, and how rough that is (0 a mirror, 1 chalk).
+const SKIN = {
+  plank: [0.012, 0.03, 0.6], shed: [0.012, 0, 1], burnt: [0.016, 0.05, 0.5], brick: [-0.009, 0, 1], plaster: [0.012, 0, 1], lino: [0.0012, 0.16, 0.33], tile: [0.004, 0.5, 0.22], floor: [0.006, 0.12, 0.42], wood: [0.0035, 0.12, 0.45], door: [0.012, 0.1, 0.45],
+  iron: [0.0014, 0.55, 0.36], sheet: [0.02, 0.3, 0.45], cloth: [0.0035, 0, 1], ice: [0.006, 0.7, 0.16], straw: [0.006, 0, 1], asphalt: [0.008, 0.04, 0.6], leather: [0.0024, 0.34, 0.36], felt: [0.0022, 0, 1], fleece: [0.012, 0, 1], enamel: [0.0012, 0.35, 0.3],
+  rubber: [0.0012, 0.1, 0.5], card: [0.0015, 0, 1], glaze: [0.0006, 0.9, 0.12], linen: [0.0028, 0, 1], knit: [0.005, 0, 1], chrome: [0, 1.5, 0.16], brass: [0.0008, 0.9, 0.26], rope: [0.003, 0, 1], varnish: [0.0008, 0.45, 0.24],
+  sand: [0.006, 0, 1], slate: [0.001, 0.05, 0.6], frost: [0.004, 0.3, 0.3], books: [0.012, 0.08, 0.5], white: [0.0006, 0.1, 0.45], dark: [0.004, 0.22, 0.38], gray: [0.0008, 0.18, 0.4], paper: [0, 0.03, 0.6],
 };
 // Meters a material covers before it repeats.
 const SCALE = Object.fromEntries(Object.entries(RECIPES).map(([k, r]) => [k, r.m || 1]));
@@ -109,24 +123,25 @@ function wire() {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = (t) => Math.min(fr(t), 1 - fr(t)); const d = Math.min(e((x + y) * k / N), e((x - y + N) * k / N)); const on = d < 0.085; const v = on ? 120 - d * 500 : 90; im.data.set([v, v, v, on ? 255 : 0], (y * N + x) * 4); }
   g.putImageData(im, 0, 0); return { canvas: c };
 }
-export function textures(name) {
-  if (cache.has(name)) return cache.get(name);
+// A few rows of one at a time, so it can be stopped in the middle and somebody else gets a turn.
+const half = new Map();
+function* work(name) {
   let out;
   if (['boot', 'bare', 'shade'].includes(name)) out = mark(name); else if (RECIPES[name]?.wire) out = wire();
   else {
     const R = RECIPES[name] || RECIPES.gray; const N = R.size; const data = new Uint8Array(N * N);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) data[y * N + x] = Math.max(0, Math.min(255, Math.round(R.f(x / N, y / N) * 255)));
+    for (let y = 0; y < N; y++) { for (let x = 0; x < N; x++) data[y * N + x] = Math.max(0, Math.min(255, Math.round(R.f(x / N, y / N) * 255))); if (y % 8 === 7) yield; }
     if (!R.raw && N > 16) { let mean = 0; for (const v of data) mean += v; mean /= data.length; for (let i = 0; i < data.length; i++) data[i] = Math.max(0, Math.min(255, mean + (data[i] - mean) * (R.k || 1.55))); }
-    out = { size: N, data, bump: R.bump || 0, once: !!R.once, mode: R.mode || 0, gain: R.gain ?? 1 };
+    out = { size: N, data, bump: R.bump || 0, once: !!R.once, mode: R.mode || 0, gain: R.gain ?? 1, skin: SKIN[name] };
   }
-  cache.set(name, out);
-  return out;
+  half.delete(name); cache.set(name, out);
 }
+export function textures(name) { if (cache.has(name)) return cache.get(name); const w = half.get(name) || work(name); while (!w.next().done); return cache.get(name); }
 
-// The materials take about a second to work out the first time. This does them one at a time, while nothing's happening.
+// The materials take about two seconds to work out the first time. This does them a little at a time, while nothing's happening.
 export function prepare() {
   const names = Object.keys(RECIPES).filter((n) => !cache.has(n)); const later = window.requestIdleCallback || ((f) => setTimeout(f, 60));
-  const step = () => { const n = names.shift(); if (!n) return; textures(n); later(step); };
+  const step = () => { const t0 = performance.now(); while (performance.now() - t0 < 7) { while (names.length && cache.has(names[0])) names.shift(); const n = names[0]; if (!n) return; if (!half.has(n)) half.set(n, work(n)); half.get(n).next(); } later(step); };
   later(step);
 }
 
@@ -148,9 +163,20 @@ export function bedFrame(m, x, y, z, ry, { mat = 'iron', w = 0.9, l = 1.95 } = {
   for (const e of [-1, 1]) { b(0, e < 0 ? 0.98 : 0.68, e * l / 2, w, 0.05, 0.05); for (let i = 1; i < 6; i++) b(-w / 2 + i * w / 6, e < 0 ? 0.66 : 0.52, e * l / 2, 0.02, e < 0 ? 0.62 : 0.34, 0.02); }
   for (let i = 1; i < 11; i++) b(0, 0.34, -l / 2 + i * l / 11, w, 0.015, 0.02);
 }
+// The seat's been hollowed out a little, the back legs lean, and both of the boards in the back are bent.
 export function chair(m, x, y, z, ry, k = 1, mat = 'wood', sh = 1) {
-  const L = frame(x, z, ry); const b = (a, yy, c, w, h, d) => { const [X, Z] = L(a * k, c * k); m.box(mat, X, y + yy * k, Z, w * k, h * k, d * k, { ry, sh }); };
-  b(0, 0.44, 0, 0.4, 0.04, 0.4); for (const s of [-1, 1]) { b(s * 0.18, 0.22, 0.18, 0.04, 0.44, 0.04); b(s * 0.18, 0.45, -0.18, 0.04, 0.9, 0.04); } b(0, 0.8, -0.18, 0.36, 0.14, 0.025); b(0, 0.62, -0.18, 0.36, 0.05, 0.025);
+  stamp(m, `chair ${mat}`, at(x, y, z, ry, 0, 0, k), (q, P) => {
+    const edge = [0, 0.012, 0.035, 0.1, 0.22, 0.36, 0.5, 0.64, 0.78, 0.9, 0.965, 0.988, 1]; const drop = (t) => { const e = Math.min(t, 1 - t); return e < 0.03 ? 1 - Math.sqrt(1 - (1 - e / 0.03) ** 2) : 0; }; const wide = (v) => 0.4 - 0.03 * (1 - v); const dip = (u, v) => 0.009 * Math.exp(-(((u - 0.5) / 0.26) ** 2) - ((v - 0.46) / 0.3) ** 2);
+    const seat = (u, v) => [(u - 0.5) * wide(v), 0.46 - dip(u, v) - 0.009 * Math.max(drop(u), drop(v)), (v - 0.5) * 0.4]; skin(q, mat, P, seat, 0, 0, { us: edge, vs: edge, sh: (u, v) => 1.05 - 14 * dip(u, v), uv: (u, v) => [u * 0.4, v * 0.4] });
+    for (const [f, o] of [[(t, w) => [(t - 0.5) * wide(1), 0.451 - w * 0.028, 0.2], 0.95], [(t, w) => [(t - 0.5) * wide(0), 0.451 - w * 0.028, -0.2], 0.8], [(t, w) => [-wide(t) / 2, 0.451 - w * 0.028, (t - 0.5) * 0.4], 0.85], [(t, w) => [wide(t) / 2, 0.451 - w * 0.028, (t - 0.5) * 0.4], 0.85]]) skin(q, mat, P, f, 4, 1, { sh: o, uv: (u, v) => [v * 0.03, u * 0.4] }); q.box('wood', 0, 0.42, 0, 0.36, 0.006, 0.37, { sh: 0.35, faces: 'b' });
+    for (const e of [-1, 1]) {
+      bar(q, mat, P, [[e * 0.168, 0, 0.176], [e * 0.166, 0.2, 0.172], [e * 0.164, 0.43, 0.17]], 0.034, 0.034, { sh: 0.95, up: [0, 0, 1], taper: (t) => 0.8 + 0.2 * t }); bar(q, mat, P, [[e * 0.166, 0, -0.205], [e * 0.166, 0.22, -0.182], [e * 0.165, 0.45, -0.176], [e * 0.165, 0.62, -0.188], [e * 0.166, 0.8, -0.212], [e * 0.166, 0.9, -0.228]], 0.03, 0.036, { sh: 0.95, up: [1, 0, 0] });
+      tubeOf(q, mat, P, [[e * 0.166, 0.17, -0.18], [e * 0.166, 0.172, 0.165]], 0.0095, { sh: 0.85, n: 7 }); block(q, mat, P, 0.02, 0.045, 0.31, { a: e * 0.163, b: 0.4, c: 0, r: 0.003, sh: 0.7, skip: 't' });
+      for (const [b, c] of [[0.8, -0.188], [0.62, -0.164]]) lathe(q, 'iron', P, [[0, 0.0042], [0.0012, 0.004], [0.002, 0.002]], { axis: 'z', a: e * 0.158, b, c: c - 0.006, seg: 8, sh: 2.4, caps: '1' });
+    }
+    for (const c of [-0.17, 0.165]) block(q, mat, P, 0.3, 0.045, 0.02, { b: 0.4, c, r: 0.003, sh: 0.75, skip: 't' }); tubeOf(q, mat, P, [[-0.166, 0.24, 0.17], [0.166, 0.24, 0.17]], 0.0095, { sh: 0.9, n: 7 });
+    for (const [b, h, c] of [[0.8, 0.13, -0.205], [0.62, 0.05, -0.18]]) both(q, mat, P, (u, v) => { const e = 2 * u - 1; return [e * 0.152, b + (v - 0.5) * h * (1 - 0.07 * e * e), c - 0.022 * (1 - e * e) - (v - 0.5) * h * 0.12]; }, 8, 2, 0.013, { sh: 1.05, dim: 0.9, uv: (u, v) => [v * h, u * 0.32], rim: 'ns' });
+  }, { sh });
 }
 export function tableAt(m, x, y, z, w, d, { ry = 0, mat = 'wood', h = 0.72, sh = 1 } = {}) {
   const L = frame(x, z, ry); m.box(mat, x, y + h, z, w, 0.05, d, { ry, sh });

@@ -6,6 +6,7 @@
 //   clockFace(G, …)        a round clock with real hands: { items, set(hours, minutes) }
 import { jacket } from './cloth.js';
 import { mat4 } from './gl.js';
+import { cushion, stamp } from './shape.js';
 
 const TAU = Math.PI * 2;
 export const at = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => { const m = mat4.at(x, y, z, ry, rx, rz, s); return (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], m[1] * a + m[5] * b + m[9] * c + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]]; };
@@ -66,7 +67,10 @@ export function glove(m, x, y, z, ry, { sh = 1, k = 1, mat = 'leather' } = {}) {
 }
 
 // ───────────────────────── beds ─────────────────────────
-export const pillow = (m, x, y, z, ry = 0, { w = 0.6, d = 0.36, sh = 1.35 } = {}) => m.pad('cloth', x, y + 0.045, z, w, 0.075, d, { ry, r: 0.036, puff: 0.035, sh, foot: 0.75 });
+// Stuffed, and slept on: there's a dent where somebody's head was, and it's creased around that. It isn't the same one each time.
+export function pillow(m, x, y, z, ry = 0, { w = 0.6, d = 0.36, sh = 1.35, h = 0.115, dent = 0.034 } = {}) {
+  const i = Math.abs(Math.round((x * 7 + z * 3) * 10)) % 3; stamp(m, `pillow ${w} ${d} ${h} ${dent} ${i}`, at(x, y, z, ry), (q, P) => cushion(q, P, { w, d, h, seed: 4 + i * 5, dent: dent ? [(i - 1) * w * 0.07, -d * 0.02 + 0.01 * i, dent, Math.min(w, d) * 0.3] : null, n: 30 }), { sh: sh * 0.78 });
+}
 export const mattress = (m, x, y, z, w, h, d, o = {}) => m.pad('cloth', x, y + h / 2, z, w, h, d, { r: 0.035, foot: 0.7, ...o });
 
 // ───────────────────────── on a hook ─────────────────────────

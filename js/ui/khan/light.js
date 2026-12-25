@@ -17,7 +17,8 @@ const NG = 8; const REACH = 6; const GRID = 6; const CELL = 340; const SIZE = GR
 export const level = () => ({ low: 0, medium: 1 }[document.body.dataset.light] ?? 2);
 
 // ───────────────────────── in the shader ─────────────────────────
-export const HEAD = `#ifdef GL_EXT_shader_texture_lod
+export const HEAD = `#extension GL_OES_standard_derivatives:enable
+#ifdef GL_EXT_shader_texture_lod
 #extension GL_EXT_shader_texture_lod:enable
 #define TAP(s,p) texture2DLodEXT(s,p,0.)
 #else
@@ -68,6 +69,13 @@ vec4 one(vec3 p,vec3 n,vec4 l,vec4 k,vec4 d,vec4 a,vec3 b,vec4 u,float o,vec4 o1
  if(x*way*l.w>.007){x*=way;if(z.y>0.)v1=part(-q,n,a.xyz,b,a.w,fa,fb,z);x*=v1;}else x=0.;
  float bo=0.;if(u.w>0.){vec3 v=u.xyz-p;float s=dot(v,v)+k.w;float i=inversesqrt(s);bo=u.w*way*(max(dot(n,v)*i,0.)*.75+.25)*max(-v.y*i,0.)/(1.+k.x*s);}
  return vec4(x,bo,shaded>.5?x0:fall*(max(dot(n,kd),0.)*.85+.15),v1);}
+// What a lamp looks like in something that's smooth. A tube's a long streak in it, and it's in the shade wherever the lamp is. v: from her to here. rough: 0 is a mirror and 1 is chalk.
+float glint(vec3 p,vec3 n,vec3 v,vec4 l,vec4 k,vec4 d,vec4 a,vec3 b,float rough){
+ vec3 q=l.xyz-p,r=reflect(v,n);float aa=dot(a.xyz,a.xyz);if(aa>1e-5){float ra=dot(r,a.xyz);q+=a.xyz*clamp((dot(r,q)*ra-dot(q,a.xyz))/max(aa-ra*ra,1e-5),-1.,1.);}
+ float bb=dot(b,b);if(bb>1e-5){float rb=dot(r,b);q+=b*clamp((dot(r,q)*rb-dot(q,b))/max(bb-rb*rb,1e-5),-1.,1.);}
+ float e=dot(q,q);q*=inversesqrt(max(e,1e-4));vec3 h=normalize(q-v);float nh=max(dot(n,h),0.);float s=rough*rough;s*=s;float t=nh*nh*(s-1.)+1.;
+ return min(s/(t*t),40.)*.25*(.35+.65*pow(1.-max(dot(-v,h),0.),5.)*8.)*step(0.,dot(n,q))*beam(d,k.y,q)/(1.+k.x*e);}
+#define GLINT(i) glint(P,n,V0,L[i],K[i],D[i],A[i],B[i],skin.z)
 #define ONE(i) one(P,n,L[i],K[i],D[i],A[i],B[i],U[i],on[i],O[i],R[i],O2[i],R2[i],F[2*i],F[2*i+1],Z[i])
 #define HELD(q) part(q,n,vec3(0.),vec3(0.),.05,F[${2 * NL}],F[${2 * NL + 1}],Z[${NL}])
 `;

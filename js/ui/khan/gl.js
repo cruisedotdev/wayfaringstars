@@ -211,7 +211,7 @@ void main(){
 // The same thing, lit the way light.js does it. The haze isn't in it: that's drawn for itself, and put on top at the very end.
 const FSH = `${HEAD}
 varying vec3 w,N,P,PN;varying vec2 q,oo;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;uniform vec3 skin;
 ${LIT}
 float faint(float d){vec3 n=abs(normalize(N));return base*(.62*n.x+n.z+.8*n.y)*smoothstep(1.7,5.,w.y)*(lone>.5?smoothstep(6.,20.,d):smoothstep(20.,44.,d))*(1.-smoothstep(88.,129.,d));}
 void main(){
@@ -232,17 +232,24 @@ void main(){
  else if(mode>.5&&painted<.5)c=vec3(a*gain)*tint;
  else{
   vec3 n=normalize(PN);if(dot(N,w-eye)>0.)n=-n;
+  // How rough it is to the touch (skin.x: how deep, in meters). What's darker in the picture of it is further down, and it's only there as far as anybody could see it.
+#ifdef GL_OES_standard_derivatives
+  if(skin.x>0.&&bump<=0.){vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(q),uy=dFdy(q);float hx=texture2D(tex,q+ux).r-T.r,hy=texture2D(tex,q+uy).r-T.r;vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
+   vec3 g=(hx*r1+hy*r2)*skin.x*(det<0.?-1.:1.);float big=abs(det);float s=length(g);n=normalize(big*n-g*min(1.,1.2*big/max(s,1e-9)));}
+#endif
+  vec3 V0=V;float shiny=0.;
   float had=amb*(.7+.3*n.y),lost=0.,more=0.,all=0.;vec3 E=vec3(0.),X=vec3(0.);
   for(int i=0;i<${NL};i++){if(on[i]<.5||L[i].w<=0.)continue;vec4 g=ONE(i);
    if(painted>.5){if(Q[i]>0.)X+=C[i]*L[i].w*Q[i]*g.x;else if(on[i]<1.5){if(shaded>.5){all+=L[i].w*g.z;lost+=L[i].w*(g.z-g.x);}else{had+=K[i].z*g.z;lost+=L[i].w*(g.z-g.x-g.y);}}else more+=L[i].w*(g.x+g.y);}
-   else E+=C[i]*L[i].w*(g.x+g.y);}
+   else{E+=C[i]*L[i].w*(g.x+g.y);if(skin.y>0.&&g.w>.01&&g.x>0.)shiny+=L[i].w*g.w*GLINT(i);}}
   // In the town oo has how much light was painted on it (over ${LUX}), and how much it'd have been without the shadows. The lamps in the list give back what a painted shadow took, and then they throw their own. There's always a little light on what's right next to her.
   if(painted>.5){float s=max(0.,1.-min(lost,had*.97)/had+min(more/had,8.));if(shaded>.5){more+=(.24+.1*max(n.y,0.))*exp(-d*d*.022);vec2 h=oo*${LUX}.;s=h.y>0.?(max(h.x+min(h.y-h.x,all)-lost,min(h.x,amb*.75))+more)/h.x:1.+more/max(h.x,max(had,.03));}
    c=(a*gain*s+T.r*X)*tint;}
   else{
    vec3 l=hand-w;float r2=dot(l,l);float r=sqrt(r2);l/=max(r,.001);float ahead=.55+.45*smoothstep(-.2,.8,dot(V,look));float nd=max(0.,dot(n,l));float g=lamp*ahead/(1.+.12*r+.036*r2);
    if(held>.5){g*=nd*.96+.04;if(g>.004)g*=HELD(w-hand);}else g*=nd*.8+.2;
-   c=a*tint*(E+g+amb*dusk*(.25+.75*max(n.y,0.)));}
+   if(skin.y>0.&&g>.002){vec3 hh=normalize(l-V);float s2=skin.z*skin.z;s2*=s2;float nh=max(dot(n,hh),0.);float t2=nh*nh*(s2-1.)+1.;shiny+=g*min(s2/(t2*t2),40.)*.09;}
+   c=a*tint*(E+g+amb*dusk*(.25+.75*max(n.y,0.)))+tint*shiny*skin.y*(.3+T.r)*min(sh,1.);}
  }
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
@@ -303,6 +310,7 @@ function build(gl, vs, fs, attribs) {
 }
 
 const ACROSS = 960; const AIRW = 480; // how many dots there are across the picture, and at most how many the light in the air has
+const NONE = [0, 0, 1]; // no grain that you could feel, and it doesn't shine
 const keep = { ss: 2, fine: 2, old: false }; // how many dots it's drawn with for each one on the screen, and how well it's lit (create3d)
 const OPTS = { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' };
 
@@ -313,7 +321,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   if (!gl) return null;
   let main; let flakes; let post; const plain = () => { L = null; main = build(gl, VS, FS, ['p', 'n', 'uv', 's']); post = build(gl, PV, PF, ['p']); }; const tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   // How it's lit (light.js), or null for the old way: that's what's on low, and what's left when the card can't do any better.
-  let L = null; if (fine && !keep.old) { try { main = build(gl, VS, FSH, ['p', 'n', 'uv', 's', 'o']); post = build(gl, PV, `#define AIR\n${PF}`, ['p']); L = lighting(gl, { build, VS, tri, shape: (...a) => shape(...a), material: (n) => material(n) }); L.fine = Math.min(fine, keep.fine); } catch (e) { console.warn('light:', e); L = null; } }
+  let L = null; if (fine && !keep.old) { try { gl.getExtension('OES_standard_derivatives'); main = build(gl, VS, FSH, ['p', 'n', 'uv', 's', 'o']); post = build(gl, PV, `#define AIR\n${PF}`, ['p']); L = lighting(gl, { build, VS, tri, shape: (...a) => shape(...a), material: (n) => material(n) }); L.fine = Math.min(fine, keep.fine); } catch (e) { console.warn('light:', e); L = null; } }
   try {
     flakes = build(gl, SV, SF, ['p']);
     if (!L) plain();
@@ -339,7 +347,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   // The files that bring their own pictures draw them into what textures() gave them, and that can be after something's already asked for one. Then it's put on the card again.
   const material = (name) => {
-    const had = TEX[name]; if (!had || had.src.data !== had.data || had.src.canvas !== had.canvas || (had.src.mode || 0) !== had.mode) { const src = had?.src || textures(name); const tex = had?.tex || gl.createTexture(); upload(tex, src); TEX[name] = { src, data: src.data, canvas: src.canvas, tex, painted: name.endsWith('~') ? 1 : 0, holes: !!src.canvas, mode: src.mode || 0, gain: src.gain ?? 1, bump: src.bump || 0, id: had?.id || Object.keys(TEX).length + 1 }; }
+    const had = TEX[name]; if (!had || had.src.data !== had.data || had.src.canvas !== had.canvas || (had.src.mode || 0) !== had.mode) { const src = had?.src || textures(name); const tex = had?.tex || gl.createTexture(); upload(tex, src); TEX[name] = { src, data: src.data, canvas: src.canvas, tex, painted: name.endsWith('~') ? 1 : 0, holes: !!src.canvas, mode: src.mode || 0, gain: src.gain ?? 1, bump: src.bump || 0, skin: src.skin || NONE, id: had?.id || Object.keys(TEX).length + 1 }; }
     return TEX[name];
   };
 
@@ -433,7 +441,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
       G.count.all += 1; if (!it.vb || (!it.twist && !inView(it, ps))) return; G.count.drawn += 1; shape(it, u, main); if (L) L.place(u, it);
       const q = clipped(it);
       gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0);
-      for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
+      for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); if (L) gl.uniform3fv(u.skin, M.skin); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };
     if (env.sky) { sky.m = mat4.at(e[0], e[1], e[2]); pass(sky, 0); }
