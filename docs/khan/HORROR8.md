@@ -4,6 +4,8 @@ Soup's ten edits of Dec 24 2026, after playing the seventh pass. No questions th
 what Claude decided along the way is §2. Where this and the earlier passes disagree, this one wins. `HORROR2.md` §3 (the
 limits) holds.
 
+**There was a ninth pass after it, `HORROR9.md`, and that one wins over this.**
+
 ## 1. Asked for
 | # | Asked | What was done |
 |---|---|---|
