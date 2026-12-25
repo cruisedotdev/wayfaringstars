@@ -6,8 +6,10 @@
 //
 // A seg (halls.js, odd.js) is { items, walls, lights, env, sound, ports, people, next, enter(E, from), step(E, dt, now) },
 // in its own meters: she comes in at 0, 0, going toward -z. A port is a way out of it, { x, y, z, ry, w, h, door }, and
-// `ry` is how the next one's turned. next: { port: id } says what's through it. E.swap(seg, port, id) puts something else
+// `ry` is how the next one's turned, and `slide` is for a door that goes into the wall. next: { port: id } says what's through it. E.swap(seg, port, id) puts something else
 // there. It can have a ground(x, z) for stairs, an eye(x, z) for how high her eyes are, and a twist(E) (gl.js).
+//
+// An item with `out` is outside a window (s.win: the windows, like ports, with y for the sill).
 //
 // All of them (M.all) are built before she can see anything, and used again when they come around again: fresh(E) puts
 // one back the way it was. So nothing's ever made while she's walking. M.barefoot: she's only got one boot on.
@@ -33,10 +35,24 @@ const against = (p, q) => join(join(p, AROUND), back(q));
 function opening(cam, aspect, T, p, clip) {
   const f = 1 / Math.tan(cam.fov / 2); const [sy, cy, sp, cp] = [Math.sin(cam.yaw), Math.cos(cam.yaw), Math.sin(cam.pitch), Math.cos(cam.pitch)]; const at = join(T, p); const c = Math.cos(at.ry); const s = Math.sin(at.ry);
   const pts = [[-1, -0.1], [1, -0.1], [1, p.h + 0.02], [-1, p.h + 0.02]].map(([a, y]) => { const w = a * (p.w / 2 + 0.01); const [dx, dy, dz] = [at.x + c * w - cam.x, at.y + y - cam.y, at.z - s * w - cam.z]; const ahead = dx * sy - dz * cy; return [dx * cy + dz * sy, dy * cp - ahead * sp, ahead * cp + dy * sp]; });
-  const near = 0.09; const out = []; for (let i = 0; i < 4; i++) { const [a, b] = [pts[i], pts[(i + 1) % 4]]; if (a[2] >= near) out.push(a); if ((a[2] >= near) !== (b[2] >= near)) { const k = (near - a[2]) / (b[2] - a[2]); out.push(a.map((v, j) => v + (b[j] - v) * k)); } }
+  // Right up to the opening. If it stopped any sooner than this, there'd be nothing there for the last step of going through it.
+  const near = 0.002; const out = []; for (let i = 0; i < 4; i++) { const [a, b] = [pts[i], pts[(i + 1) % 4]]; if (a[2] >= near) out.push(a); if ((a[2] >= near) !== (b[2] >= near)) { const k = (near - a[2]) / (b[2] - a[2]); out.push(a.map((v, j) => v + (b[j] - v) * k)); } }
   if (out.length < 3) return null; const r = [2, 2, -2, -2]; const roll = cam.roll ? 0.04 : 0;
   for (const [x, y, w] of out) { const u = (x / w * f / aspect + 1) / 2; const v = (y / w * f + 1) / 2; r[0] = Math.min(r[0], u); r[1] = Math.min(r[1], v); r[2] = Math.max(r[2], u); r[3] = Math.max(r[3], v); }
   const q = [Math.max(clip[0], r[0] - 0.002 - roll), Math.max(clip[1], r[1] - 0.002 - roll), Math.min(clip[2], r[2] + 0.002 + roll), Math.min(clip[3], r[3] + 0.002 + roll)]; return q[2] - q[0] > 0.0015 && q[3] - q[1] > 0.0015 ? q : null;
+}
+
+// ── how a door moves ──
+// The handle's down in a sixth of a second, the door starts to come away just after that, and then the handle's let go of and it
+// springs back up past where it was. The door goes fast at first, the way it does when it's been pushed. A sliding one just goes.
+const REST = { k: 0, open: false, t: 0, turn: 0, jig: 0, ask: 0, tried: false, q: 1 };
+const pushed = (t) => { const f = (x) => 1 - (1 + 4.6 * x) * Math.exp(-4.6 * x); return t <= 0 ? 0 : t >= 1.4 ? 1 : f(t) / f(1.4); };
+const pressed = (t) => { if (t < 0.4) return ease(t / 0.16); const u = t - 0.4; return u > 0.9 ? 0 : Math.exp(-u * 8.5) * Math.cos(u * 15); };
+function move(D, dt) {
+  if (D.jig) { D.jig += dt; const t = D.jig; const on = t < 0.82; D.turn = on && !D.slide ? 0.78 * Math.abs(Math.sin(t * 11.4)) : D.turn * Math.exp(-dt * 16); D.k = on ? Math.max(0, 0.0085 * Math.sin(t * 34)) : 0; if (t > 1.2) { D.jig = 0; D.turn = 0; } return; }
+  if (D.ask) { D.ask += dt; const t = D.ask; D.turn = ease(t / 2.6) - ease((t - 4.3) / 1.5); if (t > 5.9) { D.ask = 0; D.turn = 0; } return; }
+  if (!D.open) return; D.t += dt; const secs = D.secs || 0.8; if (D.slide) { const u = clamp((D.t - 0.12) / 0.86, 0, 1); D.k = u < 1 ? ease(u) * 0.35 + (1 - (1 - u) ** 2.2) * 0.65 : 1; return; }
+  D.turn = pressed(D.t / D.q); D.k = pushed((D.t - 0.19 * D.q) / secs);
 }
 
 export function maze(io, spec, M) {
@@ -53,24 +69,29 @@ export function maze(io, spec, M) {
     root.append(V.box, S.el, keys, h('div.k3-btns', act2, act, fullscreen(V)), C.pad); setTimeout(() => keys.classList.add('gone'), 9000);
 
     // ── making them, and taking them away again ──
-    const own = (s, it) => { it.seg = s; if (it.flat) return it; let real = it.m; Object.defineProperty(it, 'm', { configurable: true, get: () => (s.T ? (real ? mat4.mul(s.T, real) : s.T) : real), set: (v) => { real = v; } }); return it; };
+    const own = (s, it) => { it.seg = s; if (it.hand) own(s, it.hand); if (it.flat) return it; let real = it.m; Object.defineProperty(it, 'm', { configurable: true, get: () => (s.T ? (real ? mat4.mul(s.T, real) : s.T) : real), set: (v) => { real = v; } }); return it; };
     const E = {
-      G, V, cam, S, W, C, io, calm, t: 0, d: {}, get cur() { return cur; }, get over() { return over; },
+      G, V, cam, S, W, C, io, calm, scene, t: 0, d: {}, held: null, mood: { fog: 1, amb: 1, lamp: 1 }, get cur() { return cur; }, get over() { return over; },
       make(id) {
         const s = pool[id]?.pop() || first(id); s.links = {}; s.next = { ...s.next0 }; s.t = 0; s.T = null; for (const it of s.items) if (it.was0 != null) it.on = it.was0;
-        for (const p in s.ports) { const D = s.ports[p].door = s.doors0[p]; if (D) Object.assign(D, { k: 0, open: false, stay: false, hold: 0, locked: D.locked0 }); } s.fresh?.(E); return s;
+        for (const p in s.ports) { const D = s.ports[p].door = s.doors0[p]; if (D) Object.assign(D, { ...REST, stay: false, locked: D.locked0 }); } s.fresh?.(E); return s;
       },
       add(s, it) { s.items.push(own(s, it)); return it; },
       // Whatever's at port p of s is `id` from now on, and she gets to it by its own port q.
       link(s, p, o, q = 'in') { const a = s.ports[p]; const b = o.ports[q]; if (a.door || b.door) a.door = b.door = a.door || b.door; s.links[p] = { seg: o, port: q }; o.links[q] = { seg: s, port: p }; rewall(); return o; },
-      swap(s, p, id, q = 'in') { const was = s.links[p]; if (was) delete was.seg.links[was.port]; const D = s.ports[p].door; if (D) Object.assign(D, { locked: false, open: false, k: 0 }); const o = E.link(s, p, E.make(id), q); prune(); plan(); return o; },
-      seal(s, p) { const was = s.links[p]; if (was) { delete was.seg.links[was.port]; delete s.links[p]; } const D = s.ports[p].door; if (D) Object.assign(D, { locked: true, open: false, k: 0 }); s.next[p] = null; prune(); rewall(); plan(); },
+      swap(s, p, id, q = 'in') { const was = s.links[p]; if (was) delete was.seg.links[was.port]; const D = s.ports[p].door; if (D) Object.assign(D, { ...REST, locked: false }); const o = E.link(s, p, E.make(id), q); prune(); plan(); return o; },
+      seal(s, p) { const was = s.links[p]; if (was) { delete was.seg.links[was.port]; delete s.links[p]; } const D = s.ports[p].door; if (D) Object.assign(D, { ...REST, locked: true }); s.next[p] = null; prune(); rewall(); plan(); },
       // Out of sight from where she is, and not right next to her.
       unseen(p, far = 1.6) { const q = cur.ports[p]; return dist(cam, q.x, q.z) > far && !opening(cam, 1.9, HERE, q, [0, 0, 1, 1]); },
       offer(label, fn, label2 = null, fn2 = null) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; go2 = label2 ? fn2 : null; act2.hidden = !label2; if (label2 && act2.textContent !== label2) act2.textContent = label2; },
       stop() { C.walk = false; C.release(); walk.stop(); }, go() { C.walk = true; },
-      // The handle goes down, and then it opens. The bigger the door is, the lower it sounds.
-      unlatch(D, k = 1, v = 0.75) { D.open = true; D.hold = 0.26 * Math.sqrt(k); const r = 1 / k ** 0.42; snd.play('handle', { v, rate: r }); snd.play('open', { v, rate: r * 0.96, at: D.hold * 0.8 }); if (k > 1.6) snd.play('creak', { v: 0.32 + k * 0.05, rate: 0.95 - k * 0.09, at: D.hold }); },
+      // The handle goes down, and it opens. The bigger the door is, the slower it goes, and the lower it sounds. held: the handle's down already.
+      unlatch(D, k = 1, v = 0.75, held = false) {
+        D.open = true; D.q = Math.sqrt(k); const t0 = D.t = held ? 0.17 * D.q : 0; D.jig = D.ask = 0; if (D.slide) { snd.play('panel', { v }); return; } const r = 1 / k ** 0.42; const n = 1 + (Math.random() * 2 | 0); if (!held) snd.play('handle', { v, rate: r, take: n });
+        const [take, peak] = [[0, 0.3], [2, 0.16]][Math.random() * 2 | 0]; const at = 0.19 * D.q - t0 - peak / r; snd.play('open', { v, rate: r * 0.96, take, at: Math.max(0, at), skip: Math.max(0, -at * r) }); if (k > 1.6) snd.play('creak', { v: 0.32 + k * 0.05, rate: 0.95 - k * 0.09, at: Math.max(0, 0.26 * D.q - t0) });
+      },
+      // Somebody tries the handle from the other side. It goes all the way down, slowly, and it stays there, and it comes back up.
+      ask(D, v = 1, pan = 0) { if (D.open || D.ask || D.slide) return false; D.ask = 0.001; snd.play('handle', { v: 0.45 * v, pan, rate: 0.5, take: 1 }); return true; },
       async end(res = null, ms = 900) { if (over) return; over = true; E.offer(null); C.walk = C.look = false; C.release(); root.classList.add('k3-black'); await sleep(ms); W.stop(); V.close(); clear(io.stage); loud(0.6); resolve(res); },
     };
     const pool = {}; const first = (id) => { const s = M.segs[id](E); s.id = id; s.links = {}; s.people ||= []; s.next0 = s.next || {}; s.ports.in ||= { x: 0, z: 0, ry: Math.PI, w: 2.1, h: 2.5 }; s.doors0 = {}; for (const p in s.ports) { const D = s.ports[p].door; if (D) D.locked0 = !!D.locked; s.doors0[p] = D; } for (const it of s.items) { it.was0 = it.on !== false; own(s, it); } G.warm(s); return s; };
@@ -81,36 +102,40 @@ export function maze(io, spec, M) {
     // As far as she could see, if all of the doors were open.
     const near2 = () => { let edge = [cur]; const live = new Set(edge); for (let n = 0; n < 3; n++) { const next = []; for (const s of edge) for (const p in s.links) { const a = s.links[p].seg; if (!live.has(a)) { live.add(a); next.push(a); } } edge = next; } return live; };
     // What was through there isn't any more. A door's locked, and where there wasn't one there's a dead end now.
-    const forget = ({ seg, port }) => { delete seg.links[port]; const D = seg.ports[port].door; if (D) Object.assign(D, { locked: true, open: false, k: 0 }); else seg.next[port] ??= M.stub || null; };
+    const forget = ({ seg, port }) => { delete seg.links[port]; const D = seg.ports[port].door; if (D) Object.assign(D, { ...REST, locked: true }); else seg.next[port] ??= M.stub || null; };
     const all = new Set(); const prune = () => { const live = near2(); for (const s of all) if (!live.has(s)) { for (const p in s.links) forget(s.links[p]); all.delete(s); away(s); } for (const s of live) all.add(s); };
     // What's through each of the ways out of the one she's in, and then through theirs, one of them each frame.
     const plan = () => { todo.length = 0; for (const p in cur.next) if (cur.next[p] && !cur.links[p]) todo.push([cur, p]); for (const p in cur.links) { const s = cur.links[p].seg; for (const q in s.next) if (s.next[q] && !s.links[q] && !s.ports[q].door) todo.push([s, q]); } };
     const build = () => { while (todo.length) { const [s, p] = todo.shift(); if (s.links[p] || !s.next[p] || !all.has(s)) continue; const [id, q] = [].concat(s.next[p]); const o = E.make(id); all.add(o); E.link(s, p, o, q || 'in'); if (s === cur) for (const r in o.next) if (o.next[r] && !o.links[r] && !o.ports[r].door) todo.push([o, r]); return; } };
-    const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; prune(); rewall(); plan(); if (!s.people.length) hush(99); s.enter?.(E, from); };
+    const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; s.came = from; prune(); rewall(); plan(); if (!s.people.length) hush(99); s.enter?.(E, from); };
 
     // ── walking from one into the next ──
     const walk = feet(cam, P, { speed: M.speed || 1.75, eye: (x, z) => cur.eye?.(x, z) ?? 1.5, sound: (x, z, foot) => { const s = typeof cur.sound === 'function' ? cur.sound(x, z) : cur.sound || 'floor'; return M.barefoot && foot && s !== 'snow' ? 'bare' : s; } });
     const cross = () => { for (const p in cur.links) { const a = cur.ports[p]; const at = join(back(a), { x: cam.x, z: cam.z, ry: 0 }); if (at.z >= -0.001 || Math.abs(at.x) > a.w / 2 + 0.1 || at.z < -1.5) continue; const { seg, port } = cur.links[p]; const T = against(a, seg.ports[port]); const q = join(back(T), { x: cam.x, y: cam.y, z: cam.z, ry: 0 }); cam.x = q.x; cam.y = q.y; cam.z = q.z; cam.yaw = wrap(cam.yaw + T.ry); const was = cur; was.leave?.(E, p); enter(seg, port); return; } };
-    // Doors open when she gets to them, and they're shut again when she isn't looking. `locked`: not this one.
+    // Doors open when she gets to them, and they're shut again when she isn't looking. `locked`: not this one, and she tries it once.
     const doors = (dt) => { const block = []; for (const p in cur.ports) { const a = cur.ports[p]; const D = a.door; if (!D) { if (!cur.links[p]) block.push(a); continue; }
-      const d = dist(cam, a.x, a.z); const b = Math.abs(bearing(cam, a.x, a.z)); if (!D.open && !D.locked && cur.links[p] && d < (D.reach || 1.4) && b < 1) E.unlatch(D, cur.scale);
-      if (D.open && d > 2.4 && D.k >= 1 && E.unseen(p, 2.4) && !D.stay) { D.open = false; D.k = 0; }
-      if (D.hold > 0) D.hold -= dt; else D.k = clamp(D.k + (D.open ? dt / (D.secs || 0.8) : 0), 0, 1); if (D.k < 0.55) block.push(a); } P.walls = block.length ? [...solid, ...block.map((a) => ({ x: a.x, z: a.z, hw: a.w / 2 + 0.05, hd: 0.06, ry: a.ry }))] : solid; };
+      const d = dist(cam, a.x, a.z); const b = Math.abs(bearing(cam, a.x, a.z)); if (!D.open && !D.locked && !D.shy && cur.links[p] && d < (D.reach || (D.slide ? 1.7 : 1.4)) && b < 1) E.unlatch(D, cur.scale);
+      if (D.locked && !D.open && !cur.links[p] && C.walk) { if (d < 0.95 && b < 0.8 && !D.tried) { D.tried = true; D.jig = 0.001; snd.play('rattle', { v: 0.7, take: D.slide ? 0 : 1 + (Math.random() * 2 | 0) }); } else if (d > 2) D.tried = false; }
+      if (D.open && d > 2.4 && D.k >= 1 && E.unseen(p, 2.4) && !D.stay) Object.assign(D, REST);
+      move(D, dt); if (D.k < 0.55) block.push(a); } P.walls = block.length ? [...solid, ...block.map((a) => ({ x: a.x, z: a.z, hw: a.w / 2 + 0.05, hd: 0.06, ry: a.ry }))] : solid; };
     // Everything that can be seen from here.
     const spun = (tw, x, y, z) => { if (!tw) return { x, y, z }; const s = ease((-z - tw.z0) / (tw.z1 - tw.z0)); const e = tw.k * (s - tw.at); const [c, n] = [Math.cos(e), Math.sin(e)]; return { x: x * c - (y - tw.y) * n, y: x * n + (y - tw.y) * c + tw.y, z }; };
+    // What's outside is only there where there's a window to see it through (s.win), so it's never in the way of the next room.
+    const panes = (s, T, clip, aspect) => { if (s.seen?.t === E.t) return s.seen.c; let c = null; for (const w of s.win || []) { const q = opening(cam, aspect, T, w, clip); if (q) c = c ? [Math.min(c[0], q[0]), Math.min(c[1], q[1]), Math.max(c[2], q[2]), Math.max(c[3], q[3])] : q; } s.seen = { t: E.t, c }; return c; };
     const look = () => {
       scene.twist = cur.twist?.(E) || null;
       const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
       const visit = (s, T, clip, deep, came) => {
         if (shown.has(s)) return; shown.add(s); s.T = T === HERE ? null : mat4.at(T.x, T.y, T.z, T.ry); const tw = T === HERE && scene.twist; sky ||= !!s.env.sky;
-        for (const it of s.items) { if (it.on === false) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; it.place(deep || it.leaf === s.ports[came] ? ease(D.k) : 0); } it.clip = T === HERE ? null : clip; items.push(it); }
+        for (const it of s.items) { if (it.on === false) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; const on = deep || it.leaf === s.ports[came]; it.place(on ? D.k : 0, on ? D.turn : 0); }
+          const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; items.push(it); if (it.hand) { it.hand.clip = it.clip; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
-        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && l.i > 0) lights.push({ ...l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k, d: d - (T === HERE ? 1 : 0) }); }
+        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && l.i > 0) lights.push({ ...l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) }); }
         if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(cam, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port); } }
       };
       visit(cur, HERE, [0, 0, 1, 1], 3, null); scene.items = items; scene.lights = lights.sort((a, b) => a.d - b.d).slice(0, 5); env.sky = sky; return shown;
     };
-    const air = (dt) => { const k = env.amb == null ? 1 : 1 - Math.exp(-dt * 2.2); for (const n of ['amb', 'fogK', 'fogC', 'fogS']) env[n] = (env[n] ?? 0) + ((cur.env[n] ?? 0) - (env[n] ?? 0)) * k; env.snow = cur.env.snow || 0; };
+    const air = (dt) => { const k = env.amb == null ? 1 : 1 - Math.exp(-dt * 2.2); for (const n of ['amb', 'fogK', 'fogC', 'fogS']) { const to = (cur.env[n] ?? 0) * (n === 'amb' ? E.mood.amb : E.mood.fog); env[n] = (env[n] ?? to) + (to - (env[n] ?? to)) * k; } env.snow = cur.env.snow || 0; };
 
     V.lost = () => { if (!over) { over = true; W.stop(); resolve(instead()); } }; snd.ready('floor', 'snow', 'switch', 'creak', 'breath');
     const one = E.make(M.start); all.add(one); enter(one, null); while (todo.length) build(); M.begin?.(E);
@@ -119,12 +144,13 @@ export function maze(io, spec, M) {
     V.loop((dt, now) => {
       if (left.length) { const t = performance.now(); while (left.length && performance.now() - t < 14) away(first(left.shift())); if (!left.length) { root.classList.remove('k3-black', 'k3-now'); snd.play('open', { v: 0.5, take: 0 }); } return; }
       if (over) { G.frame(scene, now); return; }
+      if (E.held) { E.held(dt, now); return; } // somebody else is doing the picture (doors.js)
       E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); const shown = look(); air(dt);
       for (const s of shown) s.live?.(E, dt, now); cur.step?.(E, dt, now); M.step?.(E, dt, now); W.step(now);
       scene.hand = cur.hand ? { x: cam.x - Math.cos(cam.yaw) * 0.4 + Math.sin(cam.yaw) * 0.2, y: 1.08, z: cam.z - Math.sin(cam.yaw) * 0.4 - Math.cos(cam.yaw) * 0.2, i: cur.hand } : null;
       G.frame(scene, now);
     });
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, E, scene, maze: true, act, act2, get seg() { return cur.id; }, get cur() { return cur; }, get n() { return all.size; }, W };
+    E.look = look; if (window.WFS?.test) window.WFS.walk = { E, cam, C, V, scene, maze: true, act, act2, get seg() { return cur.id; }, get cur() { return cur; }, get n() { return all.size; }, W };
   });
 }
 export { join, back, against };

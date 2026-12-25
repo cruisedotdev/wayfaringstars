@@ -10,38 +10,40 @@
 //   vast(G)         pillars, and no walls that she can see, and one door with a light over it
 //   chairs(G)       thirty of them, and they're all facing her whenever she looks
 //   pool(G)         a swimming pool with no water in it. The way out's at the bottom of the deep end
+//   rattle(G)       more doors than there's room for, and somebody's trying all of the handles
 //   lamps(G)        a long corridor, and only the lamp over her is on. After a while there's another one, behind her
 import { mat4 } from './gl.js';
 import { mesh, person, dormDoor, doorway, chair } from './places.js';
-import { pair, boot } from './models.js';
+import { pair, boot, at as spot } from './models.js';
+import { basin, lever } from './fixtures.js';
 import { hall, leaf, lining, DW, DH } from './halls.js';
 import { snd } from './snd.js';
 import { gentle, ease, bearing, dist, panOf, hush } from './view.js';
 
-const INDOORS = { amb: 0.022, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: 0 };
+export const INDOORS = { amb: 0.022, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: 0 };
 // How far to one side something has to be before none of it's in the picture.
-const behind = (E, x, z, more = 0.3) => { const a = E.V.cv.width / Math.max(1, E.V.cv.height); return Math.abs(bearing(E.cam, x, z)) > Math.atan(Math.tan(E.cam.fov / 2) * a) + more; };
+export const behind = (E, x, z, more = 0.3) => { const a = E.V.cv.width / Math.max(1, E.V.cv.height); return Math.abs(bearing(E.cam, x, z)) > Math.atan(Math.tan(E.cam.fov / 2) * a) + more; };
 // A wall straight across, with a way through the middle of it.
-function across(m, z, W, H, { w = 0, h = 0, mat = 'plaster', low = null, y = 0 } = {}) {
+export function across(m, z, W, H, { w = 0, h = 0, mat = 'plaster', low = null, y = 0 } = {}) {
   const part = (a, b, y0, y1, t) => { if (b - a > 0.001 && y1 - y0 > 0.001) m.quad(t, [a, y + y0, z], [b, y + y0, z], [b, y + y1, z], [a, y + y1, z], { sh: [0.9, 0.9, 0.85, 0.85] }); }; const [l, D] = low || [mat, 0];
   for (const [a, b] of w ? [[-W, -w / 2], [w / 2, W]] : [[-W, W]]) { if (D) part(a, b, 0, D, l); part(a, b, D, H, mat); } if (w) part(-w / 2, w / 2, h, H, mat);
 }
-const jambs = (z, W, w) => [-1, 1].map((s) => ({ x: s * (w / 2 + W) / 2 + s * 0.02, z, hw: (W - w / 2) / 2, hd: 0.04, ry: 0 }));
-const side = (x, z0, z1) => ({ x, z: (z0 + z1) / 2, hw: 0.1, hd: Math.abs(z1 - z0) / 2, ry: 0 });
-// The door that she comes in by, and the one that she goes out by.
-function ends(G, m, N, W, H, { w = DW, h = DH, k = 1, low = null, mat = 'plaster', secs = 0.8, reach = 1.4 } = {}) {
+export const jambs = (z, W, w) => [-1, 1].map((s) => ({ x: s * (w / 2 + W) / 2 + s * 0.02, z, hw: (W - w / 2) / 2, hd: 0.04, ry: 0 }));
+export const side = (x, z0, z1) => ({ x, z: (z0 + z1) / 2, hw: 0.1, hd: Math.abs(z1 - z0) / 2, ry: 0 });
+// The door that she comes in by, and the one that she goes out by. din, dout: 'door' | 'slide'
+export function ends(G, m, N, W, H, { w = DW, h = DH, k = 1, low = null, mat = 'plaster', secs = 0.8, reach, din = 'door', dout = 'door' } = {}) {
   across(m, -0.06, W, H, { w: DW, h: DH, low, mat }); doorway(m, 0, -0.06, Math.PI, { w: DW, h: DH }); lining(m); across(m, N, W, H, { w, h, low, mat }); doorway(m, 0, N, 0, { w, h });
-  const ports = { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH }, out: { x: 0, z: N, ry: 0, w, h, door: { k: 0, open: false, secs, reach } } };
+  const ports = { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH, slide: din === 'slide' }, out: { x: 0, z: N, ry: 0, w, h, slide: dout === 'slide', door: { k: 0, open: false, secs, reach, slide: dout === 'slide' } } };
   return { ports, leaves: [leaf(G, ports.in, { x: 0, z: 0, ry: 0 }), leaf(G, ports.out, { x: 0, z: N, ry: 0 }, { k })], walls: [...jambs(-0.03, W, DW), ...jambs(N - 0.03, W, w)] };
 }
-const tube = (m, x, y, z, { on = true, axis = 'z' } = {}) => { m.box('iron', x, y + 0.045, z, axis === 'z' ? 0.2 : 1.3, 0.06, axis === 'z' ? 1.3 : 0.2, { sh: 1.5, faces: 'nsewb' }); m.tube(on ? 'glow' : 'gray', x, y, z, 0.022, 1.16, { axis, seg: 6 }); };
+export const tube = (m, x, y, z, { on = true, axis = 'z' } = {}) => { m.box('iron', x, y + 0.045, z, axis === 'z' ? 0.2 : 1.3, 0.06, axis === 'z' ? 1.3 : 0.2, { sh: 1.5, faces: 'nsewb' }); m.tube(on ? 'glow' : 'gray', x, y, z, 0.022, 1.16, { axis, seg: 6 }); };
 
-export function washroom(G) {
-  const m = mesh(); const [W, H, N] = [2.5, 2.5, -8]; const E0 = ends(G, m, N, W, H, { low: ['tile', 1.5] });
+export function washroom(G, o = {}) {
+  const m = mesh(); const [W, H, N] = [2.5, 2.5, -8]; const E0 = ends(G, m, N, W, H, { low: ['tile', 1.5], ...o });
   m.quad('tile', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N], { sh: 0.8 }); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.7 }); for (const s of [-1, 1]) { m.quad('tile', [s * W, 0, 0], [s * W, 0, N], [s * W, 1.5, N], [s * W, 1.5, 0]); m.quad('plaster', [s * W, 1.5, 0], [s * W, 1.5, N], [s * W, H, N], [s * W, H, 0], { sh: 0.85 }); m.box('dark', s * (W - 0.01), 1.5, N / 2, 0.02, 0.03, -N, { sh: 5 }); }
   // A long mirror with nothing in it, and the sinks under it.
   m.box('dark', -W + 0.02, 1.62, -4, 0.03, 0.74, 5.7, { sh: 1.6, faces: 'e' }); for (const y of [1.24, 2.0]) m.box('iron', -W + 0.03, y, -4, 0.04, 0.03, 5.76, { sh: 2.4 }); for (const z of [-1.13, -6.87]) m.box('iron', -W + 0.03, 1.62, z, 0.04, 0.76, 0.03, { sh: 2.4 });
-  for (let i = 0; i < 4; i++) { const z = -1.85 - i * 1.43; m.tube('white', -W + 0.27, 0.78, z, 0.13, 0.17, { r2: 0.23, seg: 12, sh: 0.95, inside: true, cap: false }); m.tube('white', -W + 0.27, 0.71, z, 0.14, 0.02, { seg: 12, sh: 0.6 }); m.tube('iron', -W + 0.27, 0.35, z, 0.035, 0.7, { seg: 7, sh: 2.2 }); m.tube('iron', -W + 0.07, 0.95, z, 0.014, 0.14, { seg: 6, sh: 3 }); m.tube('iron', -W + 0.14, 1.01, z, 0.012, 0.16, { axis: 'x', seg: 6, sh: 3 }); for (const s of [-1, 1]) m.box('iron', -W + 0.09, 0.93, z + s * 0.1, 0.05, 0.03, 0.03, { sh: 3 }); }
+  for (let i = 0; i < 4; i++) basin(m, -W, -1.85 - i * 1.43, Math.PI / 2, { soap: i === 1 || i === 2 });
   // The stalls. Their doors stop a hand's width off the floor.
   const X = 1.0; const z0 = -1.15; const w = 1.4; const shut = mesh(); const wide = mesh(); for (let i = 0; i <= 4; i++) m.box('enamel', (X + W) / 2, 1.14, z0 - i * w, W - X, 1.7, 0.035, { sh: 1.1 });
   for (let i = 0; i < 4; i++) { const z = z0 - (i + 0.5) * w; for (const s of [-1, 1]) m.box('enamel', X, 1.14, z + s * 0.53, 0.035, 1.7, 0.34, { sh: 1.2 }); m.box('enamel', X, 1.96, z, 0.035, 0.06, w, { sh: 1.3 }); m.tube('white', W - 0.42, 0.21, z, 0.13, 0.42, { r2: 0.19, seg: 11, sh: 0.9 }); m.box('white', W - 0.13, 0.58, z, 0.2, 0.42, 0.42, { sh: 0.8 }); m.tube('iron', W - 0.13, 1.4, z, 0.012, 1.2, { seg: 5, sh: 2.4 });
@@ -68,16 +70,17 @@ export function low(G) {
 export function away(G, { k = 0.6 } = {}) {
   const U = 7; const m = mesh(); const [W, H] = [1.05, 2.5]; m.quad('lino', [-W, 0, 0], [W, 0, 0], [W, 0, -U], [-W, 0, -U]); m.quad('plaster', [-W, H, -U], [W, H, -U], [W, H, 0], [-W, H, 0], { sh: 0.75 });
   for (const s of [-1, 1]) { m.quad('wood', [s * W, 0, 0], [s * W, 0, -U], [s * W, 0.95, -U], [s * W, 0.95, 0], { sh: [0.7, 0.7, 1, 1] }); m.quad('plaster', [s * W, 0.95, 0], [s * W, 0.95, -U], [s * W, H, -U], [s * W, H, 0], { sh: [1, 1, 0.8, 0.8] }); m.box('wood', s * (W - 0.02), 0.97, -U / 2, 0.04, 0.07, U, { sh: 1.5 }); for (const z of [-1.75, -5.25]) dormDoor(m, s * W, z - (s > 0 ? 0.9 : 0), -s * Math.PI / 2); } tube(m, 0, H - 0.075, -U / 2);
-  const unit = G.mesh(m); const row = Array.from({ length: 6 }, () => ({ ...unit })); const e = mesh(); across(e, 0, W, H, { w: DW, h: DH, low: ['wood', 0.95] }); doorway(e, 0, 0, 0, { w: DW, h: DH }); const wall = G.mesh(e); const fr = mesh(); const [w, h] = [DW * k, DH * k]; across(fr, -0.06, W, H, { w, h, low: ['wood', 0.95] }); doorway(fr, 0, -0.06, Math.PI, { w, h }); lining(fr, w, h);
+  // As many of them as she could see before it gets too dark, in front of her and behind her.
+  const unit = G.mesh(m); const [AHEAD, BACK] = [5, 9]; const row = Array.from({ length: AHEAD + BACK }, () => ({ ...unit })); const e = mesh(); across(e, 0, W, H, { w: DW, h: DH, low: ['wood', 0.95] }); doorway(e, 0, 0, 0, { w: DW, h: DH }); const wall = G.mesh(e); const fr = mesh(); const [w, h] = [DW * k, DH * k]; across(fr, -0.06, W, H, { w, h, low: ['wood', 0.95] }); doorway(fr, 0, -0.06, Math.PI, { w, h }); lining(fr, w, h);
   const at = { x: 0, z: -19, ry: 0 }; const ports = { in: { x: 0, z: 0, ry: Math.PI, w, h }, out: { x: 0, z: -19, ry: 0, w: DW, h: DH, door: { k: 0, open: false } } }; const post = jambs(0, W, DW);
-  const lights = [0, 1, 2].map(() => ({ x: 0, y: H - 0.25, z: 0, i: 1.6, tube: true })); const lamp = { x: 0, y: 2.2, z: 0, i: 0.8, k: 0.6 };
+  const lights = [0, 1, 2, 3, 4].map(() => ({ x: 0, y: H - 0.25, z: 0, i: 1.6, far: 13, tube: true })); const lamp = { x: 0, y: 2.2, z: 0, i: 0.8, k: 0.6 };
   const S = { items: [leaf(G, ports.in, { x: 0, z: 0, ry: 0 }, { k }), leaf(G, ports.out, at), G.mesh(fr), wall, ...row], ports, walls: [side(-W - 0.1, 0, -400), side(W + 0.1, 0, -400), ...jambs(-0.03, W, w), ...post], lights: [...lights, lamp], env: { ...INDOORS }, sound: 'floor', hand: 0.1, t0: 0,
     fresh() { S.end = -19; S.gap = 19; S.t0 = 0; }, eye: (x, z) => 1.1 + 0.4 * ease((-z - 0.3) / 1.1),
-    put(cam) { at.z = ports.out.z = S.end; wall.m = mat4.at(0, 0, S.end); for (const p of post) p.z = S.end - 0.03; lamp.z = S.end + 0.9; const i0 = Math.max(0, Math.floor(-cam.z / U) - 1); row.forEach((it, i) => { it.m = mat4.at(0, 0, -(i0 + i) * U); it.cut = S.end; it.on = -(i0 + i) * U > S.end; }); lights.forEach((l, i) => { l.z = -(Math.max(0, Math.floor(-cam.z / U + 0.5) - 1) + i) * U - U / 2; l.i = l.z > S.end + 0.4 ? 1.6 : 0; }); },
+    put(cam) { at.z = ports.out.z = S.end; wall.m = mat4.at(0, 0, S.end); for (const p of post) p.z = S.end - 0.03; lamp.z = S.end + 0.9; const i0 = Math.max(0, Math.floor(-cam.z / U) - BACK); row.forEach((it, i) => { it.m = mat4.at(0, 0, -(i0 + i) * U); it.cut = S.end; it.on = -(i0 + i) * U > S.end; }); const c = Math.floor(-cam.z / U); lights.forEach((l, i) => { const n = c - 2 + i; l.z = -(n + 0.5) * U; l.i = n >= 0 && l.z > S.end + 0.4 ? 1.6 : 0; }); },
     // It keeps as far off as it was when she last looked at it.
     step(E, dt) {
       const { cam } = E; const was = S.end; const near = cam.z - S.end; const seen = !behind(E, 0, S.end, -0.12) && Math.abs(cam.pitch) < 0.85; if (near < 2.7 || E.cur.ports.out.door.open) return S.put(cam);
-      if (seen) { if (near < S.gap) S.end = cam.z - S.gap; S.t0 += dt; } else S.gap = Math.min(S.gap, near); if (S.t0 > 14) E.W.say('It doesn’t come any closer when I’m looking at it.'); S.put(cam); if (S.end !== was) E.rewall();
+      if (seen) { if (near < S.gap) S.end = cam.z - S.gap; S.t0 += dt; } else S.gap = Math.min(S.gap, near); if (S.t0 > 26) E.W.say('It doesn’t come any closer when I’m looking at it.'); S.put(cam); if (S.end !== was) E.rewall();
     } }; S.fresh(); S.put({ z: 0 }); return S;
 }
 
@@ -97,8 +100,8 @@ export function flight(G, { up = false, mouth = null, end = 'turn' } = {}) {
   items.push(G.mesh(m)); return { items, ports, walls, lights: [{ x: lx, y: d + 1.9, z: z2 + 0.4, i: 1.25, k: 0.35 }], env: { ...INDOORS }, sound: 'tile', ground: (x, z) => g(z), hand: 0.12 };
 }
 
-export function twin(G) {
-  const m = mesh(); const [W, H, N] = [1.05, 2.5, -17]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95] }); const X = W + 0.14; const X2 = X + 2.1; const mid = (X + X2) / 2; const win = [0, 1, 2, 3, 4].map((i) => -2.7 - i * 2.75); const hw = 0.9; const [y0, y1] = [0.98, 2.12];
+export function twin(G, o = {}) {
+  const m = mesh(); const [W, H, N] = [1.05, 2.5, -17]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95], ...o }); const X = W + 0.14; const X2 = X + 2.1; const mid = (X + X2) / 2; const win = [0, 1, 2, 3, 4].map((i) => -2.7 - i * 2.75); const hw = 0.9; const [y0, y1] = [0.98, 2.12];
   const floor = (a, b, u, v) => { m.quad('lino', [a, 0, u], [b, 0, u], [b, 0, v], [a, 0, v]); m.quad('plaster', [a, H, v], [b, H, v], [b, H, u], [a, H, u], { sh: 0.75 }); }; floor(-W, W, 0, N); floor(X, X2, 3, N - 3);
   const strip = (x, u, v, a, b, mat = 'plaster') => m.quad(mat, [x, a, u], [x, a, v], [x, b, v], [x, b, u], { sh: mat === 'wood' ? [0.7, 0.7, 1, 1] : 0.95 }); strip(-W, 0, N, 0, 0.95, 'wood'); strip(-W, 0, N, 0.95, H); strip(X2, 3, N - 3, 0, 0.95, 'wood'); strip(X2, 3, N - 3, 0.95, H);
   // The wall with the windows in it, from both sides.
@@ -110,12 +113,12 @@ export function twin(G) {
     step(E) {
       const { cam } = E; if (S.on === 0) { them.z = Math.min(1, cam.z - 2.5); hush(cam.z < -1.2 && cam.z > -14 ? 4.2 : 99, 9, 2.6); if (cam.z < -14.6 && behind(E, X, win[4], 0.1)) { S.on = 1; if (gentle()) them.it.on = false; else { them.x = -0.02; them.z = -4.4; } } return; }
       // Then there's only one corridor, and they're in it.
-      const d = them.it.on ? dist(cam, them.x, them.z) : 99; hush(d, 11, 3); if (d < 7.5) { S.on = 2; E.d.dark = 0.7; them.it.on = false; snd.play('switch', { v: 0.8 }); }
+      const d = them.it.on ? dist(cam, them.x, them.z) : 99; hush(d, 11, 3); if (d < 7.5) { S.on = 2; E.d.dark = 0.7; them.it.on = false; snd.play('clunk', { v: 0.8 }); }
     } }; S.fresh(); return S;
 }
 
-export function sheets(G) {
-  const m = mesh(); const [W, H, N] = [3.1, 2.7, -9.8]; const E0 = ends(G, m, N, W, H); m.quad('floor', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.6 }); for (const s of [-1, 1]) m.quad('plaster', [s * W, 0, 0], [s * W, 0, N], [s * W, H, N], [s * W, H, 0], { sh: 0.85 });
+export function sheets(G, o = {}) {
+  const m = mesh(); const [W, H, N] = [3.1, 2.7, -9.8]; const E0 = ends(G, m, N, W, H, o); m.quad('floor', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.6 }); for (const s of [-1, 1]) m.quad('plaster', [s * W, 0, 0], [s * W, 0, N], [s * W, H, N], [s * W, H, 0], { sh: 0.85 });
   const walls = [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)]; const rows = [-1.75, -3.35, -4.95, -6.55, -8.15]; rows.forEach((z, r) => {
     const right = r % 2 === 0; const [a, b] = right ? [-W, W - 1.35] : [-W + 1.35, W]; m.tube('white', 0, 2.06, z, 0.006, 2 * W, { axis: 'x', seg: 4, sh: 0.7 }); const n = 3; const w = (b - a) / n;
     // Three on each line, and they don't hang straight.
@@ -138,8 +141,8 @@ export function vast(G) {
   return { items, ports, walls, lights: [{ x: ox, y: 2.4, z: N + 0.9, i: 5.5, k: 0.1, far: 90 }], env: { amb: 0.028, fogK: 0.022, fogC: 0.022, fogS: 0.02, snow: 0 }, sound: 'tile', hand: 0.5 };
 }
 
-export function chairs(G) {
-  const m = mesh(); const [W, H, N] = [3.7, 2.7, -9.4]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95] }); m.quad('floor', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.7 });
+export function chairs(G, o = {}) {
+  const m = mesh(); const [W, H, N] = [3.7, 2.7, -9.4]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95], ...o }); m.quad('floor', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.7 });
   for (const s of [-1, 1]) { m.quad('wood', [s * W, 0, 0], [s * W, 0, N], [s * W, 0.95, N], [s * W, 0.95, 0], { sh: [0.7, 0.7, 1, 1] }); m.quad('plaster', [s * W, 0.95, 0], [s * W, 0.95, N], [s * W, H, N], [s * W, H, 0], { sh: 0.9 }); m.box('wood', s * (W - 0.02), 0.97, N / 2, 0.04, 0.07, -N, { sh: 1.5 }); }
   const c = mesh(); chair(c, 0, 0, 0, 0, 1, 'wood', 1.3); const one = G.mesh(c); const all = []; for (let r = 0; r < 5; r++) for (const x of [-3, -2.15, -1.3, 1.3, 2.15, 3]) all.push({ x, z: -1.9 - r * 1.25, ry: 0, it: { ...one } });
   const put = (q) => { q.it.m = mat4.at(q.x, 0, q.z, q.ry); }; const lights = [[0, -2.4], [0, -7]].map(([x, z]) => { tube(m, x, H - 0.075, z); return { x, y: H - 0.3, z, i: 1.7, tube: true }; });
@@ -170,5 +173,18 @@ export function lamps(G, { n = 10, gap = 4.6 } = {}) {
   const at = Array.from({ length: n }, (_, i) => -(i + 0.5) * gap); const glow = at.map((z) => ({ ...o0, m: mat4.at(0, 0, z), on: false })); items.push(...at.map((z) => ({ ...b0, m: mat4.at(0, 0, z) })), ...glow); const lights = at.map((z) => ({ x: 0, y: 2.25, z, i: 0, tube: true, far: 30 }));
   const S = { items, walls, ports, env: { ...env }, sound, lights, hand: 0.08, fresh() { S.back = 0; lights.forEach((l, i) => { l.i = i ? 0 : 1.7; glow[i].on = !i; }); }, step(E) {
     const { cam } = E; const mine = Math.min(n - 1, Math.max(0, Math.round(-cam.z / gap - 0.5 + 0.12))); S.back = Math.max(S.back, -cam.z); const theirs = S.back > gap * 4.4 && !gentle() ? Math.min(mine - 3, Math.round(S.back / gap - 0.5) - 3) : -1;
-    lights.forEach((l, i) => { const want = i === mine || i === theirs || i === n - 1; if (want === glow[i].on) return; glow[i].on = want; l.i = want ? 1.7 : 0; snd.play('switch', { v: i === mine ? 0.35 : 0.2, rate: 0.8, pan: panOf(bearing(cam, 0, l.z)), far: i !== mine }); }); } }; S.fresh(); return S;
+    lights.forEach((l, i) => { const want = i === mine || i === theirs || i === n - 1; if (want === glow[i].on) return; glow[i].on = want; l.i = want ? 1.7 : 0; snd.play('clunk', { v: i === mine ? 0.5 : 0.35, rate: 1.15, pan: panOf(bearing(cam, 0, l.z)), far: i !== mine }); }); } }; S.fresh(); return S;
 }
+
+export function rattle(G, o = {}) {
+  const m = mesh(); const [W, H, N] = [1.05, 2.5, -15.6]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95], ...o }); const items = [...E0.leaves]; m.quad('lino', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N]); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.75 }); for (const s of [-1, 1]) { m.quad('wood', [s * W, 0, 0], [s * W, 0, N], [s * W, 0.95, N], [s * W, 0.95, 0], { sh: [0.7, 0.7, 1, 1] }); m.quad('plaster', [s * W, 0.95, 0], [s * W, 0.95, N], [s * W, H, N], [s * W, H, 0], { sh: [1, 1, 0.8, 0.8] }); }
+  // They're side by side the whole way, with no wall in between.
+  const q = mesh(); lever(q, spot(0, 0, 0), { back: false }); const one = G.mesh(q); const all = []; for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const z = -0.72 - i * 1.07 - (s > 0 ? 0.05 : 0); const ry = -s * Math.PI / 2; dormDoor(m, s * W, z, ry, { handle: false }); const p = spot(s * W, 0, z, ry)(0.86 / 2 - 0.085, 1.0, 0.0215); const it = { ...one }; items.push(it); all.push({ it, s, z: p[2], pin: mat4.at(p[0], p[1], p[2], ry), t: -1, last: 9 }); }
+  const lights = [-2.6, -7.8, -13].map((z, i) => { tube(m, 0, H - 0.075, z, { on: i !== 1 }); return { x: 0, y: H - 0.25, z, i: i === 1 ? 0 : 1.5, tube: true }; }); items.push(G.mesh(m)); const put = (h, k) => { h.it.m = mat4.mul(h.pin, mat4.at(0, 0, 0, 0, 0, k * 0.68)); };
+  const S = { items, ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)], lights, env: { ...INDOORS }, sound: 'floor', hand: 0.18, fresh() { S.deep = 0; S.say = 0; for (const h of all) { h.t = -1; h.last = 9; put(h, 0); } },
+    // One behind her, and then the ones that she's next to, and then every one of them. It stops when she's got to the end.
+    step(E, dt) { const { cam } = E; S.deep = Math.max(S.deep, -cam.z); S.say -= dt; const far = S.deep / -N; const done = S.deep > -N - 1.7;
+      for (const h of all) { h.last += dt; const d = h.z - cam.z; if (h.t < 0 && !done && h.last > 0.5) { const go = far < 0.3 ? S.deep > 2.6 && h.s < 0 && d > 1.6 && d < 2.6 && h.last > 8 : far < 0.62 ? Math.abs(d) < 0.55 && h.last > 2.4 : Math.random() < dt * 2.1; if (go) { h.t = 0; if (S.say <= 0) { S.say = far < 0.62 ? 0.25 : 0.42; snd.play('rattle', { v: clampV(gentle() ? 0.3 : 0.85, Math.abs(d)), take: 1 + (Math.random() * 2 | 0), rate: 0.92 + Math.random() * 0.16, pan: panOf(bearing(cam, h.s * 1.05, h.z)) }); } } }
+        if (h.t >= 0) { h.t += dt; const t = h.t; if (t > 0.86 || done) { h.t = -1; h.last = 0; put(h, 0); } else put(h, 0.8 * Math.abs(Math.sin(t * 11))); } } } }; S.fresh(); return S;
+}
+const clampV = (v, d) => v / (1 + d * 0.16);

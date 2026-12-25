@@ -16,7 +16,7 @@ import { sfx } from '../sfx.js';
 
 const gentle = () => document.body.classList.contains('gentle');
 const LOUD = new Set(['glitch', 'slam', 'blare']);
-const LOOPS = new Set(['engine', 'wind', 'blaze', 'dial', 'line']);
+const LOOPS = new Set(['engine', 'wind', 'blaze']);
 
 // A small seeded noise source, so a sound is the same sound every time.
 const noise = (seed) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2147483648 - 1; }; };
@@ -35,7 +35,6 @@ const MAKE = {
   snow: [0.32, (sr) => { const r = noise(5); const l = lp(sr); const g = hp(sr); let hold = 0; return (t, i) => { if (i % 5 === 0) hold = r(); const e = Math.min(1, t / 0.03) * Math.exp(-Math.max(0, t - 0.05) / 0.07); const grit = Math.abs(hold) > 0.55 ? hold : hold * 0.2; return g(l(grit, 3400), 420) * e * 1.5 * (0.6 + 0.4 * Math.sin(TAU * (34 + t * 60) * t)); }; }],
   // The pump handle, until the real one's loaded: iron coming down on iron, twice, and the rod dragging in between.
   pump: [1.6, (sr) => { const r = noise(8); const l = lp(sr); const g = hp(sr); const hit = (t, at, k) => (t < at ? 0 : ring(t - at, [[118 * k, 0.06, 0.8], [331 * k, 0.05, 0.5], [747 * k, 0.03, 0.3], [1610 * k, 0.012, 0.2]]) + l(r(), 2400) * Math.exp(-(t - at) / 0.006)); return (t) => hit(t, 0.02, 1) + hit(t, 0.78, 0.86) * 0.9 + g(l(r(), 1500), 300) * 0.22 * (Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.1) / 0.6))) + Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.86) / 0.6)))) * (0.7 + 0.3 * Math.sin(TAU * 13 * t)); }],
-  drip: [0.22, () => (t) => Math.sin(TAU * (900 + 1500 * t) * t) * Math.exp(-t / 0.03) * 0.6],
   shutter: [0.42, (sr) => { const r = noise(9); const g = hp(sr); const c = (t, at) => (t < at ? 0 : g(r(), 1400) * Math.exp(-(t - at) / 0.009)); return (t) => c(t, 0) + c(t, 0.06) * 0.7 + (t > 0.12 && t < 0.36 ? Math.sin(TAU * (210 + 40 * Math.sin(t * 90)) * t) * 0.16 : 0); }],
   // A cassette going in, and the heads coming up to it.
   tapeIn: [0.95, (sr) => { const r = noise(10); const l = lp(sr); const hit = (t, at, f) => (t < at ? 0 : ring(t - at, [[f, 0.03, 0.7], [f * 2.3, 0.012, 0.4]]) + l(r(), 3000) * Math.exp(-(t - at) / 0.008)); return (t) => hit(t, 0, 140) + hit(t, 0.28, 95) * 0.9 + (t > 0.4 ? Math.sin(TAU * (90 + 130 * (t - 0.4)) * t) * 0.09 * Math.min(1, (0.95 - t) * 4) : 0); }],
@@ -59,14 +58,10 @@ const MAKE = {
   heart: [0.9, () => (t) => Math.sin(TAU * 46 * t) * Math.exp(-t / 0.07) * 1.1 + (t > 0.24 ? Math.sin(TAU * 41 * (t - 0.24)) * Math.exp(-(t - 0.24) / 0.09) * 0.8 : 0)],
   // One breath in, through a cold nose.
   gasp: [0.8, (sr) => { const r = noise(23); const l = lp(sr); const g = hp(sr); return (t, i, n) => { const x = i / n; return g(l(r(), 900 + 2400 * x), 500) * Math.sin(Math.PI * x) ** 1.4 * (0.8 + 0.2 * Math.sin(TAU * 9 * t)) * 0.8; }; }],
-  // A payphone's bell: two gongs and a hammer between them. One ring of it.
-  bells: [1.5, () => { return (t) => { let v = 0; const hits = Math.min(24, Math.floor(t * 24) + 1); for (let i = Math.max(0, hits - 7); i < hits; i++) { const q = t - i / 24; v += ring(q, i % 2 ? [[1318, 0.16, 0.2], [2790, 0.07, 0.12], [4310, 0.03, 0.06]] : [[1108, 0.18, 0.2], [2410, 0.08, 0.12], [3890, 0.03, 0.06]]); } return Math.tanh(v * 0.9) * 0.8 * (t > 1 ? Math.exp(-(t - 1) / 0.13) : 1); }; }],
-  // Loops. A telephone line with a long way to go; a truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
-  // (wind that swells sounds like the sea); a fire as big as a building; and a telephone nobody's put back.
+  // Loops. A truck with its engine left on, a good way off; a lamp's flame; wind over snow, which keeps still
+  // (wind that swells sounds like the sea); and a fire as big as a building.
   wind: [6, (sr) => { const r = noise(24); const a = lp(sr); const b = hp(sr); const c = lp(sr); return (t) => { const f = 620 + 60 * Math.sin(TAU * t / 6) + 35 * Math.sin(TAU * t / 2 + 1); const x = r(); return b(a(x, f), f * 0.82) * 1.5 + c(x, 120) * 0.5; }; }],
   blaze: [4, (sr) => { const r = noise(25); const l = lp(sr); const g = hp(sr); let pop = 0; return () => { const x = r(); if (r() > 0.9994) pop = 1; pop *= 0.9975; return l(x, 210) * 2.2 + g(r() * pop, 700) * 0.7; }; }],
-  line: [3, (sr) => { const r = noise(28); const l = lp(sr); const g = hp(sr); let pop = 0; return (t) => { const x = r(); if (r() > 0.9997) pop = 1; pop *= 0.98; return g(l(x * (0.5 + pop), 2600), 420) * 0.8 + 0.05 * Math.sin(TAU * 50 * t); }; }],
-  dial: [1, () => (t) => (Math.sin(TAU * 400 * t) * 0.5 + Math.sin(TAU * 800 * t) * 0.06) * 0.5],
   engine: [2, (sr) => { const r = noise(15); const l = lp(sr); return (t) => { const c = (t * 11) % 1; return l(Math.exp(-c * 5) * (0.8 + 0.2 * Math.sin(TAU * 1.5 * t)) * (0.5 + 0.5 * r()) + 0.35 * Math.sin(TAU * 44 * t) + 0.2 * Math.sin(TAU * 66 * t), 210) * 1.6; }; }],
   flame: [2, (sr) => { const r = noise(16); const g = hp(sr); let pop = 0; return (t, i, n) => { if (r() > 0.99965) pop = 0.9; pop *= 0.9965; return g(r() * pop, 500) * Math.min(1, i / 800, (n - i) / 800); }; }],
 };
@@ -119,6 +114,41 @@ const RECORDED = {
   handle: { file: 'house', v: 0.8, takes: [[28.61, 0.97], [29.7, 0.87], [30.69, 1.05]] },
   open: { file: 'house', v: 0.7, takes: [[31.86, 1.5], [33.48, 1.6], [35.2, 1.15]] },
   eggs: { v: 0.7, takes: [[0, 16]] },
+  // The eleventh night (doors.js). A sliding door in a school, a door shutting at the other end of a hallway, a handle that won't go any
+  // further, a chair, a ball, a piano, the bell between lessons (all of it, and the start of it), taps, breakers, a tube that's going, a telephone,
+  // a curtain, a swing, a wire fence, a tin locker, a book, somebody on the floor above, ice, a window, and what comes through one of the doors.
+  // loop: where it goes around, for the ones that do.
+  panel: { file: 'hall', v: 0.8, takes: [[0, 1.95], [2.07, 1.9], [4.09, 2.05], [6.26, 1.85], [8.23, 2.15], [10.5, 2.15]] },
+  shut: { file: 'hall', v: 0.8, takes: [[12.77, 2.7], [15.59, 2.5], [18.21, 2.1]] },
+  rattle: { file: 'hall', v: 0.75, takes: [[20.43, 1.35], [21.9, 1.05], [25.04, 1.35]] },
+  scrape: { file: 'hall', v: 0.8, takes: [[26.51, 2.35], [28.98, 2.15], [31.25, 2.1]] },
+  ball: { file: 'hall', v: 0.9, takes: [[33.47, 6.634], [40.224, 2.02]] },
+  piano: { file: 'hall', v: 0.8, takes: [[42.364, 12.4], [54.884, 10.834]] },
+  chime: { file: 'hall', v: 0.8, takes: [[65.838, 8.912], [74.87, 5.133]] },
+  tap: { file: 'hall', v: 0.8, takes: [[80.122, 5.4]], loop: [80.222, 85.422] },
+  tapoff: { file: 'hall', v: 0.7, takes: [[85.642, 1.35]] },
+  drip: { file: 'hall', v: 0.8, takes: [[87.112, 1.72], [88.952, 1.72], [90.792, 1.72], [92.632, 1.72], [94.472, 1.72], [96.312, 1.72], [98.152, 1.72]] },
+  clunk: { file: 'hall', v: 0.85, takes: [[99.992, 2.2], [102.312, 1.7], [104.132, 1.69]] },
+  flicker: { file: 'hall', v: 0.7, takes: [[105.942, 1.4], [107.462, 1.9], [109.482, 1.75], [111.352, 1.8], [113.272, 2.2]] },
+  bells: { file: 'hall', v: 0.75, takes: [[115.592, 4.0], [119.712, 4.0], [123.832, 4.0]] },
+  handset: { file: 'hall', v: 0.85, takes: [[127.952, 0.75], [128.822, 0.6]] },
+  dial: { file: 'hall', v: 0.7, takes: [[129.542, 3.2]], loop: [129.742, 132.542] },
+  curtain: { file: 'hall', v: 0.8, takes: [[132.862, 2.9], [135.882, 1.45], [137.452, 1.5]] },
+  swing: { file: 'hall', v: 0.7, takes: [[139.072, 1.05], [140.242, 1.05], [141.412, 1.05], [142.582, 1.05]] },
+  fence: { file: 'hall', v: 0.8, takes: [[143.752, 1.4], [145.272, 3.9]] },
+  locker: { file: 'hall', v: 0.8, takes: [[149.292, 1.7], [151.112, 1.75], [152.982, 1.9], [155.002, 1.5]] },
+  book: { file: 'hall', v: 0.85, takes: [[156.622, 1.6], [158.342, 2.2]] },
+  above: { file: 'hall', v: 0.8, takes: [[160.662, 3.9], [164.682, 3.7], [168.502, 4.1], [172.722, 3.4]] },
+  thump: { file: 'hall', v: 0.85, takes: [[176.242, 1.6], [177.962, 1.65]] },
+  frozen: { file: 'hall', v: 0.8, takes: [[179.732, 1.45], [181.302, 2.4], [183.822, 2.05], [185.992, 1.9]] },
+  glass: { file: 'hall', v: 0.85, takes: [[188.012, 1.94], [190.072, 1.51]] },
+  burst: { file: 'hall', v: 1.5, takes: [[191.702, 1.948]] },
+  line: { v: 0.8, takes: [[0.12, 8]], loop: [0.12, 8.12] }, // a telephone with nobody talking on it
+  // Beds, and they're recordings, too: a lamp, a building with nobody in it, a wind that's getting in somewhere, and a wind.
+  hum: { v: 0.8, takes: [[0.12, 16]], loop: [0.12, 16.12] },
+  empty: { v: 0.9, takes: [[0.12, 30]], loop: [0.12, 30.12] },
+  inside: { v: 0.9, takes: [[0.12, 34]], loop: [0.12, 34.12] },
+  gale: { v: 0.9, takes: [[0.12, 32]], loop: [0.12, 32.12] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {
@@ -156,7 +186,7 @@ export const snd = {
       // Never the same one twice in a row.
       if (R?.buf) {
         let k = Math.floor(Math.random() * R.takes.length); if (k === R.last) k = (k + 1) % R.takes.length; R.last = k;
-        s.buffer = R.buf; const { g } = chain(out, { ...opts, v: (opts.v ?? 1) * R.v }); s.connect(g); s.start(out.ctx.currentTime + (opts.at || 0), ...R.takes[opts.take ?? k]);
+        s.buffer = R.buf; const { g } = chain(out, { ...opts, v: (opts.v ?? 1) * R.v }); s.connect(g); const [from, long] = R.takes[opts.take ?? k]; const skip = opts.skip || 0; s.start(out.ctx.currentTime + (opts.at || 0), from + skip, long - skip);
         return fader(out, s, g);
       }
       if (R) load(name);
@@ -183,10 +213,10 @@ export const snd = {
     // A recording that isn't loaded yet starts when it is, unless it's been told to stop by then.
     if (R && !R.buf) { let real = null; let off = false; let last = null; load(name)?.then(() => { if (R.buf && !off) { real = snd.loop(name, opts); if (last) real.set(last); } }); return { set(o) { last = { ...last, ...o }; real?.set(o); }, stop(secs) { off = true; real?.stop(secs); } }; }
     const { ctx } = out;
-    const s = ctx.createBufferSource(); s.buffer = R ? R.buf : buffer(ctx, name); s.loop = true;
+    const s = ctx.createBufferSource(); s.buffer = R ? R.buf : buffer(ctx, name); s.loop = true; if (R?.loop) [s.loopStart, s.loopEnd] = R.loop;
     const c = chain(out, { ...opts, v: 0.0001 });
     c.g.gain.setTargetAtTime((opts.v ?? 1) * 0.4, ctx.currentTime, 0.4);
-    s.connect(c.g); s.start();
+    s.connect(c.g); if (R?.loop) s.start(0, R.loop[0]); else s.start();
     let on = true;
     return {
       set({ v, pan, rate }) { if (!on) return; const t = ctx.currentTime; if (v != null) c.g.gain.setTargetAtTime(Math.max(0.0001, v * 0.4), t, 0.12); if (pan != null && c.p) c.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), t, 0.08); if (rate != null) s.playbackRate.setTargetAtTime(rate, t, 0.2); },

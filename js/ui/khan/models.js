@@ -2,13 +2,13 @@
 // mesh at x, y, z (its bottom, or what it hangs from), turned by ry. Lengths are meters.
 //
 //   boot shoe glove        what people leave behind        pillow mattress                      beds
-//   coat bag               on a hook                       payphone cord                        in the corridor
+//   coat bag               on a hook                       limb cord                            what the rest are made of
 //   clockFace(G, …)        a round clock with real hands: { items, set(hours, minutes) }
 import { mat4 } from './gl.js';
 
 const TAU = Math.PI * 2;
-const at = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => { const m = mat4.at(x, y, z, ry, rx, rz, s); return (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], m[1] * a + m[5] * b + m[9] * c + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]]; };
-const ring = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * TAU));
+export const at = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => { const m = mat4.at(x, y, z, ry, rx, rz, s); return (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], m[1] * a + m[5] * b + m[9] * c + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]]; };
+export const ring = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * TAU));
 const pw = (v, e) => Math.sign(v) * Math.abs(v) ** e;
 // A hump lying along z: flat underneath, `w` to each side of x0, `h` high.
 const hump = (P, z, w, h, y = 0, { x0 = 0, n = 16, e = 0.75 } = {}) => ring(n, (t) => P(x0 + w * pw(Math.cos(t), e), y + (Math.sin(t) > 0 ? h * pw(Math.sin(t), e) : -0.003), z));
@@ -84,22 +84,6 @@ export function bag(m, x, y, z, ry, { sh = 0.9 } = {}) {
   const P = at(x, y, z, ry); m.pad('leather', ...P(0, -0.5, 0.062), 0.3, 0.26, 0.1, { ry, r: 0.022, sh }); m.pad('leather', ...P(0, -0.46, 0.1), 0.312, 0.19, 0.05, { ry, r: 0.018, sh: sh * 1.3 });
   for (const s of [-0.085, 0.085]) { m.pad('leather', ...P(s, -0.52, 0.127), 0.022, 0.15, 0.01, { ry, r: 0.004, sh: sh * 0.7 }); m.pad('iron', ...P(s, -0.565, 0.133), 0.03, 0.024, 0.008, { ry, r: 0.003, sh: 4 }); }
   for (const s of [-1, 1]) cord(m, 'leather', [[s * 0.004, 0, 0.04], [s * 0.04, -0.1, 0.045], [s * 0.1, -0.24, 0.05], [s * 0.142, -0.4, 0.056]].map((p) => P(...p)), 0.009, { sh: sh * 0.8, n: 6 });
-}
-
-// ───────────────────────── a payphone ─────────────────────────
-// x, z: the wall it's on, and the middle of it is at 1.36. off: the handset's hanging down on its cord.
-export function payphone(m, x, z, ry, { off = false } = {}) {
-  const P = at(x, 1.36, z, ry); const b = (mat, a, y, c, w, hh, d, o = {}) => m.pad(mat, ...P(a, y, c), w, hh, d, { ry, r: 0.012, ...o });
-  b('enamel', 0, 0, 0.075, 0.3, 0.44, 0.15, { sh: 1, r: 0.028 }); b('iron', 0.045, 0.135, 0.152, 0.17, 0.1, 0.014, { sh: 1.4 }); m.box('dark', ...P(0.045, 0.14, 0.1605), 0.13, 0.05, 0.002, { ry, sh: 9, faces: 's' });
-  for (let i = 0; i < 12; i++) b('white', -0.0 + (i % 3) * 0.045, 0.045 - Math.floor(i / 3) * 0.04, 0.155, 0.032, 0.026, 0.014, { sh: 0.85, r: 0.005 });
-  b('iron', 0.075, -0.155, 0.15, 0.09, 0.06, 0.012, { sh: 1.5 }); m.box('black', ...P(0.075, -0.155, 0.157), 0.062, 0.036, 0.003, { ry, faces: 's' }); b('iron', -0.02, 0.2, 0.15, 0.05, 0.012, 0.012, { sh: 4, r: 0.004 });
-  // The hook, and whatever's on it.
-  for (const y of [0.1, -0.1]) b('iron', -0.1, y - 0.02, 0.16, 0.04, 0.014, 0.05, { sh: 2.4, r: 0.005 });
-  const handset = (Q) => { limb(m, 'dark', Q(0, 0.075, 0.03), Q(0, -0.075, 0.03), 0.015, 0.015, { n: 10, sh: 9 }); for (const s of [-1, 1]) m.loft('dark', [[-0.006, 0.6], [-0.004, 0.95], [0.012, 1], [0.028, 0.72]].map(([c, q]) => ring(14, (t) => Q(0.029 * q * Math.cos(t), s * 0.092 + 0.029 * q * Math.sin(t), c))), { sh: 10, ends: '01' }); };
-  const from = P(-0.1, -0.215, 0.09);
-  if (off) { const y = -0.78; const Q = at(...P(-0.09, y, 0.085), ry + 0.7, 0, 0.12); handset(Q); const end = Q(0, -0.12, 0.01); const pts = Array.from({ length: 25 }, (_, i) => { const t = i / 24; const s = t * t * (3 - 2 * t); const w = 0.006 * Math.sin(i * 2.6); return [from[0] + (end[0] - from[0]) * s + w, from[1] + (end[1] - 0.16 * Math.sin(Math.PI * t) - from[1]) * t, from[2] + (end[2] - from[2]) * s + 0.006 * Math.cos(i * 2.6)]; }); cord(m, 'dark', pts, 0.0055, { sh: 7 }); } else { handset(at(...P(-0.1, 0, 0.165), ry)); const pts = Array.from({ length: 21 }, (_, i) => { const t = i / 20; const q = P(-0.1 + 0.02 * Math.sin(i * 2.4) * 0.3, -0.12 - 0.2 * Math.sin(Math.PI * t) - 0.09 * t, 0.17 - 0.08 * t); return q; }); cord(m, 'dark', pts, 0.0055, { sh: 7 }); }
-  // A shelf under it, with a telephone book.
-  b('wood', 0, -0.3, 0.1, 0.36, 0.022, 0.2, { sh: 1.8, r: 0.006 }); for (const s of [-1, 1]) b('wood', s * 0.13, -0.345, 0.06, 0.02, 0.07, 0.11, { sh: 1.2, r: 0.004 }); b('paper', 0.07, -0.265, 0.105, 0.15, 0.045, 0.16, { sh: 0.8, r: 0.004 });
 }
 
 // ───────────────────────── a clock ─────────────────────────

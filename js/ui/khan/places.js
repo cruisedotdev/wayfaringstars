@@ -10,7 +10,8 @@
 //
 // Nothing in here has writing on it: letters don't survive being turned into dots. Lengths are meters. −z is north, +x is east. What's in the village follows docs/khan/FACTS.md.
 import { Mesh, mat4 } from './gl.js';
-import { boot, shoe, pair, glove, pillow, mattress, coat, bag, payphone, clockFace, limb } from './models.js';
+import { boot, shoe, pair, glove, pillow, mattress, coat, bag, clockFace, limb, at } from './models.js';
+import { payphone, lever, keyplate } from './fixtures.js';
 
 // ───────────────────────── materials ─────────────────────────
 const h2 = (x, y, s) => { let n = (x * 374761393 + y * 668265263 + s * 974711) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -65,6 +66,14 @@ const RECIPES = {
   turf: { m: 2.4, size: 512, bump: 0.8, f: (u, v) => 0.3 + (fb(u, v, 6, 6, 115, 3) - 0.5) * 0.18 + (fb(u, v, 90, 34, 116, 2) - 0.5) * 0.5 - 0.16 * st(0.62, 0.75, fb(u, v, 26, 26, 117, 2)) },
   sand: { m: 3, size: 256, f: (u, v) => 0.4 + (fb(u, v, 5, 5, 118, 3) - 0.5) * 0.14 + (fb(u, v, 80, 80, 119, 2) - 0.5) * 0.22 },
   paper: { size: 64, once: true, f: (u, v) => (u > 0.12 && u < 0.86 && fr(v * 11) < 0.35 && h2(Math.floor(u * 14), Math.floor(v * 11), 97) > 0.2 && v < 0.88 ? 0.28 : 0.86) },
+  // A blackboard that's been wiped more than it's been washed, a fence made of wire (where there isn't any wire you can see through it), the way it
+  // looks out of a window at night, and glass that's been frozen.
+  slate: { m: 3, size: 256, f: (u, v) => 0.075 + 0.16 * st(0.42, 0.75, fb(u, v, 3, 7, 131, 4)) + (fb(u, v, 5, 34, 132, 3) - 0.5) * 0.07 },
+  link: { m: 0.56, wire: true },
+  night: { size: 256, once: true, mode: 1, raw: true, f(u, v) { const top = 0.2 + 0.07 * fb(u, 0.5, 5, 1, 135, 3) + 0.1 * fb(u, 0.5, 34, 1, 136, 3); return v < top ? 0.012 : (0.012 + 0.165 * Math.exp(-(v - top) * 3.4) * (0.7 + 0.6 * fb(u, v, 5, 4, 137, 4))) * (1 - st(0.55, 0.98, v)); } },
+  frost: { m: 0.9, size: 256, f: (u, v) => 0.42 + (fb(u, v, 5, 5, 138, 4) - 0.5) * 0.5 + (Math.abs(fb(u, v, 9, 9, 139, 3) - 0.5) < 0.02 ? 0.2 : 0) },
+  // The backs of books on a shelf: how thick each one is, how tall, and how old.
+  books: { m: 0.9, size: 256, raw: true, f(u, v) { const n = 30; const x = u * n + 0.35 * Math.sin(u * 6.2832 * 3); const i = Math.floor(x); const g = fr(x); const h = h2(((i % n) + n) % n, 1, 141); const tall = 0.72 + 0.26 * h2(((i % n) + n) % n, 2, 142); if (v > tall || g < 0.07) return 0.03; const band = Math.abs(v - 0.62) < 0.02 || Math.abs(v - 0.16) < 0.014 ? 0.13 : 0; return Math.max(0.03, (0.12 + 0.34 * h * h + band) * (g < 0.2 || g > 0.9 ? 0.6 : 1) + (fb(u, v, 20, 20, 143, 2) - 0.5) * 0.1); } },
   white: { size: 4, f: () => 1 }, dark: { size: 4, f: () => 0.03 }, gray: { size: 4, f: () => 0.45 },
   glow: { size: 4, mode: 1, gain: 2.4, f: () => 1 },
   sky: { size: 4, mode: 4, f: () => 0 },
@@ -91,10 +100,16 @@ function mark(name) {
   g.putImageData(im, 0, 0);
   return { canvas: c, once: true };
 }
+// Two wires crossing each other on a slant, over and over.
+function wire() {
+  const N = 128; const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); const im = g.createImageData(N, N); const k = 8;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = (t) => Math.min(fr(t), 1 - fr(t)); const d = Math.min(e((x + y) * k / N), e((x - y + N) * k / N)); const on = d < 0.085; const v = on ? 120 - d * 500 : 90; im.data.set([v, v, v, on ? 255 : 0], (y * N + x) * 4); }
+  g.putImageData(im, 0, 0); return { canvas: c };
+}
 export function textures(name) {
   if (cache.has(name)) return cache.get(name);
   let out;
-  if (['boot', 'bare', 'shade'].includes(name)) out = mark(name);
+  if (['boot', 'bare', 'shade'].includes(name)) out = mark(name); else if (RECIPES[name]?.wire) out = wire();
   else {
     const R = RECIPES[name] || RECIPES.gray; const N = R.size; const data = new Uint8Array(N * N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) data[y * N + x] = Math.max(0, Math.min(255, Math.round(R.f(x / N, y / N) * 255)));
@@ -399,11 +414,12 @@ export function shell(m, x0, x1, z0, z1, H, { wall = 'plaster', floor = 'lino', 
 }
 export const rail = (m, x, y, z, w, d) => m.box('wood', x, y, z, w, 0.07, d, { sh: 1.5 });
 // A dormitory door on a wall. ry: the way it faces.
-export function dormDoor(m, x, z, ry, { w = 0.86, open = 0, leaf = m } = {}) {
+// handle: false, if it's one that's going to move (halls.js).
+export function dormDoor(m, x, z, ry, { w = 0.86, open = 0, leaf = m, handle = true } = {}) {
   const L = frame(x, z, ry); const b = (mat, a, y, c, ww, h, d, { on = m, ...o } = {}) => { const [X, Z] = L(a, c); on.box(mat, X, y, Z, ww, h, d, { ry, ...o }); };
   if (open) b('dark', 0, 1.02, 0.012, w, 2.04, 0.01, { faces: 's' }); else b('door', 0, 1.03, 0.025, w, 2.03, 0.03, { uv: [0, 0, 1, 1], faces: 's', sh: 1.05, on: leaf });
   for (const s of [-1, 1]) b('wood', s * (w / 2 + 0.05), 1.05, 0.035, 0.1, 2.14, 0.07, { sh: 1.6, foot: 0.8 }); b('wood', 0, 2.17, 0.035, w + 0.2, 0.1, 0.08, { sh: 1.6 });
-  if (!open) { b('iron', w / 2 - 0.1, 0.99, 0.045, 0.07, 0.2, 0.01, { sh: 2.2, on: leaf }); b('iron', w / 2 - 0.1, 1.0, 0.09, 0.05, 0.05, 0.08, { sh: 3.4, on: leaf }); }
+  if (!open) { const [X, Z] = L(w / 2 - 0.085, 0.0215); const P = at(X, 1.0, Z, ry); keyplate(leaf, P, { back: false }); if (handle) lever(leaf, P, { back: false }); }
 }
 export const shoes = (m, x, z, ry, sh = 0.5) => pair(m, shoe, x, 0, z, ry, { sh: 0.6 + sh, splay: 0.09 });
 // A television on a trolley with a tape machine under it.
