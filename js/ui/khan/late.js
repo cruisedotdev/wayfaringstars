@@ -109,15 +109,26 @@ function once(rand, big, folds, faces, soft, frights) {
 
   // ── what order they're in ──
   const first = [N('dressing', { mine: true, bag: true }), bit({ first: true, turns: 1 }), N('ramp', { up: true, len: int(11, 13) })]; const last = [N('mouth', { len: 20, through: true }), N('track')]; const s0 = first.reduce((s, n) => s + longOf(n), 0);
-  const fits = (l) => { let s = s0; return l.every((n, i) => {
-    const b = l[i - 1]; const at = s; s += longOf(n); if (n.goes && (at < FEW + 20 || l.slice(0, i).some((q, j) => q.goes && at - l.slice(0, j).reduce((t, v) => t + longOf(v), s0) < APART))) return false; if (n.fright && at < FEW) return false; if ((n.odd === 'room' || n.odd === 'stairs') && at < FEW) return false; if ((n.again || n.low) && at < SOME) return false; if ((n.fold && at < LATE) || (n.face && at < FEW)) return false; if (!b) return !short(n); if (n.kind === b.kind && !(n.low && b.low) && n.o.mouth !== 'on') return false; if (short(n) && short(b) && !(n.low && b.low)) return false; if (n.odd && b.odd && n.odd !== b.odd) return false; if (n.fold && (i > l.length - 2 || (n.kind === 'four' && l.slice(i + 1).some((q) => q.fold)))) return false; if (b.kind === 'ring' && ['rotunda', 'spiral', 'bow'].includes(n.kind)) return false; if ((n.kind === 'concourse' || n.kind === 'tunnel') && i < 3) return false;
-    if (n.again) { const j = l.findIndex((q) => q.kind === n.kind && !q.again); if (j < 0 || j > i - 5) return false; } return true;
-  }); };
+  // Whether n can be the next one. q: what there is so far, and how many times two where something's wrong can still be next to each other, because a short one goes in between them.
+  // after: everything that comes later.
+  const add = (q, n, after) => {
+    const { l } = q; const i = l.length; const b = l[i - 1]; const at = q.s; if (n.goes) { if (at < FEW + 20 || at - q.loud < APART) return false; q.loud = at; } if (n.fright && at < FEW) return false; if ((n.odd === 'room' || n.odd === 'stairs') && at < FEW) return false; if ((n.again || n.low) && at < SOME) return false; if ((n.fold && at < LATE) || (n.face && at < FEW)) return false;
+    if (!b) { if (short(n)) return false; } else {
+      if (n.kind === b.kind && !(n.low && b.low) && n.o.mouth !== 'on') return false; if (short(n) && short(b) && !(n.low && b.low)) return false; if (n.odd && b.odd && n.odd !== b.odd && q.gaps-- <= 0) return false; if (n.fold) { const l = after(); if (!l.length || (n.kind === 'four' && l.some((o) => o.fold))) return false; } if (b.kind === 'ring' && ['rotunda', 'spiral', 'bow'].includes(n.kind)) return false; if ((n.kind === 'concourse' || n.kind === 'tunnel') && i < 3) return false;
+      if (n.again) { const j = l.findIndex((o) => o.kind === n.kind && !o.again); if (j < 0 || j > i - 5) return false; }
+    }
+    l.push(n); q.s += longOf(n); return true;
+  };
+  const fits = (l) => { const q = { l: [], s: s0, loud: -1e9, gaps: 0 }; return l.every((n, i) => add(q, n, () => l.slice(i + 1))); };
   // The big ones are in the second half of it, and the screens that she sees one of them on aren't.
-  const when = ([n]) => (n.fright ? 0.35 + 0.6 * rand() : n.kind === 'four' ? 0.75 + 0.25 * rand() : n.fold ? 0.5 + 0.5 * rand() : n.face ? 0.3 + 0.45 * rand() : n.again || n.low || n.kind === seen ? 0.45 + 0.55 * rand() : seen && n.kind === 'screens' ? 0.15 + 0.4 * rand() : n.odd ? 0.15 + 0.85 * rand() : GLANCE[n.kind] ? 0.25 + 0.75 * rand() : 0.75 * rand());
+  const loud = mix(bag.flat().filter((n) => n.goes));
+  const when = ([n]) => (n.goes ? 0.35 + 0.6 * (loud.indexOf(n) + rand()) / loud.length : n.fright ? 0.35 + 0.6 * rand() : n.kind === 'four' ? 0.75 + 0.25 * rand() : n.fold ? 0.5 + 0.5 * rand() : n.face ? 0.3 + 0.45 * rand() : n.again || n.low || n.kind === seen ? 0.45 + 0.55 * rand() : seen && n.kind === 'screens' ? 0.15 + 0.4 * rand() : n.odd ? 0.15 + 0.85 * rand() : GLANCE[n.kind] ? 0.25 + 0.75 * rand() : 0.75 * rand());
   let long = [...first, ...last, ...bag.flat(), ...bits].reduce((s, n) => s + longOf(n), 0); const places = bag.flat().filter((n) => !short(n)).length + 3; if (long < 342 || long > 450 || places < 14 || places > 22) return null;
+  // It's always the next one that can be there. Going by nothing but luck, it took a second or two sometimes.
+  const line = () => { const left = bag.map((g) => [when(g), g]).sort((a, b) => a[0] - b[0]).map((q) => q[1]); let q = { l: [], s: s0, loud: -1e9, gaps: bits.length };
+    while (left.length) { let k = 0; for (; k < left.length; k++) { const to = { ...q, l: [...q.l] }; const after = () => left.filter((_, j) => j !== k).flat(); if (left[k].every((n) => add(to, n, after))) { q = to; break; } } if (k === left.length) return null; left.splice(k, 1); } return q.l; };
   // The short ones go in between the others, and before that, in between two where something's wrong.
-  let mid = null; for (let i = 0; i < 60 && !mid; i++) { const l = bag.map((g) => [when(g), g]).sort((a, b) => a[0] - b[0]).flatMap((q) => q[1]); for (const n of mix(bits)) { const at = l.map((_, j) => j).filter((j) => j && !short(l[j]) && !short(l[j - 1]) && l[j].o.mouth !== 'on'); const two = at.filter((j) => l[j].odd && l[j - 1].odd); if (at.length) l.splice(pick(two.length ? two : at), 0, n); } if (l.length === bag.flat().length + bits.length && fits(l)) mid = l; } if (!mid) return null;
+  let mid = null; for (let i = 0; i < 12 && !mid; i++) { const l = line(); if (!l) continue; for (const n of mix(bits)) { const at = l.map((_, j) => j).filter((j) => j && !short(l[j]) && !short(l[j - 1]) && l[j].o.mouth !== 'on'); const two = at.filter((j) => l[j].odd && l[j - 1].odd); if (at.length) l.splice(pick(two.length ? two : at), 0, n); } if (l.length === bag.flat().length + bits.length && fits(l)) mid = l; } if (!mid) return null;
   const main = [...first, ...mid, ...last]; const like = again && main.find((n) => n.kind === again && !n.again); if (again) { const n = main.find((q) => q.again); n.o.seed = like.o.seed; n.like = like; }
   long = 0; main.forEach((n, i) => { n.p = i; n.id = `${n.kind}${i}`; n.long = longOf(n); n.s = long; long += n.long; });
 
