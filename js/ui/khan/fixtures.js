@@ -4,7 +4,7 @@
 //
 //   lever(m, P, { back })              a door handle, around the pin that it turns on. keyplate(m, P)   what's behind it
 //   payphone(m, x, z, ry, { off })     the green kind that takes a card. off: the handset's hanging down on its cord. callLamp: the light over it
-//   basin(m, x, z, ry, { soap })       one sink on a wall, with a mirror's worth of space over it
+//   basin(m, x, z, ry, { soap })       one sink on a wall, with a mirror's worth of space over it → (g) puts the water that's running into it in g
 //   trough(m, x, z, ry, { n })         the long one in a school corridor, with a row of taps
 //   tap(m, P, { up, lever })           one tap, in somebody else's own meters (P: at() of models.js)
 //   desk seat                          a classroom's · teacher(m, …)    the big one at the front
@@ -71,7 +71,7 @@ export function tap(m, P, { up = false, sh = 4.6, reach = 0.115 } = {}) {
   const bend = Array.from({ length: 9 }, (_, i) => { const t = i / 8 * Math.PI * 0.62; return [0, y + d * (0.02 * Math.sin(t) * 1.1 - 0.036 * (1 - Math.cos(t)) * 0.9) + d * 0.004, 0.064 + reach * 0.62 * Math.sin(t * 0.8)]; }); chrome(bend, 0.0088); const [e0, e1] = [bend[7], bend[8]]; const k = 0.012 / Math.hypot(e1[1] - e0[1], e1[2] - e0[2]); chrome([e1, [0, e1[1] + (e1[1] - e0[1]) * k, e1[2] + (e1[2] - e0[2]) * k]], 0.0112, 0.85);
   // The cross, on top of its stem.
   chrome([[0, y + 0.012, 0.052], [0, y + 0.047, 0.052]], 0.006); m.loft('iron', [[0.044, 0.0085], [0.047, 0.0105], [0.054, 0.0105], [0.058, 0.0075]].map(([b, r]) => ring(12, (t) => P(r * Math.cos(t), y + b, 0.052 + r * Math.sin(t)))), { sh: sh * 1.15, ends: '01' }); for (const [a, c] of [[1, 0.35], [-0.35, 1]]) limb(m, 'iron', P(-a * 0.024, y + 0.051, 0.052 - c * 0.024), P(a * 0.024, y + 0.051, 0.052 + c * 0.024), 0.0046, 0.0046, { n: 7, sh });
-  return bend[8];
+  const q = [0, e1[1] + (e1[1] - e0[1]) * k, e1[2] + (e1[2] - e0[2]) * k]; return { end: q, dir: [0, (e1[1] - e0[1]) * k / 0.012, (e1[2] - e0[2]) * k / 0.012] };
 }
 // A bar of soap in a net, hanging off a tap.
 function soap(m, P, x, y, z) { cord(m, 'straw', [P(x, y, z), P(x + 0.002, y - 0.05, z + 0.004), P(x, y - 0.085, z + 0.002)], 0.0016, { sh: 1.5, n: 4 }); m.pad('white', ...P(x, y - 0.115, z + 0.002), 0.045, 0.062, 0.028, { r: 0.011, sh: 0.74 }); for (let i = 0; i < 4; i++) cord(m, 'straw', ring(9, (t) => P(x + (0.0245 - Math.abs(i - 1.5) * 0.002) * Math.cos(t), y - 0.092 - i * 0.015 + 0.003 * Math.sin(t * 3), z + 0.002 + 0.0165 * Math.sin(t))), 0.001, { sh: 1.4, n: 3 }); }
@@ -82,10 +82,13 @@ export function basin(m, x, z, ry, { soap: bar = false, y = 0.8 } = {}) {
   const bowl = (rx, rz, b) => ring(n, (t) => P(rx * Math.cos(t), b, 0.252 + rz * Math.sin(t))); m.loft('white', [shape(0.222, 0.196, 0.219, 0.012), bowl(0.192, 0.143, 0.004), bowl(0.18, 0.132, -0.025), bowl(0.155, 0.113, -0.075), bowl(0.1, 0.073, -0.118), bowl(0.034, 0.03, -0.131)], { sh: [0.98, 0.9, 0.72, 0.62, 0.56, 0.5] });
   m.loft('iron', [[0.034, -0.1305], [0.03, -0.128], [0.02, -0.1295]].map(([r, b]) => ring(14, (t) => P(r * Math.cos(t), b, 0.252 + r * 0.92 * Math.sin(t)))), { sh: 3.8 }); m.tri('black', ...[0, 5, 10].map((i) => P(0.022 * Math.cos(i / 15 * TAU), -0.1285, 0.252 + 0.02 * Math.sin(i / 15 * TAU))), [0, 0], [0, 0], [0, 0]); for (const s of [-1, 0, 1]) m.pad('black', ...P(s * 0.011, -0.012, 0.1115), 0.007, 0.007, 0.002, { ry, r: 0.0009 });
   // Two old stains, the tap, and a rubber plug on a chain of beads.
-  const T = at(...P(0, 0.075, 0.0), ry); tap(m, T, { reach: 0.15 }); cord(m, 'iron', [P(0.085, 0.016, 0.06), P(0.1, 0.018, 0.09), P(0.13, 0.008, 0.13), P(0.128, -0.03, 0.17)], 0.0018, { sh: 4, n: 4 }); m.tube('dark', ...P(0.126, -0.052, 0.182), 0.019, 0.014, { r2: 0.021, seg: 12, sh: 6 }); if (bar) soap(m, T, 0.012, -0.004, 0.056);
+  const T = at(...P(0, 0.075, 0.0), ry); const { end, dir } = tap(m, T, { reach: 0.15 }); cord(m, 'iron', [P(0.085, 0.016, 0.06), P(0.1, 0.018, 0.09), P(0.13, 0.008, 0.13), P(0.128, -0.03, 0.17)], 0.0018, { sh: 4, n: 4 }); m.tube('dark', ...P(0.126, -0.052, 0.182), 0.019, 0.014, { r2: 0.021, seg: 12, sh: 6 }); if (bar) soap(m, T, 0.012, -0.004, 0.056);
   // What's under it: a trap that goes down, around and into the wall, a nut at each joint, and the cold pipe with its valve.
   const pipe = (pts, r, sh = 2.8) => cord(m, 'iron', pts.map((p) => P(...p)), r, { sh, n: 10 }); pipe([[0, -0.19, 0.2], [0, -0.33, 0.2]], 0.017); pipe([[0, -0.33, 0.2], [0, -0.372, 0.192], [0, -0.39, 0.165], [0, -0.372, 0.138], [0, -0.33, 0.13]], 0.017); pipe([[0, -0.33, 0.13], [0, -0.296, 0.122], [0, -0.284, 0.095], [0, -0.284, 0.0]], 0.017); for (const [b, c] of [[-0.225, 0.2], [-0.325, 0.2], [-0.325, 0.13]]) m.tube('iron', ...P(0, b, c), 0.0235, 0.022, { seg: 8, sh: 3.6 }); m.tube('iron', ...P(0, -0.284, 0.006), 0.036, 0.01, { axis: 'z', ry, seg: 14, sh: 3.4 });
   pipe([[0.12, -0.42, 0.0], [0.12, -0.42, 0.045], [0.118, -0.4, 0.058], [0.115, -0.1, 0.06]], 0.0072, 3.2); m.tube('iron', ...P(0.12, -0.42, 0.03), 0.013, 0.03, { axis: 'z', ry, seg: 9, sh: 3.8 }); m.pad('iron', ...P(0.12, -0.385, 0.036), 0.032, 0.008, 0.014, { ry, r: 0.003, sh: 4 }); for (const s of [-1, 1]) { m.pad('iron', ...P(s * 0.155, -0.12, 0.07), 0.014, 0.022, 0.14, { ry, r: 0.004, sh: 1.8 }); m.pad('iron', ...P(s * 0.155, -0.17, 0.01), 0.022, 0.13, 0.012, { ry, r: 0.004, sh: 1.8 }); }
+  // What comes out of it, into another mesh: it leaves the spout the way that the spout's pointing, it's a little thinner lower down, and it spreads out at the bottom of the bowl.
+  return (g) => { const n = 7; const [y0, c0] = [end[1] + 0.075 + 0.004, end[2] - 0.001]; const y1 = -0.122; const pts = Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return [0, y0 + (y1 - y0) * k, c0 + 0.055 * dir[2] * Math.sqrt(k)]; });
+    g.loft('ice', pts.map(([a, b, c], i) => ring(9, (t) => P(a + 0.0078 * (1 - 0.32 * i / n) * Math.cos(t), b, c + 0.0078 * (1 - 0.32 * i / n) * Math.sin(t)))), { sh: 1, ends: '01' }); const [, , cz] = pts[n]; for (const [q0, q1, b] of [[0.012, 0.03, 0.002], [0.036, 0.042, -0.001]]) g.loft('ice', [ring(14, (t) => P(q0 * Math.cos(t), y1 + b, cz + q0 * 0.8 * Math.sin(t))), ring(14, (t) => P(q1 * Math.cos(t), y1 + b + 0.002, cz + q1 * 0.8 * Math.sin(t)))], { sh: 0.8 }); };
 }
 // The long sink in a school corridor: tiles on the front of it, a steel trough, and a tap for each of them. up: which ones point up.
 export function trough(m, x, z, ry, { n = 5, up = [1], step = 0.56 } = {}) {

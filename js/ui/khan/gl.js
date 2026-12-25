@@ -141,8 +141,8 @@ else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;
  if(warp>.5){float e=W0.x*(smoothstep(W0.z,W0.w,-w.z)-W1.x);w.xy=rot(w.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);N.xy=rot(N.xy,e);}}
 q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;gl_Position=vp*vec4(w,1.);}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut;
-uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark;
+uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];uniform float Q[${NL}];
 float scat(vec3 a,vec3 v,float d,float soft){vec3 k=a-eye;float b=dot(k,v);float h=sqrt(max(dot(k,k)-b*b,0.)+soft);return (atan((d-b)/h)+atan(b/h))/h;}
 void main(){
  if(w.z<cut)discard;
@@ -161,7 +161,9 @@ void main(){
  vec3 c;
  if(mode>1.5){float y=q.y*.9;float u=q.x;float fl=texture2D(nz,vec2(u*.55,y*.35-t*.42)).r*.6+texture2D(nz,vec2(u*1.3+.3,y*.8-t*.9)).r*.6;c=vec3(clamp(pow(fl*(1.35-y*.55),3.2)*2.6,.02,1.6))*gain;}
  else if(mode>3.5)c=vec3(0.);
- else if(mode>.5)c=vec3(a*gain)*tint;
+ else if(mode>.5){c=vec3(a*gain)*tint;
+  // What's got its light painted on can still have a lamp go by it (l.on).
+  if(also>.5){vec3 n=normalize(N);if(dot(n,V)>0.)n=-n;for(int i=0;i<${NL};i++){float on=L[i].w*Q[i];if(on<=0.)continue;vec3 k=L[i].xyz-w;float e2=dot(k,k);k*=inversesqrt(max(e2,.0001));c+=C[i]*on*T.r*tint*(max(0.,dot(n,k))*.85+.15)/(1.+K[i]*e2);}}}
  else{
   vec3 n=normalize(N);if(dot(n,V)>0.)n=-n;
   c=vec3(amb*(.25+.75*max(n.y,0.)));
@@ -176,7 +178,8 @@ void main(){
  S+=lamp*fogS*.2*g*scat(hand,V,d,.5)*(.2+1.5*f1*f1);
  for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;float e=length(L[i].xyz-eye);S+=C[i]*L[i].w*fogS*(.35/K[i])*exp(-e*fogK*.55)*scat(L[i].xyz,V,d,.05)*(.6+.6*f1);}
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
- gl_FragColor=vec4(c*vis+S,vis>.34&&mode<3.5?.1+id*.8:0.);}`;
+ float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
+ gl_FragColor=vec4((c*vis+S)*out1,vis>.34&&out1>.3&&mode<3.5?.1+id*.8:0.);}`;
 // Snow in the air: every flake falls in a box that goes along with her.
 const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye;uniform float t,px;varying float d;
 void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
@@ -196,15 +199,17 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
  vec4 px=texture2D(s,q);vec3 c=px.rgb;float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
  v=1.-exp(-3.*max(0.,v-.006)*lift);v=mix(v,v*v*(3.-2.*min(v,1.)),curve);
+ float near=hasz>.5?1.-smoothstep(1.1,3.6,far(q)):0.;
  if(ink>0.&&px.a>.05){vec2 o=1./r;float e=0.;
   for(int i=0;i<2;i++){vec2 k=i==0?vec2(o.x,0.):vec2(0.,o.y);float a1=texture2D(s,q+k).a;if(a1>.05&&abs(a1-px.a)>.02)e=1.;
    if(hasz>.5){float d0=far(q);float d1=far(q+k);float d2=far(q-k);if(abs(d1+d2-2.*d0)>.035*d0+.02&&d0<min(d1,d2)+.02)e=1.;}}
-  if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5);}
+  if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5)*max(smoothstep(.02,.1,v),near);}
+ v=max(0.,v-.052*(1.-.7*near)*(1.-smoothstep(.05,.22,v)));
  v*=dim;
  if(bad>0.){v=max(v*.95,.12+.5*h(vec2(row,floor(u.x*r.x/9.))));hue=strain;}
  float th=bay(floor(u*r))+.008;
  float on=step(th,v);
- gl_FragColor=vec4(mix(vec3(.022),hue*.9,on),1.);}`;
+ gl_FragColor=vec4(mix(vec3(0.),hue*.9,on),1.);}`;
 
 function build(gl, vs, fs, attribs) {
   const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); return o; };
@@ -311,7 +316,7 @@ export function create3d(canvas, textures) {
     const b = it.ball; if (!b || it.track) return true; const m = it.m || IDENT; const x = m[0] * b[0] + m[4] * b[1] + m[8] * b[2] + m[12]; const y = m[1] * b[0] + m[5] * b[1] + m[9] * b[2] + m[13]; const z = m[2] * b[0] + m[6] * b[1] + m[10] * b[2] + m[14]; const r = b[3] * Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])) + 0.05;
     for (const p of ps) if (p[0] * x + p[1] * y + p[2] * z + p[3] < -r) return false; return true;
   };
-  const lv = new Float32Array(NL * 4); const lc = new Float32Array(NL * 3); const lk = new Float32Array(NL).fill(1);
+  const lv = new Float32Array(NL * 4); const lc = new Float32Array(NL * 3); const lk = new Float32Array(NL).fill(1); const lq = new Float32Array(NL);
   function draw(sc, T, t, { flash = 0 } = {}) {
     const { vp, look, e } = camera(sc.cam, T.w, T.h); const env = sc.env;
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, T.w, T.h);
@@ -322,8 +327,8 @@ export function create3d(canvas, textures) {
     const hand = sc.hand || { x: e[0], y: e[1], z: e[2], i: 0 };
     gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i + flash); gl.uniform1f(u.amb, env.amb + flash * 0.04);
     gl.uniform1f(u.fogK, env.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.t, t);
-    lv.fill(0); (sc.lights || []).filter((l) => l.i > 0).slice(0, NL).forEach((l, i) => { lv.set([l.x, l.y, l.z, l.i], i * 4); lc.set(l.c || [1, 1, 1], i * 3); lk[i] = l.k || 0.35; });
-    gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk);
+    lv.fill(0); let also = 0; lq.fill(0); (sc.lights || []).filter((l) => l.i > 0).slice(0, NL).forEach((l, i) => { lv.set([l.x, l.y, l.z, l.i], i * 4); lc.set(l.c || [1, 1, 1], i * 3); lk[i] = l.k || 0.35; if (l.on) { lq[i] = l.on; also = 1; } });
+    gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk); gl.uniform1fv(u.Q, lq); gl.uniform1f(u.also, also); gl.uniform1f(u.dark, env.dark || 0);
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
     const tw = sc.twist; const ps = sides(vp); let bound = null; let bent = -1; let tex = null; G.count = { drawn: 0, all: 0, tris: 0 };
