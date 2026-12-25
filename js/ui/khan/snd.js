@@ -1,9 +1,10 @@
 // The horror's sounds. Each one is worked out sample by sample into a short buffer the first time it's
 // needed, and played through the game's own effects gain (Options → Sound). Some are recordings (RECORDED): her
 // steps in the snow and the handle of a real hand pump, which have a made one until the file's loaded, and the
-// ones that don't: the scream, everything at a door (knocks, paper, a pen, a label maker), the cart and the eggs.
+// ones that don't: the scream, everything at a door (knocks, paper, a pen, a label maker), the cart and the eggs,
+// and her feet indoors, door handles, and the milk.
 //
-//   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false })    names: see MAKE
+//   snd.play('knock', { v: 1, pan: 0, rate: 1, at: 0, far: false }) → stop(secs)    names: see MAKE and RECORDED
 //   snd.knock(3, { pan: 0.8, far: true })   that many, one after the other (1 to 6). hard: with a fist
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
 //   snd.scream('church' | 'track', { v })    a throat and a machine. virus.js has the picture that goes with it
@@ -32,9 +33,6 @@ const MAKE = {
   slam: [0.7, (sr) => { const r = noise(4); const l = lp(sr); return (t) => ring(t, [[62, 0.16, 1], [97, 0.11, 0.7], [173, 0.05, 0.4]]) + l(r(), 900) * Math.exp(-t / 0.03) * 1.6 + (t > 0.09 ? ring(t - 0.09, [[340, 0.03, 0.2], [517, 0.02, 0.14]]) : 0); }],
   // A boot going into dry snow: it squeaks as it packs.
   snow: [0.32, (sr) => { const r = noise(5); const l = lp(sr); const g = hp(sr); let hold = 0; return (t, i) => { if (i % 5 === 0) hold = r(); const e = Math.min(1, t / 0.03) * Math.exp(-Math.max(0, t - 0.05) / 0.07); const grit = Math.abs(hold) > 0.55 ? hold : hold * 0.2; return g(l(grit, 3400), 420) * e * 1.5 * (0.6 + 0.4 * Math.sin(TAU * (34 + t * 60) * t)); }; }],
-  // A shoe on lino, and a bare foot on boards.
-  floor: [0.2, (sr) => { const r = noise(6); const l = lp(sr); return (t) => ring(t, [[84, 0.03, 0.7], [160, 0.018, 0.3]]) + l(r(), 2600) * Math.exp(-t / 0.012) * 0.5; }],
-  bare: [0.2, (sr) => { const r = noise(7); const l = lp(sr); return (t) => ring(t, [[71, 0.035, 0.7]]) + l(r(), 700) * Math.exp(-t / 0.02) * 0.8; }],
   // The pump handle, until the real one's loaded: iron coming down on iron, twice, and the rod dragging in between.
   pump: [1.6, (sr) => { const r = noise(8); const l = lp(sr); const g = hp(sr); const hit = (t, at, k) => (t < at ? 0 : ring(t - at, [[118 * k, 0.06, 0.8], [331 * k, 0.05, 0.5], [747 * k, 0.03, 0.3], [1610 * k, 0.012, 0.2]]) + l(r(), 2400) * Math.exp(-(t - at) / 0.006)); return (t) => hit(t, 0.02, 1) + hit(t, 0.78, 0.86) * 0.9 + g(l(r(), 1500), 300) * 0.22 * (Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.1) / 0.6))) + Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.86) / 0.6)))) * (0.7 + 0.3 * Math.sin(TAU * 13 * t)); }],
   drip: [0.22, () => (t) => Math.sin(TAU * (900 + 1500 * t) * t) * Math.exp(-t / 0.03) * 0.6],
@@ -111,7 +109,15 @@ const RECORDED = {
   writing: { file: 'door', v: 0.6, takes: [[16.337, 1.7], [18.157, 1.7], [19.977, 1.7]] },
   creak: { file: 'door', v: 0.9, takes: [[21.797, 3.5]] },
   cart: { v: 0.75, takes: [[0, 15.5]] },
-  breath: { v: 0.9, takes: [[0, 20.5]] }, // her own (tape 3's, and under everything that she whispers)
+  breath: { v: 0.9, takes: [[0, 16.5]] }, // a woman's, and calm: tape 3's, and hers under what she whispers
+  // Indoors: a shoe on lino in a corridor, a shoe on tiles, a bare foot on boards, milk going into a bowl, and doors.
+  // step: a foot that's come down already isn't played late, when the file's loaded.
+  floor: { file: 'house', v: 0.85, step: true, takes: [[0, 0.78], [0.84, 0.78], [1.68, 0.78], [2.52, 0.78], [3.36, 0.78], [4.2, 0.78], [5.04, 0.78], [5.88, 0.78], [6.72, 0.78], [7.56, 0.78], [8.4, 0.78], [9.24, 0.78]] },
+  tile: { file: 'house', v: 0.8, step: true, takes: [[10.08, 1.09], [11.23, 1.09], [12.38, 1.09], [13.53, 1.09], [14.68, 1.09], [15.83, 1.09], [16.98, 1.09], [18.13, 1.09], [19.28, 1.09]] },
+  bare: { file: 'house', v: 0.75, step: true, takes: [[20.43, 0.3], [20.79, 0.3], [21.15, 0.3], [21.51, 0.3], [21.87, 0.3], [22.23, 0.3], [22.59, 0.3], [22.95, 0.3], [23.31, 0.3], [23.67, 0.3], [24.03, 0.3]] },
+  pour: { file: 'house', v: 0.8, takes: [[24.39, 4.1]] },
+  handle: { file: 'house', v: 0.8, takes: [[28.61, 0.97], [29.7, 0.87], [30.69, 1.05]] },
+  open: { file: 'house', v: 0.7, takes: [[31.86, 1.5], [33.48, 1.6], [35.2, 1.15]] },
   eggs: { v: 0.7, takes: [[0, 16]] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
@@ -135,36 +141,40 @@ function chain(out, { v = 1, pan = 0, far = false }) {
   return { g, p };
 }
 
+// How to end one of them early: (secs) => it fades out.
+const fader = ({ ctx }, s, g) => (secs = 0.5) => { try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, secs / 4); s.stop(t + secs + 0.05); } catch { /* it's over already */ } };
+
 export const snd = {
   play(name, opts = {}) {
-    if (LOUD.has(name) && gentle()) return;
+    if (LOUD.has(name) && gentle()) return null;
     const out = sfx.out(); const R = RECORDED[name];
-    if (!out || !(MAKE[name] || R)) return;
+    if (!out || !(MAKE[name] || R)) return null;
     // Nothing's made up for these. They wait until they're loaded.
-    if (!MAKE[name] && !R.buf) { load(name)?.then(() => { if (R.buf) snd.play(name, opts); }); return; }
+    if (!MAKE[name] && !R.buf) { let real = null; let off = false; load(name)?.then(() => { if (R.buf && !off && !R.step) real = snd.play(name, opts); }); return (secs) => { off = true; real?.(secs); }; }
     try {
       const s = out.ctx.createBufferSource(); s.playbackRate.value = opts.rate || 1;
       // Never the same one twice in a row.
       if (R?.buf) {
         let k = Math.floor(Math.random() * R.takes.length); if (k === R.last) k = (k + 1) % R.takes.length; R.last = k;
-        s.buffer = R.buf; s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * R.v }).g); s.start(out.ctx.currentTime + (opts.at || 0), ...R.takes[k]);
-        return;
+        s.buffer = R.buf; const { g } = chain(out, { ...opts, v: (opts.v ?? 1) * R.v }); s.connect(g); s.start(out.ctx.currentTime + (opts.at || 0), ...R.takes[opts.take ?? k]);
+        return fader(out, s, g);
       }
       if (R) load(name);
       s.buffer = buffer(out.ctx, name);
-      s.connect(chain(out, { ...opts, v: (opts.v ?? 1) * 0.55 }).g);
+      const { g } = chain(out, { ...opts, v: (opts.v ?? 1) * 0.55 }); s.connect(g);
       s.start(out.ctx.currentTime + (opts.at || 0));
-    } catch { /* never let a sound break the game */ }
+      return fader(out, s, g);
+    } catch { /* never let a sound break the game */ return null; }
   },
   // The last `n` hits of one of them, so that it always ends the way it did. Behind a wall a knock keeps more of itself.
   knock(n = 3, opts = {}) {
-    const out = sfx.out(); const R = RECORDED.knock; if (!out) return;
-    if (!R.buf) { load('knock')?.then(() => { if (R.buf) snd.knock(n, opts); }); return; }
+    const out = sfx.out(); const R = RECORDED.knock; if (!out) return null;
+    if (!R.buf) { let real = null; let off = false; load('knock')?.then(() => { if (R.buf && !off) real = snd.knock(n, opts); }); return (secs) => { off = true; real?.(secs); }; }
     try {
       const fit = R.takes.map((t, i) => i).filter((i) => R.takes[i][2].length >= n && (n > 3 || i > 2 === !!opts.hard)); let k = fit[Math.floor(Math.random() * fit.length)] ?? R.takes.length - 1; if (k === R.last && fit.length > 1) k = fit[(fit.indexOf(k) + 1) % fit.length]; R.last = k;
       const [at, long, hits] = R.takes[k]; const skip = Math.max(0, hits[Math.max(0, hits.length - n)] - 0.012);
-      const s = out.ctx.createBufferSource(); s.buffer = R.buf; s.playbackRate.value = opts.rate || 1; s.connect(chain(out, { ...opts, far: opts.far ? 900 : false, v: (opts.v ?? 1) * R.v }).g); s.start(out.ctx.currentTime + (opts.at || 0), at + skip, long - skip);
-    } catch { /* as above */ }
+      const s = out.ctx.createBufferSource(); s.buffer = R.buf; s.playbackRate.value = opts.rate || 1; const { g } = chain(out, { ...opts, far: opts.far ? 900 : false, v: (opts.v ?? 1) * R.v }); s.connect(g); s.start(out.ctx.currentTime + (opts.at || 0), at + skip, long - skip); return fader(out, s, g);
+    } catch { /* as above */ return null; }
   },
   loop(name, opts = {}) {
     const out = sfx.out();

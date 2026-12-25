@@ -40,16 +40,16 @@ export const voice = {
   ready(...ids) { return Promise.all([...new Set(ids.map((id) => CLIPS[id]?.[0]).filter(Boolean))].map(load)); },
   // How long a line takes, whether or not it can be heard.
   secs: (id) => CLIPS[id]?.[2] ?? 0,
-  // v: loudness · rate: speed and pitch · cut: stop at this share of the line · pan · far: through a door
-  async play(id, { v = 1, rate = 1, cut = 1, pan = 0, far = false } = {}) {
+  // v: loudness · rate: speed and pitch · cut: stop at this share of the line · pan · far: through a door · tag: for fade()
+  async play(id, { v = 1, rate = 1, cut = 1, pan = 0, far = false, tag = null } = {}) {
     const c = CLIPS[id];
     if (!c) return 0;
     const secs = (c[2] * cut) / rate;
     const buf = await load(c[0]);
     const out = sfx.out();
-    if (!buf || !out) return secs;
+    if (!buf || !out || tag?.off) return secs;
     const { ctx, bus } = out;
-    const s = ctx.createBufferSource(); const g = ctx.createGain();
+    const s = ctx.createBufferSource(); const g = ctx.createGain(); s.vol = g; s.tag = tag;
     s.buffer = buf; s.playbackRate.value = rate; g.gain.value = v * 0.95;
     let last = s;
     if (far) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; last.connect(f); last = f; }
@@ -60,6 +60,8 @@ export const voice = {
     s.onended = () => { playing = playing.filter((x) => x !== s); };
     return secs;
   },
+  // Whatever was started with this tag dies away, or never starts, if its file's still on the way.
+  fade(secs = 0.5, tag = {}) { tag.off = true; for (const s of playing) if (s.tag === tag) { try { const t = s.context.currentTime; s.vol.gain.cancelScheduledValues(t); s.vol.gain.setTargetAtTime(0.0001, t, secs / 4); s.stop(t + secs + 0.05); } catch { /* over already */ } } },
   stop() { for (const s of playing) { try { s.stop(); } catch { /* over already */ } } playing = []; },
 };
 
@@ -154,8 +156,8 @@ function headNoise() {
 // every time. rate: how fast it runs · sag: how far that drops by the end · cut: seconds, and then it stops
 const OPENERS = { 1: { rate: 1, sag: 0, secs: 11.4 }, 2: { rate: 0.93, sag: 0.03, secs: 6.6, cut: true }, 3: { rate: 0.84, sag: 0.34, secs: 9 }, 4: { rate: 0, sag: 0, secs: 5 } };
 async function jingle(o) {
-  if (!o.rate) return; const buf = await load('jingle'); const out = sfx.out(); if (!buf || !out) return;
-  const { ctx, bus } = out; const s = ctx.createBufferSource(); const g = ctx.createGain(); const t = ctx.currentTime; s.buffer = buf; s.playbackRate.setValueAtTime(o.rate, t); if (o.sag) s.playbackRate.linearRampToValueAtTime(o.rate - o.sag, t + o.secs); g.gain.value = 0.75;
+  if (!o.rate) return; const buf = await load('jingle'); const out = sfx.out(); if (!buf || !out || o.tag?.off) return;
+  const { ctx, bus } = out; const s = ctx.createBufferSource(); const g = ctx.createGain(); const t = ctx.currentTime; s.buffer = buf; s.playbackRate.setValueAtTime(o.rate, t); if (o.sag) s.playbackRate.linearRampToValueAtTime(o.rate - o.sag, t + o.secs); g.gain.value = 0.75; s.vol = g; s.tag = o.tag;
   // Out of something with a small speaker in it, it hasn't got a top or a bottom.
   let last = s; if (o.small) for (const [type, f] of [['highpass', 620], ['lowpass', 2300]]) { const q = ctx.createBiquadFilter(); q.type = type; q.frequency.value = f; last.connect(q); last = q; } if (o.pan && ctx.createStereoPanner) { const q = ctx.createStereoPanner(); q.pan.value = o.pan; last.connect(q); last = q; } if (o.v) g.gain.value = o.v;
   last.connect(g).connect(bus); s.start(0); s.stop(t + o.secs); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); };
@@ -272,7 +274,7 @@ export async function tapeWidget(io, spec) {
     // Nobody's in the picture, and somebody's right next to the microphone.
     if (p.breath) {
       show(p.reel); drone.cut(); const say = h('div.tape-t', '(breathing)'); words.append(say);
-      load('breath').then((buf) => { const out = sfx.out(); if (!buf || !out || !alive()) return; const s = out.ctx.createBufferSource(); const g = out.ctx.createGain(); g.gain.value = 0.9; s.buffer = buf; s.connect(g).connect(out.bus); s.start(0); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); }; });
+      load('breath').then((buf) => { const out = sfx.out(); if (!buf || !out || !alive()) return; const s = out.ctx.createBufferSource(); const g = out.ctx.createGain(); g.gain.value = 1.1; s.buffer = buf; s.vol = g; s.connect(g).connect(out.bus); s.start(0); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); }; });
       const ok = await wait(p.breath); voice.stop(); drone.set('tape', 2); return ok;
     }
     if (p.static) {

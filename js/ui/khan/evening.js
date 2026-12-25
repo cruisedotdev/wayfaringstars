@@ -12,7 +12,7 @@ import { stage } from './nights.js';
 import { mat4 } from './gl.js';
 import { mesh } from './places.js';
 import { ROOMS, inRoom, way } from './rooms.js';
-import { wrap, ease, bearing, dist, supported3d, open3d } from './view.js';
+import { wrap, clamp, ease, bearing, dist, supported3d, open3d } from './view.js';
 
 // The same room, the other way around.
 const FLIP = new Float32Array([-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -27,6 +27,8 @@ function dropsOf(G, P) {
   return G.mesh(m);
 }
 
+// She can see that she's done it.
+const PLAIN = 'You fill it up.';
 export function eveningWidget(io, spec) {
   const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ filled: false }));
   if (!supported3d()) return instead();
@@ -37,10 +39,10 @@ export function eveningWidget(io, spec) {
     const face = spec.mirror ? -1 : 1; const R = inRoom(io, root, V, P, { yaw: 0, up: true, keys: [['F', 'use']] }); const { cam, S } = R; let filled = false; let pouring = 0; let down = null; let told = 0; let near = 0;
     Object.assign(cam, { x: P.door.x + 0.12 * face, y: 1.5, z: P.door.z - 0.62, yaw: 0, pitch: -0.06 });
     P.clock?.set(9, 40 + (spec.n % 3) * 6); V.lost = () => { if (!R.over) { R.over = true; resolve(instead()); } }; drone.set('hum', 4);
-    const fill = () => { if (filled || R.over) return; filled = true; pouring = performance.now(); R.offer(null); for (let i = 0; i < 7; i++) snd.play('drip', { v: 0.3 + i * 0.03, at: 0.1 + i * 0.17, rate: 1.1 - i * 0.05 }); S.say(spec.fill); };
+    const fill = () => { if (filled || R.over) return; filled = true; pouring = performance.now(); R.offer(null); snd.play('pour', { v: 0.75 }); if (spec.fill !== PLAIN) S.say(spec.fill); };
     const lie = () => { if (down || R.over) return; R.offer(null); R.C.walk = R.C.look = false; R.C.release(); R.walk.stop(); snd.play('bare', { v: 0.35, rate: 0.8 }); down = { at: performance.now(), from: { ...cam } }; };
     V.loop((dt, now) => {
-      if (pouring) { const k = calm ? 1 : ease((now - pouring) / 1500); P.bowl.pour(k); if (k >= 1) pouring = 0; }
+      if (pouring) { const k = calm ? 1 : clamp((now - pouring - 250) / 3200, 0, 1) ** 0.8; P.bowl.pour(k); if (k >= 1) pouring = 0; }
       if (down) {
         // Onto her back, and there's only the ceiling.
         const k = calm ? 1 : ease((now - down.at) / 1900); const f = down.from; cam.x = f.x + (P.bedAt.x - f.x) * k; cam.y = f.y + (P.bedAt.y - 0.12 - f.y) * k; cam.z = f.z + (P.bedAt.z - f.z) * k; cam.yaw = wrap(f.yaw + wrap(Math.PI - f.yaw) * k); cam.pitch = f.pitch + (0.5 - f.pitch) * k;
@@ -50,11 +52,11 @@ export function eveningWidget(io, spec) {
         R.step(dt, now); const b = P.bowl; const db = dist(cam, b.x, b.z); const nb = db < 1.3 && Math.abs(bearing(cam, b.x, b.z)) < 0.85; const nd = dist(cam, P.bedAt.x, P.bedAt.z + 0.8) < 1.35 && Math.abs(bearing(cam, P.bedAt.x, P.bedAt.z + 0.55)) < 1.05;
         if (nb && !filled) { near += dt; if (near > 0.25 && !R.seenBowl) { R.seenBowl = true; S.say(spec.empty); } R.offer('FILL THE BOWL', fill); } else if (nd && !(nb && Math.abs(bearing(cam, b.x, b.z)) < 0.4)) R.offer('LIE DOWN', lie); else R.offer(null);
         R.look(spec.sees || {});
-        if (now - told > 15000 && S.quiet > 8000) { told = now; S.say(!filled && !R.seenBowl ? `The bowl’s on the shelf, ${way(cam, b.x, b.z)}.` : `Your bed’s ${way(cam, P.bedAt.x, P.bedAt.z + 0.7)}.`); }
+        if (now - told > 30000 && S.quiet > 12000) { told = now; S.say(!filled && !R.seenBowl ? `The bowl’s on the shelf, ${way(cam, b.x, b.z)}.` : `Your bed’s ${way(cam, P.bedAt.x, P.bedAt.z + 0.7)}.`); }
       }
       G.frame(R.scene, now);
     });
-    G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 6000 }); told = performance.now();
+    snd.ready('pour'); G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 6000 }); told = performance.now();
     if (window.WFS?.test) window.WFS.walk = { cam, P, C: R.C, V, scene: R.scene, R, fill, lie, evening: true, get filled() { return filled; } };
   });
 }
@@ -63,7 +65,7 @@ const WORDS = { photo: 'The photograph', letters: 'The letters', shelf: 'The she
 export function eveningText(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, h('p', spec.first)); let filled = false; const say = (t) => { clear(out); out.append(h('p', t)); };
-    const fill = btn('FILL THE BOWL', () => { if (filled) return; filled = true; snd.play('drip', { v: 0.5 }); fill.disabled = true; say(spec.fill); }, { cls: 'pixel' }); const lie = btn('LIE DOWN', () => { clear(io.stage); resolve({ filled }); }, { cls: 'pixel' });
+    const fill = btn('FILL THE BOWL', () => { if (filled) return; filled = true; snd.play('pour', { v: 0.7 }); fill.disabled = true; say(spec.fill); }, { cls: 'pixel' }); const lie = btn('LIE DOWN', () => { clear(io.stage); resolve({ filled }); }, { cls: 'pixel' });
     root.append(win(spec.room === 'kitchen' ? 'THE KITCHEN' : 'YOUR ROOM', [out, h('div.kh-names', btn('The bowl', () => say(filled ? spec.fill : spec.empty)), Object.entries({ ...spec.sees, ...spec.flat }).map(([k, t]) => btn(WORDS[k] || k, () => say(t)))), h('div.actions', fill, lie)]));
   });
 }

@@ -21,6 +21,7 @@ import { shimmer, tinted } from './khan/shimmer.js';
 import { playFx, playWidget, stopFx, syncHum } from './khan/stage.js';
 import { knows } from './khan/knows.js';
 import { wrong } from './khan/wrong.js';
+import { cue } from './khan/cue.js';
 import { outside } from './khan/outside.js';
 import { leak } from './khan/leak.js';
 import { lost } from './khan/lost.js';
@@ -196,6 +197,7 @@ export class WebIO {
 
   // ───────────── scenes ─────────────
   async sceneStart(meta) {
+    cue.stop();
     leak.screen();
     this.renderTopbar();
     this.story = null;
@@ -216,7 +218,7 @@ export class WebIO {
 
   async sceneEnd() {
     if (this.dirty) await this.waitAdvance();
-    this.story = null;
+    this.story = null; cue.stop();
     if (document.body.classList.contains('khan-dream')) stopFx(this, 'scene');
     this.archive();
   }
@@ -261,7 +263,7 @@ export class WebIO {
       el = l.tint ? tinted(`div.ln.${l.style || 'narr'}`, l.text, l.tint) : h(`div.ln.${l.style || 'narr'}`, l.text);
       this.record({ s: l.style || 'narr', t: l.text, ...(l.tint ? { tc: l.tint } : {}) });
     }
-    st.append(el);
+    st.append(el); cue.line();
     if (!this.skip) {
       if (l.style === 'say' && l.speaker) sfx.voice(l.speaker.id, l.text);
       else if (l.style === 'sys') sfx.play('sys');
@@ -405,7 +407,7 @@ export class WebIO {
   // Agnes Khan's effects, small games and whole other hubs (ui/khan).
   async fx(name, args) { return playFx(this, name, args); }
   async widget(name, spec) {
-    this.skip = false;
+    this.skip = false; cue.stop();
     if (this.skipBtn) this.skipBtn.classList.remove('on');
     return playWidget(this, name, spec);
   }

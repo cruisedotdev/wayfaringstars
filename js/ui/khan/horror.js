@@ -6,6 +6,7 @@ import { h, clear, win, btn, modalOpen, sleep } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
 import { snd } from './snd.js';
+import { cue } from './cue.js';
 import { shimmer, still } from './shimmer.js';
 import { picture, photo, W as PW, H as PH } from './picture.js';
 import { virus, CHURCH } from './virus.js';
@@ -34,14 +35,14 @@ export const gentle = () => document.body.classList.contains('gentle');
 
 export const HORROR_FX = {
   ...WRONG_FX,
-  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock'); if (a.on === false) { drone.set(null, 3); wrong.stop(); lost.stop(); io.renderTopbar?.(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
+  horror(io, a) { document.body.classList.toggle('khan-horror', a.on !== false); snd.ready('knock', 'floor'); if (a.on === false) { drone.set(null, 3); wrong.stop(); lost.stop(); io.renderTopbar?.(); return; } if (!drone.name) drone.set('tape', 6); setTimeout(ready3d, 400); },
   // title: what the tab says. away: what it says while they're looking at another one.
   tab(io, a) { outside.tab(a.title || a.away ? { title: a.title, away: a.away, icon: a.icon } : null); },
   silence() { drone.cut(); },
   // What the windows have lost by night n (lost.js).
   lost(io, a) { lost.night(a.n); io.renderTopbar?.(); },
   // The tapes' jingle, coming out of something else. n: which time it is. There's less of it every time (tape.js).
-  jingle(io, a) { voice.jingle(a.n); },
+  jingle(io, a) { const tag = {}; voice.jingle(a.n, { tag }); cue.add((s) => voice.fade(s, tag)); },
   // What came in through the door goes away again (dark.js).
   dark(io, a) { if (a.on === false) letGo(); },
   // Black, and then it gets light, slowly, and stays that way for a moment. Then the page is there.
@@ -59,9 +60,9 @@ export const HORROR_FX = {
   },
   // The player's own clock. {t} in `now` is the time where they are. (Not `text`: the scene engine would print that.)
   clock(io, a) { const { h12, min, ampm } = knows.time(); return io.line({ text: gentle() ? a.alt : a.now.replace('{t}', `${h12}:${String(min).padStart(2, '0')} ${ampm}`), style: a.style || 'narr' }); },
-  // One recorded line, or one sound (snd.js), over whatever comes next.
-  voice(io, a) { voice.play(a.id, a); },
-  snd(io, a) { if (a.name === 'knock') snd.knock(a.n || 1, a); else snd.play(a.name, a); },
+  // One recorded line, or one sound (snd.js), over the next line or two and no further (cue.js).
+  voice(io, a) { const tag = {}; voice.play(a.id, { ...a, tag }); cue.add((s) => voice.fade(s, tag)); },
+  snd(io, a) { cue.add(a.name === 'knock' ? snd.knock(a.n || 1, a) : snd.play(a.name, a)); },
   // Something to read (horror/files.js). The last one's a file on their own computer, and the others open in a
   // window here. The scene waits until it's closed.
   paper(io, a) {
@@ -108,7 +109,7 @@ export function stopHorror() {
   document.body.classList.remove('khan-horror');
   document.querySelectorAll('.kh-cut, .kh-scare, .kc, .kn-over').forEach((x) => x.remove());
   document.querySelectorAll('.kd-dawn').forEach((x) => x.remove()); letGo();
-  voice.stop(); wrong.stop(); lost.stop(); outside.stop();
+  cue.stop(0.1); voice.stop(); wrong.stop(); lost.stop(); outside.stop();
 }
 
 function namesWidget(io, spec) {
@@ -229,7 +230,7 @@ function villageWidget(io, spec) {
       if (after.n === 9) say('They want you to turn around.');
       if (after.n > 14) end({ turned: false });
     };
-    const end = (res) => { document.removeEventListener('keydown', onKey); clear(io.stage); resolve({ looks, caught: false, ...res }); };
+    const end = (res) => { document.removeEventListener('keydown', onKey); clear(io.stage); resolve({ looks, ...res }); };
     const turn = btn('TURN AROUND', async () => { if (busy) return; busy = true; turn.disabled = true; await behind(io); if (root.isConnected) end({ turned: true }); }, { cls: 'pixel' });
     const snap = async () => {
       if (busy) return;

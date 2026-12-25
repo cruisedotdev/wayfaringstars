@@ -19,7 +19,7 @@ export function whispers(io, V, S) {
     step(now) {
       if (off) return;
       if (next.length && now > until + 450) { const t = next.shift(); until = now + LONG(t); S.say(t, { ms: LONG(t) + 700, cls: 'whisper' }); io.record({ s: 'whisper', t }); }
-      const l = now < until; if (l !== loud) { loud = l; air.set({ v: l ? 0.85 : 0.4 }); }
+      const l = now < until; if (l !== loud) { loud = l; air.set({ v: l ? 0.55 : 0.26 }); } // you only notice it when it's quiet
     },
     get busy() { return next.length > 0 || performance.now() < until; },
     stop(secs = 0.8) { if (off) return; off = true; air.stop(secs); },

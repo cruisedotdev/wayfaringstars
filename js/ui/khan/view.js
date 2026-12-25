@@ -101,7 +101,7 @@ export function sayer() {
   return {
     el, get quiet() { return performance.now() - last; },
     say(t, { ms = 5200, cls = '' } = {}) {
-      last = performance.now(); for (const p of [...el.children]) if (p.textContent === t) p.remove(); while (el.children.length > 1) el.firstChild.remove();
+      last = performance.now(); el.replaceChildren(); // one line at a time
       const p = h(`p${cls ? '.' + cls : ''}`, t); el.append(p);
       setTimeout(() => p.classList.add('gone'), ms); setTimeout(() => p.remove(), ms + 900);
     },
@@ -139,7 +139,8 @@ export const free = (x, z, walls, r) => { const p = { x, z }; unstick(p, walls, 
 
 
 // ───────────────────────── on a floor ─────────────────────────
-// o: { speed, sound: name | (x, z) => name, v, eye, stride } → step(C, dt) → how far she went
+// o: { speed, sound: name | (x, z, foot) => name, v, eye: meters | (x, z) => meters, stride } → step(C, dt) → how far she went
+// P.ground(x, z) is how high the floor is there.
 export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5, stride = 0.62 } = {}) {
   let vf = 0; let vs = 0; let gone = 0; let bob = 0; let foot = 0; const calm = still();
   const step = (C, dt) => {
@@ -147,8 +148,8 @@ export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5
     const q = Math.hypot(c.f, c.s) || 1; const k = 1 - Math.exp(-dt * 9); const sp = speed * (c.run ? 1.45 : 1); vf += (c.f / q * sp - vf) * k; vs += (c.s / q * sp * 0.87 - vs) * k;
     const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
     unstick(p, P.walls, 0.24, P.bounds); const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; gone += went; bob += went * 4.6;
-    if (gone > stride) { gone = 0; foot ^= 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z) : sound; snd.play(name, { v: name === 'snow' ? v * 1.4 : v, pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); }
-    cam.y = eye + (calm ? 0 : Math.sin(bob) * 0.02);
+    if (gone > stride) { gone = 0; foot ^= 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z, foot) : sound; snd.play(name, { v: name === 'snow' ? v * 1.4 : v, pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); }
+    cam.y = (P.ground?.(cam.x, cam.z) || 0) + (typeof eye === 'function' ? eye(cam.x, cam.z) : eye) + (calm ? 0 : Math.sin(bob) * 0.02);
     return went;
   };
   step.stop = () => { vf = vs = 0; };
