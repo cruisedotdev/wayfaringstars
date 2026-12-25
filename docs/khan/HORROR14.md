@@ -40,3 +40,30 @@ What each of them is, as it was offered:
 - **The dog.** A bowl, and a chain that goes under a closed gate. You hear the chain drag. When you're right next to it something hits the gate, barking. You never see it.
 - **The vending machine.** It buzzes and its light stutters. As you go past, a can drops into the tray with a bang.
 - **The crossing.** See 13.
+
+## 3. Where it stands (stopped partway on Dec 25, 2026)
+
+Everything in §2 is built and can be played. It isn't finished being checked.
+
+Built: the dots, no houses in the konbinis, nobody ends up behind a wall (`net.js`), the longer raceway and hallway, and all eight of the scares (`fright.js` says which and when, `loose.js` raceway, `slam.js` hallway, `beside.js` and the crossing in `spots.js` for milk).
+
+Measured:
+
+- Raceway 375 m on average (344 to 435). Hallway about 9 minutes and a quarter (6:27 to 12:48 in 150 routes, by the estimate in `route.js`). Milk 514 m, the same as before.
+- The van's parked on 44 to 49% of the runs. The dog, the can and the crossing are at least 125 m from each other and 225 m from the van.
+- She was walked into the walls of 357 rooms and streets, with the scares in them. She never got out of one.
+- All eight have been seen going off in Firefox.
+- In the bathhouse she could walk through the front wall of the big room, on both sides of the changing room. That's closed now (`annex.js`), and checked by the numbers, not by walking there.
+
+Still to do:
+
+1. Check every room for a hole like the bathhouse's. The first try at it tested the wrong side of the door, so its results don't mean anything, and the second one was stopped before it finished.
+2. Some raceway routes took up to 1.5 seconds to lay out, with other tests running at the same time (half of them take 42 ms or less). Find out which ones and make it faster (`lateRoute` in `late.js`).
+3. Look at the milk ones when they don't go off, with gentler horror and with reduced motion. Look at the piano's lid again after its last change.
+4. The text versions don't have any of the new things in them.
+5. Pictures of the finer dots in the raceway, the hallway and a tape (a tape has to stay 360 across), and on Low and Medium.
+6. Things loading in, whole walks of all three, no WebGL, the headless story check, and whether it remembers which ones somebody's had.
+7. The changelog in `screens.js`, and the credits for `assets/horror/bangs.mp3` in the README and `screens.js`. They're below.
+8. Nobody's listened to the sounds yet.
+
+The recordings in `bangs.mp3`, all from Freesound and CC0 (`https://freesound.org/s/<number>/`): 250515 "Garagedeur-Sluiten3.mp3" by abro, 587442 "Dropping sheet metal" and 587443 "Scrap metal dropping / crashing" by SamsterBirdies, 162156 "metal chain" by Mediapaja2009, 764969 "SPKRstatic_speaker static feedback_CL_SERP" by 241002, 568244 "Bad Connection Plug" by danlucaz, 411441 "Microphone Feedback" by CreationsByJacobFilms, 178202 "CrashingMetalObjects.wav" by Sclolex, 115924 "Two chairs crash.wav" by issalcake, 533483 "Folding Chair being placed and then picked up.m4a" by Elijahman, 188219 "Unfolding metal chair.wav" by SpliceSound, 478081 "Piano slam lid move chair" by kentspublicdomain, 338284 "Piano Lid Tap (Open)" by Werra, 528280 "Baldwin Upright Piano Lid Open Close" by C_Sander, 391724 "jp_circuitbox_locked01.flac" by JPolito, 763084 "Dog Chain Rattling (2)" by Theatre_Veritas, 474007 "Body Hit On Metal Fence 1" by Gammelsmurfen778, 440866 "Angry big dog barking - Close [d15].wav" by v23, 250194 "Vending machine" by Emma7073. The loudspeaker also has a second of the fanfare from `more.mp3`, and the locker has a bit of `hall.mp3`. Both of those are credited already.
