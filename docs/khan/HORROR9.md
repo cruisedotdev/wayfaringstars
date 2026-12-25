@@ -2,7 +2,7 @@
 
 Soup's edits of Dec 24 2026, after playing the eighth pass. No questions this time: what Soup asked for is §1, and what
 Claude decided along the way is §2. Where this and the earlier passes disagree, this one wins. `HORROR2.md` §3 (the
-limits) holds.
+limits) holds. The tenth pass (`HORROR10.md`) took out the jumpscare in the corridor, and most of the people in it.
 
 ## 1. Asked for
 | # | Asked | What was done |

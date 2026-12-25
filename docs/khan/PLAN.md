@@ -11,7 +11,8 @@ Read this whole file before any Khan pass. Don't re-ask §1.
 **And a sixth, `docs/khan/HORROR6.md`.**
 **And a seventh, `docs/khan/HORROR7.md`.**
 **And an eighth, `docs/khan/HORROR8.md`.**
-**And a ninth, `docs/khan/HORROR9.md`, which wins over all of them.**
+**And a ninth, `docs/khan/HORROR9.md`.**
+**And a tenth, `docs/khan/HORROR10.md`, which wins over all of them.**
 
 ## 1. Decisions (Soup's answers, 2026-12-23)
 
