@@ -44,11 +44,15 @@ function van(G) {
 // Can it see her from there? Whatever she can walk into is in the way, as long as it's wide enough.
 function clear(walls, a, b) { for (const w of walls) { if (w.van || (w.hw < 0.3 && w.hd < 0.3)) continue; const [c, s] = [Math.cos(w.ry || 0), Math.sin(w.ry || 0)]; const to = (p) => { const [x, z] = [p.x - w.x, p.z - w.z]; return [c * x - s * z, s * x + c * z]; }; const [p, q] = [to(a), to(b)]; let t0 = 0.01; let t1 = 0.985; for (const [i, h] of [[0, w.hw], [1, w.hd]]) { const d = q[i] - p[i]; if (Math.abs(d) < 1e-6) { if (Math.abs(p[i]) > h) { t0 = 2; break; } continue; } const [u, v] = [(-h - p[i]) / d, (h - p[i]) / d]; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } if (t0 < t1) return false; } return true; }
 
+// The streets that a van can come down behind her: there has to be another one before it and after it that it fits into.
+const ok = (C) => !!C && !!C.P.van && C.P.name !== 'dorm';
+export const roads = (chain) => chain.secs.filter((C) => C.i > 2 && C.P.name === 'street' && C.len > 17 && ok(chain.secs[C.i - 1]) && ok(chain.secs[C.i + 1]));
+
 export function search(S, { E, rand = Math.random, say, vans = null, last }) {
   const soft = gentle(); const total = S.chain.len; const end = S.secs[S.secs.length - 1]; const Q = { stage: -1, found: null, log: [], van: null, vans: 0 }; const queue = []; let wait = 0; let lit = 0;
   // When they read something out: evenly along the way, and not in the last street.
   const from = 26; const to = end.s0 - 30; const at = HEARD.map((_, i) => from + (to - from) * (i / (HEARD.length - 1)) + (i && i < HEARD.length - 1 ? (rand() - 0.5) * 10 : 0));
-  const many = vans ?? (soft ? 1 : 2 + (rand() < 0.5 ? 1 : 0)); const place = (C) => C && C.P.van && C.P.name !== 'dorm'; const fits = S.secs.filter((C) => C.i > 2 && (C.P.name === 'street') && C.len > 17 && place(S.secs[C.i - 1]) && place(S.secs[C.i + 1])); const when = []; for (let n = 0; n < many; n++) { const want = total * (0.24 + 0.5 * n / Math.max(1, many - 1 || 1)); const c = fits.filter((C) => !when.some((k) => Math.abs(k - C.i) < 4)).sort((a, b) => Math.abs(a.s0 - want) - Math.abs(b.s0 - want))[0]; if (c) when.push(c.i); }
+  const many = vans ?? (soft ? 1 : 2 + (rand() < 0.5 ? 1 : 0)); const fits = roads(S.chain); const when = []; for (let n = 0; n < many; n++) { const want = total * (0.24 + 0.5 * n / Math.max(1, many - 1 || 1)); const c = fits.filter((C) => !when.some((k) => Math.abs(k - C.i) < 4)).sort((a, b) => Math.abs(a.s0 - want) - Math.abs(b.s0 - want))[0]; if (c) when.push(c.i); }
   Q.when = when; Q.at = at;
   // ── the loudspeakers ──
   // They're all over the town, and the nearest one's the loudest. If the van's there, it comes from the van.
@@ -59,7 +63,7 @@ export function search(S, { E, rand = Math.random, say, vans = null, last }) {
   // ── the van ──
   let model = null; let engine = null; let spot = null; const body = () => { if (!model) { const at0 = mat4.at(0, -9, 0); model = van(E.G).map((it) => { it.m = at0; return E.add(S, it); }); } return model; };
   function come(C) {
-    const it = body(); const V = Q.van = { s: C.s0 - 17, C, x: 0, z: 0, yaw: 0, v: 2.9, seen: 0, off: 0, t: 0, passed: false }; Q.vans += 1; engine = snd.loop('van', { v: 0.0001 }); spot = { walls: [{ x: 0, z: 0, hw: 0.8, hd: 1.72, ry: 0, van: true }], lights: [{ x: 0, y: 0.78, z: 0, i: 0, k: 0.012, far: 90, on: 1, pri: 60, dir: [0, 0, -1, 0.8] }] }; S.extra.push(spot); for (const q of it) q.on = true; V.it = it; pose(V, 0);
+    const it = body(); const V = Q.van = { s: C.s0 - 17, C, x: 0, z: 0, yaw: 0, v: 3.2, seen: 0, off: 0, t: 0, passed: false }; { let j = C.i; while (j < C.i + 2 && ok(S.secs[j + 1])) j += 1; const L = S.secs[j]; V.last = L.i; V.lim = L.s0 + L.len - 6.5; } Q.vans += 1; engine = snd.loop('van', { v: 0.0001 }); spot = { walls: [{ x: 0, z: 0, hw: 0.8, hd: 1.72, ry: 0, van: true }], lights: [{ x: 0, y: 0.78, z: 0, i: 0, k: 0.012, far: 90, on: 1, pri: 60, dir: [0, 0, -1, 0.8] }] }; S.extra.push(spot); for (const q of it) q.on = true; V.it = it; pose(V, 0);
   }
   function gone() { engine?.stop(0.6); engine = null; for (const q of Q.van.it) q.on = false; S.extra.splice(S.extra.indexOf(spot), 1); Q.van = null; spot = null; S.hushed = false; E.rewall(); }
   function pose(V, dt) {
@@ -69,11 +73,13 @@ export function search(S, { E, rand = Math.random, say, vans = null, last }) {
   function drive(dt) {
     const V = Q.van; const { cam } = E; V.t += dt; const d = dist(cam, V.x, V.z); const b = bearing({ x: V.x, z: V.z, yaw: V.yaw }, cam.x, cam.z); const ahead = Math.cos(b) * d; const side = Math.abs(Math.sin(b) * d);
     // It doesn't run her over. It waits until she's out of the way.
-    const block = ahead > 0 && ahead < 5.2 && side < 1.08; const held = V.found && V.t < V.found + 3.2; if (ahead < -2) V.passed = true; const go = block || held ? 0 : V.passed ? 5.6 : 2.9; V.v += clamp(go - V.v, -dt * 4.5, dt * (V.passed ? 0.9 : 1.6)); if (block && ahead < 2.7) V.v = 0; V.s += V.v * dt; pose(V, dt); if (d < 9) E.rewall();
+    const block = ahead > 0 && ahead < 5.2 && side < 1.08; const held = V.found && V.t < V.found + 3.2; if (ahead < -2) V.passed = true; const wall = V.s > V.lim - 2.5; const go = block || held || wall ? 0 : V.passed ? 5.6 : 3.2; V.v += clamp(go - V.v, -dt * 4.5, dt * (V.passed ? 0.9 : 1.6)); if (block && ahead < 2.7) V.v = 0; V.s += V.v * dt; pose(V, dt); if (d < 9) E.rewall();
     const q = S.along(V.x, V.z, S.point(V.s).C.i); const near = Math.abs((q?.i ?? 0) - S.i); const vol = S.hushed ? 0 : clamp(1.5 / (1 + d * 0.16), 0, 0.95) * (near ? 0.55 : 1); engine?.set({ v: Math.max(0.0001, vol), pan: panOf(bearing(cam, V.x, V.z)) * clamp(d / 3, 0, 1), rate: 0.86 + 0.09 * V.v });
     // Its lights are on her.
     if (!V.found && !V.passed && ahead > 0.5 && d < 25 && Math.abs(b) < 0.56 && clear(S.walls, { x: V.x + Math.sin(V.yaw) * 1.7, z: V.z - Math.cos(V.yaw) * 1.7 }, cam)) V.seen += dt * (E.C.walk && d < 14 ? 1.5 : 1); else V.seen = Math.max(0, V.seen - dt); if (V.seen > 1.1 && !V.found) find(V);
-    if (V.found && V.t > V.found + 6.5 && S.hushed && V.passed) S.hushed = false; if (V.s > total - 4 || (V.passed && (V.s > S.s + 44 || (near >= 1 && V.s - S.secs[Math.min(S.i + 1, S.secs.length - 1)].s0 > 13))) || V.t > 75) gone();
+    if (V.found && V.t > V.found + 6.5 && S.hushed && V.passed) S.hushed = false; if (V.s > total - 4 || (V.passed && (V.s > S.s + 44 || (near >= 1 && V.s - S.secs[Math.min(S.i + 1, S.secs.length - 1)].s0 > 13))) || V.t > 90) { gone(); return; }
+    // There are places that it doesn't fit into. It waits at the end of the last street with its lights on, and when she isn't looking it's gone.
+    if (wall && V.v < 0.1 && d > 9 && Math.abs(bearing(cam, V.x, V.z)) > 1.15) { V.idle = (V.idle || 0) + dt; if (V.idle > 1.2) gone(); } else V.idle = 0;
   }
   // Nothing happens to her. It stops, and there isn't any sound at all.
   function find(V) {
@@ -89,7 +95,7 @@ export function search(S, { E, rand = Math.random, say, vans = null, last }) {
     const i = Q.stage + 1; if (!Q.done && wait <= 0) { if (Q.found && !Q.van) { const { where, doing, truck } = Q.found; Q.found = null; read([truck ? `They said that she’s behind a truck.` : `They said that she’s ${where}.`, doing === 'standing still' ? 'They said that she’s standing still.' : `They said that she’s ${doing}.`], 'where'); } else if (i < HEARD.length && S.s > at[i] && !queue.length) { Q.stage = i; read([some(HEARD[i][0], rand), ...(HEARD[i][1].length ? [some(HEARD[i][1], rand)] : [])], i); } }
     if (!Q.van && when.includes(S.i)) { const C = S.secs[S.i]; if (S.s - C.s0 > 6.5 && S.s - C.s0 < C.len - 7) { when.splice(when.indexOf(S.i), 1); come(C); } } if (Q.van) drive(dt); windows(dt);
     // The last street. They've found her.
-    if (S.i === end.i && !Q.done && !Q.van) { Q.done = true; queue.length = 0; const o = loud(); later(0.6, () => { snd.play('pachime', { ...o, v: 0.75 }); }); later(6.4, () => { say('They found her.'); }); later(8.4, () => { last?.(); }); }
+    if (S.i === end.i && !Q.done && (!Q.van || S.s > end.s0 + 5)) { Q.done = true; S.hushed = false; Q.found = null; queue.length = 0; const o = loud(); later(0.6, () => { snd.play('pachime', { ...o, v: 0.75 }); }); later(6.4, () => { say('They found her.'); }); later(8.4, () => { last?.(); }); }
   };
   Q.come = () => come(S.secs[S.i]); return Q;
 }

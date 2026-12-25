@@ -201,11 +201,11 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
  vec4 px=texture2D(s,q);vec3 c=px.rgb;float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
  v=1.-exp(-3.*max(0.,v-.006)*lift);v=mix(v,v*v*(3.-2.*min(v,1.)),curve);
- float near=hasz>.5?1.-smoothstep(1.1,3.6,far(q)):0.;float away=hasz>.5?smoothstep(5.,16.,far(q)):0.;
+ float near=hasz>.5?1.-smoothstep(.8,2.3,far(q)):0.;float away=hasz>.5?smoothstep(5.,16.,far(q)):0.;
  if(ink>0.&&px.a>.05){vec2 o=1./r;float e=0.;
   for(int i=0;i<2;i++){vec2 k=i==0?vec2(o.x,0.):vec2(0.,o.y);float a1=texture2D(s,q+k).a;if(a1>.05&&abs(a1-px.a)>.02)e=1.;
    if(hasz>.5){float d0=far(q);float d1=far(q+k);float d2=far(q-k);if(abs(d1+d2-2.*d0)>.035*d0+.02&&d0<min(d1,d2)+.02)e=1.;}}
-  if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5)*max(smoothstep(.02,.1,v),near);}
+  if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5)*max(smoothstep(.055,.15,v),near);}
  v=max(0.,v-(.052*(1.-.7*near)+.06*away)*(1.-smoothstep(.05,.22+.1*away,v)));
  v*=dim;
  if(bad>0.){v=max(v*.95,.12+.5*h(vec2(row,floor(u.x*r.x/9.))));hue=strain;}

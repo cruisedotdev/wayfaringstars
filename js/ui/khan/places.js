@@ -79,6 +79,8 @@ const RECIPES = {
   sky: { size: 4, mode: 4, f: () => 0 },
   fire: { size: 4, mode: 2, gain: 1.6, f: () => 1 },
   black: { size: 4, f: () => 0 },
+  // No light gets onto it, and there's no haze in front of it, either.
+  ink: { size: 4, mode: 3, f: () => 0 },
   screen: { size: 64, once: true, mode: 1, raw: true, f: (u, v) => 0.8 - 0.42 * ((u - 0.5) ** 2 + (v - 0.5) ** 2) * 2 - (Math.floor(v * 64) % 2) * 0.1 },
 };
 // Meters a material covers before it repeats.

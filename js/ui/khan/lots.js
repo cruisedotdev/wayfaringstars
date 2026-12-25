@@ -71,6 +71,6 @@ export function blank(F, w, r, X, kind = null) { X.run(-w / 2, w / 2, kind || pi
 // A sheet of paper with a black rectangle on it, and some lines under that. It's got tape on its corners.
 export function poster(F, a, y, c, { rz = 0, k = 1, sh = 1, ry = 0 } = {}) {
   const Q = F.sub(a, 0, c, ry); const [w, h] = [0.42 * k, 0.594 * k]; const [cs, sn] = [Math.cos(rz), Math.sin(rz)]; const q = (mat, x0, x1, y0, y1, z, s) => { const p = (u, v) => [u * cs - v * sn, y + u * sn + v * cs, z]; Q.quad(mat, p(x0 * w, y0 * h), p(x1 * w, y0 * h), p(x1 * w, y1 * h), p(x0 * w, y1 * h), { sh: s }); };
-  q('white', -0.5, 0.5, -0.5, 0.5, 0.004, 1.05 * sh); q('black', -0.4, 0.4, 0.36, 0.45, 0.007, 1); q('black', -0.27, 0.27, -0.14, 0.3, 0.007, 1); for (const [x, b] of [[0.38, -0.2], [0.3, -0.265], [0.36, -0.33], [0.2, -0.395]]) q('dark', -0.38, x, b - 0.018, b + 0.012, 0.007, 1.6); for (const [x, b] of [[-0.47, 0.48], [0.47, 0.48], [-0.47, -0.48], [0.47, -0.48]]) q('gray', x - 0.06, x + 0.06, b - 0.025, b + 0.025, 0.009, 1.7);
+  q('white', -0.5, 0.5, -0.5, 0.5, 0.004, 1.05 * sh); q('ink', -0.4, 0.4, 0.36, 0.45, 0.007, 1); q('ink', -0.27, 0.27, -0.14, 0.3, 0.007, 1); for (const [x, b] of [[0.38, -0.2], [0.3, -0.265], [0.36, -0.33], [0.2, -0.395]]) q('dark', -0.38, x, b - 0.018, b + 0.012, 0.007, 1.6); for (const [x, b] of [[-0.47, 0.48], [0.47, 0.48], [-0.47, -0.48], [0.47, -0.48]]) q('gray', x - 0.06, x + 0.06, b - 0.025, b + 0.025, 0.009, 1.7);
 }
 export const most = (l) => clamp(l, 0, 1);

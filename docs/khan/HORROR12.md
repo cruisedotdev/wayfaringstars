@@ -33,3 +33,67 @@ Turned down: following herself, the lights going out, flashlights, the dormitory
 - The ending stays the way it is.
 
 Turned down: the race going over her head, her number on every peg, a first aid room.
+
+## 3. What Claude decided
+**The milk walk** (`js/ui/khan/milk.js`, `town.js`, `lots.js`, `ends.js`, `search.js`, and the places are in `spots.js` and `spots2.js`)
+- The streets are built a different way now. Every lot has its own piece of ground, and there's always something behind it, so nothing clips into anything else and there's nothing to see past. The light and the shadows are worked out while it's being built, and four pieces ahead of her are always finished before she can see them.
+- The first two streets are the same every time. When she comes out of the konbini it's the same street that she came down, and only what's around the next corner is different.
+- About 490 meters on the way home, five of the eight places, and about half of the runs have three returns to the konbini where the others have two. It takes about six minutes if you walk the whole time.
+- The konbini on the way back is the same shop, and she can go in again. The milk's still paid for.
+- They read something out six times, spread evenly over the way home. When the van finds her, the next one is about her, and it's extra.
+- She whispers that she must have turned the wrong way, but only at the first return.
+- The van comes around the corner behind her and it never runs her over. It stops and waits until she's out of the way. Its lights have to be on her for about a second before it counts. Being behind the truck, in a gateway, in somebody's parking space or around the corner is enough.
+- When it finds her it stops for three seconds, and there isn't any sound at all for a while. Then it drives on.
+- The windows only come on behind her, once she's gone past the house.
+- The dummy from the road work is on another street later. It isn't waving there, and it's turned toward her when she looks back.
+- The frogs get quieter the whole way home, and they're back when she's been found.
+- Gentler horror: two returns, one van, three places, and it doesn't go quiet when the van finds her.
+- The version in words has the same story, and three of the eight places by chance.
+
+**What happens in the eight places**
+- Railroad crossing: the bell starts, the barrier comes down in front of her, and she waits. Either there's a train with its lights on and nobody in it, and then there's an umbrella on the other side, or the barrier goes up and there wasn't any train.
+- Road work: half of the street's dug up, and the dummy waves her past the hole.
+- Apartment block: every time she looks up there's one more door standing open. If she looks at all four and looks away, only the bottom one's still open.
+- Underpass: her steps come back late, and there are two more when she stops. There are lamps in there that don't work, and they're on in the puddle.
+- Canal: the frogs go quiet around her, and later there's another quiet spot behind her. The chain across the bridge is unhooked when she looks back.
+- Park: a swing's moving a little, and the phone in the booth rings once she's nearly past it. In the end the receiver's hanging, and the rocking animals face the street.
+- Parking lot: a car's running with its doors open, and they're shut when she looks back. A seat belt's still hanging out of one of them.
+- Alley: it gets down to less than a meter, and there's a television on behind a window that goes off when she's next to it.
+- With gentler horror on, nothing changes behind her in the last four.
+
+The dormitory's gate doesn't open until "They found her" has come up, so she can't run past the ending.
+
+**The racecourse** (`late.js`, `officials.js`, `under.js`, `stands.js`)
+- I kept the window. It's a yard across a brick path now, with a long roof and open stalls, coats, buckets and hoses, and the back of the stand over it. The umbrella out there is still gone the second time.
+- Every changing room that isn't hers has a shower in it, because the wet footprints have to come from somewhere.
+- Two or three of the big things per run, and the first one's after about a minute and a half.
+- The door that isn't there any more shuts quietly behind her first.
+
+**The left turn** (`bend.js`)
+- It takes about 50 seconds until it's too tight, and nothing's ever the same for longer than nine seconds.
+- She leaves her jacket on the rail and her bottle on the post, and they're different every time that she comes past them. At the end even the post's gone.
+- On the other side there's one thing per run: a broken rail, a gap in the hedge, or a pole that loses its stripes.
+- Somebody runs behind the hedge a little later than she does. It's her own steps.
+- Her whispers never came up in there before, because of a bug. They do now, so those lines are new.
+
+**Pure black**
+- Anything that no light gets to is black now, in all of the 3D scenes. The dots only start where there's some light. Things within about two meters of her still show a little.
+- The rectangle on the posters is as black as the people are. No light gets onto it.
+
+**The hallway, night 11**
+- The chime plays once, far away, in about four runs out of ten. Nobody reads anything out after it.
+
+**The recordings**
+- All of the new sounds are real recordings, and all of them are CC0. The chime's from a town in Saitama, and the voice is from loudspeakers near Mount Fuji, and it's muffled until you can't make out the words. The names are in the README and in ABOUT.
+- A few of them aren't from Japan: the train's from Melbourne, the frogs are from California, and the phone is an office phone.
+
+## 4. What hasn't been checked
+- Nobody's heard any of it. The loudspeakers matter most: the voice has to be too muffled to understand, and it's a real announcement, so somebody who speaks Japanese should listen to it once. How loud the van, the chime and the shop's jingle are next to each other is a guess, too.
+- A script walked it from the gate to bed again and again, but nobody's played it. How long it takes and whether the van's fair are estimates.
+- How fast it runs on a slower computer. The streets have more in them than anything else in the game. It doesn't stutter here.
+
+## 5. Where to start
+- `34-horror-milk`: the walk. Load it a few times, since it's different every time
+- `28-horror-night-11`: race day
+- `28-horror-night-08`: the left turn is the evening before
+- `35-horror-hallway`: the chime's only in some of the runs

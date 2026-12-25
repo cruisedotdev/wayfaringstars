@@ -87,6 +87,6 @@ export function konbini({ seed = 4, turn = 'left', start = false, dead = false, 
 }
 function sheets(Q, a0, a1, r, k, c = 0.018) {
   const n = Math.max(1, Math.round((a1 - a0) / 0.41)); const step = (a1 - a0) / n; for (let i = 0; i < n; i++) for (const y of [0.44, 1.03, 1.62]) { if (r() > 0.45 + k * 0.5) continue; const [a, b, z] = [a0 + (i + 0.5) * step + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.06, c + r() * 0.006]; const t = (r() - 0.5) * 0.09; const [cs, sn] = [Math.cos(t), Math.sin(t)]; const [w, h] = [0.4, 0.57]; const v = 0.3 + r() * 0.12;
-    const q = (x0, x1, y0, y1, e, sh) => { const p = (u, v2) => [a + (u * cs - v2 * sn) , b + u * sn + v2 * cs, z + e]; Q.quad('lum', p(x0 * w, y0 * h), p(x1 * w, y0 * h), p(x1 * w, y1 * h), p(x0 * w, y1 * h), { sh }); };
-    q(-0.5, 0.5, -0.5, 0.5, 0, v); q(-0.4, 0.4, 0.36, 0.45, 0.003, 0.02); q(-0.27, 0.27, -0.14, 0.3, 0.003, 0.004); for (const [x, u] of [[0.38, -0.2], [0.3, -0.265], [0.36, -0.33], [0.2, -0.395]]) q(-0.38, x, u - 0.018, u + 0.012, 0.003, 0.06); }
+    const q = (x0, x1, y0, y1, e, sh, mat = 'lum') => { const p = (u, v2) => [a + (u * cs - v2 * sn) , b + u * sn + v2 * cs, z + e]; Q.quad(mat, p(x0 * w, y0 * h), p(x1 * w, y0 * h), p(x1 * w, y1 * h), p(x0 * w, y1 * h), { sh }); };
+    q(-0.5, 0.5, -0.5, 0.5, 0, v); q(-0.4, 0.4, 0.36, 0.45, 0.003, 1, 'ink'); q(-0.27, 0.27, -0.14, 0.3, 0.003, 1, 'ink'); for (const [x, u] of [[0.38, -0.2], [0.3, -0.265], [0.36, -0.33], [0.2, -0.395]]) q(-0.38, x, u - 0.018, u + 0.012, 0.003, 0.06); }
 }
