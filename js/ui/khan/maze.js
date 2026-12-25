@@ -14,6 +14,7 @@
 // All of them (M.all) are built before she can see anything, and used again when they come around again: fresh(E) puts
 // one back the way it was. So nothing's ever made while she's walking. M.barefoot: she's only got one boot on.
 //
+// E.carry(items, o): it's in her hand, and it stays there from one place into the next until E.carry(null). o: { at: [right, up, back], k: how big, ry, rx }
 // E.holding: she's holding down whatever's been offered. E.shut(door, o): it shuts, and she can see it. door.push: something's leaning on it.
 // door.shy: it doesn't open by itself. door.locked: she tries it, once. door.stay: it doesn't shut behind her.
 //
@@ -94,6 +95,7 @@ export function maze(io, spec, M) {
       // Out of sight from where she is, and not right next to her.
       unseen(p, far = 1.6) { const q = cur.ports[p]; return dist(cam, q.x, q.z) > far && !opening(cam, 1.9, HERE, q, [0, 0, 1, 1]) && !opening(V.body.pose(), 1.9, HERE, q, [0, 0, 1, 1]); },
       offer(label, fn, label2 = null, fn2 = null) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; go2 = label2 ? fn2 : null; act2.hidden = !label2; if (label2 && act2.textContent !== label2) act2.textContent = label2; },
+      carry(items, o = {}) { hand.items = items ? items.map((it) => { const q = { ...it, on: true, clip: null }; delete q.seg; delete q.leaf; return q; }) : null; if (items) Object.assign(hand, { at: [0.25, -0.27, -0.62], k: 1, ry: 0, rx: 0, up: 0, ...o }); }, get carried() { return !!hand.items; },
       stop() { C.walk = false; C.release(); walk.stop(); }, go() { C.walk = true; },
       // The handle goes down, and it opens. The bigger the door is, the slower it goes, and the lower it sounds. held: the handle's down already.
       unlatch(D, k = 1, v = 0.75, held = false) {
@@ -136,6 +138,14 @@ export function maze(io, spec, M) {
     const spun = (tw, x, y, z) => { if (!tw) return { x, y, z }; const s = ease((-z - tw.z0) / (tw.z1 - tw.z0)); const e = tw.k * (s - tw.at); const [c, n] = [Math.cos(e), Math.sin(e)]; return { x: x * c - (y - tw.y) * n, y: x * n + (y - tw.y) * c + tw.y, z }; };
     // What's outside is only there where there's a window to see it through (s.win), so it's never in the way of the next room.
     const panes = (s, T, clip, aspect) => { if (s.seen?.t === E.t) return s.seen.c; let c = null; for (const w of s.win || []) { const q = opening(V.body.eye, aspect, T, w, clip); if (q) c = c ? [Math.min(c[0], q[0]), Math.min(c[1], q[1]), Math.max(c[2], q[2]), Math.max(c[3], q[3])] : q; } s.seen = { t: E.t, c }; return c; };
+    // What she's carrying hangs low and to one side, it hovers a little, and it's late when she turns. It's put a lot closer to her than it looks, and it's that much smaller, so that it never goes into a wall.
+    const hand = { items: null, at: [0, 0, 0], k: 1, ry: 0, rx: 0, up: 0, yaw: 0, pitch: 0, x: 0, y: 0, t: 0 }; const CLOSE = 0.22;
+    const swing = (dt) => { if (!hand.items) return; hand.t += dt; hand.up = Math.min(1, hand.up + dt / 0.4); const [dy, dp] = [wrap(cam.yaw - hand.yaw), cam.pitch - hand.pitch]; hand.yaw = cam.yaw; hand.pitch = cam.pitch; const k = 1 - Math.exp(-dt * 7); hand.x = clamp(hand.x - (Math.abs(dy) < 0.5 ? dy : 0) * 0.16, -0.07, 0.07) * (1 - k); hand.y = clamp(hand.y - dp * 0.12, -0.05, 0.05) * (1 - k); };
+    const inHand = (eye, items) => {
+      if (!hand.items) return; const [sy, cy, sp, cp] = [Math.sin(eye.yaw), Math.cos(eye.yaw), Math.sin(eye.pitch), Math.cos(eye.pitch)]; const [cr, sr] = [Math.cos(eye.roll || 0), Math.sin(eye.roll || 0)]; const z = [-sy * cp, -sp, cy * cp]; const r0 = [cy, 0, sy]; const u0 = [z[1] * r0[2] - z[2] * r0[1], z[2] * r0[0] - z[0] * r0[2], z[0] * r0[1] - z[1] * r0[0]]; const r = r0.map((v, i) => v * cr + u0[i] * sr); const u = u0.map((v, i) => v * cr - r0[i] * sr);
+      const B = V.body.off; const m = calm ? 0 : 1; const x = hand.at[0] + m * (hand.x - B.r * 0.9 + 0.004 * Math.sin(hand.t * 0.83)); const y = hand.at[1] - (1 - ease(hand.up)) * 0.3 + m * (hand.y - B.u * 0.8 + 0.009 * Math.sin(hand.t * 1.55)); const to = mat4.mul(new Float32Array([...r, 0, ...u, 0, ...z, 0, eye.x, eye.y, eye.z, 1]), mat4.at(x * CLOSE, y * CLOSE, hand.at[2] * CLOSE, hand.ry + m * (0.05 * Math.sin(hand.t * 0.61) - hand.x * 2), hand.rx + m * 0.02 * Math.sin(hand.t * 1.1), m * hand.x, hand.k * CLOSE));
+      for (const it of hand.items) { it.m = to; items.push(it); }
+    };
     const look = () => {
       scene.twist = cur.twist?.(E) || null;
       const eye = V.body.pose(); const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
@@ -147,7 +157,7 @@ export function maze(io, spec, M) {
         for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && l.i > 0) lights.push({ ...l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) }); }
         if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port); } }
       };
-      visit(cur, HERE, [0, 0, 1, 1], 3, null); scene.items = items; scene.lights = lights.sort((a, b) => a.d - b.d).slice(0, 5); env.sky = sky; return shown;
+      visit(cur, HERE, [0, 0, 1, 1], 3, null); inHand(eye, items); scene.items = items; scene.lights = lights.sort((a, b) => a.d - b.d).slice(0, 5); env.sky = sky; return shown;
     };
     const air = (dt) => { const k = env.amb == null ? 1 : 1 - Math.exp(-dt * 2.2); for (const n of ['amb', 'fogK', 'fogC', 'fogS']) { const to = (cur.env[n] ?? 0) * (n === 'amb' ? E.mood.amb : E.mood.fog); env[n] = (env[n] ?? to) + (to - (env[n] ?? to)) * k; } env.snow = cur.env.snow || 0; };
 
@@ -159,7 +169,7 @@ export function maze(io, spec, M) {
       if (left.length) { const t = performance.now(); while (left.length && performance.now() - t < 60) away(first(left.shift())); if (!left.length) { root.classList.remove('k3-black', 'k3-now'); snd.play('open', { v: 0.5, take: 0 }); } return; }
       if (over) { G.frame(scene, now); return; }
       if (E.held) { E.held(dt, now); return; } // somebody else is doing the picture (doors.js)
-      E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); const shown = look(); air(dt);
+      E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); swing(dt); const shown = look(); air(dt);
       for (const s of shown) s.live?.(E, dt, now); cur.step?.(E, dt, now); M.step?.(E, dt, now); W.step(now);
       scene.hand = cur.hand ? { x: cam.x - Math.cos(cam.yaw) * 0.4 + Math.sin(cam.yaw) * 0.2, y: 1.08, z: cam.z - Math.sin(cam.yaw) * 0.4 - Math.cos(cam.yaw) * 0.2, i: cur.hand } : null;
       G.frame(scene, now);
