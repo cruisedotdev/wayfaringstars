@@ -112,7 +112,7 @@ export function doorsWidget(io, spec) {
     over: (E) => hall(E.G, { len: 15, end: 'door', mouth: 'door', over: true, shoes: 'out', lit: [1, 0, 1], hand: 0.3, seed: 9 }),
     // Room 214, and she's come in where the window is.
     own: (E) => more(own(E.G, spec.look || {}), { hand: 0.3, enter(_, w) { if (w === 'in') say(E, 'tired'); }, ...shutBehind(3) }),
-    turn: (E) => more(hall(E.G, { len: 30, end: 'door', mouth: 'door', lit: [1, 1, 0, 1, 1], hand: 0.3, seed: 11, things: false, fine: 0.3 }), { twist() { return E.calm ? null : { k: Math.PI * 2, y: 1.25, z0: 2, z1: 28, at: ease((-E.cam.z - 2) / 26) }; } }),
+    turn: (E) => more(hall(E.G, { len: 30, end: 'door', mouth: 'door', lit: [1, 1, 0, 1, 1], hand: 0.3, seed: 11, things: false, fine: 0.3 }), { twist(_E, me) { return E.calm ? null : { k: Math.PI * 2, y: 1.25, z0: 2, z1: 28, at: ease((-me.z - 2) / 26) }; } }),
     passage: (E, n) => passage(E.G, n.o), classroom: (E, n) => classroom(E.G, n.o), nurse: (E, n) => nurse(E.G, n.o), science: (E, n) => science(E.G, n.o), music: (E, n) => music(E.G, n.o), library: (E, n) => library(E.G, n.o), lockers: (E, n) => lockers(E.G, n.o), gym: (E, n) => gym(E.G, n.o),
     greenhouse: (E, n) => greenhouse(E.G, n.o), yard: (E, n) => yard(E.G, n.o), roof: (E, n) => roof(E.G, n.o), arcade: (E, n) => arcade(E.G, n.o), openHall: (E, n) => openHall(E.G, n.o),
     // The tenth pass's.

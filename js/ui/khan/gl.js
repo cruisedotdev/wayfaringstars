@@ -10,7 +10,7 @@
 //   G.dispose()
 //
 // Two things can bend whatever's drawn, in the vertex shader, so that nothing has to be built again while it changes:
-//   scene.twist { k, y, z0, z1 }        a corridor turning around its own middle, the more the further off it is
+//   item.twist { k, y, z0, z1, at, T }  a corridor turning around its own middle, the more the further off it is. T: where that corridor is, { x, y, z, ry }
 //   item.track { at, pose, curve, wide, tall, flare, close, upto, tail, slide }    a piece of a running track (bend.js). close: how much nearer to the rail the hedge is. After `upto` it stops, or
 //                                       it bends the other way, as wide as `tail`. slide: where its grass starts, so there's no joint in it
 //
@@ -24,7 +24,7 @@ export const mat4 = {
     return new Float32Array([s * (a * e + b * d * f), s * c * f, s * (-b * e + a * d * f), 0, s * (-a * f + b * d * e), s * c * e, s * (b * f + a * d * e), 0, s * b * c, s * -d, s * a * c, 0, x, y, z, 1]);
   },
 };
-const IDENT = mat4.at();
+const IDENT = mat4.at(); const AT0 = { x: 0, y: 0, z: 0, ry: 0 };
 
 // ───────────────────────── geometry ─────────────────────────
 // Position, normal, texture coordinates and a baked shade, in one list for each material.
@@ -128,7 +128,7 @@ export class Mesh {
 // ───────────────────────── shaders ─────────────────────────
 const NL = 5; // lights besides the one she carries
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec2 uv;attribute float s;
-uniform mat4 vp,m;uniform float t,warp,upto;uniform vec4 W0,W1;uniform vec4 W2;varying vec3 w,N;varying vec2 q;varying float sh;
+uniform mat4 vp,m;uniform float t,warp,upto;uniform vec4 W0,W1;uniform vec4 W2,W3;varying vec3 w,N;varying vec2 q;varying float sh;
 vec2 rot(vec2 v,float a){float c=cos(a);float s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
 // A track: p.x is how far outside its edge (10 + that, and the side it's on), p.y over 5 is a share of the hedge, -p.z is how far along.
 void main(){
@@ -138,7 +138,8 @@ if(warp>1.5){float s0=W0.w-p.z;float s1=min(s0,upto);float k=W1.x;float near=s1>
  if(s0>upto&&W2.x>0.){b=(s0-upto)/W2.x;vec2 T=vec2(-sin(a),-cos(a));vec2 R=vec2(cos(a),-sin(a));g+=T*W2.x*sin(b)+R*W2.x*(1.-cos(b))+lat*(R*(cos(b)-1.)-T*sin(b));}
  vec3 o=vec3(rot(g,W0.z),0.);w=vec3(W0.x+o.x,y,W0.y+o.y);vec2 f=rot(n.xz,W0.z-(s1>0.?a:0.)+b);N=vec3(f.x,n.y,f.y);}
 else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;
- if(warp>.5){float e=W0.x*(smoothstep(W0.z,W0.w,-w.z)-W1.x);w.xy=rot(w.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);N.xy=rot(N.xy,e);}}
+ if(warp>.5){vec2 f=w.xz-W3.xy;vec3 g=vec3(W3.z*f.x-W3.w*f.y,w.y-W1.y,W3.w*f.x+W3.z*f.y);vec3 h=vec3(W3.z*N.x-W3.w*N.z,N.y,W3.w*N.x+W3.z*N.z);float e=W0.x*(smoothstep(W0.z,W0.w,-g.z)-W1.x);g.xy=rot(g.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);h.xy=rot(h.xy,e);
+  w=vec3(W3.x+W3.z*g.x+W3.w*g.z,g.y+W1.y,W3.y-W3.w*g.x+W3.z*g.z);N=vec3(W3.z*h.x+W3.w*h.z,h.y,-W3.w*h.x+W3.z*h.z);}}
 q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;gl_Position=vp*vec4(w,1.);}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
 uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone;
@@ -337,10 +338,10 @@ export function create3d(canvas, textures) {
     gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk); gl.uniform1fv(u.Q, lq); gl.uniform4fv(u.D, ld); gl.uniform1f(u.also, also); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.base, env.base || 0);
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
-    const tw = sc.twist; const ps = sides(vp); let bound = null; let bent = -1; let tex = null; G.count = { drawn: 0, all: 0, tris: 0 };
+    const ps = sides(vp); let bound = null; let bent = -1; let wound = null; let tex = null; G.count = { drawn: 0, all: 0, tris: 0 };
     const pass = (it, decal) => {
-      G.count.all += 1; if (!it.vb || (!tw && !inView(it, ps))) return; G.count.drawn += 1;
-      const K = it.track; const w = K ? 2 : tw && it !== sky && !it.flat ? 1 : 0; if (w !== bent) { gl.uniform1f(u.warp, w); bent = w; if (w === 1) { gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, 0, 0, 0); } } if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); gl.uniform4f(u.W2, K.tail || 0, K.slide || 0, K.close || 0, 0); }
+      G.count.all += 1; const tw = it.twist; if (!it.vb || (!tw && !inView(it, ps))) return; G.count.drawn += 1;
+      const K = it.track; const w = K ? 2 : tw && !it.flat ? 1 : 0; if (w !== bent) { gl.uniform1f(u.warp, w); bent = w; wound = null; } if (w === 1 && wound !== tw) { wound = tw; const o = tw.T || AT0; gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, o.y || 0, 0, 0); gl.uniform4f(u.W3, o.x, o.z, Math.cos(o.ry), Math.sin(o.ry)); } if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); gl.uniform4f(u.W2, K.tail || 0, K.slide || 0, K.close || 0, 0); }
       const q = it.clip; if (q) { const x = Math.floor(q[0] * T.w); const y = Math.floor(q[1] * T.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(0, Math.ceil(q[2] * T.w) - x), Math.max(0, Math.ceil(q[3] * T.h) - y)); }
       if (bound !== it.vb) { gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr(); bound = it.vb; }
       gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0);

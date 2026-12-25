@@ -95,7 +95,7 @@ export function maze(io, spec, M) {
       // Out of sight from where she is, and not right next to her.
       unseen(p, far = 1.6) { const q = cur.ports[p]; return dist(cam, q.x, q.z) > far && !opening(cam, 1.9, HERE, q, [0, 0, 1, 1]) && !opening(V.body.pose(), 1.9, HERE, q, [0, 0, 1, 1]); },
       offer(label, fn, label2 = null, fn2 = null) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; go2 = label2 ? fn2 : null; act2.hidden = !label2; if (label2 && act2.textContent !== label2) act2.textContent = label2; },
-      carry(items, o = {}) { hand.items = items ? items.map((it) => { const q = { ...it, on: true, clip: null }; delete q.seg; delete q.leaf; return q; }) : null; if (items) Object.assign(hand, { at: [0.25, -0.27, -0.62], k: 1, ry: 0, rx: 0, up: 0, ...o }); }, get carried() { return hand.items; },
+      carry(items, o = {}) { hand.items = items ? items.map((it) => { const q = { ...it, on: true, clip: null, twist: null }; delete q.seg; delete q.leaf; return q; }) : null; if (items) Object.assign(hand, { at: [0.25, -0.27, -0.62], k: 1, ry: 0, rx: 0, up: 0, ...o }); }, get carried() { return hand.items; },
       stop() { C.walk = false; C.release(); walk.stop(); }, go() { C.walk = true; },
       // The handle goes down, and it opens. The bigger the door is, the slower it goes, and the lower it sounds. held: the handle's down already.
       unlatch(D, k = 1, v = 0.75, held = false) {
@@ -135,7 +135,7 @@ export function maze(io, spec, M) {
       if (D.open && d > 2.4 && D.k >= 1 && E.unseen(p, 2.4) && !D.stay) Object.assign(D, REST);
       move(D, dt); if (D.k < 0.55) block.push(a); } P.walls = block.length ? [...solid, ...block.map((a) => ({ x: a.x, z: a.z, hw: a.w / 2 + 0.05, hd: 0.06, ry: a.ry }))] : solid; };
     // Everything that can be seen from here.
-    const spun = (tw, x, y, z) => { if (!tw) return { x, y, z }; const s = ease((-z - tw.z0) / (tw.z1 - tw.z0)); const e = tw.k * (s - tw.at); const [c, n] = [Math.cos(e), Math.sin(e)]; return { x: x * c - (y - tw.y) * n, y: x * n + (y - tw.y) * c + tw.y, z }; };
+    const spun = (tw, x, y, z) => { if (!tw) return { x, y, z }; const o = join(back(tw.T), { x, y, z, ry: 0 }); const s = ease((-o.z - tw.z0) / (tw.z1 - tw.z0)); const e = tw.k * (s - tw.at); const [c, n] = [Math.cos(e), Math.sin(e)]; const q = join(tw.T, { x: o.x * c - (o.y - tw.y) * n, y: o.x * n + (o.y - tw.y) * c + tw.y, z: o.z, ry: 0 }); return { x: q.x, y: q.y, z: q.z }; };
     // What's outside is only there where there's a window to see it through (s.win), so it's never in the way of the next room.
     const panes = (s, T, clip, aspect) => { if (s.seen?.t === E.t) return s.seen.c; let c = null; for (const w of s.win || []) { const q = opening(V.body.eye, aspect, T, w, clip); if (q) c = c ? [Math.min(c[0], q[0]), Math.min(c[1], q[1]), Math.max(c[2], q[2]), Math.max(c[3], q[3])] : q; } s.seen = { t: E.t, c }; return c; };
     // What she's carrying hangs low and to one side, it hovers a little, and it's late when she turns. It's put a lot closer to her than it looks, and it's that much smaller, so that it never goes into a wall.
@@ -154,15 +154,15 @@ export function maze(io, spec, M) {
       for (const q of best) if (!lamps.has(q.key) && lamps.size < 5) lamps.set(q.key, first ? 1 : 0.001); return [...lamps].map(([k, w]) => { const q = now.get(k); return { ...q, i: q.i * ease(w) }; });
     };
     const look = () => {
-      scene.twist = cur.twist?.(E) || null;
       const eye = V.body.pose(); const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
-      const visit = (s, T, clip, deep, came) => {
-        if (shown.has(s)) return; shown.add(s); s.T = T === HERE ? null : mat4.at(T.x, T.y, T.z, T.ry); const tw = T === HERE && scene.twist; sky ||= !!s.env.sky;
+      // tw: a corridor that turns (s.twist), and everything that's behind it turns with it. It already does that when she looks into it from the next room.
+      const visit = (s, T, clip, deep, came, tw = null) => {
+        if (shown.has(s)) return; shown.add(s); s.T = T === HERE ? null : mat4.at(T.x, T.y, T.z, T.ry); if (!tw && s.twist) { const me = T === HERE ? cam : join(back(T), { x: cam.x, y: 0, z: cam.z, ry: 0 }); const q = s.twist(E, me); if (q) tw = { ...q, T }; } sky ||= !!s.env.sky;
         for (const it of s.items) { if (it.on === false || it.away) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; const on = deep || it.leaf === s.ports[came]; it.place(on ? D.k : 0, on ? D.turn : 0); }
-          const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; items.push(it); if (it.hand) { it.hand.clip = it.clip; items.push(it.hand); } }
+          const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; it.twist = tw; items.push(it); if (it.hand) { it.hand.clip = it.clip; it.hand.twist = tw; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
-        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, ...spun(tw, q.x, q.y + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); }
-        if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port); } }
+        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, ...spun(tw, q.x, (T.y || 0) + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); }
+        if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port, tw); } }
       };
       visit(cur, HERE, [0, 0, 1, 1], 3, null); inHand(eye, items); scene.items = items; lights.sort((a, b) => a.d - b.d); scene.lights = cur.even ? shared(lights) : lights.slice(0, 5); env.sky = sky; return shown;
     };
