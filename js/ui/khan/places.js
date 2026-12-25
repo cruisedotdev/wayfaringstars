@@ -47,6 +47,7 @@ const RECIPES = {
   brick: { m: 1.5, size: 256, f(u, v) { const r = Math.floor(v * 16); const x = u * 6 + (r % 2) * 0.5; const f = fr(v * 16); const g = fr(x); if (f < 0.16 || g < 0.05) return 0.5 + 0.1 * fb(u, v, 40, 40, 31, 2); return (0.2 + 0.18 * h2(Math.floor(x) % 6, r, 32) + (fb(u, v, 30, 30, 33, 3) - 0.5) * 0.18) * (fb(u, v, 4, 4, 34, 3) > 0.6 ? 0.45 : 1); } },
   plaster: { m: 3, size: 256, f(u, v) { const c = fb(u, v, 5, 5, 41, 5); const crack = Math.abs(c - 0.5) < 0.0035 && fb(u, v, 3, 3, 44, 2) > 0.52; return crack ? 0.2 : 0.5 + (fb(u, v, 3, 3, 42, 4) - 0.5) * 0.34 + (fb(u, v, 70, 70, 43, 2) - 0.5) * 0.08; } },
   lino: { m: 2, size: 256, f(u, v) { const x = Math.floor(u * 6); const y = Math.floor(v * 6); const e = Math.min(fr(u * 6), fr(v * 6)); let a = ((x + y) % 2 ? 0.3 : 0.44) + (h2(x, y, 51) - 0.5) * 0.06 + (fb(u, v, 90, 90, 52, 2) - 0.5) * 0.14; if (e < 0.02) a *= 0.4; const s = fb(u, v, 3, 22, 53, 3); if (s > 0.64) a += 0.16; if (fb(u, v, 4, 4, 54, 3) < 0.36) a *= 0.7; return a; } },
+  tile: { m: 1.2, size: 256, f(u, v) { const x = Math.floor(u * 8); const y = Math.floor(v * 8); const e = Math.min(fr(u * 8), fr(v * 8), 1 - fr(u * 8), 1 - fr(v * 8)); return e < 0.045 ? 0.2 : 0.62 + (h2(x, y, 121) - 0.5) * 0.12 + (fb(u, v, 6, 6, 122, 3) - 0.5) * 0.22; } },
   floor: { m: 1.6, size: 256, f: (u, v) => boards(v, u, 12, 61, { lo: 0.26, hi: 0.4, gap: 0.05, nails: false, grain: 0.16 }) * (0.8 + 0.35 * fb(u, v, 4, 4, 62, 3)) },
   wood: { m: 0.9, size: 256, f: (u, v) => 0.27 + (fb(u, v, 26, 3, 71, 4) - 0.5) * 0.3 + (fr(u * 3) < 0.02 ? -0.14 : 0) },
   door: { m: 1, size: 256, once: true, f(u, v) { const p = (x0, x1, y0, y1) => { const x = Math.min(u - x0, x1 - u); const y = Math.min(v - y0, y1 - v); const d = Math.min(x, y); return d < 0 ? 0 : d < 0.018 ? -0.17 : d < 0.036 ? 0.12 : -0.03; }; return 0.33 + (fb(u, v, 30, 3, 73, 4) - 0.5) * 0.18 + p(0.14, 0.86, 0.54, 0.92) + p(0.14, 0.86, 0.1, 0.46) - (v < 0.05 ? 0.08 : 0); } },
@@ -294,7 +295,7 @@ export function village(G, { id = 'pump' } = {}) {
   for (const z of [w0, (w0 + w1) / 2, w1]) home.box('wood', wx - 0.05, hy + (s0 + s1) / 2, hz + z, 0.09, s1 - s0 + 0.1, z === w0 || z === w1 ? 0.09 : 0.035, { sh: 1.6 }); for (const y of [s0, (s0 + s1) / 2 + 0.12, s1]) home.box('wood', wx - 0.05, hy + y, hz + (w0 + w1) / 2, y === s0 ? 0.24 : 0.09, y === s0 || y === s1 ? 0.08 : 0.03, w1 - w0 + 0.14, { sh: 1.6 }); home.cap(wx - 0.08, hy + s0 + 0.04, hz + (w0 + w1) / 2, 0.2, w1 - w0, 0.06);
   for (let i = 0; i < 17; i++) { const z = hz - D / 2 + i * 0.35 + r() * 0.2; const q = 0.1 + r() * 0.32; home.tube('ice', wx - ov - 0.02, hy + Hh - 0.28 - q / 2, z, 0.004, q, { r2: 0.025, seg: 5, cap: false }); }
   // Inside: a lamp, the table with the bowl turned over on its plate, a bed, and the box by the door.
-  home.box('floor', hx, hy + 0.02, hz, W - 0.2, 0.04, D - 0.2, { faces: 't' }); home.box('plaster', hx + W / 2 - 0.12, hy + Hh / 2, hz, D - 0.2, Hh, 0.02, { ry: -Math.PI / 2, faces: 's', sh: 1.1 }); for (const s of [-1, 1]) home.box('plaster', hx, hy + Hh / 2, hz + s * (D / 2 - 0.1), W - 0.2, Hh, 0.02, { faces: s < 0 ? 's' : 'n' });
+  home.box('floor', hx, hy + 0.12, hz, W - 0.1, 0.04, D - 0.2, { faces: 'tw', sh: 1.2 }); home.box('plaster', hx + W / 2 - 0.12, hy + Hh / 2, hz, D - 0.2, Hh, 0.02, { ry: -Math.PI / 2, faces: 's', sh: 1.1 }); for (const s of [-1, 1]) home.box('plaster', hx, hy + Hh / 2, hz + s * (D / 2 - 0.1), W - 0.2, Hh, 0.02, { faces: s < 0 ? 's' : 'n' });
   const tx = hx - 0.95; const tz = hz - 0.65; tableAt(home, tx, hy, tz, 1.15, 0.8, { h: 0.86, sh: 1.5 }); chair(home, tx + 0.9, hy, tz, -1.57, 1, 'wood', 1.4); home.tube('white', tx - 0.2, hy + 0.9, tz + 0.12, 0.13, 0.02, { r2: 0.15, seg: 14 }); home.tube('white', tx - 0.2, hy + 0.955, tz + 0.12, 0.1, 0.09, { r2: 0.05, seg: 14, sh: 0.85 });
   home.tube('iron', tx + 0.12, hy + 0.94, tz - 0.2, 0.06, 0.12, { sh: 2.5 }); const lg = mesh(); lg.tube(lampOn ? 'glow' : 'iron', tx + 0.12, hy + 1.08, tz - 0.2, 0.04, 0.17, { r2: 0.028, seg: 8 }); const lampGlass = G.mesh(lg); items.push(lampGlass);
   bedFrame(home, hx + 1.3, hy, hz - 1.6, 0); mattress(home, hx + 1.3, hy + 0.35, hz - 1.6, 0.86, 0.2, 1.9, { sh: 1.1 }); home.box('wood', hx + 0.2, hy + 0.3, hz + 2.3, 1, 0.58, 0.55, { sh: 1.3 }); home.box('wood', hx + 0.2, hy + 0.62, hz + 2.3, 1.06, 0.06, 0.6, { sh: 1.5 });
@@ -367,6 +368,8 @@ export function village(G, { id = 'pump' } = {}) {
     then: (fn) => during(camSet[id], fn),
     // What was in the picture is really there now: the footprints, and what they carried water in. The house is open.
     stay() { if (id === 'pump') { pumpThen.on = true; ran.on = true; } if (id === 'house') { shutDoor.on = false; openDoor.on = true; } }, doorstep,
+    // The house's door, from standing open (0) to shut (1).
+    swing(k) { const [a, b] = [wx - 0.1, hz + d1]; openDoor.m = k > 0 ? mat4.mul(mat4.at(a, 0, b, (1.95 - Math.PI) * k), mat4.at(-a, 0, -b)) : null; },
     shutBehind() { shutDoor.on = true; openDoor.on = false; }, out() { lampIn.i = 0; lampGlass.gain = 0; }, lit: () => lampIn.i > 0, winLight,
     // That night, from where the picture's taken: burning, and her halfway out of it.
     burning: (fn) => during(() => { alight(); mum.on = mumLamp.on = true; wallLamp.on = false; }, fn),
@@ -547,7 +550,7 @@ function turned(m, x, z, y, w = 0.96) { pillow(m, x, y, z - 0.72, 0, { w: w * 0.
 // The one by the door, in her house (boxRoom).
 function woodBox(m, x, z, ry) { m.box('wood', x, 0.21, z, 0.72, 0.4, 0.42, { ry, sh: 0.95, solid: true, foot: 0.6 }); for (const q of [0.12, 0.3]) m.box('plank', x, q, z, 0.735, 0.012, 0.435, { ry, sh: 0.5, faces: 'nsew' }); m.box('wood', x, 0.425, z, 0.76, 0.03, 0.46, { ry, sh: 1.35 }); m.box('iron', x, 0.38, z - 0.225, 0.07, 0.07, 0.02, { ry, sh: 2.4 }); }
 // Only the frame of a door, with nothing in it.
-export function doorway(m, x, z, ry, { w = 0.86, h = 2.04 } = {}) { const L = frame(x, z, ry); for (const s of [-1, 1]) { const [X, Z] = L(s * (w / 2 + 0.05), 0.035); m.box('wood', X, h / 2 + 0.03, Z, 0.1, h + 0.1, 0.07, { ry, sh: 1.6, foot: 0.8 }); } const [X, Z] = L(0, 0.035); m.box('wood', X, h + 0.13, Z, w + 0.2, 0.1, 0.08, { ry, sh: 1.6 }); }
+export function doorway(m, x, z, ry, { w = 0.86, h = 2.04 } = {}) { const L = frame(x, z, ry); for (const s of [-1, 1]) { const [X, Z] = L(s * (w / 2 + 0.05), 0.035); m.box('wood', X, h / 2 + 0.03, Z, 0.1, h + 0.1, 0.07, { ry, sh: 1.6, foot: 0.8 }); } const [X, Z] = L(0, 0.035); m.box('wood', X, h + 0.09, Z, w + 0.2, 0.18, 0.08, { ry, sh: 1.6 }); }
 
 // ───────────────────────── Room 214 ─────────────────────────
 // The window's at the north end, the door's at the south, and hers is the bed on the east wall.

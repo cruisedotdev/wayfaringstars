@@ -17,11 +17,11 @@ import { clamp, ease, bearing, dist } from './view.js';
 const SIZE = [1.28, 1.7, 2.2, 3, 4.8];
 const LEN = [8.5, 6.4, 5.4, 4.4, 3.6];
 const SAYS = [
-  ['I’m only getting a drink of water.', 'The handle’s in the wrong place.'],
-  ['They’ve changed all the doors. They do that in the holidays.', 'I’m wearing the wrong shoes. That’s all it is.'],
+  ['I’m only getting a drink of water.'],
+  ['They’ve changed all the doors. They do that in the holidays.'],
   ['I’m twenty. I know how to open a door.'],
-  ['Mama does this one.', 'I’m not calling her. I’m not a baby.'],
-  ['I can’t reach it.', 'There isn’t anything to stand on.', 'Mama?'],
+  ['Mama does this one.'],
+  ['I can’t reach it.', 'Mama?'],
 ];
 const EXCUSES = ['I’m only tired.', 'I’m only hungry.', 'It’s only a door.', 'Somebody else built it wrong.', 'I’m asleep. I’m going to wake up in a minute.'];
 const ADMIT = ['I’m losing my mind.', 'I’m really losing it. I’m so scared.'];
@@ -30,7 +30,7 @@ export function tooBigWidget(io, spec) {
   const at = (E, seg) => { const p = seg.ports.out; return dist(E.cam, p.x, p.z) < (seg.no === 4 ? 6.6 : 1.15 + SIZE[seg.no] * 0.32) && Math.abs(bearing(E.cam, p.x, p.z)) < 0.9; };
   // Going up for the handle, and coming back down: she looks at it, and her feet leave the floor.
   const reach = (E, { up, secs, miss = false, then }) => { if (E.d.go) return; E.offer(null); E.stop(); E.d.go = { t: 0, up, secs, miss, then, pitch: E.cam.pitch }; };
-  const open = (E, seg) => { const D = seg.ports.out.door; D.locked = false; D.open = true; D.stay = true; snd.play('switch', { v: 0.7, rate: 0.62 - seg.no * 0.07 }); snd.play('lid', { v: 0.5 + seg.no * 0.1, rate: 1.2 - seg.no * 0.17, at: 0.16 }); };
+  const open = (E, seg) => { const D = seg.ports.out.door; D.locked = false; D.stay = true; E.unlatch(D, SIZE[seg.no], 0.85); };
   const DO = [
     (E, s) => E.offer('TURN THE HANDLE', () => reach(E, { up: 0.02, secs: 0.7, then: () => open(E, s) })),
     (E, s) => E.offer('STAND ON YOUR TOES', () => reach(E, { up: 0.13, secs: 1.5, then: () => open(E, s) })),

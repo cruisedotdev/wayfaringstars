@@ -2,12 +2,16 @@
 // fog that catches the light, and then turned into black and white dots, the same as the pictures.
 //
 //   const G = create3d(canvas)          null when WebGL can't be had
-//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card. gone (0 to 1): how much of it has faded away, a grain at a time. A decal fades by its gain. clip: [x0, y0, x1, y1], the only part of the view it's drawn in (0 to 1, from the bottom left): what's behind a doorway
+//   G.mesh(new Mesh()) → item           { on, m (a mat4 or null), flat, face, tint, gain } · geometry stays on the card. gone (0 to 1): how much of it has faded away, a grain at a time. A decal fades by its gain. cut: nothing of it's drawn that's further away than that z. clip: [x0, y0, x1, y1], the only part of the view it's drawn in (0 to 1, from the bottom left): what's behind a doorway
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
 //   G.fx                                { sick, wobble, dim, bulge }: how it breaks. sick: what virus.js does, a little of it, for as long as somebody's near
 //   G.dispose()
+//
+// Two things can bend whatever's drawn, in the vertex shader, so that nothing has to be built again while it changes:
+//   scene.twist { k, y, z0, z1 }        a corridor turning around its own middle, the more the further off it is
+//   item.track { at, pose, curve, wide, tall, flare, upto }    a piece of a running track (bend.js), none of it past `upto`
 //
 // A place (places.js) is { items, walls, ground(x, z), lights, env }.
 
@@ -122,15 +126,23 @@ export class Mesh {
 // ───────────────────────── shaders ─────────────────────────
 const NL = 5; // lights besides the one she carries
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec2 uv;attribute float s;
-uniform mat4 vp,m;uniform float t;varying vec3 w,N;varying vec2 q;varying float sh;
-float h(float x){return fract(sin(x*91.17)*43758.5);}
-void main(){vec4 a=m*vec4(p,1.);
-w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;q=uv;sh=s;gl_Position=vp*a;}`;
+uniform mat4 vp,m;uniform float t,warp,upto;uniform vec4 W0,W1;varying vec3 w,N;varying vec2 q;varying float sh;
+vec2 rot(vec2 v,float a){float c=cos(a);float s=sin(a);return vec2(v.x*c-v.y*s,v.x*s+v.y*c);}
+// A track: p.x is how far outside its edge (10 + that, and the side it's on), p.y over 5 is a share of the hedge, -p.z is how far along.
+void main(){
+if(warp>1.5){float s1=min(W0.w-p.z,upto);float k=W1.x;float near=s1>0.?1.:smoothstep(-W1.w,0.,s1);float wide=mix(3.2,W1.y,near);float tall=mix(1.05,W1.z,near);
+ float side=p.x<0.?-1.:1.;float lat=side*(wide+abs(p.x)-10.);float y=p.y>5.?(p.y-6.)*tall:p.y;
+ float a=max(s1,0.)*k;vec2 g=s1>0.&&k>0.?vec2(-1./k+(1./k+lat)*cos(a),-(1./k+lat)*sin(a)):vec2(lat,-s1);
+ vec3 o=vec3(rot(g,W0.z),0.);w=vec3(W0.x+o.x,y,W0.y+o.y);vec2 f=rot(n.xz,W0.z-(s1>0.?a:0.));N=vec3(f.x,n.y,f.y);}
+else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;
+ if(warp>.5){float e=W0.x*(smoothstep(W0.z,W0.w,-w.z)-W1.x);w.xy=rot(w.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);N.xy=rot(N.xy,e);}}
+q=uv;sh=s;gl_Position=vp*vec4(w,1.);}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone;
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];
 float scat(vec3 a,vec3 v,float d,float soft){vec3 k=a-eye;float b=dot(k,v);float h=sqrt(max(dot(k,k)-b*b,0.)+soft);return (atan((d-b)/h)+atan(b/h))/h;}
 void main(){
+ if(w.z<cut)discard;
  if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
@@ -203,6 +215,7 @@ function build(gl, vs, fs, attribs) {
   return { p, u };
 }
 
+let keep = 2; // how many dots it's drawn with for each one on the screen (create3d)
 const OPTS = { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' };
 
 // textures(name) → { size, data (gray bytes) } | { canvas } , mode, gain (places.js MATERIALS)
@@ -289,6 +302,12 @@ export function create3d(canvas, textures) {
     return { vp: mat4.mul(pr, vw), look, e };
   };
 
+  // Is any of it in the picture? By the ball that it fits in, against the four sides of the view.
+  const sides = (vp) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { const p = [0, 1, 2, 3].map((i) => vp[i * 4 + 3] + a * vp[i * 4] + b * vp[i * 4 + 1]); const k = Math.hypot(p[0], p[1], p[2]) || 1; return p.map((v) => v / k); });
+  const inView = (it, ps) => {
+    const b = it.ball; if (!b || it.track) return true; const m = it.m || IDENT; const x = m[0] * b[0] + m[4] * b[1] + m[8] * b[2] + m[12]; const y = m[1] * b[0] + m[5] * b[1] + m[9] * b[2] + m[13]; const z = m[2] * b[0] + m[6] * b[1] + m[10] * b[2] + m[14]; const r = b[3] * Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])) + 0.05;
+    for (const p of ps) if (p[0] * x + p[1] * y + p[2] * z + p[3] < -r) return false; return true;
+  };
   const lv = new Float32Array(NL * 4); const lc = new Float32Array(NL * 3); const lk = new Float32Array(NL).fill(1);
   function draw(sc, T, t, { flash = 0 } = {}) {
     const { vp, look, e } = camera(sc.cam, T.w, T.h); const env = sc.env;
@@ -304,11 +323,14 @@ export function create3d(canvas, textures) {
     gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk);
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
+    const tw = sc.twist; const ps = sides(vp); let bound = null; let bent = -1; let tex = null; G.count = { drawn: 0, all: 0, tris: 0 };
     const pass = (it, decal) => {
+      G.count.all += 1; if (!it.vb || (!tw && !inView(it, ps))) return; G.count.drawn += 1;
+      const K = it.track; const w = K ? 2 : tw && it !== sky && !it.flat ? 1 : 0; if (w !== bent) { gl.uniform1f(u.warp, w); bent = w; if (w === 1) { gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, 0, 0, 0); } } if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); }
       const q = it.clip; if (q) { const x = Math.floor(q[0] * T.w); const y = Math.floor(q[1] * T.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(0, Math.ceil(q[2] * T.w) - x), Math.max(0, Math.ceil(q[3] * T.h) - y)); }
-      gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr();
-      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0);
-      for (const b of it.batches) { if (!b.count) continue; const M = material(b.mat); gl.bindTexture(gl.TEXTURE_2D, M.tex); gl.uniform1f(u.mode, it.flat ? 3 : M.mode); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
+      if (bound !== it.vb) { gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr(); bound = it.vb; }
+      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6);
+      for (const b of it.batches) { if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };
     if (env.sky) { sky.m = mat4.at(e[0], e[1], e[2]); pass(sky, 0); }
@@ -327,9 +349,9 @@ export function create3d(canvas, textures) {
     }
   }
 
-  // Twice the dots each way while the card keeps up, once if it doesn't.
+  // Twice the dots each way while the card keeps up, and less if it doesn't. The next place starts from what this one got to.
   let sky = null;
-  let ss = 2; let slow = 16; let last = 0; let seen = 0;
+  let ss = keep; let slow = 16; let last = 0; let seen = 0;
   const G = {
     gl, canvas, box: null,
     fx: { sick: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7 },
@@ -340,7 +362,9 @@ export function create3d(canvas, textures) {
       const all = new Float32Array(n); let at = 0;
       for (const [mat, l] of m.parts) { batches.push({ mat, first: at / STRIDE, count: l.length / STRIDE }); all.set(l, at); at += l.length; }
       const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, all, gl.STATIC_DRAW);
-      return { on: true, m: null, vb, batches, count: n / STRIDE, ...extra };
+      const lo = [1e9, 1e9, 1e9]; const hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i += STRIDE) for (let j = 0; j < 3; j++) { const v = all[i + j]; if (v < lo[j]) lo[j] = v; if (v > hi[j]) hi[j] = v; }
+      const ball = n ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2] : null;
+      return { on: true, m: null, vb, batches, count: n / STRIDE, ball, ...extra };
     },
     // Up to `max` marks, the oldest going first.
     prints(max = 500, mat = 'print') {
@@ -362,8 +386,8 @@ export function create3d(canvas, textures) {
       if (dead || gl.isContextLost()) return;
       fit();
       const dt = now - last; last = now;
-      if (++seen > 20 && ss > 1 && dt < 400) { slow += (dt - slow) * 0.04; if (seen > 60 && slow > 21) ss = 1; }
-      size(view, cw * ss, ch * ss);
+      if (++seen > 12 && ss > 1 && dt < 400) { slow += (dt - slow) * 0.05; if (seen > 40 && slow > 20.5) { ss = keep = ss > 1.5 ? 1.5 : 1; seen = 0; slow = 16; } }
+      size(view, Math.round(cw * ss), Math.round(ch * ss));
       const t = (now / 1000) % 7200; const F = G.fx;
       draw(sc, view, t);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.DEPTH_TEST);
