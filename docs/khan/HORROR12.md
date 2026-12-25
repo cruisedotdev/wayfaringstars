@@ -71,7 +71,7 @@ The dormitory's gate doesn't open until "They found her" has come up, so she can
 
 **The left turn** (`bend.js`)
 - It takes about 50 seconds until it's too tight, and nothing's ever the same for longer than nine seconds.
-- She leaves her jacket on the rail and her bottle on the post, and they're different every time that she comes past them. At the end even the post's gone.
+- She leaves her towel on the rail and her bottle on the post, and they're different every time that she comes past them. (It was her jacket until the thirteenth pass.) At the end even the post's gone.
 - On the other side there's one thing per run: a broken rail, a gap in the hedge, or a pole that loses its stripes.
 - Somebody runs behind the hedge a little later than she does. It's her own steps.
 - Her whispers never came up in there before, because of a bug. They do now, so those lines are new.
@@ -91,6 +91,8 @@ The dormitory's gate doesn't open until "They found her" has come up, so she can
 - Nobody's heard any of it. The loudspeakers matter most: the voice has to be too muffled to understand, and it's a real announcement, so somebody who speaks Japanese should listen to it once. How loud the van, the chime and the shop's jingle are next to each other is a guess, too.
 - A script walked it from the gate to bed again and again, but nobody's played it. How long it takes and whether the van's fair are estimates.
 - How fast it runs on a slower computer. The streets have more in them than anything else in the game. It doesn't stutter here.
+
+**Changed in the thirteenth pass** (`HORROR13.md`): the van doesn't drive anymore, so hiding, being found and the announcement about where she was are gone. It's parked in the parking lot on about half of the runs.
 
 ## 5. Where to start
 - `34-horror-milk`: the walk. Load it a few times, since it's different every time
