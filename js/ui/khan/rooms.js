@@ -1,7 +1,6 @@
 // The horror's 3D, indoors (Agnes Khan; docs/khan/HORROR3.md). walk.js is the snow, view.js has the keys and
 // the camera, places.js has the rooms.
 //
-//   tapeRoomWidget(io, spec)   get up, and put the tape in yourself → null
 //   boxWidget(io, spec)        in the box by the door, with your fingers in your ears → { found }
 //   inRoom(io, root, V, P, o)  getting up and walking around in one, with one thing at a time that she can do. The
 //                              last night has it as well (door.js)
@@ -13,8 +12,7 @@ import { snd } from './snd.js';
 import { drone } from './drone.js';
 import { still } from './shimmer.js';
 import { stage } from './nights.js';
-import { mat4 } from './gl.js';
-import { dorm, kitchen, avRoom, boxRoom, person, tapeBox, tapeGlow } from './places.js';
+import { dorm, kitchen, avRoom, boxRoom, person } from './places.js';
 import { gentle, KEYS, wrap, clamp, ease, bearing, dist, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, near, loud } from './view.js';
 
 export const ROOMS = { dorm, kitchen, av: avRoom };
@@ -51,48 +49,6 @@ export function inRoom(io, root, V, P, { yaw, pitch = 0.1, up: standing = false,
   document.addEventListener('keydown', wake); V.onEnd(() => document.removeEventListener('keydown', wake)); C.pad.addEventListener('pointerdown', () => R.getUp());
   snd.ready('floor', 'bare');
   return R;
-}
-
-// ───────────────────────── a night with a tape ─────────────────────────
-// spec: { room: 'dorm' | 'kitchen' | 'av', look: places.js's own options, first: a line, sees: { key: text },
-//         clock: [3, 10], inIt: the tape's in already }
-export function tapeRoomWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve(null));
-  if (!supported3d()) return instead();
-  return new Promise((resolve) => {
-    const root = stage(io, 'k3w'); const V = open3d({ dorm: 'Your room at night, with a television on.', kitchen: 'The church kitchen at night, with a television on.', av: 'A room full of chairs, with a television on.' }[spec.room]);
-    if (!V) { resolve(instead()); return; }
-    const { G } = V; const P = ROOMS[spec.room](G, { ...spec.look, tv: true }); const av = spec.room === 'av';
-    const R = inRoom(io, root, V, P, { yaw: av ? 0 : Math.PI + 0.35, pitch: av ? -0.12 : 0.08, keys: [['F', 'use']] }); const { cam, S } = R; const calm = still();
-    V.lost = () => { if (!R.over) { R.over = true; resolve(instead()); } };
-    if (spec.clock) P.clock?.set(...spec.clock);
-    // The tape's on the floor, just inside the door, with a light around it for as long as it's there.
-    let tape = null; let ring = null; let has = !!spec.inIt; const spot = { x: 0, y: 0.34, z: 0, i: 0, k: 2.4 };
-    if (P.floorAt && !has) { const { x, z } = P.floorAt; tape = tapeBox(G); tape.m = mat4.at(x, 0.034, z, 0.5, 0, 0, 1.45); ring = tapeGlow(G); ring.m = mat4.at(x, 0.021, z, 0.5); P.items.push(tape, ring); Object.assign(spot, { x, z }); P.lights.push(spot); }
-    const { tv } = P; let into = null; let told = 0;
-    const put = () => { if (into || R.over) return; into = performance.now(); R.offer(null); R.C.walk = R.C.look = false; R.C.release(); if (!spec.inIt) snd.play('tapeIn', { v: 0.7 }); else snd.play('switch'); };
-    V.loop((dt, now) => {
-      R.step(dt, now);
-      if (ring) { const k = has ? 0 : calm ? 0.8 : 0.5 + 0.5 * Math.sin(now * 0.0034); ring.on = !has; ring.gain = 0.35 + 0.85 * k; spot.i = has ? 0 : 0.9 + 1.1 * k; }
-      if (into) {
-        // Down in front of it, until it's all there is.
-        const k = 1 - Math.exp(-dt * 3.2); const e = tv.front; const s = tv.at; cam.x += (e.x - cam.x) * k; cam.z += (e.z - cam.z) * k; cam.y += (s.y + 0.02 - cam.y) * k; cam.yaw = wrap(cam.yaw + wrap(Math.atan2(s.x - cam.x, -(s.z - cam.z)) - cam.yaw) * k); cam.pitch += (0 - cam.pitch) * k; cam.fov += (0.62 - cam.fov) * k;
-        if (now - into > 1500) R.end(() => resolve(null), 300);
-      } else if (R.up && !R.over) {
-        const t = tape && !has && dist(cam, P.floorAt.x, P.floorAt.z) < 1.15 && Math.abs(bearing(cam, P.floorAt.x, P.floorAt.z)) < 1; const v = dist(cam, tv.at.x, tv.at.z) < 1.35 && Math.abs(bearing(cam, tv.at.x, tv.at.z)) < 0.8;
-        if (t) R.offer('PICK IT UP', () => { has = true; tape.on = false; snd.play('slide', { v: 0.6 }); R.offer(null); S.say(spec.label || 'TRAINING TAPE', { cls: 'hi' }); });
-        else if (v && has) R.offer(spec.inIt ? 'PLAY' : 'PUT IT IN', put); else R.offer(null);
-        // Where it is, every so often, until it's in the machine.
-        if (now - told > 26000 && S.quiet > 11000) { told = now; if (!has) S.say(v ? `There’s nothing in it. The tape’s on the floor by the door, ${way(cam, spot.x, spot.z)}.` : `There’s a tape on the floor by the door, ${way(cam, spot.x, spot.z)}.`); else if (!v && !av) S.say(`The television’s ${way(cam, tv.at.x, tv.at.z)}.`); }
-        R.look(spec.sees);
-      }
-      tv.light.i = 1.5 + 0.08 * Math.sin(now * 0.02); tv.screen.gain = calm ? 1.4 : 1.4 + 0.12 * Math.sin(now * 0.0021) + 0.05 * Math.sin(now * 0.019);
-      G.frame(R.scene, now);
-    });
-    G.warm(R.scene); if (spec.first) S.say(spec.first, { ms: 7000 });
-    setTimeout(() => { if (V.alive && !R.over && !R.up) S.say(av ? 'You can get up.' : 'You could get up.'); }, 14000);
-    if (window.WFS?.test) window.WFS.walk = { cam, P, C: R.C, V, scene: R.scene, R, put, tape: true, get has() { return has; } };
-  });
 }
 
 // ───────────────────────── the box ─────────────────────────

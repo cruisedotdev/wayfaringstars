@@ -34,17 +34,17 @@ const calm = (s) => { s.m.energy = Math.max(s.m.energy, 80); s.m.stress = Math.m
 // into the horror by itself) and she stays in the Program (standing, money), unless a save turns it off.
 export // The horror, one save for each night (docs/khan/HORROR2.md 4).
 const NIGHTS = [
-  'The horror, night 1: your room, the corridor where the first tape is, the tape, and something to read. Leave the tab while it’s playing. Let a question run out.',
-  'Night 2: the same corridor, your room again, the second tape, and two mails.',
-  'Night 3: the same corridor, the third tape, and its correction: listen to what she says and read what’s written. Then a visit.',
+  'The horror, night 1: get up, open your door, get the first tape from the other end of the corridor, and put it in. You can look around while it’s on, and the arrow keys pick an answer. Leave the tab while it’s playing. Let a question run out.',
+  'Night 2: the second tape, and two mails. Your own door won’t be the way you left it.',
+  'Night 3: the third tape, and its correction: listen to what she says and read what’s written. Then a visit.',
   'A normal day with three invitations in it, the first minute before bed (fill the bowl, or don’t), and then night 4: somebody else’s career. Your own saves are in the list.',
   'Night 5: the empty academy. The buttons start to knock. Rest the mouse on one for four seconds.',
   'Night 6: a race that you run yourself, with somebody behind you. Look back four times, or don’t look and slow down until she catches up.',
   'The school counselor comes to see her with a form. Tell the truth three times out of five and it helps on the last night. Then night 7: EATEN and SLEPT. Wash, and your browser asks for the camera.',
-  'The left turn: run until it’s too tight, and then turn around. Then night 8: the corridor from the first three nights, the A/V room, the fourth tape, the letter (type anything), and something to read.',
+  'The left turn: run until it’s too tight, and then turn around. Then night 8: a longer corridor, the A/V room, and the fourth tape. Look behind you while it’s on, early and late. Then the letter (type anything), and something to read.',
   'A Sunday with nothing wrong with it, a walk to the konbini for milk, and then night 9: PRAY. Your mouse is recorded until you open the mail. Then it breaks.',
   'Night 10: it plays itself, with your mouse from night 9. Hold on to the pointer, or hold Space. Afterwards, scroll to the bottom of the log.',
-  'Race day: you’re under the stands and you can’t find the way out to the track. It’s about four minutes, and then it’s an ordinary race. Then the evening, and night 11: the hallway. (35-horror-hallway goes straight to it.)',
+  'Race day: you’re under the stands and you can’t find the way out to the track. It’s three to four minutes, it’s different every time you load it, and then it’s an ordinary race. Then the evening, and night 11: the hallway. (35-horror-hallway goes straight to it.)',
   'A Wednesday that somebody else is having instead of you, and the canteen afterwards: follow whoever’s in your seat. Then night 12: one thing on the table, and the walk to the pump. Look around afterwards.',
   'A drink of water: every door’s bigger than the last one. Then night 13: two things, something to read, the walk to your house, and the box. After the picture, try to walk away from the house. Hold Space in the box.',
   'Night 14, and the Friday before it, because you’ve given Flight away. Then three things, and the walk to the church. Take the picture at the window around the back. Then wait until you’re told to turn around, and turn any way you like.',

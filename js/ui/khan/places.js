@@ -6,7 +6,7 @@
 //   kitchen(G, opts) · avRoom(G)                 the church kitchen, and the room with the television
 //   corridor / gate / canteen / oneDoor (G)      what the training tapes were filmed in
 //   person(G, { w, h })     anybody: one flat black rectangle that always faces you
-//   tapeBox(G) · tapeGlow(G)  a videotape, and the light around it that says it can be picked up
+//   tapeBox(G)              a videotape
 //
 // Nothing in here has writing on it: letters don't survive being turned into dots. Lengths are meters. −z is north, +x is east. What's in the village follows docs/khan/FACTS.md.
 import { Mesh, mat4 } from './gl.js';
@@ -563,11 +563,6 @@ export function canteen(G) {
 export function tapeBox(G) {
   const m = mesh(); m.pad('dark', 0, 0.002, 0, 0.19, 0.026, 0.105, { r: 0.003, sh: 7 }); m.pad('white', 0, 0.0155, 0.022, 0.15, 0.002, 0.04, { r: 0.001, sh: 1.15 });
   m.pad('gray', 0, 0.0152, -0.02, 0.082, 0.0016, 0.026, { r: 0.0008, sh: 0.5 }); for (const s of [-1, 1]) { m.tube('white', s * 0.026, 0.0165, -0.02, 0.0105, 0.001, { seg: 12, sh: 0.9 }); m.tube('black', s * 0.026, 0.0172, -0.02, 0.005, 0.001, { seg: 8 }); } m.pad('dark', 0, 0.002, 0.0545, 0.186, 0.02, 0.006, { r: 0.002, sh: 12 });
-  return G.mesh(m);
-}
-// So that you can see it's there to be picked up: a line of light around it on the floor. rooms.js makes it come and go.
-export function tapeGlow(G) {
-  const m = mesh(); const [w, d, t] = [0.4, 0.275, 0.03]; for (const s of [-1, 1]) { m.quad('glow', [-w / 2 - t, 0, s * d / 2 + t / 2], [w / 2 + t, 0, s * d / 2 + t / 2], [w / 2 + t, 0, s * d / 2 - t / 2], [-w / 2 - t, 0, s * d / 2 - t / 2]); m.quad('glow', [s * (w / 2 + t / 2) - t / 2, 0, d / 2], [s * (w / 2 + t / 2) + t / 2, 0, d / 2], [s * (w / 2 + t / 2) + t / 2, 0, -d / 2], [s * (w / 2 + t / 2) - t / 2, 0, -d / 2]); }
   return G.mesh(m);
 }
 

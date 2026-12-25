@@ -14,7 +14,7 @@ import { runWidget } from './run.js';
 import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
 import { tapeWidget, voice } from './tape.js';
 import { walkWidget, pictureWidget, churchShot } from './walk.js';
-import { tapeRoomWidget, boxWidget } from './rooms.js';
+import { boxWidget } from './rooms.js';
 import { doorsWidget, doorsText } from './doors.js';
 import { tooBigWidget, tooBigText } from './toobig.js';
 import { lunchWidget, lunchText } from './lunch.js';
@@ -31,7 +31,7 @@ import { eveningWidget, eveningText } from './evening.js';
 import { morningWidget, normalRace } from './double.js';
 import { milkWidget, milkText } from './milk.js';
 import { lateWidget, lateText } from './late.js';
-import { fetchWidget, fetchText } from './fetch.js';
+import { fetchText } from './fetch.js';
 import { tapeNightWidget } from './tapenight.js';
 import { rowWidget, rowText } from './row.js';
 import { page } from './page.js';
@@ -287,17 +287,17 @@ async function drawnPicture(io, spec) {
 // Without WebGL: the room, in words.
 function roomText(io, spec) {
   return new Promise((resolve) => {
-    const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, spec.first ? h('p', spec.first) : null); let has = !!spec.inIt;
-    const go = btn(has ? 'PLAY' : 'PICK UP THE TAPE', () => { if (has) { clear(io.stage); resolve(null); return; } has = true; go.textContent = 'PUT IT IN'; out.append(h('p', spec.label || 'TRAINING TAPE')); }, { cls: 'pixel' });
-    const words = { photo: 'The photograph', letters: 'The letters', shelf: 'The shelf', drum: 'Your drum', radiator: 'The radiator', window: 'The window', bed: 'The other bed', card: 'The race card', coat: 'Your coat', stove: 'The stove', aprons: 'The aprons', cups: 'The cups', tapes: 'The shelves', board: 'The board', blinds: 'The blinds', door: 'The door' };
+    const root = stage(io, 'room'); const out = h('div.kh-say', { 'aria-live': 'polite' }, spec.first ? h('p', spec.first) : null); let has = !!(spec.inIt || spec.held);
+    const go = btn(spec.held ? 'PUT IT IN' : has ? 'PLAY' : 'PICK UP THE TAPE', () => { if (has) { clear(io.stage); resolve(null); return; } has = true; go.textContent = 'PUT IT IN'; out.append(h('p', spec.label || 'TRAINING TAPE')); }, { cls: 'pixel' });
+    const words = { photo: 'The photograph', letters: 'The letters', shelf: 'The shelf', drum: 'Your drum', radiator: 'The radiator', window: 'The window', bed: 'The other bed', card: 'The race card', coat: 'Your coat', stove: 'The stove', aprons: 'The aprons', cups: 'The cups', tapes: 'The shelves', board: 'The board', blinds: 'The blinds', door: 'The door', tv: 'The television' };
     root.append(win(spec.room === 'kitchen' ? 'THE KITCHEN' : spec.room === 'av' ? 'THE A/V ROOM' : 'ROOM 214', [out, h('div.kh-names', Object.entries(spec.sees || {}).map(([k, t]) => btn(words[k] || k, () => { clear(out); out.append(h('p', t)); }))), h('div.actions', go)]));
   });
 }
 // A night with a tape, in words: the corridor, the room, and then the tape on the whole screen.
-const tapeNightText = async (io, spec) => { await fetchText(io, spec); await roomText(io, { ...spec, room: spec.more ? 'av' : spec.room, inIt: spec.more, label: `TRACEN ACADEMY · STUDENT SAFETY · TRAINING TAPE ${spec.no}` }); return tapeWidget(io, { ...spec, on: null }); };
+const tapeNightText = async (io, spec) => { await fetchText(io, spec); await roomText(io, { ...spec, room: spec.more ? 'av' : spec.room, held: true }); return tapeWidget(io, { ...spec, on: null }); };
 const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
 export const HORROR_WIDGETS = {
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, room: flat(tapeRoomWidget, roomText), doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), fetch: flat(fetchWidget, fetchText), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
   village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
 };

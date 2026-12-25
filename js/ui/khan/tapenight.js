@@ -8,27 +8,27 @@
 //
 // Her own room never changes. There's never anything behind her while she's watching, except on the last tape: the door's
 // open a little. The tape's the one from tape.js, laid over the glass, and its answers are on the player's own screen.
-import { h, btn, modalOpen } from '../dom.js';
+import { h, modalOpen } from '../dom.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
 import { maze } from './maze.js';
 import { mat4 } from './gl.js';
-import { mesh, dorm, kitchen, avRoom, tapeBox } from './places.js';
-import { hall, leaf, lining, DW, DH } from './halls.js';
+import { mesh, tapeBox } from './places.js';
+import { ROOMS } from './rooms.js';
+import { hall, leaf, DW, DH } from './halls.js';
 import { tapeWidget } from './tape.js';
 import { KEYS, wrap, clamp, ease, bearing, dist, steps } from './view.js';
 
-const ROOMS = { dorm, kitchen, av: avRoom };
 const PART = 4.7; // the corridor comes in pieces with one light and two doors each, so another one can go in where nobody would see it
 const SIT = 0.56; const LOW = 0.86; // how far from the glass she sits, and how high her eyes are
 
 // One of the rooms, with her door in it for real.
 function chamber(G, kind, look, clock) {
   const P = ROOMS[kind](G, { ...look, exit: [DW, DH] }); const [x0, x1, z0, z1] = P.bounds; const Z1 = z1 + 0.3; const D = P.door.x;
-  const m = mesh(); if (clock) P.clock?.set(...clock); const port = { x: D, z: Z1, ry: Math.PI, w: DW, h: DH, door: { k: 0, open: false, locked: false, shy: true } };
+  if (clock) P.clock?.set(...clock); const port = { x: D, z: Z1, ry: Math.PI, w: DW, h: DH, door: { k: 0, open: false, locked: false, shy: true } };
   const [a, b, c] = [x0 - 0.24, x1 + 0.24, z0 - 0.24]; const T = 0.3; const side = (l, r) => ({ x: (l + r) / 2, z: Z1 - 0.03, hw: (r - l) / 2, hd: 0.03, ry: 0 });
   const walls = [...P.walls, { x: a - T, z: (c + Z1) / 2, hw: T, hd: (Z1 - c) / 2, ry: 0 }, { x: b + T, z: (c + Z1) / 2, hw: T, hd: (Z1 - c) / 2, ry: 0 }, { x: (a + b) / 2, z: c - T, hw: (b - a) / 2, hd: T, ry: 0 }, side(a - T, D - DW / 2 - 0.02), side(D + DW / 2 + 0.02, b + T)];
-  return { P, items: [...P.items, G.mesh(m), leaf(G, port, { x: D, z: Z1, ry: Math.PI })], walls, lights: P.lights, env: P.env, ports: { in: port }, sound: 'floor' };
+  return { P, items: [...P.items, leaf(G, port, { x: D, z: Z1, ry: Math.PI })], walls, lights: P.lights, env: P.env, ports: { in: port }, sound: 'floor' };
 }
 
 export function tapeNightWidget(io, spec) {

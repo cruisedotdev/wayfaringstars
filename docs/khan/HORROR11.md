@@ -46,3 +46,18 @@ Soup played the tenth pass and sent this back on December 24, 2026. This doc win
 - Fiddly lights annoy people. Visage and Amnesia both got complaints about it. So there's no fuel, and picking it up and putting it down is quick.
 - Tokyo Racecourse has a weighing room with numbered slots for the order they finished in, behind glass, and a jockeys' room with a scale in it (https://gigazine.net/news/20100510_jra_paddock). Its finish camera takes the picture as thin slices and joins them (https://www.jra.go.jp/kouza/yougo/ke_list.html).
 - Nobody's got a number for how long a hall can be. Something new every 10 to 20 seconds, and no straight stretch over about 8 seconds, is our own guess.
+
+## 4. What Claude decided
+**The tape** (`js/ui/khan/tapenight.js`)
+- Nothing comes up by itself except for what she whispers. The lines about the things in her room are still there, but only when she looks right at one of them. The television's line is one of those now.
+- She pulls her door shut behind her when she comes back in with the tape. If it stayed open, an open door on the last tape wouldn't mean anything.
+- What's off on the way back is one of three: her door's shut and she left it open, the light outside her door has gone off, or there's another piece of corridor. It happens while she's bent over the tape. Which night it is and what it is come from the career (`odd_night.js`), so it's the same if you load the save again.
+- On the last tape the television's in the A/V room, and you can see it under the door from down the corridor. The door behind her opens a little about halfway through, and only while she isn't looking at it. The light's on out there, so there's a bright line.
+- The chair that she'd put against her door on the third night is next to it now, because she has to get out.
+- “Tonight you lock your door” is after the second tape, since she has to come back in first.
+- The answers can be picked with 1 and 2 and the mouse as well, and the arrow keys don't turn her head while there's a question.
+- The first tape doesn't ask about fullscreen any more. There's a button for it in the corner the whole time.
+
+**The milk**
+- She says that she hasn't paid whenever she comes back to the door with it, but not more than once every eleven seconds.
+- You can put the money down from a bit farther away than before.
