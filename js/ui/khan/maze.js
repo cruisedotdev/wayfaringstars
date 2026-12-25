@@ -26,7 +26,8 @@ import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { mat4 } from './gl.js';
 import { whispers } from './whisper.js';
-import { wrap, clamp, ease, bearing, dist, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, hush, loud } from './view.js';
+import { load, standing } from './glass.js';
+import { wrap, clamp, ease, bearing, dist, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, free, hush, loud } from './view.js';
 
 // ── where one thing is from another: { x, y, z, ry } ──
 const join = (a, b) => { const c = Math.cos(a.ry); const s = Math.sin(a.ry); return { x: a.x + c * b.x + s * b.z, y: (a.y || 0) + (b.y || 0), z: a.z - s * b.x + c * b.z, ry: a.ry + b.ry }; };
@@ -124,7 +125,7 @@ export function maze(io, spec, M) {
     const enter = (s, from) => { if (cur) W.drop(); cur = s; s.t = 0; s.came = from; prune(); rewall(); plan(); if (!s.people.length) hush(99); s.enter?.(E, from); };
 
     // ── walking from one into the next ──
-    const walk = feet(cam, P, { speed: M.speed || 1.75, eye: (x, z) => cur.eye?.(x, z) ?? 1.5, sound: (x, z, foot) => { const s = typeof cur.sound === 'function' ? cur.sound(x, z) : cur.sound || 'floor'; return M.barefoot && foot && s !== 'snow' ? 'bare' : s; } });
+    const walk = feet(cam, P, { speed: M.speed || 1.75, v: () => 0.32 * (cur.steps ?? 1), eye: (x, z) => cur.eye?.(x, z) ?? 1.5, sound: (x, z, foot) => { const s = typeof cur.sound === 'function' ? cur.sound(x, z) : cur.sound || 'floor'; return M.barefoot && foot && s !== 'snow' ? 'bare' : s; } });
     // Her eyes stay on the same side of a way through as the rest of her, or there'd be nothing for them to see.
     V.body.keep = (eye) => { for (const p in cur.ports) { const a = cur.ports[p]; const [c, s] = [Math.cos(a.ry), Math.sin(a.ry)]; const side = (o) => s * (o.x - a.x) + c * (o.z - a.z); const off = (o) => Math.abs(c * (o.x - a.x) - s * (o.z - a.z)); if (side(cam) > 0.6 || side(cam) < -0.1 || off(cam) > a.w / 2 + 0.4) continue; const d = 0.004 - side(eye); if (d > 0) { eye.x += s * d; eye.z += c * d; } } };
     const cross = () => { for (const p in cur.links) { const a = cur.ports[p]; const at = join(back(a), { x: cam.x, z: cam.z, ry: 0 }); if (at.z >= -0.001 || Math.abs(at.x) > a.w / 2 + 0.1 || at.z < -1.5) continue; const { seg, port } = cur.links[p]; const T = against(a, seg.ports[port]); const q = join(back(T), { x: cam.x, y: cam.y, z: cam.z, ry: 0 }); cam.x = q.x; cam.y = q.y; cam.z = q.z; cam.yaw = wrap(cam.yaw + T.ry); V.body.turned(T.ry); const was = cur; was.leave?.(E, p); enter(seg, port); return; } };
@@ -155,25 +156,32 @@ export function maze(io, spec, M) {
     };
     const look = () => {
       const eye = V.body.pose(); const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
+      const lit = (s, T, tw) => { for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, seg: s, ...spun(tw, q.x, (T.y || 0) + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); } };
       // tw: a corridor that turns (s.twist), and everything that's behind it turns with it. It already does that when she looks into it from the next room.
       const visit = (s, T, clip, deep, came, tw = null) => {
         if (shown.has(s)) return; shown.add(s); s.T = T === HERE ? null : mat4.at(T.x, T.y, T.z, T.ry); if (!tw && s.twist) { const me = T === HERE ? cam : join(back(T), { x: cam.x, y: 0, z: cam.z, ry: 0 }); const q = s.twist(E, me); if (q) tw = { ...q, T }; } sky ||= !!s.env.sky;
         for (const it of s.items) { if (it.on === false || it.away) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; const on = deep || it.leaf === s.ports[came]; it.place(on ? D.k : 0, on ? D.turn : 0); }
           const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; it.twist = tw; items.push(it); if (it.hand) { it.hand.clip = it.clip; it.hand.twist = tw; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
-        for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, ...spun(tw, q.x, (T.y || 0) + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); }
+        lit(s, T, tw);
         if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port, tw); } }
       };
-      visit(cur, HERE, [0, 0, 1, 1], 3, null); inHand(eye, items); scene.items = items; lights.sort((a, b) => a.d - b.d); scene.lights = cur.even ? shared(lights) : lights.slice(0, 5); env.sky = sky; return shown;
+      visit(cur, HERE, [0, 0, 1, 1], 3, null);
+      // What comes in from next door, through a way out that isn't in the picture right now: the light on the floor's still there when she turns around.
+      if (G.fine) for (const p in cur.links) { const a = cur.ports[p]; const { seg, port } = cur.links[p]; if (shown.has(seg) || (a.door && a.door.k < 0.02)) continue; const T = against(a, seg.ports[port]); seg.T = mat4.at(T.x, T.y, T.z, T.ry); lit(seg, T, null); }
+      inHand(eye, items); scene.items = items; lights.sort((a, b) => a.d - b.d); scene.lights = cur.even ? shared(lights) : lights.slice(0, G.fine ? 6 : 5); env.sky = sky; return shown;
     };
     const air = (dt) => { const k = env.amb == null ? 1 : 1 - Math.exp(-dt * 2.2); for (const n of ['amb', 'fogK', 'fogC', 'fogS']) { const to = (cur.env[n] ?? 0) * (n === 'amb' ? E.mood.amb : E.mood.fog); env[n] = (env[n] ?? to) + (to - (env[n] ?? to)) * k; } env.snow = cur.env.snow || 0; };
 
     V.lost = () => { if (!over) { over = true; W.stop(); resolve(instead()); } }; snd.ready('floor', 'snow', 'switch', 'creak', 'breath');
-    const one = E.make(M.start); all.add(one); enter(one, null); while (todo.length) build(); M.begin?.(E);
+    E.slow = true; const one = E.make(M.start); all.add(one); enter(one, null); while (todo.length) build(); M.begin?.(E);
     // The rest of them, some in each frame, and it's black until they're done.
-    const left = [...(M.all || [])]; if (left.length) root.classList.add('k3-black', 'k3-now');
+    const left = [...(M.all || [])]; let part = one.more ? one : null; let dark = !!part || left.length > 0 || load.wait(); E.slow = dark; if (dark) root.classList.add('k3-black', 'k3-now');
+    // The glass that was in the corner while it was black. M.glass: where the same one stands, in the piece she starts in. Without it, it's on the floor somewhere in front of her.
+    const put = (full, at) => { if (full == null || !at) return; const it = standing(G, full); it.m = mat4.at(at.x, at.y || 0, at.z, 0); it.gain = at.gain ?? 1.7; cur.items.push(it); };
+    const spot = () => { const [s, c] = [Math.sin(cam.yaw), -Math.cos(cam.yaw)]; const ok = (d, k) => free(cam.x + s * d - c * k, cam.z + c * d + s * k, P.walls, 0.1); for (const d of [4.4, 3.7, 3.1]) { let clear = true; for (let q = 0.4; q < d + 0.3; q += 0.2) if (!ok(q, 0)) clear = false; if (!clear) continue; const e = Math.random() < 0.5 ? 1 : -1; let k = 0; while (k < 1.6 && ok(d, e * (k + 0.08))) k += 0.08; k *= 0.62; const [x, z] = [cam.x + s * d - c * e * k, cam.z + c * d + s * e * k]; return { x, y: P.ground(x, z), z }; } return null; };
     V.loop((dt, now) => {
-      if (left.length) { const t = performance.now(); while (left.length && performance.now() - t < 60) away(first(left.shift())); if (!left.length) { root.classList.remove('k3-black', 'k3-now'); snd.play('open', { v: 0.5, take: 0 }); } return; }
+      if (dark) { const t = performance.now(); const rest = () => 100 - (performance.now() - t); while ((part || left.length) && rest() > 0) { part ||= first(left.shift()); if (part.more && !part.more(rest())) break; if (part !== one) away(part); part = null; } if (part || left.length || load.wait()) return; dark = E.slow = false; if (load.now?.stands) put(load.now.full, M.glass || spot()); root.classList.remove('k3-black', 'k3-now'); if (M.all) snd.play('open', { v: 0.5, take: 0 }); }
       if (over) { G.frame(scene, now); return; }
       if (E.held) { E.held(dt, now); return; } // somebody else is doing the picture (doors.js)
       E.t += dt; cur.t += dt; doors(dt); walk(C, dt); cross(); build(); swing(dt); const shown = look(); air(dt);

@@ -21,7 +21,8 @@ import { lunchWidget, lunchText } from './lunch.js';
 import { bendWidget, bendText } from './bend.js';
 import { oldLogWidget } from './oldlog.js';
 import { doorWidget, doorText } from './door.js';
-import { ready3d } from './view.js';
+import { ready3d, supported3d } from './view.js';
+import { loading } from './glass.js';
 import { letGo } from './dark.js';
 import { outside } from './outside.js';
 import { knows } from './knows.js';
@@ -295,9 +296,13 @@ function roomText(io, spec) {
 }
 // A night with a tape, in words: the corridor, the room, and then the tape on the whole screen.
 const tapeNightText = async (io, spec) => { await fetchText(io, spec); await roomText(io, { ...spec, room: spec.more ? 'av' : spec.room, held: true }); return tapeWidget(io, { ...spec, on: null }); };
-const flat = (w, fallback) => (io, spec) => w(io, { ...spec, fallback }); // what it is without WebGL
+// Something in 3D: the glass of milk while it's being built (glass.js), and `fallback` is what it is without WebGL.
+const flat = (w, fallback, name) => async (io, spec) => {
+  if (!supported3d()) return w(io, { ...spec, fallback }); const L = loading(io, spec?.start ? null : name);
+  try { await L.shown; return await w(io, { ...spec, fallback: (...a) => { L.done(0); return fallback(...a); } }); } finally { L.done(0); }
+};
 export const HORROR_WIDGETS = {
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText), late: flat(lateWidget, lateText), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText), oldlog: oldLogWidget,
-  village: flat(walkWidget, villageWidget), picture: flat(pictureWidget, drawnPicture), door: flat(doorWidget, doorText),
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText, 'doors'), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText, 'milk'), late: flat(lateWidget, lateText, 'late'), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText, 'bend'), oldlog: oldLogWidget,
+  village: flat(walkWidget, villageWidget), picture: (io, spec) => pictureWidget(io, { ...spec, fallback: drawnPicture }), door: flat(doorWidget, doorText),
 };

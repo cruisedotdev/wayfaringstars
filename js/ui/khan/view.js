@@ -16,6 +16,7 @@ import { textures, prepare } from './places.js';
 import { refusing } from './head.js';
 import { unsteady } from './nerves.js';
 import { body, strideAt } from './body.js';
+import { load } from './glass.js';
 
 export const gentle = () => document.body.classList.contains('gentle');
 export const TAU = Math.PI * 2;
@@ -40,7 +41,7 @@ export function open3d(label) {
   if (!G) return null;
   let raf = 0; let alive = true; const ends = []; steps.left = Math.random() < 0.3 ? 1 : 0;
   // What's drawn is what she sees, and her eyes are never quite where cam is.
-  const raw = G.frame; G.frame = (sc, now) => { const { cam } = sc; if (!V.body || cam !== V.body.cam) { raw(sc, now); return; } sc.cam = V.body.pose(); try { raw(sc, now); } finally { sc.cam = cam; } };
+  const raw = G.frame; G.frame = (sc, now) => { load.now?.done(); const { cam } = sc; if (!V.body || cam !== V.body.cam) { raw(sc, now); return; } sc.cam = V.body.pose(); try { raw(sc, now); } finally { sc.cam = cam; } };
   const V = {
     G, cv, box, lost: null, body: null, first: [], // first: what's done before each frame, wherever she is
     onEnd: (f) => ends.push(f),
@@ -158,9 +159,10 @@ function after(name, v) { if (!name || steps.left < 1 || Math.random() > steps.c
 // and each one's a different length. When she stops halfway through one, the other foot comes down next to it.
 export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5 } = {}) {
   let vf = 0; let vs = 0; let spin = 0; let phase = 0.4; let foot = 0; let len = 1; const calm = still(); let far = 0; let last = null; let floor = null; let rest = 0; let trip = 0; let bump = 0; let was = 0;
+  const vol = () => (typeof v === 'function' ? v() : v);
   const down = (B, run, k = 1) => {
-    foot ^= 1; len = 0.93 + Math.random() * 0.14; step.n += 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z, foot) : sound; last = name; const soft = name === 'snow' ? 1 : 0;
-    snd.play(name, { v: (soft ? v * 1.4 : v) * k * (0.9 + Math.random() * 0.2) * (1 + 0.2 * run), pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); B?.fall({ foot, run: run * k, soft });
+    foot ^= 1; len = 0.93 + Math.random() * 0.14; step.n += 1; const name = typeof sound === 'function' ? sound(cam.x, cam.z, foot) : sound; last = name; const soft = name === 'snow' ? 1 : 0; const loud = vol();
+    if (loud > 0.004) snd.play(name, { v: (soft ? loud * 1.4 : loud) * k * (0.9 + Math.random() * 0.2) * (1 + 0.2 * run), pan: foot ? 0.1 : -0.1, rate: 0.95 + Math.random() * 0.1 }); B?.fall({ foot, run: run * k, soft });
   };
   const step = (C, dt) => {
     const B = BODY.get(cam); const c = C.read(); spin += (c.turn * 1.7 - spin) * (1 - Math.exp(-dt * (c.turn ? 9 : 14))); if (Math.abs(spin) < 1e-3 && !c.turn) spin = 0; cam.yaw = wrap(cam.yaw + spin * dt);
@@ -172,7 +174,7 @@ export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5
     bump -= dt; if (B && was > 1.1 && now < 0.35 && go && bump <= 0) { bump = 0.9; B.kick({ f: -0.16 * was, pitch: -0.12 * was, y: -0.02 * was, roll: (Math.random() - 0.5) * 0.1 }); } was += (now - was) * (1 - Math.exp(-dt * 20));
     // She's stopped, and she puts her feet together.
     rest = now < 0.3 ? rest + dt : 0; trip += went; if (rest > 0.1 && trip) { if (phase > 0.42 && trip > 0.6) down(B, 0, 0.45); phase = 0.4; trip = 0; }
-    far += went; if (went < dt * 0.2 && far) { if (far > 5) after(last, v); far = 0; }
+    far += went; if (went < dt * 0.2 && far) { if (far > 5 && vol() > 0.1) after(last, vol()); far = 0; }
     const g = P.ground?.(cam.x, cam.z) || 0; const up = floor == null || went < 1e-4 ? 0 : clamp((g - floor) / went, -1, 1); floor = g; cam.y = g + (typeof eye === 'function' ? eye(cam.x, cam.z) : eye);
     B?.gait({ phase, foot, speed: now, side: vs, run, soft: last === 'snow' ? 1 : 0, slope: Math.abs(up) > 0.99 ? 0 : up });
     return went;
