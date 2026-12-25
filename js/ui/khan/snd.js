@@ -9,6 +9,7 @@
 //   snd.loop('engine', { v, pan }) → { set({ v, pan, rate }), stop(secs) }
 //   snd.scream('church' | 'track', { v })    a throat and a machine. virus.js has the picture that goes with it
 //   snd.hush(k, secs)   everything here goes down to k (0: nothing at all), and stays there until hush(1)
+//   snd.mute(on)        nothing, and hush() can't bring any of it back until mute(false)
 //   snd.stuck(secs, { v })     what a computer does when it hangs: one tone, and it's breaking up as it goes
 //
 // `far` puts it behind a wall. OPTIONS → Gentler horror keeps the quiet ones and drops LOUD.
@@ -81,7 +82,7 @@ function buffer(ctx, name) {
 }
 
 // Everything goes through one gain, so that all of it can go quiet at once.
-let room = null; let quiet = 1;
+let room = null; let quiet = 1; let shut = false;
 function into({ ctx, bus }) {
   if (room?.context !== ctx) { room = ctx.createGain(); room.gain.value = quiet; }
   room.disconnect(); room.connect(bus);
@@ -149,6 +150,37 @@ const RECORDED = {
   empty: { v: 0.9, takes: [[0.12, 30]], loop: [0.12, 30.12] },
   inside: { v: 0.9, takes: [[0.12, 34]], loop: [0.12, 34.12] },
   gale: { v: 0.9, takes: [[0.12, 32]], loop: [0.12, 32.12] },
+  // The tenth pass (docs/khan/HORROR10.md). A washing machine running down, an elevator, a shop's door and its chime, coins, a fridge, a seat
+  // that folds up, a call on a trumpet, a gate, a shoulder against a door, and a crowd getting to its feet.
+  washstop: { file: 'more', v: 0.8, takes: [[0, 7]] },
+  liftdoor: { file: 'more', v: 0.75, takes: [[7.12, 2.8], [10.04, 1.7]] },
+  ding: { file: 'more', v: 0.6, takes: [[11.86, 2.9]] },
+  shopdoor: { file: 'more', v: 0.7, takes: [[14.88, 2.75]] },
+  shopbell: { file: 'more', v: 0.55, takes: [[17.75, 2.05]] },
+  coins: { file: 'more', v: 0.75, takes: [[19.92, 0.85], [20.89, 1.3]] },
+  fridgedoor: { file: 'more', v: 0.8, takes: [[22.31, 1], [23.43, 1]] },
+  seat: { file: 'more', v: 0.8, takes: [[24.55, 2.05], [26.72, 2.05]] },
+  fanfare: { file: 'more', v: 0.7, takes: [[28.89, 11.3]] },
+  gate: { file: 'more', v: 0.75, takes: [[40.31, 3.6], [44.03, 1.9]] },
+  lean: { file: 'more', v: 1, takes: [[46.05, 1.55], [47.72, 1.55], [49.39, 1.55], [51.06, 1.55]] },
+  swell: { file: 'crowd', v: 0.9, takes: [[24.32, 15.3]] },
+  // Things that keep going until somebody turns them off, and rooms with something running in them.
+  washer: { file: 'hums', v: 0.9, takes: [[0, 12.2]], loop: [0.1, 12.1] },
+  fridge: { file: 'hums', v: 0.8, takes: [[12.32, 13.2]], loop: [12.42, 25.42] },
+  vend: { file: 'hums', v: 0.8, takes: [[25.64, 11.2]], loop: [25.74, 36.74] },
+  lift: { file: 'hums', v: 0.9, takes: [[36.96, 14.2]], loop: [37.06, 51.06] },
+  heater: { file: 'hums', v: 0.9, takes: [[51.28, 20.2]], loop: [51.38, 71.38] },
+  static: { file: 'hums', v: 0.8, takes: [[71.6, 9.2]], loop: [71.7, 80.7] },
+  alarm: { file: 'hums', v: 0.8, takes: [[80.92, 7.2]], loop: [81.02, 88.02] },
+  buzzer: { file: 'hums', v: 0.75, takes: [[88.24, 6.2]], loop: [88.34, 94.34] },
+  kettle: { file: 'hums', v: 0.8, takes: [[94.56, 7.2]], loop: [94.66, 101.66] },
+  vacuum: { file: 'hums', v: 0.85, takes: [[101.88, 6.2]], loop: [101.98, 107.98] },
+  fan: { file: 'hums', v: 0.85, takes: [[108.2, 9.2]], loop: [108.3, 117.3] },
+  radio: { file: 'hums', v: 0.8, takes: [[117.52, 12.2]], loop: [117.62, 129.62] },
+  washing: { file: 'hums', v: 0.8, takes: [[129.84, 7.8]], loop: [129.94, 137.54] },
+  tick: { file: 'hums', v: 0.8, takes: [[137.76, 8.2]], loop: [137.86, 145.86] },
+  crowd: { file: 'crowd', v: 0.9, takes: [[0, 24.2]], loop: [0.1, 24.1] },
+  night: { v: 0.9, takes: [[0, 29.2]], loop: [0.1, 29.1] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {
@@ -231,7 +263,9 @@ export const snd = {
     try { const s = out.ctx.createBufferSource(); s.buffer = R.buf; s.connect(chain(out, { v: R.v * v }).g); s.start(out.ctx.currentTime, ...R.takes[SCREAMS[which]]); } catch { /* as above */ }
   },
   // Everything here, down to k. Whatever's playing already goes with it.
-  hush(k = 1, secs = 0.8) { k = Math.max(0, Math.min(1, k)); if (Math.abs(k - quiet) < 0.004) return; quiet = k; if (room) { const t = room.context.currentTime; room.gain.cancelScheduledValues(t); room.gain.setTargetAtTime(k, t, Math.max(0.005, secs / 3)); } },
+  hush(k = 1, secs = 0.8) { if (shut) return; k = Math.max(0, Math.min(1, k)); if (Math.abs(k - quiet) < 0.004) return; quiet = k; if (room) { const t = room.context.currentTime; room.gain.cancelScheduledValues(t); room.gain.setTargetAtTime(k, t, Math.max(0.005, secs / 3)); } },
+  // Nothing at all, whatever else asks for some, until it's told otherwise.
+  mute(on, secs = on ? 0.05 : 2.5) { shut = false; snd.hush(on ? 0 : 1, secs); shut = !!on; },
   get quiet() { return quiet; },
   // The end of it, however long it's been told to take, and then nothing at all for a moment. hush() doesn't touch it.
   stuck(secs = 3, { v = 1 } = {}) {

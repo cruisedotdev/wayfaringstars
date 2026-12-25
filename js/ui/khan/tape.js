@@ -274,7 +274,7 @@ export async function tapeWidget(io, spec) {
     // Nobody's in the picture, and somebody's right next to the microphone.
     if (p.breath) {
       show(p.reel); drone.cut(); const say = h('div.tape-t', '(breathing)'); words.append(say);
-      load('breath').then((buf) => { const out = sfx.out(); if (!buf || !out || !alive()) return; const s = out.ctx.createBufferSource(); const g = out.ctx.createGain(); g.gain.value = 1.1; s.buffer = buf; s.vol = g; s.connect(g).connect(out.bus); s.start(0); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); }; });
+      load('breath').then((buf) => { const out = sfx.out(); if (!buf || !out || !alive()) return; const s = out.ctx.createBufferSource(); const g = out.ctx.createGain(); g.gain.value = 0.4; s.buffer = buf; s.vol = g; s.connect(g).connect(out.bus); s.start(0); g.gain.setTargetAtTime(0, out.ctx.currentTime + 6.5, 0.6); playing.push(s); s.onended = () => { playing = playing.filter((x) => x !== s); }; });
       const ok = await wait(p.breath); voice.stop(); drone.set('tape', 2); return ok;
     }
     if (p.static) {

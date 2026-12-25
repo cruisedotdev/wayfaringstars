@@ -185,7 +185,7 @@ export const tape3 = (told, name) => [
   { v: '3.h', reel: { place: 'door', move: 'still', figure: 'friend' } },
   { v: '3.i', reel: { place: 'door', move: 'creep', figure: 'notfriend' } },
   Q('3.q2', 'a', { theirs: true, yes: '3.bad', no: '3.good' }),
-  { breath: 21, reel: { place: 'corridor', move: 'still' } },
+  { breath: 13, reel: { place: 'corridor', move: 'still' } },
   { v: '3.z', card: 'THANK YOU, KHAN', sub: 'We’re nearly there.' },
 ];
 export const TAPE4 = [
