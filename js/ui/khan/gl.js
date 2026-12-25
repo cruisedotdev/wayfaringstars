@@ -254,12 +254,17 @@ void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.3
 const SF = `precision mediump float;varying float d;uniform float lamp;void main(){float a=lamp*.75/(1.+.05*d*d)+.16;if(d>7.5||d<.35)discard;gl_FragColor=vec4(vec3(a),1.);}`;
 const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 // Without the second one, some cards only read how far away something is in 16 bits, and there are stripes on the floor.
-const PF = `precision highp float;precision highp sampler2D;varying vec2 u;uniform sampler2D s,z,ar;uniform vec3 airC;uniform vec2 r;uniform float t,sick,wobble,dim,lift,ink,hasz,curve,bulge;
+const PF = `precision highp float;precision highp sampler2D;varying vec2 u;uniform sampler2D s,z,ar;uniform vec3 airC;uniform vec2 r,ars;uniform float t,sick,wobble,dim,lift,ink,hasz,curve,bulge;
 float far(vec2 q){float a=texture2D(z,q).r;return .1400754/(1.0005385-a);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p);vec2 f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bay(vec2 a){return b2(.25*a)*.0625+b2(.5*a)*.25+b2(a);}
+#ifdef AIR
+// The light in the air has fewer dots than the picture has (AIRW). It's soft anyway, and what counts are the ones that are as far away as this one, so that nothing's got a hem around it.
+vec4 airAt(vec2 q){vec2 p=q*ars-.5,f=fract(p);p=floor(p)+.5;if(hasz<.5)return texture2D(ar,(p+floor(f+.5))/ars);float d=min(far(q)/130.,.9999),n=0.;vec4 a=vec4(0.);
+ for(int i=0;i<4;i++){vec2 k=i==0?vec2(0.):i==1?vec2(1.,0.):i==2?vec2(0.,1.):vec2(1.);vec4 e=texture2D(ar,(p+k)/ars);vec2 m=mix(1.-f,f,k);float w=(m.x*m.y+.002)*max(.0005,1.-abs(e.z+e.w/255.-d)/(d*.05+.0006));a+=e*w;n+=w;}return a/n;}
+#endif
 void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c,c));if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}float row=floor(q.y*r.y);
  float bad=0.,least=0.;vec3 strain=vec3(1.);
  if(sick>0.){vec2 c=floor(u*r);float k=floor(t*1.4);float m=.52*vn(c*vec2(.013,.03)+k*.13)+.3*vn(c*vec2(.05,.13)+7.)+.18*h(c+floor(t*2.7));bad=step(1.-.92*sick,m);
@@ -268,7 +273,7 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
  vec4 px=texture2D(s,q);vec3 c=px.rgb;
 #ifdef AIR
  // Where there's nothing but the light in the air, it's either enough for every 16th dot, or there isn't any. Otherwise there'd be single dots in a black sky.
- {least=.066*(1.-smoothstep(.004,.03,max(c.r,max(c.g,c.b))));vec4 a=texture2D(ar,q);float k=step(.012,px.a)*step(px.a,.04);c=c*mix(1.,a.y,.85*(1.-smoothstep(.5,1.,max(c.r,max(c.g,c.b)))))+airC*a.x*a.x*2.*(1.-k);}
+ {least=.066*(1.-smoothstep(.004,.03,max(c.r,max(c.g,c.b))));vec4 a=airAt(q);float k=step(.012,px.a)*step(px.a,.04);c=c*mix(1.,a.y,.85*(1.-smoothstep(.5,1.,max(c.r,max(c.g,c.b)))))+airC*a.x*a.x*2.*(1.-k);}
 #endif
  float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
@@ -297,6 +302,7 @@ function build(gl, vs, fs, attribs) {
   return { p, u };
 }
 
+const ACROSS = 960; const AIRW = 480; // how many dots there are across the picture, and at most how many the light in the air has
 const keep = { ss: 2, fine: 2, old: false }; // how many dots it's drawn with for each one on the screen, and how well it's lit (create3d)
 const OPTS = { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' };
 
@@ -358,13 +364,13 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   };
   const view = target(); const film = target(); const film2 = target(); let airV = null; let airF = null; // the air: light.js
 
-  // Dots are always a whole number of screen pixels, or they shimmer. About 640 across.
-  let dot = 0; let cw = 0; let ch = 0; let across = 640;
+  // Dots are always a whole number of screen pixels, or they shimmer. About 960 across, and never a single pixel in a big window: that's not dots anymore, it's only gray.
+  let dot = 0; let cw = 0; let ch = 0; let across = ACROSS;
   const fit = () => {
     const box = canvas.parentElement; if (!box) return;
     const dpr = window.devicePixelRatio || 1;
     const bw = Math.round((G.box?.w || box.clientWidth || 640) * dpr); const bh = Math.round((G.box?.h || box.clientHeight || 400) * dpr);
-    const k = Math.max(1, Math.round(bw / across));
+    const k = Math.max(bw > 1000 ? 2 : 1, Math.round(bw / across));
     const w = Math.max(64, Math.ceil(bw / k)); const h = Math.max(48, Math.ceil(bh / k));
     if (k === dot && w === cw && h === ch) return;
     dot = k; cw = w; ch = h; canvas.width = w; canvas.height = h;
@@ -449,14 +455,14 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
     return { C, hand };
   }
 
-  // Twice the dots each way while the card keeps up, and less if it doesn't. When the frames get slow there are fewer dots first, then fewer looks at each shadow and no dark corners, then fewer dots again.
+  // It's drawn with a few more dots than there are on the screen while the card keeps up (ss), and with the same number if it doesn't. If that isn't enough, there are fewer looks at each shadow and no dark corners.
   // If that isn't enough, the next place is lit the old way. Every place starts from what the last one got to.
-  const less = () => { if (ss > 1.5) ss = keep.ss = 1.5; else if (L && L.fine > 1) L.fine = keep.fine = 1; else if (ss > 1) ss = keep.ss = 1; else keep.old = true; seen = 0; slow = 16; };
+  const less = () => { if (ss > 1.5) ss = keep.ss = 1.5; else if (ss > 1) ss = keep.ss = 1; else if (L && L.fine > 1) L.fine = keep.fine = 1; else keep.old = true; seen = 0; slow = 16; };
   let sky = null;
-  let ss = L ? Math.min(keep.ss, 1.5) : keep.ss; let slow = 16; // with the new light, half again as many dots each way look the same as twice as many, and it takes a third less time
+  let ss = L ? Math.min(keep.ss, 1.25) : Math.min(keep.ss, 1.5); let slow = 16; // the dots are so small that nobody can tell it from twice as many, and with the new light every one of them takes a while
   let last = 0; let seen = 0;
   const G = {
-    gl, canvas, box: null,
+    gl, canvas, box: null, busy: -1e4, js: 0, // busy: when something was last being built. js: how long everything besides the picture took, the last time. Those frames are slow, and it isn't the card
     fx: { sick: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7 },
     set across(v) { across = v; dot = 0; },
     get size() { return { w: cw, h: ch, ss }; }, get fine() { return L ? L.fine : 0; },
@@ -490,12 +496,12 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
       if (dead || gl.isContextLost()) return;
       fit();
       const dt = now - last; last = now;
-      if (++seen > 12 && (ss > 1 || (L && !keep.old)) && dt < 400) { slow += (dt - slow) * 0.05; if (seen > 40 && slow > 20.5) less(); }
+      if (++seen > 12 && (ss > 1 || (L && !keep.old)) && dt < 60 && G.js < 9 && now - G.busy > 250) { slow += (dt - slow) * 0.02; if (seen > 90 && slow > 20.5) less(); }
       size(view, Math.round(cw * ss), Math.round(ch * ss));
       const t = (now / 1000) % 7200; const F = G.fx;
-      const D = draw(sc, view, t); if (L) { airV = L.buffers(airV, cw, ch); L.air(view, airV, D.C, sc, D.hand, t, material('fog').tex); }
+      const D = draw(sc, view, t); if (L) { const a = Math.min(1, AIRW / cw); airV = L.buffers(airV, Math.round(cw * a), Math.round(ch * a)); L.air(view, airV, D.C, sc, D.hand, t, material('fog').tex); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(post.p); if (L) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, airV.a.tex); gl.uniform1i(post.u.ar, 2); gl.uniform3fv(post.u.airC, L.airC); } if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
+      gl.useProgram(post.p); if (L) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, airV.a.tex); gl.uniform1i(post.u.ar, 2); gl.uniform2f(post.u.ars, airV.w, airV.h); gl.uniform3fv(post.u.airC, L.airC); } if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
       gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform1f(u.bulge, F.bulge || 0); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.sick, F.sick); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
       gl.drawArrays(gl.TRIANGLES, 0, 3);

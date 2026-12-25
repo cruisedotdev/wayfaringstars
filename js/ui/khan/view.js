@@ -55,7 +55,7 @@ export function open3d(label) {
         if (!cv.isConnected) { V.close(); return; }
         if (G.lost) { const f = V.lost; V.close(); f?.(); return; }
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-        const busy = document.hidden || modalOpen(); if (busy) V.away = (V.away || 0) + (now - was); was = now; if (!busy) { for (const f of V.first) f(dt, now); V.body?.tick(dt); fn(dt, now); V.away = 0; }
+        const busy = document.hidden || modalOpen(); if (busy) V.away = (V.away || 0) + (now - was); was = now; if (!busy) { for (const f of V.first) f(dt, now); V.body?.tick(dt); const t = performance.now(); fn(dt, now); G.js = performance.now() - t; V.away = 0; }
         raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);

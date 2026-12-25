@@ -242,7 +242,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
       list.forEach((l, i) => { const s = l.seg || here; if (l.moon && out) { on[i] = 0; return; } if (s === seg) { on[i] = 1; return; } const way = ways(s, seg); on[i] = way ? 1 + way.length : 0; if (way) { opening(way[0], O, R, i); if (way[1]) opening(way[1], O2, R2, i); } }); for (let i = list.length; i < NL; i++) on[i] = 0;
       gl.uniform1f(u.shaded, seg?.even ? 1 : 0); gl.uniform1fv(u.on, on); gl.uniform4fv(u.O, O); gl.uniform4fv(u.R, R); gl.uniform4fv(u.O2, O2); gl.uniform4fv(u.R2, R2); gl.uniform4fv(u.L, bent ? X.L : X.Lb);
     },
-    // The air, as big as the picture is on the screen. T: what's been drawn.
+    // The air. It has fewer dots than the picture does when there are a lot of those (AIRW, gl.js). T: what’s been drawn.
     air(T, buf, view, sc, hand, t, noise) {
       const { p, u } = airP; const { env } = sc; const [w, h] = [buf.w, buf.h]; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, buf.a.fb); gl.viewport(0, 0, w, h); gl.useProgram(p);
       gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform2f(u.wide, view.wide[0], view.wide[1]); gl.uniform3fv(u.eye, view.e); gl.uniform3fv(u.look, view.look); gl.uniform3fv(u.rt, view.r); gl.uniform3fv(u.up, view.up); gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i); gl.uniform1f(u.t, t);
