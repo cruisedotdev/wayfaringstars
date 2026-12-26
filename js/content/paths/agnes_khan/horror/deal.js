@@ -36,21 +36,21 @@ export const CARDS = {
 const MORE = {
   turf: N(2, 12, { by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
   fest: N(2, 13, { by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
-  chairs: N(4, 13, { by: 'darley', warn: 'When the music stops, sit down. It doesn’t matter which one.' }),
+  chairs: N(4, 13, { by: 'darley', warn: 'When the music stops, sit down. There’s always one left, and it’s the one that doesn’t creak.' }),
   hunt: N(2, 12, { by: 'darley', warn: 'Look at the drawing, and then look at where you are.' }),
   story: N(5, 13, { read: true, by: 'darley', warn: 'You have to finish the last story. Give it a good ending.' }),
   tank: N(2, 13, { by: 'godolphin', warn: 'That tank isn’t empty.' }),
   sea: N(2, 13, { by: 'godolphin', warn: 'It’s coming through the ceiling. Go upstairs and pull the plug.' }),
   ward: N(5, 13, { by: 'godolphin', warn: 'Read what it says at the end of your bed.' }),
   lullaby: N(2, 13, { by: 'godolphin', warn: 'When she stops humming, stand still.' }),
-  exam: N(5, 13, { read: true, by: 'byerley', warn: 'You can’t study for it. It’s all about you.' }),
+  exam: N(5, 13, { after: ['n2', 'n3'], read: true, by: 'byerley', warn: 'You can’t study for it. It’s all about you.' }),
   drill: N(2, 13, { by: 'byerley', warn: 'There isn’t a fire. Follow the man on the signs anyway.' }),
   wait: N(2, 13, { by: 'byerley', warn: 'Go around the corner. The counter’s a long way in.' }),
   stairs: N(2, 13, { warn: 'Stand still on the stairs, and let them go past you.' }),
   umbrella: N(2, 13, { warn: 'Yours is still wet.' }),
   fair: N(2, 12, { warn: 'Knock on the walls. You can hear which ones are real.' }),
 };
-const READY = ['turf', 'fest', 'chairs', 'stairs'];
+const READY = ['turf', 'fest', 'chairs', 'stairs', 'story', 'lullaby', 'sea', 'umbrella', 'fair', 'drill', 'exam', 'tank', 'ward', 'hunt'];
 for (const id of READY) CARDS[id] = MORE[id];
 export const DAYS = {
   d1: N(3, 9), d2: N(4, 12, { warn: 'Have a nice time on Sunday. Eat as much as you can.' }), form: N(5, 12, { after: ['n2', 'n3'], warn: 'The counselor’s real. Tell her the truth.' }),

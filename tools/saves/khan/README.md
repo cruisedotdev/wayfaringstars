@@ -77,4 +77,14 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 44-horror-race-indoors | E·MAR 2005 | Straight to the race that goes indoors. | oath caviar #10, Heresy 100, night 7 |
 | 45-horror-festival | E·MAR 2005 | Straight to the festival. | oath caviar #10, Heresy 100, night 7 |
 | 46-horror-musical-chairs | E·MAR 2005 | Straight to musical chairs. | oath caviar #10, Heresy 100, night 7 |
+| 47-horror-treasure-hunt | E·MAR 2005 | Straight to the treasure hunt. | oath caviar #10, Heresy 100, night 7 |
+| 48-horror-ghost-stories | E·MAR 2005 | Straight to the ghost stories. | oath caviar #10, Heresy 100, night 7 |
+| 49-horror-aquarium | E·MAR 2005 | Straight to the aquarium. | oath caviar #10, Heresy 100, night 7 |
+| 50-horror-sea-upstairs | E·MAR 2005 | Straight to the sea upstairs. | oath caviar #10, Heresy 100, night 7 |
+| 51-horror-long-ward | E·MAR 2005 | Straight to the long ward. | oath caviar #10, Heresy 100, night 7 |
+| 52-horror-humming | E·MAR 2005 | Straight to the humming. | oath caviar #10, Heresy 100, night 7 |
+| 53-horror-exam | E·MAR 2005 | Straight to the exam. | oath caviar #10, Heresy 100, night 7 |
+| 54-horror-fire-drill | E·MAR 2005 | Straight to the fire drill. | oath caviar #10, Heresy 100, night 7 |
 | 56-horror-staircase | E·MAR 2005 | Straight to the staircase. | oath caviar #10, Heresy 100, night 7 |
+| 57-horror-lost-and-found | E·MAR 2005 | Straight to lost and found. | oath caviar #10, Heresy 100, night 7 |
+| 58-horror-day-before-the-fair | E·MAR 2005 | Straight to the day before the fair. | oath caviar #10, Heresy 100, night 7 |
