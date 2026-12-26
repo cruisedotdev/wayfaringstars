@@ -32,7 +32,7 @@ export const CARDS = {
   n12: N(6, 13, { warn: 'You won’t be able to see anything in the snow. Stand still, and listen for the pump.' }),
   n13: N(7, 13, { after: ['n12'], warn: 'When you’re in the box, keep the lid shut until he’s gone.' }),
 };
-// Fifteen more (docs/khan/HORROR17.md §5; deck/). One that isn't in READY yet is never dealt.
+// Fifteen more (docs/khan/HORROR17.md §5; deck/).
 const MORE = {
   turf: N(2, 12, { by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
   fest: N(2, 13, { by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
@@ -50,15 +50,14 @@ const MORE = {
   umbrella: N(2, 13, { warn: 'Yours is still wet.' }),
   fair: N(2, 12, { warn: 'Knock on the walls. You can hear which ones are real.' }),
 };
-const READY = ['turf', 'fest', 'chairs', 'stairs', 'story', 'lullaby', 'sea', 'umbrella', 'fair', 'drill', 'exam', 'tank', 'ward', 'hunt'];
-for (const id of READY) CARDS[id] = MORE[id];
+Object.assign(CARDS, MORE);
 export const DAYS = {
   d1: N(3, 9), d2: N(4, 12, { warn: 'Have a nice time on Sunday. Eat as much as you can.' }), form: N(5, 12, { after: ['n2', 'n3'], warn: 'The counselor’s real. Tell her the truth.' }),
   d4: N(5, 13, { warn: 'Somebody’s going to be in your seat on Wednesday.' }), bend: N(3, 12, { warn: 'If it gets too narrow, you can turn around.' }), milk: N(5, 13, { warn: 'The konbini’s two streets away. It’s the way home that takes so long.' }),
   big: N(5, 13, { winter: true, warn: 'The handles get higher. Keep going.' }),
 };
 const LAST = { n14: { warn: 'There’s somebody behind you in the church. You don’t have to turn around.' }, n15: { warn: 'Ask every one of them about all four of the rules. I didn’t.' } };
-const EACH = 6; // of the days and strange places, in one run
+const EACH = 5; // of the days and strange places, in one run
 const SOLO = ['n1', 'n10', 'n14', 'n15', 'late', 'd3']; // the ones that aren't in the two lists above
 export const ALL = [...SOLO, ...Object.keys(CARDS), ...Object.keys(DAYS)];
 export const warnOf = (id) => (CARDS[id] || DAYS[id] || LAST[id])?.warn || null;
