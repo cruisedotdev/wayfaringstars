@@ -344,10 +344,8 @@ function aboutScreen(app) {
 // What changed, newest first.
 const CHANGELOG = [
   { version: '2.2.0', notes: [
-    'AGNES KHAN\'S CAREER!!! pray, dream, and make somebody hate you until she\'s the best in the world',
-    'the three goddesses, and Eejee, who lights up the button they want you to press',
-    'a Holy War with its own map',
-    'a horror route: fifteen nights, tapes with a voice on them, and places you can walk around in. play it on a computer with the sound on (there\'s a "Gentler horror" setting in OPTIONS, and if the 3D is slow you can turn down "3D light and shadows" there)',
+    'AGNES KHAN\'S CAREER!!! very well awaited!',
+    '3d rendering',
     '11 endings',
   ] },
   { version: '2.1.4', notes: [
