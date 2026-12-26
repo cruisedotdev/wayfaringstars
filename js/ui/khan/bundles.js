@@ -6,6 +6,7 @@
 //     B.step(dt, eye, off)    puts everything where T says that it is. eye: where she's looking from. off: how much her head's moving (view.js)
 //     B.curtains(k)           0: open, 1: shut (only the dormitory has any)
 //     B.dropped(id)           she's just put that one down
+//     T.aside                 what's lying under the door's been pulled out of the way of the notes
 //     B.sway                  false, and what's in her hands doesn't move (reduced motion)
 import { mat4 } from './gl.js';
 import { mesh } from './places.js';
@@ -103,7 +104,7 @@ export function bundles(G, P, T) {
         if (where !== 'home' && !(where === 'wall' && q.home?.on)) q.moved = true;
         for (const [place, f] of Object.entries(q.shapes)) {
           const L = T.by[place]; const here = where === place && !(q.home?.on); f.it.on = here; if (!here) { f.k = 1; continue; }
-          const to = !L.open ? 0 : L.pushed > 0 ? clamp((L.r - L.b) / Math.max(0.05, L.peak - L.b), 0, 1) * 0.92 : 1; f.k += clamp(to - f.k, -dt * 3.2, dt * 2.1); f.it.m = put(between(f.on, f.off, clamp(f.k, 0, 1)));
+          f.out = clamp((f.out || 0) + (place === 'door' && T.aside ? 1 : -1) * dt * 2.4, 0, 1); const to = !L.open ? 0 : L.pushed > 0 ? clamp((L.r - L.b) / Math.max(0.05, L.peak - L.b), 0, 1) * 0.92 : 1; f.k += clamp(to - f.k, -dt * 3.2, dt * 2.1); const p = between(f.on, f.off, clamp(f.k, 0, 1)); f.it.m = put(f.out ? between(p, [-0.86, 0, 1.86, 1.42, 0, 0, 1, 1], f.out) : p);
         }
         const lying = where === 'floor'; q.floor.on = lying; if (lying) { q.fall = Math.min(1, q.fall + dt * 2.8); q.floor.m = put(pose(t.pos[0], (1 - q.fall ** 2) * q.from + (q.id === 'drum' ? 0.046 : 0), t.pos[2], (t.pos[0] * 7 + t.pos[2] * 5) % 3, q.id === 'photo' ? HALF : 0, 0, q.hand[6])); }
         const held = where === 'hand'; q.held.on = held && !!eye; if (!held) { q.up = 0; continue; } if (!eye) continue; q.up = Math.min(1, q.up + dt * 2.6);

@@ -48,7 +48,7 @@ const NIGHTS = [
   'A Wednesday that somebody else is having instead of you, and the canteen afterwards: follow whoever’s in your seat. Then night 12, the blizzard: take one thing out of your room, open your door, and find the table and the pump. (37-horror-blizzard goes straight to it.)',
   'A drink of water: every door’s bigger than the last one. Then night 13: two things, the walk to your house, and home over the lake. (38-horror-lake goes straight to it.)',
   'Night 14, and the Friday before it, because you’ve given Flight away. Then three things, the village with nobody in it, and the church. Turn around when you’re told to, or don’t. (39-horror-church goes straight to it.)',
-  'Night 15, the last one. Keep the light out of your room. Three people knock, and one of them could be real.',
+  'Night 15, the last one. Keep the light out of your room, and do what it says at the top. It stops three times, because somebody’s knocking. Write to her, and see if she keeps all four rules. It’s a different three each time you load it.',
 ];
 
 const RUNS = [

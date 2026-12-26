@@ -44,6 +44,7 @@ export function hor(game) {
     k.hor.at = spread(Math.min(game.state.absTurn, DEADLINE), k.hor.night);
   }
   k.hor.milk ||= { n: 0, of: 0 };
+  k.hor.run ||= 1 + Math.floor(Math.random() * 0x7ffffffe);
   return k.hor;
 }
 
@@ -56,6 +57,12 @@ export function real(game) {
     .filter((id) => s.bonds[id]?.met && !H.given.includes(id) && (id !== 'zange' || s.flags.zWithKhan))
     .filter((id) => id === mine || game.bond(id).bond >= NEAR)
     .sort((a, b) => (b === mine) - (a === mine) || game.bond(b).bond - game.bond(a).bond);
+}
+// Which run this is. It's made up once, on the first night, and it stays in the save. So nothing changes when a save's loaded again, and somebody who starts over from the same save gets something else.
+// dice(game, what) → () => 0…1, the same numbers every time for the same `what`
+export function dice(game, what = '') {
+  let s = hor(game).run >>> 0; for (const c of what) s = Math.imul(s ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 // Someone whose voice she'd know, for the ones who aren't real. `not`: leave these out.
 export function copyOf(game, not = []) {
@@ -93,7 +100,7 @@ export function give(game, ids) {
   }
 }
 // What she's learned by the last night, from 0 to 5: people she's read right, the letter she answered, the questions on the tapes, and telling the counselor the truth.
-// It takes some of the light back that her broken rules let in, and from three up there's more to go by when somebody real knocks (horror/act4.js).
+// It takes some of the light back that her broken rules let in, and from three up the ones who aren't real get three of the four rules wrong and not two (horror/act4.js).
 export const knows = (game) => { const H = hor(game); return Math.min(2, H.eye || 0) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) + (honest(game) ? 1 : 0); };
 // She drinks the milk herself, asleep. Without it there isn't much left of her by the end.
 export const weak = (game) => { const M = hor(game).milk; return M.of >= 4 && M.n * 2 < M.of; };

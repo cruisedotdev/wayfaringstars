@@ -1246,7 +1246,29 @@ body.calm .k3-photo, body.calm .k3-talk, body.calm .k3-talk.up { transition: non
 .last-b:hover, .last-b:focus-visible { background: #000; color: #fff; border-color: #fff; }
 .last-b i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; mix-blend-mode: difference; pointer-events: none; }
 .last-b b { font-weight: normal; border: 1px solid currentColor; padding: 0 7px; margin-right: 11px; }
-.last-b.r { border-style: double; border-width: 3px; }
+.last-how { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); width: max-content; max-width: min(720px, calc(100% - 40px)); font-family: var(--pixel); font-size: 23px; line-height: 1.15; text-align: center; text-wrap: balance; color: #fff; background: #000; border: 1px solid #8a8a8a; padding: 6px 15px 7px; z-index: 3; pointer-events: none; }
+.last-how:empty { display: none; } .last-how.in { position: static; transform: none; width: auto; max-width: none; margin-top: 14px; text-align: left; }
+/* Notes under the door (js/ui/khan/notes.js): the four rules, what she can ask about each of them, and what came back. */
+.ln { display: grid; gap: 10px; }
+.k3-talk:has(.ln) { width: min(1240px, 100%); max-height: 74%; padding: 10px 14px 12px; }
+.last-list:has(.ln) { border-top: 0; }
+.ln-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-family: var(--pixel); font-size: 22px; line-height: 1.1; color: #fff; }
+.ln-rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--faint); }
+.ln-rule { padding: 8px 11px 10px; display: grid; gap: 9px; align-content: start; min-width: 0; } .ln-rule + .ln-rule { border-left: 1px solid var(--faint); }
+.ln-t { display: flex; gap: 9px; font-family: var(--pixel); font-size: 20px; line-height: 1.1; color: #fff; } .ln-t b { font-weight: normal; color: #000; background: #d8d8d8; padding: 0 7px; height: 1.1em; } .ln-t .dim { color: #9a9a9a; }
+.ln-q { display: grid; gap: 3px; justify-items: start; }
+.ln-b { font-family: var(--pixel); font-size: 19px; line-height: 1.1; padding: 3px 10px 4px; text-align: left; background: #000; }
+.ln-asked { font-family: var(--pixel); font-size: 19px; line-height: 1.1; color: #bdbdbd; }
+.ln-know { font-family: var(--pixel); font-size: 17px; line-height: 1.1; color: #9a9a9a; padding-left: 11px; }
+.ln-wait { font-family: var(--pixel); font-size: 17px; color: #9a9a9a; padding-left: 11px; }
+.ln-paper { display: inline-block; font-family: 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; font-size: 25px; line-height: .92; color: #0b0b0b; background: #dcdcdc; padding: 5px 13px 7px; transform: rotate(var(--r, 0deg)); max-width: 100%; clip-path: polygon(0 3%, 22% 0, 47% 2%, 71% 0, 100% 3%, 99% 52%, 100% 97%, 76% 100%, 51% 98%, 27% 100%, 1% 96%, 0 48%); }
+.ln-q .ln-paper { animation: lnIn .35s ease-out; } @keyframes lnIn { from { opacity: 0; transform: translateY(-6px) rotate(var(--r, 0deg)); } }
+.ln-paper[data-who=zange] { font-size: 27px; letter-spacing: .5px; } .ln-paper[data-who=flight] { font-size: 24px; letter-spacing: -.3px; } .ln-paper[data-who=reddesire], .ln-paper[data-who=emee] { font-style: oblique 8deg; } .ln-paper[data-who=counselor] { font-size: 24px; font-style: oblique -6deg; } .ln-paper[data-who=caviar] { font-size: 26px; } .ln-head .ln-paper { font-size: 29px; }
+.ln-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 22px; } .k3-talk .ln-foot { position: sticky; bottom: -14px; padding: 8px 0 14px; margin-bottom: -14px; background: #000; }
+.ln-now { font-family: var(--pixel); font-size: 20px; color: #fff; } .ln-do { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1080px) { .ln-t, .ln-b, .ln-asked { font-size: 18px; } .ln-paper { font-size: 23px; } .ln-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ln-rule:nth-child(3) { border-left: 0; } .ln-rule:nth-child(n + 3) { border-top: 1px solid var(--faint); } }
+@media (max-width: 760px) { .last-how { font-size: 19px; top: 50px; } .ln-rules { grid-template-columns: minmax(0, 1fr); } .ln-rule + .ln-rule { border-left: 0; border-top: 1px solid var(--faint); } .k3-talk:has(.ln) { max-height: 78%; } }
+@media (prefers-reduced-motion: reduce) { .ln-q .ln-paper { animation: none; } } body.calm .ln-q .ln-paper { animation: none; }
 .kh-w.last-text { max-width: 1040px; }
 .last-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; }
 .last-map { display: block; width: 232px; height: auto; image-rendering: pixelated; border: 1px solid var(--faint); }

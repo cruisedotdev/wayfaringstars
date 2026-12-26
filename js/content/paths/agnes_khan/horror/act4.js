@@ -1,5 +1,6 @@
 // The horror's last night (Agnes Khan), and how it ends. The narration's them by now, and it says so.
-import { hor, real, copyOf, weak, honest, knows, endNight, givenLabels, PEOPLE } from '../horror_mech.js';
+import { hor, real, copyOf, weak, honest, knows, endNight, givenLabels, dice, PEOPLE } from '../horror_mech.js';
+import { visitor } from './ask.js';
 import { called, willingly } from './door.js';
 import { night, home } from './act1.js';
 import { OUT } from './walkout.js';
@@ -11,16 +12,15 @@ export const ACT4 = [
       const g = ctx.game;
       const H = hor(g);
       const truth = H.truth;
-      // If there's nobody left who'd come, and she told the counselor the truth, then it's her.
-      const mine = real(g)[0] || (honest(g) ? 'counselor' : null);
-      const at = home(ctx); const seed = g.state.seed || 1;
-      const c1 = copyOf(g, [mine]);
-      const c2 = copyOf(g, [mine, c1]);
-      // Three of them. If somebody real is coming, one of the others is doing her.
-      const three = mine ? [mine, `x-${mine}`, seed % 2 ? 'x-emee' : `x-${c1}`] : [`x-${c2}`, `x-${c1}`, 'x-emee'];
-      // A fixed order for this save, so a reload doesn't tell you anything.
-      const order = three.map((id, i) => ({ id, k: (seed * (i + 3) * 7919) % 101 })).sort((a, b) => a.k - b.k).map((o) => o.id);
-      const k = knows(g); const knocks = hints(order, mine, seed, k >= 3); const other = H.given.includes('luft') || !at.mine ? 'stripped' : 'made';
+      // Anybody who'd really come could be the one who does. If there's nobody left, and she told the counselor the truth, then it's her.
+      const r = dice(g, 'door'); const pick = (l) => l[Math.floor(r() * l.length)]; const mine = pick(real(g)) || (honest(g) ? 'counselor' : null);
+      const at = home(ctx); const copies = ['flora', 'luft', 'flight', 'caviar', 'reddesire', ...(g.state.flags.zWithKhan ? ['zange'] : [])].filter((id) => id !== mine && g.state.bonds[id]?.met).sort(() => r() - 0.5);
+      const c1 = copies[0] || copyOf(g, [mine]); const c2 = copies[1] || 'emee';
+      // Three of them. If somebody real is coming, one of the others is doing her. It's a different three each time that somebody plays it, but loading the save again doesn't change anything.
+      const order = (mine ? [mine, `x-${mine}`, r() < 0.4 ? 'x-emee' : `x-${c1}`] : [`x-${c1}`, `x-${c2}`, c2 === 'emee' ? 'x-luft' : 'x-emee']).map((id) => ({ id, k: r() })).sort((a, b) => a.k - b.k).map((o) => o.id);
+      // Each of theirs breaks two of the four rules, or three if Khan's learned enough by now.
+      const k = knows(g); const used = { ask: new Set(), say: new Set() }; const knocks = order.map((id) => visitor(ctx, { id, real: id === mine, rand: r, used, broken: [1, 2, 3, 4].map((n) => ({ n, k: r() })).sort((a, b) => a.k - b.k).slice(0, k >= 3 ? 3 : 2).map((o) => o.n) }));
+      const other = H.given.includes('luft') || !at.mine ? 'stripped' : 'made';
       return [
         ...night(15, 'Don’t let them in', 'TODAY'),
         { fx: 'silence' },
@@ -40,9 +40,10 @@ export const ACT4 = [
         'We’re coming in tonight. You can stay in bed and wait for us if you want to, but we’ve watched you for four years, and we think you’re going to get up and stuff your blanket in the gap.',
         ...(['letters', 'photo', 'rosary', 'drum'].some((id) => H.given.includes(id)) ? ['You had more things in here to do that with before you gave them to us.'] : []),
         'Three people are going to knock on your door as well. We’re not going to tell you which of them we sent.',
-        // The rules off the tapes (tapes.js). The first one's that a real person answers what you asked, and the second that she gets small things wrong.
-        'You know four rules for this, and you’ve been saying them under your breath since you woke up. You can leave out the first one. We’re going to be so loud tonight that you won’t hear a word that any of them says.',
-        'That leaves you with three. We’d go with the second one, if we were you.',
+        // The rules off the tapes (tapes.js), and what she can do with them (ask.js).
+        'We won’t come in while there’s somebody at the door, because that would be rude. You’ll have about two minutes with each of them.',
+        'You can write to them. A question goes under the door on a piece of paper, and whoever it is has to write you an answer.',
+        'You know the four rules for this. You’ve been saying them under your breath since you woke up. If one of them breaks a rule, it’s us, so ask about all four.',
         {
           widget: 'door',
           spec: { room: at.room, given: H.given, other, weak: weak(g), broke: Math.max(0, (H.broke || 0) - Math.floor(k / 2)), look: { bowl: 'ring' }, knocks,
@@ -58,16 +59,6 @@ export const ACT4 = [
     },
   },
 ];
-
-// How you could tell, if you could (ui/khan/keep.js). Somebody real stands in the light and moves her feet, or she's tired and it isn't even, or you hear her walk up to the door and away again.
-// She's got two of those, or all three if Khan's learned enough by now (`sure`), and one of the others always has one of them. The third one knocks in a way that nobody does. If nobody real's coming it's the same, and all three of them are theirs.
-function hints(order, mine, seed, sure) {
-  const SIGNS = ['feet', 'tired', 'steps']; const fakes = order.filter((id) => id !== mine); if (seed % 3 === 1) fakes.reverse(); const k = Math.floor(seed / 3);
-  return order.map((id) => {
-    if (id === mine) return { id, real: true, ...Object.fromEntries(SIGNS.filter((_, i) => sure || i !== k % 3).map((s) => [s, true])) };
-    const i = fakes.indexOf(id); return i === fakes.length - 1 ? { id, real: false, pace: k % 2 ? 'even' : 'echo' } : { id, real: false, [SIGNS[(k + 1 + i) % 3]]: true };
-  });
-}
 
 // ───────────────────────── how it ends ─────────────────────────
 // ui/khan/keep.js is what comes before it. res: { open: id } | { floor: true } | { shut: true }, and { sent: [ids], log: [where the light got away from her] } with any of them.
