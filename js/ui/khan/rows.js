@@ -10,6 +10,8 @@ const [LAT, RUN, WALL] = [32, 0.85, 1.6]; const HOW = [[13, false], [50, false],
 const FLAT = [0, 0]; const MAT = 'white~'; // it isn't lit by any lamp: how bright it is, is painted on
 const TAIL = 165; const NEAR = 12;
 
+// The big ones don't have a top. From two thirds of the way up they get darker, a little with each row, until there's nothing left to see.
+const fade = (i, many) => { if (many < 100) return 1; const k = Math.max(0, i / many - 0.62) / 0.38; return 1 - k * k * (3 - 2 * k); };
 // One piece of it, `len` meters along the course. bend: it goes around the outside of one, with this radius. far: it's a long way off, so a row's only a few strips.
 function piece(len, bend, [many, down], far) {
   const m = mesh(); const P = (t, lat, y) => { if (!bend) return [lat, y, -t]; const a = t / bend; return [(bend + lat) * Math.cos(a) - bend, y, -(bend + lat) * Math.sin(a)]; };
@@ -18,7 +20,7 @@ function piece(len, bend, [many, down], far) {
   const strip = (t0, t1, l0, y0, l1, y1, sh) => face(P(t0, l0, y0), P(t1, l0, y0), P(t1, l1, y1), P(t0, l1, y1), sh);
   const N = bend ? 3 : 1; for (let k = 0; k < N; k++) strip(len * k / N, len * (k + 1) / N, LAT, 0, LAT, WALL, 0.34);
   let y = WALL; for (let i = 0; i < many; i++) {
-    const l = LAT + i * RUN; const rise = 0.42 + 0.0075 * i; const dim = 0.3 + 0.7 / (1 + i * 0.016); const wide = far ? 0 : i < 10 ? 1 : i < 36 ? 4 : 0; const n = 16; const walk = i % 15 === 14; // a way through, every fifteen rows
+    const l = LAT + i * RUN; const rise = 0.42 + 0.0075 * i; const dim = (0.62 + 0.38 / (1 + i * 0.03)) * (1 + 0.004 * i) * fade(i, many); const wide = far ? 0 : i < 10 ? 1 : i < 36 ? 4 : 0; const n = 16; const walk = i % 15 === 14; // a way through, every fifteen rows
     for (let k = 0; k < N; k++) { const [a, b] = [len * k / N, len * (k + 1) / N]; if (i) strip(a, b, l, y - rise, l, y, (walk ? 0.5 : 0.09) * dim); if (i < 24 && !far) strip(a, b, l, y, l + RUN, y, 0.14 * dim); }
     // An aisle at the end of each piece, and the seats in between. Further up they run into each other.
     const seat = (len - 1.3) / n; const run = wide || 8;
@@ -34,7 +36,7 @@ function piece(len, bend, [many, down], far) {
 
 export function rows(G, { LEN, RAD, BEND, from, onTrack }) {
   const t = textures(MAT); if (!t.lit) Object.assign(t, textures('white'), { mode: 1, gain: 1, bump: 0, lit: true });
-  const kinds = HOW.flatMap((h) => [false, true].map((far) => [10, BEND / 12].map((len, i) => ({ ...G.mesh(piece(len, i ? RAD : 0, h, far)), air: { fogK: 0.003, dark: 0 } }))));
+  const kinds = HOW.flatMap((h) => [false, true].map((far) => [10, BEND / 12].map((len, i) => ({ ...G.mesh(piece(len, i ? RAD : 0, h, far)), air: { fogK: 0.0014, dark: 0 } }))));
   const LAP = 2 * (LEN + BEND); const parts = [[LEN, 12, 1], [LEN + BEND, 16, 0], [2 * LEN + BEND, 12, 1], [LAP, 14, 0]]; const items = []; const slots = [];
   for (const [s0, n, k] of parts) for (let i = 0; i < n; i++) {
     const l = k ? BEND / 12 : 10; const a = s0 + i * l; const p = onTrack(a, 0); const [c, s] = [Math.cos(-p.yaw), Math.sin(-p.yaw)]; const m = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, p.x, 0, p.z, 1]);

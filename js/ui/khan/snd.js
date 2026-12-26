@@ -211,6 +211,10 @@ const RECORDED = {
   dogchain: { file: 'bangs', v: 1, takes: [[45.7, 1.32], [47.14, 1.28]] },
   dog: { file: 'bangs', v: 1, takes: [[48.539, 5.4]] },
   candrop: { file: 'bangs', v: 1, takes: [[54.059, 1.03]] },
+  // Feet outdoors: a shoe in a puddle, a boot on turf (the made one until it's loaded), and the wind in her ears when she runs.
+  puddle: { file: 'steps', v: 1, step: true, takes: [[0.1, 0.36], [0.56, 0.42], [1.08, 0.48], [1.66, 0.42], [2.18, 0.45], [2.73, 0.42], [3.25, 0.5]] },
+  hoof: { file: 'steps', v: 0.8, step: true, takes: [[3.85, 0.2], [4.15, 0.2], [4.45, 0.2], [4.75, 0.2], [5.05, 0.2], [5.35, 0.2], [5.65, 0.2], [5.95, 0.2], [6.25, 0.2]] },
+  rush: { file: 'steps', v: 1, takes: [[6.55, 10.7]], loop: [6.65, 17.15] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {

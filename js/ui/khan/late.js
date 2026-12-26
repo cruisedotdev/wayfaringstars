@@ -266,7 +266,7 @@ export function lateWidget(io, spec = {}) {
   return maze(io, { fallback: lateText, ...spec }, {
     label: 'Under the stands.', start: spec.start || nodes[0].id, stub: 'blank', speed: 1.95, segs, all: [...nodes.slice(1).map((n) => n.id), 'blank', 'blank'],
     begin(E) {
-      E.route = plan; E.rule = rules(E); E.album = album(E); drone.set(null, 2); snd.ready('shutfall', 'tile', 'floor', 'handle', 'open', 'shut', 'clunk', 'crowd', 'fanfare', 'swell', 'empty', 'hum', 'tap', 'fridge', 'vend', 'lean', 'thump', 'cart', 'curtain', 'breath', 'book');
+      E.route = plan; E.rule = rules(E); E.album = album(E); drone.set(null, 2); snd.ready('shutfall', 'tile', 'floor', 'puddle', 'handle', 'open', 'shut', 'clunk', 'crowd', 'fanfare', 'swell', 'empty', 'hum', 'tap', 'fridge', 'vend', 'lean', 'thump', 'cart', 'curtain', 'breath', 'book');
       A.crowd = snd.loop('crowd', { v: 0.0001, far: 700 }); A.open = snd.loop('crowd', { v: 0.0001 }); A.room = snd.loop('empty', { v: 0.3 }); E.sounds = A; E.V.onEnd(() => { for (const l of [A.crowd, A.open, A.room]) l?.stop(1.4); A.swell?.(1.2); A.horn?.(1.2); });
     },
     step(E, dt) {

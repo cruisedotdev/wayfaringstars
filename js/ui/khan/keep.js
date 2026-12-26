@@ -14,7 +14,7 @@ import { still } from './shimmer.js';
 import { stage } from './nights.js';
 import { mesh } from './places.js';
 import { ROOMS, inRoom, way } from './rooms.js';
-import { tide, PLANS, NAMES } from './tide.js';
+import { tide, NAMES, WEAK } from './tide.js';
 import { bundles, hole } from './bundles.js';
 import { gentle, wrap, clamp, ease, bearing, panOf, supported3d, open3d, coarse } from './view.js';
 
@@ -56,14 +56,14 @@ export function keepWidget(io, spec) {
     const root = stage(io, 'k3w'); const V = open3d('Your room at night. White light’s coming in, and wherever it’s gotten to there’s nothing to see.'); if (!V) { resolve(instead()); return; }
     const { G } = V; const calm = still(); const plan = night(spec); const { room } = plan; const kitchen = room === 'kitchen'; const P = ROOMS[room](G, { ...spec.look, given: plan.given, otherBed: spec.other || 'stripped', loose: true, tv: true, gap: true, clock: false });
     let over = false; let ending = null; const T = tide(plan, { on: (kind, ...a) => ON[kind]?.(...a) }); const B = bundles(G, P, T); B.sway = !calm; const by = T.by;
-    const more = mesh(); hole(more, ...(kitchen ? [2.396, 1.35, -1.75] : [2.146, 1.62, -1.5]), -Math.PI / 2); P.items.push(...B.items, G.mesh(more));
+    const more = mesh(); hole(more, ...(kitchen ? [2.396, 1.35, -1.75] : [2.146, 1.62, -1.5]), -Math.PI / 2); P.items.push(...B.items, G.mesh(more)); if (!kitchen) for (const it of B.items.slice(-2)) it.keep = 0.45; // the curtains
     // Water, and what's outside when it's morning. They've got their own light.
     const lit = (make, o = {}) => { const m = mesh(); make(m); const it = G.mesh(m, { lone: true, on: false, cast: false, keep: true, ...o }); P.items.push(it); return it; };
     const water = kitchen ? lit((m) => m.box('white', -2.19, 0.885, 1.6, 0.013, 0.31, 0.013, { faces: 'nsew', sh: 4 })) : null;
     const pane = lit((m) => (kitchen ? m.box('white', 2.388, 1.55, -0.9, 0.86, 0.76, 0.002, { ry: -Math.PI / 2, faces: 's', sh: 3 }) : m.box('white', 0, 1.55, -2.684, 1.26, 1.1, 0.002, { faces: 's', sh: 3 })), { gain: 0 });
-    Object.assign(P.tv.screen, { tint: [1, 1, 1], gain: 0.02 }); for (const it of P.leaves.items) it.keep = true; for (const it of P.under.items) if (it !== P.under.strip) it.keep = true; for (const q of ['curtain0', 'curtain1']) if (P.loose[q]) P.loose[q].keep = true; if (P.loose.photo) P.loose.photo.keep = true;
+    Object.assign(P.tv.screen, { tint: [1, 1, 1], gain: 0.02 }); for (const it of P.leaves.items) it.keep = 0.95; for (const it of P.under.items) if (it !== P.under.strip) it.keep = true; for (const q of ['curtain0', 'curtain1']) if (P.loose[q]) P.loose[q].keep = 0.45; if (P.loose.photo) P.loose.photo.keep = true;
 
-    const R = inRoom(io, root, V, P, { yaw: kitchen ? -2.5 : Math.PI + 0.35, pitch: 0.05, speed: plan.weak ? 1.12 : 1.5, keys: [['F', 'hold it down']] }); const { cam, S, C } = R; V.nerve = null; const dim = 1 / BRIGHT; G.fx.lift = BRIGHT;
+    const R = inRoom(io, root, V, P, { yaw: kitchen ? -2.5 : Math.PI + 0.35, pitch: 0.05, speed: plan.weak ? 1.3 : 1.5, keys: [['F', 'hold it down']] }); const { cam, S, C } = R; V.nerve = null; const dim = 1 / BRIGHT; G.fx.lift = BRIGHT;
     // One lamp for each place that it comes in at, right in front of it. The other one's only so that she can see her hands, and it's gone by the time that all five are on (gl.js has room for five).
     const lamps = T.leaks.map((L) => { const [x, y, z] = L.c; const [ox, oz] = [clamp(L.stand[0] - x, -0.45, 0.45), clamp(L.stand[1] - z, -0.45, 0.45)]; return { x: x + ox, y: Math.max(0.3, y), z: z + oz, i: 0, k: 0.42, r: 0.16, glow: 0, air: 0, bounce: 0.2, L }; });
     const fill = { x: 0, y: 1.9, z: 0, i: 0, k: 0.3, fill: true }; lamps.push(fill); const white = { at: new Float32Array(24), half: new Float32Array(24) }; Object.assign(R.scene, { lights: lamps, env: { ...P.env, amb: DARK[0] * dim, dusk: 1, fogK: 0.004, fogC: 0, fogS: 0, white } });
@@ -106,10 +106,10 @@ export function keepWidget(io, spec) {
     const hands = (dt) => {
       if (!R.up || over) { doF.set(null); doR.set(null); return; }
       if (!keep.f) keep.on = null; if (!keep.on && !keep.spent) { const o = choose(); if (keep.f && o) { keep.on = o; keep.k = 0; if (o.L) snd.play('press', { v: 0.25, rate: 0.7 }); } keep.show = o; }
-      const o = keep.on; if (o?.q) { keep.k += dt / (0.55 * (plan.weak ? 1.4 : 1)); if (keep.k >= 1) { const was = T.hand; if (T.take(o.q.id, cam.x + Math.sin(cam.yaw) * 0.3, cam.z - Math.cos(cam.yaw) * 0.3)) { if (was) B.dropped(was); snd.play('slide', { v: 0.35, rate: 1.35 }); } keep.spent = true; keep.on = null; keep.show = null; } }
+      const o = keep.on; if (o?.q) { keep.k += dt / (0.55 * (plan.weak ? WEAK : 1)); if (keep.k >= 1) { const was = T.hand; if (T.take(o.q.id, cam.x + Math.sin(cam.yaw) * 0.3, cam.z - Math.cos(cam.yaw) * 0.3)) { if (was) B.dropped(was); snd.play('slide', { v: 0.35, rate: 1.35 }); } keep.spent = true; keep.on = null; keep.show = null; } }
       if (o?.L) {
         const { L } = o; const k = T.knock?.state === 'here' && L.id === 'door'; let done = false;
-        if (k) { const was = L.open; T.shut(dt); keep.k = T.knock ? T.knock.held / 4.6 : 1; keep.lean = (keep.lean || 0) - dt; if (keep.lean <= 0) { keep.lean = 1.7; snd.play('lean', { v: 0.5, pan: pan(L) }); } done = !T.knock || (!was && false); } else { done = T.push(L.id, dt); keep.k = clamp(1 - (L.r - L.b) / Math.max(0.12, L.peak - L.b), 0, 1) * 0.72 + clamp(L.set / (0.75 * (plan.weak ? 1.4 : 1)), 0, 1) * 0.28; if (!done && !T.can(L)) done = true; }
+        if (k) { const was = L.open; T.shut(dt); keep.k = T.knock ? T.knock.held / 4.6 : 1; keep.lean = (keep.lean || 0) - dt; if (keep.lean <= 0) { keep.lean = 1.7; snd.play('lean', { v: 0.5, pan: pan(L) }); } done = !T.knock || (!was && false); } else { done = T.push(L.id, dt); keep.k = clamp(1 - (L.r - L.b) / Math.max(0.12, L.peak - L.b), 0, 1) * 0.72 + clamp(L.set / (0.75 * (plan.weak ? WEAK : 1)), 0, 1) * 0.28; if (!done && !T.can(L)) done = true; }
         if (done) { keep.spent = true; keep.on = null; keep.show = null; }
       }
       const s = keep.on || keep.show; doF.set(s ? label(s) : null, keep.on ? keep.k : 0); C.slow = keep.on || (keep.r && !doR.el.hidden) ? 0 : 1;
@@ -119,14 +119,14 @@ export function keepWidget(io, spec) {
     // ── how it ends ──
     const finish = async (res) => {
       if (over) return; over = true; doF.set(null); doR.set(null); pair.remove(); R.keys.remove(); C.walk = false; C.slow = 1; press('f', false); press('r', false); if (!(res.shut)) { C.look = false; C.release(); R.side.remove(); C.pad.remove(); } io.record({ s: 'chosen', t: CHOSE(res) }); ending = { res, t: 0, from: { yaw: cam.yaw, pitch: cam.pitch, x: cam.x, z: cam.z } }; S.clear();
-      if (res.open) { for (const k in beds) beds[k].stop(1.2); snd.play('open', { v: 0.6 }); snd.play('creak', { v: 0.6, at: 0.5 }); await sleep(2300); } else if (res.floor) { beds.air.stop(1.5); beds.tap?.stop(0.8); await sleep(gentle() ? 3000 : 2600); for (const k in beds) beds[k].stop(1); await sleep(1100); } else await sleep(11500);
+      if (res.open) { for (const k in beds) beds[k].stop(1.2); snd.play('open', { v: 0.6 }); snd.play('creak', { v: 0.6, at: 0.5 }); await sleep(2300); } else if (res.floor) { beds.air.stop(1.5); beds.tap?.stop(0.8); await sleep(4700); for (const k in beds) beds[k].stop(1); await sleep(1200); } else await sleep(11500);
       if (!root.isConnected) return; if (res.shut) { R.over = false; R.end(() => resolve(res), 900); return; } R.over = true; if (await black(io, root, V)) resolve(res);
     };
     // The door only opens as far as her hand, and it's white behind it whoever's there. She's on the side of the handle, or she wouldn't see past the edge of it.
     const after = (dt) => {
       const e = ending; e.t += dt; const { t } = e;
       if (e.res.open) { const u = calm ? 1 : ease(t / 0.9); cam.yaw = wrap(e.from.yaw + wrap(Math.PI - 0.2 - e.from.yaw) * u); cam.pitch = e.from.pitch * (1 - u); cam.x = e.from.x + (-0.62 - e.from.x) * u; cam.z = e.from.z + (1.6 - e.from.z) * u; P.under.who.show(0); const k = ease((t - 0.7) / 1.7) * 0.13; if (k > 0) { P.leaves.open(k, true); P.leaves.items[3].gain = 3; } }
-      if (e.res.floor) { for (const L of T.leaks) L.r += dt * (0.25 + t * 1.1); e.glow = Math.min(60, (e.glow || 1) * (1 + dt * 1.7)); for (const it of P.items) if (it.keep && it.on !== false) { it.own ||= it.tint || [1, 1, 1]; it.tint = it.own.map((v) => v * e.glow); } }
+      if (e.res.floor) { for (const L of T.leaks) L.r += dt * (0.12 + t * 0.2); for (const it of P.items) if (it.keep === true) it.keep = 0.4; }
       if (e.res.shut) {
         // It's gone, and what was over the window comes down by itself. It's only gray out there.
         const w = by.window; if (t > 2.6 && !e.fell) { e.fell = true; w.open = true; w.pushed = 0; if (w.thing || !kitchen) snd.play('curtain', { v: 0.4, rate: 0.8, pan: pan(w) }); } if (!calm && t > 2 && t < 6 && !C.f && !C.s && !C.turn) cam.yaw = wrap(cam.yaw + clamp(bearing(cam, w.aim[0], w.aim[2]), -1.1, 1.1) * dt * 1.3 * ease((t - 2) / 0.8)); if (calm && t > 2.6 && !e.told) { e.told = true; later(`It’s getting light at the window, ${way(cam, w.c[0], w.c[2])}.`); }
@@ -136,8 +136,8 @@ export function keepWidget(io, spec) {
     // ── one frame ──
     let drawn = 0; const late = { x: 0, y: 0, yaw: 0, pitch: 0 }; let feet = 0; let beat = 0; let told = 0;
     const show = (dt, now) => {
-      const u = clamp(T.t / T.LAST, 0, 1);
-      T.leaks.forEach((L, i) => { const q = ease(Math.min(1, L.r / 0.16)); white.at.set([...L.c, L.r > 0.004 ? L.r : 0], i * 4); white.half.set(L.h.map((v) => v * (L.id === 'door' ? 1 : q)), i * 4); const day = ending?.day || 0; const l = lamps[i]; l.i = (L.r > 0.004 ? 0.12 + 0.95 * Math.min(1.5, L.r) + (L.id === 'door' ? 0.15 : 0) : 0) * dim * 1.5 + (L.id === 'window' ? 2.6 * day * dim : 0); }); fill.i = Math.max(0, 0.34 - 0.3 * T.leaks.reduce((a, L, i) => a + lamps[i].i, 0));
+      const u = clamp(T.t / T.LAST, 0, 1); const lost = ending?.res.floor ? ease(ending.t / 4) : 0; white.half.set([calm ? 0 : (now / 1000) % 3000, 1.1 * lost, lost, ending?.res.floor ? ease((ending.t - 4.5) / 1.3) : 0], 20);
+      T.leaks.forEach((L, i) => { const q = ease(Math.min(1, L.r / 0.16)); white.at.set([...L.c, L.r > 0.004 ? L.r : 0], i * 4); white.half.set([...L.h.map((v) => v * (L.id === 'door' ? 1 : q)), Math.abs(L.c[0]) > 1.5 ? 1 : 0], i * 4); const day = ending?.day || 0; const l = lamps[i]; l.i = (L.r > 0.004 ? 0.12 + 0.95 * Math.min(1.5, L.r) + (L.id === 'door' ? 0.15 : 0) : 0) * dim * 1.5 + (L.id === 'window' ? 2.6 * day * dim : 0); }); fill.i = Math.max(0, 0.34 - 0.3 * T.leaks.reduce((a, L, i) => a + lamps[i].i, 0));
       R.scene.env.amb = (DARK[0] + (DARK[1] - DARK[0]) * u + 0.05 * (ending?.day || 0)) * dim; P.under.strip.gain = by.door.r > 0.01 || by.door.b > 0 ? 1.4 : 0.3; P.under.strip.on = !(ending?.res.open && ending.t > 0.7);
       if (water) water.on = by.tap.on && by.tap.open && !ending?.day;
       const w = by.window; const shut = !kitchen && w.on && !w.open && !w.thing ? 1 : w.on && w.open && w.pushed > 0 && !T.with(w) ? clamp(1 - (w.r - w.b) / Math.max(0.05, w.peak - w.b), 0, 1) * 0.94 : 0; drawn += clamp(shut - drawn, -dt * 2.6, dt * 1.7); B.curtains(clamp(drawn, 0, 1));
@@ -171,8 +171,8 @@ const SHORT = 176; // it's a shorter night, since nobody has to find her way aro
 const SECS = 5.5; // how much faster it's shown than it goes
 export function keepText(io, spec) {
   return new Promise((resolve) => {
-    const root = stage(io, 'last-text'); const plan = { ...night(spec), secs: SHORT, pace: 1.6 }; const { room } = plan; const calm = still(); let over = false; let res = null; let run = null; let raf = 0; let last = performance.now(); let feetAt = 0; const lines = [];
-    const T = tide(plan, { on: (kind, ...a) => ON[kind]?.(...a) }); const by = T.by; const me = { x: T.plan.bed[0], z: T.plan.bed[1] }; const missed = new Set(); let said = 0; const speed = plan.weak ? 1.25 : 1.6;
+    const root = stage(io, 'last-text'); const plan = { ...night(spec), secs: SHORT, pace: 1.8 }; const { room } = plan; const calm = still(); let over = false; let res = null; let run = null; let raf = 0; let last = performance.now(); let feetAt = 0; const lines = [];
+    const T = tide(plan, { on: (kind, ...a) => ON[kind]?.(...a) }); const by = T.by; const me = { x: T.plan.bed[0], z: T.plan.bed[1] }; const missed = new Set(); let said = 0; const speed = plan.weak ? 1.4 : 1.6;
     const say = (t) => { if (lines[lines.length - 1] === t) return; lines.push(t); clear(log); log.append(...lines.slice(-4).map((x, i, l) => h(i === l.length - 1 ? 'p.new' : 'p', x))); };
     const ON = {
       open(L) { if (T.last) return; say(L.id === 'door' && !L.n ? 'There’s light coming in under your door.' : `${loose(L, room)}.`); }, shut(L, w) { const q = WANT[L.id]; if (!w && q && plan.given.includes(q) && !missed.has(q)) { missed.add(q); say(MISSED[q]); } },

@@ -30,7 +30,7 @@ import { whispers, flatWhisper } from './whisper.js';
 import { TAU, clamp, ease, wrap, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, loud } from './view.js';
 
 const FIRST = 24; const LONG = 299;                        // meters: the straight before it · where it's as tight as it gets
-const WIDE = [3.2, 0.46]; const TALL = [1.05, 3.35]; const FLARE = 5; const RISE = 9; const GATE = 15; const SIGHT = 2.2; const TAIL = 14; const HERS = 9; // HERS: how far in front of the bend she left her towel
+const WIDE = [3.2, 0.46]; const TALL = [1.05, 3.35]; const FLARE = 5; const RISE = 9; const GATE = 15; const SIGHT = 2.2; const TAIL = 14; const HERS = 9; const SOFT = 4.6; // HERS: how far in front of the bend she left her towel. SOFT: the hedges are so close that their leaves jump by more than their own size from one picture to the next while she runs, and that flickers all over. So they get blurry then
 // The circle's as wide as any other bend at first, it's half of that after a few seconds, and then it only ever loses a little.
 const radius = (run) => { const q = Math.max(0, run - FIRST); return 1.4 + 10.6 * (1 - clamp(q / (LONG - FIRST), 0, 1)) ** 0.8 + 14 * Math.exp(-((q / 24) ** 1.6)); };
 const shape = (run) => { const t = clamp((run - FIRST) / (LONG - FIRST), 0, 1); const r = radius(run); return { r, wide: WIDE[1] + (WIDE[0] - WIDE[1]) * (1 - Math.exp(-(r - 1.4) * 0.22)), tall: TALL[0] + (TALL[1] - TALL[0]) * ease((t - 0.08) / 0.62), close: 0.3 * ease((t - 0.3) / 0.6) }; };
@@ -38,7 +38,8 @@ const SAYS = [[46, 'It’s left-handed, and then it’s the straight.']];
 const HELP = 'That’s the timing gate.';
 const OUT = 'I’ve only been running for a minute.';
 
-// So many meters of it: grass, and a rail and a hedge on both sides, and the hedge has got a front, a top and a back.
+// So many meters of it: grass, and a rail and a hedge on both sides, and the hedge has got a front, a top and a back. A normal that's longer than 1.55 doesn't get
+// any lines drawn where it turns (gl.js id), or there'd be a few of them going up the hedge wherever she looks.
 // x is 10 and how far it is outside the edge. y over 5 is how much of the hedge's height (gl.js). rail, hedge: [side, from, to],
 // what's missing of it, in meters. bare: there isn't a hedge on that side at all.
 const ROUND = [[10.05, 0.98, 10.05, 1.05, [0.85, 0.95], -2, 0], [10.05, 1.05, 10.066, 1.07, [1.02, 1.12], -1.5, 1.3], [10.066, 1.07, 10.104, 1.07, [1.2, 1.2], 0, 2], [10.104, 1.07, 10.12, 1.05, [1.05, 0.85], 1.5, 1.3], [10.12, 1.05, 10.12, 0.98, [0.7, 0.6], 2, 0]]; // what the rail looks like from the end of it. There's no ink in between, because it's round
@@ -46,16 +47,16 @@ function piece(G, len, n, shade, { rail = [], hedge = [], bare = 0 } = {}) {
   const m = mesh(); const q = (mat, a, b, c, d, w, l, v0, sh, nr) => { const uv = [[v0 / 2.4, 0], [v0 / 2.4, w / 2.4], [(v0 + l) / 2.4, w / 2.4], [(v0 + l) / 2.4, 0]]; m.tri(mat, a, b, c, uv[0], uv[1], uv[2], [sh[0], sh[1], sh[1]], nr); m.tri(mat, a, c, d, uv[0], uv[2], uv[3], [sh[0], sh[1], sh[0]], nr); };
   const gone = ([side, from, to], s, v) => side === s && v > from && v < to;
   for (let j = 0; j < n; j++) {
-    const [a, b] = [-len * j / n, -len * (j + 1) / n]; const l = len / n; const v = len * j / n; const sh = shade((v + l / 2)); q('turf', [-10.5, 0, a], [10.5, 0, a], [10.5, 0, b], [-10.5, 0, b], 4.4, l, v, [sh, sh], [0, 1, 0]);
+    const [a, b] = [-len * j / n, -len * (j + 1) / n]; const l = len / n; const v = len * j / n; const sh = shade((v + l / 2)); q('lawn', [-10.5, 0, a], [10.5, 0, a], [10.5, 0, b], [-10.5, 0, b], 4.4, l, v, [sh, sh], [0, 1, 0]);
     for (const s of [-1, 1]) {
       const strip = (mat, x0, y0, x1, y1, w, k, nr) => q(mat, [s * x0, y0, a], [s * x1, y1, a], [s * x1, y1, b], [s * x0, y0, b], w, l, v + (s > 0 ? 1.1 : 0), k, nr);
-      if (s === bare) { /* the one next to it has it */ } else if (gone(hedge, s, v + l / 2)) q('turf', [s * 10.42, 0, a], [s * 11.5, 0, a], [s * 11.5, 0, b], [s * 10.42, 0, b], 1.1, l, v, [0.6, 0.6], [0, 1, 0]);
-      else { strip('turf', 10.42, 0, 10.48, 7, 1.7, [0.34, 0.64], [-s, 0, 0]); strip('turf', 10.48, 7, 10.85, 7.05, 0.4, [0.7, 0.78], [0, 1, 0]); strip('turf', 10.85, 7.05, 11.2, 6.98, 0.4, [0.78, 0.66], [0, 1, 0]); strip('turf', 11.26, 0, 11.2, 6.98, 1.7, [0.3, 0.56], [s, 0, 0]); }
+      if (s === bare) { /* the one next to it has it */ } else if (gone(hedge, s, v + l / 2)) q('lawn', [s * 10.42, 0, a], [s * 11.5, 0, a], [s * 11.5, 0, b], [s * 10.42, 0, b], 1.1, l, v, [0.6, 0.6], [0, 1, 0]);
+      else { strip('lawn', 10.42, 0, 10.48, 7, 2.6, [0.34, 0.64], [-1.6 * s, 0, 0]); strip('lawn', 10.48, 7, 10.85, 7.05, 0.4, [0.7, 0.78], [0, 1, 0]); strip('lawn', 10.85, 7.05, 11.2, 6.98, 0.4, [0.78, 0.66], [0, 1, 0]); strip('lawn', 11.26, 0, 11.2, 6.98, 2.6, [0.3, 0.56], [1.6 * s, 0, 0]); }
       if (!gone(rail, s, v + l / 2)) { for (const [x0, y0, x1, y1, k, a, b] of ROUND) strip('white', x0, y0, x1, y1, 0.05, k, [s * a, b, 0]); }
     }
   }
   // Where the hedge has been cut you can see into it.
-  if (hedge.length) for (const [v, nr] of [[hedge[1], -1], [hedge[2], 1]]) { const s = hedge[0]; q('turf', [s * 10.42, 0, -v], [s * 10.48, 7, -v], [s * 11.2, 6.98, -v], [s * 11.26, 0, -v], 1.7, 0.8, v, [0.4, 0.7], [0, 0, nr]); }
+  if (hedge.length) for (const [v, nr] of [[hedge[1], -1], [hedge[2], 1]]) { const s = hedge[0]; q('lawn', [s * 10.42, 0, -v], [s * 10.48, 7, -v], [s * 11.2, 6.98, -v], [s * 11.26, 0, -v], 1.7, 0.8, v, [0.4, 0.7], [0, 0, nr]); }
   for (let z = -0.75; z > -len; z -= 1.5) for (const s of [-1, 1]) { const top = rail[0] === s && -z > rail[1] && -z < (rail[1] + rail[2]) / 2 ? 0.37 : 0.98; const [x0, x1, za, zb] = [10.06, 10.11, z + 0.025, z - 0.025]; const f = (a, b, nr, k) => q('white', [s * a[0], 0, a[1]], [s * a[0], top, a[1]], [s * b[0], top, b[1]], [s * b[0], 0, b[1]], 1, 0.05, 0, [0.5 * k, k], nr); f([x0, za], [x0, zb], [-s, 0, 0], 0.85); f([x0, za], [x1, za], [0, 0, 1], 0.7); f([x0, zb], [x1, zb], [0, 0, -1], 0.7); f([x1, za], [x1, zb], [s, 0, 0], 0.5);
     // What the rail's screwed to: a sleeve around it, over the post.
     if (top > 0.9) { const [ya, yb] = [z + 0.045, z - 0.045]; const g = (a, b, nr, k) => q('white', [s * a[0], a[1], ya], [s * b[0], b[1], ya], [s * b[0], b[1], yb], [s * a[0], a[1], yb], 0.1, 0.09, 0, k, nr); g([10.0478, 0.955], [10.0478, 1.051], [-s, 0, 0], [0.5, 0.78]); g([10.0478, 1.051], [10.0652, 1.0722], [-s * 0.75, 0.65, 0], [0.8, 0.95]); g([10.0652, 1.0722], [10.1048, 1.0722], [0, 1, 0], [1, 1]); g([10.1048, 1.0722], [10.1222, 1.051], [s * 0.75, 0.65, 0], [0.8, 0.6]); } }
@@ -163,10 +164,11 @@ export function bendWidget(io, spec) {
     // Which piece the other place is in. It's three meters long, and it's gone before the circle's too small for it.
     const spare = () => { const n = its.n; const at0 = Math.floor(its.u / 3); if (F.r < 2.7 || at === 'out' || at === 'over') return null; if (what.place === 'rail' && n < 3) return { at: at0, mesh: 'rail' }; if (what.place === 'gap' && (n === 1 || n === 2)) return { at: at0, mesh: 'gap' }; return null; };
 
+    // It's half a circle in front of her and half a circle behind her, and they end at the same line (from, upto). If one of them went on past it there'd be two of everything there, in the same place.
     const lay = () => {
       const s = u - u0; const k = 1 / F.r; pose[0] = pose[1] = 0; pose[2] = dir + (s > 0 ? s * k : 0); const me = where(s, lat); pose[0] = cam.x - me.x; pose[1] = cam.z - me.z;
       const items = []; const far = 62; const turn = Math.min(far, Math.PI * F.r); small1 ||= F.r < 9; const len = small1 ? 1.5 : 6; const seen = (Math.max(0, s) / F.r + SIGHT) * F.r; const tail = at === 'out' && s < 1.3 ? TAIL : 0;
-      const T = { pose, curve: k, wide: F.wide, tall: F.tall, close: F.close, flare: FLARE, upto: at === 'out' ? seen : 1e9, tail };
+      const T = { pose, curve: k, wide: F.wide, tall: F.tall, close: F.close, flare: FLARE, soft: SOFT * clamp((Math.abs(v) - 0.5) / 2.5, 0, 1), from: s > turn ? s - turn : -1e9, upto: at === 'out' ? seen : at === 'around' || s > turn ? s + turn : 1e9, tail };
       const lo = s > turn ? u - turn : u0 - Math.max(0, far - Math.max(0, s)) + Math.min(0, s); const hi = at === 'around' ? u + turn : at === 'out' ? u0 + seen + (tail ? 34 : 0) : Math.min(u + (s > 0 ? turn : far), u0 + Math.min(far + 40, 4.7 * F.r));
       const odd = spare(); const bent = (base, w) => items.push({ ...base, track: { ...T, at: w - u0, slide: (w / 2.4) % 1 } }); const bit = (i) => small[((Math.floor(i / 2) % 2) + 2) % 2];
       for (let i = Math.floor(lo / len); i * len < hi; i++) { const w = i * len; if (odd && w < odd.at * 3 + 3 && w + len > odd.at * 3) { if (len > 3) for (let j = 0; j < 4; j++) { const w2 = w + j * 1.5; if (w2 < odd.at * 3 || w2 >= odd.at * 3 + 3) bent(bit(i * 4 + j), w2); } continue; } bent(len > 3 ? big : bit(i), w); }

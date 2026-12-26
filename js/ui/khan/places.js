@@ -72,6 +72,8 @@ const RECIPES = {
   fleece: { m: 0.2, size: 256, k: 1, f(u, v) { const N = 13; const [x, y] = [u * N + 0.5 * (fb(u, v, 7, 7, 108, 2) - 0.5), v * N + 0.5 * (fb(u, v, 7, 7, 109, 2) - 0.5)]; let [d, a, t] = [9, 0, 0]; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const [cx, cy] = [Math.floor(x) + i, Math.floor(y) + j]; const [mx, my] = [((cx % N) + N) % N, ((cy % N) + N) % N]; const [e, g] = [cx + 0.15 + 0.7 * h2(mx, my, 110) - x, cy + 0.15 + 0.7 * h2(mx, my, 113) - y]; const q = Math.hypot(e, g); if (q < d) { d = q; a = Math.atan2(g, e); t = h2(mx, my, 114); } } return 0.8 - 0.42 * d * d + 0.045 * Math.sin(d * 21 + a + t * 6) + 0.06 * (t - 0.5); } },
   enamel: { m: 1.2, size: 256, k: 1, f(u, v) { const c = fb(u, v, 24, 24, 112, 3); return 0.42 + (fb(u, v, 4, 4, 111, 3) - 0.5) * 0.06 + (fb(u, v, 90, 90, 114, 1) - 0.5) * 0.025 - 0.24 * st(0.79, 0.82, c) + 0.05 * st(0.765, 0.79, c); } },
   turf: { m: 2.4, size: 512, bump: 0.8, f: (u, v) => 0.3 + (fb(u, v, 6, 6, 115, 3) - 0.5) * 0.18 + (fb(u, v, 90, 34, 116, 2) - 0.5) * 0.5 - 0.16 * st(0.62, 0.75, fb(u, v, 26, 26, 117, 2)) },
+  // The same grass for the bend (bend.js). turf's relief goes by where whoever's looking is standing, and in a circle that's this tight it turned over in every frame, all over the hedges. This one keeps still, and its grain's a bit coarser.
+  lawn: { m: 2.4, size: 512, k: 1, f: (u, v) => 0.52 + (fb(u, v, 5, 5, 115, 3) - 0.5) * 0.26 + (fb(u, v, 46, 40, 116, 2) - 0.5) * 0.5 - 0.22 * st(0.56, 0.7, fb(u, v, 30, 30, 117, 2)) },
   sand: { m: 3, size: 256, f: (u, v) => 0.4 + (fb(u, v, 5, 5, 118, 3) - 0.5) * 0.14 + (fb(u, v, 80, 80, 119, 2) - 0.5) * 0.22 },
   paper: { size: 64, once: true, f: (u, v) => (u > 0.12 && u < 0.86 && fr(v * 11) < 0.35 && h2(Math.floor(u * 14), Math.floor(v * 11), 97) > 0.2 && v < 0.88 ? 0.28 : 0.86) },
   // A blackboard that's been wiped more than it's been washed, a fence made of wire (where there isn't any wire you can see through it), the way it
@@ -102,7 +104,7 @@ const SKIN = {
   plank: [0.012, 0.03, 0.6], shed: [0.012, 0, 1], burnt: [0.016, 0.05, 0.5], brick: [-0.009, 0, 1], plaster: [0.012, 0, 1], lino: [0.0012, 0.16, 0.33], tile: [0.004, 0.5, 0.22], floor: [0.006, 0.12, 0.42], wood: [0.0035, 0.12, 0.45], door: [0.012, 0.1, 0.45],
   iron: [0.0014, 0.55, 0.36], sheet: [0.02, 0.3, 0.45], cloth: [0.0035, 0, 1], ice: [0.006, 0.7, 0.16], straw: [0.006, 0, 1], asphalt: [0.008, 0.04, 0.6], leather: [0.0024, 0.34, 0.36], felt: [0.0022, 0, 1], fleece: [0.012, 0, 1], enamel: [0.0012, 0.35, 0.3],
   rubber: [0.0012, 0.1, 0.5], card: [0.0015, 0, 1], glaze: [0.0006, 0.9, 0.12], linen: [0.0028, 0, 1], knit: [0.005, 0, 1], chrome: [0, 1.5, 0.16], brass: [0.0008, 0.9, 0.26], rope: [0.003, 0, 1], varnish: [0.0008, 0.45, 0.24],
-  sand: [0.006, 0, 1], slate: [0.001, 0.05, 0.6], frost: [0.004, 0.3, 0.3], books: [0.012, 0.08, 0.5], white: [0.0006, 0.1, 0.45], dark: [0.004, 0.22, 0.38], gray: [0.0008, 0.18, 0.4], paper: [0, 0.03, 0.6],
+  lawn: [0.004, 0, 1], sand: [0.006, 0, 1], slate: [0.001, 0.05, 0.6], frost: [0.004, 0.3, 0.3], books: [0.012, 0.08, 0.5], white: [0.0006, 0.1, 0.45], dark: [0.004, 0.22, 0.38], gray: [0.0008, 0.18, 0.4], paper: [0, 0.03, 0.6],
 };
 // Meters a material covers before it repeats.
 const SCALE = Object.fromEntries(Object.entries(RECIPES).map(([k, r]) => [k, r.m || 1]));

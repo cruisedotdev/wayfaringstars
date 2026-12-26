@@ -378,7 +378,7 @@ export function underpass({ seed = 1 } = {}) {
       for (const it of down2) over(it, 0.55); S = { B, plates, pool, down2, over, drop, flow, t: 0, swing: null, steps: null, queue: [], rest: 0, own: 0, dripT: 2.5, wave: 9 };
     },
     enter() {}, step(E, dt, me) {
-      if (!S) return; S.t += dt; const calm = still(); const deep = clamp(-high(me.z) / down, 0, 1); const under = me.here && me.z < z0 - 2.5 && me.z > z3 + 2.5;
+      if (!S) return; S.t += dt; this.sound = ((me.x - S.pool.x) / S.pool.a) ** 2 + ((me.z - S.pool.z) / S.pool.b) ** 2 < 0.95 ? 'puddle' : 'tile'; const calm = still(); const deep = clamp(-high(me.z) / down, 0, 1); const under = me.here && me.z < z0 - 2.5 && me.z > z3 + 2.5;
       // Something's just gone under it, and it's still moving when she gets here.
       if (S.swing == null && me.here) S.swing = 0; if (S.swing != null) { S.swing += dt; S.plates.forEach((p, i) => { const k = calm ? 0 : 0.42 * Math.exp(-S.swing / 6) + 0.012; p.it.set(p.x, 2.5, z0 + 1.15, 0, k * Math.sin(S.swing * 3.1 + i * 0.5), 0); }); }
       if (!calm) for (const f of S.flow) { const o = (S.t * (f.a === z1 ? 0.35 : 0.8)) % 1.2; const z = f.a + f.u * o; f.it.set(g * (X - GU / 2), (f.a === z1 ? 0 : high(z + f.u * 4) - high(f.a + f.u * 4)), z); }

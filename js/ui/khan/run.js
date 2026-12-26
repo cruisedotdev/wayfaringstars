@@ -97,7 +97,7 @@ export function runWidget(io, spec) {
     document.addEventListener('keyup', up); window.addEventListener('blur', blur); V.onEnd(() => { document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); });
     const keys = keysLine(coarse() ? [['▲', 'run faster'], ['▼', 'slow down'], ['', 'Drag to look around']] : [['W', 'run faster'], ['S', 'slow down'], ['SPACE', 'look back'], ['mouse', 'look']]);
     root.append(V.box, call, S.el, keys, h('div.k3-btns', lookB, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    V.body.glance = false; snd.ready('hoof'); G.warm(scene); P.open(0); drone.set('empty', 3); // she's only got one reason to look around
+    V.body.glance = false; snd.ready('hoof'); const air = snd.loop('rush', { v: 0.0001 }); V.onEnd(() => air.stop(0.4)); G.warm(scene); P.open(0); drone.set('empty', 3); // she's only got one reason to look around
 
     // What the speaker says: a list for each part of the course, one line after the other.
     const lines = []; let nextLine = 0; const comm = (list) => { lines.push(...list); };
@@ -142,6 +142,7 @@ export function runWidget(io, spec) {
         stand.step(s, head, looks); const p = onTrack(s, lat); cam.x = p.x; cam.z = p.z; gone += v * dt; cam.y = 1.5; fast += ((v > 9 ? 1 : 0) - fast) * dt; cam.fov = 1.15 + (calm ? 0 : 0.07 * fast);
         const run = clamp((v - 2) / 4, 0, 1); V.body.gait({ phase: Math.min(1, gone / 2.55), foot, speed: v, side: off ? c.s * 2.2 : 0, run });
         if (gone > 2.55 && v > 1) { gone = 0; foot ^= 1; V.body.fall({ foot, run }); snd.play('hoof', { v: 0.42, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
+        air.set({ v: 0.4 * clamp(v / 10.2, 0, 1) ** 2 });
         // …and somebody else's.
         if (behind && !looking && !(quiet > 0) && s < POST + 3) { hers -= dt; if (hers <= 0) { hers = beside ? 0.31 : 0.325 + 0.02 * Math.sin(now * 0.001); snd.play('hoof', { v: beside ? 0.5 : clamp(0.62 - gap * 0.013, 0.16, 0.6), rate: 0.86 + (foot ? 0.05 : 0), pan: beside ? 0.7 : 0.12 * Math.sin(now * 0.0007), far: !beside && gap > 15 }); } }
         while (!alone && part < parts.length && s >= parts[part][0] && off) comm(spec.calls[parts[part++][1]]);

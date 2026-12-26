@@ -11,8 +11,8 @@
 //
 // Two things can bend whatever's drawn, in the vertex shader, so that nothing has to be built again while it changes:
 //   item.twist { k, y, z0, z1, at, T }  a corridor turning around its own middle, the more the further off it is. T: where that corridor is, { x, y, z, ry }
-//   item.track { at, pose, curve, wide, tall, flare, close, upto, tail, slide }    a piece of a running track (bend.js). close: how much nearer to the rail the hedge is. After `upto` it stops, or
-//                                       it bends the other way, as wide as `tail`. slide: where its grass starts, so there's no joint in it
+//   item.track { at, pose, curve, wide, tall, flare, close, from, upto, tail, slide, soft }    a piece of a running track (bend.js). close: how much nearer to the rail the hedge is. It starts at `from`. After `upto` it stops, or
+//                                       it bends the other way, as wide as `tail`. slide: where its grass starts, so there's no joint in it. soft: how blurry the grass is while she runs past it
 //
 // A place (places.js) is { items, walls, ground(x, z), lights, env }.
 // env.snow: how many flakes there are (up to 5200). env.blow: [x, y, z], how far the wind's carried them. env.trail: [x, y, z], and each of them's four in a row, that far apart. env.glim: how light they are without a lamp (0.16, and over 0.5 there are no lines around them). env.high: 1, and the haze goes all the way up, and there isn't any sky. env.keep: { x, z, ry, hw, hd }, there aren't any in there, because it's a room.
@@ -35,7 +35,7 @@
 //   low: false          it isn't there on `low`, which hasn't got as many dark corners
 //   on: 0 to 1          it also shines on what's got its light painted on (`~`), for what moves: a car, a window that comes on
 //   seg, key            the place that it's in, and what it's called there (maze.js puts those in). A lamp never shines out of its place except through an open door
-// env.white: { at, half }, the light on the last night (tide.js, keep.js). Two Float32Arrays with six fours each: [x, y, z, how far it's come from there] and half of how big the opening is. Wherever it's gotten to is white, with nothing in it, and it's lighter right next to that. An item with keep: true stays the way that it is.
+// env.white: { at, half }, the light on the last night (tide.js, keep.js). Two Float32Arrays with six fours each: [x, y, z, how far it's come from there] and half of how big the opening is. Wherever it's gotten to is white (WHITE). An item with keep: true stays the way that it is, and with a number it holds out for that many meters longer. half's fourth number is 1 for a place in one of the walls at the side, and the last four are its time, how much longer the threads are, how much is left of things in there, and how far all of that's gone at the very end (0 to 1).
 // An item can have cast: false, and then it hasn't got a shadow. hand: { x, y, z, i, cast }: what she's carrying throws shadows if it's brighter than 0.7. env.dusk: how much of `amb` is left (0.5).
 
 import { NL, HEAD, LIT, GATE, gated, level, lighting } from './light.js';
@@ -156,7 +156,7 @@ vec2 rot(vec2 v,float a){float c=cos(a);float s=sin(a);return vec2(v.x*c-v.y*s,v
 // P and PN are where it'd be in a corridor that didn't turn: that's where it's lit.
 // A track: p.x is how far outside its edge (10 + that, and the side it's on), p.y over 5 is a share of the hedge, -p.z is how far along.
 void main(){
-if(warp>1.5){float s0=W0.w-p.z;float s1=min(s0,upto);float k=W1.x;float near=s1>0.?1.:smoothstep(-W1.w,0.,s1);float wide=mix(3.2,W1.y,near);float tall=mix(1.05,W1.z,s1>0.?1.:smoothstep(-W1.w*1.8,-W1.w*.62,s1));
+if(warp>1.5){float s0=max(W0.w-p.z,W2.w);float s1=min(s0,upto);float k=W1.x;float near=s1>0.?1.:smoothstep(-W1.w,0.,s1);float wide=mix(3.2,W1.y,near);float tall=mix(1.05,W1.z,s1>0.?1.:smoothstep(-W1.w*1.8,-W1.w*.62,s1));
  float side=p.x<0.?-1.:1.;float off=abs(p.x)-10.;float lat=side*(wide+off-(off>.3?W2.z*near:0.));float y=p.y>5.?(p.y-6.)*tall:p.y;
  float a=max(s1,0.)*k;vec2 g=s1>0.&&k>0.?vec2(-1./k+(1./k+lat)*cos(a),-(1./k+lat)*sin(a)):vec2(lat,-s1);float b=0.;
  if(s0>upto&&W2.x>0.){b=(s0-upto)/W2.x;vec2 T=vec2(-sin(a),-cos(a));vec2 R=vec2(cos(a),-sin(a));g+=T*W2.x*sin(b)+R*W2.x*(1.-cos(b))+lat*(R*(cos(b)-1.)-T*sin(b));}
@@ -164,13 +164,34 @@ if(warp>1.5){float s0=W0.w-p.z;float s1=min(s0,upto);float k=W1.x;float near=s1>
 else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;P=w;PN=N;
  if(warp>.5){vec2 f=w.xz-W3.xy;vec3 g=vec3(W3.z*f.x-W3.w*f.y,w.y-W1.y,W3.w*f.x+W3.z*f.y);vec3 h=vec3(W3.z*N.x-W3.w*N.z,N.y,W3.w*N.x+W3.z*N.z);float e=W0.x*(smoothstep(W0.z,W0.w,-g.z)-W1.x);g.xy=rot(g.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);h.xy=rot(h.xy,e);
   w=vec3(W3.x+W3.z*g.x+W3.w*g.z,g.y+W1.y,W3.y-W3.w*g.x+W3.z*g.z);N=vec3(W3.z*h.x+W3.w*h.z,h.y,-W3.w*h.x+W3.z*h.z);}}
-q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;oo=o;gl_Position=vp*vec4(w,1.);}`;
-// Where the light on the last night has gotten to: less than nothing is in it. (tide.js works out the same thing for the floor.)
+q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;oo=o;gl_Position=vp*vec4(w,1.);
+// Nothing's cut off for being too far away (camera(): far). What's past 100 meters shares what's left of the depth, and what's nearer is still in front.
+if(gl_Position.w>100.)gl_Position.z=gl_Position.w-.032325;}`;
+// Where the light on the last night has gotten to. gets(): how that spot's seen from the opening that's nearest (it's the same all along a line from there), how far it is to the light (tide.js works out the same thing
+// for the floor), and how long the threads are. eaten(): x: less than nothing is in it. It's not the same as z, since threads go ahead of it, cracks fill up first, and there are bits that it's left out. y: how thick the threads are there, z: how far without all that, w: rays.
+// WH[i].w: 1 if it's in one of the walls at the side. WH[5]: the time for it, how much longer the threads are at the very end, how much is left of things in there, and how far everything's gone into white at the very end.
 const WHITE = `uniform vec4 WA[6],WH[6];uniform float blank;
 float wob(vec2 p){return .55*sin(p.x*2.3+1.7*sin(p.y*1.1)+.6)+.3*sin(p.y*3.7-p.x*1.9+2.1)+.15*sin(p.x*7.1+p.y*5.3);}
-float edge(vec3 p){float m=9.,k=1.+.16*wob(p.xz);for(int i=0;i<6;i++){if(WA[i].w<=.002)continue;vec3 v=max(abs(p-WA[i].xyz)-WH[i].xyz,0.);v.y*=.62;m=min(m,length(v)-WA[i].w*k);}return m;}`;
+vec4 gets(vec3 p){float m=9.,k=1.+.16*wob(p.xz),j=0.;vec2 s=vec2(0.);for(int i=0;i<5;i++){if(WA[i].w<=.002)continue;vec3 c=p-WA[i].xyz,v=max(abs(c)-WH[i].xyz,0.);v.y*=.62;float e=length(v)-WA[i].w*k;if(e<m){m=e;j=min(1.,.3+WA[i].w*.9);c/=max(length(c),.02);s=(WH[i].w>.5?c.zy/(1.+abs(c.x)):c.xy/(1.+abs(c.z)))+float(i)*.37;}}return vec4(s,m,j);}
+float ridge(float v,float k){return 1.-min(1.,abs(v-.5)*k);}
+vec4 eaten(vec3 p,float seam){vec4 g=gets(p);float e=g.z+blank-1.;if(e>1.4)return vec4(e,0.,e,.5);float tt=WH[5].x;
+ vec2 a=p.xz*vec2(.31,.29)+p.y*vec2(.23,-.27);float n1=texture2D(nz,a).r,n2=texture2D(nz,a*3.1+.4).r,n3=texture2D(nz,a*9.).r;vec2 s=g.xy+vec2(n1-.5,n2-.5)*.3;
+ float f1=texture2D(nz,s*.5+vec2(e*.05,tt*.0025)).r,f2=texture2D(nz,s*1.3+vec2(tt*.003,e*.14)).r,f3=texture2D(nz,s*3.7+vec2(e*.4,-tt*.004)).r;
+ float b=smoothstep(.36,.72,f1),r2=ridge(f2,11.),r3=ridge(f3,8.);
+ float reach=.42*b*b+r2*r2*(.16+.42*b)+r3*r3*(.05+.16*b)+(n3-.5)*.34+(n2-.5)*.3+(.45-min(seam,.9))*.2-.14;
+ return vec4(e-reach*g.w*(1.+WH[5].y),max(r2*.8,r3),e,smoothstep(.36,.64,texture2D(nz,s*1.7+7.).r));}
+// Dust in the air: little specks as far away as an arm's length, that shift when she moves. How much of one is here.
+float dust(vec3 V,vec3 o){vec2 a=vec2(atan(V.x,V.z)+(o.x*V.z-o.z*V.x)*.8,V.y+(1.5-o.y)*.8+WH[5].x*.0035)*31.;vec2 i=floor(a);vec3 h=fract(sin(vec3(dot(i,vec2(12.99,78.23)),dot(i,vec2(39.35,11.14)),dot(i,vec2(73.16,52.24))))*43758.55);return h.x>.6?1.-smoothstep(.035,.05+.07*h.x*h.y,length(a-i-.2-.6*h.yz)):0.;}
+// What it looks like in there: white, with what's left of the things, and threads that come at her out of every opening at once, long ones and fine ones, each around its own (V: where she's looking).
+float inside(vec4 W,vec3 V,float d,float seam){float q=-W.x,tt=WH[5].x,z=WH[5].z,k=0.,soft=0.;
+ for(int i=0;i<5;i++){float r=WA[i].w;if(r<=.25)continue;vec3 A=normalize(WA[i].xyz-eye),X=normalize(vec3(A.z,.02,-A.x)),Y=cross(A,X);float c=dot(V,A),f=atan(dot(V,X),dot(V,Y))*.15915,h=1.-c;
+  float n=texture2D(nz,vec2(f*3.,h*.5-tt*.006+float(i)*.31)).r;f+=(n-.5)*.022;
+  float t1=ridge(texture2D(nz,vec2(f*9.+.1,h*.3-tt*.008+float(i)*.23),-1.).r,11.),t2=ridge(texture2D(nz,vec2(f*26.,h*.7-tt*.013+float(i)*.41),-1.).r,6.),b=smoothstep(.34,.6,n);
+  float on=smoothstep(.02,.2,h)*exp(-h*(1.1-.7*z))*smoothstep(.25,.8,r);k=max(k,on*max(smoothstep(.45,.8,t1)*(.3+.7*b),smoothstep(.55,.85,t2)*b));soft=max(soft,on*smoothstep(.5,.72,n));}
+ float near=smoothstep(.01,.12,q);k*=near*(.7+.3*z);k=max(k,near*W.y*W.y*W.y*exp(-q*(1.1-.7*z)));
+ k=max(k,(1.-smoothstep(.12,.5,seam))*exp(-q*(3.4-2.5*z))*.95);return mix(1.,mix(1.-.36*soft*near,.03,clamp(k*1.15-.08,0.,1.)),1.-WH[5].w);}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone,high;
+uniform sampler2D tex,nz;uniform float soft;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone,high;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];uniform float Q[${NL}];uniform vec4 D[${NL}];
 ${GATE('eye')}
 ${WHITE}
@@ -185,8 +206,8 @@ void main(){
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
  if(lone>.5){gl_FragColor=vec4(vec3(sh>2.?(sh-2.)*gain*(1.-smoothstep(84.,127.,d)):faint(d)*sh),0.);return;}
- vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
- float wh=9.;if(blank>.5){wh=edge(w);if(wh<0.){gl_FragColor=vec4(1.,1.,1.,0.);return;}}
+ vec4 T=texture2D(tex,q,soft);if(T.a<.4&&decal<.5)discard;
+ vec4 W=vec4(9.);float speck=0.;if(blank>.5){W=eaten(w,T.r);if(W.z<1.4)speck=dust(V,eye)*exp(-max(W.z,0.)*1.8);if(W.x<0.){vec3 h=normalize(N);gl_FragColor=vec4(vec3(inside(W,V,d,T.r)*(1.-.9*speck)),-W.x<(.08+.75*W.w*W.w)*(1.+1.6*WH[5].z)*(1.-WH[5].w)?.1+.8*fract(mid*.137+dot(floor(h*1.6+.5),vec3(.231,.377,.531))):0.);return;}}
  float a=T.r*sh;
  if(bump>0.){vec3 h0=hand-w;vec2 e=normalize(h0.xz+vec2(.001))*.0035;float k=T.r-texture2D(tex,q+e).r;float k2=texture2D(nz,q*.9).r-texture2D(nz,q*.9+e*3.).r;float big=texture2D(nz,q*.31).r;a=sh*(.5+.55*big+k*bump*3.2+k2*7.+(T.r-.66)*.6);}
  float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)).r;
@@ -210,7 +231,7 @@ void main(){
   for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;vec3 k=L[i].xyz-w;float e2=dot(k,k);k*=inversesqrt(max(e2,.0001));c+=C[i]*L[i].w*beam(D[i],k)*(max(0.,dot(n,k))*.85+.15)/(1.+K[i]*e2);}
   c*=a*tint;
  }
- if(blank>.5)c+=a*tint*.34*exp(-wh*3.4);
+ if(W.z<1.4){float k=smoothstep(1.4,.1,W.z);c*=mix(1.,.22+1.5*W.w,k*.85);c+=a*tint*(.5*exp(-W.x*15.)+.2*exp(-W.z*3.)*(.25+1.2*W.w)+.35*W.y*W.y*exp(-W.x*5.));c+=.6*speck;}
  vec3 S=vec3(fogC*(1.-vis)*(.35+1.1*f2*f2+.25*f1)*(1.-.93*(1.-high)*smoothstep(-.02,.42,V.y)));
  float g=(1.-exp(-d*fogK*2.));
  S+=lamp*fogS*.2*g*scat(hand,V,d,.5)*(.2+1.5*f1*f1);
@@ -222,7 +243,7 @@ void main(){
 // The same thing, lit the way light.js does it. The haze isn't in it: that's drawn for itself, and put on top at the very end.
 const FSH = `${HEAD}
 varying vec3 w,N,P,PN;varying vec2 q,oo;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;uniform vec3 skin;
+uniform sampler2D tex,nz;uniform float soft;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;uniform vec3 skin;
 ${GATE('eye')}
 ${LIT}
 ${WHITE}
@@ -233,8 +254,8 @@ void main(){
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,.022);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
  if(lone>.5){gl_FragColor=vec4(vec3(sh>2.?(sh-2.)*gain*(1.-smoothstep(84.,127.,d)):faint(d)*sh),0.);return;}
- vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
- float wh=9.;if(blank>.5){wh=edge(w);if(wh<0.){gl_FragColor=vec4(1.,1.,1.,0.);return;}}
+ vec4 T=texture2D(tex,q,soft);if(T.a<.4&&decal<.5)discard;
+ vec4 W=vec4(9.);float speck=0.;if(blank>.5){W=eaten(w,T.r);if(W.z<1.4)speck=dust(V,eye)*exp(-max(W.z,0.)*1.8);if(W.x<0.){vec3 h=normalize(N);gl_FragColor=vec4(vec3(inside(W,V,d,T.r)*(1.-.9*speck)),-W.x<(.08+.75*W.w*W.w)*(1.+1.6*WH[5].z)*(1.-WH[5].w)?.1+.8*fract(mid*.137+dot(floor(h*1.6+.5),vec3(.231,.377,.531))):0.);return;}}
  float a=T.r*sh;
  if(bump>0.){vec3 h0=hand-w;vec2 e=normalize(h0.xz+vec2(.001))*.0035;float k=T.r-texture2D(tex,q+e).r;float k2=texture2D(nz,q*.9).r-texture2D(nz,q*.9+e*3.).r;float big=texture2D(nz,q*.31).r;a=sh*(.5+.55*big+k*bump*3.2+k2*7.+(T.r-.66)*.6);}
  float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)).r;
@@ -248,7 +269,7 @@ void main(){
   vec3 n=normalize(PN);if(dot(N,w-eye)>0.)n=-n;
   // How rough it is to the touch (skin.x: how deep, in meters). What's darker in the picture of it is further down, and it's only there as far as anybody could see it.
 #ifdef GL_OES_standard_derivatives
-  if(skin.x>0.&&bump<=0.){vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(q),uy=dFdy(q);float hx=texture2D(tex,q+ux).r-T.r,hy=texture2D(tex,q+uy).r-T.r;vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
+  if(skin.x>0.&&bump<=0.){vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(q),uy=dFdy(q);float hx=texture2D(tex,q+ux,soft).r-T.r,hy=texture2D(tex,q+uy,soft).r-T.r;vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
    vec3 g=(hx*r1+hy*r2)*skin.x*(det<0.?-1.:1.);float big=abs(det);float s=length(g);n=normalize(big*n-g*min(1.,1.2*big/max(s,1e-9)));}
 #endif
   vec3 V0=V;float shiny=0.;
@@ -265,7 +286,7 @@ void main(){
    if(skin.y>0.&&g>.002){vec3 hh=normalize(l-V);float s2=skin.z*skin.z;s2*=s2;float nh=max(dot(n,hh),0.);float t2=nh*nh*(s2-1.)+1.;shiny+=g*min(s2/(t2*t2),40.)*.09;}
    c=a*tint*(E+g+amb*dusk*(.25+.75*max(n.y,0.)))+tint*shiny*skin.y*(.3+T.r)*min(sh,1.);}
  }
- if(blank>.5)c+=a*tint*.34*exp(-wh*3.4);
+ if(W.z<1.4){float k=smoothstep(1.4,.1,W.z);c*=mix(1.,.22+1.5*W.w,k*.85);c+=a*tint*(.5*exp(-W.x*15.)+.2*exp(-W.z*3.)*(.25+1.2*W.w)+.35*W.y*W.y*exp(-W.x*5.));c+=.6*speck;}
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
  c*=vis*out1;if(base>0.&&mode<3.5)c=max(c,vec3(faint(d)));
@@ -424,8 +445,8 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   const lv = new Float32Array(NL * 4); const lc = new Float32Array(NL * 3); const lk = new Float32Array(NL).fill(1); const lq = new Float32Array(NL); const ld = new Float32Array(NL * 4);
   // What bends it (item.twist, item.track), for whichever of the shaders is on. S keeps what that one's got already.
   const shape = (it, u, S) => {
-    const tw = it.twist; const K = it.track; const w = K ? 2 : tw && !it.flat ? 1 : 0; if (w !== S.bent) { gl.uniform1f(u.warp, w); S.bent = w; S.wound = null; } if (w === 1 && S.wound !== tw) { S.wound = tw; const o = tw.T || AT0; gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, o.y || 0, 0, 0); gl.uniform4f(u.W3, o.x, o.z, Math.cos(o.ry), Math.sin(o.ry)); }
-    if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); gl.uniform4f(u.W2, K.tail || 0, K.slide || 0, K.close || 0, 0); }
+    const tw = it.twist; const K = it.track; const w = K ? 2 : tw && !it.flat ? 1 : 0; if (w !== S.bent) { gl.uniform1f(u.warp, w); gl.uniform1f(u.soft, 0); S.bent = w; S.wound = null; } if (w === 1 && S.wound !== tw) { S.wound = tw; const o = tw.T || AT0; gl.uniform4f(u.W0, tw.k, tw.y, tw.z0, tw.z1); gl.uniform4f(u.W1, tw.at, o.y || 0, 0, 0); gl.uniform4f(u.W3, o.x, o.z, Math.cos(o.ry), Math.sin(o.ry)); }
+    if (K) { gl.uniform4f(u.W0, K.pose[0], K.pose[1], K.pose[2], K.at); gl.uniform4f(u.W1, K.curve, K.wide, K.tall, K.flare); gl.uniform1f(u.upto, K.upto ?? 1e9); gl.uniform4f(u.W2, K.tail || 0, K.slide || 0, K.close || 0, K.from ?? -1e9); gl.uniform1f(u.soft, K.soft || 0); }
     if (bound !== it.vb) { gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); attr(); bound = it.vb; if (L) { if (it.vo) { gl.enableVertexAttribArray(4); gl.bindBuffer(gl.ARRAY_BUFFER, it.vo); gl.vertexAttribPointer(4, 2, gl.UNSIGNED_SHORT, true, 4, 0); } else { gl.disableVertexAttribArray(4); gl.vertexAttrib2f(4, 0, 0); } } }
   };
   let bound = null;
@@ -456,7 +477,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
     const pass = (it, decal) => {
       G.count.all += 1; if (!it.vb || (!it.twist && !inView(it, ps))) return; G.count.drawn += 1; shape(it, u, main); if (L) L.place(u, it);
       const q = clipped(it);
-      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); if ((it.air || env) !== thick) { thick = it.air || env; gl.uniform1f(u.fogK, thick.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.dark, thick.dark || 0); } gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0); gl.uniform1f(u.blank, white && !decal && !it.keep ? 1 : 0); gated(gl, u, it);
+      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); if ((it.air || env) !== thick) { thick = it.air || env; gl.uniform1f(u.fogK, thick.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.dark, thick.dark || 0); } gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0); gl.uniform1f(u.blank, white && !decal && it.keep !== true ? 1 + (it.keep || 0) : 0); gated(gl, u, it);
       for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); if (L) gl.uniform3fv(u.skin, M.skin); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };

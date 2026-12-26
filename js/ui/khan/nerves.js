@@ -5,8 +5,7 @@
 //     O.count(secs, done)      a clock going down in the corner. Nothing says what it's for
 //     O.ask(line, list, o)     → Promise(the one she picked, or null). list: ['…', { t, off: true }]. Keys 1 to 9. o: { ms }: it goes away
 //     O.step(dt) · O.busy · O.stop()
-//   unsteady(V, cam, C)    in every 3D place, from view.js: once in a while she doesn't do what she's told to, and pausing
-//                          isn't always safe. V.nerve = { body, pause, back(E) } says how often, or null for not here
+//   unsteady(V, cam, C)    in every 3D place, from view.js: pausing isn't always safe. V.nerve = { pause, back(E) } says how often, or null for not here
 //   SELF, selfList(used)   what Khan can tell herself, and what's left of it
 //   ORDERS(n, rand)        that many of them, in an order that doesn't make sense
 //
@@ -65,28 +64,16 @@ export function selfList(used, rand = Math.random) {
   const bad = some(NOT, Math.min(3, n)); return [...used.slice(-3).map((t) => ({ t, off: true })), ...[...some(CALM, 3 - bad.length), ...bad]].map((x) => (typeof x === 'string' ? { t: x } : x));
 }
 
-// ───────────────────────── her body, and pausing ─────────────────────────
-// body: how many times, at the most, she slows down and stops by herself, or looks at something that isn't there.
-// pause: the same, for what's different when a window's been open over it and it's shut again.
+// ───────────────────────── pausing ─────────────────────────
+// pause: how many times, at the most, something's different when a window's been open over it and it's shut again.
+// She never stops or turns her head by herself. She did once, and whoever was playing only thought that the game had stopped listening to them.
 export function unsteady(V, cam, C) {
-  const roll = (p) => (Math.random() < p ? 1 : 0); V.nerve ??= { body: roll(0.3), pause: roll(0.3) };
-  let next = rnd(18, 70); let now = null; let away = 0; let made = false;
+  const roll = (p) => (Math.random() < p ? 1 : 0); V.nerve ??= { pause: roll(0.3) }; let away = 0; let made = false;
   // Something makes a noise while she can't look, and it's a long way off.
   const iv = setInterval(() => { const N = V.nerve; if (!V.alive) { clearInterval(iv); return; } if (!N || document.hidden || !modalOpen()) { away = 0; made = false; return; } away += 1; if (away > 3 && !made && N.pause > 0 && !gentle() && Math.random() < 0.12) { made = true; snd.play(N.sound || 'above', { v: 0.35, far: 600, pan: rnd(-0.7, 0.7) }); } }, 1000); V.onEnd(() => clearInterval(iv));
   V.first.push((dt) => {
     const N = V.nerve; if (!N) return;
     // She's back. It isn't always how she left it.
     if ((V.away || 0) > 1500 && C.walk && C.look && N.pause > 0 && Math.random() < 0.6) { N.pause -= 1; if (!N.back?.() && !still()) { cam.yaw += Math.PI * (Math.random() < 0.5 ? -1 : 1) + rnd(-0.15, 0.15); cam.pitch = rnd(-0.06, 0.02); } }
-    if (now) { if (!C.walk || !C.look || !now(dt)) { now = null; C.slow = 1; } return; }
-    if (!C.walk || !C.look || !C.used || N.body < 1 || N.hold) return; next -= dt; if (next > 0) return;
-    // Only ever while she's walking, or there'd be nothing for her not to do.
-    if (!C.f) { next = 1.5; return; } next = rnd(35, 110); N.body -= 1; now = still() || Math.random() < 0.55 ? stopping(C) : looking(cam, C);
   });
-}
-// She slows down, and she stands there, and then she's walking again.
-function stopping(C) { let t = 0; const [a, b, c] = [rnd(0.8, 1.5), rnd(1.2, 3.4), rnd(0.9, 1.6)]; return (dt) => { t += dt; C.slow = t < a ? 1 - ease(t / a) : t < a + b ? 0 : ease((t - a - b) / c); return t < a + b + c; }; }
-// She turns her head to look at something, and it's a wall, or a door, or nothing. She has to turn it back herself.
-function looking(cam, C) {
-  let t = 0; let [x, y] = [0, 0]; const to = (Math.random() < 0.5 ? -1 : 1) * rnd(0.55, 1.35); const up = rnd(-0.12, 0.16); const [a, b] = [rnd(0.7, 1.15), rnd(0.9, 2.2)]; const over = rnd(0.03, 0.07);
-  return (dt) => { t += dt; const u = ease(t / a); const s = t > a ? 1 + over * Math.exp(-(t - a) * 5) * Math.cos((t - a) * 5) - over : u; const [yaw, pitch] = [to * s, up * ease(t / (a * 1.2)) + (t > a ? 0.006 * Math.sin((t - a) * 2.1) : 0)]; cam.yaw += yaw - x; cam.pitch = clamp(cam.pitch + pitch - y, -1.25, 1.25); [x, y] = [yaw, pitch]; C.slow = clamp(1 - u * 1.1, 0, 1) + (t > a + b ? ease((t - a - b) / 0.8) : 0); return t < a + b + 0.8; };
 }

@@ -7,11 +7,11 @@
 // She can see about as far as her own arm and a bit. The handle clanks every three seconds, and she can hear where it is once she stands still.
 // For somebody who can't hear it, there's a small word at that side of the picture, and only while she's standing still.
 // On the way there's a hollow that it isn't snowing in, pressed into the snow. There are three of them in a row, and she can see that once the storm's over. Nobody says anything about it.
-// Past that the handle stops, and that's when she isn't allowed to stop. The others don't. They're all going the same way.
+// Past that the handle stops, and that's when she isn't allowed to stop. Somebody's footprints come past her in the snow then, and there's nobody in them.
 import { h } from '../dom.js';
 import { snd } from './snd.js';
 import { mat4 } from './gl.js';
-import { mesh, seeded, person, bucket, hat, tree, onGround, ruin, fence } from './places.js';
+import { mesh, seeded, bucket, hat, tree, onGround, ruin, fence } from './places.js';
 import { at as hang, glove } from './models.js';
 import { skin, turned, tubeOf, block, noise } from './shape.js';
 import { gentle, clamp, ease, bearing, dist, free, panOf } from './view.js';
@@ -60,7 +60,7 @@ function rim(G, i, ground) {
 }
 
 export function blizzard(spec = {}) {
-  const T = { clank: 2, swing: 0, still: 0, best: 1e9, since: 0, walkers: [], next: 0, rule: false, ring: null, phase: 'storm', storm: 0, crowd: false, lull: null, tick: 0, word: null, seen: 0 }; const words = spec.lines || {};
+  const T = { clank: 2, swing: 0, still: 0, best: 1e9, since: 0, next: 0, rule: false, phase: 'storm', storm: 0, again: false, lull: null, tick: 0, word: null, seen: 0 }; const words = spec.lines || {};
   const place = (E) => {
     const { G } = E; const r = seeded(1212); const plain = (x, z) => 0.11 * Math.sin(x * 0.31) * Math.cos(z * 0.27) + 0.05 * Math.sin(x * 0.9 + z * 0.7) + 0.09 * Math.sin(x * 0.11 + 1) * Math.sin(z * 0.13); const ground = (x, z) => { let y = plain(x, z); for (let i = 0; i < 3; i++) if (Math.abs(x - TRACK[i][0]) < 15 && Math.abs(z - TRACK[i][1]) < 13) { const q = dip(i, x, z); if (q > -0.4) y = mix(y, y * 0.3 - 0.42, ease((q + 0.4) / 1.3)); } return y; }; const items = [...snowfield(G, ground, [-78, 36, -151, 20], { step: 1.9, size: 28.5 }), ...TRACK.map((_, i) => rim(G, i, ground))]; const walls = [];
     const one = (fn) => { const m = mesh(); fn(m); items.push(G.mesh(m)); walls.push(...m.walls); }; const [px, pz] = PUMP;
@@ -74,8 +74,8 @@ export function blizzard(spec = {}) {
     const py = ground(px, pz); const pump = handPump(G, hang(px, py, pz, 0.35)); items.push(...pump.items); walls.push({ x: px, z: pz, hw: 0.22, hd: 0.22, ry: 0 });
     const that = mesh(); for (const [a, b, q] of [[2.0, 0.5, 0], [-1.9, -0.6, 1], [0.2, 2.5, 0], [-2.3, 1.5, 0], [1.1, -1.9, 1], [2.9, 1.8, 0], [-0.9, -2.4, 0], [-1.3, 2.9, 1], [3.3, -0.6, 1]]) { const [x, z] = [px + a, pz + b]; bucket(that, x, ground(x, z) - 0.01, z, 0.14 + 0.02 * Math.abs(Math.sin(a * 7)), { tip: q ? 1.4 : 0, ry: a * 5 }); } for (const [a, b] of [[1.6, 2.1], [-1.5, 1.8], [0.9, 1.6], [2.6, -1.0], [-2.7, 0.3], [-0.3, 1.5]]) hat(that, px + a, ground(px + a, pz + b), pz + b, a * 3); const then = G.mesh(that, { on: false });
     const ran = G.prints(1100, 'boot'); ran.on = false; for (let i = 0; i < 38; i++) { const a = i / 38 * TAU + r() * 0.14; let q = 6 + r() * 6.5; const stop = 1.35 + r() * 0.7; let side = 1; const small = i % 5 === 0 ? 0.68 : 1; while (q > stop) { const x = px + Math.cos(a) * q - Math.sin(a) * side * 0.11; const z = pz + Math.sin(a) * q + Math.cos(a) * side * 0.11; ran.add(x, ground(x, z) + 0.03, z, a - Math.PI / 2, 0.14 * small, 0.34 * small, side < 0); side = -side; q -= 0.62 * (0.9 + 0.2 * r()); } }
-    const who = Array.from({ length: 11 }, (_, i) => person(G, { w: 0.5 + 0.05 * (i % 4), h: 1.52 + 0.07 * ((i * 3) % 5), on: false })); const crowd = Array.from({ length: 20 }, (_, i) => { const p = person(G, { w: 0.46 + 0.05 * (i % 4), h: i % 6 === 2 ? 1.1 : 1.5 + 0.07 * ((i * 3) % 5), on: false }); const a = i * 2.39996; const q = 1.5 + 0.42 * Math.sqrt(i) * 1.25; const [x, z] = [px + Math.cos(a) * q, pz + Math.sin(a) * q]; p.face = [x, ground(x, z) - 0.03, z]; return p; });
-    items.push(then, ran, ...who, ...crowd); Object.assign(T, { pump, who, all: crowd });
+    const steps = G.prints(420, 'boot');
+    items.push(then, ran, steps); Object.assign(T, { pump, steps, who: Array.from({ length: 5 }, () => ({ on: false })) });
     return { items, walls, ground, lights: [], bounds: [-75.4, 33.4, -146.4, 8.4], env: { amb: 0.075, fogK: STORM.fog, fogC: STORM.haze, fogS: 0.03, snow: STORM.snow, sky: true, curve: 0.75, lift: 0.7 }, out: { x: 0, z: 0, ry: 0 }, table: { x: 1.75, z: -2.35, ry: -0.42 }, aim: [px + 0.2, pz], stand: [px + 1.6, pz + 4.2], then(fn) { const was = [then.on, ran.on]; then.on = ran.on = true; try { return fn(); } finally { [then.on, ran.on] = was; } }, stay() { then.on = ran.on = true; } };
   };
 
@@ -90,13 +90,13 @@ export function blizzard(spec = {}) {
   };
 
   // ── the others ──
-  // They come past her from behind, on both sides, and they go where the pump is. They don't look at her, and they don't make a sound.
+  // Footprints come past her from behind, on both sides, one at a time, and they go where the pump is. There's nobody there, only the snow giving way.
+  const print = (W, p) => { const G = W.P.ground; const to = Math.atan2(PUMP[0] + p.off * 0.35 - p.x, -(PUMP[1] - p.z)); p.foot = -p.foot; const [x, z] = [p.x + Math.cos(to) * 0.11 * p.foot, p.z + Math.sin(to) * 0.11 * p.foot]; T.steps.add(x, G(x, z) + 0.03, z, to, 0.14 * p.size, 0.34 * p.size, p.foot < 0); return [x, z]; };
   const walkers = (W, dt, on) => {
-    const { cam, calm } = W.E; const [px, pz] = PUMP; const G = W.P.ground; T.next -= dt;
-    if (on && T.next <= 0) { const p = T.who.find((q) => !q.on); if (p) { T.next = 0.8 + Math.random() * 1.1; T.side = -(T.side || 1); const to = Math.atan2(px - cam.x, -(pz - cam.z)); const off = T.side * (1.25 + Math.random() * 1.7); const back = -3.6; const x = cam.x + Math.sin(to) * back + Math.cos(to) * off; const z = cam.z - Math.cos(to) * back + Math.sin(to) * off; if (free(x, z, W.E.cur.walls, 0.3)) Object.assign(p, { on: true, gone: 1, x, z, v: 2.25 + Math.random() * 0.6, off, ph: Math.random() * 6 }); } }
-    for (const p of T.who) { if (!p.on || p.ring) continue; const to = Math.atan2(px + p.off * 0.35 - p.x, -(pz - p.z)); p.x += Math.sin(to) * p.v * dt; p.z -= Math.cos(to) * p.v * dt; p.ph += dt * 5.4; p.face = [p.x, G(p.x, p.z) - 0.03 + (calm ? 0 : 0.018 * Math.abs(Math.sin(p.ph))), p.z]; const d = dist(cam, p.x, p.z); p.gone = Math.max(ease((d - 3.3) / 3.2), ease((6.5 - dist(p, px, pz)) / 2.6)); if (d > 9.5 || dist(p, px, pz) < 2.6) p.on = false; }
+    const { cam } = W.E; const [px, pz] = PUMP; T.next -= dt;
+    if (on && T.next <= 0) { const p = T.who.find((q) => !q.on); if (p) { T.next = 1.5 + Math.random() * 1.6; T.side = -(T.side || 1); const to = Math.atan2(px - cam.x, -(pz - cam.z)); const off = T.side * (0.95 + Math.random() * 1.2); const back = -3.6; const x = cam.x + Math.sin(to) * back + Math.cos(to) * off; const z = cam.z - Math.cos(to) * back + Math.sin(to) * off; if (free(x, z, W.E.cur.walls, 0.3)) Object.assign(p, { on: true, x, z, v: 2.3 + Math.random() * 0.5, off, gone: 0, foot: 1, size: Math.random() < 0.25 ? 0.72 : 1 }); } }
+    for (const p of T.who) { if (!p.on) continue; const to = Math.atan2(px + p.off * 0.35 - p.x, -(pz - p.z)); p.x += Math.sin(to) * p.v * dt; p.z -= Math.cos(to) * p.v * dt; p.gone += p.v * dt; const d = dist(cam, p.x, p.z); if (p.gone > 0.66) { p.gone = 0; const [x, z] = print(W, p); snd.play('snow', { v: 0.42 / (0.7 + 0.35 * d), rate: 0.86 + Math.random() * 0.1, pan: panOf(bearing(cam, x, z)) }); } if (d > 9.5 || dist(p, px, pz) < 2.6) p.on = false; }
   };
-  // She stopped. They've stopped as well, all the way around her, and there's a gap that she can get out through.
   // Where it isn't snowing. It's as big as the hollow, and after a while it goes on, the way that the hollows go, and then it's snowing on her again.
   const lull = (W, dt) => {
     const { E } = W; const { cam } = E; let L = T.lull; if (!L) { if (T.rule || dip(0, cam.x, cam.z) < 0.5) return; L = T.lull = { t: 0, k: 0, off: 0, v: 0, lamp: false }; } if (L.over) return; L.t += dt; const [a, c] = along(0, cam.x, cam.z);
@@ -107,10 +107,11 @@ export function blizzard(spec = {}) {
     if (L.off > 60) { L.over = true; W.keep = null; Object.assign(w, { haze: STORM.haze, high: 1 }); }
   };
   const ring = (W) => {
-    const { cam } = W.E; const G = W.P.ground; const [px, pz] = PUMP; for (const p of T.who) p.on = false;
+    const { cam } = W.E; const G = W.P.ground; const [px, pz] = PUMP; for (const p of T.who) p.on = false; T.steps.clear();
     // And she isn't where she was. There's nothing out here that she could tell it by.
     const d = dist(cam, px, pz); const a = Math.atan2(cam.x - px, cam.z - pz) + (Math.random() < 0.5 ? 1 : -1) * 0.5; for (const [q, w] of [[d + 13, 0], [d + 9, 0.3], [d + 5, -0.4], [d, 0]]) { const x = px + Math.sin(a + w) * q; const z = pz + Math.cos(a + w) * q; if (free(x, z, W.E.cur.walls, 2.6) && x > -72 && x < 30 && z < 4 && z > -141 && dip(0, x, z) < -2) { cam.x = x; cam.z = z; break; } } W.S.last = null;
-    if (gentle()) return; const n = 9; for (let i = 0; i < n; i++) { const p = T.who[i]; const t = cam.yaw + 0.62 + (i / (n - 1)) * (TAU - 1.24); const q = 1.35 + 0.35 * noise(i * 3, 2, 5); const x = cam.x + Math.sin(t) * q; const z = cam.z - Math.cos(t) * q; Object.assign(p, { on: true, gone: 0, ring: true, x, z, face: [x, G(x, z) - 0.03, z] }); } T.ring = { t: 0, x: cam.x, z: cam.z };
+    // The snow thins out for a while then, and she can see the ground around her. They've stopped as well. There are two footprints next to each other, all the way around her, and all of them are turned to her.
+    if (gentle()) return; T.thin = W.E.t; const n = 11; for (let i = 0; i < n; i++) { const t = cam.yaw + i / n * TAU + 0.2 * noise(i * 5, 1, 3); const q = 1.15 + 0.35 * noise(i * 3, 2, 5); const [x, z] = [cam.x + Math.sin(t) * q, cam.z - Math.cos(t) * q]; const size = i % 4 === 2 ? 0.72 : 1; for (const e of [-1, 1]) { const [a, b] = [x + Math.cos(t) * 0.12 * e, z + Math.sin(t) * 0.12 * e]; T.steps.add(a, G(a, b) + 0.03, b, t + Math.PI + 0.12 * e, 0.14 * size, 0.34 * size, e > 0); } }
   };
 
   return {
@@ -124,9 +125,9 @@ export function blizzard(spec = {}) {
         gusts(W, now); const t = E.t - T.t0; if (t > 3.6) W.once('hear', 'Something’s clanking out there. You can only hear where it is when you stand still.', { ms: 7600 });
         // Halfway there the pump stops, and she mustn't.
         lull(W, dt); const calm = T.lull && !T.lull.over && T.lull.k > 0; if (!T.rule && !calm && ((d < 52 && t > 32) || t > 150) && d > 15 && !W.held && C.f) { T.rule = true; T.phase = 'rule'; T.next = 1.6; W.ask('stop', { secs: 21, until: () => dist(cam, px, pz) < 8 || W.R.on && E.t - T.asked > 21, broken: () => { ring(W); T.phase = 'storm'; T.clank = 7; }, kept: () => { T.phase = 'storm'; T.clank = 1.2; T.best = 1e9; T.since = E.t; } }); T.asked = E.t; }
-        handle(W, dt, T.phase === 'storm' && d > 2.8); walkers(W, dt, T.phase === 'rule' && !gentle() && E.t - T.asked > 1.5); if (T.ring) standing(W, dt);
+        handle(W, dt, T.phase === 'storm' && d > 2.8); walkers(W, dt, T.phase === 'rule' && !gentle() && E.t - T.asked > 1.5);
         const sheet = dist(cam, LINE[0], LINE[1]); if (sheet < 3.6 && !T.creak) { T.creak = true; snd.play('creak', { v: 0.35, rate: 0.8, pan: panOf(bearing(cam, LINE[0], LINE[1])) }); }
-        W.camera(d < 11 && T.phase !== 'rule' && !T.ring); if (d < 7) W.once('pump', words.pump || 'They want a picture of it.');
+        W.camera(d < 11 && T.phase !== 'rule'); if (d < 7) W.once('pump', words.pump || 'They want a picture of it.');
         if (d < T.best - 5) { T.best = d; T.since = E.t; } if (E.t - T.since > 34 && T.phase === 'storm' && !W.held) { T.since = E.t; const b = bearing(cam, px, pz); const a = Math.abs(b); W.say(`It’s coming from ${a < 0.6 ? 'straight ahead' : a > 2.4 ? 'behind you' : b < 0 ? 'your left' : 'your right'}.`); }
         return;
       }
@@ -135,13 +136,12 @@ export function blizzard(spec = {}) {
         // It's blown over, and she can see how far she's come.
         T.storm = Math.min(1, T.storm + dt / 8); const k = ease(T.storm); const w = W.weather; const S = STORM; const A = AFTER; for (const q of ['fog', 'haze', 'wind', 'glim', 'high']) w[q] = q === 'fog' ? Math.exp(mix(Math.log(S.fog), Math.log(A.fog), k)) : mix(S[q], A[q], k); w.snow = Math.round(mix(S.snow, A.snow, k)); w.blow = S.blow.map((v, i) => mix(v, A.blow[i], ease(T.storm * 1.4))); W.pace = mix(0.8, 1, k); T.phase = 'after';
         if (W.at === 'took' && W.t > 4.6) W.door.open(); if (W.t > 2.2 && W.at === 'took' && words.after) W.once('after', words.after, { ms: 6000 });
-        // It starts again once she's walking away from it. If she looks around, they're all there.
-        const b = Math.abs(bearing(cam, px, pz)); if (!T.crowd && d > 19 && b > 1.5 && !gentle()) { T.crowd = true; T.clank = 2.6; for (const p of T.all) p.on = true; W.people([]); } handle(W, dt, T.crowd && d > 14, 0.9); if (T.crowd && d < 14 && b < 1.4 && T.all[0].on) { W.blink(0.5); for (const p of T.all) p.on = false; }
+        // It starts again once she's walking away from it, and there's nobody at it.
+        const b = Math.abs(bearing(cam, px, pz)); if (!T.again && d > 19 && b > 1.5 && !gentle()) { T.again = true; T.clank = 2.6; } handle(W, dt, T.again && d > 14, 0.9);
       }
     },
     took() {},
     test: T,
   };
-  function gusts(W, now) { const k = W.E.calm ? 1 : 0.86 + 0.2 * Math.sin(now * 0.00043) + 0.12 * Math.sin(now * 0.0011 + 1); W.weather.blow = STORM.blow.map((v) => v * k); W.weather.wind = STORM.wind * (0.55 + 0.5 * k) * (T.phase === 'rule' ? 0.75 : T.still > STILL ? 0.8 : 1); W.weather.fog = STORM.fog * (T.phase === 'rule' ? 0.86 : 1); }
-  function standing(W, dt) { const { cam } = W.E; T.ring.t += dt; const far = dist(cam, T.ring.x, T.ring.z); if (T.ring.t > 4.4 && (far > 1.9 || T.ring.t > 11)) { W.blink(0.55); for (const p of T.who) { p.on = false; p.ring = false; } T.ring = null; T.since = W.E.t; T.best = 1e9; } }
+  function gusts(W, now) { const k = W.E.calm ? 1 : 0.86 + 0.2 * Math.sin(now * 0.00043) + 0.12 * Math.sin(now * 0.0011 + 1); W.weather.blow = STORM.blow.map((v) => v * k); W.weather.wind = STORM.wind * (0.55 + 0.5 * k) * (T.phase === 'rule' ? 0.75 : T.still > STILL ? 0.8 : 1); const thin = T.thin == null ? 0 : ease((W.E.t - T.thin) / 1.2) * (1 - ease((W.E.t - T.thin - 9) / 4)); W.weather.fog = STORM.fog * (T.phase === 'rule' ? 0.86 : 1) * (1 - 0.86 * thin); }
 }

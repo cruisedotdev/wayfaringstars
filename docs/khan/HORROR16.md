@@ -71,7 +71,7 @@ Everything here is Claude's own call where §1 doesn't say it.
 **Nights 12 and 13** (`outside_door.js`, `blizzard.js`, `lake.js`, `given.js`, `village_nights.js`)
 - One walk from bed to bed. She picks up what she's giving, opens her door, and there's snow where the corridor should be. The door shuts behind her and stands there by itself. Afterwards it's open, and she walks back in.
 - To give a person, she writes the name on a page out of her notebook and carries the page.
-- Night 12 is 4 minutes. The pump clanks, and she can only place it when she stands still. DON'T STOP comes while the rectangles walk past her. The hollow where it isn't snowing isn't explained by anybody.
+- Night 12 is 4 minutes. The pump clanks, and she can only place it when she stands still. DON'T STOP comes while footprints go past her, one at a time (§5). The hollow where it isn't snowing isn't explained by anybody.
 - Night 13 is 5 to 7 minutes, depending on how often she's found in the box. What's under the ice is 78 m long, and she only ever sees parts of it.
 
 **Night 14** (`left.js`, `coats.js`, `edge.js`, `left_night.js`). Everybody's just left, and the closer she gets to the church, the shorter ago it was. In the scare the black rectangle is only at the edge on the side she turns to. Then every coat's on fire, and the picture is torn off to that side.
@@ -97,3 +97,17 @@ Not checked:
 - Any sound, by ear. The ones that matter most: the goddesses' voice on the rules, the feet running past, the pump in the storm, the church.
 - Whether any of it's scary.
 - In a test that runs into everything many times as fast as a player, she sometimes gets outside of the walls on the milk run, and is put back. That happened in the old version, too, and nobody's found out why yet.
+
+## 5. After Soup played it (Dec 25)
+Soup's list, and what came of it. This is newer than everything above.
+- **The left turn flickered**, more so the tighter it got. Most of it was the grain of the hedges and the grass: they're so close there that the leaves jumped by more than their own size from one picture to the next. The bend has its own grass now (`lawn` in `places.js`), and it gets blurry while she runs and sharp when she stands still (`SOFT` in `bend.js`). In the tight part 28,000 dots change per picture instead of 66,000, out of 461,000. The circle also lay on top of itself for up to 3 m on the far side, mostly behind the hedge. Both ends meet exactly now (`from`, `upto`).
+- **The konbini's top strip flickered.** The stripes were 4 mm in front of it, and on the short sides they were in the very same place. They're 14 mm in front all the way around now, and there are two of them instead of three.
+- **The grandstand in the race was cut off in the sky.** Nothing's cut off for being too far away anymore (`gl.js`), there's less haze, and the upper third of the rows gets darker bit by bit.
+- **Sounds**: real recordings for puddles (under the stands and in the underpass), for steps on the turf, and for the wind when she's running. Credits are in the README.
+- **The person in the library** is gone. A book still falls down behind her.
+- **The crowd in the blizzard** is gone. Claude's own call: footprints come past her toward the pump, with nobody in them. If she stops, there are eleven pairs around her, all turned toward her, and the snow thins out for a moment so that she can see them. On the way home the handle starts clanking again behind her. None of it with gentler horror.
+- **Her body doesn't stop by itself anymore** (`nerves.js`). It overrules what HORROR10.md says about that.
+- **The light at the end** comes in as threads and fingers, between the floorboards first, and what's in the room can be made out in it for a while. It takes 5.9 s until it has her, and it was 3.7.
+- **The last night is fairer.** A clumsy simulated player holds out until morning in 64 to 67 % of the runs after giving everything away and breaking six rules, and it was none before. With everything kept and nothing broken it's 88 to 97 %, and it was 60 to 87. Doing nothing still loses every time.
+
+Nobody has listened to the new sounds, and nobody's played the new last night from beginning to end.

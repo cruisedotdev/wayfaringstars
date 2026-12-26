@@ -6,7 +6,7 @@
 //   nurse(G, o)       two beds, and there's a curtain around one of them
 //   science(G, o)     there's something under a sheet
 //   music(G, o)       a piano, and pictures of people. o.prop: its lid and the stick are by themselves, in s.lid (slam.js)
-//   library(G, o)     somebody's at the end of the shelves
+//   library(G, o)     a book falls down behind her
 //   lockers(G, o)     where everybody leaves their shoes. o.loose: [[x of the row, which side, which one], …], for the ones that haven't got a door, and slam.js puts one there
 //   gym(G, o)         a ball
 //
@@ -180,10 +180,10 @@ export function music(G, o = {}) {
 export function library(G, o = {}) {
   const m = mesh(); const items = []; const [W, H, N] = [5.2, 2.9, -13.2]; const E0 = ends(G, m, N, W, H, { low: ['wood', 0.95], din: 'slide', dout: 'door', ...o }); floorOf(m, -W, W, 0, N, H, 'floor', 0.9); for (const s of [-1, 1]) wall(m, [s * W, 0], [s * W, N], H, { low: ['wood', 0.95] }); const walls = [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N)]; const rows = [-1.9, -4.1, -6.3, -8.5, -10.7]; const [L, D, T] = [4.0, 0.52, 2.15]; const shelf = [1, 2].map((n) => { const k = mesh(); shelfAt(k, L, D, T, { seed: n, bare: (i, s, j) => (i * 5 + j * 3 + (s > 0 ? 1 : 0) + n * 4 - 4) % 11 === 0 && j > 0 }); return G.mesh(k); });
   for (const z of rows) for (const s of [-1, 1]) { items.push({ ...shelf[(rows.indexOf(z) + (s > 0 ? 1 : 0)) % 2], m: mat4.at(s * 0.82, 0, z, s > 0 ? 0 : Math.PI) }); walls.push(block(s * 0.78, s * 4.86, z - D / 2, z + D / 2)); } ladderFlat(m, spot(-3.6, 0, -0.06, Math.PI));
-  for (const [x, z, on] of [[0, -3, 0], [0, -7.4, 1], [0, -11.8, 0]]) tube(m, x, H - 0.075, z, { on: !!on }); const b = mesh(); tome(b, spot(0, 0.002, 0), { w: 0.17, d: 0.24, t: 0.038, mat: 'leather', sh: 1.5, lift: 0.02, seed: 4 }); const book = G.mesh(b, { on: false }); items.push(book, ...E0.leaves, G.mesh(m)); const them = { x: 4.2, z: -3, it: person(G, { w: 0.55, h: 1.7 }) }; const PLACES = [[4.3, -3.0], [-3.3, -5.2], [2.5, -7.4], [-1.75, -9.6]];
-  const S = { items, walls, ports: E0.ports, people: [them], lights: [{ x: 0, y: H - 0.3, z: -7.4, i: 1.9, k: 0.26, tube: true }, { x: 0, y: 2.5, z: -2.6, i: 0.22, k: 0.08, fill: true, low: false }, { x: 0, y: 2.5, z: -10.6, i: 0.22, k: 0.08, fill: true, low: false }], env: { ...INDOORS }, sound: 'floor', hand: 0.16, way: () => [[0, N - 0.8]], fresh() { S.n = 0; S.fell = false; them.it.on = true; book.on = false; [them.x, them.z] = PLACES[0]; },
-    // They're always in the next one, and always nearer to the end of it. There's nobody in the last one.
-    step(E) { const { cam } = E; if (them.it.on) hush(Math.abs(cam.z - them.z) < 1.5 ? dist(cam, them.x, them.z) : 99, 6, 1.6); else hush(99); if (them.it.on && cam.z < them.z - 0.85 && behind(E, them.x, them.z, 0.05)) { S.n += 1; if (S.n < (gentle() ? 2 : PLACES.length)) [them.x, them.z] = PLACES[S.n]; else them.it.on = false; } if (!S.fell && cam.z < -10.1 && behind(E, 0.3, -7.6, 0.1)) { S.fell = true; book.on = true; book.m = mat4.at(0.24, 0, -7.7, 0.7); put(E, 'book', 0.24, -7.7, { v: 1.1 }); } } }; S.fresh(); return S;
+  for (const [x, z, on] of [[0, -3, 0], [0, -7.4, 1], [0, -11.8, 0]]) tube(m, x, H - 0.075, z, { on: !!on }); const b = mesh(); tome(b, spot(0, 0.002, 0), { w: 0.17, d: 0.24, t: 0.038, mat: 'leather', sh: 1.5, lift: 0.02, seed: 4 }); const book = G.mesh(b, { on: false }); items.push(book, ...E0.leaves, G.mesh(m));
+  const S = { items, walls, ports: E0.ports, people: [], lights: [{ x: 0, y: H - 0.3, z: -7.4, i: 1.9, k: 0.26, tube: true }, { x: 0, y: 2.5, z: -2.6, i: 0.22, k: 0.08, fill: true, low: false }, { x: 0, y: 2.5, z: -10.6, i: 0.22, k: 0.08, fill: true, low: false }], env: { ...INDOORS }, sound: 'floor', hand: 0.16, way: () => [[0, N - 0.8]], fresh() { S.fell = false; book.on = false; },
+    // One of the books that she's gone past falls down.
+    step(E) { const { cam } = E; if (!S.fell && cam.z < -10.1 && behind(E, 0.3, -7.6, 0.1)) { S.fell = true; book.on = true; book.m = mat4.at(0.24, 0, -7.7, 0.7); put(E, 'book', 0.24, -7.7, { v: 1.1 }); } } }; S.fresh(); return S;
 }
 
 // A little door for each pair of shoes.
