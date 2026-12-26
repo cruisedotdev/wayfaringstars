@@ -62,7 +62,7 @@ export async function open({ night = null, seed = 1, spec = {}, text = false, ge
       const { DECK: nights } = await import('/js/content/paths/agnes_khan/horror/deck/index.js'); const { store, Game } = WFS.lib;
       const code = (await (await fetch('/tools/saves/khan/45-horror-festival.wfs')).text()).trim(); const state = await store.unpack(code); io.game = new Game(WFS.content, state); const ctx = io.game.ctx();
       const beat = nights.find((n) => n.id === 'khan.hor.' + ${JSON.stringify(night)}).beats(ctx).flat(9).find((b) => b?.widget === ${JSON.stringify(night)}); const own = typeof beat.spec === 'function' ? beat.spec(ctx) : beat.spec;
-      DECK[${JSON.stringify(night)}][${text ? 1 : 0}](io, { ...own, seed: ${Number(seed)}, ...${JSON.stringify(spec)} }).then((r) => { window.done = { res: r }; }, (e) => { console.error(e); window.done = { error: String(e) }; });`);
+      DECK[${JSON.stringify(night)}][${text ? 1 : 0}](io, { ...own, seed: ${Number(seed)}, ...${JSON.stringify(spec)}, fallback: DECK[${JSON.stringify(night)}][1] }).then((r) => { window.done = { res: r }; }, (e) => { console.error(e); window.done = { error: String(e) }; });`);
     return page;
   } catch (e) { await page.close(); throw e; }
 }
