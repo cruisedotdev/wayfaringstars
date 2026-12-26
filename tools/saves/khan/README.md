@@ -15,6 +15,7 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 
 | Save | Date | What to test | State |
 |---|---|---|---|
+| 00-horror-only | L·MAR 2004 | For people who only want to play the horror. It isn’t a test save, and it’s the one to hand out. A few pages tell the player about the world, Khan and the goddesses, and then they confirm and the first night starts. | oath caviar #21, Heresy 100, night 1 |
 | 01-2002-01-program-start | PROLOGUE | The last prologue scene (Room 214), then Early January 2002. | Heresy 8 |
 | 02-2002-01-first-dream | E·JAN 2002 | Early January 2002. The first night is the first dream. | Heresy 8 |
 | 03-2002-02-first-command | L·FEB 2002 | Late February 2002: Eejee’s first command. Obey it or don’t. | Heresy 2 |

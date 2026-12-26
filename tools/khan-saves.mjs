@@ -105,6 +105,7 @@ const RUNS = [
   { name: 'horror', seed: 86017, bot: { strong: true, oath: 'caviar', god: 'byerley' }, guard: true, saves: [
     { file: '26-heresy-warning', note: 'Heresy at 85: the last warning, this turn.', when: (s) => at(s, 2004, 3), tweak: (s) => { s.m.heresy = 86; s.unguarded = true; } },
     { file: '27-heresy-95', note: 'Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t.', when: (s) => at(s, 2004, 4), tweak: (s) => { s.m.heresy = 95; s.unguarded = true; for (const n of [1, 2, 3]) s.seen[`khan.warn.${n}`] ||= 1; } },
+    { file: '00-horror-only', note: 'For people who only want to play the horror. It isn’t a test save, and it’s the one to hand out. A few pages tell the player about the world, Khan and the goddesses, and then they confirm and the first night starts.', quiet: true, when: (s) => at(s, 2004, 5), tweak: (s) => { horror(s); s.flags.horrorOnly = 1; } },
     ...NIGHTS.map((note, i) => ({
       file: `28-horror-night-${String(i + 1).padStart(2, '0')}`, note, when: i ? (s) => s.kh?.hor?.night === i : (s) => at(s, 2004, 5), ...(i ? {} : { then: horror }),
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
@@ -188,7 +189,7 @@ async function play(run) {
       if (!hit) continue;
       todo.splice(todo.indexOf(sv), 1);
       const copy = JSON.parse(JSON.stringify(s));
-      copy.notices = [{ text: `TEST SAVE ${sv.file}: ${sv.note}`, kind: 'big' }];
+      copy.notices = sv.quiet ? [] : [{ text: `TEST SAVE ${sv.file}: ${sv.note}`, kind: 'big' }];
       sv.tweak?.(copy);
       delete copy.unguarded;
       out.push({ ...sv, state: copy, date: g.dateShort() });

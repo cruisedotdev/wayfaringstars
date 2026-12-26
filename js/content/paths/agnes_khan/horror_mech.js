@@ -118,6 +118,20 @@ function finish(game, how) {
 }
 export const endNight = (how) => (ctx) => { finish(ctx.game, how); };
 
+// The save for people who only want the horror starts with a few pages for the player (horror/intro.js). The flag is the page.
+// They can be read again in LOG. They're marked there, because the horror reads the log too, and they aren't something that Khan did.
+const PAGES = 6;
+async function intro(game, io) {
+  const s = game.state; const f = s.flags;
+  while (f.horrorOnly) {
+    const page = eventById(game, `khan.hor.i${f.horrorOnly}`); const seq = s.backlogSeq || 0;
+    await playEvent(game, io, page);
+    for (const l of s.log) if (l.ref > seq) { l.page = true; l.text = page.title; }
+    if (f.horrorOnly === PAGES) delete f.horrorOnly; else f.horrorOnly += 1;
+    await io.checkpoint();
+  }
+}
+
 // One night. path.turnMode hands the whole turn over to this.
 export async function horrorTurn(game, io, { skipTurn }) {
   const s = game.state;
@@ -138,6 +152,7 @@ export async function horrorTurn(game, io, { skipTurn }) {
   }
   s.time.step = 'hub';
   await io.checkpoint();
+  if (n === 1) await intro(game, io);
   for (const id of before(H, n)) { await playEvent(game, io, eventById(game, `khan.hor.${id}`)); H.days.push(id); await io.checkpoint(); }
   await playEvent(game, io, eventById(game, `khan.hor.n${n}`));
   H.night = n;

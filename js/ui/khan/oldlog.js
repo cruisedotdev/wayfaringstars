@@ -29,7 +29,7 @@ export function oldLogWidget(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'room'); const said = new Set(); const hear = h('div.old-say', { 'aria-live': 'polite' }); const list = h('div.log.old', { tabindex: 0, 'aria-label': 'LOG' }); const row = (d, t, w) => { const r = h('div.logrow', h('span.d', d), t || ' '); if (!t) r.classList.add('blank'); r.w = w; return r; };
     // The last few, and then fewer and fewer of them, as far back as it's kept.
-    const all = (io.game.state.log || []).slice().reverse(); const mine = all.filter((_, i) => i < 10 || i % Math.max(1, Math.ceil(all.length / 24)) === 0); const now = io.game.dateShort?.() || '';
+    const all = (io.game.state.log || []).filter((l) => !l.page).reverse(); const mine = all.filter((_, i) => i < 10 || i % Math.max(1, Math.ceil(all.length / 24)) === 0); const now = io.game.dateShort?.() || '';
     const rows = [...NIGHT(spec.took).map(([d, t]) => row(d, t)), ...mine.map((l) => row(l.date, l.text)), ...BEFORE.map((x) => row(...x))]; list.append(...rows); let over = false; let until = 0; let shown = 0;
     const say = (t) => { if (!t || said.has(t)) return; said.add(t); clear(hear); hear.append(flatWhisper(t)); io.record({ s: 'whisper', t }); until = performance.now() + LONG(t) * 0.6; };
     // She talks when she gets to one of them, and by the end of it there isn't any hum left.

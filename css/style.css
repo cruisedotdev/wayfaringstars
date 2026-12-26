@@ -916,7 +916,7 @@ body.calm .rsel *, body.calm .rsel *::before, body.calm .rsel *::after { animati
 @media (max-width: 640px) { .pb-list { grid-template-columns: 1fr auto; } .pb-li-desc { grid-column: 1 / -1; } }
 
 /* ── Agnes Khan: Eejee's light, the goddesses, dreams (js/ui/khan) ────────────── */
-.tinted { color: color-mix(in srgb, var(--tint) 62%, var(--fg)); }
+.tinted, .story .ln.narr.tinted { color: color-mix(in srgb, var(--tint) 62%, var(--fg)); }
 .card .cq { font-family: var(--mono); font-size: 0.86em; margin-top: 10px; font-style: italic; }
 .btn.eejee { position: relative; overflow: hidden; border-color: #c9b84a; box-shadow: 0 0 10px -3px #fff07a88; animation: eeGlow 3.6s ease-in-out infinite; }
 .btn.eejee .ee-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }

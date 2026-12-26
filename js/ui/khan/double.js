@@ -16,7 +16,7 @@ import { snd } from './snd.js';
 async function withCopy(io, tweak, play) {
   const real = io.game; const state = structuredClone(real.state); const g = Object.assign(Object.create(Object.getPrototypeOf(real)), real, { state }); g.rng = new real.rng.constructor(state);
   const s = g.state; const f = s.flags; for (const k of ['horror', 'horrorAt', 'war']) delete f[k];
-  Object.assign(s, { queue: [], invites: [], notices: [], pendingEnding: null, injury: null, lostDay: null }); s.log = s.log.filter((l) => !/NIGHT$|^THE (HALL|DOOR)/i.test(l.text)); s.m.heresy = 22; s.m.stress = Math.min(s.m.stress, 24); s.m.energy = 86; s.m.mood = Math.max(s.m.mood, 1); s.time.step = 'hub'; tweak?.(g);
+  Object.assign(s, { queue: [], invites: [], notices: [], pendingEnding: null, injury: null, lostDay: null }); s.log = s.log.filter((l) => !l.page && !/NIGHT$|^THE (HALL|DOOR)/i.test(l.text)); s.m.heresy = 22; s.m.stress = Math.min(s.m.stress, 24); s.m.energy = 86; s.m.mood = Math.max(s.m.mood, 1); s.time.step = 'hub'; tweak?.(g);
   const ui = io.hubUi; io.hubUi = null; io.game = g;
   // It isn't saved, and what SAVE shows is what's really in the slot.
   io.checkpoint = async () => { io.renderTopbar(); g.state.notices.length = 0; }; const show = io.showSave; io.showSave = () => { io.game = real; try { return show.call(io); } finally { io.game = g; } };
