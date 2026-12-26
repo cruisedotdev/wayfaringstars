@@ -7,6 +7,7 @@
 //
 // goes: whether it goes off, and mute: it doesn't after all, because it'd be too close to another one. If there's no room for it along that street it's only a street.
 import * as K from './street.js';
+import { piece, steelLeaf, steelPosts, bowl, links, fallen } from './curb.js';
 import { still } from './shimmer.js';
 import { snd } from './snd.js';
 import { ready, bang } from './fright.js';
@@ -25,15 +26,15 @@ export function dog(P, goes) {
   return { ...P, has: [], fright: 'dog', goes, * build(B) {
     if (P.build) yield* P.build(B); const q = spotIn(B, P, 2.3); if (!q) return; const { r } = B; const m = B.mesh(); const F = q.F.to(m).sub(clamp((q.a0 + q.a1) / 2 + (r() - 0.5) * 0.6, q.a0 + 1.12, q.a1 - 1.12), 0, 0);
     // Two posts, and it's black in between them. The gate's in front of that.
-    for (const e of [-1, 1]) { F.box('plaster', e * (HALF + 0.11), 0.95, 0.03, 0.2, 1.9, 0.26, { sh: 0.95, foot: 0.75 }); F.box('gray', e * (HALF + 0.11), 1.925, 0.03, 0.25, 0.05, 0.31, { sh: 1.05 }); } F.quad('black', [-HALF - 0.02, 0, 0.012], [HALF + 0.02, 0, 0.012], [HALF + 0.02, 1.86, 0.012], [-HALF - 0.02, 1.86, 0.012]); F.box('gray', 0, 0.012, 0.09, 2 * HALF, 0.024, 0.16, { sh: 0.75, faces: 'nsewt' }); for (const y of [0.5, 1.5]) for (const e of [-1, 1]) F.tube('iron', e * (HALF + 0.004), y, 0.1, 0.018, 0.12, { seg: 8, sh: 2.5 });
+    for (const e of [-1, 1]) { F.box('plaster', e * (HALF + 0.11), 0.95, 0.03, 0.2, 1.9, 0.26, { sh: 0.95, foot: 0.75 }); F.box('gray', e * (HALF + 0.11), 1.925, 0.03, 0.25, 0.05, 0.31, { sh: 1.05 }); } F.quad('black', [-HALF - 0.02, 0, 0.012], [HALF + 0.02, 0, 0.012], [HALF + 0.02, 1.86, 0.012], [-HALF - 0.02, 1.86, 0.012]); piece(F, 'curb steel posts', steelPosts(HALF));
     // The bowl. It's empty.
-    { const G = F.sub(0.5, 0, 0.5); const ring = (k, y) => Array.from({ length: 16 }, (_, i) => { const t = i / 16 * Math.PI * 2; return [k * Math.cos(t), y, k * Math.sin(t)]; }); G.loft('gray', [ring(0.13, 0.003), ring(0.115, 0.065), ring(0.105, 0.065), ring(0.085, 0.018), ring(0.001, 0.016)], { sh: 1.7 }); }
+    piece(F, 'curb bowl', bowl, { a: 0.5, c: 0.5 });
     const box = q.F.P(0, 0, 0) && F.P(0, 0, 0.09); const [c, s] = [Math.cos(F.ry), Math.sin(F.ry)]; B.wall({ x: box[0], z: box[2], hw: Math.abs(c) * (HALF + 0.2) + Math.abs(s) * 0.09, hd: Math.abs(s) * (HALF + 0.2) + Math.abs(c) * 0.09, ry: 0 }); yield* B.add(m, { max: 1.6 });
     // The gate: two leaves of ribbed steel, and a padlock.
-    const leaves = []; for (const e of [-1, 1]) { const g = B.mesh(); const w = HALF - 0.008; const L = K.on(g, 0, 0, 0, 0); const X = (a) => -e * a; L.box('gray', X(w / 2), H / 2, 0, w, H, 0.02, { sh: 0.95, foot: 0.8 }); for (const y of [0.02, H * 0.5, H - 0.02]) L.box('gray', X(w / 2), y, 0.016, w, 0.045, 0.03, { sh: 1.35 }); for (const a of [0.02, w - 0.02]) L.box('gray', X(a), H / 2, 0.016, 0.045, H, 0.03, { sh: 1.35 }); for (let i = 1; i < 7; i++) L.box('dark', X(i * w / 7), H / 2, 0.0105, 0.012, H - 0.06, 0.004, { sh: 3.4, faces: 's' }); if (e < 0) { L.box('iron', X(w - 0.02), 0.98, 0.04, 0.17, 0.05, 0.02, { sh: 2.6 }); L.pad('iron', X(w + 0.01), 0.9, 0.058, 0.06, 0.07, 0.03, { r: 0.008, sh: 3 }); }
+    const leaves = []; for (const e of [-1, 1]) { const g = B.mesh(); const w = HALF - 0.008; const L = K.on(g, 0, 0, 0, 0); piece(L, `curb steel leaf ${e}`, steelLeaf(w, H, -e, e < 0));
       const p = F.P(e * HALF, Y, 0.1); const it = yield* B.add(g, { x: p[0], y: Y, z: p[2], ry: F.ry, max: 1.6 }); leaves.push((a) => it.set(p[0], Y, p[2], F.ry + e * a)); }
     // The chain. It's in the street, and it goes under there. It gets pulled in, a little at a time.
-    const g = B.mesh(); const L = K.on(g, 0, 0, 0, 0); { const pts = [[0.46, 1.2], [0.26, 1.36], [-0.04, 1.28], [-0.24, 1.04], [-0.16, 0.78], [0.08, 0.6], [0.13, 0.36], [0.05, 0.1], [0.02, -0.8]]; let run = 0; let i = 0; for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (run < l) { const at = (v) => [a[0] + (b[0] - a[0]) * v / l, 0.022, a[1] + (b[1] - a[1]) * v / l]; L.limb('white', at(run), at(run + 0.05), i % 2 ? 0.013 : 0.021, i % 2 ? 0.013 : 0.021, { n: 6, sh: 1.5 }); run += 0.058; i += 1; } run -= l; } }
+    const g = B.mesh(); const L = K.on(g, 0, 0, 0, 0); { const pts = [[0.46, 1.2], [0.26, 1.36], [-0.04, 1.28], [-0.24, 1.04], [-0.16, 0.78], [0.08, 0.6], [0.13, 0.36], [0.05, 0.1], [0.02, -0.8]]; let run = 0; let i = 0; for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (run < l) { const at = (v) => [a[0] + (b[0] - a[0]) * v / l, 0.022, a[1] + (b[1] - a[1]) * v / l]; if (!(i % 2)) { const [p, q] = [at(run), at(run + 0.05)]; piece(L, 'curb links', links, { a: p[0], b: 0.019, c: p[2], ry: -Math.atan2(q[2] - p[2], q[0] - p[0]) }); } run += 0.058; i += 1; } run -= l; } }
     const o = F.P(0, 0, 0); const it = yield* B.add(g, { x: o[0], y: 0, z: o[2], ry: F.ry, max: 1.8 }); const w = B.world(o[0], o[2]); S = { F: { x: o[0], z: o[2], ry: F.ry }, w: { x: w.x, z: w.z }, leaves, pull(k) { const p = F.P(0, 0, -k); it.set(p[0], 0, p[2], F.ry); }, in: 0, to: 0, next: 2, state: 0, t: 0, was: null }; this.spot = S.F; for (const f of leaves) f(0);
   },
   step(E, dt, me, C) {
@@ -54,7 +55,7 @@ export function can(P, goes) {
     if (P.build) yield* P.build(B); const q = spotIn(B, P, 1.9); if (!q) return; const { r } = B; const [m, g, k] = [B.mesh(), B.mesh(), B.mesh()]; const a = clamp((q.a0 + q.a1) / 2, q.a0 + 0.62, q.a1 - 1.05); const F = q.F.to(m).sub(a, 0, 0.02); const V = q.F.to(g).sub(a, 0, 0.02); K.vending(F, V, r); yield;
     const corner = (a0, a1, c0, c1) => { const [p, s] = [F.P(a0, 0, c0), F.P(a1, 0, c1)]; B.wall({ x: (p[0] + s[0]) / 2, z: (p[2] + s[2]) / 2, hw: Math.abs(p[0] - s[0]) / 2, hd: Math.abs(p[2] - s[2]) / 2, ry: 0 }); }; corner(-0.55, 0.55, -0.02, 0.76); corner(0.55, 1.0, -0.02, 0.62); yield* B.add(m); const light = yield* B.add(g, { plain: true });
     // What falls down is caught in the flap, and that's where it stays.
-    K.on(k, 0, 0, 0, 0).tube('gray', 0, 0, 0, 0.032, 0.122, { axis: 'x', seg: 10, sh: 1.6 }); const p = F.P(-0.05, 0.225, K.VEND.d + 0.012); const it = yield* B.add(k, { x: p[0], y: p[1], z: p[2], ry: F.ry }); it.on = false; const b = F.P(0, 0, 0.8); const l = F.P(0, 1.35, 1.0); const w = B.world(b[0], b[2]);
+    piece(K.on(k, 0, 0, 0, 0), 'curb fallen can', fallen); const p = F.P(-0.05, 0.225, K.VEND.d + 0.012); const it = yield* B.add(k, { x: p[0], y: p[1], z: p[2], ry: F.ry }); it.on = false; const b = F.P(0, 0, 0.8); const l = F.P(0, 1.35, 1.0); const w = B.world(b[0], b[2]);
     S = { F: { x: b[0], z: b[2], ry: F.ry }, w: { x: w.x, z: w.z }, light, it, lamp: B.light({ x: l[0], y: l[1], z: l[2], i: 0, k: 0.5, far: 34, on: 1, pri: 0, air: 0.8, glow: 0.4 }), hum: B.sound('vend', b[0], b[2], { v: 0.4, reach: 12 }), buzz: B.sound('ballast', b[0], b[2], { v: 0.4, reach: 10 }), next: 1, dip: 0, deep: 0, state: 0, side: 0 }; this.spot = S.F;
   },
   step(E, dt, me, C) {

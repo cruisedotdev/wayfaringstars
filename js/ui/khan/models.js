@@ -1,19 +1,18 @@
 // Things in the horror's 3D places that aren't made of boxes (places.js puts them there). Each one goes into a
 // mesh at x, y, z (its bottom, or what it hangs from), turned by ry. Lengths are meters.
 //
-//   boot shoe glove        what people leave behind        pillow mattress                      beds
-//   coat bag               on a hook                       limb cord                            what the rest are made of
+//   boot shoe glove        what people leave behind        pillow mattress                      beds (beds.js)
+//   coat bag               on a hook (wear.js, cloth.js)   limb cord                            what the rest are made of
 //   clockFace(G, …)        a round clock with real hands: { items, set(hours, minutes) }
-import { jacket } from './cloth.js';
+import { jacket, stuff } from './cloth.js';
 import { mat4 } from './gl.js';
-import { cushion, stamp } from './shape.js';
+import { cushion, stamp, dice } from './shape.js';
+import { ticked } from './beds.js';
+import { out, loafer, valenki, gauntlet, satchel, furCoat } from './wear.js';
 
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2; const mix = (a, b, t) => a + (b - a) * t;
 export const at = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => { const m = mat4.at(x, y, z, ry, rx, rz, s); return (a, b, c) => [m[0] * a + m[4] * b + m[8] * c + m[12], m[1] * a + m[5] * b + m[9] * c + m[13], m[2] * a + m[6] * b + m[10] * c + m[14]]; };
 export const ring = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * TAU));
-const pw = (v, e) => Math.sign(v) * Math.abs(v) ** e;
-// A hump lying along z: flat underneath, `w` to each side of x0, `h` high.
-const hump = (P, z, w, h, y = 0, { x0 = 0, n = 16, e = 0.75 } = {}) => ring(n, (t) => P(x0 + w * pw(Math.cos(t), e), y + (Math.sin(t) > 0 ? h * pw(Math.sin(t), e) : -0.003), z));
 // Something round and soft from a to b, thinner or thicker at the other end.
 export function limb(m, mat, a, b, r0, r1 = r0, { n = 8, sh = 1 } = {}) {
   const d = b.map((v, i) => v - a[i]); const l = Math.hypot(...d) || 1; const u = d.map((v) => v / l); const s = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
@@ -28,50 +27,22 @@ export function cord(m, mat, pts, r, { sh = 1, n = 5 } = {}) {
 }
 
 // ───────────────────────── on the floor ─────────────────────────
-// The sole: an outline that's narrow at the waist, t thick.
-const SOLE = [[-0.128, 0.012], [-0.12, 0.028], [-0.095, 0.036], [-0.05, 0.035], [0, 0.036], [0.05, 0.045], [0.09, 0.048], [0.12, 0.042], [0.142, 0.026], [0.15, 0.008]];
-function sole(m, P, t, lift, mat, sh) { const up = (z) => lift * Math.max(0, (z - 0.06) / 0.09) ** 2; const line = (y) => [...SOLE.map(([z, w]) => P(w, y + up(z), z)), ...[...SOLE].reverse().map(([z, w]) => P(-w, y + up(z), z))]; m.loft(mat, [line(0), line(t)], { sh, ends: '01' }); }
-// Hers are felt, with a leather band across them and fleece around the top. side: -1 left, 1 right. rz tips it over.
-export function boot(m, x, y, z, ry, { side = 1, k = 1, rx = 0, rz = 0, sh = 1, slump = 0 } = {}) {
-  const P = at(x, y, z, ry, rx, rz, k); const S = (a, b, c) => P(a * side, b, c); const lift = 0.022;
-  sole(m, S, 0.022, lift, 'dark', 5 * sh); m.pad('dark', ...P(0, 0.012, -0.088), 0.066 * k, 0.026 * k, 0.07 * k, { ry, rx, rz, r: 0.008, sh: 6 * sh });
-  const foot = [[-0.126, 0.012, 0.05], [-0.118, 0.028, 0.085], [-0.095, 0.036, 0.11], [-0.05, 0.036, 0.125], [0, 0.037, 0.105], [0.04, 0.042, 0.082], [0.08, 0.044, 0.07], [0.115, 0.038, 0.062], [0.137, 0.025, 0.046], [0.146, 0.01, 0.022]];
-  m.loft('felt', foot.map(([a, w, h]) => hump(S, a, w, h, 0.022 + lift * Math.max(0, (a - 0.06) / 0.09) ** 2)), { sh, ends: '01' });
-  const lean = (q) => slump * (q / 0.3) ** 2 * 0.09;
-  m.loft('felt', [[0.09, 0.037, 0.058, -0.055], [0.13, 0.041, 0.054, -0.058], [0.18, 0.046, 0.053, -0.06], [0.23, 0.05, 0.055, -0.062], [0.265, 0.052, 0.057, -0.063]].map(([b, a, c, o]) => ring(18, (t) => S(a * Math.cos(t) + lean(b), b, o + c * Math.sin(t)))), { sh });
-  // The fleece, and it's dark down inside.
-  const cuff = [[0.25, 1.02], [0.262, 1.22], [0.285, 1.27], [0.303, 1.16], [0.305, 0.95], [0.285, 0.84], [0.2, 0.7]]; const wool = (t, j) => 1 + 0.035 * Math.sin(t * 9 + j * 2.1);
-  m.loft('fleece', cuff.map(([b, q], j) => ring(18, (t) => S(0.052 * q * wool(t, j) * Math.cos(t) + lean(b), b, -0.063 + 0.057 * q * wool(t, j) * Math.sin(t)))), { sh: cuff.map(([, q]) => (q < 0.8 ? 0.12 : 1.15 * sh)) });
-  m.tri('black', ...[0, 6, 12].map((i) => S(0.05 * Math.cos(i / 18 * TAU) + lean(0.2), 0.205, -0.063 + 0.055 * Math.sin(i / 18 * TAU))), [0, 0], [0, 0], [0, 0]);
-  // The band goes over the instep and under, and there's a seam up the front.
-  m.loft('leather', [-0.014, -0.012, 0.012, 0.014].map((o, j) => hump(S, 0.022 + o, 0.0405 + (j % 3 ? 0.003 : 0), 0.0945 + (j % 3 ? 0.003 : 0) - o * 0.5, 0.02)), { sh: 1.5 * sh });
-  cord(m, 'leather', [[0.128, 0.05, 0.128], [0.1, 0.09, 0.1], [0.06, 0.107, 0.06]].map(([, b, c]) => S(0, b, c)), 0.003, { sh: 2 * sh }); cord(m, 'leather', [0.13, 0.17, 0.21, 0.25].map((b) => S(lean(b), b, -0.004 - (b - 0.13) * 0.03)), 0.003, { sh: 2 * sh });
-}
-// A school shoe: low, with a strap over it.
-export function shoe(m, x, y, z, ry, { side = 1, k = 1, rx = 0, rz = 0, sh = 1 } = {}) {
-  const P = at(x, y, z, ry, rx, rz, k); const S = (a, b, c) => P(a * side, b, c);
-  sole(m, S, 0.014, 0.004, 'dark', 5 * sh); m.pad('dark', ...P(0, 0.009, -0.09), 0.062 * k, 0.018 * k, 0.062 * k, { ry, rx, rz, r: 0.005, sh: 6 * sh });
-  // An outline at each height, from the sole up to the opening, which is only over the back half of it.
-  const up = [[0, 1, 0], [0.018, 1.04, 0], [0.034, 0.98, 0], [0.046, 0.86, 0.004]]; const line = (b, q) => { const f = (z0) => (z0 > 0.02 ? b * (1 - 0.32 * Math.min(1, (z0 - 0.02) / 0.12)) : b * (1 + 0.22 * Math.min(1, (-0.02 - z0) / 0.1))); return [...SOLE.map(([z0, w]) => S(w * q, 0.013 + f(z0), z0 * (0.94 + 0.06 * q))), ...[...SOLE].reverse().map(([z0, w]) => S(-w * q, 0.013 + f(z0), z0 * (0.94 + 0.06 * q)))]; };
-  m.loft('leather', up.map(([b, q]) => line(b, q)), { sh: 1.2 * sh, ends: '1' });
-  const hole = (b, q) => ring(16, (t) => S(0.026 * q * Math.cos(t), b + 0.014 + (Math.sin(t) < 0 ? 0.012 * -Math.sin(t) : 0), -0.052 + 0.052 * q * Math.sin(t)));
-  m.loft('leather', [hole(0.0455, 1.12), hole(0.053, 1.06), hole(0.05, 0.96)], { sh: 1.9 * sh }); m.loft('black', [hole(0.05, 0.97), hole(0.049, 0.02)], { sh: 1 });
-  m.loft('leather', [-0.008, 0.012].map((o) => ring(10, (t) => { const a = t / TAU; const e = -0.042 + a * 0.084; return S(e, 0.013 + 0.052 * Math.sqrt(Math.max(0, 1 - (e / 0.047) ** 2)) + (a > 0.5 ? 0.0 : 0.002), 0.012 + o); })), { sh: 2 * sh });
-}
-export function pair(m, make, x, y, z, ry, { gap = 0.115, splay = 0.12, ...o } = {}) { const [c, s] = [Math.cos(ry), Math.sin(ry)]; for (const e of [-1, 1]) make(m, x + c * e * gap / 2, y, z - s * e * gap / 2, ry + e * splay, { ...o, side: e }); }
+// How they're made is in wear.js. side: -1 left, 1 right. k: how big. rx and rz tip it over, and sh is how light it is.
+// Hers are felt, with a leather foot, a strap across them and fleece around the top. slump: how far they've gone over, from 0 to 1.
+export function boot(m, x, y, z, ry, { side = 1, k = 1, rx = 0, rz = 0, sh = 1, slump = 0 } = {}) { stamp(m, `wear boot ${slump}`, at(x, y, z, ry, rx, rz, k), (q, P) => valenki(q, P, { slump }), { sh, side }); }
+// A school shoe. kind: 0 new · 1 worn over to one side · 2 with a back that's been stepped on. In a pair they're the same, and which one it is comes from where they are.
+export function shoe(m, x, y, z, ry, { side = 1, k = 1, rx = 0, rz = 0, sh = 1, kind = rz ? 1 : 0, less = false } = {}) { stamp(m, `wear shoe ${kind} ${less}`, at(x, y, z, ry, rx, rz, k), (q, P) => loafer(q, P, { kind, less }), { sh, side }); }
+export function pair(m, make, x, y, z, ry, { gap = 0.115, splay = 0.12, ...o } = {}) { const [c, s] = [Math.cos(ry), Math.sin(ry)]; const kind = Math.floor(dice(x * 40, z * 40, Math.round((o.sh || 1) * 50)) * 3); for (const e of [-1, 1]) make(m, x + c * e * gap / 2, y, z - s * e * gap / 2, ry + e * splay, { kind, ...o, side: e }); }
 // Somebody's glove, palm down, with snow on the back of it.
-export function glove(m, x, y, z, ry, { sh = 1, k = 1, mat = 'leather' } = {}) {
-  const P = at(x, y, z, ry, 0, 0, k); m.pad(mat, ...P(0, 0.018, 0), 0.088 * k, 0.03 * k, 0.1 * k, { ry, r: 0.013, sh, puff: 0.004 });
-  for (let i = 0; i < 4; i++) { const a = -0.033 + i * 0.022; const l = [0.055, 0.07, 0.074, 0.062][i]; limb(m, mat, P(a, 0.016, -0.045), P(a * 1.25, 0.011 - (i === 1 ? 0.004 : 0), -0.052 - l), 0.0105, 0.009, { sh }); }
-  limb(m, mat, P(0.04, 0.016, 0.02), P(0.078, 0.011, -0.03), 0.012, 0.01, { sh }); m.loft(mat, [0.046, 0.06, 0.1].map((c, j) => ring(14, (t) => P((0.034 + j * 0.004) * Math.cos(t), 0.019 + 0.017 * Math.sin(t), c))), { sh: 0.8 * sh, ends: '1' });
-}
+export function glove(m, x, y, z, ry, { sh = 1, k = 1, mat = 'leather' } = {}) { stamp(m, `wear glove ${mat}`, at(x, y, z, ry, 0, 0, k), (q, P) => gauntlet(q, P, { mat }), { sh }); }
 
 // ───────────────────────── beds ─────────────────────────
 // Stuffed, and slept on: there's a dent where somebody's head was, and it's creased around that. It isn't the same one each time.
 export function pillow(m, x, y, z, ry = 0, { w = 0.6, d = 0.36, sh = 1.35, h = 0.115, dent = 0.034 } = {}) {
-  const i = Math.abs(Math.round((x * 7 + z * 3) * 10)) % 3; stamp(m, `pillow ${w} ${d} ${h} ${dent} ${i}`, at(x, y, z, ry), (q, P) => cushion(q, P, { w, d, h, seed: 4 + i * 5, dent: dent ? [(i - 1) * w * 0.07, -d * 0.02 + 0.01 * i, dent, Math.min(w, d) * 0.3] : null, n: 30 }), { sh: sh * 0.78 });
+  const i = Math.abs(Math.round((x * 7 + z * 3) * 10)) % 3; stamp(m, `pillow ${w} ${d} ${h} ${dent} ${i}`, at(x, y, z, ry), (q, P) => cushion(q, P, { w, d, h, seed: 4 + i * 5, dent: dent ? [(i - 1) * w * 0.07, -d * 0.02 + 0.01 * i, dent, Math.min(w, d) * 0.3] : null, n: 30 }), { sh: sh * 0.66 });
 }
-export const mattress = (m, x, y, z, w, h, d, o = {}) => m.pad('cloth', x, y + h / 2, z, w, h, d, { r: 0.035, foot: 0.7, ...o });
+// w along x and d along z, and y is the bottom of it. If it's dark, it's an old one, and it's got a stain. plain: there's something on top of it.
+export function mattress(m, x, y, z, w, h, d, { sh = 1, ry = 0, plain = false } = {}) { stuff('ticking', m); stuff('cotton', m); const old = sh < 0.7; stamp(m, `beds mattress ${[w, h, d, old, plain]}`, at(x, y, z, ry), (q, P) => ticked(q, P, { w, h, d, old, plain }), { sh: old ? 0.8 : sh }); }
 
 // ───────────────────────── on a hook ─────────────────────────
 // A winter coat. y is the hook. Its back's to the wall, which is behind it at local z = 0. kind: long · shut · open, and it's on a hanger, or
@@ -79,37 +50,37 @@ export const mattress = (m, x, y, z, w, h, d, o = {}) => m.pad('cloth', x, y + h
 export function coat(m, x, y, z, ry, { sh = 0.55, k = 1, kind = Math.abs(Math.round((x + z) * 50)) % 2 ? 'loop' : 'loop2', fur = false, flip = false, mat = 'wool' } = {}) {
   const loop = kind.startsWith('loop'); jacket(m, at(...at(x, y, z, ry, 0, 0, k)(0, 0, loop ? 0.052 : 0.09), ry, 0, 0, k), { name: kind, sh: sh * 1.5, fur, flip, mat }); if (loop) { const P = at(x, y, z, ry); cord(m, 'iron', [[0, 0.005, -0.03], [0, -0.004, 0.06], [0, 0.008, 0.088 * k], [0, 0.034, 0.092 * k]].map((p) => P(...p)), 0.0045, { sh: 3.4, n: 6 }); }
 }
-// The one that's in the tape scene (tapenight.js), and that one stays as it is.
-export function coatOnTape(m, x, y, z, ry, { sh = 0.55, k = 1 } = {}) {
-  const P = at(x, y, z, ry, 0, 0, k); const n = 26; const back = (c) => Math.max(0.006, c);
-  const cut = [[-0.02, 0.04, 0.03, 0], [-0.05, 0.085, 0.042, 0], [-0.085, 0.15, 0.05, 0], [-0.13, 0.19, 0.056, 0.02], [-0.25, 0.185, 0.062, 0.05], [-0.42, 0.18, 0.066, 0.09], [-0.62, 0.2, 0.074, 0.13], [-0.8, 0.225, 0.084, 0.16], [-0.9, 0.235, 0.088, 0.17], [-0.905, 0.21, 0.07, 0.17]];
-  m.loft('cloth', cut.map(([b, w, d, f]) => ring(n, (t) => { const q = 1 + f * Math.sin(t * 7 + b * 2.4) * 0.8; return P(w * q * Math.cos(t), b, back(0.05 + d * q * Math.sin(t))); })), { sh: cut.map(([b]) => sh * (b < -0.6 ? 0.8 : 1)), ends: '01' });
-  for (const s of [-1, 1]) { limb(m, 'cloth', P(s * 0.17, -0.14, 0.055), P(s * 0.222, -0.38, 0.05), 0.05, 0.047, { n: 10, sh: sh * 0.92 }); limb(m, 'cloth', P(s * 0.222, -0.38, 0.05), P(s * 0.216, -0.62, 0.062), 0.047, 0.043, { n: 10, sh: sh * 0.92 }); m.loft('fleece', [-0.6, -0.61, -0.65, -0.66].map((b, j) => ring(12, (t) => P(s * 0.216 + (j === 0 || j === 3 ? 0.036 : 0.054) * Math.cos(t), b, 0.062 + (j === 0 || j === 3 ? 0.036 : 0.052) * Math.sin(t)))), { sh: 0.9, ends: '01' }); }
-  // A fur collar, the front of it, and its buttons.
-  m.loft('fleece', [[-0.004, 0.05], [-0.02, 0.095], [-0.06, 0.13], [-0.1, 0.135], [-0.115, 0.1]].map(([b, w]) => ring(16, (t) => P(w * Math.cos(t) * (1 + 0.04 * Math.sin(t * 9)), b - 0.02 * Math.max(0, Math.sin(t)), back(0.055 + w * 0.52 * Math.sin(t))))), { sh: 0.95, ends: '01' });
-  cord(m, 'dark', [[0.012, -0.12, 0.125], [0.014, -0.3, 0.122], [0.012, -0.5, 0.127], [0.01, -0.7, 0.137], [0.012, -0.895, 0.143]].map((p) => P(...p)), 0.0035, { sh: 2 }); for (let i = 0; i < 4; i++) m.tube('iron', ...P(-0.025, -0.2 - i * 0.14, 0.12 + i * 0.004), 0.009, 0.008, { axis: 'z', ry, seg: 8, sh: 4 });
-}
+// The one that's in the tape scene (tapenight.js). It's buttoned up, and it's in the same place that it's always been.
+export function coatOnTape(m, x, y, z, ry, { sh = 0.55, k = 1 } = {}) { stamp(m, 'wear coat', at(x, y, z, ry, 0, 0, k), (q, P) => furCoat(q, P), { sh: sh * 1.2 }); }
 // A school satchel hanging by its strap.
-export function bag(m, x, y, z, ry, { sh = 0.9 } = {}) {
-  const P = at(x, y, z, ry); m.pad('leather', ...P(0, -0.5, 0.062), 0.3, 0.26, 0.1, { ry, r: 0.022, sh }); m.pad('leather', ...P(0, -0.46, 0.1), 0.312, 0.19, 0.05, { ry, r: 0.018, sh: sh * 1.3 });
-  for (const s of [-0.085, 0.085]) { m.pad('leather', ...P(s, -0.52, 0.127), 0.022, 0.15, 0.01, { ry, r: 0.004, sh: sh * 0.7 }); m.pad('iron', ...P(s, -0.565, 0.133), 0.03, 0.024, 0.008, { ry, r: 0.003, sh: 4 }); }
-  for (const s of [-1, 1]) cord(m, 'leather', [[s * 0.004, 0, 0.04], [s * 0.04, -0.1, 0.045], [s * 0.1, -0.24, 0.05], [s * 0.142, -0.4, 0.056]].map((p) => P(...p)), 0.009, { sh: sh * 0.8, n: 6 });
-}
+export function bag(m, x, y, z, ry, { sh = 0.9 } = {}) { stamp(m, 'wear bag', at(x, y, z, ry), (q, P) => satchel(q, P), { sh: sh * 1.1 }); }
 
 // ───────────────────────── a clock ─────────────────────────
 // Round, with hands. bells: it's an alarm clock and it stands on its feet; without them it's on a wall. r: how big.
 // Its middle's at x, y, z, and it faces the way ry does.
 export function clockFace(G, make, x, y, z, ry, { r = 0.07, bells = true } = {}) {
-  const m = make(); const P = at(x, y, z, ry); const d = bells ? r * 0.8 : r * 0.28;
-  m.loft('enamel', [[-d, 0.86], [-d * 0.8, 0.98], [0.002, 1], [0.006, 1.06], [0.012, 1.05], [0.013, 0.97], [0.004, 0.95]].map(([c, q]) => ring(24, (t) => P(r * q * Math.cos(t), r * q * Math.sin(t), c))), { sh: 0.9, ends: '0' });
-  m.loft('white', [0.96, 0.02].map((q) => ring(24, (t) => P(r * q * Math.cos(t), r * q * Math.sin(t), 0.004))), { sh: 0.85 });
-  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; const big = i % 3 === 0; const q = at(...P(Math.sin(a) * r * 0.82, Math.cos(a) * r * 0.82, 0.0055), ry, 0, -a); const [w, h] = [r * (big ? 0.07 : 0.035), r * (big ? 0.2 : 0.12)]; m.quad('black', q(-w / 2, -h / 2, 0), q(w / 2, -h / 2, 0), q(w / 2, h / 2, 0), q(-w / 2, h / 2, 0)); }
+  const m = make(); const P = at(x, y, z, ry); const d = bells ? r * 0.8 : r * 0.28; const O = (a, b, c) => P(a * r, b * r, c * r); const D = d / r; const N = bells ? 28 : 36; const ringed = (mat, rows, o) => m.loft(mat, rows.map(([c, q]) => ring(N, (t) => O(q * Math.cos(t), q * Math.sin(t), c))), o); const f = 0.0045 / r;
+  // A tin case with a lip pressed into the back of it, a rim that's been rolled over, and the face down inside of that.
+  ringed('enamel', [[-D, 0.02], [-D, 0.7], [-D + 0.035, 0.75], [-D + 0.035, 0.8], [-D, 0.85], [-D * 0.94, 0.95], [-D * 0.8, 0.985], [-D * 0.4, 1], [f - 0.03, 1]], { sh: [0.5, 0.6, 0.45, 0.45, 0.8, 0.95, 0.95, 0.95, 0.7] });
+  ringed(bells ? 'chrome' : 'enamel', [[f - 0.05, 1], [f - 0.03, 1.045], [f + 0.03, 1.075], [f + 0.085, 1.07], [f + 0.12, 1.035], [f + 0.115, 0.995], [f + 0.06, 0.965], [f - 0.01, 0.955]], { sh: bells ? [0.6, 1.2, 1.7, 2, 2, 1.7, 0.9, 0.35] : [0.4, 0.8, 1, 1.1, 1.05, 0.9, 0.5, 0.2] });
+  m.loft('white', [0.97, 0.9, 0.5, 0.02].map((q) => ring(N, (t) => O(q * Math.cos(t), q * Math.sin(t), f - 0.004))), { sh: [0.42, 0.8, 0.87, 0.87] });
+  // A mark for every hour, thicker at 12, 3, 6 and 9, and a dot for each of the minutes.
+  const mark = (a, r0, r1, w0, w1, c = f + 0.008) => { const [s, k] = [Math.sin(a), Math.cos(a)]; const q = (w, l) => O(s * l + k * w, k * l - s * w, c); m.quad('black', q(-w0 / 2, r0), q(w0 / 2, r0), q(w1 / 2, r1), q(-w1 / 2, r1)); }; for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; if (i % 15 === 0) mark(a, 0.7, 0.9, 0.055, 0.08); else if (i % 5 === 0) mark(a, 0.76, 0.9, 0.03, 0.042); else if (!bells || r > 0.075) mark(a, 0.868, 0.9, 0.012, 0.014); }
   if (bells) {
-    for (const s of [-1, 1]) { const a = s * 0.62; const c = [Math.sin(a) * r * 1.32, Math.cos(a) * r * 1.32]; const Q = at(...P(c[0], c[1], -d * 0.4), ry, 0, -a); m.loft('iron', [[-0.12, 0.98], [0, 1], [0.24, 0.82], [0.4, 0.5], [0.46, 0.1]].map(([b, q]) => ring(14, (t) => Q(r * 0.42 * q * Math.cos(t), r * b, r * 0.42 * q * Math.sin(t)))), { sh: 4.5, ends: '01' }); limb(m, 'iron', P(Math.sin(a) * r * 0.95, Math.cos(a) * r * 0.95, -d * 0.4), P(c[0], c[1], -d * 0.4), r * 0.06, r * 0.06, { n: 6, sh: 3 }); limb(m, 'iron', P(s * r * 0.6, -r * 0.75, -d * 0.4), P(s * r * 0.8, -r * 1.22, -d * 0.3), r * 0.07, r * 0.05, { n: 6, sh: 3 }); }
-    limb(m, 'iron', P(0, r, -d * 0.4), P(0, r * 1.62, -d * 0.4), r * 0.035, r * 0.035, { n: 5, sh: 4 }); limb(m, 'iron', P(-r * 0.09, r * 1.62, -d * 0.4), P(r * 0.09, r * 1.62, -d * 0.4), r * 0.07, r * 0.07, { n: 6, sh: 4 });
+    const wire = (pts, q, sh = 3, n = 6) => cord(m, 'iron', pts.map((p) => O(...p)), q * r, { sh, n }); const back = -D * 0.5;
+    for (const s of [-1, 1]) {
+      const a = s * 0.62; const up = (l, o = 0) => [Math.sin(a) * l + Math.cos(a) * o, Math.cos(a) * l - Math.sin(a) * o]; const Q = (p, b, q) => { const [i, j] = up(1.32 + b, p); return O(i, j, back + q); };
+      out(m, () => m.loft('chrome', [[0.02, 0.36], [-0.055, 0.43], [-0.055, 0.45], [0.02, 0.445], [0.12, 0.425], [0.24, 0.36], [0.33, 0.26], [0.385, 0.14], [0.4, 0.03]].map(([b, q]) => ring(16, (t) => Q(q * Math.cos(t), b, q * Math.sin(t)))), { sh: [0.15, 0.7, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2] })); m.loft('black', [0.37, 0.02].map((q) => ring(16, (t) => Q(q * Math.cos(t), 0.022, q * Math.sin(t)))), {}); out(m, () => m.loft('iron', [[0.36, 0.075], [0.425, 0.075], [0.45, 0.05], [0.455, 0.008]].map(([b, q]) => ring(6, (t) => Q(q * Math.cos(t), b, q * Math.sin(t)))), { sh: 3.6 })); wire([[...up(0.95), back], [...up(1.35), back]], 0.045);
+      // Feet that have a ball at the end.
+      const foot = (t) => [s * mix(0.56, 0.8, t), mix(-0.74, -1.21, t), mix(back, -D * 0.3, t)]; out(m, () => m.loft('iron', [[0, 0.075], [0.12, 0.08], [0.2, 0.05], [0.72, 0.042], [0.8, 0.062], [0.92, 0.07], [1.02, 0.05], [1.06, 0.008]].map(([t, q]) => { const c = foot(t); return ring(7, (g) => O(c[0] + q * Math.cos(g), c[1] + q * 0.35 * s * Math.cos(g) * -1, c[2] + q * Math.sin(g))); }), { sh: 3 }));
+    }
+    // The hammer in between, and a handle over the top of all of it.
+    wire([[0, 0.96, back], [0, 1.36, back], [0.05, 1.5, back]], 0.024, 3.4, 5); limb(m, 'iron', O(-0.07, 1.52, back), O(0.17, 1.5, back), r * 0.07, r * 0.07, { n: 7, sh: 3.8 });
+    // What you wind it up with.
+    for (const [a, b, q] of [[-0.32, 0.1, 0.13], [0.34, 0.1, 0.13], [0, -0.42, 0.09]]) { out(m, () => m.loft('iron', [[-D, 0.045], [-D - 0.1, 0.045]].map(([c, w]) => ring(6, (t) => O(a + w * Math.cos(t), b + w * Math.sin(t), c))), { sh: 2.6 })); out(m, () => m.loft('chrome', [[-D - 0.06, 0.02], [-D - 0.06, q], [-D - 0.12, q], [-D - 0.13, 0.02]].map(([c, w]) => ring(9, (t) => O(a + w * Math.cos(t), b + w * 0.55 * Math.sin(t), c))), { sh: 1.4 })); }
   }
-  const hand = (l, w) => { const h = make(); h.box('black', 0, r * l / 2 - r * 0.08, 0, r * w, r * l, 0.0015, { faces: 'sn' }); return G.mesh(h); };
-  const hour = hand(0.58, 0.1); const minute = hand(0.88, 0.065); const mid = P(0, 0, 0.0075); const mid2 = P(0, 0, 0.0095);
+  const hand = (l, w, boss) => { const h = make(); const at0 = (list) => { for (let i = 1; i < list.length - 1; i++) h.tri('black', [...list[0], 0].map((v) => v * r), [...list[i], 0].map((v) => v * r), [...list[i + 1], 0].map((v) => v * r), [0, 0], [0, 0.01], [0.01, 0], 1, [0, 0, 1]); }; const tip = l - 0.08; at0([[-w * 0.42, -0.17], [w * 0.42, -0.17], [w * 0.3, 0.1], [w * 0.56, tip * 0.62], [0, tip], [-w * 0.56, tip * 0.62], [-w * 0.3, 0.1]]); at0(Array.from({ length: 12 }, (_, i) => [Math.cos(i / 12 * TAU) * boss, Math.sin(i / 12 * TAU) * boss])); return G.mesh(h); };
+  const hour = hand(0.58, 0.1, 0.085); const minute = hand(0.88, 0.065, 0.06); const mid = P(0, 0, 0.0075); const mid2 = P(0, 0, 0.0095);
   const set = (h, mm) => { const a = ((h % 12) + mm / 60) / 12 * TAU; const b = (mm / 60) * TAU; hour.m = mat4.at(...mid, ry, 0, -a); minute.m = mat4.at(...mid2, ry, 0, -b); };
   set(3, 10);
   return { items: [G.mesh(m), hour, minute], set };

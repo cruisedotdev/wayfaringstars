@@ -9,7 +9,10 @@
 //   towel · scrap · outfit · jacket · apron · cover · folded · sheeted      the things it's for
 //   curtain(m, a, b, y0, y1)    hanging off a rail from a to b. This one's worked out here, since it can be any width
 import { mesh, textures, seeded } from './places.js';
-import { limb, cord, at } from './models.js';
+import { cord, at } from './models.js';
+import { stamp, turned as lathe, skin, rumple } from './shape.js';
+import { spread } from './beds.js';
+import { out } from './wear.js';
 
 const TAU = Math.PI * 2; const clamp = (v, a, b) => Math.max(a, Math.min(b, v)); const mix = (a, b, t) => a + (b - a) * t; const fr = (x) => x - Math.floor(x);
 // ───────────────────────── what it's made of ─────────────────────────
@@ -17,7 +20,19 @@ const GRAIN = new Float32Array(4096); const dot = (x, y, s = 0) => { const q = M
 // The same, out of a table, for whole numbers. There are a lot of dots in a texture.
 const bit = (x, y, s = 0) => { if (!GRAIN[1]) for (let i = 0; i < 4096; i++) GRAIN[i] = dot(i % 64, i >> 6, 1); return GRAIN[((x + s * 13) & 63) + ((y + s * 29 + (x >> 6) * 17) & 63) * 64]; };
 // Something uneven that comes around again after p of them.
-const soft = (u, v, p, s = 0) => { const [x, y] = [u * p, v * p]; const [i, j] = [Math.floor(x), Math.floor(y)]; const [a, b] = [x - i, y - j].map((t) => t * t * (3 - 2 * t)); const g = (c, d) => bit((c + p) % p, (d + p) % p, s); return mix(mix(g(i, j), g(i + 1, j), a), mix(g(i, j + 1), g(i + 1, j + 1), a), b); };
+const soft = (u, v, p, s = 0) => { const x = u * p; const y = v * p; const i = Math.floor(x) | 0; const j = Math.floor(y) | 0; let a = x - i; let b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); const i0 = (i + p) % p; const i1 = (i + 1 + p) % p; const j0 = (j + p) % p; const j1 = (j + 1 + p) % p; const l = mix(bit(i0, j0, s), bit(i1, j0, s), a); return l + (mix(bit(i0, j1, s), bit(i1, j1, s), a) - l) * b; };
+// Creases for a whole picture at once: [how many across, how many down, which ones, how deep, 1 if they go slantwise]. They're thin, a lot longer than they're wide, and they run out, so
+// it looks like cotton that's been folded and slept in. At half the size, or it'd take too long.
+function net(n0, list) {
+  const n = n0 / 2; const out = new Float32Array(n * n); const N = n / 4; const TA = (n) => new Float32Array(n);
+  const grid = (p, q, s) => { const g = TA(p * q); for (let j = 0; j < q; j++) for (let i = 0; i < p; i++) g[j * p + i] = bit(i, j, s); return g; };
+  const at = (g, p, q, u, v) => { let c = Math.floor(u) | 0; let d = Math.floor(v) | 0; let e = u - c; let f = v - d; e = e * e * (3 - 2 * e); f = f * f * (3 - 2 * f); c = ((c % p) + p) % p; d = ((d % q) + q) % q; const c1 = c + 1 === p ? 0 : c + 1; const d0 = d * p; const d1 = d + 1 === q ? 0 : d0 + p; const m = g[d0 + c] + (g[d0 + c1] - g[d0 + c]) * e; return m + (g[d1 + c] + (g[d1 + c1] - g[d1 + c]) * e - m) * f; };
+  for (const [p, q, s, h, slant] of list) {
+    const [g, w] = [grid(p, q, s), grid(5, 5, s + 3)]; const wide = TA(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) wide[y * N + x] = at(w, 5, 5, x / N * 5, y / N * 5) - 0.5;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = wide[(y >> 2) * N + (x >> 2)]; const run = k * 5 + 0.62; if (run <= 0) continue; const a = slant ? (x + y) / n : x / n; const b = slant ? (y - x + n) / n : y / n; const z = 1 - Math.abs(at(g, p, q, a * p + k * 0.5, b * q + k * 0.9) * 2 - 1); if (z > 0.6) { const t = (z - 0.6) * 2.5; out[y * n + x] += h * t * t * Math.min(1, run); } }
+  }
+  const all = TA(n0 * n0); for (let y = 0; y < n0; y++) { const j0 = (y >> 1) * n; const j1 = (((y + 1) >> 1) % n) * n; for (let x = 0; x < n0; x++) { const i0 = x >> 1; const i1 = ((x + 1) >> 1) % n; all[y * n0 + x] = (out[j0 + i0] + out[j0 + i1] + out[j1 + i0] + out[j1 + i1]) * 0.25; } } return all;
+}
 // What they race in. x: how far from the middle, y: how far down from the shoulder, in meters. The front, the sleeve, and the cuffs and the collar.
 const SILKS = [
   [(x, y) => (fr(y / 0.19) < 0.5 ? 0.9 : 0.1), 0.1, 0.9], [(x, y) => ((x > 0) === (y < 0.31) ? 0.92 : 0.42), 0.42, 0.92], [(x, y) => (Math.abs(y - 0.33 + x * 1.2) < 0.075 ? 0.1 : 0.92), 0.92, 0.1],
@@ -31,21 +46,26 @@ const silk = ([pick, arm, cuff]) => (u, v, px, py) => {
   if (front && Math.abs(Math.abs(x) - 0.021) < 0.0024) c = c < 0.3 ? 0.32 : c * 0.45; if (front && Math.abs(x) < 0.007 && Math.abs(fr(y / 0.1 + 0.4) - 0.5) < 0.066) c = c < 0.3 ? 0.75 : 0.06; if (Math.abs(y - 0.635) < 0.0016) c = c < 0.3 ? 0.3 : c * 0.55;
   return c * g;
 };
+// net: creases. skin: how deep that is in meters, how much a lamp shines in it, and how rough (SKIN in places.js).
 const MADE = {
   // White cotton, in little loops: 40 cm across, and 50 from one end of it to the middle. The band's woven flat.
-  terry: { n: 256, f(u, v, x, y) { const side = Math.min(u, 1 - u); const loops = 0.8 + 0.2 * (bit(x, y) - 0.5) + 0.14 * (bit(x >> 1, y >> 1, 3) - 0.5) + 0.16 * (soft(u, v, 9, 1) - 0.5); if (side < 0.012) return 0.92; if (side < 0.02) return 0.5; if (v < 0.034) return 0.88 - 0.05 * (y % 2); if (v < 0.042) return x % 4 < 3 ? 0.4 : 0.8; if (v > 0.15 && v < 0.26) return Math.abs(v - 0.205) > 0.047 ? 0.26 : 0.6 + (y % 3 === 0 ? -0.13 : 0.04) + 0.05 * (bit(x, y) - 0.5); if (Math.abs(v - 0.138) < 0.005 || Math.abs(v - 0.272) < 0.005) return 0.5; return loops; } },
+  terry: { n: 256, skin: [0.005, 0, 1], f(u, v, x, y) { const side = Math.min(u, 1 - u); const loops = 0.8 + 0.2 * (bit(x, y) - 0.5) + 0.14 * (bit(x >> 1, y >> 1, 3) - 0.5) + 0.16 * (soft(u, v, 9, 1) - 0.5); if (side < 0.012) return 0.92; if (side < 0.02) return 0.5; if (v < 0.034) return 0.88 - 0.05 * (y % 2); if (v < 0.042) return x % 4 < 3 ? 0.4 : 0.8; if (v > 0.15 && v < 0.26) return Math.abs(v - 0.205) > 0.047 ? 0.26 : 0.6 + (y % 3 === 0 ? -0.13 : 0.04) + 0.05 * (bit(x, y) - 0.5); if (Math.abs(v - 0.138) < 0.005 || Math.abs(v - 0.272) < 0.005) return 0.5; return loops; } },
   // The same with nothing on it, for what's too small or too far away.
-  cotton: { n: 128, m: 0.4, tile: true, f: (u, v, x, y) => 0.8 + 0.1 * (bit(x, y) - 0.5) + 0.06 * (y % 2 - 0.5) + 0.12 * (soft(u, v, 6, 2) - 0.5) + 0.08 * (soft(u, v, 17, 4) - 0.5) },
-  wool: { n: 128, m: 0.36, tile: true, f: (u, v, x, y) => 0.62 + 0.3 * (bit(x, y, 5) - 0.5) + 0.26 * (bit(x >> 1, y >> 1, 6) - 0.5) + 0.12 * (soft(u, v, 8, 7) - 0.5) },
+  cotton: { n: 256, m: 0.9, tile: true, skin: [0.03, 0, 1], f: (u, v, x, y) => 0.86 + 0.03 * (bit(x, y) - 0.5) + 0.02 * (y % 2 - 0.5) + 0.06 * (soft(u, v, 5, 2) - 0.5) - (Math.abs(fr(u * 2) - 0.5) < 0.007 || Math.abs(fr(v * 2 + 0.3) - 0.5) < 0.007 ? 0.06 : 0), net: [[3, 13, 4, -0.15], [12, 4, 9, -0.13], [3, 11, 22, -0.14, 1]] },
+  // A wool blanket: thicker than that, so it's got fewer creases and they're wider, and it's gone into little balls.
+  blanket: { n: 256, m: 1.1, tile: true, skin: [0.034, 0, 1], f: (u, v, x, y) => 0.6 + 0.07 * (bit(x, y, 5) - 0.5) + 0.05 * (bit(x >> 1, y >> 1, 6) - 0.5) + 0.1 * (soft(u, v, 7, 7) - 0.5) + (bit(x >> 1, y >> 1, 2) > 0.965 ? 0.06 : 0), net: [[2, 11, 14, -0.16], [10, 3, 19, -0.13], [9, 2, 27, -0.15, 1]] },
+  // What a mattress is in: cotton with stripes, two thin ones and a wide one every 8 cm.
+  ticking: { n: 256, m: 0.32, tile: true, skin: [0.002, 0, 1], f: (u, v, x, y) => { const a = fr(u * 4) * 80; return (a < 13 ? 0.24 : (a > 20 && a < 25) || (a > 68 && a < 73) ? 0.36 : 0.76) + 0.1 * (bit(x, y) - 0.5) + 0.05 * ((x + y) % 2 - 0.5) + 0.1 * (soft(u, v, 5, 2) - 0.5); } },
+  wool: { n: 128, m: 0.36, tile: true, skin: [0.004, 0, 1], f: (u, v, x, y) => 0.62 + 0.24 * (bit(x, y, 5) - 0.5) + 0.2 * (bit(x >> 1, y >> 1, 6) - 0.5) + 0.12 * (soft(u, v, 8, 7) - 0.5) + 0.05 * ((x + y) % 4 < 2 ? 1 : -1) },
   // A quilt that's been sewn across, and there's something warm between the lines.
-  padded: { n: 128, m: 0.4, tile: true, f: (u, v, x, y) => { const q = fr(v * 5); const e = Math.min(q, 1 - q); return (e < 0.045 ? 0.3 : 0.66 + 0.3 * Math.sin(q * Math.PI) ** 0.7) * (0.95 + 0.07 * soft(u, v, 9, 3)) - 0.1 * (e < 0.16 ? soft(u, v, 16, 9) : 0) + 0.04 * (bit(x, y) - 0.5); } },
-  ...Object.fromEntries(SILKS.map((s, i) => [`silk${i}`, { n: 256, f: silk(s) }])),
+  padded: { n: 128, m: 0.4, tile: true, skin: [0.026, 0.06, 0.6], f: (u, v, x, y) => { const q = fr(v * 5); const e = Math.min(q, 1 - q); return (e < 0.045 ? 0.3 : 0.66 + 0.3 * Math.sin(q * Math.PI) ** 0.7) * (0.95 + 0.07 * soft(u, v, 9, 3)) - 0.1 * (e < 0.16 ? soft(u, v, 16, 9) : 0) + 0.04 * (bit(x, y) - 0.5); } },
+  ...Object.fromEntries(SILKS.map((s, i) => [`silk${i}`, { n: 256, skin: [0.0012, 0.3, 0.34], f: silk(s) }])),
 };
 const done = new Set();
 // m: the mesh it's for, if that's got a list of its own (street.js).
 export function stuff(name, m = null) {
-  const R = MADE[name]; if (R && m) m.scale[name] = R.m || 1; if (!R || done.has(name)) return name; done.add(name); const { n } = R; const data = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) data[y * n + x] = Math.round(clamp(R.f(x / n, y / n, x, y), 0, 1) * 255);
-  Object.assign(textures(name), { size: n, data, mode: 0, gain: 1, bump: 0, once: !R.tile }); mesh().scale[name] = R.m || 1; return name;
+  const R = MADE[name]; if (R && m) m.scale[name] = R.m || 1; if (!R || done.has(name)) return name; done.add(name); const { n } = R; const data = new Uint8Array(n * n); const more = R.net ? net(n, R.net) : null; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x; data[k] = Math.round(clamp(R.f(x / n, y / n, x, y) + (more ? more[k] : 0), 0, 1) * 255); }
+  Object.assign(textures(name), { size: n, data, mode: 0, gain: 1, bump: 0, once: !R.tile, skin: R.skin }); mesh().scale[name] = R.m || 1; return name;
 }
 
 // ───────────────────────── putting it together ─────────────────────────
@@ -73,21 +93,32 @@ const thin = (name, rim = 5) => {
 };
 // Where it's been cut, and there's an edge to it: n is where v starts, s is where it ends, and w and e are the same for u.
 const EDGE = { towel: 'nsew', strip: 'nsw', cover: 'nsew', apron: 'nsew', car: 'nsew', front: 's', back: 's', left: 'se', right: 'sw', armL: 'e', armLb: 'e', armR: 'e', armRb: 'e', collar: 's' };
-// One piece. thick: how thick it is. sh: how light. deep: how dark it gets in a fold. flip: the other way around. how(is, i, j, side) → { mat, sh, uv: [u, v],
+// The same with a hem along the edges that have been cut, w wide: there are two more rows, and what's outside of them has been turned over and sewn down.
+const hemmed = (name, w) => {
+  const k = `${name}+${w}`; if (!got.has(k)) got.set(k, cut(name).map((c) => {
+    const cuts = EDGE[c.is] || ''; const W = c.nu + 1; const d = (a, b) => Math.hypot(...c.p[a].map((v, e) => v - c.p[b][e])); const mean = (n, f) => { let t = 0; for (let i = 0; i <= n; i++) t += f(i); return t / (n + 1) || 1; };
+    const list = (n, lo, hi, a, b) => { const l = Array.from({ length: n + 1 }, (_, i) => i); for (const [on, g, at] of [[lo, a, (t) => t], [hi, b, (t) => n - t]]) if (on) { const t = Math.min(0.9, w / g); l.push(at(t), at(Math.min(0.96, t + 0.0022 / g))); } return l.sort((x, y) => x - y); };
+    const J = list(c.nv, cuts.includes('n'), cuts.includes('s'), mean(c.nu, (i) => d(i, i + W)), mean(c.nu, (i) => d(c.nv * W + i, (c.nv - 1) * W + i))); const I = list(c.nu, cuts.includes('w'), cuts.includes('e'), mean(c.nv, (j) => d(j * W, j * W + 1)), mean(c.nv, (j) => d(j * W + c.nu, j * W + c.nu - 1)));
+    const pick = (l) => J.flatMap((y) => I.map((x) => { const [i, j] = [Math.min(c.nu - 1, Math.floor(x)), Math.min(c.nv - 1, Math.floor(y))]; const [a, b] = [x - i, y - j]; const q = j * W + i; const f = (g) => mix(mix(g(l[q]), g(l[q + 1]), a), mix(g(l[q + W]), g(l[q + W + 1]), a), b); return Array.isArray(l[q]) ? [0, 1, 2].map((e) => f((v) => v[e])) : f((v) => v); }));
+    const edge = (l, n, lo, hi) => l.map((x, i) => Math.max(lo ? (i <= 1 ? 2 : i === 2 ? 1 : 0) : 0, hi ? (i >= n - 1 ? 2 : i === n - 2 ? 1 : 0) : 0)); const [ei, ej] = [edge(I, I.length - 1, cuts.includes('w'), cuts.includes('e')), edge(J, J.length - 1, cuts.includes('n'), cuts.includes('s'))];
+    return { ...c, nu: I.length - 1, nv: J.length - 1, p: pick(c.p), n: pick(c.n), a: pick(c.a), z: pick(c.z), of: c, I, J, hem: J.flatMap((_, j) => I.map((_, i) => Math.max(ei[i], ej[j]))) };
+  })); return got.get(k);
+};
+// One piece. hem: how wide the hem is. thick: how thick it is. sh: how light. deep: how dark it gets in a fold. flip: the other way around. how(is, i, j, side) → { mat, sh, uv: [u, v],
 // more: thicker by this much } or null for nothing there; side 0's the outside. key: where a bit more of the light comes from.
-export function lay(m, name, P, { mat = 'cotton', sh = 1, thick = 0.004, deep = 0.3, flip = false, how = null, key = [-0.42, 0.72, 0.55], keyed = 0.3, only = null, edge = 1.25, parts = cut(name) } = {}) {
+export function lay(m, name, P, { mat = 'cotton', sh = 1, thick = 0.004, deep = 0.3, flip = false, how = null, key = [-0.42, 0.72, 0.55], keyed = 0.3, only = null, edge = 1.25, hem = 0, parts = hem ? hemmed(name, hem) : cut(name) } = {}) {
   const O = P(0, 0, 0); const f = flip ? -1 : 1; stuff(mat, m); const plain = {}; const scale = m.scale;
   for (const c of parts) {
     if (only && !only(c.is)) continue; const { nu, nv } = c; const w = nu + 1; const cuts = EDGE[c.is] || ''; const N = c.p.length; const V = [Array(N), Array(N)]; const free = (i, j) => (j === 0 && cuts.includes('n')) || (j === nv && cuts.includes('s')) || (i === 0 && cuts.includes('w')) || (i === nu && cuts.includes('e'));
     for (let k = 0; k < N; k++) {
       const [i, j] = [k % w, Math.floor(k / w)]; const [x, y, z] = c.p[k]; const [a, b, d] = c.n[k]; const R = P(a * f, b, d); const r = [(R[0] - O[0]), (R[1] - O[1]), (R[2] - O[2])]; const l = 3 / (Math.hypot(...r) || 1); const lit = (a * key[0] + b * key[1] + d * key[2]) * keyed;
-      for (const e of [0, 1]) { const o = (how ? how(c.is, i, j, e, c) : plain); if (!o) { V[e][k] = null; continue; } const h = (e ? -1 : 1) * (thick / 2 * (free(i, j) ? edge : 1) + (o.more || 0)); const g = e ? c.z[k] : c.a[k]; V[e][k] = { p: P((x + a * h) * f, y + b * h, z + d * h), n: e ? r.map((v) => -v * l) : r.map((v) => v * l), s: sh * (o.sh ?? 1) * (deep + (1 - deep) * g) * (1 + (e ? -lit : lit)), g, mat: o.mat || mat, uv: o.uv || [i / nu, j / nv] }; }
+      for (const e of [0, 1]) { const o = (how ? how(c.is, c.I ? c.I[i] : i, c.J ? c.J[j] : j, e, c.of || c) : plain); if (!o) { V[e][k] = null; continue; } const y1 = c.hem ? c.hem[k] : 0; const h = (e ? -1 : 1) * (thick / 2 * (free(i, j) ? edge : 1) + (o.more || 0) + (y1 > 1 ? 0.0012 + thick * 0.2 : 0)); const g = e ? c.z[k] : c.a[k]; V[e][k] = { p: P((x + a * h) * f, y + b * h, z + d * h), n: e ? r.map((v) => -v * l) : r.map((v) => v * l), s: sh * (o.sh ?? 1) * (y1 === 1 ? 0.5 : y1 ? 1.1 : 1) * (deep + (1 - deep) * g) * (1 + (e ? -lit : lit)), g, mat: o.mat || mat, uv: o.uv || [i / nu, j / nv] }; }
     }
     const put = (q, n = null) => { const M = q[0].mat; const S = scale[stuff(M, m)] || 1; const uv = q.map((v) => (MADE[M] && !MADE[M].tile ? v.uv : v.uv.map((t) => t / S))); const d = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]); for (const [a, b, e] of d(q[0], q[2]) <= d(q[1], q[3]) ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) m.tri(M, q[a].p, q[b].p, q[e].p, uv[a], uv[b], uv[e], [q[a].s, q[b].s, q[e].s], n || [q[a].n, q[b].n, q[e].n]); };
     for (const e of [0, 1]) for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * w + i; const q = [V[e][k], V[e][k + 1], V[e][k + w + 1], V[e][k + w]]; if (q.every((v) => v) && q.some((v) => v.g > 0)) put(q); }
     // The edges, all the way around. They're as thick as it is, and the ink goes along them.
     const rim = (k0, k1, i0) => { const q = [V[0][k0], V[0][k1], V[1][k1], V[1][k0]]; if (!q.every((v) => v)) return; const n = V[0][k0].p.map((v, t) => v - V[0][i0].p[t]); const l = 1 / (Math.hypot(...n) || 1); put(q, n.map((v) => v * l)); };
-    const gone = (a, b) => c.is === 'left' || c.is === 'right' ? near(cut(name), c, a) || near(cut(name), c, b) : false;
+    const gone = (a, b) => c.is === 'left' || c.is === 'right' ? near(parts, c, a) || near(parts, c, b) : false;
     for (let i = 0; i < nu; i++) { if (cuts.includes('n')) rim(i, i + 1, i + w); if (cuts.includes('s')) rim(nv * w + i, nv * w + i + 1, (nv - 1) * w + i); } for (let j = 0; j < nv; j++) { if (cuts.includes('w') && !gone(j * w, (j + 1) * w)) rim(j * w, (j + 1) * w, j * w + 1); if (cuts.includes('e') && !gone(j * w + nu, (j + 1) * w + nu)) rim(j * w + nu, (j + 1) * w + nu, j * w + nu - 1); }
   }
 }
@@ -98,7 +129,7 @@ const on = (parts, is, u, v, off = 0) => { const c = parts.find((q) => q.is === 
 
 // ───────────────────────── what there is ─────────────────────────
 // A white towel, 40 cm by a meter. name: over · over2 · slid · heap · heap2 (they go with a running rail, bend.js) · peg (the hook's at 0, 0) · bar · bar2 (over a thin bar along z).
-export const towel = (m, name, P, { sh = 0.9, plain = false, ...o } = {}) => lay(m, name, P, { mat: plain ? 'cotton' : 'terry', sh, key: [-0.55, 0.3, 0.6], thick: plain ? 0.0035 : 0.005, edge: 1.5, how: (is, i, j, e, c) => { const [u, v] = [i / c.nu, c.v(j)]; return plain ? { uv: [u * 0.34, v * 0.6] } : { uv: [mix(0.004, 0.996, u), mix(0.004, 0.996, v < 0.5 ? v * 2 : 2 - v * 2)] }; }, ...o });
+export const towel = (m, name, P, { sh = 0.9, plain = false, ...o } = {}) => lay(m, name, P, { mat: plain ? 'cotton' : 'terry', sh, key: [-0.55, 0.3, 0.6], thick: plain ? 0.0035 : 0.005, edge: 1.5, hem: 0.013, how: (is, i, j, e, c) => { const [u, v] = [i / c.nu, c.v(j)]; return plain ? { uv: [u * 0.34, v * 0.6] } : { uv: [mix(0.004, 0.996, u), mix(0.004, 0.996, v < 0.5 ? v * 2 : 2 - v * 2)] }; }, ...o });
 // What's left of one. There are threads hanging out of it where it's torn.
 export function scrap(m, P, { sh = 1 } = {}) {
   lay(m, 'scrap', P, { mat: 'terry', sh, thick: 0.005, how: (is, i, j, e, c) => ({ uv: [0.004 + i / c.nu * 0.38, mix(0.004, 1, 1 - c.v(j))] }) }); const [c] = cut('scrap'); const w = c.nu + 1; const r = seeded(77); const thread = (k, from) => { const p = c.p[k]; const d = p.map((v, e) => v - c.p[from][e]); const q = Math.hypot(...d) || 1; const l = 0.008 + r() * 0.02; const a = p.map((v, e) => v + d[e] / q * l * 0.5 + (r() - 0.5) * 0.006); cord(m, 'cotton', [P(...p), P(...a), P(a[0] + (r() - 0.5) * 0.008, a[1] - l * (0.5 + r()), a[2] + (r() - 0.5) * 0.01)], 0.0009, { sh: sh * 0.9, n: 3 }); };
@@ -106,13 +137,18 @@ export function scrap(m, P, { sh = 1 } = {}) {
 }
 // A hanger, and the hook's at 0, 0. low: how far under it the middle of the wood is.
 export function hanger(m, P, { low = 0.085, sh = 2.2, tip = 0, mat = 'wood' } = {}) {
-  const w = (s) => [s * 0.205, -low - 0.045 + s * tip, 0]; for (const s of [-1, 1]) limb(m, mat, P(s * 0.004, -low - 0.002, 0), P(...w(s)), 0.0085, 0.011, { n: 8, sh }); limb(m, mat, P(w(-1)[0] * 0.94, w(-1)[1] - 0.004, 0), P(w(1)[0] * 0.94, w(1)[1] - 0.004, 0), 0.0055, 0.0055, { n: 7, sh });
-  cord(m, 'iron', [[0, -low, 0], [0, -0.028, 0], [0.012, -0.014, 0], [0.013, 0.0, 0], [0.004, 0.009, 0], [-0.008, 0.006, 0], [-0.012, -0.004, 0]].map((p) => P(...p)), 0.0024, { sh: 3.6, n: 6 });
+  // One bent piece of wood that's wider at the shoulders, a bar under it that goes into both ends, and a wire hook that's been screwed in through a little cap.
+  stamp(m, `cloth hanger ${[low, tip, mat]}`, P, (q, O) => {
+    const X = [-1, -0.99, -0.93, -0.8, -0.6, -0.36, -0.14, 0, 0.14, 0.36, 0.6, 0.8, 0.93, 0.99, 1]; const mid = (t) => { const a = Math.abs(t); return [t * 0.214, -low - 0.0025 - 0.043 * a ** 1.35 + t * tip * 0.96, 0.012 * a * a]; }; const tall = (a) => (a === 1 ? 0.004 : a > 0.98 ? 0.009 : mix(0.0125, 0.0105, a)); const deep = (a) => (a === 1 ? 0.004 : a > 0.98 ? 0.0095 : mix(0.0066, 0.0118, a ** 1.6));
+    out(q, () => q.loft(mat, X.map((t) => { const [x, y, z] = mid(t); const a = Math.abs(t); return Array.from({ length: 8 }, (_, i) => { const g = i / 8 * TAU; const [c, s] = [Math.cos(g), Math.sin(g)]; return O(x, y + tall(a) * Math.sign(s) * Math.abs(s) ** 0.75, z + deep(a) * Math.sign(c) * Math.abs(c) ** 0.75); }); }), { sh: X.map((t) => 1 - 0.12 * Math.abs(t)), ends: '01' }));
+    const [l, r] = [mid(-0.9), mid(0.9)]; cord(q, mat, [[l[0], l[1] - 0.004, l[2]], [l[0], l[1] - 0.026, l[2]], [l[0] + 0.012, l[1] - 0.034, l[2]], [r[0] - 0.012, r[1] - 0.034, r[2]], [r[0], r[1] - 0.026, r[2]], [r[0], r[1] - 0.004, r[2]]].map((p) => O(...p)), 0.0046, { sh: 0.95, n: 6 });
+    out(q, () => lathe(q, 'iron', O, [[-low + 0.008, 0.0062], [-low + 0.012, 0.0062], [-low + 0.015, 0.0036]], { seg: 7, sh: 1.5, caps: '1' })); cord(q, 'iron', [[0, -low + 0.01, 0], [0, -0.034, 0], [0.003, -0.026, 0], [0.0095, -0.019, 0], [0.0128, -0.009, 0], [0.0126, 0.0, 0], [0.0085, 0.0072, 0], [0.001, 0.0102, 0], [-0.0065, 0.0078, 0], [-0.0112, 0.001, 0], [-0.0125, -0.0055, 0]].map((p) => O(...p)), 0.0021, { sh: 1.65, n: 5 });
+  }, { sh });
 }
 // What they race in, on a hanger. The hook's at 0, 0, and the wall's 8 cm behind it. i: which of the seven it is.
 export function outfit(m, P, i, { sh = 1 } = {}) {
   const name = i % 2 ? 'silk2' : 'silk'; const tip = i % 2 ? 0.012 : 0.007; const low = 0.082; const flip = i % 4 > 1; hanger(m, P, { low, tip: flip ? -tip : tip }); const Q = (a, b, c) => P(a, b - low + 0.018, c); const f = flip ? -1 : 1;
-  lay(m, name, Q, { mat: `silk${i}`, sh, thick: 0.0026, flip, deep: 0.24, how: (is, a, b, e, c) => { const [u, v] = [a / c.nu, b / c.nv]; const body = is === 'front' || is === 'back'; if (is === 'back' ? (e ? b > 4 : a > 3 && a < c.nu - 3 && b < c.nv) : is === 'front' ? e : is !== 'collar' && e && a < c.nu - 1) return null; const uv = body ? [(is === 'front' ? 0 : 0.5) + mix(0.004, 0.496, f > 0 ? u : 1 - u), v * 0.742 + 0.002] : is === 'collar' ? [u, 0.97] : u > 0.89 ? [v, 0.95] : [v, 0.8]; return { uv, sh: e ? 0.5 : 1 }; } });
+  lay(m, name, Q, { mat: `silk${i}`, sh, thick: 0.0026, flip, deep: 0.24, hem: 0.012, how: (is, a, b, e, c) => { const [u, v] = [a / c.nu, b / c.nv]; const body = is === 'front' || is === 'back'; if (is === 'back' ? (e ? b > 4 : a > 3 && a < c.nu - 3 && b < c.nv) : is === 'front' ? e : is !== 'collar' && e && a < c.nu - 1) return null; const uv = body ? [(is === 'front' ? 0 : 0.5) + mix(0.004, 0.496, f > 0 ? u : 1 - u), v * 0.742 + 0.002] : is === 'collar' ? [u, 0.97] : u > 0.89 ? [v, 0.95] : [v, 0.8]; return { uv, sh: e ? 0.5 : 1 }; } });
 }
 // A button, from a out to b.
 function button(m, a, b, R = 0.0105, sh = 3.4) {
@@ -123,7 +159,7 @@ function button(m, a, b, R = 0.0105, sh = 3.4) {
 // loop · loop2, by the loop in the collar. fur: around the neck and the wrists.
 export function jacket(m, P, { name = 'open', sh = 0.8, mat = 'wool', fur = false, flip = false, lining = 0.55 } = {}) {
   const loop = name.startsWith('loop'); const low = loop ? 0 : 0.09; if (!loop) hanger(m, P, { low, tip: ({ open: 0.015, shut: -0.0175, long: 0.0075 })[name] * (flip ? -1 : 1) }); const Q = (a, b, c) => P(a * (flip ? -1 : 1), b - low + 0.013, c); const R = (a, b, c) => P(a, b - low + 0.013, c); const parts = cut(name); const nub = (is, i, j, s) => 0.004 * dot(i * 3 + j, j * 7 + i, s);
-  lay(m, name, R, { mat, sh, flip, thick: 0.007, deep: 0.2, edge: 1.4, how: (is, i, j, e, c) => {
+  lay(m, name, R, { mat, sh, flip, thick: 0.007, deep: 0.2, edge: 1.4, hem: fur ? 0 : 0.022, how: (is, i, j, e, c) => {
     const [u, v] = [i / c.nu, j / c.nv]; const arm = is.startsWith('arm'); if (arm ? e && i < c.nu - 1 : is === 'back' ? (e ? (name === 'open' ? i < 3 || i > c.nu - 3 : loop ? j > 14 : j > 5) : i > 3 && i < c.nu - 3) : name !== 'open' && !loop && e && j > 4) return null; if (is === 'collar') return fur ? { mat: 'fleece', sh: 0.85 / sh, more: 0.01 + nub(is, i, j, e) * 1.6, uv: [u * 0.5, v * 0.12] } : { uv: [v * 0.1, u * 0.5], sh: 0.9 }; if (fur && arm && u > 0.86 && !e) return { mat, more: 0.004, uv: [v * 0.2, u * 0.57] };
     return { uv: arm ? [v * 0.22, u * 0.57] : [u * (c.nu > 8 ? 0.6 : 0.3), v * 0.8], sh: e ? lining : 1, mat: e ? 'cotton' : mat };
   } });
@@ -137,13 +173,14 @@ export function jacket(m, P, { name = 'open', sh = 0.8, mat = 'wool', fur = fals
 }
 // An apron on a hook, by the string that goes around her neck, and the two that it's tied with.
 export function apron(m, P, { name = 'apron', sh = 1, flip = false, mat = 'cotton' } = {}) {
-  lay(m, name, P, { mat, sh, flip, thick: 0.003, deep: 0.26, how: (is, i, j, e, c) => ({ uv: [i / c.nu * 0.5, j / c.nv * 0.86], sh: e ? 0.8 : 1 }) }); const [c] = cut(name); const f = flip ? -1 : 1; const w = c.nu + 1; const Q = (x, y, z) => P(x * f, y, z); const [a, b] = [c.p[0], c.p[c.nu]]; const tie = Math.round(c.nv * 0.36) * w;
+  lay(m, name, P, { mat, sh, flip, thick: 0.003, deep: 0.26, hem: 0.016, how: (is, i, j, e, c) => ({ uv: [i / c.nu * 0.5, j / c.nv * 0.86], sh: e ? 0.8 : 1 }) }); const [c] = cut(name); const f = flip ? -1 : 1; const w = c.nu + 1; const Q = (x, y, z) => P(x * f, y, z); const [a, b] = [c.p[0], c.p[c.nu]]; const tie = Math.round(c.nv * 0.36) * w;
   cord(m, mat, [a, [mix(a[0], 0, 0.6), mix(a[1], 0, 0.6), 0.02], [-0.006, 0.006, 0.03], [0.006, 0.006, 0.03], [mix(b[0], 0, 0.6), mix(b[1], 0, 0.6), 0.025], b].map((p) => Q(...p)), 0.004, { sh: sh * 0.9, n: 5 });
   for (const [k, s, l] of [[tie, -1, 0.42], [tie + c.nu, 1, 0.33]]) { const p = c.p[k]; cord(m, mat, [p, [p[0] + s * 0.012, p[1] - 0.03, p[2] + 0.012], [p[0] + s * 0.016, p[1] - l * 0.5, p[2] + 0.02], [p[0] + s * 0.006, p[1] - l, p[2] + 0.018]].map((q) => Q(...q)), 0.0036, { sh: sh * 0.85, n: 5 }); }
 }
-// The covers on a bed. P: the middle of the top of the mattress, and it's got its head at -z. w, l: how big the mattress is. slept: somebody's got up. sheet: it's turned down over them.
+// The covers on a bed. P: the middle of the top of the mattress, and it's got its head at -z. w, l: how big the mattress is. slept: somebody's got up. sheet: it's turned down over them (beds.js).
 export function cover(m, P, { w = 0.88, l = 1.9, slept = false, flip = false, sh = 0.7, mat = 'wool', sheet = 1.15, thick = 0.018 } = {}) {
-  const Q = (x, y, z) => P(x * w / 0.88, y, z * l / 1.9); lay(m, slept ? 'slept' : 'cover', Q, { mat, sh, flip, thick, edge: 1, deep: slept ? 0.2 : 0.3, key: slept ? [-0.5, 0.45, 0.6] : [-1.5, 0.1, 1.9], keyed: slept ? 0.3 : 0.6, how: (is, i, j, e, c) => { const [u, v] = [i / c.nu, j / c.nv]; const t = !slept && j <= 4 && sheet; if (e) return slept ? { sh: 1.25 * (sheet || 1) / Math.max(sh, 0.1) * 0.7, mat: 'cotton', uv: [u * 1.4, v * 1.6] } : null; return { uv: [u * 1.4, v * 1.6], more: t ? 0.006 : 0, ...(t ? { mat: 'cotton', sh: sheet / sh } : null) }; } });
+  if (mat === 'wool') mat = 'blanket'; stuff(mat, m); if (!slept) { const k = sheet / sh; stamp(m, `cloth cover ${[w, l, mat, k.toFixed(2)]}`, P, (q, O) => spread(q, O, { w, z0: -0.48 * l / 1.9, z1: 0.95 * l / 1.9, mat, dark: 1, sheet: k * 0.95, band: 0.26 }), { sh, side: flip ? -1 : 1 }); return; }
+  const Q = (x, y, z) => P(x * w / 0.88, y, z * l / 1.9); lay(m, 'slept', Q, { mat, sh, flip, thick, edge: 1, deep: 0.2, hem: 0.03, key: [-0.5, 0.45, 0.6], how: (is, i, j, e, c) => { const uv = [i / c.nu * 1.4, j / c.nv * 1.6]; return e ? { sh: 1.25 * (sheet || 1) / Math.max(sh, 0.1) * 0.7, mat: 'cotton', uv } : { uv }; } });
 }
 // A sheet over a small car, 3.5 m long. P: the ground under the middle of it, and the front's at +x. It's sewn together out of four pieces, and there's a cord in the edge.
 export function sheeted(m, P, { sh = 0.8, mat = 'cotton' } = {}) {
@@ -151,35 +188,39 @@ export function sheeted(m, P, { sh = 0.8, mat = 'cotton' } = {}) {
   for (const u of [0.27, 0.52, 0.76]) { let i = 0; while (c.u(i) < u) i++; cord(m, 'dark', Array.from({ length: c.nv + 1 }, (_, j) => { const k = j * (c.nu + 1) + i; return P(...c.p[k].map((v, e) => v + c.n[k][e] * 0.004)); }), 0.0028, { sh: 3, n: 3 }); }
 }
 // A pile of things that have been folded. The fold's at +z, and at the sides you can see how many times. w along x, d along z.
-export function folded(m, P, { n = 4, w = 0.36, d = 0.26, h = 0.05, sh = 1.05, mat = 'cotton', seed = 1, tones = null } = {}) {
+const tall = new Map(); // how high each of them came out
+export function folded(m, P, { sh = 1.05, mat = 'cotton', ...o } = {}) { stuff(mat, m); const key = `cloth folded ${mat} ${JSON.stringify(o)}`; stamp(m, key, P, (q, O) => { tall.set(key, pile(q, O, { mat, sh: 1, ...o })); }, { sh }); return tall.get(key); }
+function pile(m, P, { n = 4, w = 0.36, d = 0.26, h = 0.05, sh = 1, mat = 'cotton', seed = 1, tones = null } = {}) {
   const r = seeded(seed * 131 + 7); let y = 0; stuff(mat, m); const S = m.scale[mat] || 1;
   for (let i = 0; i < n; i++) {
     const [W, D, H] = [w * (0.95 + r() * 0.07), d * (0.93 + r() * 0.08), h * (0.85 + r() * 0.3)]; const [ox, oz, a] = [(r() - 0.5) * 0.018, (r() - 0.5) * 0.014, (r() - 0.5) * 0.07]; const [ca, sa] = [Math.cos(a), Math.sin(a)]; const k = sh * (tones ? tones[i % tones.length] : 0.94 + r() * 0.14); const [p1, p2] = [r() * 6, r() * 6]; const y0 = y;
-    const Q = (x, b, z) => P(ox + x * ca + z * sa, y0 + b, oz - x * sa + z * ca); const top = (x, z) => H * (0.93 + 0.05 * Math.sin(x * 11 + p1) * Math.cos(z * 13 + p2)) - 0.1 * H * (Math.abs(x) / W * 2) ** 4;
+    const Q = (x, b, z) => P(ox + x * ca + z * sa, y0 + b, oz - x * sa + z * ca); const bumpy = rumple(seed * 5 + i, { size: 0.06, h: 0.0042, dir: p1, long: 3 }); const top = (x, z) => (i === n - 1 ? bumpy(x, z) * Math.min(1, (W / 2 - Math.abs(x)) * 40, Math.max(0, z + D / 2) * 40) : 0) + H * (0.93 + 0.05 * Math.sin(x * 11 + p1) * Math.cos(z * 13 + p2)) - 0.1 * H * (Math.abs(x) / W * 2) ** 4;
     // Once around it: along the bottom, up over the fold at the front, and back over the top.
     const N = 14; const side = Array.from({ length: N + 1 }, (_, j) => { const t = j / N; if (t < 0.2) return [mix(-0.5, 0.42, t / 0.2) * D, 0, 0.5]; if (t < 0.6) { const e = (t - 0.2) / 0.4 * Math.PI; return [0.42 * D + 0.08 * D * Math.sin(e), -1 - e, 0.62 + 0.38 * (e / Math.PI)]; } return [mix(0.42, -0.5, (t - 0.6) / 0.4) * D, 1, 1]; });
     const at2 = (x, [z, b]) => { const T = top(x, z); return Q(x, b < 0 ? T * (0.5 - 0.5 * Math.cos(-1 - b)) : b * T, z + (b < 0 ? 0.003 * Math.sin(x * 30 + p1) : 0)); }; const nx = 8; const V = (i2, j) => { const x = (i2 / nx - 0.5) * W; return at2(x, side[j]); }; const nr = (i2, j) => { const [p, q] = [V(i2, Math.min(N, j + 1)), V(i2, Math.max(0, j - 1))]; const [s, t] = [V(Math.min(nx, i2 + 1), j), V(Math.max(0, i2 - 1), j)]; const u = p.map((v, e) => v - q[e]); const v2 = s.map((v, e) => v - t[e]); const c = [u[1] * v2[2] - u[2] * v2[1], u[2] * v2[0] - u[0] * v2[2], u[0] * v2[1] - u[1] * v2[0]]; const l = -3 / (Math.hypot(...c) || 1); return c.map((v) => v * l); };
     const all = Array.from({ length: nx + 1 }, (_, i2) => side.map((q, j) => ({ p: V(i2, j), n: nr(i2, j), s: k * q[2] * (y0 > 0 && j < 7 ? 0.8 : 1), uv: [(i2 / nx * W + i * 0.13) / S, (j / N * (2 * D) + i * 0.07) / S] }))); for (let i2 = 0; i2 < nx; i2++) for (let j = 3; j < N; j++) { const q = [all[i2][j], all[i2 + 1][j], all[i2 + 1][j + 1], all[i2][j + 1]]; for (const [e, f, g] of [[0, 1, 2], [0, 2, 3]]) m.tri(mat, q[e].p, q[f].p, q[g].p, q[e].uv, q[f].uv, q[g].uv, [q[e].s, q[f].s, q[g].s], [q[e].n, q[f].n, q[g].n]); }
-    for (const e of [-1, 1]) { const x = e * W / 2; const O = Q(0, 0, 0); const X = Q(e, 0, 0).map((v, t) => v - O[t]); const l = side.map((q) => at2(x, q)); const c = at2(x, [0, 0.5]); for (let j = 0; j <= N; j++) m.tri(mat, c, l[j], l[(j + 1) % (N + 1)], [0, 0], [0.1, 0], [0.1, 0.1], [k * 0.7, k * 0.62, k * 0.62], X); for (const [b, z1] of [[0.34, 0.4], [0.66, 0.43]]) cord(m, 'dark', [-0.49, -0.2, 0.1, z1].map((z) => { const [px, py, pz] = [x + e * 0.0024, b * top(x, z * D), z * D]; return Q(px, py, pz); }), 0.0015, { sh: 1, n: 3 }); }
+    for (const e of [-1, 1]) { const x = e * W / 2; const O = Q(0, 0, 0); const X = Q(e, 0, 0).map((v, t) => v - O[t]); const l = side.map((q) => at2(x - e * 0.004, q)); const c = at2(x - e * 0.004, [0, 0.5]); for (let j = 0; j <= N; j++) m.tri(mat, c, l[j], l[(j + 1) % (N + 1)], [0, 0], [0.1, 0], [0.1, 0.1], [k * 0.12, k * 0.12, k * 0.12], X); const g = [0.34, 0.31, 0.35]; let lo = 0; g.forEach((q, f) => { const from = lo; const o = (dot(f, i, seed) - 0.5) * 0.007; const end = [0.425, 0.4, 0.44][f] + (f === 1 ? 0.03 : 0); skin(m, mat, Q, (u, v) => { const z = mix(-0.497, end, u) * D; const w = f === 1 ? 0.001 : 0; const b = from + q * (0.03 + 0.94 * v) + 0.03 * Math.sin(z * 26 + p2 + f * 2) * Math.sin(v * Math.PI); const r = Math.sin(v * Math.PI) ** 0.55; return [x + e * (-0.0045 + (0.0062 + o * 0.5 + 0.0016 * Math.sin(z * 31 + f * 3 + p1)) * r - w), b * top(x, z), z]; }, 7, 0, { vs: [0, 0.16, 0.5, 0.84, 1], turn: e > 0, sh: (u, v) => k * (0.3 + 0.62 * Math.sin(v * Math.PI) ** 0.6) }); lo += q; }); }
     { const b = [-1, 1].map((e) => Q(e * W / 2, top(e * W / 2, -D / 2), -D / 2)); const a2 = [-1, 1].map((e) => Q(e * W / 2, 0, -D / 2)); const O = Q(0, 0, 0); m.quad(mat, a2[1], a2[0], b[0], b[1], { sh: k * 0.6, n: Q(0, 0, -1).map((v, t) => v - O[t]) }); }
     y += H * 0.93;
   }
   return y;
 }
 // Cloth that hangs off a rail from a to b ([x, z] each). No two of its folds are the same, and they get deeper further down. waves: about how many there are. deep: how deep.
-export function curtain(m, a, b, y0, y1, { waves = 9, deep = 0.045, sh = 1, mat = 'cotton', seed = 0, thin = false } = {}) {
+// If there's more than four of them it's on rings: [how big, how far to the side of it the rail is].
+export function curtain(m, a, b, y0, y1, { waves = 9, deep = 0.045, sh = 1, mat = 'cotton', seed = 0, thin = false, ring: hoop = waves > 4 ? [0.017, 0] : null } = {}) {
   if (mat === 'cloth') mat = 'cotton'; stuff(mat, m); const S = m.scale[mat] || 1; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const [ux, uz] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; const H = y1 - y0; const s0 = Math.abs(seed * 7.31) % 97; const n1 = (x, k) => { const i = Math.floor(x); const t = x - i; const u = t * t * (3 - 2 * t); return mix(dot(i, k, s0), dot(i + 1, k, s0), u) * 2 - 1; };
-  const per = waves > 16 ? 6 : 9; const n = Math.max(6, Math.round(waves * per)); const hs = H < 1 ? [0, 0.12, 0.5, 1] : [0, 0.03, 0.14, 0.4, 0.7, 0.955, 1]; const wide = L / waves;
+  const per = waves > 16 ? 6 : 9; const n = Math.max(6, Math.round(waves * per)); const hem = 1 - Math.min(0.07, 0.05 / H); const hs = H < 1 ? [0, 0.12, 0.5, hem, hem + 0.004, 1] : [0, 0.03, 0.14, 0.4, 0.7, hem, hem + 0.002, 1]; const wide = L / waves;
   // The folds go over a little to one side, and some of them wander off or run into the next one on the way down.
   const F = (u, h) => { const w = u * waves; const g = w + 0.62 * n1(w * 0.5, 1) + 0.2 * n1(w * 1.1, 2) + 0.42 * h * n1(w * 0.42 + 9, 3); const A = deep * (0.34 + 0.66 * Math.min(1, h * 1.5)) * clamp(0.72 + 0.7 * n1(w * 0.6 + 4, 4) + 0.3 * h * n1(w * 0.9 + 2, 9), 0.14, 1.35); const f = g * TAU + s0; const c = Math.sin(f) + 0.22 * Math.sin(2 * f + n1(w * 0.5, 5) * 2); return { q: A / deep, o: A * c + 0.014 * n1(u * 3 + h, 6) * (waves > 4 ? 1 : 0.4), x: u * L - wide * 0.13 * Math.min(1, A / wide * 5) ** 2 * Math.sin(2 * f) * Math.min(1, h * 2 + 0.3) * Math.min(1, u * waves * 2, (1 - u) * waves * 2), c }; };
   const at3 = (i, h) => { const u = i / n; const { o, x, c, q } = F(u, h); return { q, p: [a[0] + ux * x - uz * o, y1 - H * h - (h === 1 ? 0.012 * n1(u * waves * 0.6, 7) + 0.004 * c : 0), a[1] + uz * x + ux * o], c }; };
-  const V = hs.map((h) => Array.from({ length: n + 1 }, (_, i) => at3(i, h))); const t = thin ? 0 : 0.0016;
+  const V = hs.map((h) => Array.from({ length: n + 1 }, (_, i) => at3(i, h))); const t = thin ? 0 : 0.0016; const fat = (j) => (j > hs.length - 3 ? 0.0022 : j === 1 ? 0.0012 : 0);
   const N = V.map((row, j) => row.map((_, i) => { const [p, q] = [row[Math.min(n, i + 1)].p, row[Math.max(0, i - 1)].p]; const [r, s] = [V[Math.min(hs.length - 1, j + 1)][i].p, V[Math.max(0, j - 1)][i].p]; const u = p.map((v, e) => v - q[e]); const w = r.map((v, e) => v - s[e]); const c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = 1 / (Math.hypot(...c) || 1); return c.map((v) => v * l); }));
   const way = N[1][Math.floor(n / 2)]; const same = (way[0] * -uz + way[2] * ux) > 0 ? 1 : -1; // which side of it the folds go to when c is 1
   // Where a fold's gone over onto itself, what's in between doesn't get any light, on either side.
   const shut = N.map((row) => row.map((q, i) => { const turn = Math.min(...[row[i - 1], row[i + 1]].map((o) => (o ? q[0] * o[0] + q[1] * o[1] + q[2] * o[2] : 1))); return clamp(1 + 3.2 * (q[0] * -uz + q[2] * ux) * same, 0.12, 1) * clamp(0.3 + turn * 2.4, 0.12, 1); }));
-  for (const e of [1, -1]) { const P = (j, i) => { const v = V[j][i]; const q = N[j][i]; const out = (v.c * same * e + 1.2) / 2.4; return { p: v.p.map((c, k) => c + q[k] * t * e), n: q.map((c) => c * 3 * e), s: sh * (1.02 - Math.min(1, v.q) * 0.62 * (1 - clamp(out, 0, 1) ** 0.7)) * (hs[j] === 0 ? 0.6 : hs[j] < 0.05 ? 0.8 : 1) * shut[j][i] * (1 + 0.1 * n1(i / n * waves * 0.5, 8 + j)), uv: [i / n * L * 1.4 / S, H * hs[j] / S] }; };
-    for (let j = 0; j < hs.length - 1; j++) { const M = hs[j] === 0.955 ? 0.86 : 1; for (let i = 0; i < n; i++) { const q = [P(j, i), P(j, i + 1), P(j + 1, i + 1), P(j + 1, i)]; for (const [c, d, g] of [[0, 1, 2], [0, 2, 3]]) m.tri(mat, q[c].p, q[d].p, q[g].p, q[c].uv, q[d].uv, q[g].uv, [q[c].s * M, q[d].s * M, q[g].s * M], [q[c].n, q[d].n, q[g].n]); } } }
+  for (const e of [1, -1]) { const P = (j, i) => { const v = V[j][i]; const q = N[j][i]; const out = (v.c * same * e + 1.2) / 2.4; return { p: v.p.map((c, k) => c + q[k] * (t + fat(j)) * e), n: q.map((c) => c * 3 * e), s: sh * (1.02 - Math.min(1, v.q) * 0.62 * (1 - clamp(out, 0, 1) ** 0.7)) * (hs[j] === 0 ? 0.6 : hs[j] < 0.05 ? 0.8 : 1) * shut[j][i] * (1 + 0.1 * n1(i / n * waves * 0.5, 8 + j)), uv: [i / n * L * 1.4 / S, H * hs[j] / S] }; };
+    for (let j = 0; j < hs.length - 1; j++) { const M = hs[j] === hem ? 0.4 : hs[j] > hem ? 1.12 : 1; for (let i = 0; i < n; i++) { const q = [P(j, i), P(j, i + 1), P(j + 1, i + 1), P(j + 1, i)]; for (const [c, d, g] of [[0, 1, 2], [0, 2, 3]]) m.tri(mat, q[c].p, q[d].p, q[g].p, q[c].uv, q[d].uv, q[g].uv, [q[c].s * M, q[d].s * M, q[g].s * M], [q[c].n, q[d].n, q[g].n]); } } }
+  if (hoop) { const [R, off] = hoop; const N2 = Math.round(waves) + 1; for (let k = 0; k < N2; k++) { const v = V[0][Math.round((0.02 + 0.96 * k / (N2 - 1)) * n)].p; const l = (v[0] - a[0]) * ux + (v[2] - a[1]) * uz; const c = [a[0] + ux * l - uz * off, y1 + 0.012, a[1] + uz * l + ux * off]; const lean = (dot(k, 3, s0) - 0.5) * 0.5; cord(m, 'iron', Array.from({ length: 11 }, (_, i) => { const t = i / 10 * TAU; const [p, q] = [Math.sin(t) * R, -Math.cos(t) * R]; return [c[0] - uz * p + ux * q * lean, c[1] + q, c[2] + ux * p + uz * q * lean]; }), 0.0024, { sh: 2.6, n: 4 }); } }
 }
 
 // ───────────────────────── how it all fell ─────────────────────────

@@ -6,6 +6,7 @@
 //   X                    what it's for: { m, part(name), run(a0, a1, kind), solid(a0, a1, c0, c1, h), wall(a0, a1, c0, c1), wins, post(a, y, c), look: { open, ajar }, gap(a0, a1) }
 //   poster(F, a, y, c)   the one that's on everything. It's a sheet of paper with a black rectangle on it
 import { house, run, gateway, garage, GAR, shrine, leafy, bush, pot, covered, truck, bicycle, pane, cooler, roofOn, pillar } from './street.js';
+import { storefront, stopper } from './curb.js';
 import { clamp } from './view.js';
 
 const pick = (r, l) => l[Math.floor(r() * l.length)];
@@ -47,14 +48,12 @@ export const LOTS = {
   // Somewhere to leave one car. She can get in beside it.
   yard: { w: [3.7, 5], d: [5.4, 6.6], k: 2, hide: true, build(F, w, d, r, X) {
     const h = w / 2; floor(F, -h, h, -d, 0, 'asphalt', 1.25); around(F, w, d, X, { from: 0, h: 1.75, mat: pick(r, ['block', 'slats', 'shed']) }); const e = r() < 0.5 ? -1 : 1; const a = e * (h - 1.0); const c = -d + 2.15; if (r() < 0.7) covered(F.sub(a, 0, c, Math.PI / 2)); else truck(F.sub(a, 0, c, -Math.PI / 2)); X.wall(a - 0.8, a + 0.8, c - 1.85, c + 1.85); X.solid(a - 0.7, a + 0.7, c - 1.7, c + 1.7, 1.2); X.wall(-h, h, -d, -d + 0.15); X.gap(-h, h, d - 0.4);
-    F.box('gray', 0, 0.03, -d + 0.5, w - 0.4, 0.06, 0.14, { sh: 1.3 }); F.quad('plaster', [-e * 0.06 - 0.05, 0.008, -0.2], [-e * 0.06 + 0.05, 0.008, -0.2], [-e * 0.06 + 0.05, 0.008, -d + 0.7], [-e * 0.06 - 0.05, 0.008, -d + 0.7], { sh: 1.5 });
+    stopper(F, 0, -d + 0.5, w - 0.4); F.quad('plaster', [-e * 0.06 - 0.05, 0.008, -0.2], [-e * 0.06 + 0.05, 0.008, -0.2], [-e * 0.06 + 0.05, 0.008, -d + 0.7], [-e * 0.06 - 0.05, 0.008, -d + 0.7], { sh: 1.5 });
   } },
   // A shop that's been shut for years. There's nothing on the sign.
   store: { w: [4.6, 6.6], d: [6, 8.4], k: 2, build(F, w, d, r, X) {
     const h = w / 2; const H = 5.1; const b = w - 0.5; floor(F, -h, h, -d, 0, 'plaster', 0.62); around(F, w, d, X, { from: 0.4 }); F.box('plaster', 0, H / 2, (-0.35 - d + 0.6) / 2, b, H, d - 0.95, { sh: 0.8, faces: 'nsew' }); roofOn(F.sub(0, 0, -0.35), b, d - 0.95, H, 1.1, { kind: 'gable', o: 0.12 }); X.solid(-b / 2, b / 2, -d + 0.6, -0.35, H); X.wall(-h, h, -0.7, -0.22);
-    F.quad('slats', [-b / 2 + 0.3, 0.05, -0.32], [b / 2 - 0.3, 0.05, -0.32], [b / 2 - 0.3, 2.3, -0.32], [-b / 2 + 0.3, 2.3, -0.32], { sh: 0.95 }); for (const a of [-b / 2 + 0.28, 0, b / 2 - 0.28]) F.box('gray', a, 1.18, -0.31, 0.07, 2.3, 0.06, { sh: 1.1 }); F.box('gray', 0, 0.03, -0.3, b - 0.5, 0.06, 0.1, { sh: 1.2 }); F.box('gray', 0, 2.42, -0.22, b - 0.3, 0.24, 0.3, { sh: 0.9, faces: 'nsewtb' });
-    // An awning with its cloth gone, and a sign that's been painted over.
-    for (let i = 0; i <= 4; i++) { const a = -b / 2 + 0.3 + i * (b - 0.6) / 4; F.limb('iron', [a, 2.62, -0.32], [a, 2.3, 0.35], 0.014, 0.014, { n: 5, sh: 2.2 }); } F.box('iron', 0, 2.3, 0.35, b - 0.55, 0.03, 0.03, { sh: 2.2 }); F.box('white', 0, 3.12, -0.27, b - 0.5, 0.72, 0.12, { sh: 0.55 }); for (const e of [-1, 1]) F.box('gray', e * (b / 2 - 0.27), 3.12, -0.26, 0.05, 0.76, 0.15, { sh: 1 }); pane(F.sub(0, 0, -0.35), 0, 3.75, 1.7, 0.95, r, { wins: X.wins }); cooler(F.sub(0, 0, -0.35), b / 2 - 0.6, 2.62, 0.02, r, { up: 0.8 }); X.post(-0.6, 1.3, -0.3); X.post(0.75, 1.36, -0.3);
+    storefront(F, b); pane(F.sub(0, 0, -0.35), 0, 3.75, 1.7, 0.95, r, { wins: X.wins }); cooler(F.sub(0, 0, -0.35), b / 2 - 0.6, 2.62, 0.02, r, { up: 0.8 }); X.post(-0.6, 1.3, -0.3); X.post(0.75, 1.36, -0.3);
   } },
   // A shrine no bigger than a cupboard, with trees behind it.
   shrine: { w: [2.3, 3], d: [3, 3.8], k: 1, one: true, build(F, w, d, r, X) {

@@ -9,6 +9,7 @@ import { at as spot } from './models.js';
 import { mesh } from './places.js';
 import { snd } from './snd.js';
 import { ballOf, DOWN, R0 } from './school.js';
+import { shoeDoor } from './lessons.js';
 import { ready, bang } from './fright.js';
 import { clamp, bearing, dist, panOf } from './view.js';
 
@@ -33,7 +34,7 @@ export const slam = {
 
   locker(s, goes, idle) {
     // The same thing in both of the aisles, and it's the one that she's in.
-    const { G } = s; const ball = ballOf(G); ball.on = false; const doors = s.cells.map((c) => { const m = mesh(); m.box('enamel', c.d / 2, 0, 0, c.d, c.d, 0.012, { sh: 1.2, faces: 'nsewtb' }); m.box('iron', c.d / 2, -0.09, 0.012, 0.05, 0.014, 0.016, { sh: 3.4 }); m.box('white', c.d / 2, 0.08, 0.0065, 0.1, 0.035, 0.002, { faces: 's', sh: 0.7 }); const it = G.mesh(m); const h = c.P(c.x, c.y, 0.366); const [x, , z] = c.at; const q = spot(...h, c.ry); return { it, x, z, y: c.y, out: c.out, q, set(a, k = 0) { it.m = mat4.at(h[0], h[1] + k, h[2], c.ry - a); } }; }); s.items.push(ball, ...doors.map((q) => q.it));
+    const { G } = s; const ball = ballOf(G); ball.on = false; const doors = s.cells.map((c) => { const m = mesh(); shoeDoor(m, (a, b, e) => [a + c.d / 2, b, e], c.d, { back: true }); const it = G.mesh(m); const h = c.P(c.x, c.y, 0.366); const [x, , z] = c.at; const q = spot(...h, c.ry); return { it, x, z, y: c.y, out: c.out, q, set(a, k = 0) { it.m = mat4.at(h[0], h[1] + k, h[2], c.ry - a); } }; }); s.items.push(ball, ...doors.map((q) => q.it));
     let one = null; let state = 0; let t = 0; let shake = 0; let next = 0.4; let open = 0; let v = 0; let go = null;
     return { fresh() { one = null; state = 0; t = 0; shake = 0; next = 0.4; open = v = 0; go = null; ball.on = false; for (const q of doors) q.set(0); },
       live(E, dt) {

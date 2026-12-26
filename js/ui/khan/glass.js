@@ -109,12 +109,20 @@ export function loading(io, name) {
 }
 
 // ───────────────────────── and in the place itself ─────────────────────────
-// A tumbler, 16 centimeters high. It's lines and white in the picture, so it's an edge, a foot and white in here.
+// A tumbler, 16 centimeters high. It's lines and white in the picture, so it's edges, a foot and white in here: where there's only glass you can see through it.
 export function standing(G, full = FULL) {
-  const m = new Mesh(); const [R, H, N] = [0.052, 0.16, 18]; const foot = 0.011; const top = foot + (H - foot) * clamp(full, 0.05, 1); const P = (r, y, i) => [Math.cos(i / N * 2 * Math.PI) * r, y, Math.sin(i / N * 2 * Math.PI) * r];
-  const band = (mat, r, y0, y1, sh) => { for (let i = 0; i < N; i++) m.quad(mat, P(r, y0, i + 1), P(r, y0, i), P(r, y1, i), P(r, y1, i + 1), { sh }); }; const disc = (mat, r, y, sh) => { for (let i = 0; i < N; i++) m.tri(mat, [0, y, 0], P(r, y, i + 1), P(r, y, i), [0, 0], [1, 0], [1, 1], sh); };
-  // It's got a bit of light of its own, or she'd never see it in the dark.
-  band('glow', R * 0.93, foot, top, 0.62); disc('glow', R * 0.93, top, 0.8); band('glow', R, 0, foot, 0.2); disc('glow', R, foot, 0.2); band('glow', R, H - 0.006, H, 0.6);
-  for (let i = 0; i < N; i++) m.quad('glow', P(R * 0.94, H, i + 1), P(R * 0.94, H, i), P(R, H, i), P(R, H, i + 1), { sh: 0.6 }); for (const i of [2, 8, 14]) m.quad('glow', P(R, foot, i + 0.3), P(R, foot, i), P(R, H, i), P(R, H, i + 0.3), { sh: 0.42 });
+  const m = new Mesh(); const [R, H, N] = [0.052, 0.16, 36]; const foot = 0.011; const k = clamp(full, 0.05, 1); const top = foot + (H - foot) * k; const T = Math.PI * 2; const wide = (y) => R * (0.93 + 0.07 * y / H); // it's a little narrower at the bottom
+  const P = (r, y, t) => [Math.cos(t) * r, y, Math.sin(t) * r]; const lit = (t) => 0.5 + 0.5 * Math.cos(t - 0.9); const side = (t) => 0.58 + 0.42 * lit(t) ** 1.2 + 0.14 * lit(t + 2.6) ** 6; // brighter where it's turned to the lamp, and once more at the other edge
+  // rows: [y, r, how bright it is on the screen], all the way around, or only from a to b. The normals are twice as long, or there'd be lines all over it.
+  const turn = (rows, a = 0, b = T, n = N, sh = null) => { const lum = (v) => -Math.log(1 - clamp(v, 0, 0.985)) / 12.2; for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < n; i++) { const [t, u] = [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]; const [[y0, r0, s0], [y1, r1, s1]] = [rows[j], rows[j + 1]]; const f = (s, q) => lum(sh ? s * sh(q) : s); const [A, B, C, D] = [P(r0, y0, t), P(r0, y0, u), P(r1, y1, u), P(r1, y1, t)]; const [p, q] = [t, u].map((e) => [2 * Math.cos(e), 0, 2 * Math.sin(e)]); m.tri('glow', A, B, C, [0, 0], [1, 0], [1, 1], [f(s0, t), f(s0, u), f(s1, u)], [p, q, q]); m.tri('glow', A, C, D, [0, 0], [1, 1], [0, 1], [f(s0, t), f(s1, u), f(s1, t)], [p, q, p]); } };
+  // It's got a bit of light of its own, or she'd never see it in the dark. The foot's solid: a bright line around the bottom of it, dark in the middle, and a line where the milk starts.
+  const B = wide(0); turn([[0.0002, B * 0.9, 0.1], [0, B * 0.965, 0.5], [0.0016, B, 0.8], [0.0034, B * 1.004, 0.35], [0.0062, B * 1.002, 0.1], [0.0088, wide(0.0088), 0.16], [foot, wide(foot), 0.6], [foot + 0.0014, wide(foot), 0.4]], 0, T, N, (t) => 0.7 + 0.45 * lit(t));
+  // The milk, with a shadow down at the bottom of it, and its top, which goes up a bit where it touches the glass.
+  const in2 = (y) => wide(y) * 0.955; const h = top - foot; turn([[foot + 0.0014, in2(foot) * 0.97, 0.5], [foot + h * 0.12, in2(foot + h * 0.12), 0.8], [foot + h * 0.55, in2(foot + h * 0.55), 0.93], [top - 0.004, in2(top), 0.95], [top + 0.0012, in2(top), 1.1]], 0, T, N, side); turn([[top + 0.0012, in2(top), 0.98], [top - 0.0006, in2(top) - 0.0024, 0.6], [top - 0.0012, in2(top) - 0.007, 0.84], [top - 0.0012, in2(top) * 0.55, 0.95], [top - 0.0012, 0.0002, 0.96]], 0, T, N, (t) => 0.92 + 0.1 * lit(t + 3.1));
+  // The rim: round, and brightest on top.
+  const Rm = wide(H); turn([[H - 0.0052, Rm, 0.16], [H - 0.003, Rm * 1.012, 0.6], [H - 0.0008, Rm * 1.008, 0.92], [H, Rm * 0.985, 0.98], [H - 0.0008, Rm * 0.962, 0.85], [H - 0.0036, Rm * 0.955, 0.3]], 0, T, N, (t) => 0.62 + 0.42 * lit(t));
+  // What's bright on the glass over the milk: a window in it, and an edge on each side. Where the milk's been higher there's still some of it on the inside.
+  const gap = H - 0.008 - top; if (gap > 0.006) { for (const [a, w, s] of [[0.62, 0.045, 0.92], [0.76, 0.02, 0.85], [2.62, 0.03, 0.8], [3.9, 0.035, 0.7], [5.35, 0.035, 0.85]]) turn([[top + 0.002, wide(top) * 1.002, 0.5], [top + gap * 0.18, wide(top) * 1.002, s], [H - 0.008 - gap * 0.2, wide(H) * 1.001, s], [H - 0.008, wide(H) * 1.001, 0.4]], a, a + w, 2);
+    if (gap > 0.02) for (const [a, w, l] of [[1.5, 0.16, 0.7], [1.95, 0.07, 0.4], [4.4, 0.22, 0.55], [4.85, 0.06, 0.9], [0.1, 0.1, 0.35]]) { const e = top + gap * l; turn([[top + 0.001, in2(top) * 0.998, 0.8], [(top + e) / 2, in2((top + e) / 2) * 0.998, 0.55], [e, in2(e) * 0.998, 0.25]], a, a + w, 2); } }
   return G.mesh(m);
 }

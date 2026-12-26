@@ -11,7 +11,9 @@ import { drone } from './drone.js';
 import { voice } from './tape.js';
 import { stage } from './nights.js';
 import { mat4 } from './gl.js';
-import { mesh, person, doorway, chair, seeded } from './places.js';
+import { mesh, person, doorway, seeded } from './places.js';
+import { at as hang } from './models.js';
+import * as I from './indoors.js';
 import { leaf } from './halls.js';
 import { whispers, flatWhisper } from './whisper.js';
 import { clamp, ease, bearing, dist, panOf, gentle, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, feet, hush, loud } from './view.js';
@@ -25,28 +27,30 @@ const SAYS = { first: 'She’s still in my seat.', ask: 'Do they like you better
 
 // far: without what's on it, for when it's too far off to make out.
 function table(G, food, far = false) {
-  const m = mesh(); m.box('wood', 0, 0.74, 0, 5.2, 0.05, 0.85, { sh: 1.35 }); for (const s of [-2.3, 0, 2.3]) m.box('iron', s, 0.36, 0, 0.05, 0.72, 0.6, { sh: 1.4 });
+  const m = mesh(); I.mealTable(m, hang(0, 0, 0), { far });
   if (far) { for (const s of [-1, 1]) { m.box('wood', 0, 0.45, s * 0.78, 4.9, 0.04, 0.28, { sh: 1.1 }); m.box('iron', 0, 0.774, s * 0.22, 5.0, 0.03, 0.3, { sh: 2.2, faces: 'nstew' }); } return G.mesh(m); }
   for (let k = 0; k < 9; k++) for (const s of [-1, 1]) {
-    const X = -2.3 + k * 0.575; const Z = s * 0.22; const n = k * 2 + (s > 0 ? 1 : 0); const off = food >= 3 ? 0.35 * Math.sin(n * 5.1) : 0; m.tube('wood', X, 0.45, s * (0.78 + (food >= 3 && n % 5 === 0 ? 0.12 : 0)), 0.15, 0.04, { seg: 7, sh: 1.2 }); m.box('iron', X, 0.215, s * 0.78, 0.04, 0.43, 0.04, { sh: 1.4, faces: 'nsew' });
-    if (food === 4 && n % 3) continue; m.box('iron', X, 0.774, Z, 0.42, 0.018, 0.3, { sh: 2.7, faces: 'nstew', ry: off });
+    const X = -2.3 + k * 0.575; const Z = s * 0.22; const n = k * 2 + (s > 0 ? 1 : 0); const off = food >= 3 ? 0.35 * Math.sin(n * 5.1) : 0.03 * Math.sin(n * 7); I.stool(m, hang(X, 0, s * (0.78 + (food >= 3 && n % 5 === 0 ? 0.12 : 0)), n * 1.7), false);
+    if (food === 4 && n % 3) continue; const T = hang(X, 0.766, Z, off); const on = (a, c, ry = 0) => hang(...T(a, 0.0055, c), off + ry); I.tray(m, T, false, 0.95);
     // A bowl of rice, a bowl of soup, something on a plate, and the chopsticks. Less of it each time.
-    m.tube(food === 4 ? 'gray' : 'white', X - 0.1, 0.813, Z, 0.045, 0.06, { r2: 0.07, seg: 8, sh: food === 4 ? 0.7 : 0.95, inside: food >= 2, foot: 0.8 }); if (food < 2) m.tube('white', X - 0.1, 0.85, Z, 0.066, 0.03, { r2: 0.02, seg: 8, sh: 1.5 }); else if (food === 2 && n % 2) m.tube('white', X - 0.1, 0.815, Z, 0.05, 0.02, { r2: 0.035, seg: 8, sh: 1.2 }); else if (food === 4) m.tube('straw', X - 0.1, 0.84, Z, 0.06, 0.03, { r2: 0.03, seg: 7, sh: 0.5 });
-    m.tube('dark', X + 0.09, 0.803, Z - 0.03 * s, 0.05, 0.04, { r2: 0.065, seg: 7, sh: 1.8 }); if (food < 3) m.box('white', X + 0.05, 0.79, Z + 0.08 * s, 0.17, 0.012, 0.09, { sh: 0.85, faces: 'nstew' }); if (food < 2 || (food === 2 && n % 3 === 0)) m.box('straw', X + 0.05, 0.806, Z + 0.08 * s, 0.11, 0.024, 0.05, { sh: 0.75, ry: n }); m.box('wood', X - 0.06, 0.787, Z + 0.12 * s, 0.22, 0.008, 0.012, { sh: 1.8, faces: 't', ry: food >= 2 ? Math.sin(n * 3) * 0.7 : 0 });
+    I.rice(m, on(-0.1, -0.01 * s, n * 1.3), food === 4 ? 3 : food < 2 ? 0 : food === 2 && n % 2 ? 1 : 2, false); I.soup(m, on(0.09, -0.04 * s), food < 2 || (food === 2 && n % 2 === 0), false);
+    if (food < 3) { I.oblong(m, on(0.05, 0.066 * s), false); if (food < 2 || n % 3 === 0) I.fish(m, hang(...T(0.05, 0.013, 0.066 * s), off + 0.25 * Math.sin(n * 2.3) + (n % 2 ? Math.PI : 0)), false, false); }
+    I.sticks(m, on(-0.05, 0.121 * s, food >= 3 ? Math.sin(n * 3) * 0.6 : 0.05 * Math.sin(n * 3)), n, false);
   }
   return G.mesh(m);
 }
 // Tables and chairs, one on top of another, up to the ceiling.
 function stack(G, seed) {
   const m = mesh(); const r = seeded(700 + seed * 17); let y = 0; while (y < H - 0.5) { const over = r() < 0.5; const ry = (r() - 0.5) * 0.5; const [x, z] = [(r() - 0.5) * 0.25, (r() - 0.5) * 0.25]; const [c, s] = [Math.cos(ry), Math.sin(ry)];
-    if (r() < 0.62) { const t = 0.05; const h2 = 0.62; m.box('wood', x, y + (over ? t / 2 : h2), z, 0.86, t, 1.75, { ry, sh: 0.95 + r() * 0.5 }); for (const a of [-1, 1]) for (const b of [-1, 1]) { const [p, q] = [a * 0.37, b * 0.8]; m.box('iron', x + p * c + q * s, y + h2 / 2 + (over ? t / 2 : -t / 2), z - p * s + q * c, 0.045, h2, 0.045, { ry, sh: 1.5 }); } y += h2 + t / 2; } else { for (const b of [-0.5, 0.45]) chair(m, x + b * s, y, z + b * c, ry + (r() - 0.5) * 1.2 + (b > 0 ? 3 : 0), 1, 'wood', 0.9 + r() * 0.5); y += 0.47; } }
+    if (r() < 0.62) { const h2 = 0.645; I.heapTable(m, over ? hang(x, y + h2, z, ry, 0, Math.PI) : hang(x, y, z, ry), Math.round(y * 10) + seed, 0.95 + r() * 0.5); y += h2; } else { for (const b of [-0.5, 0.45]) I.heapChair(m, hang(x + b * s, y, z + b * c, ry + (r() - 0.5) * 1.2 + (b > 0 ? 3 : 0)), 0.9 + r() * 0.5); y += 0.47; } }
   return G.mesh(m);
 }
 // Forty-eight of them, and none of them comes up to her knee.
 function tinies(G) { const m = mesh(); for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { const [x, z] = [(i - 2.5) * 1.3, (j - 3.5) * 0.62]; m.box('wood', x, 0.148, z, 1.04, 0.012, 0.17, { sh: 1.4, faces: 'nsewt' }); for (const s of [-0.46, 0.46]) m.box('iron', x + s, 0.07, z, 0.012, 0.14, 0.11, { sh: 1.3, faces: 'nsew' }); for (const s of [-1, 1]) { m.box('wood', x, 0.09, z + s * 0.156, 0.98, 0.01, 0.05, { sh: 1.1, faces: 'nsewt' }); for (let k = 0; k < 5; k++) { m.box('iron', x - 0.42 + k * 0.21, 0.156, z + s * 0.044, 0.085, 0.004, 0.06, { sh: 2.6, faces: 't' }); m.box('white', x - 0.44 + k * 0.21, 0.163, z + s * 0.044, 0.026, 0.012, 0.026, { sh: 1, faces: 'nsewt' }); } } } return G.mesh(m); }
 // The hatch with the light on, and the door next to it.
 function wayOut(G) {
-  const m = mesh(); const door = { k: 0 }; m.box('dark', -3.4, 1.65, 0.012, 6.2, 1.3, 0.02, { faces: 's' }); m.box('glow', -3.4, 1.65, 0.026, 6, 1.12, 0.01, { faces: 's' }); for (let i = 0; i < 7; i++) m.box('dark', -6.3 + i * 0.97, 1.65, 0.034, 0.05, 1.14, 0.012, { sh: 1.4 }); m.box('iron', -3.4, 0.5, 0.45, 6.4, 1, 0.8, { sh: 1.5 }); for (let i = 0; i < 5; i++) { m.box('iron', -5.8 + i * 1.15, 1.03, 0.5, 0.8, 0.05, 0.5, { sh: 2.4 }); m.tube('white', -5.8 + i * 1.15, 1.1, 0.5, 0.24, 0.1, { r2: 0.2, seg: 10, sh: 1.3 }); }
+  const m = mesh(); const door = { k: 0 }; m.box('dark', -3.4, 1.65, 0.012, 6.2, 1.3, 0.02, { faces: 's' }); m.box('glow', -3.4, 1.65, 0.026, 6, 1.12, 0.01, { faces: 's' }); I.frameOf(m, 'wood', hang(-3.4, 1.65, 0), 6.2, 1.32, [[0, 0, 0.6], [0, 0.06, 0.8], [0.012, 0.07, 1.1], [0.06, 0.07], [0.075, 0.055, 0.8], [0.09, 0.05], [0.1, 0.032, 0.4]], { sh: 1.5 }); for (let i = 1; i < 6; i++) I.run(m, 'wood', hang(-6.3 + i * 0.97, 1.65, 0, 0, 0, Math.PI / 2), [[-0.024, 0.032, 0.4], [-0.024, 0.045, 0.8], [-0.012, 0.055, 1.1], [0.012, 0.055, 1.1], [0.024, 0.045, 0.8], [0.024, 0.032, 0.4]], -0.57, 0.57, { sh: 1.4 });
+  I.hatch(m, hang(-3.4, 0, 0.05), 6.4, 1, 0.8); for (let i = 0; i < 5; i++) { const x = -5.8 + i * 1.15; I.pan(m, hang(x, 1, 0.5, i * 0.03)); I.heap(m, hang(x, 1.03, 0.5, i * 1.9), 0.19, 0.1); }
   doorway(m, 1.4, 0.012, 0, { w: 0.92, h: 2.04 }); const port = { door }; const it = leaf(G, port, { x: 1.4, z: 0.05, ry: 0 }); return { items: [G.mesh(m), it], leaf: it, door };
 }
 
@@ -61,7 +65,7 @@ export function lunchWidget(io, spec) {
     const near = [0, 1, 2, 3, 4].map((k) => table(G, k)); const plain = table(G, 0, true); const at = (it, m) => ({ ...it, m });
     { // The hall, in pieces that are ten meters long, and the windows on one side of it.
       const sm = mesh(); const w = 10; sm.quad('lino', [-W, 0, 0], [W, 0, 0], [W, 0, -w], [-W, 0, -w]); sm.quad('plaster', [-W, H, -w], [W, H, -w], [W, H, 0], [-W, H, 0], { sh: 0.75 }); for (const s of [-1, 1]) { sm.quad('wood', [s * W, 0, 0], [s * W, 0, -w], [s * W, 0.95, -w], [s * W, 0.95, 0], { sh: [0.7, 0.7, 1, 1] }); sm.quad('plaster', [s * W, 0.95, 0], [s * W, 0.95, -w], [s * W, H, -w], [s * W, H, 0]); } const shell = G.mesh(sm); for (let z = 10; z > BACK; z -= w) put(at(shell, mat4.at(0, 0, z)), 0, z - w / 2, 28);
-      const wm = mesh(); for (const o of [-1.3, 0, 1.3]) wm.box('wood', W - 0.05, 2.1, o, 0.05, 1.8, 0.07, { sh: 1.6 }); const bars = G.mesh(wm); const g = mesh(); g.box('glow', W - 0.015, 2.1, 0, 2.6, 1.7, 0.02, { ry: -Math.PI / 2, faces: 's' }); const lit = G.mesh(g); const d = mesh(); d.box('dark', W - 0.015, 2.1, 0, 2.6, 1.7, 0.02, { ry: -Math.PI / 2, faces: 's' }); const dark = G.mesh(d); for (let z = 3; z > BACK + 4; z -= 4.6) { put(at(bars, mat4.at(0, 0, z)), W, z, 2); put(at(z > -27 ? lit : dark, mat4.at(0, 0, z)), W, z, 2); } }
+      const wm = mesh(); I.hallWindow(wm, hang(W, 2.1, 0, -Math.PI / 2)); const bars = G.mesh(wm); const g = mesh(); g.box('glow', W - 0.015, 2.1, 0, 2.6, 1.7, 0.02, { ry: -Math.PI / 2, faces: 's' }); const lit = G.mesh(g); const d = mesh(); d.box('dark', W - 0.015, 2.1, 0, 2.6, 1.7, 0.02, { ry: -Math.PI / 2, faces: 's' }); const dark = G.mesh(d); for (let z = 3; z > BACK + 4; z -= 4.6) { put(at(bars, mat4.at(0, 0, z)), W, z, 2); put(at(z > -27 ? lit : dark, mat4.at(0, 0, z)), W, z, 2); } }
     // Where the fog is. There's always a wall there, and she never gets to it.
     const em = mesh(); em.quad('plaster', [-W, 0, 0], [W, 0, 0], [W, H, 0], [-W, H, 0]); const ahead = G.mesh(em); const em2 = mesh(); em2.quad('plaster', [W, 0, 0], [-W, 0, 0], [-W, H, 0], [W, H, 0]); const after = G.mesh(em2);
     for (let i = -1; i <= 1; i++) for (let j = 0; j >= -8; j--) { const [x, z] = [i * DX, j * DZ]; const m = mat4.at(x, 0, z); put(at(near[i === 0 && j === -7 ? 2 : 3], m), x, z, 2.7, at(plain, m)); wall(x, z, 2.62, 0.46); for (const s of [-1, 1]) wall(x, z + s * 0.78, 2.45, 0.13); }
@@ -86,7 +90,7 @@ export function lunchWidget(io, spec) {
     const road = PATH.map((p) => [...p]); const len = (l) => { let d = 0; const out = [0]; for (let i = 1; i < l.length; i++) { d += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); out.push(d); } return out; }; let along = len(road); const spot = (d) => { let i = 1; while (i < road.length - 1 && along[i] < d) i += 1; const k = clamp((d - along[i - 1]) / (along[i] - along[i - 1]), 0, 1); return { x: road[i - 1][0] + (road[i][0] - road[i - 1][0]) * k, z: road[i - 1][1] + (road[i][1] - road[i - 1][1]) * k }; };
     const her = person(G, { w: 0.56, h: 1.72 }); const X = { state: 'sits', x: SEAT.x, z: SEAT.z, up: 0, d: 0, v: 0, idle: 0 }; let was = 0; let pace = 0;
     // The lamps over the way that she's going. On the ceiling, or on the floor.
-    const lm = mesh(); lm.box('iron', 0, H - 0.35, 0, 1.5, 0.05, 0.22, { sh: 1.3, faces: 'nsewtb' }); for (const s of [-0.6, 0.6]) lm.box('iron', s, H - 0.165, 0, 0.02, 0.33, 0.02, { sh: 1.3 }); const lamp = G.mesh(lm); const lg = mesh(); lg.box('glow', 0, H - 0.385, 0, 1.4, 0.03, 0.1, { faces: 'nsewb' }); const glow = G.mesh(lg); const lamps = [];
+    const lm = mesh(); I.hungLamp(lm, hang(0, H - 0.35, 0)); const lamp = G.mesh(lm); const lg = mesh(); lg.box('glow', 0, H - 0.385, 0, 1.4, 0.03, 0.1, { faces: 'nsewb' }); const glow = G.mesh(lg); const lamps = [];
     for (let j = 1; j > -26; j -= 5) for (const x of [-DX / 2, DX / 2]) lamps.push({ x, z: j, first: true }); for (let d = 14; d < along[along.length - 1] - 4; d += 4.4) { const p = spot(d); const x = p.z < Z.long[0] + 4 && p.z > Z.long[1] - 2 ? 0 : p.z < Z.line[0] ? 1.2 : p.x; lamps.push({ x, z: p.z, d }); }
     for (const l of lamps) { l.over = l.z < Z.over[0] - 0.5 && l.z > Z.over[1] + 0.5; if (l.z < Z.stacks[0] - 1 && l.z > Z.stacks[1] + 1) l.ry = Math.PI / 2; const m = l.over ? mat4.at(l.x + 1.5, H, l.z, 0, 0, Math.PI) : mat4.at(l.x, 0, l.z, l.ry || 0); put(at(lamp, m), l.x, l.z, 1); l.lit = put(at(glow, m), l.x, l.z, 1).it; l.on = !!l.first && l.z !== -4; l.lit.on = l.on; if (l.over) wall(l.x + 1.5, l.z, 0.76, 0.12); }
 
