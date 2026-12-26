@@ -47,7 +47,7 @@ export async function open({ night = null, seed = 1, spec = {}, text = false, ge
     errors, sleep, cmd,
     async js(code) { const r = await cmd('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
     async shot(file) { const { data } = await cmd('Page.captureScreenshot', { format: 'png' }); await writeFile(file, Buffer.from(data, 'base64')); return file; },
-    async close() { try { ws.close(); } catch { /* it's gone already */ } const gone = new Promise((ok) => bin.once('exit', ok)); bin.kill(); await Promise.race([gone, sleep(3)]); srv.close(); srv.closeAllConnections?.(); await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {}); },
+    async close() { const gone = bin.exitCode !== null ? null : new Promise((ok) => bin.once('exit', ok)); cmd('Browser.close').catch(() => {}); await Promise.race([gone, sleep(3)]); try { ws.close(); } catch { /* it's gone already */ } bin.kill(); bin.stderr.destroy(); bin.unref(); srv.close(); srv.closeAllConnections?.(); await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {}); },
   };
   try {
     await cmd('Runtime.enable'); await cmd('Page.enable'); await cmd('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/index.html` });

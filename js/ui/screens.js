@@ -3,6 +3,7 @@ import { h, clear, win, btn, modal, confirmBox, alertBox, toast } from './dom.js
 import { SLOTS, slotMeta, deleteSlot, unpack, codex, saveSettings, applySettings } from './store.js';
 import { recordWall } from './recordwall.js';
 import { keybinds } from './keybinds.js';
+import { anyNights, nightsScreen } from './khan/nights_page.js';
 import { isDiscPath, discIdOf, getDisc, listDiscs, importDiscFile, deleteDisc, discEntry, worldForDisc } from './shelf.js';
 
 // ── title: a drifting glyph nebula, white on black ──
@@ -38,6 +39,7 @@ export function titleScreen(app) {
     btn('LOAD', () => loadScreen(app), { cls: 'pixel' }),
     btn('IMPORT', () => importScreen(app), { cls: 'pixel' }),
     btn('CODEX', () => app.openCodex(), { cls: 'pixel' }),
+    anyNights() ? btn('NIGHTS', () => nightsScreen(), { cls: 'pixel' }) : null,
     btn('EDITOR', () => { location.href = 'editor.html'; }, { cls: 'pixel' }),
     btn('OPTIONS', () => app.openSettings(), { cls: 'pixel' }),
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
