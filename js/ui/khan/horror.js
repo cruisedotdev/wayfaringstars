@@ -39,6 +39,7 @@ import { tapeNightWidget } from './tapenight.js';
 import { reportWidget, noted } from './report.js';
 import { page } from './page.js';
 import { recall } from './recall.js';
+import { DECK } from './deck/index.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
 import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
 
@@ -197,6 +198,7 @@ const flat = (w, fallback, name) => async (io, spec) => {
   try { await L.shown; return await w(io, { ...spec, fallback: (...a) => { L.done(0); return fallback(...a); } }); } finally { L.done(0); }
 };
 export const HORROR_WIDGETS = {
+  ...Object.fromEntries(Object.entries(DECK).map(([id, [w, t]]) => [id, flat(w, t, id)])),
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
   pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText, 'doors'), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText, 'milk'), late: flat(lateWidget, lateText, 'late'), tapenight: flat(tapeNightWidget, tapeNightText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText, 'bend'), oldlog: oldLogWidget,
   pump: flat(pumpWidget, pumpText), lake: flat(lakeWidget, lakeText), picture: (io, spec) => pictureWidget(io, { ...spec, fallback: drawnPicture }), door: flat(keepWidget, keepText),

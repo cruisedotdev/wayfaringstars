@@ -8,5 +8,6 @@ import { DAYS } from './days.js';
 import { FORM } from './form.js';
 import { STRANGE } from './strange.js';
 import { EVENINGS } from './evenings.js';
+import { DECK } from './deck/index.js';
 
-export default { events: [...INTRO, ...ACT1, ...ACT2, ...ACT3, ...ACT4, ...DAYS, ...FORM, ...STRANGE, ...EVENINGS] };
+export default { events: [...INTRO, ...ACT1, ...ACT2, ...ACT3, ...ACT4, ...DAYS, ...FORM, ...STRANGE, ...EVENINGS, ...DECK] };

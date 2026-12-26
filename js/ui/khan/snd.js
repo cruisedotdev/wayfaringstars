@@ -215,6 +215,83 @@ const RECORDED = {
   puddle: { file: 'steps', v: 1, step: true, takes: [[0.1, 0.36], [0.56, 0.42], [1.08, 0.48], [1.66, 0.42], [2.18, 0.45], [2.73, 0.42], [3.25, 0.5]] },
   hoof: { file: 'steps', v: 0.8, step: true, takes: [[3.85, 0.2], [4.15, 0.2], [4.45, 0.2], [4.75, 0.2], [5.05, 0.2], [5.35, 0.2], [5.65, 0.2], [5.95, 0.2], [6.25, 0.2]] },
   rush: { file: 'steps', v: 1, takes: [[6.55, 10.7]], loop: [6.65, 17.15] },
+  // The seventeenth pass (docs/khan/HORROR17.md §5): the fifteen nights from the deck, one file for each night (deck_*.mp3).
+  // The drill's school bell is `firebell`, since `alarm` is the alarm clock up there.
+  // turf: a field of girls on the grass, always one corner ahead, and the rail they've just gone by.
+  pack: { file: 'deck_turf', v: 0.8, takes: [[0.1, 6.2]], loop: [0.2, 6.2] },
+  railrattle: { file: 'deck_turf', v: 0.8, takes: [[6.42, 1.14], [7.68, 1.35], [9.15, 1.38]] },
+  // tank: the pumps behind the wall, air going up a tank, something very big turning over (slow), and the way out.
+  pumproom: { file: 'deck_tank', v: 0.8, takes: [[0.1, 10.2]], loop: [0.2, 10.2] },
+  bubbles: { file: 'deck_tank', v: 0.8, takes: [[10.42, 10.2]], loop: [10.52, 20.52] },
+  deep: { file: 'deck_tank', v: 0.85, takes: [[20.74, 7.988], [28.848, 7.137], [36.105, 7.678]] },
+  turnstile: { file: 'deck_tank', v: 0.8, takes: [[43.903, 2.2]] },
+  // chairs: somebody sitting down, the chair creaking under them, and the loudspeaker coming on.
+  sit: { file: 'deck_chairs', v: 0.8, takes: [[0.1, 0.75], [0.97, 0.84], [1.93, 1.15], [3.2, 1.03]] },
+  woodcreak: { file: 'deck_chairs', v: 0.8, takes: [[4.35, 1.38], [5.85, 2.05], [8.02, 1]] },
+  paclick: { file: 'deck_chairs', v: 0.8, takes: [[9.14, 0.6]] },
+  // fest: a generator, the insects, a festival that's somewhere else (Asakusa's drums and flute), and what the stalls do.
+  generator: { file: 'deck_fest', v: 0.8, takes: [[0.1, 8.2]], loop: [0.2, 8.2] },
+  insects: { file: 'deck_fest', v: 0.8, takes: [[8.42, 11.2]], loop: [8.52, 19.52] },
+  matsuri: { file: 'deck_fest', v: 0.8, takes: [[19.74, 19.91]], loop: [19.84, 39.55] },
+  cork: { file: 'deck_fest', v: 0.8, takes: [[39.77, 0.465]] },
+  tin: { file: 'deck_fest', v: 0.8, takes: [[40.355, 1]] },
+  rings: { file: 'deck_fest', v: 0.8, takes: [[41.475, 0.72]] },
+  plop: { file: 'deck_fest', v: 0.8, takes: [[42.315, 0.9]] },
+  windbell: { file: 'deck_fest', v: 0.7, takes: [[43.335, 2.98]] },
+  // stairs: feet on a concrete stair, the handrail shaking, and a door a long way down.
+  stairwell: { file: 'deck_stairs', v: 0.8, step: true, takes: [[0.1, 0.615], [0.835, 0.595], [1.55, 0.665], [2.335, 0.615], [3.07, 0.595], [3.785, 0.565], [4.47, 0.545], [5.135, 0.665], [5.92, 0.565], [6.605, 0.665]] },
+  handrail: { file: 'deck_stairs', v: 0.8, takes: [[7.39, 2.07], [9.58, 2.42], [12.12, 1.62]] },
+  farslam: { file: 'deck_stairs', v: 0.8, takes: [[13.86, 3], [16.98, 3.35]] },
+  // drill: the school's bell (not `alarm`, which is her clock) and a door with a push bar.
+  firebell: { file: 'deck_drill', v: 0.8, takes: [[0.1, 5.2]], loop: [0.2, 5.2] },
+  firedoor: { file: 'deck_drill', v: 0.8, takes: [[5.42, 1.18], [6.72, 0.89]] },
+  // sea: rain indoors, the tide going out, water on the stairs, wet sand, the drain it's all going down, and the plug's chain.
+  rain: { file: 'deck_sea', v: 0.8, takes: [[0.1, 8.2]], loop: [0.2, 8.2] },
+  surf: { file: 'deck_sea', v: 0.8, takes: [[8.42, 19.2]], loop: [8.52, 27.52] },
+  runoff: { file: 'deck_sea', v: 0.8, takes: [[27.74, 8.2]], loop: [27.84, 35.84] },
+  sand: { file: 'deck_sea', v: 0.8, step: true, takes: [[36.06, 0.67], [36.85, 0.67], [37.64, 0.67], [38.43, 0.67], [39.22, 0.67], [40.01, 0.67], [40.8, 0.67], [41.59, 0.67]] },
+  drain: { file: 'deck_sea', v: 0.8, takes: [[42.38, 10.2]], loop: [42.48, 52.48] },
+  chain: { file: 'deck_sea', v: 0.8, takes: [[52.7, 3.681], [56.501, 2.4]] },
+  // story: a candle blown out, somebody turning over, three voices through a wall that don't say anything, and the boards.
+  blowout: { file: 'deck_story', v: 0.8, takes: [[0.1, 0.88], [1.1, 0.77], [1.99, 1.2]] },
+  turnover: { file: 'deck_story', v: 0.8, takes: [[3.31, 1.9], [5.33, 0.9], [6.35, 1], [7.47, 1.6]] },
+  murmur1: { file: 'deck_story', v: 0.8, takes: [[9.19, 11.2]], loop: [9.29, 20.29] },
+  murmur2: { file: 'deck_story', v: 0.8, takes: [[20.51, 11.2]], loop: [20.61, 31.61] },
+  murmur3: { file: 'deck_story', v: 0.8, takes: [[31.83, 10.2]], loop: [31.93, 41.93] },
+  boardcreak: { file: 'deck_story', v: 0.8, takes: [[42.15, 0.7], [42.97, 0.91], [44, 0.97], [45.09, 0.45]] },
+  // fair: knuckles on cardboard, a floor with nothing under it, tape coming off the roll, and a knock on something thin.
+  cardknock: { file: 'deck_fair', v: 0.8, takes: [[0.1, 0.27], [0.49, 0.27], [0.88, 0.27], [1.27, 0.27]] },
+  hollow: { file: 'deck_fair', v: 0.8, step: true, takes: [[1.66, 0.455], [2.235, 0.455], [2.81, 0.455], [3.385, 0.455], [3.96, 0.455], [4.535, 0.455], [5.11, 0.455], [5.685, 0.455]] },
+  tape: { file: 'deck_fair', v: 0.8, takes: [[6.26, 1.05], [7.43, 0.8]] },
+  flat: { file: 'deck_fair', v: 0.8, takes: [[8.35, 0.275], [8.745, 0.39]] },
+  // umbrella: one going up, one coming down, and a train going over.
+  umbopen: { file: 'deck_umbrella', v: 0.8, takes: [[0.1, 1.25]] },
+  umbshut: { file: 'deck_umbrella', v: 0.8, takes: [[1.47, 1.8]] },
+  overhead: { file: 'deck_umbrella', v: 0.8, takes: [[3.39, 14]] },
+  // exam: the clock on the wall, other people's pencils, a page, and the stamp.
+  clock: { file: 'deck_exam', v: 0.8, takes: [[0.1, 8.218]], loop: [0.2, 8.2176] },
+  pencils: { file: 'deck_exam', v: 0.8, takes: [[8.438, 10.2]], loop: [8.5376, 18.5376] },
+  pageturn: { file: 'deck_exam', v: 0.8, takes: [[18.758, 0.98], [19.858, 0.71], [20.688, 0.79]] },
+  stamp: { file: 'deck_exam', v: 0.8, takes: [[21.598, 0.58]] },
+  // ward: the ward at night, a chart picked up, the springs, and the trolley going by itself.
+  ward: { file: 'deck_ward', v: 0.8, takes: [[0.1, 12.2]], loop: [0.2, 12.2] },
+  clipboard: { file: 'deck_ward', v: 0.8, takes: [[12.42, 0.36], [12.9, 0.36]] },
+  bedspring: { file: 'deck_ward', v: 0.8, takes: [[13.38, 0.85], [14.35, 1.25], [15.72, 1.2]] },
+  trolley: { file: 'deck_ward', v: 0.8, takes: [[17.04, 9.2]], loop: [17.14, 26.14] },
+  // lullaby: somebody humming (a folk sort of tune of her own), something moving inside the wall, plaster coming loose.
+  humming: { file: 'deck_lullaby', v: 0.8, takes: [[0.1, 31.489]], loop: [0.2, 31.489] },
+  inwall: { file: 'deck_lullaby', v: 0.8, takes: [[31.709, 0.7], [32.529, 0.97], [33.619, 1.03], [34.769, 1.15]] },
+  plaster: { file: 'deck_lullaby', v: 0.8, takes: [[36.039, 1.1], [37.259, 0.7], [38.079, 1]] },
+  // hunt: a child's crayon, a note being unfolded, and a window that's just been opened.
+  crayon: { file: 'deck_hunt', v: 0.8, takes: [[0.1, 1.25], [1.47, 1.1], [2.69, 1.15]] },
+  unfold: { file: 'deck_hunt', v: 0.8, takes: [[3.96, 1.5], [5.58, 1.35], [7.05, 1.35]] },
+  windowopen: { file: 'deck_hunt', v: 0.8, takes: [[8.52, 1.45]] },
+  // wait: the number going up, her paper number, the sign flipping, the bell on the counter, the shutter.
+  chime2: { file: 'deck_wait', v: 0.8, takes: [[0.1, 3.6]] },
+  ticket: { file: 'deck_wait', v: 0.8, takes: [[3.82, 2.42]] },
+  flap: { file: 'deck_wait', v: 0.8, takes: [[6.36, 4.7]], loop: [6.46, 10.96] },
+  deskbell: { file: 'deck_wait', v: 0.8, takes: [[11.18, 2.4], [13.7, 2.4]] },
+  shutterup: { file: 'deck_wait', v: 0.8, takes: [[16.22, 4.65]] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {

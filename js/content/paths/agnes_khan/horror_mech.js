@@ -66,6 +66,7 @@ export function dice(game, what = '') {
   let s = hor(game).run >>> 0; for (const c of what) s = Math.imul(s ^ c.charCodeAt(0), 0x01000193) >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
+export const seedOf = (game, what) => Math.floor(dice(game, what)() * 0x7ffffffe) + 1;
 // Someone whose voice she'd know, for the ones who aren't real. `not`: leave these out.
 export function copyOf(game, not = []) {
   const s = game.state;

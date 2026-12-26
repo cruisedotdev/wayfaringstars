@@ -25,13 +25,33 @@ export const CARDS = {
   n4: N(4, 11, { after: ['n3'], need: ['n3'], read: true, warn: 'The girl on the tapes had Room 214 before you did.' }),
   n5: N(2, 10, { read: true, warn: 'One day you’ll wake up and there won’t be anybody here. It’s only for a day.' }),
   n6: N(4, 13, { after: ['n5'], day: ['late'], warn: 'You’re the only one in that race. Don’t look behind you.' }),
-  n7: N(4, 13, { after: ['n5'], read: true, warn: 'Don’t go and wash your face.' }),
+  n7: N(4, 13, { after: ['n5'], need: ['n5'], read: true, warn: 'Don’t go and wash your face.' }),
   n8: N(4, 13, { after: ['n5', 'n2', 'n3', 'n4'], warn: 'There’s a fourth tape. Don’t turn around while it’s on.' }),
-  n9: N(5, 11, { after: ['n5', 'n2', 'n3'], next: 'n10', read: true, warn: 'Your phone’s under the mattress.' }),
+  n9: N(5, 11, { after: ['n5', 'n2', 'n3'], need: ['n5'], next: 'n10', read: true, warn: 'Your phone’s under the mattress.' }),
   n11: N(6, 11, { warn: 'It’s only the corridor, but it’s a lot longer than it was. When you get to the hole, stay close to the wall.' }),
   n12: N(6, 13, { warn: 'You won’t be able to see anything in the snow. Stand still, and listen for the pump.' }),
   n13: N(7, 13, { after: ['n12'], warn: 'When you’re in the box, keep the lid shut until he’s gone.' }),
 };
+// Fifteen more (docs/khan/HORROR17.md §5; deck/). One that isn't in READY yet is never dealt.
+const MORE = {
+  turf: N(2, 12, { by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
+  fest: N(2, 13, { by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
+  chairs: N(4, 13, { by: 'darley', warn: 'When the music stops, sit down. It doesn’t matter which one.' }),
+  hunt: N(2, 12, { by: 'darley', warn: 'Look at the drawing, and then look at where you are.' }),
+  story: N(5, 13, { read: true, by: 'darley', warn: 'You have to finish the last story. Give it a good ending.' }),
+  tank: N(2, 13, { by: 'godolphin', warn: 'That tank isn’t empty.' }),
+  sea: N(2, 13, { by: 'godolphin', warn: 'It’s coming through the ceiling. Go upstairs and pull the plug.' }),
+  ward: N(5, 13, { by: 'godolphin', warn: 'Read what it says at the end of your bed.' }),
+  lullaby: N(2, 13, { by: 'godolphin', warn: 'When she stops humming, stand still.' }),
+  exam: N(5, 13, { read: true, by: 'byerley', warn: 'You can’t study for it. It’s all about you.' }),
+  drill: N(2, 13, { by: 'byerley', warn: 'There isn’t a fire. Follow the man on the signs anyway.' }),
+  wait: N(2, 13, { by: 'byerley', warn: 'Go around the corner. The counter’s a long way in.' }),
+  stairs: N(2, 13, { warn: 'Stand still on the stairs, and let them go past you.' }),
+  umbrella: N(2, 13, { warn: 'Yours is still wet.' }),
+  fair: N(2, 12, { warn: 'Knock on the walls. You can hear which ones are real.' }),
+};
+const READY = ['turf', 'fest', 'chairs', 'stairs'];
+for (const id of READY) CARDS[id] = MORE[id];
 export const DAYS = {
   d1: N(3, 9), d2: N(4, 12, { warn: 'Have a nice time on Sunday. Eat as much as you can.' }), form: N(5, 12, { after: ['n2', 'n3'], warn: 'The counselor’s real. Tell her the truth.' }),
   d4: N(5, 13, { warn: 'Somebody’s going to be in your seat on Wednesday.' }), bend: N(3, 12, { warn: 'If it gets too narrow, you can turn around.' }), milk: N(5, 13, { warn: 'The konbini’s two streets away. It’s the way home that takes so long.' }),
@@ -60,15 +80,16 @@ export function dealOut({ at, rand: r, mem = null, who = (id) => id, by = null }
   if (!by) { const l = shuffled(GODS.filter((g) => g !== last?.by), r); by = l.sort((a, b) => (mem?.by?.[a] || 0) - (mem?.by?.[b] || 0))[0]; }
   const rank = (list) => Object.keys(list).filter((id) => !list[id].by || list[id].by === by).map((id) => ({ id, k: r() + 1.2 * Math.min(3, seen(id)) + (had.has(id) ? 1 : 0) - (list[id].by ? 0.7 : 0) })).sort((a, b) => a.k - b.k).map((o) => o.id);
 
-  // Which of them: twelve nights, and one of those is the hallway. The first time, all three of the tapes are in it, because they're how you learn the rules.
+  // Which of them: twelve nights, and one of those is the hallway. The first time, all three of the tapes are in it, because they're how you learn the rules, and so is her own house, because of what's in the church.
   const size = (id) => (CARDS[id].next ? 2 : 1); const deps = (id) => [...CARDS[id].need.flatMap(deps), id];
   const choose = () => {
     const got = new Set(['n11']); let left = NIGHTS - 4; const take = (id) => { const l = deps(id).filter((x) => !got.has(x)); const c = l.reduce((a, x) => a + size(x), 0); if (!l.length || c > left) return; l.forEach((x) => got.add(x)); left -= c; };
-    if (!again) take('n3'); rank(CARDS).forEach(take); return left ? null : [...got];
+    if (!again) { take('n3'); take('n13'); } rank(CARDS).forEach(take); return left ? null : [...got];
   };
   // And in what order.
   const place = (ids) => {
-    const n = ['n1']; const left = new Set(ids); const fits = (id, s) => { const c = CARDS[id]; return s >= c.lo && s <= c.hi && !c.after.some((a) => left.has(a)) && !(c.read && s > 3 && isRead(n[s - 2]) && isRead(n[s - 3])); }; const isRead = (id) => !!CARDS[id]?.read || id === 'n10';
+    const hall = CARDS.n11.lo + Math.floor(r() * (CARDS.n11.hi - CARDS.n11.lo + 1)); // the hallway's as likely to be early as late
+    const n = ['n1']; const left = new Set(ids); const fits = (id, s) => { const c = CARDS[id]; return s >= c.lo && s <= c.hi && (id === 'n11' ? s === hall : s !== hall && !(c.next && s + 1 === hall)) && !c.after.some((a) => left.has(a)) && !(c.read && s > 3 && isRead(n[s - 2]) && isRead(n[s - 3])); }; const isRead = (id) => !!CARDS[id]?.read || id === 'n10';
     while (n.length < NIGHTS - 2) { const s = n.length + 1; const l = [...left].filter((id) => fits(id, s)); if (!l.length) return null; const now = l.filter((id) => CARDS[id].hi === s); const id = now.length ? now[0] : l[Math.floor(r() * l.length)]; left.delete(id); n.push(id); if (CARDS[id].next) n.push(CARDS[id].next); }
     return n.length === NIGHTS - 2 && !left.size ? [...n, 'n14', 'n15'] : null;
   };

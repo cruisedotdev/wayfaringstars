@@ -15,6 +15,7 @@ import { buildContent } from '../js/content/index.js';
 import { Game } from '../js/engine/game.js';
 import { runGame } from '../js/engine/flow.js';
 import { BotIO, mulberry } from './bot.mjs';
+import { CLASSIC, CARDS } from '../js/content/paths/agnes_khan/horror/deal.js';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'saves', 'khan');
 const content = buildContent();
@@ -117,6 +118,24 @@ const RUNS = [
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
       tweak: i === 13 ? (s) => { kept(s); s.kh.hor.given.push('flight'); s.bonds.flight.bond = Math.min(s.bonds.flight.bond, 20); } : i ? kept : horror,
     })),
+    // One for each of the nights that were added later. They're in the place of the seventh.
+    ...[
+      ['race-indoors', 'turf', 'darley', 'Straight to the race that goes indoors.'],
+      ['festival', 'fest', 'darley', 'Straight to the festival.'],
+      ['musical-chairs', 'chairs', 'darley', 'Straight to musical chairs.'],
+      ['treasure-hunt', 'hunt', 'darley', 'Straight to the treasure hunt.'],
+      ['ghost-stories', 'story', 'darley', 'Straight to the ghost stories.'],
+      ['aquarium', 'tank', 'godolphin', 'Straight to the aquarium.'],
+      ['sea-upstairs', 'sea', 'godolphin', 'Straight to the sea upstairs.'],
+      ['long-ward', 'ward', 'godolphin', 'Straight to the long ward.'],
+      ['humming', 'lullaby', 'godolphin', 'Straight to the humming.'],
+      ['exam', 'exam', 'byerley', 'Straight to the exam.'],
+      ['fire-drill', 'drill', 'byerley', 'Straight to the fire drill.'],
+      ['waiting-room', 'wait', 'byerley', 'Straight to the waiting room.'],
+      ['staircase', 'stairs', null, 'Straight to the staircase.'],
+      ['lost-and-found', 'umbrella', null, 'Straight to lost and found.'],
+      ['day-before-the-fair', 'fair', null, 'Straight to the day before the fair.'],
+    ].map((l, i) => [...l, 44 + i]).filter(([, id]) => CARDS[id]).map(([file, id, by, note, no]) => ({ file: `${no}-horror-${file}`, note, when: (s) => s.kh?.hor?.night === 6, tweak: (s) => { kept(s); s.kh.hor.deal = { ...CLASSIC, by, n: CLASSIC.n.map((x) => (x === 'n7' ? id : x)), x: {} }; (s.kh.hor.days ||= []).push('e7'); } })),
     { file: '34-horror-milk', note: 'Straight to the milk run: two streets to the konbini at three in the morning, buy a carton, and walk home. The way home’s different whenever you load it. There’s a van in the parking lot on about half of them.', when: (s) => s.kh?.hor?.night === 8,
       tweak: (s) => { kept(s); (s.kh.hor.days ||= []).push('d2'); } },
     { file: '35-horror-hallway', note: 'Straight to night 11, and the hallway. It’s different every time you load it: how long it is, what’s in it, how much goes wrong, and whether there’s a morning in the middle of it. Some of them have the long dark part with the lamp, so load it again if yours doesn’t. Let go of the mouse in there (Esc), and take it to the top right.', when: (s) => s.kh?.hor?.night === 10,

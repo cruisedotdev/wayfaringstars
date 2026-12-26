@@ -74,3 +74,7 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 41-horror-godolphin-run | L·MAR 2004 | The first night of Godolphin’s run. The nights are shuffled, and they’re different every time you load it. | oath caviar #21, Heresy 100, night 1 |
 | 42-horror-byerley-run | L·MAR 2004 | The first night of Byerley’s run. The nights are shuffled, and they’re different every time you load it. | oath caviar #21, Heresy 100, night 1 |
 | 43-horror-second-run | L·MAR 2004 | The first night, as if you’d played it before. The last time was Darley’s, and you let Flora in, and she wasn’t real. They bring that up, there are pages in your own handwriting under your pillow, and on the last night they try Flora first. | oath caviar #21, Heresy 100, night 1 |
+| 44-horror-race-indoors | E·MAR 2005 | Straight to the race that goes indoors. | oath caviar #10, Heresy 100, night 7 |
+| 45-horror-festival | E·MAR 2005 | Straight to the festival. | oath caviar #10, Heresy 100, night 7 |
+| 46-horror-musical-chairs | E·MAR 2005 | Straight to musical chairs. | oath caviar #10, Heresy 100, night 7 |
+| 56-horror-staircase | E·MAR 2005 | Straight to the staircase. | oath caviar #10, Heresy 100, night 7 |
