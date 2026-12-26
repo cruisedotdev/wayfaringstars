@@ -105,6 +105,8 @@ const RECORDED = {
   writing: { file: 'door', v: 0.6, takes: [[16.337, 1.7], [18.157, 1.7], [19.977, 1.7]] },
   creak: { file: 'door', v: 0.9, takes: [[21.797, 3.5]] },
   cart: { v: 0.75, takes: [[0, 15.5]] },
+  // What the goddesses say when there's a rule (rule.js), one word in each, made by tools/rule-voice.py.
+  rules: { v: 1, takes: [[0.3, 1.843], [2.443, 1.586], [4.33, 1.642], [6.271, 1.811], [8.382, 1.763], [10.445, 1.839], [12.584, 1.656], [14.54, 1.611], [16.451, 1.495], [18.246, 1.741], [20.287, 1.61], [22.197, 1.626], [24.123, 1.769], [26.192, 1.557]] },
   breath: { v: 0.9, takes: [[0, 16.5]] }, // a woman's, and calm: tape 3's, and hers under what she whispers
   // Indoors: a shoe on lino in a corridor, a shoe on tiles, a bare foot on boards, milk going into a bowl, and doors.
   // step: a foot that's come down already isn't played late, when the file's loaded.

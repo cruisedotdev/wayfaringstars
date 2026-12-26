@@ -101,7 +101,10 @@ export const honest = (game) => (hor(game).form || 0) >= 3;
 
 // What comes before night `n`, in order: a normal day or a strange place, and then the evening. The last normal
 // day needs a friend on the table.
-const BEFORE = { 4: ['d1'], 7: ['form'], 8: ['bend'], 9: ['d2', 'milk'], 11: ['late'], 12: ['d4'], 13: ['big'] };
+// A save from before race day was moved still has it before the eleventh.
+const BEFORE = { 4: ['d1'], 6: ['late'], 7: ['form'], 8: ['bend'], 9: ['d2', 'milk'], 11: ['late'], 12: ['d4'], 13: ['big'] };
+// How many of their rules she's broken on her walks (ui/khan/rule.js). On the last night the light starts that much further in.
+export const rulesBroken = (c, res) => { const H = hor(c.game); H.broke = Math.min(6, (H.broke || 0) + (res?.broke || 0)); };
 function before(H, n) {
   const had = H.days || (H.days = []);
   return [...(BEFORE[n] || []), (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !had.includes(id));
