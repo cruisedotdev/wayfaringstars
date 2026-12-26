@@ -1345,3 +1345,13 @@ body.calm .tape-crest.sag { animation: none; }
 .report-l.at { color: #fff; }
 .report-page.now .report-l { margin-bottom: 70px; }
 .report-page.now .report-l.wait { margin-top: -46px; }
+
+/* What she's here to do (khan/goal.js), and the loudspeakers (khan/pa.js). */
+.k3-goal { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(640px, calc(100% - 40px)); padding: 3px 14px 4px; background: #000; color: #e6e6e6; font-family: var(--pixel); font-size: 21px; text-align: center; pointer-events: none; z-index: 3; animation: k3in .5s; }
+.k3-goal[hidden] { display: none; }
+.k3-goal.flat { position: static; transform: none; margin: 0 0 10px; text-align: left; padding-left: 0; }
+.k3-pa { position: absolute; left: 0; right: 0; top: 64px; bottom: 120px; text-align: center; pointer-events: none; z-index: 3; }
+.k3-pa p { display: table; margin: 0 auto 8px; padding: 3px 12px 4px; background: #000; font-size: var(--story-fs); transition: opacity .35s; }
+.k3-pa p.gone { opacity: 0; }
+.k3-black .k3-goal, .k3-black .k3-pa { visibility: hidden; }
+@media (max-width: 700px) { .k3-goal { top: 52px; font-size: 18px; } }

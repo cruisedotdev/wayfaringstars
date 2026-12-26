@@ -16,8 +16,8 @@
 // Nothing here makes a sound, and there isn't any of it with less motion.
 import { still } from './shimmer.js';
 
-// How much of it there is, all together. 1 is how it was made, and 0 is none.
-export const MUCH = 1;
+// How much of it there is, all together. 1 is how it was made, and 0 is none. (OPTIONS, "3D camera sway".)
+const much = () => { const n = Number(document.body.dataset.sway ?? 1); return Number.isFinite(n) ? n : 1; };
 
 const TAU = Math.PI * 2; const clamp = (v, a, b) => Math.max(a, Math.min(b, v)); const wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }; const mix = (a, b, k) => a + (b - a) * k; const rnd = (a, b) => a + Math.random() * (b - a);
@@ -31,7 +31,7 @@ export const strideAt = (v) => clamp(0.42 + 0.2 * v, 0.5, 1.1);
 const spring = (hz, d) => { const w = TAU * hz; return { x: 0, v: 0, to: 0, step(h) { this.v += (w * w * (this.to - this.x) - 2 * d * w * this.v) * h; this.x += this.v * h; } }; };
 
 export function body(cam, C = null) {
-  const calm = () => still() || !MUCH; const eye = { ...cam }; const seed = Math.floor(Math.random() * 9000);
+  const MUCH = much(); const calm = () => still() || !MUCH; const eye = { ...cam }; const seed = Math.floor(Math.random() * 9000);
   const G = { phase: 0, foot: 0, speed: 0, side: 0, run: 0, soft: 0, slope: 0 }; let fresh = false;
   let t = rnd(0, 60); let yaw = cam.yaw; let pitch = cam.pitch; let on = 0; let run = 0; let own = null; let went = 0; let wentS = 0; let slope = 0; let soft = 0; let idle = 0; let quick = 0;
   // What the landing does, how she leans, and which leg she's standing on.

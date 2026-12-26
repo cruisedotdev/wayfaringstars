@@ -171,7 +171,7 @@ export function feet(cam, P, { speed = 1.5, sound = 'floor', v = 0.32, eye = 1.5
     const B = BODY.get(cam); const c = C.read(); spin += (c.turn * 1.7 - spin) * (1 - Math.exp(-dt * (c.turn ? 9 : 14))); if (Math.abs(spin) < 1e-3 && !c.turn) spin = 0; cam.yaw = wrap(cam.yaw + spin * dt);
     const q = Math.hypot(c.f, c.s) || 1; const go = c.f || c.s; const k = 1 - Math.exp(-dt * (go ? 6.6 : 9)); const push = calm ? 1 : 1 + 0.055 * Math.cos((phase - 0.12) * TAU); const sp = speed * (c.run ? 1.45 : 1) * (c.slow ?? 1) * push; vf += (c.f / q * sp * (c.f < 0 ? 0.86 : 1) - vf) * k; vs += (c.s / q * sp * 0.87 - vs) * k;
     const p = { x: cam.x + (Math.sin(cam.yaw) * vf + Math.cos(cam.yaw) * vs) * dt, z: cam.z + (-Math.cos(cam.yaw) * vf + Math.sin(cam.yaw) * vs) * dt };
-    unstick(p, P.walls, 0.24, P.bounds); const went = Math.hypot(p.x - cam.x, p.z - cam.z); cam.x = p.x; cam.z = p.z; const now = went / Math.max(dt, 1e-3); const run = clamp((now - 1.9) / 0.7, 0, 1) * (c.run ? 1 : 0);
+    unstick(p, P.walls, 0.24, P.bounds); const went = Math.min(Math.hypot(p.x - cam.x, p.z - cam.z), Math.hypot(vf, vs) * dt); /* a wall that pushes her out of a chair isn’t a step */ cam.x = p.x; cam.z = p.z; const now = went / Math.max(dt, 1e-3); const run = clamp((now - 1.9) / 0.7, 0, 1) * (c.run ? 1 : 0);
     phase += went / (strideAt(now) * len); if (phase >= 1) { phase = Math.min(phase - 1, 0.5); down(B, run); }
     // She's walked into something.
     bump -= dt; if (B && was > 1.1 && now < 0.35 && go && bump <= 0) { bump = 0.9; B.kick({ f: -0.16 * was, pitch: -0.12 * was, y: -0.02 * was, roll: (Math.random() - 0.5) * 0.1 }); } was += (now - was) * (1 - Math.exp(-dt * 20));

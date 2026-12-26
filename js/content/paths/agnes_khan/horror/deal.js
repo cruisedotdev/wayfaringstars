@@ -17,6 +17,7 @@ export const GOD = { darley: 'Darley', godolphin: 'Godolphin', byerley: 'Byerley
 
 // lo, hi   the first and the last night that it can be · after   these come first, if they're in it · need   it can't be in it without them
 // read     there's more to read than to walk through, so there are never three of them in a row · next   the night after it belongs to it
+// long     it takes seven minutes or more, and there are never more than LONG of those in a run
 // day      what comes before it on the same day · by   whose it is. Nobody else's run has it · warn   what the page in her own handwriting says
 const N = (lo, hi, o = {}) => ({ lo, hi, after: [], need: [], ...o });
 export const CARDS = {
@@ -34,21 +35,21 @@ export const CARDS = {
 };
 // Fifteen more (docs/khan/HORROR17.md §5; deck/).
 const MORE = {
-  turf: N(2, 12, { by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
-  fest: N(2, 13, { by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
+  turf: N(2, 12, { long: true, by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
+  fest: N(2, 13, { long: true, by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
   chairs: N(4, 13, { by: 'darley', warn: 'When the music stops, sit down. There’s always one left, and it’s the one that doesn’t creak.' }),
   hunt: N(2, 12, { by: 'darley', warn: 'Look at the drawing, and then look at where you are.' }),
   story: N(5, 13, { read: true, by: 'darley', warn: 'You have to finish the last story. Give it a good ending.' }),
-  tank: N(2, 13, { by: 'godolphin', warn: 'That tank isn’t empty.' }),
+  tank: N(2, 13, { long: true, by: 'godolphin', warn: 'That tank isn’t empty.' }),
   sea: N(2, 13, { by: 'godolphin', warn: 'It’s coming through the ceiling. Go upstairs and pull the plug.' }),
   ward: N(5, 13, { by: 'godolphin', warn: 'Read what it says at the end of your bed.' }),
   lullaby: N(2, 13, { by: 'godolphin', warn: 'When she stops humming, stand still.' }),
-  exam: N(5, 13, { after: ['n2', 'n3'], read: true, by: 'byerley', warn: 'You can’t study for it. It’s all about you.' }),
-  drill: N(2, 13, { by: 'byerley', warn: 'There isn’t a fire. Follow the man on the signs anyway.' }),
+  exam: N(5, 13, { long: true, after: ['n2', 'n3'], read: true, by: 'byerley', warn: 'You can’t study for it. It’s all about you.' }),
+  drill: N(2, 13, { long: true, by: 'byerley', warn: 'There isn’t a fire. Follow the man on the signs anyway.' }),
   wait: N(2, 13, { by: 'byerley', warn: 'Go around the corner. The counter’s a long way in.' }),
   stairs: N(2, 13, { warn: 'Stand still on the stairs, and let them go past you.' }),
-  umbrella: N(2, 13, { warn: 'Yours is still wet.' }),
-  fair: N(2, 12, { warn: 'Knock on the walls. You can hear which ones are real.' }),
+  umbrella: N(2, 13, { long: true, warn: 'Yours is still wet.' }),
+  fair: N(2, 12, { long: true, warn: 'Knock on the walls. You can hear which ones are real.' }),
 };
 Object.assign(CARDS, MORE);
 export const DAYS = {
@@ -57,7 +58,7 @@ export const DAYS = {
   big: N(5, 13, { winter: true, warn: 'The handles get higher. Keep going.' }),
 };
 const LAST = { n14: { warn: 'There’s somebody behind you in the church. You don’t have to turn around.' }, n15: { warn: 'Ask every one of them about all four of the rules. I didn’t.' } };
-const EACH = 5; // of the days and strange places, in one run
+const LONG = 4; const EACH = 5; // EACH: of the days and strange places, in one run
 const SOLO = ['n1', 'n10', 'n14', 'n15', 'late', 'd3']; // the ones that aren't in the two lists above
 export const ALL = [...SOLO, ...Object.keys(CARDS), ...Object.keys(DAYS)];
 export const warnOf = (id) => (CARDS[id] || DAYS[id] || LAST[id])?.warn || null;
@@ -82,7 +83,7 @@ export function dealOut({ at, rand: r, mem = null, who = (id) => id, by = null }
   // Which of them: twelve nights, and one of those is the hallway. The first time, all three of the tapes are in it, because they're how you learn the rules, and so is her own house, because of what's in the church.
   const size = (id) => (CARDS[id].next ? 2 : 1); const deps = (id) => [...CARDS[id].need.flatMap(deps), id];
   const choose = () => {
-    const got = new Set(['n11']); let left = NIGHTS - 4; const take = (id) => { const l = deps(id).filter((x) => !got.has(x)); const c = l.reduce((a, x) => a + size(x), 0); if (!l.length || c > left) return; l.forEach((x) => got.add(x)); left -= c; };
+    const got = new Set(['n11']); let left = NIGHTS - 4; const take = (id) => { const l = deps(id).filter((x) => !got.has(x)); const c = l.reduce((a, x) => a + size(x), 0); if (!l.length || c > left || [...got, ...l].filter((x) => CARDS[x]?.long).length > LONG) return; l.forEach((x) => got.add(x)); left -= c; };
     if (!again) { take('n3'); take('n13'); } rank(CARDS).forEach(take); return left ? null : [...got];
   };
   // And in what order.

@@ -4,13 +4,14 @@
 // The checks themselves live in js/disc/check.js (the editor runs them on discs too).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildContent } from '../js/content/index.js';
 import { checkWorld } from '../js/disc/check.js';
 
 const src = [];
 const walk = (dir) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) src.push(readFileSync(p, 'utf8')); } };
-walk(new URL('../js/content', import.meta.url).pathname);
-walk(new URL('../js/engine', import.meta.url).pathname);
+walk(fileURLToPath(new URL('../js/content', import.meta.url)));
+walk(fileURLToPath(new URL('../js/engine', import.meta.url)));
 
 const { errors, warnings, counts } = checkWorld(buildContent(), { source: src.join('\n') });
 console.log(`Checked ${counts.events} events, ${counts.cast} cast, ${counts.races} races, ${counts.paths} path(s).`);

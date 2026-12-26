@@ -107,6 +107,8 @@ const RECORDED = {
   cart: { v: 0.75, takes: [[0, 15.5]] },
   // What the goddesses say when there's a rule (rule.js), one word in each, made by tools/rule-voice.py.
   rules: { v: 1, takes: [[0.3, 1.843], [2.443, 1.586], [4.33, 1.642], [6.271, 1.811], [8.382, 1.763], [10.445, 1.839], [12.584, 1.656], [14.54, 1.611], [16.451, 1.495], [18.246, 1.741], [20.287, 1.61], [22.197, 1.626], [24.123, 1.769], [26.192, 1.557]] },
+  // The short orders over the loudspeakers (pa.js), made by tools/order-voice.py.
+  orders: { v: 0.9, takes: [[0.1, 1.938], [2.158, 2.459], [4.737, 2.045], [6.901, 1.804], [8.826, 1.752], [10.697, 1.572], [12.39, 1.65], [14.16, 2.066], [16.346, 2.234], [18.7, 2.062], [20.882, 1.807], [22.809, 2.454], [25.384, 1.858], [27.361, 2.152], [29.633, 2.315], [32.068, 2.079], [34.267, 1.725], [36.112, 2.079], [38.311, 2.255], [40.685, 1.776]] },
   breath: { v: 0.9, takes: [[0, 16.5]] }, // a woman's, and calm: tape 3's, and hers under what she whispers
   // Indoors: a shoe on lino in a corridor, a shoe on tiles, a bare foot on boards, milk going into a bowl, and doors.
   // step: a foot that's come down already isn't played late, when the file's loaded.
@@ -318,6 +320,26 @@ function chain(out, { v = 1, pan = 0, far = false }) {
 const fader = ({ ctx }, s, g) => (secs = 0.5) => { try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, secs / 4); s.stop(t + secs + 0.05); } catch { /* it's over already */ } };
 
 export const snd = {
+  // A night's own recordings, from its own file, so that they don't all have to be in this one: { name: { file, v, takes: [[from, long]], loop: [from, to], step } }
+  add(defs) { Object.assign(RECORDED, defs); },
+  // A recording that goes around, over a loudspeaker that's wearing out. set({ v, wear, rate, pan }): wear is 0 (as it was recorded) to 1 (hardly there: it's slow and
+  // crooked, it's squeezed through a small speaker, it stops dead and starts again somewhere else). It isn't any louder for it, v does that. With Gentler horror it stays under a half.
+  worn(name, { v = 0.5, wear = 0, rate = 1, pan = 0 } = {}) {
+    const none = { set() {}, stop() {} }; const out = sfx.out(); const R = RECORDED[name]; if (!out || !R) return none; const now = { v, wear, rate, pan }; let real = null; let off = false;
+    const start = () => {
+      if (off || !R.buf) return; const { ctx } = out; const [a, b] = R.loop || [R.takes[0][0], R.takes[0][0] + R.takes[0][1]]; const c = chain(out, { v: 0.0001, pan: now.pan }); const hi = ctx.createBiquadFilter(); hi.type = 'highpass'; const lo = ctx.createBiquadFilter(); lo.type = 'lowpass';
+      const bite = ctx.createWaveShaper(); bite.oversample = '2x'; const cut = ctx.createGain(); hi.connect(lo).connect(bite).connect(cut).connect(c.g); const wow = ctx.createOscillator(); const flut = ctx.createOscillator(); const [wg, fg] = [ctx.createGain(), ctx.createGain()]; wow.frequency.value = 0.55; flut.frequency.value = 6.3; wow.connect(wg); flut.connect(fg); wow.start(); flut.start();
+      let s = null; let at = a; let since = ctx.currentTime; let drive = -1; let timer = 0;
+      const from = (pos) => { if (s) { s.onended = null; try { s.stop(); } catch { /* it never started */ } } s = ctx.createBufferSource(); s.buffer = R.buf; s.loop = true; s.loopStart = a; s.loopEnd = b; s.playbackRate.value = now.rate; wg.disconnect(); fg.disconnect(); wg.connect(s.playbackRate); fg.connect(s.playbackRate); s.connect(hi); at = pos; since = ctx.currentTime; s.start(0, pos); };
+      const apply = (secs = 0.25) => { const w = Math.max(0, Math.min(gentle() ? 0.45 : 1, now.wear)); const t = ctx.currentTime; const to = (p, x) => p.setTargetAtTime(x, t, secs); to(c.g.gain, Math.max(0.0001, now.v * 0.4)); if (c.p) to(c.p.pan, Math.max(-1, Math.min(1, now.pan))); to(s.playbackRate, now.rate * (1 - 0.14 * w * w)); to(wg.gain, 0.055 * w ** 1.5); to(fg.gain, 0.012 * w); to(hi.frequency, 40 + 460 * w); to(lo.frequency, 12000 - 9800 * w ** 0.7);
+        const d = Math.round(w * 10); if (d !== drive) { drive = d; const k = 1 + 1.6 * d; const n = 513; const q = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; q[i] = Math.tanh(k * x) / Math.tanh(k) / (1 + 0.09 * d); } bite.curve = q; } };
+      // It drops out, and later on it doesn't come back where it was.
+      const slip = () => { if (off) return; const w = gentle() ? 0 : now.wear; timer = setTimeout(slip, 350 + Math.random() * (5200 - 4300 * w)); if (Math.random() > w * 0.9 || w < 0.2) return; const t = ctx.currentTime; const gap = 0.04 + Math.random() * 0.5 * w; cut.gain.cancelScheduledValues(t); cut.gain.setValueAtTime(0.0001, t); cut.gain.setValueAtTime(1, t + gap); if (w > 0.5 && Math.random() < w * 0.7) { const long = b - a; from(a + ((at - a + (t - since) - Math.random() * 1.6 + long * 2) % long)); apply(0.01); } };
+      from(a); apply(0.4); slip(); real = { apply, stop(secs) { clearTimeout(timer); const t = ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0.0001, t, Math.max(0.005, secs / 3)); for (const n of [s, wow, flut]) n.stop(t + secs + 0.1); } };
+    };
+    if (R.buf) start(); else load(name)?.then(start);
+    return { set(o) { if (off) return; Object.assign(now, o); real?.apply(); }, stop(secs = 0.6) { if (off) return; off = true; real?.stop(secs); } };
+  },
   play(name, opts = {}) {
     if (LOUD.has(name) && gentle()) return null;
     const out = sfx.out(); const R = RECORDED[name];

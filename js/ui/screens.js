@@ -319,6 +319,8 @@ export function settingsScreen(app) {
     h('div.setting', h('span', 'Reduce motion'), opt('calm', [[false, 'Off'], [true, 'On']])),
     h('div.setting', { 'data-key': 'gentle' }, h('span', 'Gentler horror'), opt('gentle', [[false, 'Off'], [true, 'On']])),
     h('div.setting', { 'data-key': 'light' }, h('span', '3D light and shadows'), opt('light', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])),
+    h('div.setting', { 'data-key': 'sway' }, h('span', '3D camera sway'), opt('sway', [[0, 'None'], [0.5, 'Half'], [1, 'Full']])),
+    h('div.setting', { 'data-key': 'hints' }, h('span', '3D objectives'), opt('hints', [['off', 'Off'], ['normal', 'Normal'], ['always', 'Always on']])),
     h('div.setting', h('span', 'Keep SKIP across scenes'), opt('skipSeen', [[false, 'No'], [true, 'Yes']])),
     h('div.setting', h('span', 'Sound'), opt('sfx', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
     h('div.setting', h('span', 'Music'), opt('music', [[0, 'Off'], [0.35, 'Low'], [0.7, 'Normal'], [1, 'High']])),
