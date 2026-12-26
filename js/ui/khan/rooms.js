@@ -1,9 +1,9 @@
-// The horror's 3D, indoors (Agnes Khan; docs/khan/HORROR3.md). walk.js is the snow, view.js has the keys and
+// The horror's 3D, indoors (Agnes Khan; docs/khan/HORROR3.md). outside_door.js is the snow, view.js has the keys and
 // the camera, places.js has the rooms.
 //
 //   boxWidget(io, spec)        in the box by the door, with your fingers in your ears → { found }
 //   inRoom(io, root, V, P, o)  getting up and walking around in one, with one thing at a time that she can do. The
-//                              last night has it as well (door.js)
+//                              last night has it as well (keep.js)
 //
 // Nothing in a room moves while she's in it. It's only different on another night, the way it would be if she'd
 // done it herself (`look`). Without WebGL each one hands over to spec.fallback(io, spec).

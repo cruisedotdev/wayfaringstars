@@ -1,10 +1,10 @@
 // Places that make no sense, on their own nights (docs/khan/HORROR7.md, HORROR8.md). Khan's the only one talking in them, in
 // whispers. Before the eighth night it's a bend that doesn't end (ui/khan/bend.js), and before the thirteenth it's a
 // corridor where every door's bigger than the last one (ui/khan/toobig.js). Before the ninth she goes out for milk
-// (ui/khan/milk.js), and before the eleventh she can't find her way out to the track (ui/khan/late.js). Both of those are only
+// (ui/khan/milk.js), and before the sixth she can't find her way out to the track (ui/khan/late.js). Both of those are only
 // ordinary things that go on for too long, and nobody says anything about it afterwards. The other three belong to nights of their
 // own: the log at the end of the tenth, the wrong doors in the eleventh (act2.js), and the canteen on Wednesday (days.js).
-import { hor } from '../horror_mech.js';
+import { hor, rulesBroken } from '../horror_mech.js';
 
 export const STRANGE = [
   {
@@ -34,23 +34,24 @@ export const STRANGE = [
       'There isn’t any milk left for the bowl.',
       'You can’t sleep, so you put your coat on over your pajamas, and you take five hundred yen out of the drawer.',
       'The konbini’s open all night. It’s only two streets away.',
-      { widget: 'milk', spec: { bot: () => null } },
+      { widget: 'milk', spec: { bot: (r) => ({ broke: r() < 0.4 ? 1 : 0, way: r() < 0.5 ? 'dark' : 'lit' }) }, done: (c, res) => { rulesBroken(c, res); return []; } },
       { fx: 'silence' },
       'You put the carton on the shelf, and you go to bed.',
     ],
   },
-  // It's white at the end of the tunnel, and then it's a race, and there's nothing the matter with it (ui/khan/double.js).
+  // It's white at the end of the tunnel, and then it's a race, and there's nothing the matter with it (ui/khan/double.js). The race that nobody else comes to
+  // is on the same night (act2.js). A save from before that was so has it before the eleventh, and by then there's more missing (lost).
   {
-    id: 'khan.hor.late', title: 'RACE DAY', sub: 'Tokyo Racecourse', card: true,
-    beats: () => [
-      { fx: 'horror', on: true }, { fx: 'lost', n: 10 }, { fx: 'tab' },
+    id: 'khan.hor.late', title: 'RACE DAY', sub: 'Under the stands', card: true,
+    beats: (ctx) => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: hor(ctx.game).night }, { fx: 'tab' },
       { fx: 'silence' },
       'You’re running today. You’ve got your silks on, and you’ve done your shoes up twice.',
       'Everybody else has gone out already. You only sat down for a minute.',
-      { widget: 'late', spec: { bot: () => null } },
+      { widget: 'late', spec: { bot: (r) => ({ broke: r() < 0.4 ? 1 : 0 }) }, done: (c, res) => { rulesBroken(c, res); return []; } },
       { fx: 'horror', on: false }, { fx: 'tab' },
       { widget: 'anyrace', spec: { bot: () => null } },
-      'You get changed, and you take the train home. Nobody said that you were late.',
+      'You get changed, and you take the train home with your silks in a plastic bag. Nobody said that you were late.',
     ],
   },
   {

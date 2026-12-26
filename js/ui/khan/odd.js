@@ -9,7 +9,6 @@
 //   sheets(G)       the drying room
 //   vast(G)         pillars, and no walls that she can see, and one door with a light over it
 //   chairs(G)       thirty of them, and they're all facing her whenever she looks
-//   pool(G)         a swimming pool with no water in it. The way out's at the bottom of the deep end
 //   rattle(G)       more doors than there's room for, and somebody's trying all of the handles
 //   lamps(G)        a long corridor, and only the lamp over her is on. After a while there's another one, behind her
 import { curtain } from './cloth.js';
@@ -18,10 +17,10 @@ import { mesh, person, chair } from './places.js';
 import { pair, boot, at as spot } from './models.js';
 import { basin, lever } from './fixtures.js';
 import { block } from './shape.js';
-import { rails, tubeLight, battenAt, bulbAt, hoodAt, toiletAt, rollAt, stallAt, postsAt, stallDoorAt, mirrorAt, roundLight, handrail, nosing, pinAt, ladderAt, drainAt } from './fittings.js';
+import { rails, tubeLight, battenAt, bulbAt, hoodAt, toiletAt, rollAt, stallAt, postsAt, stallDoorAt, mirrorAt, roundLight, handrail, nosing, pinAt } from './fittings.js';
 import { hall, leaf, lining, doorway, dormDoor, DW, DH } from './halls.js';
 import { snd } from './snd.js';
-import { gentle, ease, bearing, dist, panOf, hush } from './view.js';
+import { gentle, ease, bearing, panOf, hush } from './view.js';
 
 export const INDOORS = { amb: 0.022, fogK: 0.035, fogC: 0.03, fogS: 0.03, snow: 0 };
 // How far to one side something has to be before none of it's in the picture.
@@ -153,24 +152,6 @@ export function chairs(G, o = {}) {
   const S = { items: [...E0.leaves, G.mesh(m), ...all.map((q) => q.it)], ports: E0.ports, walls: [...E0.walls, side(-W - 0.1, 0, N), side(W + 0.1, 0, N), ...[-1, 1].map((s) => ({ x: s * 2.15, z: -4.4, hw: 1.1, hd: 2.75, ry: 0 }))], lights, env: { ...INDOORS }, sound: 'floor', hand: 0.15,
     // They've got their backs to her when she comes in. None of them moves while she can see it.
     fresh() { for (const q of all) { q.ry = Math.PI; put(q); } }, step(E) { const { cam } = E; if (cam.z > -1.6) return; for (const q of all) if (behind(E, q.x, q.z, 0.25)) { q.ry = Math.atan2(cam.x - q.x, cam.z - q.z); put(q); } } }; S.fresh(); return S;
-}
-
-export function pool(G) {
-  const m = mesh(); const [W, H, N, P, Z0, Z1, D0, D1] = [4.6, 3.4, -17, 3.3, -1.7, -3.4, -1.0, -2.35]; const items = []; const g = (z) => (z > Z0 ? 0 : z > Z1 ? D0 * (Z0 - z) / (Z0 - Z1) : D0 + (D1 - D0) * (Z1 - z) / (Z1 - N)); const walls = []; const q = (mat, a, b, c, d, o) => m.quad(mat, a, b, c, d, o);
-  across(m, -0.06, W, H, { w: DW, h: DH, mat: 'tile' }); doorway(m, 0, -0.06, Math.PI, { w: DW, h: DH }); lining(m); q('tile', [-W, 0, 0], [W, 0, 0], [W, 0, Z0], [-W, 0, Z0], { sh: 0.8 }); q('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.55 });
-  for (const s of [-1, 1]) { q('tile', [s * W, 0, 0], [s * W, 0, N], [s * W, 2, N], [s * W, 2, 0], { sh: 0.9 }); q('plaster', [s * W, 2, 0], [s * W, 2, N], [s * W, H, N], [s * W, H, 0], { sh: 0.75 }); q('tile', [s * P, 0, Z0], [s * W, 0, Z0], [s * W, 0, N], [s * P, 0, N], { sh: 0.8 }); q('tile', [s * P, D1 - 0.1, Z0], [s * P, D1 - 0.1, N], [s * P, 0, N], [s * P, 0, Z0], { sh: 1.0 }); { const n = 11; const l = (Z0 - N) / n; for (let i = 0; i < n; i++) block(m, 'gray', spot(s * (P + 0.06), 0, Z0 - (i + 0.5) * l), 0.24, 0.05, l - 0.007, { b: 0.02, r: 0.012, sh: 1.42 + 0.12 * Math.sin(i * 7 + s), skip: 'b' }); } for (const z of [-7.4, -13]) ladderAt(m, spot(s * (P - 0.06), 0, z, -s * Math.PI / 2)); }
-  const n = 6; for (let i = 0; i < n; i++) { const [a, b] = [Z0 + (Z1 - Z0) * i / n, Z0 + (Z1 - Z0) * (i + 1) / n]; const [y, y2] = [D0 * i / n, D0 * (i + 1) / n]; q('tile', [-P, y2, a], [P, y2, a], [P, y2, b], [-P, y2, b], { sh: 0.95 }); q('tile', [-P, y2, a], [P, y2, a], [P, y, a], [-P, y, a], { sh: 0.65 }); }
-  q('tile', [-P, D0, Z1], [P, D0, Z1], [P, D1, N], [-P, D1, N], { sh: 0.95 }); for (const x of [-1.65, 0, 1.65]) q('dark', [x - 0.09, D0 + 0.006, Z1 - 0.8], [x + 0.09, D0 + 0.006, Z1 - 0.8], [x + 0.09, D1 + 0.09, N + 0.9], [x - 0.09, D1 + 0.09, N + 0.9], { sh: 4 });
-  drainAt(m, spot(0.86, g(-15.4) + 0.001, -15.4, 0, -Math.atan((D0 - D1) / (Z1 - N))), 0.13);
-  // The end of it, with a door at the bottom.
-  across(m, N, P, H - D1, { w: DW, h: DH, mat: 'tile', y: D1 }); for (const s of [-1, 1]) q('tile', [s < 0 ? -W : P, 0, N], [s < 0 ? -P : W, 0, N], [s < 0 ? -P : W, H, N], [s < 0 ? -W : P, H, N], { sh: 0.85 }); const f = mesh(); doorway(f, 0, N, 0, { w: DW, h: DH }); items.push(G.mesh(f, { m: mat4.at(0, D1, 0) }));
-  const ports = { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH }, out: { x: 0, y: D1, z: N, ry: 0, w: DW, h: DH, door: { k: 0, open: false, secs: 1.1 } } }; items.push(leaf(G, ports.in, { x: 0, z: 0, ry: 0 }), leaf(G, ports.out, { x: 0, y: D1, z: N, ry: 0 }));
-  const lights = []; for (const [x, z, on] of [[-2, -3, 1], [2, -8.5, 0], [-2, -14, 1]]) { tube(m, x, H - 0.1, z, { on: !!on, axis: 'x' }); if (on) lights.push({ x, y: H - 0.3, z, i: 2.6, k: 0.24, long: 1.16, across: true }); } lights.push({ x: 2.4, y: 2, z: -6, i: 0.3, k: 0.09, fill: true, low: false }); items.push(G.mesh(m));
-  walls.push(side(-P - 0.1, Z0, N), side(P + 0.1, Z0, N), side(-W - 0.1, 0, Z0), side(W + 0.1, 0, Z0), ...[-1, 1].map((s) => ({ x: s * (P + W) / 2, z: Z0 - 0.02, hw: (W - P) / 2 + 0.05, hd: 0.08, ry: 0 })), ...jambs(-0.03, W, DW), ...jambs(N - 0.03, P + 0.1, DW)); let drip = 1;
-  // Somebody's up on the side, where she can see them once she's down in it.
-  const them = { x: 3.95, z: -10.4, it: person(G, { w: 0.56, h: 1.7 }) }; const S = { items, ports, walls, lights, env: { ...INDOORS, amb: 0.03, fogK: 0.028 }, people: [them], sound: 'tile', ground: (x, z) => g(z), hand: 0.12, fresh() { S.seen = 0; }, step(E, dt) {
-    drip -= dt; if (drip <= 0) { drip = 1.6 + Math.random() * 3; snd.play('drip', { v: 0.45, rate: 0.7 + Math.random() * 0.4, pan: Math.random() * 1.4 - 0.7, far: true }); }
-    if (!them.it.on) { hush(99); return; } hush(dist(E.cam, them.x, them.z), 9, 3); const out = behind(E, them.x, them.z, 0.1); if (!out && E.cam.z < -3) S.seen += dt; if (S.seen > 0.8 && out) them.it.on = false; } }; S.fresh(); return S;
 }
 
 export function lamps(G, { n = 10, gap = 4.6 } = {}) {

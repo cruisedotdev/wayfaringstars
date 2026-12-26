@@ -9,7 +9,7 @@ import { h, clear, btn, modalOpen } from '../dom.js';
 import { sfx } from '../sfx.js';
 import { drone } from './drone.js';
 import { snd } from './snd.js';
-import { reel, BULGE } from './walk.js';
+import { reel, BULGE } from './reel.js';
 import { shine, PLAIN } from './shine.js';
 import { knows } from './knows.js';
 import { outside } from './outside.js';

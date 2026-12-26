@@ -1,7 +1,7 @@
 // The horror, nights 5 to 11: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
 // comes back, the same as it's been for years, with something changed in it each night, until it doesn't
 // need her for it. Then it's only the corridor.
-import { hor, real } from '../horror_mech.js';
+import { hor, real, rulesBroken } from '../horror_mech.js';
 import { VOICE } from './voices.js';
 import { season, tape, night } from './act1.js';
 import { academy } from './hub.js';
@@ -27,7 +27,7 @@ const again = (res) => [
   { fx: 'silence' }, { fx: 'horror', on: false }, { fx: 'tab' },
   { widget: 'morning', spec: { turns: 1, bot: () => null } },
   { fx: 'horror', on: true }, { fx: 'wrong', n: 11 }, { fx: 'lost', n: 11 }, { fx: 'tab' }, { fx: 'silence' },
-  { widget: 'doors', spec: { ...res, bot: () => null }, done: (c, r) => { keep(c, r); return null; } },
+  { widget: 'doors', spec: { ...res, bot: () => null }, done: (c, r) => { keep(c, r); rulesBroken(c, r); return null; } },
 ];
 
 export const ACT2 = [
@@ -102,9 +102,9 @@ export const ACT2 = [
       return [
         ...night(6, 'They’re all in the gate'),
         { fx: 'hum', bed: 'empty', secs: 6 },
-        'You’ve been entered for something.',
-        'Your silks are on a hanger in the changing room, ironed, with a number 1 on them. There are seventeen other hangers, and there’s nothing on those.',
-        'You walk out to the paddock in the dark. They’ve cut the grass and put up the rails, and there are eighteen names on the board. You’re the only one who’s come.',
+        'You’ve been entered for another one.',
+        'You hung your silks up in the changing room when you got home, and they were still wet. Somebody’s washed them and ironed them, and there’s a number 1 on them. There are seventeen other hangers, and there’s nothing on those.',
+        'You walk out to the paddock in the dark. Your legs are still stiff from this afternoon. They’ve cut the grass and put up the rails, and there are eighteen names on the board. You’re the only one who’s come.',
         'You could go back to bed. You stand there and think about it, and then the speaker says your name, and your legs start walking. They’ve always been like that.',
         { widget: 'norace', spec: {
           name: 'Agnes Khan Memorial', meta: 'Turf 2400m · Night', runners: [null, ...[...names, ...FILL].slice(0, 17)],
@@ -359,7 +359,7 @@ export const ACT2 = [
       'You’re going to go and tell the caretaker that it’s snowing in your room. You’re quite angry about it. You’ve worked out what you’re going to say to him.',
       'You’ve got your hand on the door before you remember that he’s gone, too.',
       'You go out and look for him all the same. You don’t want to be in there with it.',
-      { widget: 'doors', spec: { bot: () => null }, done: (c, res) => { keep(c, res); return res?.part ? again(res) : null; } },
+      { widget: 'doors', spec: { bot: (r) => ({ broke: r() < 0.3 ? 1 : 0 }) }, done: (c, res) => { keep(c, res); rulesBroken(c, res); return res?.part ? again(res) : null; } },
       { fx: 'silence' },
       'You put your hand flat on the door. The wood’s warm.',
       'eejee: ..!',

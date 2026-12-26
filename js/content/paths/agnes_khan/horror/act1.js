@@ -22,7 +22,7 @@ export function home(ctx) {
 // Something's off on the way back on one of the first three nights (oddNight), and never in her own room.
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
-// Every question she gets right on a tape counts toward the last night (horror_mech.js asks).
+// Every question she gets right on a tape counts toward the last night (horror_mech.js, knows).
 export const tape = (ctx, H, no, title, pages, { look = {}, sees = {}, ...more } = {}) => ({
   widget: 'tapenight', spec: { no, title, pages, room: H.room, look, clock: [3, 10], sees: sees[H.room], odd: oddNight(ctx.game.state.seed, no), ...more, bot: (r) => ({ right: pages.filter((p) => p.q && r() < 0.75).length }) },
   done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },

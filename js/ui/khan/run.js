@@ -13,6 +13,7 @@ import { snd } from './snd.js';
 import { stage } from './nights.js';
 import { still } from './shimmer.js';
 import { mesh, person } from './places.js';
+import { rows } from './rows.js';
 import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, wrap, clamp, ease, loud } from './view.js';
 
 // ───────────────────────── the course ─────────────────────────
@@ -52,10 +53,12 @@ export function track(G) {
   }
   lights.push(...lamps);
   // The stand, along the outside of the home straight: steps of empty seats under a roof, all lit up.
-  const [zs, ze] = [LEN / 2 - 104, LEN / 2 - 136]; const x0 = RAD + HALF + 9; const len = 62; const zm = (zs + ze) / 2 + 8; const rows = 11;
+  const [zs, ze] = [LEN / 2 - 104, LEN / 2 - 136]; const x0 = RAD + HALF + 9; const len = 62; const zm = (zs + ze) / 2 + 8; const rows = 11; const [su, sd] = [mesh(), mesh()];
   m.box('stucco', x0 - 0.4, 0.75, zm, 0.3, 1.5, len, { sh: 1.1 });
   for (let i = 0; i < rows; i++) { const x = x0 + i * 0.95; const y = 1.1 + i * 0.52; m.quad('stucco', [x, y, zm + len / 2], [x + 0.95, y, zm + len / 2], [x + 0.95, y, zm - len / 2], [x, y, zm - len / 2], { sh: 0.75 }); m.quad('stucco', [x, y - 0.52, zm - len / 2], [x, y - 0.52, zm + len / 2], [x, y, zm + len / 2], [x, y, zm - len / 2], { sh: 0.95 });
-    for (let z = -len / 2 + 1; z < len / 2 - 1; z += 0.62) { if (Math.abs(((z + len / 2) % 12.4)) < 1.2) continue; m.box('white', x + 0.5, y + 0.42, zm + z, 0.05, 0.4, 0.46, { sh: 0.85, faces: 'wet' }); m.box('white', x + 0.3, y + 0.24, zm + z, 0.36, 0.04, 0.46, { sh: 1, faces: 'wt' }); } }
+    for (let z = -len / 2 + 1; z < len / 2 - 1; z += 0.62) { if (Math.abs(((z + len / 2) % 12.4)) < 1.2) continue; m.box('white', x + 0.5, y + 0.42, zm + z, 0.05, 0.4, 0.46, { sh: 0.85, faces: 'wet' }); su.box('white', x + 0.43, y + 0.42, zm + z, 0.04, 0.34, 0.44, { sh: 0.8, faces: 'wt' }); sd.box('white', x + 0.3, y + 0.24, zm + z, 0.36, 0.04, 0.46, { sh: 1, faces: 'wt' }); } }
+  const [up, down] = [G.mesh(su), G.mesh(sd)]; // the seats, folded up and folded down
+  items.push(up, down); down.on = false;
   const top = 1.1 + rows * 0.52; const xb = x0 + rows * 0.95; m.quad('stucco', [xb, 0, zm - len / 2], [xb, 0, zm + len / 2], [xb, top + 4.2, zm + len / 2], [xb, top + 4.2, zm - len / 2], { sh: 0.8 }); m.box('iron', (x0 + xb) / 2 - 1, top + 4.3, zm, xb - x0 + 4, 0.24, len + 2, { sh: 1.4, faces: 'nsewtb' });
   for (let k = 0; k <= 4; k++) { const z = zm - len / 2 + 0.6 + k * (len - 1.2) / 4; m.tube('iron', x0 + 2, (top + 4.3) / 2, z, 0.13, top + 4.3, { seg: 8, sh: 1.5 }); if (k < 4) m.box('glow', x0 + 3.5, top + 4.05, z + len / 8, 0.3, 0.1, 9, { faces: 'nsewb' }); }
   for (const o of [-17, 17]) lights.push({ x: x0 + 3, y: top + 2, z: zm + o, i: 11, k: 0.05, s: -1, long: 28, hood: -0.3, soft: 1.1 });
@@ -67,7 +70,7 @@ export function track(G) {
   const g = mesh(); const gate = START - 0.4; const stall = HALF * 2 / 18; for (let i = 0; i <= 18; i++) { const p = onTrack(gate, -HALF + i * stall); g.box('enamel', p.x, 1.25, p.z + 0.6, 0.07, 2.3, 2.3, { sh: 1.7, foot: 0.6 }); if (i < 18) { const c = onTrack(gate, -HALF + (i + 0.5) * stall); g.box('enamel', c.x, 2.5, c.z + 0.6, stall, 0.22, 2.3, { sh: 1.9, faces: 'nsewtb' }); } }
   items.push(G.mesh(m), G.mesh(g)); const doors = []; for (let i = 0; i < 18; i++) for (const s of [-1, 1]) { const d = mesh(); d.box('enamel', s * -stall / 4, 0, 0, stall / 2 - 0.03, 0.95, 0.05, { sh: 1.5 }); for (const y of [-0.36, 0, 0.36]) d.box('iron', s * -stall / 4, y, 0.035, stall / 2 - 0.05, 0.05, 0.03, { sh: 2.6 }); const c = onTrack(gate, -HALF + (i + (s < 0 ? 0 : 1)) * stall); doors.push({ it: G.mesh(d), x: c.x, z: c.z - 0.52, s }); }
   items.push(...doors.map((d) => d.it)); { const c = onTrack(gate, -HALF + 0.5 * stall); lights.unshift({ x: c.x, y: 1.75, z: c.z + 0.7, i: 0.3, k: 0.5, fill: true, low: false }); } // so that there's something to see of the sides of hers
-  return { items, lights, stall, ground: () => 0, env: { amb: 0.1, fogK: 0.011, fogC: 0.02, fogS: 0.0045, snow: 0, sky: true, curve: 0.8, lift: 0.85 },
+  return { items, lights, stall, seats: { up, down }, ground: () => 0, env: { amb: 0.1, fogK: 0.011, fogC: 0.02, fogS: 0.0045, snow: 0, sky: true, curve: 0.8, lift: 0.85 },
     // The front of the gate: 0 shut, 1 open.
     open(k) { for (const d of doors) d.it.m = matAt(d.x, 0.86, d.z, d.s * 1.75 * k); } };
 }
@@ -82,7 +85,7 @@ export function runWidget(io, spec) {
     const root = stage(io, 'k3w'); const V = open3d('A racecourse at night, with the lights on and nobody else on it.');
     if (!V) { resolve(instead()); return; }
     const { G } = V; const calm = still(); const P = track(G); const lane = -HALF + P.stall / 2; const from = onTrack(START - 1.1, lane);
-    const cam = { x: from.x, y: 1.5, z: from.z, yaw: 0, pitch: 0, roll: 0, fov: 1.15 }; const her = person(G, { w: 0.6, h: 1.72, on: false }); P.items.push(her);
+    const cam = { x: from.x, y: 1.5, z: from.z, yaw: 0, pitch: 0, roll: 0, fov: 1.15 }; const her = person(G, { w: 0.6, h: 1.72, on: false }); P.items.push(her); const stand = rows(G, { LEN, RAD, BEND, from: BACK + 8, onTrack }); P.items.push(...stand.items);
     const scene = { items: P.items, lights: P.lights.slice(0, 5), env: P.env, cam, hand: null }; const S = sayer(); const call = h('div.k3-call.pixel', { 'aria-live': 'polite' });
     let s = START - 1.1; let lat = lane; let head = 0; let v = 0; let t = 0; let off = false; let over = false; let busy = false; let foot = 0; let gone = 0; let back = 0; let turnTo = false;
     let looks = 0; let seen = 0; let looking = false; let since = 0; let gap = 34; let behind = false; let beside = false; let slowed = 0; let quiet = 0; let hers = 0; let play = null; let said = 0; let fast = 0; let alone = false; const once = {};
@@ -94,7 +97,7 @@ export function runWidget(io, spec) {
     document.addEventListener('keyup', up); window.addEventListener('blur', blur); V.onEnd(() => { document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); });
     const keys = keysLine(coarse() ? [['▲', 'run faster'], ['▼', 'slow down'], ['', 'Drag to look around']] : [['W', 'run faster'], ['S', 'slow down'], ['SPACE', 'look back'], ['mouse', 'look']]);
     root.append(V.box, call, S.el, keys, h('div.k3-btns', lookB, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } };
-    V.body.glance = false; snd.ready('hoof'); G.warm(scene); // she's only got one reason to look around P.open(0); drone.set('empty', 3);
+    V.body.glance = false; snd.ready('hoof'); G.warm(scene); P.open(0); drone.set('empty', 3); // she's only got one reason to look around
 
     // What the speaker says: a list for each part of the course, one line after the other.
     const lines = []; let nextLine = 0; const comm = (list) => { lines.push(...list); };
@@ -104,7 +107,7 @@ export function runWidget(io, spec) {
     const past = async () => { if (busy) return; busy = true; await sleep(2600); if (over || !V.alive) return; root.classList.add('k3-black'); await sleep(1200); finish({ met: alone }); };
 
     // She looked once too often, and there's nobody there. There isn't any sound, either, and she runs the rest of it like that.
-    const quit = () => { alone = true; her.on = behind = false; lines.length = 0; clear(call); call.classList.remove('on'); S.clear(); drone.cut(); snd.hush(0, 0.05); };
+    const quit = () => { alone = true; if (s < HOME + 40) { P.seats.up.on = false; P.seats.down.on = true; } her.on = behind = false; lines.length = 0; clear(call); call.classList.remove('on'); S.clear(); drone.cut(); snd.hush(0, 0.05); };
 
     // Whoever's behind her. Nobody sees them running.
     const follow = (dt, now) => {
@@ -136,7 +139,7 @@ export function runWidget(io, spec) {
         head = wrap(cam.yaw - w); if (c.turn) head += c.turn * dt * 2.6;
         if (back) { turnTo = true; head += (Math.PI * 0.985 * (head < 0 ? -1 : 1) - head) * (1 - Math.exp(-dt * 11)); } else if (turnTo) { head *= Math.exp(-dt * 10); if (Math.abs(head) < 0.03) { head = 0; turnTo = false; } }
         head = clamp(head, -3.12, 3.12); cam.yaw = wrap(w + dy + head);
-        const p = onTrack(s, lat); cam.x = p.x; cam.z = p.z; gone += v * dt; cam.y = 1.5; fast += ((v > 9 ? 1 : 0) - fast) * dt; cam.fov = 1.15 + (calm ? 0 : 0.07 * fast);
+        stand.step(s, head, looks); const p = onTrack(s, lat); cam.x = p.x; cam.z = p.z; gone += v * dt; cam.y = 1.5; fast += ((v > 9 ? 1 : 0) - fast) * dt; cam.fov = 1.15 + (calm ? 0 : 0.07 * fast);
         const run = clamp((v - 2) / 4, 0, 1); V.body.gait({ phase: Math.min(1, gone / 2.55), foot, speed: v, side: off ? c.s * 2.2 : 0, run });
         if (gone > 2.55 && v > 1) { gone = 0; foot ^= 1; V.body.fall({ foot, run }); snd.play('hoof', { v: 0.42, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
         // …and somebody else's.
@@ -153,6 +156,6 @@ export function runWidget(io, spec) {
       G.frame(scene, now);
     });
     setTimeout(() => keys.classList.add('gone'), 16000);
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, P, scene, her, race: true, look: (on) => { back = on ? 1 : 0; }, to: (q) => { cam.yaw = wrap(cam.yaw + onTrack(q).yaw - onTrack(s).yaw); s = q; }, get s() { return s; }, get gap() { return gap; }, get looks() { return looks; }, get beside() { return beside; }, get busy() { return busy; }, marks: { START, POST, TURN1, BACK, TURN2, HOME } };
+    if (window.WFS?.test) window.WFS.walk = { cam, C, V, P, scene, her, race: true, stand, look: (on) => { back = on ? 1 : 0; }, to: (q) => { cam.yaw = wrap(cam.yaw + onTrack(q).yaw - onTrack(s).yaw); s = q; }, get s() { return s; }, get gap() { return gap; }, get looks() { return looks; }, get beside() { return beside; }, get busy() { return busy; }, marks: { START, POST, TURN1, BACK, TURN2, HOME } };
   });
 }

@@ -103,13 +103,7 @@ export function virus(host, { at = [0.5, 0.45] } = {}) {
 
 // ───────────────────────── the scares ─────────────────────────
 // They go with the sound (snd.js, assets/horror/scream.mp3): each wave starts where the voice comes back.
-// `d` is how far away she is, for the 3D (walk.js, run.js). `zoom` is the same thing for a drawing.
-export const CHURCH = [
-  { at: 0, secs: 0.72, d: 1.55, zoom: 1.4 },
-  { at: 0.82, secs: 0.8, d: 1.05, zoom: 2.1 },
-  { at: 1.84, secs: 0.55, d: 0.7, zoom: 3.4 },
-  { at: 2.5, secs: 0.86, into: 'black' },
-];
+// `d` is how far away she is, for the 3D (run.js). `zoom` is the same thing for a drawing.
 export const TRACK = [
   { at: 0, secs: 0.5, d: 1.5, zoom: 1.7 },
   { at: 0.58, secs: 0.42, d: 0.86, zoom: 3 },

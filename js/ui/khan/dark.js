@@ -48,9 +48,3 @@ export function letGo() {
   const { classList } = document.body; document.querySelectorAll('.kd').forEach((x) => x.remove()); if (!classList.contains('kd-black')) return;
   classList.add('kd-back'); classList.remove('kd-black'); clearTimeout(back); back = setTimeout(() => classList.remove('kd-back'), 3200);
 }
-// Where a box in one of the 3D places is on the page: { x0, y0, x1, y1 }, from its corners.
-export function onPage(cam, cv, points) {
-  const r = cv.getBoundingClientRect(); const f = 1 / Math.tan(cam.fov / 2); const [sy, cy, sp, cp] = [Math.sin(cam.yaw), Math.cos(cam.yaw), Math.sin(cam.pitch), Math.cos(cam.pitch)]; const out = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-  for (const [x, y, z] of points) { const [dx, dy, dz] = [x - cam.x, y - cam.y, z - cam.z]; const ahead = dx * sy - dz * cy; const w = Math.max(0.05, ahead * cp + dy * sp); const px = r.left + r.width / 2 + (dx * cy + dz * sy) / w * f * r.height / 2; const py = r.top + r.height / 2 - (dy * cp - ahead * sp) / w * f * r.height / 2; out.x0 = Math.min(out.x0, px); out.x1 = Math.max(out.x1, px); out.y0 = Math.min(out.y0, py); out.y1 = Math.max(out.y1, py); }
-  return out;
-}

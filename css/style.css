@@ -1002,10 +1002,6 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .kh-thing.sel { background: var(--fg); color: var(--bg); }
 .kh-thing.sel span { color: var(--bg) !important; }
 .kh-w .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
-.kh-vil { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.kh-map { width: 100%; border: 1px solid var(--faint); display: block; }
-.kh-pad { display: grid; grid-template-columns: repeat(3, 84px); grid-template-areas: '. n .' 'w s e'; gap: 6px; justify-content: center; margin-top: 12px; }
-.kh-dir.n { grid-area: n; } .kh-dir.w { grid-area: w; } .kh-dir.e { grid-area: e; } .kh-dir.s { grid-area: s; }
 .kh-look { text-align: center; margin-top: 10px; }
 .kh-say { min-height: 96px; font-size: var(--story-fs); }
 .kh-say p { margin: 0 0 8px; }
@@ -1019,7 +1015,6 @@ body.khan-horror .story .ln.narr { letter-spacing: .01em; }
 .kh-clock { font-size: 40px; line-height: 1; text-align: right; color: var(--hi); }
 .kh-clock:empty { display: none; }
 .kh-ends { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-@media (max-width: 760px) { .kh-vil { grid-template-columns: 1fr; } }
 /* The tapes: a picture, a caption over it, and a line running out under a question. */
 .kh-w.tape { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; display: grid; place-items: center; overflow: hidden; container-type: size; }
 .tape-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -1145,7 +1140,7 @@ body[data-lost~="brand"] #topbar .brand { color: transparent; }
 body[data-lost~="next"] .adv { color: transparent; }
 body[data-lost~="next"] .adv::after { color: var(--dim); }
 
-/* the horror's 3D (js/ui/khan/walk.js, rooms.js): the village, the rooms, the corridor, the tapes' pictures */
+/* the horror's 3D (js/ui/khan/view.js): the village, the rooms, the corridor, the tapes' pictures */
 .kh-w.k3w { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .k3-view { position: absolute; inset: 0; overflow: hidden; background: #050505; }
 .k3-cv { display: block; image-rendering: pixelated; touch-action: none; cursor: crosshair; outline: none; }
@@ -1244,50 +1239,28 @@ body[data-lost~="next"] .adv::after { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .k3-photo, .k3-talk, .k3-talk.up { transition: none; } .k3-say p { animation: none; } }
 body.calm .k3-photo, body.calm .k3-talk, body.calm .k3-talk.up { transition: none; } body.calm .k3-say p { animation: none; }
 
-/* The last night: what goes under the door, and what comes back (js/ui/khan/door.js). */
-.kl { display: grid; gap: 9px; }
-.k3-talk:has(.kl) { width: min(1120px, 100%); max-height: 80%; padding: 12px 16px 14px; }
-.kl-floor { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--faint); background: repeating-linear-gradient(90deg, #161616 0 calc(16.6% - 1px), #060606 calc(16.6% - 1px) 16.6%); }
-.kl-one { padding: 6px 10px 10px; min-width: 0; }
-.kl-one + .kl-one { border-left: 1px dashed #3a3a3a; }
-.kl-name { font-family: var(--pixel); font-size: 18px; color: var(--dim); text-align: center; background: #0c0c0c; }
-.kl-one.now .kl-name { color: #fff; }
-.kl-one:not(.now) .kl-col { opacity: .55; }
-.kl-col { max-height: clamp(120px, 40vh - 90px, 320px); overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 2px; scrollbar-width: thin; }
-.kl-said { display: grid; gap: 4px; justify-items: start; }
-.kl-asked { font-family: var(--pixel); font-size: 17px; line-height: 1.1; color: #bdbdbd; }
-.kl-now { color: var(--hi); }
-.kl-answer { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.kl-strip { display: inline-block; font-family: var(--pixel); font-size: 19px; line-height: 1; letter-spacing: 1px; text-transform: uppercase; white-space: pre; color: #f2f2f2; background: #000; border: 1px solid #6e6e6e; border-radius: 2px; padding: 3px 7px 4px; transform: rotate(var(--r, 0deg)); text-shadow: 0 0 1px #fff; max-width: 100%; overflow: hidden; }
-.kl-paper { display: inline-block; font-family: 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; font-size: 29px; line-height: .95; color: #0b0b0b; background: #dcdcdc; padding: 7px 14px 9px; transform: rotate(var(--r, 0deg)); max-width: 100%; clip-path: polygon(0 3%, 22% 0, 47% 2%, 71% 0, 100% 3%, 99% 52%, 100% 97%, 76% 100%, 51% 98%, 27% 100%, 1% 96%, 0 48%); }
-.kl-paper.mine { font-size: 25px; padding: 5px 12px 6px; }
-.kl-print { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
-.kl-q { display: flex; flex-wrap: wrap; gap: 7px; }
-.kl-b { font-family: var(--pixel); font-size: 18px; padding: 3px 9px; letter-spacing: 1px; text-transform: uppercase; background: #000; border-radius: 2px; }
-.kl-b.hand { font-family: 'Reenie Beanie', 'Segoe Print', cursive; text-transform: none; letter-spacing: 0; font-size: 24px; line-height: 1; background: #dcdcdc; color: #111; border-color: #999; border-radius: 0; }
-.kl-b.hand:disabled { opacity: .4; }
-.kl-in { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.kl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 22px; border-top: 1px solid var(--faint); padding-top: 9px; }
-.k3-talk .kl-foot { position: sticky; bottom: -14px; padding-bottom: 14px; margin-bottom: -14px; background: #000; }
-.kl-foot .btn { padding-top: 3px; padding-bottom: 3px; }
-.kl-foot .kh-ends { margin-top: 0; }
-/* Over the picture: what to do next, what's in her hand, and what she's just picked up. */
-.kl-how { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100% - 230px)); font-family: var(--pixel); font-size: 21px; line-height: 1.15; text-align: center; text-wrap: balance; color: #fff; background: #000; border: 1px solid #8a8a8a; padding: 5px 14px 6px; z-index: 3; pointer-events: none; }
-.kl-how:empty, .kl-held:empty, .kl-read:empty { display: none; }
-.kl-held { position: absolute; left: 14px; bottom: 14px; display: grid; gap: 4px; justify-items: start; max-width: min(420px, 46%); z-index: 4; pointer-events: none; }
-.kl-held .dim { background: #000; padding: 0 6px; }
-.kl-read { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 40px)); display: flex; justify-content: center; z-index: 4; pointer-events: none; }
-.kl-read > div { display: grid; gap: 7px; justify-items: center; animation: klIn .3s ease-out; }
-.kl-read .kl-asked { background: #000; padding: 2px 9px; font-size: 20px; }
-.kl-read .kl-paper { font-size: 40px; padding: 14px 26px 18px; }
-.kl-read .kl-answer { align-items: center; } .kl-read .kl-strip { font-size: 27px; }
-.kl-how.in, .kl-held.in, .kl-read.in { position: static; transform: none; width: auto; max-width: none; } .kl-how.in { justify-self: center; } .kl-read.in .kl-paper { font-size: 33px; }
-.kl-here { min-height: 92px; display: grid; gap: 9px; align-content: start; }
-@keyframes klIn { from { opacity: 0; transform: translateY(26px); } }
-@media (max-width: 760px) { .kl-strip { font-size: 15px; padding: 2px 4px 3px; letter-spacing: 0; white-space: normal; } .kl-paper { font-size: 22px; padding: 5px 7px 6px; } .kl-paper.mine { font-size: 21px; } .kl-b { font-size: 16px; } .kl-one { padding: 4px 5px 8px; } .kl-col { max-height: 24vh; } .kl-how { top: 50px; max-width: calc(100% - 24px); font-size: 18px; } .kl-read .kl-paper { font-size: 31px; padding: 10px 16px 13px; } .kl-read .kl-strip { font-size: 21px; } }
-@media (pointer: coarse) { .kl-held:not(.in) { bottom: 206px; } }
-@media (prefers-reduced-motion: reduce) { .kl-read > div { animation: none; } }
-body.calm .kl-read > div { animation: none; }
+/* The last night (js/ui/khan/keep.js): what she can do where she's standing, and how far along it is. Then her room from above, for when there's no 3D. */
+.last-do { position: absolute; left: 50%; bottom: 172px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 9px; z-index: 4; max-width: calc(100% - 24px); }
+.last-b { position: relative; overflow: hidden; background: #000; color: #fff; border-color: #8a8a8a; font-size: 21px; padding: 7px 16px 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.last-b[hidden] { display: none; }
+.last-b:hover, .last-b:focus-visible { background: #000; color: #fff; border-color: #fff; }
+.last-b i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; mix-blend-mode: difference; pointer-events: none; }
+.last-b b { font-weight: normal; border: 1px solid currentColor; padding: 0 7px; margin-right: 11px; }
+.last-b.r { border-style: double; border-width: 3px; }
+.kh-w.last-text { max-width: 1040px; }
+.last-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; }
+.last-map { display: block; width: 232px; height: auto; image-rendering: pixelated; border: 1px solid var(--faint); }
+.last-log { min-height: 200px; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; font-size: var(--story-fs); }
+.last-log p { margin: 0; color: #8a8a8a; } .last-log p.new { color: #fff; }
+.last-list { margin-top: 16px; border-top: 1px solid var(--faint); }
+.last-row { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr); gap: 6px 18px; align-items: center; min-height: 52px; padding: 7px 0; border-bottom: 1px solid var(--faint); }
+.last-name { display: grid; gap: 1px; } .last-name b { font-weight: normal; color: #bdbdbd; } .last-name span { color: #8a8a8a; font-size: .88em; }
+.last-row:not(.open) { min-height: 0; padding: 4px 0; } .last-row:not(.open) .last-name { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; } .last-row:not(.open):has(.btn) { min-height: 52px; }
+.last-row.open .last-name b { color: #fff; } .last-row.open .last-name span { color: #d8d8d8; }
+.last-acts { display: flex; flex-wrap: wrap; gap: 7px; } .last-acts .btn { font-size: 17px; padding: 4px 10px 5px; }
+.last-text .kh-ends { align-items: center; }
+@media (max-width: 760px) { .last-top { grid-template-columns: minmax(0, 1fr); } .last-map { width: 190px; } .last-log { min-height: 110px; } .last-row { grid-template-columns: minmax(0, 1fr); } .last-b { font-size: 18px; } }
+@media (pointer: coarse) { .last-do { bottom: 260px; } .last-b { padding: 13px 20px 14px; } }
 
 /* In the box: a meter for how close she is to making a noise, and somewhere to press. */
 .kb-foot { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 4; width: min(420px, calc(100% - 28px)); }
@@ -1300,6 +1273,14 @@ body.calm .kl-read > div { animation: none; }
 .kb-dark { background: linear-gradient(#000 44%, #1b1b1b 46%, #262626 50%, #1b1b1b 54%, #000 56%); }
 .k3w:has(.kb-foot) .k3-say { bottom: 104px; }
 
+/* The village (js/ui/khan/outside_door.js, blizzard.js, lake.js): the names that she can write down, what's on her door in chalk, and where the pump is for who can't hear it. */
+.village-page { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: grid; gap: 7px; width: min(320px, calc(100% - 32px)); max-height: calc(100% - 130px); overflow-y: auto; padding: 14px; background: #000; border: 1px solid var(--faint); z-index: 6; }
+.village-page .btn { background: #000; text-align: left; } .village-page .btn:last-child { margin-top: 8px; color: var(--dim); }
+.k3-say p.village-chalk { background: none; color: #fff; font: 30px/1 var(--pixel); letter-spacing: .12em; text-shadow: 0 0 1px #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000; }
+.village-clank { position: absolute; top: 44%; transform: translateX(-50%); padding: 1px 9px 2px; background: #000; color: #e4e4e4; white-space: nowrap; pointer-events: none; z-index: 3; animation: villageClank 1.9s ease-out forwards; }
+@keyframes villageClank { 0% { opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+.village-still { margin: 0; color: var(--dim); font-size: 14px; }
+
 /* A window from some other program (js/ui/khan/horror.js notepad). */
 .kn-over { position: absolute; inset: 0; z-index: 58; display: flex; align-items: center; justify-content: center; background: #0008; }
 .kn-win { width: min(560px, calc(100% - 28px)); background: #fff; color: #000; border: 1px solid #5a5a5a; box-shadow: 0 10px 34px #000c; display: flex; flex-direction: column; font: 13px/1.3 'Segoe UI', Tahoma, 'Noto Sans', sans-serif; }
@@ -1309,6 +1290,11 @@ body.calm .kl-read > div { animation: none; }
 .kn-menu { display: flex; gap: 14px; padding: 3px 10px 4px; border-bottom: 1px solid #ddd; }
 .kn-text { white-space: pre-wrap; padding: 10px 12px 16px; min-height: 250px; max-height: 58vh; overflow: auto; font: 15px/1.45 Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; outline: none; user-select: text; -webkit-user-select: text; }
 
+/* The end of the last night (gone.js, homeward.js): who's reading, and the page going black afterward. */
+.gone-who { color: #9d9d9d; font-weight: normal; letter-spacing: .04em; margin-right: .3em; }
+.k3-say p.gone-l { color: #ececec; }
+.k3w.gone-out::after { transition: opacity 2.6s linear; }
+
 /* What each tape starts with. */
 .tape-crest { width: min(34vh, 300px); height: auto; display: block; -webkit-user-drag: none; }
 .tape-crest.sag { animation: crestSag 9s ease-in forwards; }
@@ -1317,3 +1303,19 @@ body.calm .kl-read > div { animation: none; }
 body.calm .tape-crest.sag { animation: none; }
 /* A name or a face that's been given away. */
 .kh-bar { background: #000; color: transparent; outline: 1px solid #757575; outline-offset: -1px; user-select: none; -webkit-user-select: none; }
+
+/* Night 14: the drawing of what's behind her, when there's no WebGL (js/ui/khan/left_night.js). */
+.left-over { position: absolute; inset: 0; background: #000; z-index: 61; overflow: hidden; }
+.k3w.left-on button, .k3w.left-on .k3-keys { visibility: hidden; }
+
+/* The report on the counselor's desk (js/ui/khan/report.js). The line that she's at is white. */
+.kh-w.report { max-width: 860px; }
+.report-sheet { position: relative; height: min(66vh, 680px); overflow-y: scroll; overflow-x: hidden; overflow-anchor: none; padding: 6px clamp(10px, 4%, 40px) 0; border: 1px solid var(--faint); outline-offset: 3px; scrollbar-color: var(--faint) #000; }
+.report-sheet:focus-visible { outline: 1px solid var(--dim); }
+.report-page { display: flow-root; }
+.report-h { font: 26px/1.1 var(--pixel); color: var(--hi); margin: 34px 0 12px; letter-spacing: .04em; }
+.report-page:first-child .report-h:first-child { margin-top: 10px; }
+.report-l { margin: 0 0 11px; line-height: 1.55; color: #a6a6a6; overflow-wrap: anywhere; }
+.report-l.at { color: #fff; }
+.report-page.now .report-l { margin-bottom: 70px; }
+.report-page.now .report-l.wait { margin-top: -46px; }

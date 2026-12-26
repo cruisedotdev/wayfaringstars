@@ -92,9 +92,9 @@ export function give(game, ids) {
     if (PEOPLE.includes(id)) game.bond(id).bond = Math.min(game.bond(id).bond, 20);
   }
 }
-// How many questions she gets at the door, for the three of them together: whoever's out there answers it. Having no
-// label maker costs one, and so does having hardly any strength left. Telling the counselor the truth is worth one.
-export const asks = (game) => { const H = hor(game); const w = weak(game); return Math.min(7, Math.max(w ? 2 : 3, 3 + Math.min(2, H.eye) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) - (H.given.includes('labels') ? 1 : 0) + (honest(game) ? 1 : 0) - (w ? 1 : 0))); };
+// What she's learned by the last night, from 0 to 5: people she's read right, the letter she answered, the questions on the tapes, and telling the counselor the truth.
+// It takes some of the light back that her broken rules let in, and from three up there's more to go by when somebody real knocks (horror/act4.js).
+export const knows = (game) => { const H = hor(game); return Math.min(2, H.eye || 0) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) + (honest(game) ? 1 : 0); };
 // She drinks the milk herself, asleep. Without it there isn't much left of her by the end.
 export const weak = (game) => { const M = hor(game).milk; return M.of >= 4 && M.n * 2 < M.of; };
 export const honest = (game) => (hor(game).form || 0) >= 3;

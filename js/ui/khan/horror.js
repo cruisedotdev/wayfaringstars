@@ -1,6 +1,6 @@
 // The horror's screens and tricks, all in one place (Agnes Khan; content/paths/agnes_khan/horror/): what a
 // scene's { fx } and { widget } beats do on its fifteen nights. The bigger ones have files of their own:
-// tape.js (the tapes), walk.js and rooms.js (everything in 3D), nights.js (one-night screens), wrong.js and
+// tape.js (the tapes), village_nights.js, left_night.js and rooms.js (everything in 3D), nights.js (one-night screens), wrong.js and
 // outside.js (the interface, and what's outside the page). The rules are in docs/khan/HORROR2.md §3.
 import { h, clear, win, btn, modalOpen, sleep } from '../dom.js';
 import { sfx } from '../sfx.js';
@@ -9,18 +9,20 @@ import { snd } from './snd.js';
 import { cue } from './cue.js';
 import { shimmer, still } from './shimmer.js';
 import { picture, photo, W as PW, H as PH } from './picture.js';
-import { virus, CHURCH } from './virus.js';
 import { runWidget } from './run.js';
 import { stage, keys, hubWidget, slotsWidget, raceWidget, mirrorWidget, letterWidget, prayWidget, replayWidget, titleWidget } from './nights.js';
 import { tapeWidget, voice } from './tape.js';
-import { walkWidget, pictureWidget, churchShot } from './walk.js';
+import { pumpWidget, pumpText, lakeWidget, lakeText } from './village_nights.js';
+import { leftWidget, leftText, leftBack, leftBackText, pictureWidget, churchShot } from './left_night.js';
 import { boxWidget } from './rooms.js';
 import { doorsWidget, doorsText } from './doors.js';
 import { tooBigWidget, tooBigText } from './toobig.js';
 import { lunchWidget, lunchText } from './lunch.js';
 import { bendWidget, bendText } from './bend.js';
 import { oldLogWidget } from './oldlog.js';
-import { doorWidget, doorText } from './door.js';
+import { keepWidget, keepText } from './keep.js';
+import { goneWidget, goneText } from './gone.js';
+import { homewardWidget, homewardText } from './homeward.js';
 import { ready3d, supported3d } from './view.js';
 import { loading } from './glass.js';
 import { letGo } from './dark.js';
@@ -34,7 +36,7 @@ import { milkWidget, milkText } from './milk.js';
 import { lateWidget, lateText } from './late.js';
 import { fetchText } from './fetch.js';
 import { tapeNightWidget } from './tapenight.js';
-import { rowWidget, rowText } from './row.js';
+import { reportWidget, noted } from './report.js';
 import { page } from './page.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
 import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
@@ -166,117 +168,7 @@ function quotaWidget(io, spec) {
   });
 }
 
-// ───────────────────────── the village ─────────────────────────
-const DIR = { n: [0, -1, 'North'], w: [-1, 0, 'West'], e: [1, 0, 'East'], s: [0, 1, 'South'] };
-const HINT = {
-  pump: ['Something’s clanking', 'an iron handle, going up and down'], house: ['There’s a light', 'a small one, low down'], church: ['You’re being pulled', 'by the sleeve'],
-};
-function villageWidget(io, spec) {
-  return new Promise((resolve) => {
-    const root = stage(io, 'village');
-    let [x, y] = spec.at;
-    const [gx, gy] = spec.goal;
-    const trail = [[x, y]];
-    const marks = new Map(spec.marks.map(([mx, my, t]) => [`${mx},${my}`, t]));
-    let busy = false;
-    let looks = 0;
-    let after = null; // since the picture: { n, quiet }
-    const map = h('canvas.kh-map', { role: 'img', 'aria-label': 'A dark map with your footprints on it.' });
-    map.width = spec.w * 48; map.height = spec.h * 48;
-    const text = h('div.kh-say', { 'aria-live': 'polite' });
-    const photo = h('div.kh-photo');
-    const dirs = Object.entries(DIR).map(([id, [, , label]]) => btn(label, () => go(id), { cls: `kh-dir ${id}`.replace(' ', '.') }));
-    const look = btn('TAKE A PICTURE', () => snap(), { cls: 'pixel' });
-
-    const draw = () => {
-      const g = map.getContext('2d');
-      g.fillStyle = '#000'; g.fillRect(0, 0, map.width, map.height);
-      const at = (a, b) => [a * 48 + 24, b * 48 + 24];
-      // Only where you've been.
-      const print = ([ax, ay], [bx, by], color, off2, r) => {
-        const [px, py] = at(ax, ay); const [qx, qy] = at(bx, by);
-        for (let k = 0; k < 5; k++) {
-          const t = k / 5; const side = k % 2 ? 1 : -1;
-          const nx = -(qy - py) / 48; const ny = (qx - px) / 48;
-          g.fillStyle = color; g.beginPath();
-          g.ellipse(px + (qx - px) * t + nx * (side * 3 + off2), py + (qy - py) * t + ny * (side * 3 + off2), r, r, 0, 0, 7); g.fill();
-        }
-      };
-      for (let i = 1; i < trail.length; i++) print(trail[i - 1], trail[i], '#8a8a8a', 0, 2.4);
-      // Somebody small, two steps behind you.
-      if (spec.follow) for (let i = 1; i < trail.length - 2; i++) print(trail[i - 1], trail[i], '#5c5c5c', 11, 1.5);
-      for (const [mx, my, seen] of [...marks].map(([k, t]) => [...k.split(',').map(Number), trail.some(([a, b]) => `${a},${b}` === k) && t])) {
-        if (!seen) continue;
-        const [px, py] = at(mx, my); g.strokeStyle = '#777'; g.strokeRect(px - 5.5, py - 5.5, 11, 11);
-      }
-      const [px, py] = at(x, y);
-      g.fillStyle = '#e8e8e8'; g.beginPath(); g.arc(px, py, 5, 0, 7); g.fill();
-    };
-    const where = () => {
-      const dx = gx - x; const dy = gy - y;
-      if (!dx && !dy) return `It’s right in front of you. ${spec.name}.`;
-      const way = [dy < 0 ? 'north' : dy > 0 ? 'south' : '', dx < 0 ? 'west' : dx > 0 ? 'east' : ''].filter(Boolean).join(' and ');
-      const [far, near] = HINT[spec.id];
-      return Math.abs(dx) + Math.abs(dy) <= 2 ? `${far}, very close, to the ${way}. It’s ${near}.` : `${far}, to the ${way}.`;
-    };
-    const say = (extra) => { clear(text); if (extra) text.append(h('p', extra)); if (!after) text.append(h('p.dim', where())); };
-    const go = (id) => {
-      if (busy) return;
-      clear(photo);
-      const [dx, dy] = DIR[id];
-      const nx = x + dx; const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= spec.w || ny >= spec.h) { say('A fence. You can’t get over it.'); return; }
-      x = nx; y = ny; trail.push([x, y]);
-      sfx.play('narr');
-      if (spec.close) drone.thump(Math.min(0.6, 0.15 + trail.length * 0.03));
-      draw();
-      say(marks.get(`${x},${y}`) || (spec.follow === 'child' && trail.length === 6 ? 'There are small footprints next to yours. They stop when you do.' : null));
-      if (after) roam();
-    };
-    // On the church night nobody pulls her back. After a while she isn't by herself.
-    const roam = () => {
-      after.n += 1;
-      if (after.n === 5 && !after.quiet) { after.quiet = true; drone.cut(); say('It’s gone quiet. You can’t hear your own feet.'); clear(photo); look.replaceWith(turn); }
-      if (after.n === 9) say('They want you to turn around.');
-      if (after.n > 14) end({ turned: false });
-    };
-    const end = (res) => { document.removeEventListener('keydown', onKey); clear(io.stage); resolve({ looks, ...res }); };
-    const turn = btn('TURN AROUND', async () => { if (busy) return; busy = true; turn.disabled = true; await behind(io); if (root.isConnected) end({ turned: true }); }, { cls: 'pixel' });
-    const snap = async () => {
-      if (busy) return;
-      busy = true; looks += 1; look.disabled = true;
-      const hit = x === gx && y === gy;
-      const p = picture(hit ? spec.id : 'snow');
-      clear(photo); photo.append(p.el);
-      clear(text); text.append(h('p.dim', 'You wait for it to come up.'));
-      sfx.play('select');
-      await p.develop(0, hit && spec.close ? 0.62 : 1, hit ? (spec.close ? 6000 : 5200) : 2200);
-      if (!root.isConnected) return;
-      if (!hit) { busy = false; look.disabled = false; say('It’s snow.'); return; }
-      await io.waitAdvance('CONTINUE', true);
-      if (spec.id !== 'church') { end({ inside: spec.id === 'house' }); return; }
-      after = { n: 0, quiet: false }; busy = false; look.disabled = true; clear(photo); clear(text); text.append(h('p', 'You put it inside your shirt.'), h('p.dim', 'Nobody’s pulling at you now.'));
-    };
-    const onKey = (e) => {
-      if (!root.isConnected) { document.removeEventListener('keydown', onKey); return; }
-      if (modalOpen() || busy) return;
-      const k = { ArrowUp: 'n', w: 'n', ArrowLeft: 'w', a: 'w', ArrowRight: 'e', d: 'e', ArrowDown: 's', s: 's' }[e.key];
-      if (k) { e.preventDefault(); go(k); }
-    };
-    document.addEventListener('keydown', onKey);
-    root.append(h('div.kh-vil', h('div', map, h('div.kh-pad', dirs), h('div.kh-look', look)), h('div', text, photo)));
-    draw(); say();
-  });
-}
-
-// Without WebGL: what's behind her is a drawing. The page hangs first.
-async function behind(io) {
-  const c = picture('behind', 'cover'); c.full(); const frame = document.getElementById('frame') || document.body; const show = async (ms) => { const el = h('div.kh-scare', { 'aria-hidden': 'true' }, c.el); frame.append(el); await sleep(ms); el.remove(); };
-  if (gentle()) { await show(2200); return; }
-  drone.cut(); document.body.classList.add('kw-hang'); const sick = still() ? null : virus(frame); snd.stuck(3); sick?.first(3); await sleep(3000); document.body.classList.remove('kw-hang');
-  snd.scream('church'); if (sick) await sick.spread(CHURCH, { source: c.el }); else await show(1700);
-}
-// …and the picture finishes coming up by itself.
+// Without WebGL: the picture finishes coming up by itself.
 async function drawnPicture(io, spec) {
   const root = stage(io, 'photo'); const p = picture(spec.fire ? 'burning' : 'church');
   root.append(h('div.kh-photo.big', p.el)); await p.develop(spec.fire ? 0.3 : 0.62, 1, gentle() ? 2500 : 5000);
@@ -303,6 +195,12 @@ const flat = (w, fallback, name) => async (io, spec) => {
 };
 export const HORROR_WIDGETS = {
   evening: flat(eveningWidget, eveningText), tape: tapeWidget, emptyhub: hubWidget, names: namesWidget, quota: quotaWidget, slots: slotsWidget, norace: flat(runWidget, raceWidget), mirror: mirrorWidget, letter: letterWidget,
-  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText, 'doors'), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText, 'milk'), late: flat(lateWidget, lateText, 'late'), tapenight: flat(tapeNightWidget, tapeNightText), row: flat(rowWidget, rowText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText, 'bend'), oldlog: oldLogWidget,
-  village: flat(walkWidget, villageWidget), picture: (io, spec) => pictureWidget(io, { ...spec, fallback: drawnPicture }), door: flat(doorWidget, doorText),
+  pray: prayWidget, replay: replayWidget, falsetitle: titleWidget, box: boxWidget, doors: flat(doorsWidget, doorsText, 'doors'), morning: morningWidget, anyrace: normalRace, milk: flat(milkWidget, milkText, 'milk'), late: flat(lateWidget, lateText, 'late'), tapenight: flat(tapeNightWidget, tapeNightText), toobig: flat(tooBigWidget, tooBigText), lunch: flat(lunchWidget, lunchText), bend: flat(bendWidget, bendText, 'bend'), oldlog: oldLogWidget,
+  pump: flat(pumpWidget, pumpText), lake: flat(lakeWidget, lakeText), picture: (io, spec) => pictureWidget(io, { ...spec, fallback: drawnPicture }), door: flat(keepWidget, keepText),
+  left: flat(leftWidget, async (io, spec) => { const given = await quotaWidget(io, spec); const res = await leftText(io); return res && { given, ...res }; }), leftback: flat(leftBack, leftBackText),
+  // The page is black before these two, and they stay black until there's something to see, so they haven't got the glass.
+  gone: (io, spec) => goneWidget(io, { ...spec, fallback: goneText }), homeward: (io, spec) => homewardWidget(io, { ...spec, fallback: homewardText }),
+  report: reportWidget,
 };
+// How long she's in some of them, and what they hand back. It's for the report.
+noted(HORROR_WIDGETS);

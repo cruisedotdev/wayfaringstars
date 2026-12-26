@@ -1,6 +1,6 @@
 // The pictures of the horror's village: small, black and white, and slow to come up. Each scene is a
 // brightness for every point; an ordered dither turns it into dots. photo() is the same thing for a picture she
-// took herself (walk.js), which arrives as a list of brightnesses.
+// took herself (left_night.js, village_nights.js), which arrives as a list of brightnesses.
 import { h } from '../dom.js';
 
 export const W = 176; export const H = 132;

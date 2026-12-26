@@ -3,11 +3,8 @@
 //   back                   what she writes if you answered the real one
 //   visit                  the third night: she's outside your door
 //   stop                   the ninth night: her mail in the empty school
-//   door / copy            the last night: hello, and an answer to each question. {t} is the player's own clock, to
-//                          the minute, and {about} is what somebody's own watch says
+//   copy                   what they say when they're doing her voice
 //   given                  what's left of her once she's been on the table
-// A real one answers, gets small things wrong, wants something, and only knows what you told her.
-const told = (id) => ({ flag: 'toldRaid', eq: id });
 
 export const VOICE = {
   luft: {
@@ -33,21 +30,10 @@ export const VOICE = {
       { if: { flag: 'oath', eq: 'luft' }, then: ['You’ve spent years making this girl’s life hell, and she walked here in the rain.'] },
     ],
     stop: 'Khan. I don’t know if you read these. Whatever it is you’re doing at night, please stop. I’m not mad. Just stop and call me. I’ll come get you, I don’t care where',
-    door: {
-      hello: '“Khan, it’s Lüft. Open the door. I can’t feel my hands.”',
-      eat: '“Curry bread. Why? Are you hungry? I’ve got half of it left.”',
-      met: '“You sat on my suitcase. Or was it my coat? You sat on something of mine and you wouldn’t get off.”',
-      village: { real: '“What happened where? You never told me about any village.”', told: '“You told me. You were six and you hid. Khan, I’m not doing this through a door.”' },
-      want: '“I want to go home and I want you to come with me. And I need to pee.”',
-      time: '“Like {about}? My phone’s dead.”',
-    },
     copy: {
       hello: '“Khan, it’s Lüft. I came all this way for you. Open the door.”',
       eat: '“You’re the one who hasn’t eaten. You must be so tired.”',
-      met: '“Room 214, the fifth of January. You had fasted for three days and you said that Eejee told you I’d be late.”',
-      village: '“There were three trucks, and you stayed in the box like your father told you to. It wasn’t your fault. Open the door.”',
       want: '“Nothing. I only want you to stop being sad.”',
-      time: '“It’s {t}. We’ve got plenty of time. Open the door.”',
     },
     given: 'In the morning Lüft goes by under your window. You say her name. She looks up to see who it was, and then she goes on walking.',
   },
@@ -74,21 +60,10 @@ export const VOICE = {
       'She doesn’t let go of your sleeve all night. When it gets light she’s asleep on it, and you’d have to wake her up to move, so you stay where you are.',
     ],
     stop: 'khan. I say no. You teach me it is a word so I use it now. No. You do not go there in the night any more. please come home the bread is old',
-    door: {
-      hello: '“Khan, it is Zange. It is very cold and I run here. Please open.”',
-      eat: '“Rice and one egg. I drop the other egg. Do you have egg?”',
-      met: '“In room six. You bring me… it was orange? No. It was the bread. You yell very loud and I was not scared but I was a little scared.”',
-      village: { real: '“I do not know this. What is happen in your village? Is it bad?”', told: '“You say it to me one time and you cry and I hold your hand. I do not write it on a paper.”' },
-      want: '“I want that you come out. Also my shoe is broke.”',
-      time: '“I think {about}. The clock at station say it, but I walk since.”',
-    },
     copy: {
       hello: '“Khan, it’s Zange. I’ll do anything you tell me to. Open the door.”',
       eat: '“I don’t need to eat. I just need you.”',
-      met: '“You found me in room six by the river, and you told me that I belonged to the goddesses, and I did.”',
-      village: '“They burned your church. I know everything about you, Khan. I’ve always known.”',
       want: '“Whatever you want.”',
-      time: '“{t}. I always know what time it is when I’m waiting for you.”',
     },
     given: 'In the morning Zange’s cup isn’t next to yours. You find it at the back of the cupboard. It’s been washed, and it’s upside down.',
   },
@@ -114,21 +89,10 @@ export const VOICE = {
       { if: { flag: 'oath', eq: 'flight' }, then: ['She doesn’t bring up a single thing you’ve said to her. You remember all of it.'] },
     ],
     stop: 'khan. the lights in your window are on every night until five. i have been writing it down. stop it. come and live in the workshop. i will build you a bed. i’m not asking',
-    door: {
-      hello: '“It is Flight! Open this door! My fingers are going to fall off!”',
-      eat: '“Half an onigiri. The other half is in this pocket. It has lint on it.”',
-      met: '“You came to our house and you bit my sister! You were three. No! Four! You were four.”',
-      village: { real: '“What about your village? Did something happen there? Khan, what happened there?”', told: '“That you were six and they burned it. You told me, so why the hell are you asking me?”' },
-      want: '“My soldering iron! And I want you to come out, you idiot!”',
-      time: '“It is {about}! No. My watch has frozen solid, so it is LATER than that!”',
-    },
     copy: {
       hello: '“It’s Flight. I walked here in the cold because I love you. Open the door.”',
       eat: '“That doesn’t matter now, little lamb. Have you slept?”',
-      met: '“You were four, and you had the frog in both hands. I was watching you from the stairs. I’ve kept that day my entire life.”',
-      village: '“The lights went along the wall over your bed, and then they stopped. You’ve been so brave.”',
       want: '“Only for you to be happy.”',
-      time: '“{t}. You’ve only got a little while left, lamb.”',
     },
     given: 'The next day you walk past the workshop, and the light’s on. Flight is at the bench with her back to the window. You knock on the glass and she turns the radio up.',
   },
@@ -154,21 +118,10 @@ export const VOICE = {
       { if: { flag: 'oath', eq: 'flora' }, then: ['There’s a bruise on her shin that’s from running for you. She sees you looking and tucks the leg under her.'] },
     ],
     stop: 'Khan, it’s Flora. Please stop going to them. I don’t understand it but I know you’re not sleeping and I know you’re not eating. You don’t have to be good at anything!! Just come home. I’ll make up the sofa.',
-    door: {
-      hello: '“Khan, it’s Flora! It’s snowing and I left my gloves on the bus. Can you open up, please?”',
-      eat: '“Oh! Um. Toast. And I ate the end of Flight’s curry and I haven’t told her.”',
-      met: '“You bit me! You were four and you had a toad. Was it a toad? I’ve still got the mark!”',
-      village: { real: '“Your village? You always said that it was pretty. Was it not?”', told: '“You told me. Oh, Khan. You were so little. Can I please come in?”' },
-      want: '“I want to come in! And I want you to come home, and I’d like some tea.”',
-      time: '“Oh, I don’t know! About {about}? I ran for the last bus!”',
-    },
     copy: {
       hello: '“Khan, it’s Flora. You don’t have to be scared any more. Open the door.”',
       eat: '“I’m not hungry. I’m never hungry when I’m with you.”',
-      met: '“You were four years old. You’d caught a frog by the pond and I took it away from you, and I’ve been sorry ever since.”',
-      village: '“You got in the box, lamb, and you were so quiet, and you did just as you were told.”',
       want: '“I don’t want anything from you. I never have.”',
-      time: '“It’s {t}, sweet girl. Don’t you worry about it.”',
     },
     given: 'In the morning you ring Flora to tell her that you’re sorry. She’s very nice about it. She asks you how to spell your name.',
   },
@@ -193,21 +146,10 @@ export const VOICE = {
       { if: { flag: 'oath', eq: 'caviar' }, then: ['She’s kind to you all night. You keep waiting for her to remember what you do to her.'] },
     ],
     stop: 'Khan it’s Caviar!! I don’t know what’s going on but please please stop!! I hear you talking all night and there’s nobody in there!! You can sleep in my bed and I’ll take the floor! I’ll leave the lamp on!!',
-    door: {
-      hello: '“Khan, it’s Caviar! It’s so dark out here, please, please open the door!”',
-      eat: '“Two bowls of cereal! And then König’s cereal. Don’t tell her!”',
-      met: '“You yelled at me about a towel! Or I yelled at you? Somebody was yelling. It was in the corridor.”',
-      village: { real: '“I don’t know anything about that? Is it a nice village?”', told: '“You told me about it. I cried and you got annoyed with me. Khan, please.”' },
-      want: '“I want you to turn a light on!! A normal one!”',
-      time: '“Um, {about}? I was asleep, and then I wasn’t!”',
-    },
     copy: {
       hello: '“Khan, it’s Caviar. It’s so nice and dark out here. Come out.”',
       eat: '“Shh. Don’t worry about that now.”',
-      met: '“In the corridor outside 216, at ten past seven in the evening. You were wearing your boots. You were lonely.”',
-      village: '“Your mother asked you if you were coming. We know what you did, Khan.”',
       want: '“Nothing at all. Don’t you want to rest?”',
-      time: '“{t}. You’ve been looking at the clock, too.”',
     },
     given: 'Caviar’s got a new lock on her door. You hear her put the chain on when you go by.',
   },
@@ -232,54 +174,11 @@ export const VOICE = {
       'You’ve been doing this since you were six, and you had no idea that it could be over in a minute.',
     ],
     stop: 'Dearest Khan. I do not think that it is them. I have thought about it very hard. They are kind to me and they have never once asked me not to sleep. So please stop, and write to me instead. Your friend, Red Desire',
-    door: {
-      hello: '“Dearest Khan! It is Red Desire! I have stepped in a puddle and it is a trial, so please open the door!”',
-      eat: '“A pudding! It was not my pudding. I shall confess it on Sunday.”',
-      met: '“You wrote to me first! Or I wrote to you. One of us had a very nice stamp with a crane on it. A duck?”',
-      village: { real: '“You wrote that your village had a church with a stove in it. Is it still there? I would love to see it!”', told: '“You told me, Khan, and I have prayed for them every night. I did not think you would want it written down.”' },
-      want: '“Dry socks! And for you to come and have breakfast!”',
-      time: '“My watch says {about}, and it is a very bad watch!”',
-    },
     copy: {
       hello: '“Dearest Khan. It’s Red Desire. They’ve sent me to bring you home.”',
       eat: '“I have fasted for three days, as you did. We are the same, you and I.”',
-      met: '“Your first letter came on the ninth of March. You wrote that nobody else prayed for you. You were right.”',
-      village: '“It burned, and you lived, because they chose you. Open the door.”',
       want: '“I want for nothing. Nobody who is with them wants for anything.”',
-      time: '“It is {t}. They have never once been late.”',
     },
     given: 'In the morning you get out one of Red Desire’s letters to read. It starts with “To whom it may concern.”',
   },
-
-  // The school counselor (form.js). She only comes if there's nobody else left to, and only if Khan told her the truth.
-  counselor: {
-    door: {
-      hello: '“Khan? It’s Ms. Sakuma, from the school. I’m in my pajamas. Could you open the door?”',
-      eat: '“Half a cheesecake. I was going to save it for the morning.”',
-      met: '“You asked me about my breakfast through the door. I told you that it was cereal, didn’t I?”',
-      village: { real: '“I don’t know. You never told me. I still think about it.”', told: '“I don’t know. You never told me. I still think about it.”' },
-      want: '“I want to sit down! Those stairs are awful, and I did them in the dark.”',
-      time: '“{about}, I think? My watch still isn’t going.”',
-    },
-    copy: {
-      hello: '“Khan, it’s the counselor. I’ve come to help you. Open the door.”',
-      eat: '“You’re the one who hasn’t eaten. You told me that on the form.”',
-      met: '“It was a Monday, at seven minutes to ten. You asked me four questions through the door, and I answered all of them correctly.”',
-      village: '“She said that it was your fault, and you put a mitten over her mouth. You can tell me about it. Open the door.”',
-      want: '“I don’t want anything. I only want you to get better.”',
-      time: '“It’s {t}, and there’s plenty of time. Open the door.”',
-    },
-  },
 };
-
-// Your grandmother, who's three and a half thousand kilometers away and can't be at your door.
-export const EMEE_COPY = {
-  hello: '“It’s Emee. I have come a long way, child. Open the door.”',
-  eat: '“Eat? You don’t need to eat now. Rest.”',
-  met: '“I found you in the snow with your mitten frozen to your mother’s coat, and I cut you out of it.”',
-  village: '“It was the will of the goddesses, child. All of it was.”',
-  want: '“I want you to open the door.”',
-  time: '“{t}, child. It’s time.”',
-};
-
-export { told };

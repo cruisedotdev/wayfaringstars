@@ -1,5 +1,5 @@
 // Being inside one of the horror's 3D places: the canvas, the keys and the mouse, the lines over the picture,
-// and not walking through walls. walk.js (the snow) and rooms.js (everything indoors) are built on it.
+// and not walking through walls. blizzard.js, lake.js and left.js (the snow) and rooms.js (everything indoors) are built on it.
 //
 //   open3d(label) → V        V.G (gl.js), V.box, V.loop(fn), V.onEnd(fn), V.close()
 //   controls(V, cam, o) → C  C.f, C.s, C.turn, C.run every frame, C.walk and C.look to switch them off

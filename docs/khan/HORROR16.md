@@ -48,3 +48,52 @@ Not picked, or turned down: a shorter hallway, a lamp to walk toward, every run 
 - She lets the wrong one in, or there isn't any floor left: the wall goes, and there's the light. They read everything back. Psychosis.
 - She lets in somebody real: the two of them walk out through the same hallway with its lamps on. It's 40 meters and eleven doors. Clairvoyance.
 - She holds out until morning and doesn't open it for anybody: Offerance.
+
+## 3. What's built (December 25)
+Everything here is Claude's own call where §1 doesn't say it.
+
+**Rules** (`rule.js`). Each of the five is used once: race day DON'T RUN, the milk run DON'T LOOK BACK, the hallway KEEP TO THE LIGHT, night 12 and night 13 one each in the village. Broken rules are counted in `H.broke`.
+
+**Race day, before night 6** (`late.js`, `split.js`, `archive.js`)
+- The dark way is 22 m and the lit one is about 42 m, and they come out at the same door. There's somebody between the shelves in the dark.
+- DON'T RUN is in a 35 m tunnel with a door sliding shut at the end of it.
+- The archive has a drawer with up to six real pictures of this walk in it, taken from 2.5 m behind her. The last one is of the drawer.
+- The ordinary race afterwards is one that's really on at the date that she's at (`double.js`).
+
+**The race on night 6** (`run.js`, `rows.js`). There's a stand along the outside of the course behind her: 13 rows the first time she looks back, then 50, then 165. The last time all the seats are folded down. It only ever changes while she's looking ahead.
+
+**The report** (`report.js` in ui and in content). It's on the counselor's desk after the form. It starts like a school's, and in the end it writes down how she's reading it. It only uses what's in the save, where she's scrolled to, and the time.
+
+**The milk run** (`behind.js`, `fork.js`). The konbini comes after her when she's told not to look back. If she looks, she's in it again, without the milk. The alley's the dark way.
+
+**The hallway** (`shaft.js`, `pool.js`, `ways.js`). All four are in every run, once: the pool, the way that splits, the canteen with the rule, and the shaft. The old pool, the T and the grandstand aren't in new routes any more.
+
+**Nights 12 and 13** (`outside_door.js`, `blizzard.js`, `lake.js`, `given.js`, `village_nights.js`)
+- One walk from bed to bed. She picks up what she's giving, opens her door, and there's snow where the corridor should be. The door shuts behind her and stands there by itself. Afterwards it's open, and she walks back in.
+- To give a person, she writes the name on a page out of her notebook and carries the page.
+- Night 12 is 4 minutes. The pump clanks, and she can only place it when she stands still. DON'T STOP comes while the rectangles walk past her. The hollow where it isn't snowing isn't explained by anybody.
+- Night 13 is 5 to 7 minutes, depending on how often she's found in the box. What's under the ice is 78 m long, and she only ever sees parts of it.
+
+**Night 14** (`left.js`, `coats.js`, `edge.js`, `left_night.js`). Everybody's just left, and the closer she gets to the church, the shorter ago it was. In the scare the black rectangle is only at the edge on the side she turns to. Then every coat's on fire, and the picture is torn off to that side.
+
+**The last night** (`tide.js`, `keep.js`, `bundles.js`). It's 5 minutes and 12 seconds until morning. Three knocks come. The real one has two signs out of three (feet in the light, tired and uneven, steps), and one of the others always has one of them.
+- What she's learned counts here (`knows` in `horror_mech.js`): people she's read right, the letter, the questions on the tapes, and the form. It takes back some of what her broken rules cost, and from three up the real one has all three signs.
+- Nobody can be asked anything, although rule one on the tapes says to. They tell her why: they're too loud. The second rule, that a real person gets small things wrong, is what's left to go by.
+
+**The endings** (`gone.js`, `homeward.js`, `walkout.js`). The light, with everything read back to her out of this save. The ordinary hallway, 40 m and eleven doors, with lines for each of the seven people who could've come. Or it gets light, and it's only morning.
+- There are four ways into Psychosis, and all of them get the whole of it: the wrong one let in, no floor left, a friend sent away, and the door shut on her hand (that one used to be over after four lines).
+
+**Taken out**: the old village walk (`walk.js`, `row.js`, the village in `places.js`), the old last night (`door.js` in ui). The moving pictures on the tapes are in `reel.js` now.
+
+## 4. What was checked, and what wasn't
+Everything was checked in Firefox on Soup's own laptop (the Acer with the Ryzen 3), with its real graphics chip. HORROR15.md §3 says that a real Ryzen 3 wasn't checked, and that was wrong.
+- Every night opened out of the story with what the story gives it: normal, with gentler horror, without WebGL, with reduced motion, and on Low. Not every night in every one of those, but every new part in each.
+- Saves from before all of this (nights 6, 9, 11, 13, 14 and 15).
+- 24 playthroughs of the story by the bot, with all three endings.
+- Whole milk runs and whole hallways walked by a script, nights 12 and 13 walked at normal speed, the rooms under the grandstand searched for holes and for walls that let her through.
+- How smooth it is, in full HD: the middle frame takes 17 ms everywhere (60 pictures a second). Right after a place opens, up to one frame in twenty takes about 80 ms, in the hallway and on night 14. The hallway takes 3 to 7 seconds to open. Both were like that before.
+
+Not checked:
+- Any sound, by ear. The ones that matter most: the goddesses' voice on the rules, the feet running past, the pump in the storm, the church.
+- Whether any of it's scary.
+- In a test that runs into everything many times as fast as a player, she sometimes gets outside of the walls on the milk run, and is put back. That happened in the old version, too, and nobody's found out why yet.

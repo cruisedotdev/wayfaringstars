@@ -8,7 +8,7 @@
 import { hubModel, performAction, placeBet, freeAction } from '../../engine/actions.js';
 import { eveningModel, performEvening } from '../../engine/evening.js';
 import { runRace, skipTurn } from '../../engine/flow.js';
-import { racesThisTurn } from '../../engine/races.js';
+import { racesThisTurn, homeCircuit } from '../../engine/races.js';
 import { rollMorning } from '../../engine/life.js';
 import { clear } from '../dom.js';
 import { snd } from './snd.js';
@@ -39,12 +39,16 @@ export function morningWidget(io, { turns = 1 } = {}) {
 
 export function normalRace(io) {
   return withCopy(io, (g) => {
-    const { state: s } = g; s.time.year = 2005; s.time.turn = 16; s.time.phase = 'post'; s.career.status = 'solo'; s.career.debuted = true; s.career.entries = []; s.m.money = Math.max(s.m.money, 9e6); s.m.renown = Math.max(s.m.renown, 60000); s.ranRaceId = null;
+    const { state: s } = g; s.time.phase = 'post'; s.career.status = 'solo'; s.career.debuted = true; s.career.entries = []; s.m.money = Math.max(s.m.money, 9e6); s.m.renown = Math.max(s.m.renown, 60000); s.ranRaceId = null;
     // Nobody that she knows is in it.
     for (const [id, n] of Object.entries(s.world.npcs)) if (n.cast) delete s.world.npcs[id]; s.world.fields = {};
   }, async (g) => {
-    // Something small, that she could've gone in for on any weekend.
-    const race = racesThisTurn(g).find((r) => r.grade === 'G3' && r.circuit === g.content.config.home && r.ages === '3yo+' && r.dist >= 1600) || racesThisTurn(g).find((r) => r.grade === 'G3');
-    g.state.career.entries = [{ raceId: race.id, year: 2005, turn: 16, name: race.name, grade: race.grade, at: g.state.absTurn }]; await runRace(g, io, race, { late: true });
+    // Something small, that she could've gone in for on any weekend. It's one that's really on at the time, in Tokyo if there is one, and if nothing's on it's the week before or after.
+    const { time } = g.state; const turn = time.turn; let race = null;
+    for (const d of [0, -1, 1, -2, 2]) {
+      time.turn = (turn + d + 24) % 24; const l = racesThisTurn(g).filter((r) => /^G[23]$/.test(r.grade) && r.circuit === homeCircuit(g.content.config) && /^[34]yo\+$/.test(r.ages) && r.distance >= 1600);
+      race = l.find((r) => r.course === 'Tokyo') || l.find((r) => r.course === 'Nakayama') || l.find((r) => r.grade === 'G3') || l[0]; if (race) break;
+    }
+    g.state.career.entries = [{ raceId: race.id, year: time.year, turn: time.turn, name: race.name, grade: race.grade, at: g.state.absTurn }]; await runRace(g, io, race, { late: true });
   });
 }

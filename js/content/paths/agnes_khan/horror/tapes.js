@@ -3,7 +3,7 @@
 // run it again, or the voice and the caption won't match.
 //
 // A page: { v: line id, t: caption (default: the line) } and any of
-//   card, sub     big type                 reel   the moving picture (ui/khan/walk.js reel)
+//   card, sub     big type                 reel   the moving picture (ui/khan/reel.js)
 //   q, a, b, right  a question             theirs  the words on the screen aren't what she's saying (see `heard`)
 //   breath        seconds of nothing but somebody breathing, over whatever's being filmed
 //   dyn           a line put together from single words (ui/khan/tape.js), about whoever's watching

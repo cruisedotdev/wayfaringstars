@@ -14,13 +14,17 @@ import { maze } from './maze.js';
 import { mat4 } from './gl.js';
 import { person } from './places.js';
 import { hall, changing, own, steppe } from './halls.js';
-import { washroom, low, away, flight, twin, sheets, vast, chairs, pool, lamps, rattle, behind as aside } from './odd.js';
+import { washroom, low, away, flight, twin, sheets, vast, chairs, lamps, rattle, behind as aside } from './odd.js';
 import { passage, classroom, nurse, science, music, library, lockers, gym } from './school.js';
 import { greenhouse, yard, roof, arcade, openHall } from './grounds.js';
 import { elevator, brickEnd, laundry, bathhouse, staffroom, grandstand, den } from './annex.js';
 import { konbini } from './street.js';
 import { gates, racket, keepshut, hold, job, count, asking } from './strain.js';
 import { carry } from './lamp.js';
+import { shaft } from './shaft.js';
+import { pool } from './pool.js';
+import { split, dim, around as litWay, mess, lost } from './ways.js';
+import { rules, flatRule } from './rule.js';
 import { overlay, ORDERS, selfList, isCalm } from './nerves.js';
 import { route } from './route.js';
 import { deal } from './fright.js';
@@ -125,7 +129,7 @@ export function doorsWidget(io, spec) {
         // One of the hangers is moving a little.
         this.swing += dt; const k = Math.exp(-this.swing * 0.09); this.hanger.m = mat4.at(x, y, -1.55 - 17 * 0.062, 0.05 * Math.sin(this.swing * 1.3) * k, 0, 0.11 * Math.cos(this.swing * 4.6) * k);
       } }),
-    wash: (E, n) => washroom(E.G, n.o), low: (E) => low(E.G), away: (E) => away(E.G), rattle: (E, n) => rattle(E.G, n.o), flight: (E, n) => flight(E.G, n.o), chairs: (E, n) => chairs(E.G, n.o), twin: (E, n) => twin(E.G, n.o), sheets: (E, n) => sheets(E.G, n.o), pool: (E) => pool(E.G), vast: (E) => vast(E.G),
+    wash: (E, n) => washroom(E.G, n.o), low: (E) => low(E.G), away: (E) => away(E.G), rattle: (E, n) => rattle(E.G, n.o), flight: (E, n) => flight(E.G, n.o), chairs: (E, n) => chairs(E.G, n.o), twin: (E, n) => twin(E.G, n.o), sheets: (E, n) => sheets(E.G, n.o), pool: (E, n) => pool(E.G, n.o), vast: (E) => vast(E.G),
     // Somebody's under the other lamp, if there's anybody in this one.
     lamps: (E, n) => { const s = lamps(E.G); s.odd = n.odd; if (!n.who) return s; const him = { x: 0.1, z: 0, it: person(E.G, { w: 0.56, h: 1.7, on: false }) }; (s.people ||= []).push(him); return more(s, { fresh() { this.saw = 0; }, step(_, dt) { const z = this.theirs; if (z == null || this.saw > 0.5) { him.it.on = false; return; } if (aside(E, 0, z, 0.05)) { him.z = z; him.it.on = true; } else if (him.it.on) { this.saw += dt; if (this.saw > 0.5) this.saw = 9; } } }); },
     over: (E) => hall(E.G, { len: 15, end: 'door', mouth: 'door', over: true, shoes: 'out', lit: [1, 0, 1], hand: 0.3, seed: 9 }),
@@ -134,17 +138,19 @@ export function doorsWidget(io, spec) {
     turn: (E) => more(hall(E.G, { len: 30, end: 'door', mouth: 'door', lit: [1, 1, 0, 1, 1], hand: 0.3, seed: 11, things: false, fine: 0.3 }), { twist(_E, me) { return E.calm ? null : { k: Math.PI * 2, y: 1.25, z0: 2, z1: 28, at: ease((-me.z - 2) / 26) }; } }),
     passage: (E, n) => passage(E.G, n.o), classroom: (E, n) => classroom(E.G, n.o), nurse: (E, n) => nurse(E.G, n.o), science: (E, n) => science(E.G, n.o), music: (E, n) => music(E.G, { ...n.o, ...ROOM[n.fright] }), library: (E, n) => library(E.G, n.o), lockers: (E, n) => lockers(E.G, { ...n.o, ...ROOM[n.fright] }), gym: (E, n) => gym(E.G, n.o),
     greenhouse: (E, n) => greenhouse(E.G, n.o), yard: (E, n) => yard(E.G, n.o), roof: (E, n) => roof(E.G, n.o), arcade: (E, n) => arcade(E.G, n.o), openHall: (E, n) => openHall(E.G, n.o),
+    // The four that are always there (docs/khan/HORROR16.md), and what belongs to them.
+    shaft: (E, n) => shaft(E.G, n.o, E), split: (E, n) => split(E.G, n.o), dim: (E, n) => dim(E.G, n.o, E), around: (E, n) => litWay(E.G, n.o), mess: (E, n) => mess(E.G, n.o, E), lost: (E, n) => lost(E.G, n.o),
     // The tenth pass's.
     elevator: (E, n) => elevator(E.G, { ...n.o, odd: n.odd, to: after(n) }, E), laundry: (E, n) => laundry(E.G, { ...n.o, odd: n.odd }, E), bathhouse: (E, n) => bathhouse(E.G, { ...n.o, odd: n.odd }, E), staffroom: (E, n) => staffroom(E.G, { ...n.o, odd: n.odd }, E), grandstand: (E, n) => grandstand(E.G, { ...n.o, odd: n.odd }, E), den: (E, n) => den(E.G, { ...n.o }, E), konbini: (E, n) => konbini(E.G, { ...n.o, odd: n.odd }, E),
     gates: (E, n) => gates(E.G, n.o), racket: (E, n) => racket(E.G, n.o), carry: (E, n) => carry(E.G, n.o, E), hold: (E, n) => hold(E.G, n.o), asking: (E, n) => asking(E.G, n.o), count: (E, n) => count(E.G, n.o),
     keepshut: (E, n) => more(keepshut(E.G, n.o), { enter(_, w) { if (w === 'in') say(E, 'shut'); } }), job: (E, n) => more(job(E.G, { ...n.o, odd: n.odd || Math.random() < 0.3 }), { enter(_, w) { if (w === 'in') say(E, n.o.what === 'dial' ? 'dial' : 'sink'); } }),
     // The one that she started in, and she walks down it to her own door. The first time it's her room, and she goes to bed (horror/act2.js).
     home: (E) => more(hall(E.G, { len: 14.5, end: 'door', mouth: 'door', shoes: 'out', lit: [1, 1, 1], board: -5.2, flip: true }), { quiet: true, enter(_, w) { if (w === 'in' && !plan.cut) say(E, 'home'); } }),
-    bed: (E, n) => more(hall(E.G, { len: 14.5, end: 'door', mouth: 'door', shoes: 'out', lit: [1, 1, 1], board: -5.2, flip: true }), { quiet: true, enter(_, w) { if (w === 'in') say(E, 'home'); }, step() { if (this.ports.out.door.k > 0.5) E.end({ part: 1, route: plan, start: after(n), mem }, 1300); } }),
+    bed: (E, n) => more(hall(E.G, { len: 14.5, end: 'door', mouth: 'door', shoes: 'out', lit: [1, 1, 1], board: -5.2, flip: true }), { quiet: true, enter(_, w) { if (w === 'in') say(E, 'home'); }, step() { if (this.ports.out.door.k > 0.5) E.end({ part: 1, route: plan, start: after(n), mem, broke: E.rule.broke }, 1300); } }),
     // All of the doors are open, and there isn't anybody.
     crowd: (E) => hall(E.G, { len: 15, end: 'door', mouth: 'door', open: true, lit: [1, 0, 1], hand: 0.4, seed: 8 }),
     out: (E) => more(steppe(E.G), { enter(_, w) { hush(99); if (w === 'in') { say(E, 'out'); E.d.wind ??= snd.loop('gale', { v: 0.8 }); } }, ...shutBehind(4) }),
-    burnt: (E) => more(hall(E.G, { len: 13, end: 'wall', mouth: 'door', burnt: true, snow: 0, hand: 1.15 }), { enter() { say(E, 'burnt'); E.d.wind?.stop(1.5); }, step() { if (E.cam.z < -this.len + 1.35 && Math.abs(wrap(E.cam.yaw)) < 1) E.end({ mem }, 1100); } }),
+    burnt: (E) => more(hall(E.G, { len: 13, end: 'wall', mouth: 'door', burnt: true, snow: 0, hand: 1.15 }), { enter() { say(E, 'burnt'); E.d.wind?.stop(1.5); }, step() { if (E.cam.z < -this.len + 1.35 && Math.abs(wrap(E.cam.yaw)) < 1) E.end({ mem, broke: E.rule.broke }, 1100); } }),
   };
 
   const segs = { stub: (E) => hall(E.G, { len: 1.3, doors: 0, lit: [0], things: false }), brick: (E) => brickEnd(E.G) };
@@ -174,7 +180,7 @@ export function doorsWidget(io, spec) {
   const todo = plan.nerves.filter((q) => q.at > from); let run = null; let quiet = 4;
   const START = {
     // It gets to nothing, and nothing happens. The next one does the same, and the lights go out.
-    count: (E, q) => O.count(q.secs, () => { if (q.dark) dark(E); }),
+    count: (E, q) => O.count(q.secs, () => { if (q.dark && !E.rule.busy) dark(E); }),
     orders: (E, q) => { run = { l: ORDERS(q.n), i: -1, t: 0.5, side: 0 }; },
     // Whatever she's picked, she says it, and she can't say it again.
     self: (E) => { const l = selfList(mem.told); O.ask(null, l, { ms: 17000, cls: 'low' }).then((i) => { if (i == null || !E.V.alive || E.over) return; mem.told.push(l[i].t); mem.calm = isCalm(l[i].t); E.W.say(l[i].t); }); },
@@ -196,14 +202,17 @@ export function doorsWidget(io, spec) {
   return maze(io, spec, {
     label: 'A corridor that keeps turning.', start: spec.start || nodes[0].id, stub: 'stub', speed: 1.85, barefoot: true, segs, all: [...nodes.filter((n) => n.p >= from && n.id !== (spec.start || nodes[0].id)).map((n) => n.id), 'stub', 'stub', ...(nodes.some((n) => n.kind === 'elevator') ? ['brick'] : [])],
     begin(E) {
-      O = E.O = overlay(E.root); Object.assign(E.d, { said, mem, bed: false, is: { chairs: 3 + Math.floor(Math.random() * 3), coat: Math.random() < 0.6, door: Math.random() < 0.5 } }); E.route = plan; D = E.dread = dread(E, { heat: plan.heat }); drone.set(null, 2); snd.ready('pianolid', 'shut', 'line', 'bare', 'tile', 'hum', 'empty', 'inside', 'gale', 'breath', 'knock', 'handle', 'lean', 'washer', 'crowd', 'night'); E.d.dial = snd.loop('dial', { v: 0.0001 });
+      O = E.O = overlay(E.root); Object.assign(E.d, { said, mem, bed: false, is: { chairs: 3 + Math.floor(Math.random() * 3), coat: Math.random() < 0.6, door: Math.random() < 0.5 } }); E.route = plan; E.rule = rules(E); D = E.dread = dread(E, { heat: plan.heat }); drone.set(null, 2); snd.ready('pianolid', 'shut', 'line', 'bare', 'tile', 'hum', 'empty', 'inside', 'gale', 'breath', 'knock', 'handle', 'lean', 'washer', 'crowd', 'night'); E.d.dial = snd.loop('dial', { v: 0.0001 });
       steps.left = plan.step; const N = E.V.nerve = { body: plan.body, pause: gentle() ? 0 : 1 + Math.round(plan.heat * 2), back() { const s = E.cur; if (s.busy) return true; if (Math.random() < 0.45) return false; const p = s.ports.in; const l = s.at?.doors?.filter((q) => aside(E, q.x, q.z, -0.5)) || []; if (l.length && Math.random() < 0.5) { l[Math.floor(Math.random() * l.length)].set(true); return true; } if (p?.door && !p.door.locked && s.links.in && !p.door.open) { Object.assign(p.door, { open: true, k: 1, t: 9, stay: true }); return true; } return false; } }; E.nerve = N;
       E.V.onEnd(() => { O.stop(); steps.left = 0; E.d.dial?.stop(0.2); phone.line?.stop(0.2); E.d.wind?.stop(0.2); bed?.stop(0.4); snd.mute(false, 0.5); }); const n = by[E.cur.id]; if (n && spec.start) arrive(E, n, null);
       // The door that she's just opened, out there, is this one, and it's locked.
       if (spec.start) { const p = E.cur.ports.in; p.door ||= { k: 0, open: false, turn: 0, jig: 0, ask: 0, tried: false, q: 1, shut: 0, push: 0, t: 0 }; p.door.locked = true; }
     },
     step(E, dt) {
-      const { d, cam, cur } = E; const n = by[cur.id]; const busy = phone.state === 'on' || !!cur.busy; if (n) D.step(dt, n, busy || !!d.mute); O.step(dt); E.nerve.hold = busy || !!run;
+      const { d, cam, cur } = E; const n = by[cur.id]; const R = E.rule; const busy = phone.state === 'on' || !!cur.busy || R.busy; if (n) D.step(dt, n, busy || !!d.mute); R.step(dt); O.step(dt);
+      // Nobody's telling her to do anything else while there's a rule.
+      if (run && n?.kind === 'mess') { if (run.can) E.offer(null); run = null; O.order(null); }
+      E.nerve.hold = busy || !!run;
       // The next one of them, once she's far enough along, and nothing else is going on.
       quiet -= dt; if (n && n.p >= chime && !busy && !run && !d.mute && !n.odd && cur.t > 3) { chime = 1e9; snd.play('pachime', { v: 0.32, far: 650 }); }
       if (run && !busy) orders(E, dt); if (n && todo.length && n.p >= todo[0].at && !busy && !run && !O.busy && quiet < 0 && cur.t > 1.5) { const q = todo.shift(); quiet = 5; START[q.what](E, q); }
@@ -244,14 +253,24 @@ const T = {
   greenhouse: { say: ['You open the door, and you’re in the greenhouse. Everything in the pots is dead.'], go: 'OPEN THE OTHER DOOR', on: 'frozen' },
   yard: { say: ['You’re in the middle of the school, with snow on the ground and windows on all four sides. There are fifty of them, and there isn’t a light on in any of them.'], go: 'KEEP WALKING', on: 'snow' },
   roof: { say: ['You’re on the roof, and it’s windy.'], go: 'GO BACK INSIDE' },
-  pool: { say: ['There’s a swimming pool with no water in it, and the way out’s at the bottom of the deep end.'], go: 'CLIMB DOWN', on: 'tile' },
+  // Only saves from before this one still have it.
+  grandstand: { say: ['You open the door, and you’re in the grandstand. There are nine thousand seats, and you’re the only one here.'], go: 'WALK ALONG THE ROW', on: 'seat' },
+  // The four that are always there. ways: she picks one, and it's the next thing that she reads. rule: it's put up over that page. broke: she's broken it.
+  pool: { say: ['There’s a swimming pool with no water in it. The floor slopes down, the way it does in any pool, and then it goes on under the wall at the end. There’s a lamp on down there, a long way off.'], go: 'WALK AROUND THE EDGE', no: ['LISTEN', 'Something falls over down there. It’s a lot further away than the lamp is.'], on: 'tile' },
+  split: { say: () => [`The corridor ends, and you can go left or right. On the left it’s black, and there’s a line of light under a door, not far off.${gentle() ? '' : ' Something’s asleep in there. You can hear it breathing.'}`, 'On the right the lights are on, and it goes back the way you’ve come from.'], ways: [['GO LEFT', 'dim'], ['GO RIGHT', 'around']] },
+  dim: { say: () => ['You keep one hand on the wall. Somebody’s put chairs out here, and a wardrobe, and you only find them when you bump into them.', ...(gentle() ? [] : ['Then there’s something on the floor that comes up to your hip. It gives a little when your leg’s against it, and the breathing stops.'])], go: () => (gentle() ? 'OPEN THE DOOR' : 'GO AROUND IT'), after: 'dim2', on: 'bare' },
+  dim2: { say: ['You’ve got your hand on the door when it turns over. Then it’s breathing again.'], go: 'OPEN THE DOOR', on: 'lean' },
+  around: { say: ['You go around two corners, and all of the lights are on. Nothing happens. You can’t hear anything any more, and you walk faster anyway.'], go: 'OPEN THE DOOR' },
+  shaft: { say: ['You open a door, and the other side of the corridor isn’t there. There’s a ledge along the wall, and it’s about as wide as a bed. The building’s been cut open from the top to the bottom, and you can see into the rooms across from you.', 'One of them’s yours. The lamp on the desk’s on. The one next to it is the kitchen with the nine aprons, and there’s a classroom over that, and then your room again.'], go: 'GO ALONG THE WALL', no: ['LOOK DOWN', 'You count twelve floors, and then there aren’t any lamps. Somebody opens a door down there. There’s a light on behind it, and then it’s shut again.'], on: 'drip' },
+  mess: { say: ['It’s the canteen, and the benches are up on the tables. The way out’s straight ahead of you, and it’s dark in between. There are a few lamps on, and they go around the outside.'], rule: 'light', ways: [['GO STRAIGHT ACROSS', 'lost'], ['GO AROUND', 'mess2']], on: 'open' },
+  mess2: { say: ['You go from one lamp to the next one, and each of them goes out when you’ve left it.'], ruled: 'GOOD', go: 'OPEN THE DOOR', on: 'clunk' },
+  lost: { say: () => (gentle() ? ['You walk between the tables in the dark, and you bump your knee on one of the benches.'] : ['You’re between the tables when all of the lamps go out.', 'They come back on, and there aren’t any tables. It’s a corridor, and you’ve never seen it before.']), ruled: 'YOU WERE TOLD', broke: 1, go: () => (gentle() ? 'OPEN THE DOOR' : 'WALK TO THE END'), on: 'clunk' },
   lamps: { say: ['Only the lamp over you is on. You walk, and the next one comes on, and that one goes out.'], go: 'KEEP WALKING', on: 'clunk' },
   vast: { say: ['There aren’t any walls. There are pillars, and it’s dark, and there’s one door a long way off with a light over it.'], go: 'WALK TO IT', on: 'tile' },
   elevator: { say: ['It’s an elevator. You press the button, and it goes down for a long time, and when it opens it’s the same floor.'], go: 'GET OUT', on: 'ding' },
   laundry: { say: ['It’s the laundry room. All of the machines are going, and they’re all empty.'], go: 'KEEP GOING', on: 'washstop' },
   bathhouse: { say: ['It’s a bathhouse. The water’s still hot.'], go: 'KEEP GOING', on: 'tile' },
   staffroom: { say: ['It’s the staff room. There’s a cup of tea on one of the desks, and there’s steam coming off it.'], go: 'KEEP GOING' },
-  grandstand: { say: ['You open the door, and you’re in the grandstand. There are nine thousand seats, and you’re the only one here.'], go: 'WALK ALONG THE ROW', on: 'seat' },
   konbini: { say: ['It’s a konbini. The lights are on, and the shelves are full, and there’s nobody at the register.'], go: 'GO OUT THROUGH THE BACK', on: 'shopdoor' },
   den: { say: ['There’s a small room with a stove in it, and a kettle on the stove, and a low table with a quilt around it. It’s warm. Nothing’s the matter with it.'], go: 'KEEP GOING', no: ['SIT DOWN', 'You sit down for a bit. Nothing happens.'], on: 'kettle' },
   carry: { say: ['There isn’t a light on in here. There’s a lamp on the floor, and you take it with you. Some of the doors take both hands, so you put it down, and you open the door, and then you go back for it.'], go: 'KEEP GOING', no: ['LEAVE IT THERE', 'You open the next door without it, and you can’t see the other side of the room. You go back and get it.'], on: 'lid' },
@@ -269,12 +288,14 @@ const T = {
 };
 const NUM = ['three', 'five', 'eight', 'eleven', 'fourteen', 'nineteen', 'twenty-two', 'thirty'];
 const some = (n, l) => { const q = [...l]; const o = []; while (o.length < n && q.length) o.push(q.splice(Math.floor(Math.random() * q.length), 1)[0]); return o; };
-const words = () => { const loud = ['piano', 'locker'].filter(() => Math.random() < 0.6); const rest = [...loud, 'hall', 'hall', 'shoes', 'gates', ...some(4, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(3, ['room', 'scrape', 'nurse', ...(loud.includes('piano') ? [] : ['music']), 'gym', 'passage']), ...some(2, ['greenhouse', 'yard', 'roof']), ...some(2, ['pool', 'lamps', 'vast', 'carry']), ...some(3, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'grandstand', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); mid.splice(2 + Math.floor(Math.random() * 4), 0, 'phone', 'off'); return ['start', ...mid.flatMap((k) => (T[k].then && Math.random() < 0.5 ? [k, T[k].then] : [k])), 'home', 'lefts', 'crowd', 'out', 'burnt']; };
+// Where the four of them go: [how far along, which].
+const always = () => [[0.18, 'pool'], [0.47, 'split'], [0.74, 'shaft'], [Math.random() < 0.5 ? 0.32 : 0.9, 'mess']].sort((a, b) => b[0] - a[0]);
+const words = () => { const loud = ['piano', 'locker'].filter(() => Math.random() < 0.6); const rest = [...loud, 'hall', 'hall', 'shoes', 'gates', ...some(3, ['change', 'line', 'nest', 'wash', 'low', 'away', 'own', 'over']), ...some(2, ['room', 'scrape', 'nurse', ...(loud.includes('piano') ? [] : ['music']), 'gym', 'passage']), ...some(1, ['greenhouse', 'yard', 'roof']), ...some(2, ['lamps', 'vast', 'carry']), ...some(2, ['elevator', 'laundry', 'bathhouse', 'staffroom', 'konbini']), ...some(gentle() ? 1 : 3, ['shut', 'racket', 'hold', 'sink']), ...some(Math.round(Math.random()), ['den', 'gates'])]; const mid = some(rest.length, rest).filter((k, i, l) => k !== l[i - 1]); { const L = mid.length; for (const [u, k] of always()) mid.splice(Math.round(u * L), 0, k); } mid.splice(1 + Math.floor(Math.random() * 2), 0, 'phone', 'off'); return ['start', ...mid.flatMap((k) => (T[k].then && Math.random() < 0.5 ? [k, T[k].then] : [k])), 'home', 'lefts', 'crowd', 'out', 'burnt']; };
 
 export function doorsText(io, spec = {}) {
   return new Promise((resolve) => {
     const mem = spec.mem || { told: [], obeyed: 0, orders: 0 }; const list = spec.words || words(); const cut = !spec.words && !gentle() && Math.random() < 0.4 ? list.indexOf('home') - 2 - Math.floor(Math.random() * 4) : -1;
-    const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); let n = spec.at || 0; let call = 0; let told = false; root.append(win('THE CORRIDOR', [say, acts])); drone.set(null, 2); const bed = Math.random() < 0.5 ? snd.loop('inside', { v: 0.35 }) : null;
+    const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); let n = spec.at || 0; let call = 0; let told = false; let broke = 0; root.append(win('THE CORRIDOR', [say, acts])); drone.set(null, 2); const bed = Math.random() < 0.5 ? snd.loop('inside', { v: 0.35 }) : null;
     const put = (...l) => say.append(...l.map((t) => h('p', t))); const button = (label, go) => { const b = btn(label, () => go(b), { cls: 'pixel' }); acts.append(b); return b; };
     const talk = (b) => { const l = CALL[call++]; if (!l) return; if (call === 1) { clear(say); snd.play('handset', { v: 0.9, take: 0 }); } put(l); b.textContent = 'KEEP LISTENING'; if (call >= CALL.length) { put('The line goes dead.'); snd.play('handset', { v: 0.8, take: 1 }); b.remove(); } };
     // They won't stay shut. / One goes quiet, and there's another one.
@@ -283,12 +304,13 @@ export function doorsText(io, spec = {}) {
       racket(done) { const l = ['PUT THE PHONE DOWN', 'TURN THE TAP OFF', 'UNPLUG THE TELEVISION', 'TURN THE ALARM CLOCK OFF', 'UNPLUG THE VACUUM CLEANER', 'TAKE THE KETTLE OFF', 'PUT THE PHONE DOWN', 'PUT THE PHONE DOWN']; const next = ['Something else has started behind you.', 'There’s another one.', 'It’s an alarm clock this time.', 'Somebody’s left the vacuum cleaner on.', 'The kettle’s boiling.', 'The phone’s ringing again.', 'It’s the phone.']; let i = 0; const b = button(l[0], () => { i += 1; snd.play('switch', { v: 0.7 }); if (i < l.length) { put(next[i - 1]); b.textContent = l[i]; return; } b.remove(); clear(say); put('It’s completely quiet.'); done(); }); },
     };
     const show = () => {
-      if (n === cut) { bed?.stop(0.3); clear(io.stage); resolve({ part: 1, words: list, at: n, mem }); return; }
-      const t = T[list[n]]; if (!t) { bed?.stop(0.3); clear(io.stage); resolve({ mem }); return; } clear(say); clear(acts); if (t.cut) bed?.stop(0.05); snd.play(t.on || 'floor', { v: t.bang && gentle() ? 0.2 : 0.7 });
-      const as = t.as && !(t.as === SAYS.tired && told) ? t.as : []; if (t.as === SAYS.tired) told = true; put(...(typeof t.say === 'function' ? t.say() : t.say)); say.append(...as.map(flatWhisper));
+      if (n === cut) { bed?.stop(0.3); clear(io.stage); resolve({ part: 1, words: list, at: n, mem, broke }); return; }
+      const t = T[list[n]]; if (!t) { bed?.stop(0.3); clear(io.stage); resolve({ mem, broke }); return; } clear(say); clear(acts); if (t.cut) bed?.stop(0.05); snd.play(t.on || 'floor', { v: t.bang && gentle() ? 0.2 : 0.7 });
+      const as = t.as && !(t.as === SAYS.tired && told) ? t.as : []; if (t.as === SAYS.tired) told = true; put(...(typeof t.say === 'function' ? t.say() : t.say)); say.append(...as.map(flatWhisper)); if (t.rule) say.append(flatRule(t.rule)); if (t.ruled) say.append(h('p.k3-ruled', t.ruled)); broke += t.broke || 0;
       if (t.call && !call) { snd.play('bells', { v: 0.6 }); button('PICK IT UP', talk); }
       if (t.no) button(t.no[0], (b) => { put(t.no[1]); snd.play('floor'); b.remove(); });
-      const on = () => button(t.go, () => { n += 1; show(); }); if (t.game && !gentle()) GAME[t.game](on); else on();
+      const to = (...l) => { list.splice(n + 1, 0, ...l); n += 1; show(); }; if (t.ways) { for (const [label, k] of t.ways) button(label, () => to(k, ...(T[k].after && !gentle() ? [T[k].after] : []))); return; }
+      const on = () => button(typeof t.go === 'function' ? t.go() : t.go, () => { n += 1; show(); }); if (t.game && !gentle()) GAME[t.game](on); else on();
     };
     show();
   });

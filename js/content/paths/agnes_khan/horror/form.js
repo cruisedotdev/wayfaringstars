@@ -2,14 +2,29 @@
 // the counselor has to come and look in on her. She's real. Khan tries all four rules on her and she passes.
 //
 // The questions on the form are ordinary ones, and there are four of them. The rest is what Khan hears. How much
-// of the truth she tells is `form` (0 to 5): from three up the counselor really helps, it's worth a question on
-// the last night, and she comes to the door herself if nobody else is left to (act3.js). `told` is who reported
+// of the truth she tells is `form` (0 to 5): from three up the counselor really helps, it makes the last night a
+// little easier (horror_mech.js, knows), and she comes to the door herself if nobody else is left to (act4.js). `told` is who reported
 // her, and that only comes out in Clairvoyance (endings.js).
+//
+// Afterwards she has to be there when it's stamped, and she's alone in the counselor's office for a minute with a report that has her
+// name on it (docs/khan/HORROR16.md 2, report.js). `asked` is what she was asked, what she said and how long it took her to say it, and
+// only the report reads it.
 import { hor, real, honest } from '../horror_mech.js';
 import { home } from './act1.js';
+import { knows } from '../../../../ui/khan/knows.js';
 
-const yes = { fn: (c) => { hor(c.game).form += 1; } };
-const honestly = (text, then) => ({ text, do: yes, silent: true, then });
+const honestly = (text, then) => ({ text, yes: true, then });
+// A question on the form, and a stopwatch. If the pointer was on one of the other answers for a while first, that's in there, too.
+const clock = () => (typeof performance === 'undefined' ? 0 : performance.now());
+const over = () => { try { return knows.habits().wavered; } catch { return null; } };
+let from = 0; let before = null; let left = 0;
+const ask = (q, choice) => [
+  { do: { fn: () => { from = clock(); before = over(); } }, silent: true },
+  { prompt: `“${q}”`, choice: choice.map(({ yes, ...o }) => ({ ...o, silent: true, do: { fn: (c) => {
+    const H = hor(c.game); if (yes) H.form += 1; const s = Math.round((clock() - from) / 100) / 10; const w = over(); const one = { q, a: o.text, s };
+    if (w && w !== before && w.to === o.text && choice.some((x) => x.text === w.from)) Object.assign(one, { from: w.from, on: w.secs }); H.asked = [...(H.asked || []), one].slice(-5);
+  } } })) },
+];
 
 export const FORM = [
   {
@@ -18,7 +33,7 @@ export const FORM = [
       const H = home(ctx); const church = H.who === 'priestess';
       return [
         { fx: 'horror', on: false }, { fx: 'tab' },
-        { do: { fn: (c) => { const x = hor(c.game); x.form = 0; x.told = real(c.game)[0] || H.who; } }, silent: true },
+        { do: { fn: (c) => { const x = hor(c.game); x.form = 0; x.asked = []; x.told = real(c.game)[0] || H.who; } }, silent: true },
         { fx: 'snd', name: 'knock', n: 3 },
         'Somebody knocks. It’s ten in the morning, and the sun’s out.',
         `You get down on the floor and look under ${H.door}. There’s a pair of flat brown shoes out there, and they’re on the right feet.`,
@@ -53,22 +68,22 @@ export const FORM = [
         'You try to think of somebody who’d cry about you for two hours. It makes your throat hurt, so you stop.',
         'counselor: I’ve got to ask you everything that’s on here. You can tell me to get lost if you want to.',
         { text: 'STUDENT WELFARE FORM · PAGE 1', style: 'sys' },
-        { prompt: '“Are you sleeping?”', choice: [
+        ...ask('Are you sleeping?', [
           { text: '“Eight hours, every night.”', then: ['She writes it down very slowly. She’s looking at your eyes while she does it.'] },
           honestly('“No.”', ['counselor: How long has that been going on for?', 'player: I don’t know. What month is it?', 'She tells you. You would’ve said a different one.']),
-        ] },
-        { prompt: '“Are you eating?”', choice: [
+        ]),
+        ...ask('Are you eating?', [
           { text: '“I eat like a queen.”', then: ['Your stomach makes a noise. It goes on for a long time, and the two of you have to sit there and wait for it to finish.'] },
           honestly('“People leave it outside.”', ['counselor: And do you eat it?', 'player: I ask it questions until it’s cold.', 'She doesn’t laugh. She writes all of that down.']),
-        ] },
-        { prompt: '“Do you see or hear things that other people don’t?”', choice: [
+        ]),
+        ...ask('Do you see or hear things that other people don’t?', [
           { text: '“No.”', then: ['The light at your feet goes down a bit. You feel horrible about it.'] },
           honestly('“Yes. They’re right next to you.”', ['She turns around and looks. Everybody else has always looked at you.', 'counselor: Hello there.', 'eejee: ..!', 'They like her so much.']),
-        ] },
-        { prompt: '“Has anybody told you to hurt someone?”', choice: [
+        ]),
+        ...ask('Has anybody told you to hurt someone?', [
           { text: '“Only my trainer.”', then: ['She smiles at that, and she doesn’t write it down.'] },
           honestly('“Every day.”', ['counselor: And did you do it?', 'player: Yes.', 'You’ve never just said it before. You’ve always told people why it was a good thing.']),
-        ] },
+        ]),
         '--',
         { fx: 'jingle', n: 3 },
         'Something starts playing in her bag. It’s the music off the tapes.',
@@ -97,10 +112,10 @@ export const FORM = [
         'counselor: I don’t know. The last counselor couldn’t tell me, either. That’s how I got the job.',
         'You know what happened to her. You were there. You’ve got no idea how you’d put that on a form.',
         'counselor: I’ve got a drawer full of those leaflets, and I’m not giving you one.',
-        { prompt: '“Do you want me to help you?”', choice: [
+        ...ask('Do you want me to help you?', [
           { text: '“You will go home now.”', then: ['counselor: All right.', 'It takes her two tries to get up off the chair.'] },
           honestly('“I want to go to sleep.”', ['counselor: Okay. Good. We’ll start with that.']),
-        ] },
+        ]),
         (c) => (honest(c.game) ? [
           'She pushes her chair up against the inside of the door, and she sits down on it, and she gets out her knitting.',
           'counselor: I’m here until four o’clock. Nobody’s getting past me. I weigh a lot more than I look.',
@@ -118,6 +133,21 @@ export const FORM = [
           'You listen to her going away, one step at a time.',
           'You did it. You got rid of her. You sit on the floor for the rest of the day and wish that you hadn’t.',
         ]),
+        '--',
+        (c) => (honest(c.game) ? [
+          'She can’t hand the form in until it’s been stamped, and you have to be there when she does it. You walk over to her office with her.',
+        ] : [
+          'She rings you the day after. She can’t hand the form in until it’s been stamped, and you have to be there when she does it, so you go to her office.',
+        ]),
+        'It’s a very small room. There’s a desk in it, and two chairs, and a drawer full of leaflets.',
+        'She can’t find her stamp.',
+        'counselor: The nurse has got it. She’s always got it! Sit down, I’ll be one minute.',
+        { do: { fn: () => { left = clock(); } }, silent: true },
+        'She goes next door to get it.',
+        'There’s a report on her desk, and it’s got your name on it.',
+        { widget: 'report', spec: () => ({ picked: Math.round((clock() - left) / 100) / 10, bot: () => null }) },
+        'counselor: Found it! It was in with the bandages.',
+        'She stamps the form, and you go home.',
         'You keep thinking about who it was. You write down everybody that you know, and you sit there and look at the list. It isn’t a long list.',
       ];
     },
