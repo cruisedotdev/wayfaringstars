@@ -12,8 +12,13 @@
 // The only one that does is the next to last door, on some of the runs. After that there's one door left, with a line of light under it.
 import { mat4 } from './gl.js';
 import { mesh, seeded, chair, tableAt, bucket, dormDoor, doorway, shoes } from './places.js';
-import { ring, cord, coat, limb, at as spot } from './models.js';
+import { coat, at as spot } from './models.js';
 import { extinguisher, cubby, locker, wallClock, basin } from './fixtures.js';
+import { corkAt, sheetAt, handrail } from './fittings.js';
+import { mop, pegs, sub } from './indoors.js';
+import { curtainRod } from './lessons.js';
+import { carton } from './gear.js';
+import { lamp as lampOn, flame, held, stacked, ladder, vase } from './below.js';
 import { sash, drape } from './school.js';
 import { leaf, lining, DW, DH } from './halls.js';
 import { INDOORS, behind, across, jambs, tube } from './odd.js';
@@ -77,25 +82,25 @@ const doorIn = (m, z, w = W, h = H) => across(m, z, w, h, { w: DW, h: DH, low: L
 const THING = {
   chair(m, s, z, r) { const x = s * (W - 0.3); chair(m, x, 0, z, -s * PI / 2 + (r() - 0.5) * 0.5); return [solid(x, z, 0.44, 0.44)]; },
   chairs(m, s, z) { const x = s * (W - 0.28); for (const q of [-0.55, 0, 0.55]) chair(m, x, 0, z + q, -s * PI / 2); return [solid(x, z, 0.44, 1.55)]; },
-  bucket(m, s, z) { const x = s * (W - 0.24); bucket(m, x, 0, z, 0.15, { ice: false }); limb(m, 'wood', [x - s * 0.1, 0.05, z + 0.3], [s * (W - 0.03), 1.45, z + 0.36], 0.013, 0.012, { n: 6, sh: 1.8 }); for (let i = 0; i < 9; i++) limb(m, 'cloth', [x - s * 0.1, 0.17, z + 0.3], [x - s * (0.04 + 0.13 * ((i * 7) % 9) / 9), 0.01, z + 0.18 + i * 0.03], 0.012, 0.016, { n: 5, sh: 0.8 }); return [solid(x, z + 0.08, 0.34, 0.6)]; },
+  bucket(m, s, z) { const x = s * (W - 0.24); bucket(m, x, 0, z, 0.15, { ice: false }); mop(m, spot(x - s * 0.1, 0, z + 0.32, -s * PI / 2, -0.212), 1.44); return [solid(x, z + 0.08, 0.34, 0.6)]; },
   cubby(m, s, z) { cubby(m, s * W, z, -s * PI / 2, { n: 5, k: 3, s: 0.32, d: 0.32, bags: [[1, 0]] }); return [solid(s * (W - 0.17), z, 0.36, 1.66)]; },
   lockers(m, s, z) { for (const q of [-0.48, 0, 0.48]) locker(m, s * W, z + q, -s * PI / 2, { d: 0.42 }); return [solid(s * (W - 0.21), z, 0.44, 1.46)]; },
-  table(m, s, z) { const x = s * (W - 0.26); tableAt(m, x, 0, z, 0.44, 0.95, { sh: 1.2 }); m.loft('enamel', [[0.035, 0.745], [0.06, 0.8], [0.055, 0.87], [0.028, 0.93], [0.036, 0.96]].map(([q, y]) => ring(14, (t) => [x + q * Math.cos(t), y, z + 0.16 + q * Math.sin(t)])), { sh: 1.7, ends: '0' }); return [solid(x, z, 0.48, 0.98)]; },
+  table(m, s, z) { const x = s * (W - 0.26); tableAt(m, x, 0, z, 0.44, 0.95, { sh: 1.2 }); vase(m, spot(x, 0.745, z + 0.16, 0.7)); return [solid(x, z, 0.48, 0.98)]; },
   shoes(m, s, z, r) { for (const q of [-0.35, 0.05]) shoes(m, s * (W - 0.22), z + q, -s * PI / 2 + (r() - 0.5) * 0.3, 0.5); return []; },
   'put out'(m, s, z) { extinguisher(m, s * W, z, -s * PI / 2); return []; },
   clock(m, s, z) { wallClock(m, s * W, 1.85, z, -s * PI / 2, { h: 3, min: 10 }); return []; },
-  ladder(m, s, z) { for (const q of [-0.19, 0.19]) limb(m, 'wood', [s * (W - 0.42), 0, z + q], [s * (W - 0.04), 2.1, z + q], 0.02, 0.02, { n: 5, sh: 1.7 }); for (let i = 1; i < 8; i++) { const k = i / 8; m.box('wood', s * (W - 0.42 + 0.38 * k), 2.1 * k, z, 0.028, 0.028, 0.38, { sh: 1.8 }); } return [solid(s * (W - 0.24), z, 0.46, 0.44)]; },
-  boxes(m, s, z, r) { let y = 0; for (const [w, h, d] of [[0.46, 0.34, 0.56], [0.42, 0.3, 0.5], [0.36, 0.26, 0.4]]) { m.pad('wood', s * (W - 0.27), y + h / 2, z, w, h, d, { ry: (r() - 0.5) * 0.16, r: 0.006, sh: 1.5 }); m.box('paper', s * (W - 0.27), y + h + 0.002, z, w * 0.98, 0.003, 0.06, { faces: 't', sh: 0.7 }); y += h; } return [solid(s * (W - 0.27), z, 0.5, 0.6)]; },
+  ladder(m, s, z) { ladder(m, spot(s * (W - 0.41), 0, z, -s * PI / 2, -0.179)); return [solid(s * (W - 0.24), z, 0.46, 0.44)]; },
+  boxes(m, s, z, r) { let y = 0; for (const [w, h, d] of [[0.46, 0.34, 0.56], [0.42, 0.3, 0.5], [0.36, 0.26, 0.4]]) { carton(m, s * (W - 0.27), y, z, w, h, d, { ry: (r() - 0.5) * 0.16, sh: 0.95 }); y += h; } return [solid(s * (W - 0.27), z, 0.5, 0.6)]; },
 };
 // A window, and it's night out there. drawn: the curtain's shut.
 function pane(m, x, z, ry, drawn, seed = 1) {
   const [w, h, y] = [0.92, 1.12, 1.06]; const P = spot(x, y, z, ry); m.quad('night', P(-w / 2, 0, 0.012), P(w / 2, 0, 0.012), P(w / 2, h, 0.012), P(-w / 2, h, 0.012), { uv: [0.1 + seed % 5 * 0.12, 0.04, 0.32 + seed % 5 * 0.12, 0.5] }); const f = P(0, 0, 0.03); sash(m, f[0], y, f[2], ry, w, h, { rows: 2, d: 0.06, t: 0.045 }); if (!drawn) return;
-  const [a, b] = [P(-0.6, 0, 0.18), P(0.6, 0, 0.18)]; drape(m, [a[0], a[2]], [b[0], b[2]], 0.72, 2.3, { waves: 8, deep: 0.035, sh: 0.62, seed }); limb(m, 'iron', [a[0], 2.31, a[2]], [b[0], 2.31, b[2]], 0.011, 0.011, { n: 6, sh: 2.4 });
+  const [a, b] = [P(-0.6, 0, 0.18), P(0.6, 0, 0.18)]; drape(m, [a[0], a[2]], [b[0], b[2]], 0.72, 2.3, { waves: 8, deep: 0.035, sh: 0.62, seed }); curtainRod(m, spot(...P(0, 2.312 - y, 0.18), ry), 1.24, { back: 0.18, at: [-0.44, 0.44] });
 }
 // What there is to see on the wall at a corner. It's at 0, z, and it faces +z.
 const SEE = {
   window: (m, z, r) => { pane(m, 0, z, 0, false, Math.floor(r() * 9)); return []; }, curtain: (m, z, r) => { pane(m, 0, z, 0, true, Math.floor(r() * 9)); return []; }, door: (m, z) => { dormDoor(m, 0, z, 0); return []; }, clock: (m, z) => { wallClock(m, 0, 1.8, z, 0, { h: 3, min: 10, r: 0.17 }); return []; },
-  board: (m, z, r) => { m.box('straw', 0, 1.55, z + 0.02, 1.15, 0.74, 0.03, { sh: 0.9 }); for (const [y, h] of [[1.93, 0.05], [1.17, 0.05]]) m.box('wood', 0, y, z + 0.025, 1.22, h, 0.045, { sh: 1.7 }); for (let i = 0; i < 6; i++) m.box('paper', -0.44 + i * 0.17, 1.44 + (i % 3) * 0.13, z + 0.038, 0.13, 0.17, 0.004, { rz: (r() - 0.5) * 0.24, faces: 's', uv: [0, 0, 1, 1] }); return []; },
+  board: (m, z, r) => { corkAt(m, spot(0, 1.55, z), 1.17, 0.74); for (let i = 0; i < 6; i++) sheetAt(m, sub(spot(0, 1.55, z + 0.018), -0.44 + i * 0.176, -0.12 + (i % 3) * 0.13, 0, 0, 0, (r() - 0.5) * 0.24), 0.14, 0.19, { kind: i }); return []; },
   basin: (m, z) => { basin(m, 0, z, 0, { soap: true }); return [solid(0, z + 0.22, 0.56, 0.44)]; }, stand: (m, z) => { for (const q of [-0.24, 0.24]) locker(m, q, z, 0, { d: 0.42, h: 1.9 }); return [solid(0, z + 0.21, 0.98, 0.44)]; },
 };
 const PART = {
@@ -107,7 +112,7 @@ const PART = {
     const row = []; for (const s of [-1, 1]) for (let q = -1.15 - r() * 0.8; q > -L + 0.75; q -= 2.1 + r() * 0.9) if (p.coats !== s && !busy.some(([a, b, more = 0.25]) => a === s && Math.abs(b - q) < 1.0 + more)) row.push([s, +q.toFixed(2)]); for (const [s, q] of row) { if (s === p.win) { pane(m, s * W, q, -s * PI / 2, r() < 0.75, Math.floor(r() * 9)); continue; } cut(s, q, false); dormDoor(m, s * W, q, -s * PI / 2); }
     for (const s of [-1, 1]) wall(m, [s * W, 0], [s * W, -L], [-s, 0], { cuts: cuts[s] }); if (first) doorIn(m, 0); if (last) doorIn(m, -L); if (L > 2.8) tube(m, 0, H - 0.075, -L / 2, { on: false }); if (p.beams) { for (let q = -0.5; q > -L + 0.3; q -= 1.7) if (Math.abs(q + L / 2) > 0.75) m.box('wood', 0, H - 0.07, q, 2 * W, 0.14, 0.12, { sh: 1.1 }); m.tube('iron', W - 0.1, H - 0.2, -L / 2, 0.035, L, { axis: 'z', seg: 7, sh: 1.5 }); }
     // The coats. They're on hooks down the one side, and nobody's come back for them.
-    if (p.coats) { const s = p.coats; m.box('wood', s * (W - 0.012), 1.68, -L / 2, 0.024, 0.11, L - 0.5, { sh: 1.7 }); for (let i = 0, q = -0.5; q > -L + 0.4; q -= 0.46, i++) { cord(m, 'iron', [[s * (W - 0.02), 1.69, q], [s * (W - 0.08), 1.67, q], [s * (W - 0.1), 1.71, q]], 0.005, { n: 5, sh: 3 }); if (i % 5 !== 3) coat(m, s * (W - 0.1), 1.66 - r() * 0.03, q, -s * PI / 2, { sh: 0.42 + r() * 0.3, k: 0.86 + r() * 0.2 }); } walls.push(solid(s * (W - 0.12), -L / 2, 0.26, L)); }
+    if (p.coats) { const s = p.coats; const on = []; for (let i = 0, q = -0.5; q > -L + 0.4; q -= 0.46, i++) { on.push(s * (q + L / 2)); if (i % 5 !== 3) coat(m, s * (W - 0.1), 1.66 - r() * 0.03, q, -s * PI / 2, { sh: 0.42 + r() * 0.3, k: 0.86 + r() * 0.2 }); } pegs(m, spot(s * W, 1.68, -L / 2, -s * PI / 2), L - 0.5, on, { h: 0.11 }); walls.push(solid(s * (W - 0.12), -L / 2, 0.26, L)); }
     // Behind a door that opens there isn't a room. There's only as much of it as she can see through a gap that big.
     if (D) { const X = (d) => D.s * (W + d); doorway(m, D.s * W, D.z, -D.s * PI / 2, { w: DW, h: DH }); m.quad('black', [X(0.45), 0, D.z + 0.5], [X(0.45), 0, D.z - 0.5], [X(0.45), H, D.z - 0.5], [X(0.45), H, D.z + 0.5]); m.quad('floor', [X(0), 0, D.z + 0.5], [X(0.45), 0, D.z + 0.5], [X(0.45), 0, D.z - 0.5], [X(0), 0, D.z - 0.5], { sh: 0.35 }); for (const q of [-0.48, 0.48]) quad4(m, 'plaster', [X(0), D.z + q], [X(0.45), D.z + q], 0, H, 0.25); }
     const x = p.coats ? -p.coats * 0.14 : p.thing && walls.length > 2 ? -p.side * 0.2 : 0; return { m, walls, out: { x: 0, z: -L, ry: 0 }, box: [-W, W, -L, 0], way: [[x, Math.max(-L / 2, -1.2)], [x, -L / 2 - 0.1], [0, -L]] };
@@ -121,14 +126,14 @@ const PART = {
     const m = mesh(); const w = 0.66; const h = 2.2; const n = p.n; const f = 0.55; const run = n * FOOT[0]; const L = 2 * f + run; const d = n * FOOT[1] * (p.up ? 1 : -1); const g = (z) => d * clamp((-z - f) / run, 0, 1); const S = [0, -f, -f - run, -L];
     for (let i = 0; i < 3; i++) { const [a, b] = [S[i], S[i + 1]]; const [u, v] = [g(a), g(b)]; for (const s of [-1, 1]) { const x = s * w; m.quad('wood', [x, u - 0.2, a], [x, v - 0.2, b], [x, v + 0.95, b], [x, u + 0.95, a], { sh: [0.7, 0.7, 1, 1], uv: [-a / 0.9, u / 0.9, -b / 0.9, (u + 1.15) / 0.9] }); m.quad('plaster', [x, u + 0.95, a], [x, v + 0.95, b], [x, v + h, b], [x, u + h, a], { sh: [1, 1, 0.8, 0.8], uv: [-a / 3, u / 3, -b / 3, (u + 1.25) / 3] }); } m.quad('plaster', [-w, v + h, b], [w, v + h, b], [w, u + h, a], [-w, u + h, a], { sh: 0.75 }); if (i !== 1) m.quad('floor', [-w, u, a], [w, u, a], [w, u, b], [-w, u, b]); }
     for (let i = 0; i < n; i++) { const a = -f - FOOT[0] * i; const b = a - FOOT[0]; const [y, y0] = p.up ? [d * (i + 1) / n, d * i / n] : [d * i / n, d * (i + 1) / n]; const e = p.up ? a : b; m.quad('floor', [-w, y, a], [w, y, a], [w, y, b], [-w, y, b], { sh: 1.1 }); quad4(m, 'wood', [-w, e], [w, e], Math.min(y, y0), Math.max(y, y0), 0.55); m.box('wood', 0, y - 0.012, e + 0.012, 2 * w, 0.03, 0.05, { sh: 1.9, faces: 'nst' }); }
-    for (const s of [-1, 1]) { limb(m, 'wood', [s * (w - 0.06), g(-f) + 0.9, -f + 0.1], [s * (w - 0.06), d + 0.9, -f - run - 0.1], 0.022, 0.022, { n: 7, sh: 1.9 }); for (const t of [0.08, 0.92]) m.box('iron', s * (w - 0.03), d * t + 0.87, -f - run * t, 0.06, 0.02, 0.03, { sh: 2.4 }); }
+    for (const s of [-1, 1]) { handrail(m, [s * (w - 0.06), g(-f) + 0.9, -f + 0.1], [s * (w - 0.06), d + 0.9, -f - run - 0.1], { at: [0.12, 0.88], wall: s * 0.06 }); }
     for (const [z, y, e] of [[0, 0, 1], [-L, d, -1]]) { across(m, z, W, H, { w: 2 * w, h, low: LOW, y }); for (const s of [-1, 1]) m.box('wood', s * (w + 0.045), y + h / 2, z + e * 0.02, 0.09, h, 0.06, { sh: 1.6, foot: 0.8 }); m.box('wood', 0, y + h + 0.045, z + e * 0.02, 2 * w + 0.18, 0.09, 0.06, { sh: 1.6 }); }
     return { m, ground: g, walls: [-1, 1].map((s) => sideWall(s * w, 0, -L)).concat([0.02, -L - 0.02].flatMap((z) => jambs(z, W, 2 * w))), out: { x: 0, y: d, z: -L, ry: 0 }, box: [-W, W, -L, 0], way: [[0, -0.3], [0, -L]] };
   },
   // Chairs, as high as they'd go, and there's a way through at one end of each row, and then at the other end of the next one.
   store(G, p) {
     const m = mesh(); const { w, len: L, rows, deep, gap } = ST; const h = 2.7; const r = seeded(77 + Math.round((p.seed || 1) * 7)); flat(m, w, 0, -L, { h }); for (const s of [-1, 1]) wall(m, [s * w, 0], [s * w, -L], [-s, 0], { h }); for (const z of [0, -L]) across(m, z, w, h, { w: 2 * W, h: H, low: LOW }); const walls = [-1, 1].map((s) => sideWall(s * w, 0, -L)).concat([-0.05, -L + 0.05].flatMap((z) => jambs(z, w, 2 * W)));
-    rows.forEach((z, i) => { const s = (i % 2 ? -1 : 1) * p.s; const [a, b] = [-s * w, s * (w - gap)]; walls.push(solid((a + b) / 2, z, Math.abs(b - a), deep)); const n = 9; for (let j = 0; j < n; j++) for (const q of [-0.23, 0.23]) { const x = a + (b - a) * (j + 0.5) / n; const many = 2 + Math.floor(r() * r() * 7) + (j === n - 1 ? 1 : 0); const ry = (q > 0 ? 0 : PI) + (r() - 0.5) * 0.12; for (let c = 0; c < many; c++) chair(m, x + (r() - 0.5) * 0.02, c * 0.155, z + q, ry + (r() - 0.5) * 0.05, 1, 'wood', 1.4 + (c % 2) * 0.6); } });
+    rows.forEach((z, i) => { const s = (i % 2 ? -1 : 1) * p.s; const [a, b] = [-s * w, s * (w - gap)]; walls.push(solid((a + b) / 2, z, Math.abs(b - a), deep)); const n = 9; for (let j = 0; j < n; j++) for (const q of [-0.23, 0.23]) { const x = a + (b - a) * (j + 0.5) / n; const many = 2 + Math.floor(r() * r() * 7) + (j === n - 1 ? 1 : 0); const ry = (q > 0 ? 0 : PI) + (r() - 0.5) * 0.12; for (let c = 0; c < many; c++) { const a = [x + (r() - 0.5) * 0.02, c * 0.155, z + q, ry + (r() - 0.5) * 0.05]; const sh = 1.4 + (c % 2) * 0.6; if (j === n - 1 && c === many - 1) chair(m, ...a, 1, 'wood', sh); else stacked(m, spot(...a), sh); } } });
     return { m, walls, out: { x: 0, z: -L, ry: 0 }, box: [-w, w, -L, 0], way: storeWay(p.s) };
   },
   // The light doesn't get as far as the walls. There's a line painted on the floor, and it goes from the way in to the door.
@@ -139,8 +144,9 @@ const PART = {
   },
 };
 
-// A lantern: a base with a wheel on it, a glass with a flame in it, and a handle.
-function lantern(G) { const m = mesh(); const R = (r, y) => ring(18, (t) => [r * Math.cos(t), y, r * Math.sin(t)]); m.loft('iron', [R(0.075, 0), R(0.08, 0.012), R(0.078, 0.05), R(0.05, 0.068), R(0.046, 0.08)], { sh: 2.6, ends: '01' }); m.loft('iron', [R(0.046, 0.215), R(0.05, 0.225), R(0.034, 0.262), R(0.012, 0.275)], { sh: 2.6, ends: '01' }); for (const s of [-1, 1]) cord(m, 'iron', [[s * 0.072, 0.03, 0], [s * 0.082, 0.14, 0], [s * 0.052, 0.225, 0]], 0.005, { n: 5, sh: 3 }); cord(m, 'iron', [[-0.06, 0.225, 0], [-0.055, 0.32, 0.01], [0, 0.35, 0.015], [0.055, 0.32, 0.01], [0.06, 0.225, 0]], 0.0028, { n: 4, sh: 3.4 }); m.tube('iron', 0.09, 0.045, 0, 0.011, 0.02, { axis: 'x', seg: 10, sh: 3 }); const g = mesh(); g.loft('glow', [R(0.03, 0.084), R(0.043, 0.12), R(0.043, 0.17), R(0.032, 0.21)], { sh: 0.75 }); return [G.mesh(m), G.mesh(g, { gain: 0.8 })]; }
+// The lantern (below.js), and the light in it.
+function lantern(G) { const O = (x, y, z) => [x, y, z]; const m = mesh(); lampOn(m, O); const g = mesh(); flame(g, O); return [G.mesh(m), G.mesh(g, { gain: 0.8 })]; } // and the way that it is in her hand:
+function inHand(G) { const m = mesh(); held(m, (x, y, z) => [x, y, z]); return G.mesh(m, { gain: 0.8, on: false }); }
 
 // ───────────────────────── the whole of it ─────────────────────────
 const REST = { k: 0, open: false, t: 0, turn: 0, jig: 0, ask: 0, tried: false, q: 1, shut: 0, push: 0 }; const AJAR = 0.13; const HAND = [0.28, -0.38, -0.68]; const HUM = 0.55; const HELD = 1.9; const LINE = 1.2;
@@ -164,7 +170,7 @@ export function carry(G, o = {}) {
     if (last || matter === 'dark') { const e = mesh(); e.box('glow', 0, 0.022, last ? -0.004 : -0.056, DW - 0.03, 0.036, 0.008, { faces: 'nst' }); g.line = mine(G.mesh(e, { m: on(P), gain: 0 }), last ? c : c + 1); const v = join(P, { x: 0, z: last ? 0.16 : -0.26, ry: 0 }); g.glow = { x: v.x, y: P.y + 0.07, z: v.z, i: 0, k: 1.6, far: 14 }; lights.push(g.glow); }
     way.push({ x: P.x, z: P.z, c, door: g }); if (!last) P = join(P, { x: 0, z: -T, ry: 0 });
   });
-  const lamp = lantern(G).map((it) => { items.push(it); return it; }); const light = { x: 0, y: 0.3, z: -1, i: 0, k: 0.4, far: 30 }; const fill = { x: 0, y: 1.2, z: -1, i: 0, k: 0.5, far: 24 }; const own = { x: 0, y: 1.2, z: 0, i: 0, k: 1.5 }; lights.push(light, fill, own);
+  const lamp = lantern(G).map((it) => { items.push(it); return it; }); const carried = inHand(G); items.push(carried); const light = { x: 0, y: 0.3, z: -1, i: 0, k: 0.4, far: 30 }; const fill = { x: 0, y: 1.2, z: -1, i: 0, k: 0.5, far: 24 }; const own = { x: 0, y: 1.2, z: 0, i: 0, k: 1.5 }; lights.push(light, fill, own);
   // Which of them somebody's in, how high the floor is there, and whether there's anything in the way between two places.
   const gapTo = (p, x, z) => Math.hypot(Math.max(p.box[0] - x, x - p.box[1], 0), Math.max(p.box[2] - z, z - p.box[3], 0)); const where = (x, z) => { let [b, d] = [null, 1e9]; for (const p of parts) { const q = gapTo(p, x, z); if (q < d) { b = p; d = q; } } return b; }; const ground = (x, z) => { const p = where(x, z); return p.P.y + (p.ground ? p.ground(join(back({ ...p.P, y: 0 }), { x, z, ry: 0 }).z) : 0); };
   const crosses = (w, a, b) => { if (w.x > 90) return false; const [c, s] = [Math.cos(w.ry), Math.sin(w.ry)]; const L = (p) => { const [x, z] = [p.x - w.x, p.z - w.z]; return [x * c - z * s, x * s + z * c]; }; const [p, q] = [L(a), L(b)]; let [t0, t1] = [0, 1]; for (const [i, e] of [[0, w.hw], [1, w.hd]]) { const v = q[i] - p[i]; if (Math.abs(v) < 1e-6) { if (Math.abs(p[i]) > e) return false; continue; } const [u0, u1] = [(-e - p[i]) / v, (e - p[i]) / v]; t0 = Math.max(t0, Math.min(u0, u1)); t1 = Math.min(t1, Math.max(u0, u1)); } return t0 < t1; };
@@ -184,7 +190,7 @@ export function carry(G, o = {}) {
     leave(E, p) { if (S.has) { S.has = false; E.carry(null); const a = ports[p] || ports.out; const v = join(a, { x: p === 'in' ? -0.62 : 0.62, z: p === 'in' ? 1.15 : 0.5, ry: 0 }); if (p === 'in') set(0.62, -1.15); else set(v.x, v.z); show(); } S.hum?.stop(1.2); S.hum = null; S.air?.(1); S.air = null; E.offer(null); },
     gone() { stop(); },
     drop(E, g) { const [x, z] = beside(E.cam); S.has = false; S.put = g; S.sum = 0; set(x, z); E.carry(null); snd.play('lid', { v: 0.33, rate: 1.5, pan: panOf(bearing(E.cam, x, z)) }); if (g?.matter === 'hush' && !g.past) { S.quiet = true; S.hum?.set({ v: 0 }); } },
-    lift(E) { S.has = true; S.taken = true; E.carry(lamp, { at: HAND, k: 0.95, ry: 0.5 }); snd.play('lid', { v: 0.23, rate: 1.7 }); if (S.quiet) { S.quiet = false; S.hum?.set({ v: HUM }); } E.offer(null); },
+    lift(E) { S.has = true; S.taken = true; E.carry([carried], { at: HAND, k: 0.95, ry: -0.1 }); snd.play('lid', { v: 0.23, rate: 1.7 }); if (S.quiet) { S.quiet = false; S.hum?.set({ v: HUM }); } E.offer(null); },
     step(E, dt) {
       const { cam } = E; const p = where(cam.x, cam.z); S.c = p.c; S.env.fogK = p.what === 'big' ? 0.1 : S.dark || S.lit < 0.1 ? 0.16 : 0.05; S.env.fogS = p.what === 'big' ? 0.006 : 0.01;
       // ── the doors ──

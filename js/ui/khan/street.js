@@ -15,6 +15,7 @@ import { snd } from './snd.js';
 import { clamp, ease, bearing, dist, panOf } from './view.js';
 import { wares, carton, ledge, price, rack, chiller, coolerDoor, coolerFrame, counter, till, moneyTray, gumBox, showcase, fried, bun, stew, morsel, smokes, copier, teller, umbrellas, baskets, stand, mat, lightTray, dome, staffDoor, casing, coin } from './wares.js';
 import { dice } from './shape.js';
+import { put as placed, doorShoes } from './outdoor.js';
 import { piece, STUFF, WARM, shopfront, sliding, manhole, laundryArm, spout, mirrorClamp, bike, heap, potted, mirrorFoot, fanbox, pipes, meter, drain, vendBody, vendLight, button, bin, frame, curtain, bars, pocket, step, jamb, leafOf, slider, oldJamb, post, gate, blocks, plastered, railing, twigs, utility, lorry, tire, under, hokora, stored, shelf, broom, socket, slatted, aerial } from './curb.js';
 
 const TAU = Math.PI * 2;
@@ -138,7 +139,7 @@ function door(F, a, r, old = false, open = 0) {
 function doorOpen(F, a, r, old, k) {
   const w = old ? 0.85 : 0.46; const top = old ? 2.15 : 2.2; piece(F, 'curb step', step, { a }); F.quad('black', [a - w, 0.16, 0.036], [a + w, 0.16, 0.036], [a + w, top, 0.036], [a - w, top, 0.036]);
   if (old) { piece(F, 'curb slider 1', slider(1), { a: a + 0.845 - 0.84 * k }); piece(F, 'curb old jamb', oldJamb, { a }); } else { piece(F, 'curb jamb', jamb, { a }); piece(F, 'curb door', leafOf, { a: a - 0.46, c: 0.05, ry: -1.45 * k }); }
-  const n = 2 + Math.floor(r() * 3); for (let i = 0; i < n; i++) { const x = a - 0.55 + i * 0.3 + (r() - 0.5) * 0.05; pair(F.m, shoe, ...F.P(x, 0.16, 0.5 + r() * 0.05), F.ry + (r() - 0.5) * 0.12, { less: true, sh: 0.9 + r() * 0.8, splay: 0.06 }); }
+  const n = 2 + Math.floor(r() * 3); for (let i = 0; i < n; i++) { const x = a - 0.55 + i * 0.3 + (r() - 0.5) * 0.05; const kind = Math.floor(dice(x * 40, i, n) * 3); placed(F, `door shoes ${kind}`, doorShoes(kind), { a: x, b: 0.16, c: 0.5 + r() * 0.05, ry: (r() - 0.5) * 0.12, sh: 0.9 + r() * 0.8 }); }
 }
 function balcony(F, a, y, w, r, bars) {
   F.box('gray', a, y - 0.02, 0.5, w, 0.16, 1.0, { sh: 0.85, faces: 'nsewtb' }); const h = 1.05; const rail = (x0, c0, x1, c1) => { const l = Math.hypot(x1 - x0, c1 - c0); const ry = c0 === c1 ? 0 : Math.PI / 2; const [mx, mc] = [(x0 + x1) / 2, (c0 + c1) / 2]; F.box('gray', mx, y + h + 0.05, mc, l, 0.05, 0.06, { ry, sh: 1.3 }); if (!bars) { F.box('plaster', mx, y + h / 2 + 0.03, mc, l, h - 0.1, 0.05, { ry, sh: 0.95 }); return; } F.box('gray', mx, y + 0.14, mc, l, 0.04, 0.05, { ry, sh: 1.2 }); const n = Math.round(l / 0.13); for (let i = 0; i <= n; i++) F.box('gray', x0 + (x1 - x0) * i / n, y + h / 2 + 0.08, c0 + (c1 - c0) * i / n, 0.022, h - 0.1, 0.022, { sh: 1.2, faces: 'nsew' }); };

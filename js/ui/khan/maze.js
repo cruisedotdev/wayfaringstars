@@ -16,6 +16,7 @@
 //
 // E.carry(items, o): it's in her hand, and it stays there from one place into the next until E.carry(null). o: { at: [right, up, back], k: how big, ry, rx }
 // E.holding: she's holding down whatever's been offered. E.shut(door, o): it shuts, and she can see it. door.push: something's leaning on it.
+// port.pass: () => false, and she doesn't get through there: for a door that stands by itself, when she's behind it (outside_door.js).
 // door.shy: it doesn't open by itself. door.locked: she tries it, once. door.stay: it doesn't shut behind her.
 //
 // Everything's worked out from where she's standing, so her own seg is always the right way up at 0, 0, and the others
@@ -99,6 +100,8 @@ export function maze(io, spec, M) {
       offer(label, fn, label2 = null, fn2 = null) { go = label ? fn : null; act.hidden = !label; if (label && act.textContent !== label) act.textContent = label; go2 = label2 ? fn2 : null; act2.hidden = !label2; if (label2 && act2.textContent !== label2) act2.textContent = label2; },
       carry(items, o = {}) { hand.items = items ? items.map((it) => { const q = { ...it, on: true, clip: null, twist: null }; delete q.seg; delete q.leaf; return q; }) : null; if (items) Object.assign(hand, { at: [0.25, -0.27, -0.62], k: 1, ry: 0, rx: 0, up: 0, ...o }); }, get carried() { return hand.items; },
       stop() { C.walk = false; C.release(); walk.stop(); }, go() { C.walk = true; },
+      // She's in s from now on, wherever cam's been put. It's only for when there's nothing to be seen.
+      enter(s) { enter(s, null); },
       // The handle goes down, and it opens. The bigger the door is, the slower it goes, and the lower it sounds. held: the handle's down already.
       unlatch(D, k = 1, v = 0.75, held = false) {
         D.open = true; D.q = Math.sqrt(k); const t0 = D.t = held ? 0.17 * D.q : 0; D.jig = D.ask = 0; if (D.slide) { snd.play('panel', { v }); return; } const r = 1 / k ** 0.42; const n = 1 + (Math.random() * 2 | 0); if (!held) snd.play('handle', { v, rate: r, take: n });
@@ -129,7 +132,7 @@ export function maze(io, spec, M) {
     const walk = feet(cam, P, { speed: M.speed || 1.75, v: () => 0.32 * (cur.steps ?? 1), eye: (x, z) => cur.eye?.(x, z) ?? 1.5, sound: (x, z, foot) => { const s = typeof cur.sound === 'function' ? cur.sound(x, z) : cur.sound || 'floor'; return M.barefoot && foot && s !== 'snow' ? 'bare' : s; } });
     // Her eyes stay on the same side of a way through as the rest of her, or there'd be nothing for them to see.
     V.body.keep = (eye) => { for (const p in cur.ports) { const a = cur.ports[p]; const [c, s] = [Math.cos(a.ry), Math.sin(a.ry)]; const side = (o) => s * (o.x - a.x) + c * (o.z - a.z); const off = (o) => Math.abs(c * (o.x - a.x) - s * (o.z - a.z)); if (side(cam) > 0.6 || side(cam) < -0.1 || off(cam) > a.w / 2 + 0.4) continue; const d = 0.004 - side(eye); if (d > 0) { eye.x += s * d; eye.z += c * d; } } };
-    const cross = () => { for (const p in cur.links) { const a = cur.ports[p]; const at = join(back(a), { x: cam.x, z: cam.z, ry: 0 }); if (at.z >= -0.001 || Math.abs(at.x) > a.w / 2 + 0.1 || at.z < -1.5) continue; const { seg, port } = cur.links[p]; const T = against(a, seg.ports[port]); const q = join(back(T), { x: cam.x, y: cam.y, z: cam.z, ry: 0 }); cam.x = q.x; cam.y = q.y; cam.z = q.z; cam.yaw = wrap(cam.yaw + T.ry); V.body.turned(T.ry); const was = cur; was.leave?.(E, p); enter(seg, port); return; } };
+    const cross = () => { for (const p in cur.links) { const a = cur.ports[p]; if (a.pass && !a.pass()) continue; const at = join(back(a), { x: cam.x, z: cam.z, ry: 0 }); if (at.z >= -0.001 || Math.abs(at.x) > a.w / 2 + 0.1 || at.z < -1.5) continue; const { seg, port } = cur.links[p]; const T = against(a, seg.ports[port]); const q = join(back(T), { x: cam.x, y: cam.y, z: cam.z, ry: 0 }); cam.x = q.x; cam.y = q.y; cam.z = q.z; cam.yaw = wrap(cam.yaw + T.ry); V.body.turned(T.ry); const was = cur; was.leave?.(E, p); enter(seg, port); return; } };
     // If the room's ever changed in a way that leaves her on the wrong side of a wall, she blinks, and she's back in it.
     const inside = net(cam); const caught = () => { const p = inside.check(cur, E.t); if (!p) return; cam.x = p[0]; cam.z = p[1]; walk.stop(); root.classList.add('k3-black', 'k3-now'); setTimeout(() => { if (!over) root.classList.remove('k3-black', 'k3-now'); }, 130); if (window.WFS?.test) (window.WFS.caught ||= []).push([cur.id, +E.t.toFixed(1), ...p.map((v) => +v.toFixed(2))]); };
     // Doors open when she gets to them, and they're shut again when she isn't looking. `locked`: not this one, and she tries it once.
@@ -160,6 +163,8 @@ export function maze(io, spec, M) {
     const look = () => {
       const eye = V.body.pose(); const items = []; const lights = []; const shown = new Set(); const aspect = V.cv.width / Math.max(1, V.cv.height); let sky = false;
       const lit = (s, T, tw) => { for (const l of s.lights) { const q = join(T, { x: l.x, z: l.z, ry: 0 }); const d = Math.hypot(q.x - cam.x, q.z - cam.z); const far = (l.far || 15) * (s.scale || 1); const k = ease((far - d) / (far * 0.35)); if (k > 0 && (l.i > 0 || lamps.has(l.key || l))) lights.push({ ...l, key: l.key || l, seg: s, ...spun(tw, q.x, (T.y || 0) + l.y, q.z), i: l.i * k * E.mood.lamp, d: d - (T === HERE ? 1 : 0) - (l.pri || 0) }); } };
+      // Can anybody look into this doorway from where she is? Not from behind it, and not from further away than she can see anything.
+      const seen = (q) => { const [dx, dz] = [cam.x - q.x, cam.z - q.z]; return dx * Math.sin(q.ry) + dz * Math.cos(q.ry) > -0.6 && !(env.dark && Math.hypot(dx, dz) > env.dark + 3); };
       // tw: a corridor that turns (s.twist), and everything that's behind it turns with it. It already does that when she looks into it from the next room.
       const visit = (s, T, clip, deep, came, tw = null) => {
         if (shown.has(s)) return; shown.add(s); s.T = T === HERE ? null : mat4.at(T.x, T.y, T.z, T.ry); if (!tw && s.twist) { const me = T === HERE ? cam : join(back(T), { x: cam.x, y: 0, z: cam.z, ry: 0 }); const q = s.twist(E, me); if (q) tw = { ...q, T }; } sky ||= !!s.env.sky;
@@ -167,7 +172,7 @@ export function maze(io, spec, M) {
           const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; it.twist = tw; items.push(it); if (it.hand) { it.hand.clip = it.clip; it.hand.twist = tw; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
         lit(s, T, tw);
-        if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port, tw); } }
+        if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : seen(join(T, a)) && opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port, tw); } }
       };
       visit(cur, HERE, [0, 0, 1, 1], 3, null);
       // What comes in from next door, through a way out that isn't in the picture right now: the light on the floor's still there when she turns around.

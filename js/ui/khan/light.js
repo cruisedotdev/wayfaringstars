@@ -85,7 +85,7 @@ const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=ve
 // The light in the air, and how dark it is in the corners. One of these for every dot on the screen. There's an exact answer for how much light there is along a line past a lamp if nothing's in the way (the atan), so the only
 // thing that's looked up in steps is what's in the way, and there's never a stripe where there isn't a shadow.
 const AIR = `${HEAD}
-varying vec2 u;uniform sampler2D z,nz;uniform vec2 px,wide;uniform vec3 eye,look,rt,up,hand;uniform float t,lamp,fogK,fogC,fogS,dark,steps,ao;
+varying vec2 u;uniform sampler2D z,nz;uniform vec2 px,wide;uniform vec3 eye,look,rt,up,hand;uniform float t,lamp,fogK,fogC,fogS,dark,steps,ao,high;uniform vec2 gale;
 uniform vec4 L[${NL}];uniform vec4 K[${NL}];uniform vec4 D[${NL}];uniform vec4 A[${NL}];uniform vec4 G[${NL}];uniform vec4 O[${NL}];uniform vec4 R[${NL}];uniform vec4 V4[${NL}];uniform vec4 W[${NG}];uniform vec4 H[${NG}];uniform vec4 J[${NG}];uniform vec2 M[${NG}];uniform float held;
 ${SEEN}${DEPTH}
 vec3 at(vec2 q){return look+rt*(wide.x*(q.x*2.-1.))+up*(wide.y*(q.y*2.-1.));}
@@ -106,10 +106,10 @@ void main(){
   for(int i=0;i<6;i++){float f=(float(i)+.5+j*.4)/6.4;float an=float(i)*2.399963;vec2 q=u+m*vec2(cos(an),sin(an))*f*rs;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;vec3 v=at(q)*far(q)-p;float vv=dot(v,v);s+=max(dot(v,n)-.012-.004*dz,0.)*max(0.,1.-vv/.3)/(vv+.012);}
   o=clamp(1.-s*.069,0.,1.);o=mix(1.,o,ao*(1.-smoothstep(16.,34.,dz)));}
  // The haze that's everywhere.
- float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)).r;
- float f2=texture2D(nz,(eye.xz+V.xz*min(d,15.))*.017-vec2(t*.007,t*.011)+V.y*.2).r;
+ float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)-gale*.031).r;
+ float f2=texture2D(nz,(eye.xz+V.xz*min(d,15.))*.017-vec2(t*.007,t*.011)-gale*.017+V.y*.2).r;
  float vis=exp(-d*fogK*(.45+.75*f1+.55*f2)*(1.+.9*exp(-max(0.,min(eye.y,eye.y+V.y*d)+.3)*.8)));
- float S=fogC*(1.-vis)*(.35+1.1*f2*f2+.25*f1)*(1.-.93*smoothstep(-.02,.42,V.y));
+ float S=fogC*(1.-vis)*(.35+1.1*f2*f2+.25*f1)*(1.-.93*(1.-high)*smoothstep(-.02,.42,V.y));
  // The lamp that she's carrying.
  {float h=lamp*fogS*.2*(1.-exp(-d*fogK*2.))*scat(hand-eye,V,d,.5)*(.2+1.5*f1*f1);
   if(held>.5&&h>.002){vec3 k=hand-eye;float s=0.,b=dot(k,V),w=sqrt(max(dot(k,k)-b*b,0.)+.5),a0=atan(-b/w),a1=atan((d-b)/w);for(int i=0;i<8;i++){if(float(i)>=steps)break;vec3 x=V*(b+w*tan(mix(a0,a1,(float(i)+j)/steps)))-k;s+=step(1.,seen(inside(x,F[${2 * NL + 1}]),F[${2 * NL}],F[${2 * NL + 1}],Z[${NL}]));}h*=.25+.75*s/steps;}
@@ -137,7 +137,10 @@ void main(){
 const BLUR = `precision highp float;varying vec2 u;uniform sampler2D s;uniform vec2 px;
 void main(){vec4 c=texture2D(s,u);float d=c.z+c.w/255.;vec2 a=vec2(0.);float n=0.;for(int i=-2;i<3;i++){float f=float(i);vec4 q=texture2D(s,u+px*f);float w=(abs(f)>1.5?.5:1.)*max(0.,1.-abs(q.z+q.w/255.-d)/(d*.05+.0006));a+=q.xy*w;n+=w;}gl_FragColor=vec4(a/max(n,.001),c.zw);}`;
 // Only how far away it is, for the pictures and for everything that's drawn after that.
-const BARE = 'precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;uniform sampler2D tex;uniform float cut,gone,holes;void main(){if(w.z<cut)discard;if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;if(holes>.5&&texture2D(tex,q).a<.4)discard;gl_FragColor=vec4(1.);}';
+// An item with a gate: only what of it can be seen through that doorway, to the dot. A clip's only ever a rectangle, and that's too much when there's no wall around the door.
+export const GATE = (e) => `uniform vec4 gate;uniform vec3 gate2;bool barred(){vec3 r=w-${e};float k=dot(gate.xy-${e}.xz,gate.zw)/dot(r.xz,gate.zw);vec2 h=${e}.xz+r.xz*k-gate.xy;float y=${e}.y+r.y*k;return abs(h.x*gate.w-h.y*gate.z)>gate2.x||y<gate2.y||y>gate2.z;}`;
+export const gated = (gl, u, it) => { const g = it.gate; gl.uniform3f(u.gate2, g ? g.w / 2 : -1, g ? g.y : 0, g ? g.y + g.h : 0); if (g) gl.uniform4f(u.gate, g.x, g.z, Math.sin(g.ry), Math.cos(g.ry)); };
+const BARE = 'precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;uniform sampler2D tex;uniform float cut,gone,holes;uniform vec3 from;' + GATE('from') + 'void main(){if(w.z<cut||(gate2.x>0.&&barred()))discard;if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;if(holes>.5&&texture2D(tex,q).a<.4)discard;gl_FragColor=vec4(1.);}';
 // The picture with the air in it, for a photograph.
 const BOTH = 'precision highp float;varying vec2 u;uniform sampler2D s,ar;uniform vec3 airC;void main(){vec4 c=texture2D(s,u);vec4 a=texture2D(ar,u);float k=step(.012,c.a)*step(c.a,.04);gl_FragColor=vec4(c.rgb*mix(1.,a.y,.85)+airC*a.x*a.x*2.*(1.-k),c.a);}';
 
@@ -187,7 +190,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
   };
   // Without its materials: all of what's solid goes in one go.
   let tex = null; const runs = (it, all) => { const k = all ? 'runs' : 'solid'; if (it[k] && it[k].n === it.batches.length && it[k].c === it.batches[it.batches.length - 1]?.count) return it[k]; const out = []; for (const b of it.batches) { const M = material(b.mat); if (!all && M.mode && !M.painted) continue; const holes = M.holes ? M.tex : null; const last = out[out.length - 1]; if (last && !holes && !last.holes && last.first + last.count === b.first) last.count += b.count; else out.push({ first: b.first, count: b.count, holes }); } tex = null; out.n = it.batches.length; out.c = it.batches[it.batches.length - 1]?.count; it[k] = out; return out; };
-  const outline = (it, m, all = false) => { shape(it, bare.u, bare); gl.uniformMatrix4fv(bare.u.m, false, m); gl.uniform1f(bare.u.gone, it.gone || 0); gl.uniform1f(bare.u.cut, it.cut ?? -1e6); for (const r of runs(it, all)) { if (!r.count) continue; if (r.holes && tex !== r.holes) { gl.bindTexture(gl.TEXTURE_2D, r.holes); tex = r.holes; } gl.uniform1f(bare.u.holes, r.holes ? 1 : 0); gl.drawArrays(gl.TRIANGLES, r.first, r.count); } };
+  const outline = (it, m, all = false) => { shape(it, bare.u, bare); gl.uniformMatrix4fv(bare.u.m, false, m); gl.uniform1f(bare.u.gone, it.gone || 0); gl.uniform1f(bare.u.cut, it.cut ?? -1e6); gated(gl, bare.u, all ? it : NOWHERE); for (const r of runs(it, all)) { if (!r.count) continue; if (r.holes && tex !== r.holes) { gl.bindTexture(gl.TEXTURE_2D, r.holes); tex = r.holes; } gl.uniform1f(bare.u.holes, r.holes ? 1 : 0); gl.drawArrays(gl.TRIANGLES, r.first, r.count); } };
   const start = () => { gl.useProgram(bare.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(bare.u.tex, 0); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); tex = null; gl.colorMask(false, false, false, false); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); };
 
   // ── the lamps, for this frame ──
@@ -239,7 +242,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
       const top = Math.max(...col, 1e-3); airC = far0 > 0 ? col.map((v) => v / top) : [1, 1, 1]; if (hand?.i > far0) airC = [1, 1, 1]; return list;
     },
     // Everything's drawn once without its materials first, so that nothing that's behind something else has to be lit.
-    first(items, vp, seen) { start(); gl.uniformMatrix4fv(bare.u.vp, false, vp); for (const it of items) if (seen(it)) outline(it, it.m || UNIT, true); gl.colorMask(true, true, true, true); },
+    first(items, vp, seen, e) { start(); gl.uniform3fv(bare.u.from, e); gl.uniformMatrix4fv(bare.u.vp, false, vp); for (const it of items) if (seen(it)) outline(it, it.m || UNIT, true); gl.colorMask(true, true, true, true); },
     lamps(u) {
       gl.uniform4fv(u.L, X.L); gl.uniform3fv(u.C, X.C); gl.uniform4fv(u.K, X.K); gl.uniform4fv(u.D, X.D); gl.uniform4fv(u.A, X.A); gl.uniform3fv(u.B, X.B); gl.uniform4fv(u.U, X.U); gl.uniform1fv(u.Q, X.Q); gl.uniform4fv(u.F, X.F); gl.uniform2fv(u.Z, X.Z);
       gl.uniform1f(u.taps, L.fine > 1 ? 4 : 2); gl.uniform1f(u.held, held); gl.uniform1i(u.sm, 2); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, map); gl.activeTexture(gl.TEXTURE0); L.at = undefined;
@@ -254,7 +257,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
     air(T, buf, view, sc, hand, t, noise) {
       const { p, u } = airP; const { env } = sc; const [w, h] = [buf.w, buf.h]; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, buf.a.fb); gl.viewport(0, 0, w, h); gl.useProgram(p);
       gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform2f(u.wide, view.wide[0], view.wide[1]); gl.uniform3fv(u.eye, view.e); gl.uniform3fv(u.look, view.look); gl.uniform3fv(u.rt, view.r); gl.uniform3fv(u.up, view.up); gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i); gl.uniform1f(u.t, t);
-      gl.uniform1f(u.fogK, env.fogK * (hand.flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.steps, L.fine > 1 ? 5 : 3); { const to = L.fine > 1 ? 1 : 0; dark = dark == null ? to : Math.abs(to - dark) < 0.02 ? to : dark + Math.sign(to - dark) * 0.015; } gl.uniform1f(u.ao, dark); gl.uniform1f(u.held, held);
+      gl.uniform1f(u.fogK, env.fogK * (hand.flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.high, env.high || 0); gl.uniform2f(u.gale, env.blow ? env.blow[0] : 0, env.blow ? env.blow[2] : 0); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.steps, L.fine > 1 ? 5 : 3); { const to = L.fine > 1 ? 1 : 0; dark = dark == null ? to : Math.abs(to - dark) < 0.02 ? to : dark + Math.sign(to - dark) * 0.015; } gl.uniform1f(u.ao, dark); gl.uniform1f(u.held, held);
       for (const [k, f] of [['L', 'uniform4fv'], ['K', 'uniform4fv'], ['D', 'uniform4fv'], ['A', 'uniform4fv'], ['G', 'uniform4fv'], ['O', 'uniform4fv'], ['R', 'uniform4fv'], ['V4', 'uniform4fv'], ['F', 'uniform4fv'], ['Z', 'uniform2fv'], ['W', 'uniform4fv'], ['H', 'uniform4fv'], ['J', 'uniform4fv'], ['M', 'uniform2fv']]) gl[f](u[k], k === 'L' ? X.Lb : k === 'K' ? X.Ka : X[k]);
       gl.uniform1i(u.z, 0); gl.uniform1i(u.nz, 1); gl.uniform1i(u.sm, 2); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, map); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.z);
       gl.enableVertexAttribArray(0); for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);

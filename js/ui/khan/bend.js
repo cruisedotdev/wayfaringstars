@@ -23,7 +23,8 @@ import { stage } from './nights.js';
 import { still } from './shimmer.js';
 import { mat4 } from './gl.js';
 import { mesh, seeded } from './places.js';
-import { limb, ring, at } from './models.js';
+import { at } from './models.js';
+import * as O from './outdoor.js';
 import { towel, scrap } from './cloth.js';
 import { whispers, flatWhisper } from './whisper.js';
 import { TAU, clamp, ease, wrap, supported3d, open3d, controls, sayer, fullscreen, coarse, keysLine, loud } from './view.js';
@@ -40,6 +41,7 @@ const OUT = 'I’ve only been running for a minute.';
 // So many meters of it: grass, and a rail and a hedge on both sides, and the hedge has got a front, a top and a back.
 // x is 10 and how far it is outside the edge. y over 5 is how much of the hedge's height (gl.js). rail, hedge: [side, from, to],
 // what's missing of it, in meters. bare: there isn't a hedge on that side at all.
+const ROUND = [[10.05, 0.98, 10.05, 1.05, [0.85, 0.95], -2, 0], [10.05, 1.05, 10.066, 1.07, [1.02, 1.12], -1.5, 1.3], [10.066, 1.07, 10.104, 1.07, [1.2, 1.2], 0, 2], [10.104, 1.07, 10.12, 1.05, [1.05, 0.85], 1.5, 1.3], [10.12, 1.05, 10.12, 0.98, [0.7, 0.6], 2, 0]]; // what the rail looks like from the end of it. There's no ink in between, because it's round
 function piece(G, len, n, shade, { rail = [], hedge = [], bare = 0 } = {}) {
   const m = mesh(); const q = (mat, a, b, c, d, w, l, v0, sh, nr) => { const uv = [[v0 / 2.4, 0], [v0 / 2.4, w / 2.4], [(v0 + l) / 2.4, w / 2.4], [(v0 + l) / 2.4, 0]]; m.tri(mat, a, b, c, uv[0], uv[1], uv[2], [sh[0], sh[1], sh[1]], nr); m.tri(mat, a, c, d, uv[0], uv[2], uv[3], [sh[0], sh[1], sh[0]], nr); };
   const gone = ([side, from, to], s, v) => side === s && v > from && v < to;
@@ -49,26 +51,29 @@ function piece(G, len, n, shade, { rail = [], hedge = [], bare = 0 } = {}) {
       const strip = (mat, x0, y0, x1, y1, w, k, nr) => q(mat, [s * x0, y0, a], [s * x1, y1, a], [s * x1, y1, b], [s * x0, y0, b], w, l, v + (s > 0 ? 1.1 : 0), k, nr);
       if (s === bare) { /* the one next to it has it */ } else if (gone(hedge, s, v + l / 2)) q('turf', [s * 10.42, 0, a], [s * 11.5, 0, a], [s * 11.5, 0, b], [s * 10.42, 0, b], 1.1, l, v, [0.6, 0.6], [0, 1, 0]);
       else { strip('turf', 10.42, 0, 10.48, 7, 1.7, [0.34, 0.64], [-s, 0, 0]); strip('turf', 10.48, 7, 10.85, 7.05, 0.4, [0.7, 0.78], [0, 1, 0]); strip('turf', 10.85, 7.05, 11.2, 6.98, 0.4, [0.78, 0.66], [0, 1, 0]); strip('turf', 11.26, 0, 11.2, 6.98, 1.7, [0.3, 0.56], [s, 0, 0]); }
-      if (!gone(rail, s, v + l / 2)) { strip('white', 10.05, 0.98, 10.05, 1.07, 0.1, [0.9, 1], [-s, 0, 0]); strip('white', 10.05, 1.07, 10.12, 1.07, 0.1, [1.2, 1.2], [0, 1, 0]); strip('white', 10.12, 0.98, 10.12, 1.07, 0.1, [0.6, 0.7], [s, 0, 0]); }
+      if (!gone(rail, s, v + l / 2)) { for (const [x0, y0, x1, y1, k, a, b] of ROUND) strip('white', x0, y0, x1, y1, 0.05, k, [s * a, b, 0]); }
     }
   }
   // Where the hedge has been cut you can see into it.
   if (hedge.length) for (const [v, nr] of [[hedge[1], -1], [hedge[2], 1]]) { const s = hedge[0]; q('turf', [s * 10.42, 0, -v], [s * 10.48, 7, -v], [s * 11.2, 6.98, -v], [s * 11.26, 0, -v], 1.7, 0.8, v, [0.4, 0.7], [0, 0, nr]); }
-  for (let z = -0.75; z > -len; z -= 1.5) for (const s of [-1, 1]) { const top = rail[0] === s && -z > rail[1] && -z < (rail[1] + rail[2]) / 2 ? 0.37 : 0.98; const [x0, x1, za, zb] = [10.06, 10.11, z + 0.025, z - 0.025]; const f = (a, b, nr, k) => q('white', [s * a[0], 0, a[1]], [s * a[0], top, a[1]], [s * b[0], top, b[1]], [s * b[0], 0, b[1]], 1, 0.05, 0, [0.5 * k, k], nr); f([x0, za], [x0, zb], [-s, 0, 0], 0.85); f([x0, za], [x1, za], [0, 0, 1], 0.7); f([x0, zb], [x1, zb], [0, 0, -1], 0.7); f([x1, za], [x1, zb], [s, 0, 0], 0.5); }
+  for (let z = -0.75; z > -len; z -= 1.5) for (const s of [-1, 1]) { const top = rail[0] === s && -z > rail[1] && -z < (rail[1] + rail[2]) / 2 ? 0.37 : 0.98; const [x0, x1, za, zb] = [10.06, 10.11, z + 0.025, z - 0.025]; const f = (a, b, nr, k) => q('white', [s * a[0], 0, a[1]], [s * a[0], top, a[1]], [s * b[0], top, b[1]], [s * b[0], 0, b[1]], 1, 0.05, 0, [0.5 * k, k], nr); f([x0, za], [x0, zb], [-s, 0, 0], 0.85); f([x0, za], [x1, za], [0, 0, 1], 0.7); f([x0, zb], [x1, zb], [0, 0, -1], 0.7); f([x1, za], [x1, zb], [s, 0, 0], 0.5);
+    // What the rail's screwed to: a sleeve around it, over the post.
+    if (top > 0.9) { const [ya, yb] = [z + 0.045, z - 0.045]; const g = (a, b, nr, k) => q('white', [s * a[0], a[1], ya], [s * b[0], b[1], ya], [s * b[0], b[1], yb], [s * a[0], a[1], yb], 0.1, 0.09, 0, k, nr); g([10.0478, 0.955], [10.0478, 1.051], [-s, 0, 0], [0.5, 0.78]); g([10.0478, 1.051], [10.0652, 1.0722], [-s * 0.75, 0.65, 0], [0.8, 0.95]); g([10.0652, 1.0722], [10.1048, 1.0722], [0, 1, 0], [1, 1]); g([10.1048, 1.0722], [10.1222, 1.051], [s * 0.75, 0.65, 0], [0.8, 0.6]); } }
   return G.mesh(m);
 }
+const lay = (m, key, build, o) => O.put({ m, P: (a, b, c) => [a, b, c] }, key, build, o);
 // The timing gate: two posts with a box on each of them, and a small light.
 function gate(G) {
-  const m = mesh(); for (const s of [-1, 1]) { m.box('iron', s * 2.7, 0.6, 0, 0.09, 1.2, 0.09, { sh: 2 }); m.box('enamel', s * 2.7, 1.28, 0, 0.24, 0.32, 0.18, { sh: 1.4 }); m.box('glow', s * 2.7, 1.28, 0.095, 0.12, 0.05, 0.01, { faces: 's' }); m.box('glow', s * 2.7, 1.28, -0.095, 0.12, 0.05, 0.01, { faces: 'n' }); } return G.mesh(m);
+  const m = mesh(); for (const s of [-1, 1]) { lay(m, 'bend gate', O.timingPost, { a: s * 2.7, side: s }); } return G.mesh(m);
 }
 // A lamp on a pole, out behind the hedge next to the gate. It hangs over toward the track.
 function lampPost(G) {
-  const m = mesh(); m.tube('iron', 0, 2.6, 0, 0.06, 5.2, { r2: 0.045, seg: 8, sh: 2.2 }); limb(m, 'iron', [0, 5.15, 0], [-0.75, 5.38, 0], 0.03, 0.03, { n: 6, sh: 2.4 }); m.pad('iron', -0.95, 5.38, 0, 0.55, 0.09, 0.24, { r: 0.03, sh: 2.6 }); m.box('glow', -0.97, 5.33, 0, 0.44, 0.03, 0.18, { faces: 'nsewb' }); return G.mesh(m);
+  const m = mesh(); lay(m, 'bend lamp', O.trackLamp); return G.mesh(m);
 }
 // What's at her place. x is how far outside the edge of the grass it is, and the rail's top is at 1.07.
 const HER = {
-  post(m) { m.box('white', 0.085, 0.58, 0, 0.12, 1.16, 0.12, { sh: 0.95, foot: 0.5 }); m.box('dark', 0.085, 0.86, 0, 0.126, 0.13, 0.126, { faces: 'nsew', sh: 3 }); m.box('white', 0.085, 1.178, 0, 0.19, 0.036, 0.19, { faces: 'nsewtb', sh: 1.1 }); },
-  bottle(m) { const o = (list) => list.map(([y, r]) => ring(14, (t) => [r * Math.cos(t), y, r * Math.sin(t)])); m.loft('white', o([[0, 0.034], [0.01, 0.041], [0.07, 0.041], [0.1, 0.037], [0.13, 0.041], [0.185, 0.04], [0.21, 0.028], [0.222, 0.02]]), { sh: 1.05, ends: '0' }); m.loft('dark', o([[0.022, 0.0415], [0.024, 0.0425], [0.064, 0.0425], [0.066, 0.0415]]), { sh: 5 }); m.loft('dark', o([[0.216, 0.02], [0.218, 0.026], [0.248, 0.026], [0.252, 0.018]]), { sh: 6, ends: '1' }); },
+  post(m) { lay(m, 'bend post', O.railPost(0.085)); },
+  bottle(m) { lay(m, 'bend bottle', O.waterBottle); },
   // A white towel that she threw over the rail, and that's how it fell (cloth.js). The second time it isn't quite where it was.
   over(m) { towel(m, 'over', at(0, 0, 0)); }, askew(m) { towel(m, 'over2', at(0, 0, 0)); },
   // It's slid off, nearly. There's only a corner of it left behind the rail.
@@ -76,11 +81,11 @@ const HER = {
   // On the grass.
   heap(m) { towel(m, 'heap', at(0, 0.004, 0), { sh: 0.85 }); }, heap2(m) { towel(m, 'heap2', at(0, 0.004, 0), { sh: 0.85 }); },
   // Two meters of the rail are down. One end of it's still on.
-  bits(m) { m.box('white', -0.1, 0.545, -1.11, 0.07, 0.085, 1.66, { ry: 0.23, rx: -0.66, sh: 0.95, faces: 'nsewtb' }); for (const [z, d] of [[-0.45, -1], [-2.55, 1]]) for (const [y, l] of [[0.99, 0.05], [1.018, 0.12], [1.05, 0.08]]) m.box('white', 0.085, y, z + d * l / 2, 0.06, 0.022, l, { sh: 1 }); m.box('white', 0.085, 0.4, -0.75, 0.025, 0.09, 0.03, { rz: 0.2, sh: 0.9 }); for (const [x, z, l, a] of [[-0.45, -0.9, 0.22, 0.9], [-0.3, -2.3, 0.3, 2.2], [0.2, -1.6, 0.16, 0.3]]) m.box('white', x, 0.02, z, 0.05, 0.03, l, { ry: a, sh: 0.9 }); },
+  bits(m) { lay(m, 'bend bit', O.railBit(1.66), { a: -0.1, b: 0.578, c: -1.137, ry: 0.23, rx: -0.66, sh: 0.95 }); for (const [z, d] of [[-0.45, -1], [-2.55, 1]]) for (const [y, l] of [[0.99, 0.05], [1.018, 0.12], [1.05, 0.08]]) m.box('white', 0.085, y, z + d * l / 2, 0.06, 0.022, l, { sh: 1 }); m.box('white', 0.085, 0.4, -0.75, 0.025, 0.09, 0.03, { rz: 0.2, sh: 0.9 }); for (const [x, z, l, a] of [[-0.45, -0.9, 0.22, 0.9], [-0.3, -2.3, 0.3, 2.2], [0.2, -1.6, 0.16, 0.3]]) m.box('white', x, 0.02, z, 0.05, 0.03, l, { ry: a, sh: 0.9 }); },
   // What's left of somebody else's towel. It's next to where the rail broke off.
   scrap(m) { scrap(m, at(0, 0, 0), { sh: 0.8 }); },
   // How far it is to the finish. There's a bar for every furlong that's left.
-  ...Object.fromEntries([0, 1, 2, 3, 4].map((n) => [`pole${n}`, (m) => { m.tube('white', 0, 1.15, 0, 0.055, 2.3, { seg: 12, sh: 1, foot: 0.6 }); m.tube('white', 0, 2.34, 0, 0.085, 0.1, { r2: 0.07, seg: 12, sh: 1.1 }); for (let i = 0; i < n; i++) m.tube('dark', 0, 2.08 - i * 0.36, 0, 0.0565, 0.19, { seg: 12, sh: 2.2, cap: false }); }])),
+  ...Object.fromEntries([0, 1, 2, 3, 4].map((n) => [`pole${n}`, (m) => { lay(m, `bend pole${n}`, O.furlong(n)); }])),
 };
 // Her marks in the grass, three meters of them, with so many times that she's been by. The grass is torn where her spikes went in,
 // and after enough times there's a line of dirt. x is how far from the middle they are.

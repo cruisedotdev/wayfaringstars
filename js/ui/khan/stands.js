@@ -23,7 +23,7 @@
 import { mat4 } from './gl.js';
 import { mesh, textures, seeded, shoes } from './places.js';
 import { at as spot, limb, cord, ring, pair, boot, coat, at } from './models.js';
-import { towel, folded, outfit, curtain } from './cloth.js';
+import { towel, folded, lay, curtain, stuff } from './cloth.js';
 import { lever, keyplate, extinguisher } from './fixtures.js';
 import { DW, DH } from './halls.js';
 import { behind, side } from './odd.js';
@@ -31,7 +31,7 @@ import { join } from './maze.js';
 import { snd } from './snd.js';
 import { clamp, ease, bearing, dist, panOf } from './view.js';
 import { block as solid } from './shape.js';
-import { make, crateAt, carton, trolley, crates, cartons, cart, hose, fountain, folded as leaning, fences, bins, vend, rack, stool, pump, strip as lampStrip, caged as lampCaged, pipe as pipeRun, tray as cableTray, bracket, foot, jamb, fireDoor, deadDoor, doormat, slip, cup as paperCup, clockFace, clockHand, clockBody, cast, raceBoot, duffel, bottle, scale, tv, seats, gate, rolled, peg, stalls, bulb, tissues, dryer, longSeat, showerPipe, drain, pinned, cork, waste, along, rect, dish, queue, panel, trays, napkins, sauce, guards, swing, plates, bowls, pan, apron, tap as faucet, basin, coldDoor, tank as bigTank, breaker, valve, clasp, joint, collar, lagged, gauge, bent, grating } from './gear.js';
+import { make, crateAt, carton, trolley, crates, cartons, cart, hose, fountain, folded as leaning, fences, bins, vend, rack, stool, pump, strip as lampStrip, caged as lampCaged, pipe as pipeRun, tray as cableTray, bracket, foot, jamb, fireDoor, deadDoor, doormat, slip, cup as paperCup, clockFace, clockHand, clockBody, cast, raceBoot, duffel, bottle, scale, tv, seats, gate, rolled, peg, stalls, bulb, tissues, dryer, longSeat, showerPipe, drain, pinned, cork, waste, along, rect, dish, linens, queue, panel, trays, napkins, sauce, guards, swing, plates, bowls, pan, apron, tap as faucet, basin, coldDoor, tank as bigTank, breaker, valve, clasp, joint, collar, lagged, gauge, bent, grating } from './gear.js';
 
 const TAU = Math.PI * 2; const fr = (x) => x - Math.floor(x);
 export const TW = 1.7; export const TH = 2.85; // half as wide as a tunnel is, and how high it is
@@ -84,13 +84,27 @@ export function shine(L, x, y, z, a, b, c, both = false) {
   let s = L.amb * (0.7 + 0.3 * b); for (let i = 0; i < L.length; i++) { const l = L[i]; let dx = l.x - x; const dy = l.y - y; let dz = l.z - z; if (l.long) { const e = l.long / 2; if (l.across) dx = Math.abs(dx) < e ? 0 : dx - Math.sign(dx) * e; else dz = Math.abs(dz) < e ? 0 : dz - Math.sign(dz) * e; } const r2 = dx * dx + dy * dy + dz * dz; if (r2 > 400) continue; const d = (a * dx + b * dy + c * dz) / Math.sqrt(r2 + 1e-6); s += l.i * ((both ? Math.abs(d) : Math.max(0, d)) * 0.85 + 0.15) / (1 + l.k * r2); }
   return s;
 }
+// The same sum, out of one list of numbers, for when there are a hundred thousand corners.
+const rays = (L) => { const R = new Float64Array(L.length * 7); L.forEach((l, i) => R.set([l.x, l.y, l.z, l.i, l.k, l.long ? l.long / 2 : 0, l.across ? 1 : 0], i * 7)); return R; };
+function shone(R, amb, x, y, z, a, b, c, both) {
+  let s = amb * (0.7 + 0.3 * b); for (let i = 0; i < R.length; i += 7) { let dx = R[i] - x; const dy = R[i + 1] - y; let dz = R[i + 2] - z; const e = R[i + 5]; if (e) { if (R[i + 6]) dx = Math.abs(dx) < e ? 0 : dx - Math.sign(dx) * e; else dz = Math.abs(dz) < e ? 0 : dz - Math.sign(dz) * e; } const r2 = dx * dx + dy * dy + dz * dz; if (r2 > 400) continue; const d = (a * dx + b * dy + c * dz) / Math.sqrt(r2 + 1e-6); s += R[i + 3] * ((both ? Math.abs(d) : Math.max(0, d)) * 0.85 + 0.15) / (1 + R[i + 4] * r2); }
+  return s;
+}
+// Most corners belong to more than one triangle, so what's been worked out for one is kept for a while (kVal). It's only used again if it's exactly the same corner, in the same light (another).
+// → where to put what's worked out now, or less than 0 if it's there already, and then it's at ~n.
+const KEPT = 8192; const kKey = new Float64Array(KEPT * 6); const kOf = new Int32Array(KEPT); let bakes = 0; export const kVal = new Float64Array(KEPT * 2);
+export const another = () => (bakes = (bakes + 1) % 1e9) * 2;
+export function look6(l, i, id) {
+  const [x, y, z, a, b, c] = [l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 4], l[i + 5]]; let q = Math.imul(x * 65536 | 0, 0x5bd1e995); q = Math.imul(q ^ (q >>> 13) ^ (y * 65536 | 0), 0x5bd1e995); q = Math.imul(q ^ (q >>> 13) ^ (z * 65536 | 0), 0x5bd1e995); q = Math.imul(q ^ (q >>> 13) ^ (a * 512 | 0), 0x5bd1e995); q = Math.imul(q ^ (q >>> 13) ^ (b * 512 | 0), 0x5bd1e995); q = Math.imul(q ^ (q >>> 13) ^ (c * 512 | 0), 0x5bd1e995); q = (q ^ (q >>> 15)) & (KEPT - 1);
+  const k = q * 6; if (kOf[q] === id && kKey[k] === x && kKey[k + 1] === y && kKey[k + 2] === z && kKey[k + 3] === a && kKey[k + 4] === b && kKey[k + 5] === c) return ~q; kOf[q] = id; kKey[k] = x; kKey[k + 1] = y; kKey[k + 2] = z; kKey[k + 3] = a; kKey[k + 4] = b; kKey[k + 5] = c; return q;
+}
 export const lampsOf = (amb = 0.05) => Object.assign([], { amb });
 export function bake(m, L) {
   const two = new Map(); for (const [l, a, b] of m.two || []) { if (!two.has(l)) two.set(l, []); two.get(l).push([a, b]); }
+  const R = rays(L); const { amb } = L; const id = another();
   for (const [mat, l] of [...m.parts]) {
-    if (textures(mat).mode) continue; const t = two.get(l) || []; let k = 0; const had = new Float64Array(6); let side = false; let since = 0;
-    // Two triangles next to each other have two corners in common, so it's looked up in the last six first.
-    for (let i = 0; i < l.length; i += 9) { while (k < t.length && i >= t[k][1]) k += 1; const both = k < t.length && i >= t[k][0]; if (both !== side) { side = both; since = i; } const x = l[i]; const y = l[i + 1]; const z = l[i + 2]; const a = l[i + 3]; const b = l[i + 4]; const c = l[i + 5]; let v = -1; for (let j = i - 9; j >= since && j >= i - 54; j -= 9) if (l[j] === x && l[j + 2] === z && l[j + 1] === y && l[j + 3] === a && l[j + 4] === b && l[j + 5] === c) { v = had[(j / 9) % 6]; break; } if (v < 0) { const q = 1 / (Math.sqrt(a * a + b * b + c * c) || 1); v = shine(L, x, y, z, a * q, b * q, c * q, both); } had[(i / 9) % 6] = v; l[i + 8] *= v; }
+    if (textures(mat).mode) continue; const t = two.get(l) || []; let k = 0;
+    for (let i = 0; i < l.length; i += 9) { while (k < t.length && i >= t[k][1]) k += 1; const both = k < t.length && i >= t[k][0]; const n = look6(l, i, both ? id + 1 : id); if (n >= 0) { const [a, b, c] = [l[i + 3], l[i + 4], l[i + 5]]; const q = 1 / (Math.sqrt(a * a + b * b + c * c) || 1); kVal[n] = shone(R, amb, l[i], l[i + 1], l[i + 2], a * q, b * q, c * q, both); l[i + 8] *= kVal[n]; } else l[i + 8] *= kVal[~n]; }
     m.parts.delete(mat); m.parts.set(lit(mat), l);
   }
   if (m.pair) for (const q of m.pair.slice(0, 2)) bake(q, L);
@@ -331,10 +345,25 @@ Object.assign(THINGS, {
   boots0(m) { pair(m, racer, 0, 0, 0.0, 0, { gap: 0.12, splay: 0.05, sh: 0.62 }); }, boots1(m) { pair(m, racer, 0, 0, 0.0, 0, { gap: 0.12, splay: 0.07, sh: 1.7 }); }, boots2(m) { pair(m, racer, 0, 0, 0.0, 0, { gap: 0.12, splay: 0.03, sh: 1.1 }); },
   hers(m) { pair(m, boot, 0, 0, 0, 0, { gap: 0.17, slump: 0.12 }); },
   duffel, bottle, // gear.js
-  towel(m) { towel(m, 'peg', at(0, 0.036, 0.074)); }, folds(m) { folded(m, at(0, 0, 0), { n: 4, w: 0.36, d: 0.26, h: 0.054 }); }, folds1(m) { folded(m, at(0, 0, 0), { n: 1, w: 0.3, d: 0.4, h: 0.042, seed: 4 }); },
+  towel(m) { towel(m, 'peg', at(0, 0.036, 0.074), { hem: 0, parts: sparse('peg') }); },
+  folds(m) { stuff('cotton', m); linens(m, spot(0, 0, 0), 4, 0.36, 0.26, 0.054); },
+  folds1(m) { folded(m, at(0, 0, 0), { n: 1, w: 0.3, d: 0.4, h: 0.042, seed: 4 }); },
   scale, crt: tv, seats, gate, // gear.js
 });
-// What they race in, on a hanger that's on a hook (cloth.js). There are seven of them, and they're cut for somebody who's a meter and a half tall.
+// A piece of cloth from cloth.js with only every second row in it, for where there are a lot of them. The folds go along it, so there's nothing in the ones that are left out. u and v: how far a row was.
+export const sparse = (name) => { const all = []; lay(make(), name, spot(0, 0, 0), { how: (is, i, j, e, c) => { if (!all.includes(c)) all.push(c); return null; } }); const half = (n, yes) => Array.from({ length: n + 1 }, (_, i) => i).filter((i) => !yes || i % 2 === 0 || i === n || i === n - 1 && n % 2 === 0); return all.map((c) => { const arm = c.is.startsWith('arm'); const [I, J] = [half(c.nu, arm), half(c.nv, !arm && c.nv > 6)]; const pick = (l) => J.flatMap((j) => I.map((i) => l[j * (c.nu + 1) + i])); return { ...c, nu: I.length - 1, nv: J.length - 1, p: pick(c.p), n: pick(c.n), a: pick(c.a), z: pick(c.z), u: (i) => I[i] / c.nu, v: (j) => J[j] / c.nv }; }); };
+// What they race in, on a hanger that's on a hook: outfit() in cloth.js, but there are five of them in here, so they've got fewer rows. i: which of the seven it is.
+function outfit(m, P, i) {
+  const [name, low, f] = [i % 2 ? 'silk2' : 'silk', 0.082, i % 4 > 1 ? -1 : 1]; const tip = f * (i % 2 ? 0.012 : 0.007);
+  // All that's seen of the hanger is the hook, and the wood where the collar's open.
+  m.loft('wood', [-1, -0.55, -0.15, 0.15, 0.55, 1].map((t) => ring(6, (k) => P(t * 0.205, -low - 0.0075 - 0.043 * Math.abs(t) ** 1.35 + t * tip * 0.96 + 0.0115 * Math.sin(k), 0.012 * t * t + 0.008 * Math.cos(k)))), { sh: 2.1 }); m.loft('iron', [[-0.071, 0.0062], [-0.066, 0.0036]].map(([y, q]) => ring(6, (k) => P(q * Math.cos(k), y, q * Math.sin(k)))), { sh: 3.2, ends: '1' });
+  cord(m, 'iron', [[0, -low + 0.01], [0, -0.034], [0.0095, -0.019], [0.0128, -0.009], [0.0085, 0.0072], [0.001, 0.0102], [-0.0065, 0.0078], [-0.0112, 0.001], [-0.0125, -0.0055]].map(([x, y]) => P(x, y, 0)), 0.0022, { sh: 3.6, n: 4 });
+  lay(m, name, (a, b, c) => P(a, b - low + 0.018, c), { mat: `silk${i}`, thick: 0.0026, flip: f < 0, deep: 0.24, parts: sparse(name), how: (is, a, b, e, c) => {
+    const [u, v] = [c.u(a), c.v(b)]; const back = is === 'back'; if (back ? (e ? v > 0.24 : u > 0.22 && u < 0.78 && v < 1) : is === 'front' ? e : is !== 'collar' && e && u < 0.92) return null;
+    return { uv: back || is === 'front' ? [(back ? 0.504 : 0.004) + 0.492 * (f > 0 ? u : 1 - u), v * 0.742 + 0.002] : is === 'collar' ? [u, 0.97] : u > 0.89 ? [v, 0.95] : [v, 0.8], sh: e ? 0.5 : 1 };
+  } });
+}
+// There are seven of them, and they're cut for somebody who's a meter and a half tall.
 const suitOf = (G, i) => once(G, `suit${i}`, () => { const m = make(); outfit(m, at(0, 0.014, 0.082, 0, 0, 0, 0.85), i % 7); return G.mesh(bake(m, EVEN())); });
 
 export function dressing(G, o = {}) {
@@ -361,7 +390,7 @@ export function dressing(G, o = {}) {
   if (!mine) {
     const [a, b, d, h] = [-6.28, -7.14, 1.25, 2.3]; const K = (x, y, z) => [X(W + x), y, z]; const T = (P, u, v, n, sh = 0.8) => grid(m, 'tile', P, u, v, n, { sh, step: 0.6 }); T((u, y) => K(d, y, -u), [6.1, 7.32], [0, h], [-s, 0, 0], 0.95); for (const [z, n] of [[-6.1, -1], [-7.32, 1]]) T((u, y) => K(u, y, z), [0, d], [0, h], [0, 0, n]); T((u, v) => K(u, 0.0, -v), [0, d], [6.1, 7.32], [0, 1, 0], 0.6); T((u, v) => K(u, h, -v), [0, d], [6.1, 7.32], [0, -1, 0], 0.7); for (const [z, n] of [[a, -1], [b, 1]]) T((y, u) => K(0.0 + u, y, z), [0, 2.06], [0, 0.02], [0, 0, n]); L.push({ x: X(W + 0.45), y: 1.95, z: -6.7, i: 0.75, k: 0.7, ghost: true });
     for (const z of [a + 0.02, b - 0.02]) solid(m, 'enamel', spot(X(W - 0.012), 1.04, z), 0.034, 2.08, 0.05, { r: 0.007, sh: 1.5, skip: 'b' }); solid(m, 'enamel', spot(X(W - 0.012), 2.08, (a + b) / 2), 0.034, 0.05, a - b + 0.09, { r: 0.007, sh: 1.5 }); solid(m, 'tile', spot(X(W + 0.05), 0.045, (a + b) / 2), 0.13, 0.09, a - b, { r: 0.012, sh: 0.95, skip: 'b' });
-    showerPipe(m, spot(X(W + d), 0, -6.71, -ry)); drain(m, spot(X(W + 0.6), 0, -6.71), 0.15, 0.15, 0.018); for (let i = 0; i < 8; i++) cord(m, 'iron', Array.from({ length: 8 }, (_, j) => [X(W + 0.07) + 0.019 * Math.sin(j / 7 * TAU), 1.973 + 0.019 * Math.cos(j / 7 * TAU), a - 0.04 - i * 0.05 + 0.004 * Math.sin(i * 3)]), 0.0022, { sh: 4, n: 3 });
+    showerPipe(m, spot(X(W + d), 0, -6.71, -ry)); drain(m, spot(X(W + 0.6), 0, -6.71), 0.15, 0.15, 0.018); for (let i = 0; i < 8; i++) cord(m, 'iron', Array.from({ length: 7 }, (_, j) => [X(W + 0.07) + 0.019 * Math.sin(j / 6 * TAU), 1.973 + 0.019 * Math.cos(j / 6 * TAU), a - 0.04 - i * 0.05 + 0.004 * Math.sin(i * 3)]), 0.0022, { sh: 4, n: 3 });
     m.tube('iron', X(W + 0.07), 1.98, (a + b) / 2, 0.011, a - b, { axis: 'z', seg: 7, sh: 3.4 }); curtain(m, [X(W + 0.07), a - 0.02], [X(W + 0.07), a - 0.44], 0.2, 1.97, { waves: 6, deep: 0.034, sh: 1.25, seed });
     // wet: somebody's just been in it, and they've walked out of the room without drying their feet.
     if (o.trail) { shadow(dim, X(W + 0.6), -6.71, 1.2, 1.1, { k: 0.6 }); shadow(dim, X(W - 0.42), -6.85, 0.95, 0.75, { k: 0.95 }); trail(dim, [[X(W + 0.15), -6.86], [X(W - 0.5), -6.88], [X(1.0), -7.0], [X(-0.2), -7.35], [X(xo), N + 0.75], [X(xo), N - 0.06]]); }
@@ -504,4 +533,4 @@ export function mouth(G, o = {}) {
     }, leave(E, p) { E.G.fx.lift = 1; if (through && p === 'out') E.white = white; else white?.remove(); white = null; this.k = this.over = 0; } }); return S;
 }
 // What the other two files with places under the stands are made out of (officials.js, under.js).
-export { make, AIR, rnd, block, hazy, grid, nook, SKIN, wall, across, flat, frame, lining, once, lifted, shutDoor, ends, strip, caged, pipe, tray, clockAt, crateAt, carton, thing, bright, put, shadow, from, piece, trail, slips, mat, skylight, cup, jambsAt, suitOf, racer, shutter, materials, EVEN };
+export { make, AIR, rnd, block, hazy, grid, nook, SKIN, wall, across, flat, frame, lining, once, lifted, shutDoor, ends, strip, caged, pipe, tray, clockAt, crateAt, carton, thing, bright, put, shadow, from, piece, trail, slips, mat, skylight, cup, jambsAt, suitOf, racer, shutter, materials, EVEN, lit, KEPT };

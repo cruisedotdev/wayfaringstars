@@ -15,6 +15,8 @@
 //                                       it bends the other way, as wide as `tail`. slide: where its grass starts, so there's no joint in it
 //
 // A place (places.js) is { items, walls, ground(x, z), lights, env }.
+// env.snow: how many flakes there are (up to 5200). env.blow: [x, y, z], how far the wind's carried them. env.trail: [x, y, z], and each of them's four in a row, that far apart. env.glim: how light they are without a lamp (0.16, and over 0.5 there are no lines around them). env.high: 1, and the haze goes all the way up, and there isn't any sky. env.keep: { x, z, ry, hw, hd }, there aren't any in there, because it's a room.
+// An item can have air: { fogK, dark } of its own, for a place that's seen through a door from one with other air in it (outside_door.js), and a gate: { x, y, z, ry, w, h }, the doorway it's seen through, for a door with no wall around it.
 //
 // A lamp is { x, y, z, i, k, c, far }: where it is, how bright, how fast that falls off (without it, 0.5), its color, and from how far away it's there at all (maze.js). The five nearest ones shine.
 // On `low` that's all of it (and dir and on), and it's a dot of light with no shadows. On `medium` and `high` (light.js) it can say more about itself, and all of these can be left out:
@@ -33,9 +35,10 @@
 //   low: false          it isn't there on `low`, which hasn't got as many dark corners
 //   on: 0 to 1          it also shines on what's got its light painted on (`~`), for what moves: a car, a window that comes on
 //   seg, key            the place that it's in, and what it's called there (maze.js puts those in). A lamp never shines out of its place except through an open door
+// env.white: { at, half }, the light on the last night (tide.js, keep.js). Two Float32Arrays with six fours each: [x, y, z, how far it's come from there] and half of how big the opening is. Wherever it's gotten to is white, with nothing in it, and it's lighter right next to that. An item with keep: true stays the way that it is.
 // An item can have cast: false, and then it hasn't got a shadow. hand: { x, y, z, i, cast }: what she's carrying throws shadows if it's brighter than 0.7. env.dusk: how much of `amb` is left (0.5).
 
-import { NL, HEAD, LIT, level, lighting } from './light.js';
+import { NL, HEAD, LIT, GATE, gated, level, lighting } from './light.js';
 
 export const mat4 = {
   mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i] * b[j * 4 + k]; o[j * 4 + i] = s; } return o; },
@@ -162,21 +165,28 @@ else{vec4 a=m*vec4(p,1.);w=a.xyz;N=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;P=w;PN=N;
  if(warp>.5){vec2 f=w.xz-W3.xy;vec3 g=vec3(W3.z*f.x-W3.w*f.y,w.y-W1.y,W3.w*f.x+W3.z*f.y);vec3 h=vec3(W3.z*N.x-W3.w*N.z,N.y,W3.w*N.x+W3.z*N.z);float e=W0.x*(smoothstep(W0.z,W0.w,-g.z)-W1.x);g.xy=rot(g.xy-vec2(0.,W0.y),e)+vec2(0.,W0.y);h.xy=rot(h.xy,e);
   w=vec3(W3.x+W3.z*g.x+W3.w*g.z,g.y+W1.y,W3.y-W3.w*g.x+W3.z*g.z);N=vec3(W3.z*h.x+W3.w*h.z,h.y,-W3.w*h.x+W3.z*h.z);}}
 q=warp>1.5?uv+vec2(W2.y,0.):uv;sh=s;oo=o;gl_Position=vp*vec4(w,1.);}`;
+// Where the light on the last night has gotten to: less than nothing is in it. (tide.js works out the same thing for the floor.)
+const WHITE = `uniform vec4 WA[6],WH[6];uniform float blank;
+float wob(vec2 p){return .55*sin(p.x*2.3+1.7*sin(p.y*1.1)+.6)+.3*sin(p.y*3.7-p.x*1.9+2.1)+.15*sin(p.x*7.1+p.y*5.3);}
+float edge(vec3 p){float m=9.,k=1.+.16*wob(p.xz);for(int i=0;i<6;i++){if(WA[i].w<=.002)continue;vec3 v=max(abs(p-WA[i].xyz)-WH[i].xyz,0.);v.y*=.62;m=min(m,length(v)-WA[i].w*k);}return m;}`;
 const FS = `precision highp float;varying vec3 w,N;varying vec2 q;varying float sh;
-uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone;
+uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,fogC,fogS,mode,gain,decal,mid,bump,gone,cut,also,dark,base,lone,high;
 uniform vec4 L[${NL}];uniform vec3 C[${NL}];uniform float K[${NL}];uniform float Q[${NL}];uniform vec4 D[${NL}];
+${GATE('eye')}
+${WHITE}
 // A lamp that only shines one way (l.dir): how much of it gets here. k: from here to the lamp.
 float beam(vec4 q,vec3 k){return q.w<-1.5?1.:smoothstep(q.w,q.w+.16,dot(-k,q.xyz));}
 float scat(vec3 a,vec3 v,float d,float soft){vec3 k=a-eye;float b=dot(k,v);float h=sqrt(max(dot(k,k)-b*b,0.)+soft);return (atan((d-b)/h)+atan(b/h))/h;}
 // What's a long way off isn't lit by anything, and it's still a little bit lighter than the sky (env.base). Only what's higher than a wall, and nothing that's near.
 float faint(float d){vec3 n=abs(normalize(N));return base*(.62*n.x+n.z+.8*n.y)*smoothstep(1.7,5.,w.y)*(lone>.5?smoothstep(6.,20.,d):smoothstep(20.,44.,d))*(1.-smoothstep(88.,129.,d));}
 void main(){
- if(w.z<cut)discard;
+ if(w.z<cut||(gate2.x>0.&&barred()))discard;
  if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
  if(lone>.5){gl_FragColor=vec4(vec3(sh>2.?(sh-2.)*gain*(1.-smoothstep(84.,127.,d)):faint(d)*sh),0.);return;}
  vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
+ float wh=9.;if(blank>.5){wh=edge(w);if(wh<0.){gl_FragColor=vec4(1.,1.,1.,0.);return;}}
  float a=T.r*sh;
  if(bump>0.){vec3 h0=hand-w;vec2 e=normalize(h0.xz+vec2(.001))*.0035;float k=T.r-texture2D(tex,q+e).r;float k2=texture2D(nz,q*.9).r-texture2D(nz,q*.9+e*3.).r;float big=texture2D(nz,q*.31).r;a=sh*(.5+.55*big+k*bump*3.2+k2*7.+(T.r-.66)*.6);}
  float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)).r;
@@ -200,7 +210,8 @@ void main(){
   for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;vec3 k=L[i].xyz-w;float e2=dot(k,k);k*=inversesqrt(max(e2,.0001));c+=C[i]*L[i].w*beam(D[i],k)*(max(0.,dot(n,k))*.85+.15)/(1.+K[i]*e2);}
   c*=a*tint;
  }
- vec3 S=vec3(fogC*(1.-vis)*(.35+1.1*f2*f2+.25*f1)*(1.-.93*smoothstep(-.02,.42,V.y)));
+ if(blank>.5)c+=a*tint*.34*exp(-wh*3.4);
+ vec3 S=vec3(fogC*(1.-vis)*(.35+1.1*f2*f2+.25*f1)*(1.-.93*(1.-high)*smoothstep(-.02,.42,V.y)));
  float g=(1.-exp(-d*fogK*2.));
  S+=lamp*fogS*.2*g*scat(hand,V,d,.5)*(.2+1.5*f1*f1);
  for(int i=0;i<${NL};i++){if(L[i].w<=0.)continue;float e=length(L[i].xyz-eye);S+=C[i]*L[i].w*fogS*(.35/K[i])*exp(-e*fogK*.55)*scat(L[i].xyz,V,d,.05)*(.6+.6*f1)*(D[i].w<-1.5?1.:.1*pow(max(0.,dot(D[i].xyz,-V)),6.));}
@@ -212,15 +223,18 @@ void main(){
 const FSH = `${HEAD}
 varying vec3 w,N,P,PN;varying vec2 q,oo;varying float sh;
 uniform sampler2D tex,nz;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;uniform vec3 skin;
+${GATE('eye')}
 ${LIT}
+${WHITE}
 float faint(float d){vec3 n=abs(normalize(N));return base*(.62*n.x+n.z+.8*n.y)*smoothstep(1.7,5.,w.y)*(lone>.5?smoothstep(6.,20.,d):smoothstep(20.,44.,d))*(1.-smoothstep(88.,129.,d));}
 void main(){
- if(w.z<cut)discard;
+ if(w.z<cut||(gate2.x>0.&&barred()))discard;
  if(gone>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<gone)discard;
  if(mode>2.5&&mode<3.5){gl_FragColor=vec4(0.,0.,0.,.022);return;}
  vec3 V=w-eye;float d=length(V);V/=max(d,.001);
  if(lone>.5){gl_FragColor=vec4(vec3(sh>2.?(sh-2.)*gain*(1.-smoothstep(84.,127.,d)):faint(d)*sh),0.);return;}
  vec4 T=texture2D(tex,q);if(T.a<.4&&decal<.5)discard;
+ float wh=9.;if(blank>.5){wh=edge(w);if(wh<0.){gl_FragColor=vec4(1.,1.,1.,0.);return;}}
  float a=T.r*sh;
  if(bump>0.){vec3 h0=hand-w;vec2 e=normalize(h0.xz+vec2(.001))*.0035;float k=T.r-texture2D(tex,q+e).r;float k2=texture2D(nz,q*.9).r-texture2D(nz,q*.9+e*3.).r;float big=texture2D(nz,q*.31).r;a=sh*(.5+.55*big+k*bump*3.2+k2*7.+(T.r-.66)*.6);}
  float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)).r;
@@ -240,25 +254,27 @@ void main(){
   vec3 V0=V;float shiny=0.;
   float had=amb*(.7+.3*n.y),lost=0.,more=0.,all=0.;vec3 E=vec3(0.),X=vec3(0.);
   for(int i=0;i<${NL};i++){if(on[i]<.5||L[i].w<=0.)continue;vec4 g=ONE(i);
-   if(painted>.5){if(Q[i]>0.)X+=C[i]*L[i].w*Q[i]*g.x;else if(on[i]<1.5){if(shaded>.5){all+=L[i].w*g.z;lost+=L[i].w*(g.z-g.x);}else{had+=K[i].z*g.z;lost+=L[i].w*(g.z-g.x-g.y);}}else more+=L[i].w*(g.x+g.y);}
+   if(painted>.5){if(Q[i]>0.)X+=C[i]*L[i].w*Q[i]*g.x;else if(on[i]<1.5){if(shaded>.5){all+=L[i].w*g.z;lost+=L[i].w*(g.z-g.x);}else{had+=K[i].z*g.z;lost+=L[i].w*(g.z-g.x-g.y);}}else more+=L[i].w*(g.x+g.y);if(skin.y>0.&&g.w>.01&&g.x>0.&&shaded<.5)shiny+=L[i].w*g.w*GLINT(i);}
    else{E+=C[i]*L[i].w*(g.x+g.y);if(skin.y>0.&&g.w>.01&&g.x>0.)shiny+=L[i].w*g.w*GLINT(i);}}
   // In the town oo has how much light was painted on it (over ${LUX}), and how much it'd have been without the shadows. The lamps in the list give back what a painted shadow took, and then they throw their own. There's always a little light on what's right next to her.
   if(painted>.5){float s=max(0.,1.-min(lost,had*.97)/had+min(more/had,8.));if(shaded>.5){more+=(.24+.1*max(n.y,0.))*exp(-d*d*.022);vec2 h=oo*${LUX}.;s=h.y>0.?(max(h.x+min(h.y-h.x,all)-lost,min(h.x,amb*.75))+more)/h.x:1.+more/max(h.x,max(had,.03));}
-   c=(a*gain*s+T.r*X)*tint;}
+   c=(a*gain*s+T.r*X+shiny*skin.y*(.3+T.r)*min(sh*2.,1.))*tint;}
   else{
    vec3 l=hand-w;float r2=dot(l,l);float r=sqrt(r2);l/=max(r,.001);float ahead=.55+.45*smoothstep(-.2,.8,dot(V,look));float nd=max(0.,dot(n,l));float g=lamp*ahead/(1.+.12*r+.036*r2);
    if(held>.5){g*=nd*.96+.04;if(g>.004)g*=HELD(w-hand);}else g*=nd*.8+.2;
    if(skin.y>0.&&g>.002){vec3 hh=normalize(l-V);float s2=skin.z*skin.z;s2*=s2;float nh=max(dot(n,hh),0.);float t2=nh*nh*(s2-1.)+1.;shiny+=g*min(s2/(t2*t2),40.)*.09;}
    c=a*tint*(E+g+amb*dusk*(.25+.75*max(n.y,0.)))+tint*shiny*skin.y*(.3+T.r)*min(sh,1.);}
  }
+ if(blank>.5)c+=a*tint*.34*exp(-wh*3.4);
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
  c*=vis*out1;if(base>0.&&mode<3.5)c=max(c,vec3(faint(d)));
  gl_FragColor=vec4(c,vis>.34&&out1>.3&&mode<3.5?.1+id*.8:0.);}`;
 // Snow in the air: every flake falls in a box that goes along with her.
-const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye;uniform float t,px;varying float d;
-void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b;q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
-const SF = `precision mediump float;varying float d;uniform float lamp;void main(){float a=lamp*.75/(1.+.05*d*d)+.16;if(d>7.5||d<.35)discard;gl_FragColor=vec4(vec3(a),1.);}`;
+const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye,blow;uniform vec4 box;uniform vec2 half2;uniform float t,px;varying float d;
+void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b+blow*(.8+.4*p.w);q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);
+ vec2 k=q.xz-box.xy;if(abs(box.z*k.x-box.w*k.y)<half2.x&&abs(box.w*k.x+box.z*k.y)<half2.y)gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=clamp(px*.015*(1.+p.w)/gl_Position.w,px*.0036,px*.0125);}`;
+const SF = `precision mediump float;varying float d;uniform float lamp,glim;void main(){float a=lamp*.75/(1.+.05*d*d)+glim;if(d>7.5||d<.35)discard;gl_FragColor=vec4(vec3(a),glim>.5?0.:1.);}`;
 const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 // Without the second one, some cards only read how far away something is in 16 bits, and there are stripes on the floor.
 const PF = `precision highp float;precision highp sampler2D;varying vec2 u;uniform sampler2D s,z,ar;uniform vec3 airC;uniform vec2 r,ars;uniform float t,sick,wobble,dim,lift,ink,hasz,curve,bulge;
@@ -327,7 +343,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
     if (!L) plain();
   } catch (e) { console.warn('3D:', e); gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
 
-  const FL = 900; const fb0 = new Float32Array(FL * 4).map(() => Math.random());
+  const FL = 5200; const fb0 = new Float32Array(FL * 4).map(() => Math.random());
   const flakeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, flakeBuf); gl.bufferData(gl.ARRAY_BUFFER, fb0, gl.STATIC_DRAW);
   let dead = false;
 
@@ -424,23 +440,23 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const clipped = (it) => { const q = it.clip; if (!q) return false; const x = Math.floor(q[0] * T.w); const y = Math.floor(q[1] * T.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, Math.max(0, Math.ceil(q[2] * T.w) - x), Math.max(0, Math.ceil(q[3] * T.h) - y)); return true; };
     const solid = sc.items.filter((it) => it.on !== false && !it.decal && !it.flat && it.vb && (it.twist || inView(it, ps)));
-    if (L) { let was = null; L.first(solid, vp, (it) => { if (it.clip !== was) { was = it.clip; if (!clipped(it)) gl.disable(gl.SCISSOR_TEST); } return true; }); gl.disable(gl.SCISSOR_TEST); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); }
+    if (L) { let was = null; L.first(solid, vp, (it) => { if (it.clip !== was) { was = it.clip; if (!clipped(it)) gl.disable(gl.SCISSOR_TEST); } return true; }, e); gl.disable(gl.SCISSOR_TEST); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); }
     const { p, u } = main; gl.useProgram(p); main.bent = -1; main.wound = null;
     gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform3fv(u.eye, e); gl.uniform3fv(u.look, look);
     gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i); gl.uniform1f(u.amb, env.amb + flash * 0.04);
-    gl.uniform1f(u.fogK, env.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.t, t); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.base, env.base || 0);
+    gl.uniform1f(u.fogK, env.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.t, t); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.base, env.base || 0); const { white } = env; if (white) { gl.uniform4fv(u.WA, white.at); gl.uniform4fv(u.WH, white.half); }
     if (L) { L.lamps(u); gl.uniform1f(u.dusk, flash ? 1 : env.dusk ?? 0.5); } else {
-      gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.fogS, env.fogS ?? 0.05);
+      gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.high, env.high || 0); gl.uniform1f(u.fogS, env.fogS ?? 0.05);
       lv.fill(0); let also = 0; lq.fill(0); ld.fill(-2); (sc.lights || []).filter((l) => l.i > 0 && !l.moon && l.low !== false).slice(0, NL).forEach((l, i) => { lv.set([l.x, l.y, l.z, l.i], i * 4); lc.set(l.c || [1, 1, 1], i * 3); lk[i] = l.k || 0.35; if (l.on) { lq[i] = l.on; also = 1; } if (l.dir) ld.set(l.dir, i * 4); });
       gl.uniform4fv(u.L, lv); gl.uniform3fv(u.C, lc); gl.uniform1fv(u.K, lk); gl.uniform1fv(u.Q, lq); gl.uniform4fv(u.D, ld); gl.uniform1f(u.also, also);
     }
     gl.uniform1i(u.tex, 0); gl.uniform1i(u.nz, 1);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, material('fog').tex); gl.activeTexture(gl.TEXTURE0);
-    let tex = null;
+    let tex = null; let thick = env;
     const pass = (it, decal) => {
       G.count.all += 1; if (!it.vb || (!it.twist && !inView(it, ps))) return; G.count.drawn += 1; shape(it, u, main); if (L) L.place(u, it);
       const q = clipped(it);
-      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0);
+      gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); if ((it.air || env) !== thick) { thick = it.air || env; gl.uniform1f(u.fogK, thick.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.dark, thick.dark || 0); } gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0); gl.uniform1f(u.blank, white && !decal && !it.keep ? 1 : 0); gated(gl, u, it);
       for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); if (L) gl.uniform3fv(u.skin, M.skin); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };
@@ -457,8 +473,8 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
     for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i);
     if (env.snow) {
       gl.useProgram(flakes.p); gl.bindBuffer(gl.ARRAY_BUFFER, flakeBuf); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-      gl.uniformMatrix4fv(flakes.u.vp, false, vp); gl.uniform3fv(flakes.u.eye, e); gl.uniform1f(flakes.u.t, t % 4000); gl.uniform1f(flakes.u.px, T.h); gl.uniform1f(flakes.u.lamp, hand.i);
-      gl.drawArrays(gl.POINTS, 0, Math.min(FL, env.snow));
+      gl.uniformMatrix4fv(flakes.u.vp, false, vp); gl.uniform3fv(flakes.u.eye, e); gl.uniform1f(flakes.u.t, t % 4000); gl.uniform1f(flakes.u.px, T.h); gl.uniform1f(flakes.u.lamp, hand.i); gl.uniform1f(flakes.u.glim, env.glim ?? 0.16); gl.uniform3fv(flakes.u.blow, env.blow || [0, 0, 0]); { const q = env.keep; gl.uniform4f(flakes.u.box, q ? q.x : 0, q ? q.z : 0, q ? Math.cos(q.ry) : 1, q ? Math.sin(q.ry) : 0); gl.uniform2f(flakes.u.half2, q ? q.hw : -1, q ? q.hd : -1); }
+      for (let i = 0, n = env.trail ? 4 : 1; i < n; i++) { if (i) { const [a, b] = [env.blow || [0, 0, 0], env.trail]; gl.uniform3f(flakes.u.blow, a[0] + b[0] * i, a[1] + b[1] * i, a[2] + b[2] * i); } gl.drawArrays(gl.POINTS, 0, Math.min(FL, env.snow)); }
     }
     return { C, hand };
   }

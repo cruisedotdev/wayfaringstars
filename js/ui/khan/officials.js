@@ -112,7 +112,7 @@ const THINGS = {
   // A chair on wheels, in two halves, so that the top one can turn.
   under(m) { star(m); }, over(m) { saddle(m); }, swivel(m) { star(m); saddle(m); },
   // A futon that's been made: the blanket's in three at the foot of it.
-  futon(m) { mattress(m, at(0, 0, 0)); cushion(m, at(0, 0.09, 0.27, 0.03), { w: 0.56, d: 0.33, h: 0.13, sh: 1.45, seed: 9, dent: [0.02, 0.01, 0.042, 0.1], n: 22, creases: 1.1 }); quilt(m, at(0, 0.09, 1.5), { sh: 0.82, seed: 5 }); },
+  futon(m) { mattress(m, at(0, 0, 0)); cushion(m, at(0, 0.09, 0.27, 0.03), { w: 0.56, d: 0.33, h: 0.13, sh: 1.45, seed: 9, dent: [0.02, 0.01, 0.042, 0.1], n: 18, creases: 1.1 }); quilt(m, at(0, 0.09, 1.5), { sh: 0.82, seed: 5 }); },
   // And one that hasn't. It's still got the shape of somebody in it, and so has the pillow.
   slept(m) { slept(m, at(0, 0, 0)); },
   // Put away: the mattress is in three, and the blanket and the pillow are on it.
