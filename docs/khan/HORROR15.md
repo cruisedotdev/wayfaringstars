@@ -12,3 +12,14 @@ No question round. Everything in §2 is Claude's own call.
 - **The materials that were weak were made again**: plaster, lino, wood, iron, cloth, leather, felt, fleece, enamel, asphalt. There are new ones: rubber, card, glaze, linen, knit, chrome, brass, rope, varnish.
 - **`shape.js`** is what models are made of when a box or a tube wouldn't do: surfaces with creases, things that are stuffed and sewn, edges that catch the light, seams and stitches, and `stamp`, which works a thing out once and then copies it.
 - What small detail there is has to be deeper and darker than it'd be in life, or the dots swallow it.
+
+## 3. The first wave (December 25)
+
+- Made again: everything in her room and the kitchen, clothes, shoes, beds and covers, the A/V room, the box room, the canteen, the classrooms and the school's halls, the nurse's office, all of the racecourse's rooms and tunnels, the streets, and the store with everything in it. New files: `wear.js` (shoes, boots, gloves, a satchel, a hat), `beds.js`, `indoors.js`, `fittings.js`, `lessons.js`, `gear.js`, `offices.js` (the racecourse), `curb.js` (the streets) and `wares.js` (the store).
+- Shoes that only stand around have less than half of the triangles (`less` in `wear.js`).
+- **Loading**: most rooms have about twice as many triangles, and the first time they're built takes about twice as long. Against that, the light on the streets is worked out once for each corner (`paint` in `town.js`, a quarter faster, and the numbers are exactly the same), and a painted material isn't drawn twice (`textures` in `places.js`, a quarter faster the first time).
+- What shines does it in painted places as well now (`gl.js`), so pipes and tanks look round.
+- Over the 60,000 triangles that a room was supposed to have: her changing room (95,000, and it had 72,000), the concourse (84,000), the kitchen way (74,000), the nap room and the nurse's lamps.
+- Checked: 209 rooms of the raceway and the hallway walked through by a test that goes to every corner, with no way out through a wall and no errors. Not checked: a real Ryzen 3, which is what the numbers are for.
+- Not good yet: the magazine rack is a bit busy from far away, the shrine's harder to make out from across the street, and the slept-in cover's only a little better than it was.
+
