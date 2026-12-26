@@ -1,12 +1,13 @@
 // Agnes Khan's first year (docs/khan/BRIEF.md §6 A): the arrival, the Program, Hisame-sama's training, her own
-// first race, and the two girls of 2002 who come before the oath, Rosebud and Sunrise Pegasus.
+// first race, and the two girls of 2002 who come before the oath, Rosebud and Praetor. (Praetor used to have another
+// name, and her id's still `sunrise`, because it's in people's saves.)
 //
 //   khan.y1.arrival     Early January 2002   goes on from the last line of the prologue
 //   khan.y1.director    Early January 2002   the rules, and Flora's lunchbox
 //   khan.y1.ceremony    Late January 2002    the great hall: König, Caviar
 //   khan.y1.meet        Late January 2002    Rosebud
 //   khan.y1.rose.*      group 'rosebud'      it works · the phone (sore_rosebud) · what it costs · the night before
-//   khan.y1.sun.*       group 'sunrise'      the same for Sunrise Pegasus, from Late June 2002
+//   khan.y1.sun.*       group 'sunrise'      the same for Praetor, from Late June 2002
 //   khan.break.*        called by mech.js when strain fills
 //   khan.y1.debut / .firstwin                her own first race, and the first one she wins
 //   khan.y1.open2003 / .open2004             the Program's second and third years
@@ -292,30 +293,30 @@ const PUSH_ROSEBUD = {
 // ═════════════════════════ PUSHING SUNRISE ═════════════════════════
 const PUSH_SUNRISE = {
   open: [
-    'You can hear Sunrise from the gate. She’s telling a hurdle what she’s going to do to its mother.',
-    'Sunrise is behind the gym, kicking a ball at the wall. She’s been at it so long that there’s a mark.',
-    'Sunrise is running stairs in the empty stand, two at a time, swearing on each landing.',
-    'Sunrise is asleep under a tree with a towel over her face. She’s got her fists shut.',
-    'Sunrise is at lunch, with one arm around her tray. The seats on both sides of her are empty.',
-    'Sunrise has the far lane to herself. The others have learned to give it to her.',
-    'Sunrise is having her calves rubbed, and she’s shouting at the physio about it.',
-    'Sunrise is on the roof, throwing gravel at the next roof. She’s a really good shot.',
-    TW(hate('sunrise', 25), 'You haven’t said anything yet. Sunrise can smell the incense on you from across the gym, and she’s already standing up.'),
-    TW(hate('sunrise', 36), 'Sunrise sees you coming, and she takes off her watch and gives it to a girl to hold.'),
-    TW(sunTired({ gte: 45 }), 'Sunrise is sitting on the edge of the track with her hands under her thighs. She’s sitting on them so that they’ll stay there.'),
-    TW(sunTired({ gte: 70 }), 'Sunrise is walking along the corridor very close to the wall, and when a first-year comes the other way, she stops and waits until the girl’s gone past.'),
+    'Praetor has knocked a hurdle over. She’s standing it up again, and she’s telling it that she’s sorry.',
+    'Praetor is behind the gym, kicking a ball at the wall, where she can’t hurt anyone. She’s been at it so long that there’s a hole.',
+    'Praetor is running stairs in the stand, two at a time. She only does it when it’s empty.',
+    'Praetor is asleep under a tree with a towel over her face. She’s got her fists shut.',
+    'Praetor is at lunch with a plastic fork, because she’s bent all the metal ones. The seats on both sides of her are empty.',
+    'Praetor has the far lane to herself. She asked for it, so that she won’t run into anyone.',
+    'Praetor is having her calves rubbed. It hurts, and she’s holding on to the table so that she won’t kick the physio.',
+    'Praetor is on the roof, throwing gravel at the next roof. She’s a really good shot.',
+    TW(hate('sunrise', 25), 'You haven’t said anything yet. Praetor can smell the incense on you from across the gym, and her ears have already gone back.'),
+    TW(hate('sunrise', 36), 'Praetor sees you coming, and she takes off her watch and gives it to a girl to hold.'),
+    TW(sunTired({ gte: 45 }), 'Praetor is sitting on the edge of the track with her hands under her thighs. She’s sitting on them so that they’ll stay there.'),
+    TW(sunTired({ gte: 70 }), 'Praetor is walking along the corridor very close to the wall, and when a first-year comes the other way, she stops and waits until the girl’s gone past.'),
   ],
   methods: [
     { id: 'sing', label: 'Follow her around, singing', level: 'mild', beats: [
       [
-        'You’ve got one hymn that has forty verses. She’s laughing at the second one, and at the ninth she tells you to pack it in.',
+        'You’ve got one hymn that has forty verses. She’s laughing at the second one, and at the ninth she asks you if you could please stop.',
         'At the nineteenth she starts running, and you’ve got the lungs to go with her.',
         'sunrise: Shut the fuck up! Shut up! SHUT UP!',
         'player: That’s the chorus!',
       ],
       [
         'You sing outside her classroom until the teacher shuts the window. Then you sing louder.',
-        'She comes out of the fire door without her bag. She chases you twice around the pond, and she’d have had you if you hadn’t gone through it.',
+        'She comes out through the fire door, and it was shut. She chases you twice around the pond, and she’d have had you if you hadn’t gone through it.',
       ],
       [
         'You’ve put her name into a hymn. You’ve rhymed it with something, too, in Mongolian.',
@@ -326,27 +327,38 @@ const PUSH_SUNRISE = {
     ] },
     { id: 'correct', label: 'Correct her', level: 'mild', beats: [
       [
-        'sunrise: Move, you fucking dwarf.',
-        'player: Please! “Move, please, you fucking dwarf!”',
-        'She tries to walk through you. You’re small, but you’re very solid.',
+        'sunrise: Sorry. Could I get past?',
+        'player: Louder! You’re the size of a wardrobe, and you talk like a mouse!',
+        'sunrise: Can you move, please?',
+        'player: LOUDER!',
+        'sunrise: MOVE!',
+        'The entire canteen moves. She goes out with her hands over her face, and she runs until it’s dark.',
       ],
       [
         'player: Your left foot turns out!',
-        'sunrise: It does not.',
-        'player: It does! It’s costing you a length!',
+        'sunrise: Oh. Does it?',
+        'player: It does! It’s costing you a length! You run like a duck!',
         'She runs a lap looking at her own feet, and she’s in such a rage by the end of it that she forgets about them. She’s much faster like that.',
       ],
       [
-        'You’ve made a list of the words she’s used today, with a mark next to each. You read it to her over lunch.',
-        'player: You’ve called me a bitch fourteen times! It’s lazy! Third Goddess, forgive her, she’s got no imagination!',
-        'She calls you something new. It’s got a goat in it, and your grandmother, and you’re so impressed that you write it down.',
+        'You’ve made a list of everyone that she’s said sorry to today. You read it to her over lunch.',
+        'player: You said it to a door! You said it to a SPOON! Third Goddess, forgive her, she’s got no spine!',
+        'She calls you something in Italian. You have to find somebody who can translate it. It’s got a goat in it, and your grandmother, and you’re so impressed that you write it down.',
       ],
     ] },
     { id: 'way', label: 'Stand in her way', level: 'mild', beats: [
       [
-        'You stand in the door of the gym. She tells you to move, and you tell her that she can go around.',
-        'There isn’t any around. She picks you up by the back of your del and sets you down on the other side of the corridor.',
-        'You go back and stand in the door.',
+        'You stand in the door of the gym. She asks you to move, and you tell her that she can go around.',
+        'There isn’t any around. She picks you up by the back of your del and sets you down on the other side of the corridor. She’s really careful about it.',
+        'You go back and stand in the door. The fourth time, she isn’t careful.',
+      ],
+      [
+        'You’ve heard that a bull goes mad when it sees red, so you’ve borrowed the tablecloth from the Director’s office.',
+        'player: Come on, then! Olé!',
+        'sunrise: That’s Spain.',
+        'player: What?',
+        'sunrise: I’m from Italy. That’s Spain.',
+        'You shake it in her face for the entire warm-up. In the end she goes straight through it, and through you, and she doesn’t stop until the far turn. Wow!',
       ],
       [
         'You take the lane inside hers, and you sit just in front of her, and you go exactly as slowly as you can.',
@@ -355,36 +367,36 @@ const PUSH_SUNRISE = {
       ],
       [
         'She likes the third tap from the left. You’ve been standing at it since six.',
-        'sunrise: There’s nine other taps!',
-        'player: Then go and drink from one!',
-        'She doesn’t want one of those. She runs the morning thirsty, and she’s magnificent.',
+        'sunrise: Um. I always have that one.',
+        'player: There are nine others! Go and drink from one!',
+        'She doesn’t like the others. She runs the morning thirsty, and she’s magnificent.',
       ],
     ] },
     { id: 'trainers', label: 'Tell her which trainer left', level: 'hard', beats: [
       [
-        'player: Four trainers! That’s one for each leg, if you were a goat!',
-        'sunrise: They were shit.',
+        'player: Four trainers! That’s one for each leg, if you were a bull!',
+        'sunrise: They were nice.',
         'player: The second one’s got a girl in the Shūka Shō! She sent the school a card! She says she’s never been so happy!',
-        'Sunrise doesn’t shout. She kicks the hurdle in front of her, and it goes clean over the rail.',
+        'Praetor doesn’t say anything. She kicks the hurdle in front of her, and it goes clean over the rail.',
       ],
       [
         'You’ve asked at the office, and they let you see the forms. There’s a box where a trainer puts the reason.',
         'player: “Unsafe!” That’s what the third one wrote! Only the one word!',
         'sunrise: …She wrote that?',
         'player: She underlined it!',
-        'She goes and runs. It’s twenty minutes before she makes any noise at all.',
+        'She goes and runs. After twenty minutes you can hear her screaming, all the way over on the far side, where she thinks that she’s alone.',
       ],
       [
         'player: Who’s coming to watch you this week?',
-        'sunrise: Who gives a shit?',
-        'player: They’ve each got somebody! Look! There’s a mother, there’s a trainer, there’s a man with a dog! And you’ve got me!',
+        'sunrise: My parents can’t come. It’s too far.',
+        'player: The others have each got somebody! Look! There’s a mother, there’s a trainer, there’s a man with a dog! And you’ve got me!',
         'She looks along the rail. You wave to her.',
       ],
     ] },
     { id: 'name', label: 'Call her by her Second Name', level: 'hard', beats: [
       [
         'You explain it to her first, because it’s only fair. The goddesses give each girl two names. The first one’s for people, and the second one’s what she really is.',
-        'sunrise: Go on, then. What’s mine?',
+        'sunrise: Okay. What’s mine?',
         'You tell her. It’s one word, and it isn’t a nice one, and you say it to her for the next hour and ten minutes.',
         'She has to be held back by three people. She runs the evening gallop with a split lip, and she doesn’t even notice it.',
       ],
@@ -401,11 +413,17 @@ const PUSH_SUNRISE = {
         'sunrise: I know what it fucking says!',
         'By noon she’s run fifteen kilometers. She’s been biting down so hard that she’s cracked a tooth.',
       ],
+      [
+        'player: Your mother and your father looked at a baby, and they called it Praetor! They wanted a girl who’d burn down cities! And you’re scared of a door handle!',
+        'sunrise: Leave my mom and dad out of it.',
+        'player: They must be so disappointed!',
+        'She makes a noise that you’ve only ever heard from cattle. You start running, and you’re really glad that you’ve got a head start.',
+      ],
     ] },
     { id: 'stick', label: 'Ask after the girl with the stick', level: 'hard', sore: true, when: { flag: 'sore_sunrise' }, beats: [
       [
         'player: How far can she walk now?',
-        'Sunrise knows who you mean. She was bouncing on her toes, and she’s stopped.',
+        'Praetor knows who you mean. She was bouncing on her toes, and she’s stopped.',
         'player: Is it as far as that post? Is it as far as the first turn?',
         'sunrise: Don’t.',
         'player: Then you’d better run it for her!',
@@ -425,7 +443,7 @@ const PUSH_SUNRISE = {
     { id: 'hit', label: 'Let her hit you', level: 'cruel', beats: [
       [
         'player: One! For free! I’ll put my hands behind my back!',
-        'sunrise: I’m not going to hit you.',
+        'sunrise: I don’t want to hit you.',
         'player: You are, though! You’ve been hitting me in your head since the day you met me!',
         'It gets you on the cheekbone. You hear it before you feel it, and then you’re sitting down.',
         'She’s staring at her hand. There’s a bit of your eyebrow on it.',
@@ -451,7 +469,7 @@ const PUSH_SUNRISE = {
     { id: 'write', label: 'Read her a letter from the girl', level: 'cruel', sore: true, when: { flag: 'sore_sunrise' }, beats: [
       [
         'You wrote to the girl with the stick, and she wrote back. She’s got small, neat writing.',
-        'player: “I used to be the fastest in our year! I think I was faster than Sunrise, but it’s hard to remember now!”',
+        'player: “I used to be the fastest in our year! I think I was faster than Praetor, but it’s hard to remember now!”',
         'sunrise: She was.',
         'player: What?',
         'sunrise: She was faster than me. That’s why I did it.',
@@ -459,7 +477,7 @@ const PUSH_SUNRISE = {
       ],
       [
         'player: “Please tell her that I’m not angry! I’ve got a job in a library!”',
-        'Sunrise has her hands over her ears. You pull one of them down.',
+        'Praetor has her hands over her ears. You pull one of them down.',
         'player: “It’s nice! There’s an elevator!”',
         'She bites you. She gets the soft part under your thumb, and she doesn’t let go, and she’s crying through her nose. When she does let go she runs, with your blood all down her chin.',
       ],
@@ -474,8 +492,8 @@ const PUSH_SUNRISE = {
       [
         'You hold the bag, and she hits that. Your feet slide back a bit further each time.',
         'After half an hour she’s got her forehead against it, and she’s just leaning there.',
-        'sunrise: You’re all right when you shut up.',
-        'You shut up.',
+        'sunrise: You’re really nice when you’re quiet.',
+        'You stay quiet.',
       ],
       [
         'She hits the bag until the stuffing comes out. You sweep it up together, and she tells you about her brother’s motorcycle.',
@@ -488,10 +506,10 @@ const PUSH_SUNRISE = {
     ] },
     { id: 'alone', label: 'Leave her alone today', level: 'mercy', beats: [
       [
-        'You go the other way when you see her. She shouts something after you, and it’s nearly friendly.',
+        'You go the other way when you see her. She waves at you. It’s a very small wave, and it’s nearly friendly.',
       ],
       [
-        'You leave her be. She plays soccer with the first-years all afternoon, and she lets the smallest one score.',
+        'You leave her be. She plays soccer with the first-years all afternoon. She stays in goal, so that she won’t kick any of them, and she lets the smallest one score.',
       ],
       [
         'You leave a cold tea on her windowsill and go away again.',
@@ -533,30 +551,30 @@ const RACEDAY = {
   },
   sunrise: {
     open: [
-      'Sunrise is walking up and down by the wall, swearing under her breath. The other girls have moved their bags.',
-      'Sunrise has seen you. She’s pointing at you with one finger, and she’s still got a sandwich in the hand.',
-      'Sunrise is having an argument with the man who checks the shoes. He’s losing.',
-      TW(sunTired({ gte: 45 }), 'Sunrise is standing in the corner by herself, with her arms wrapped around her own ribs. She’s asked the others not to stand too close.'),
+      'Praetor is walking up and down by the wall, counting her breaths. The other girls have moved their bags, just in case.',
+      'Praetor has seen you. She’s put her sandwich down, and she’s looking for another way out.',
+      'Praetor is saying sorry to the man who checks the shoes. She’s bent his ruler.',
+      TW(sunTired({ gte: 45 }), 'Praetor is standing in the corner by herself, with her arms wrapped around her own ribs. She’s asked the others not to stand too close.'),
     ],
     pray: [
-      'You pray for her in a loud, sorrowful voice, like she’s already dead. She throws her bottle at you.',
-      'You ask the First Goddess to lend her a brain, only for two minutes. The girls next to you say amen.',
+      'You pray for her in a loud, sorrowful voice, like she’s already dead. She asks you to stop, and then she throws her bottle at you.',
+      'You ask the First Goddess to lend her a spine, only for two minutes. The girls next to you say amen.',
       'You draw a blessing on her back with your finger while she’s having her shoes checked. She can’t turn around until the man’s done.',
     ],
     heels: [
-      T('player: I shall sit behind you, and I’ll sing!', 'sunrise: If you sing, I’ll kill you.', 'You start to hum. Her ears go flat back.'),
+      T('player: I shall sit behind you, and I’ll sing!', 'sunrise: Please don’t. I’ll hurt you. I mean it, please.', 'You start to hum. Her ears go flat back.'),
       T('You stand so close behind her that you’re wearing her tail as a scarf.', 'She breathes in through her nose and lets it out through her teeth. You can feel her shaking.'),
-      T('player: You’ll have to outrun me to get away from me!', 'sunrise: That’s the plan!', 'It’s a very good plan. You’re so happy with her.'),
+      T('player: You’ll have to outrun me to get away from me!', 'sunrise: That’s… kind of the plan.', 'It’s a very good plan. You’re so happy with her.'),
     ],
     provoke: [
       T('You say her Second Name. You say it in front of the television camera.', 'She has to be turned around and walked in a circle until the gate’s ready.'),
-      T('player: Four trainers have come to watch you today! They’re all sitting with other girls!', 'She looks up into the stand, and she finds one, and she finds another one.', 'She doesn’t shout. She does up her shoes so tightly that a lace snaps.'),
-      T('You blow her a kiss, and then you wipe it off on your sleeve.', 'She spits in your eye. You leave it there all the way to the start.'),
+      T('player: Four trainers have come to watch you today! They’re all sitting with other girls!', 'She looks up into the stand, and she finds one, and she finds another one.', 'She doesn’t say anything. She does up her shoes so tightly that a lace snaps.'),
+      T('You blow her a kiss, and then you wipe it off on your sleeve.', 'She goes red, and she spits in your eye. You leave it there all the way to the start.'),
     ],
     own: [
       'You leave her to it. She keeps glancing over at you, and it’s making her nervous.',
-      'You’ve got your own legs to think about. You stretch out your bad knee, and Sunrise asks if you’re ill.',
-      T('sunrise: Aren’t you going to say something?', 'player: Run well!', 'sunrise: What the fuck is that supposed to mean?'),
+      'You’ve got your own legs to think about. You stretch out your bad knee, and Praetor asks if you’re ill.',
+      T('sunrise: Aren’t you going to say something?', 'player: Run well!', 'sunrise: …What are you going to do to me?'),
     ],
   },
 };
@@ -1014,57 +1032,67 @@ const ROSEBUD = [
   },
 ];
 
-// ═════════════════════════ SUNRISE PEGASUS ═════════════════════════
+// ═════════════════════════ PRAETOR ═════════════════════════
 const SUNRISE = [
   {
     id: 'khan.y1.sun.meet', trigger: 'turn', priority: 62, when: all(PROG, between([2002, 11], [2002, 18])),
     title: 'A HUNDRED AND TWENTY YEN', sub: 'Behind the gym',
     beats: [
       { do: { meet: ['sunrise'], rivalry: { sunrise: 6 } }, silent: true },
-      'There’s a girl behind the gym, beating up a vending machine.',
+      'There’s a girl behind the gym, shaking a vending machine.',
       'She’s got it by both sides and she’s rocking it. It’s taken her money, and it hasn’t given her the tea.',
-      'You’ve heard about Sunrise Pegasus. She runs the last three hundred meters faster than anyone in this school, and then she swears at the girls she beat. She’s had four trainers.',
-      'sunrise: What the fuck are you looking at?',
-      'player: You! What a horrible waste!',
-      'sunrise: It’s a hundred and twenty yen.',
+      'You’ve heard about Praetor. She’s from Italy. She runs the last three hundred meters faster than anyone in this school, and then she says sorry to the girls she beat. She’s had four trainers.',
+      'She sees you, and she lets go. The machine rocks back onto its feet and drops four teas.',
+      'sunrise: I wasn’t doing anything! It took my money!',
+      'player: What a horrible waste!',
+      'sunrise: It’s only a hundred and twenty yen.',
       'player: Not the money! You! You’re giving all of that to a box! You should be giving it to somebody who deserves it!',
-      'sunrise: Yeah? Like who?',
+      'sunrise: Um. Like who?',
       'player: Like me!',
-      'She laughs so hard that she lets go. The machine rocks back onto its feet and drops four teas.',
-      'She gives you one of them. It’s kind of her, and you’ll have to do something about that.',
+      'She laughs, and then she hides her hands behind her back. There are dents in the machine where they were.',
+      'player: What kind of a name is Praetor?',
+      'sunrise: It’s Roman. They were, like, generals. My parents say it’s in our blood. Everybody in my family’s really strong.',
+      'player: And are you?',
+      'sunrise: …Yeah. I wish I wasn’t.',
+      'She gives you one of the teas. It’s kind of her, and you’ll have to do something about that.',
       { if: ROSE_END('won'), then: [
-        'sunrise: Hang on. You’re the one who did Rosebud.',
+        'sunrise: Wait. You’re the one who did that to Rosebud.',
         'player: She won a G1!',
-        'sunrise: She cries in the showers, dude.',
+        'sunrise: She cries in the showers.',
         'player: She cries in the showers with a G1!',
       ] },
       { if: ROSE_END('broke'), then: [
-        'sunrise: Hang on. You’re the one who did Rosebud. She’s gone home.',
+        'sunrise: Wait. You’re the one who did that to Rosebud. She’s gone home.',
         'player: She wasn’t strong enough. You are!',
-        'Sunrise stops smiling. You can see her decide that she isn’t scared of you.',
+        'Praetor stops smiling, and she takes a step back. You think that she’s scared for you.',
       ] },
       { if: ROSE_END('lost'), then: [
-        'sunrise: Hang on. You’re that weirdo who was always following Rosebud around.',
+        'sunrise: Wait. You’re the one who was always following Rosebud around.',
         'player: I was too gentle with her! I shall not make that mistake with you!',
       ] },
       { prompt: 'The autumn Tennō Shō’s in November. She could win it.', choice: [
         { text: '“I bet you can’t hit me.”', do: { rivalry: { sunrise: 4 }, m: { heresy: -2, energy: -6 } }, then: [
-          'She can.',
+          'sunrise: I don’t want to hit you.',
+          'You take the tea out of her hand and pour it on her shoes.',
+          'She goes red, right up to the tips of her ears, and then she hits you.',
           'You get up again with your ears ringing. Goddesses’ tits, what an arm!',
           'player: Now do that with your legs!',
+          'She’s got both hands over her mouth. She’s saying sorry through them.',
         ] },
         { text: '“You’re frightened that you’ll lose it.”', do: { rivalry: { sunrise: 4 }, stats: { intelligence: 3 } }, then: [
-          'sunrise: I’m frightened of what?',
-          'player: You only ever run three hundred meters of it! The rest of the way you’re holding on to yourself!',
-          'She’s got nothing to say to that. She throws the can at your head, and it’s full.',
+          'sunrise: Lose what?',
+          'player: Your temper! You only ever run three hundred meters of it! The rest of the way you’re holding on to yourself!',
+          'She’s got nothing to say to that. The can bursts in her hand, and there’s tea all over both of you.',
         ] },
         { text: 'Bless her for the tea.', do: { rivalry: { sunrise: 3 }, m: { heresy: -2 } }, then: [
           'You put your hand on her forehead and do it properly, with all three names.',
-          'sunrise: Get your hand off me.',
+          'sunrise: Please don’t touch me.',
           'player: I haven’t finished!',
           'sunrise: Get your fucking hand off me!',
+          'They heard that in the gym. She looks a lot more scared of it than you are.',
         ] },
       ] },
+      'There was a bull like that at home. He was so gentle that the children rode on him, and then one day he saw red.',
       'eejee: ..!',
       'Eejee’s so bright that you can read the label on the can. They like this one a lot.',
     ],
@@ -1074,14 +1102,14 @@ const SUNRISE = [
     when: all(S_ON, after(2002, 12), hate('sunrise', 16)),
     title: 'THREE HUNDRED METERS', sub: 'The training track',
     beats: [
-      'They’ve put Sunrise in with eleven others this morning, over two thousand meters. You’re at the finish.',
+      'They’ve put Praetor in with eleven others this morning, over two thousand meters. You’re at the finish.',
       'She’s last at the turn. Then she sees you.',
       'You’ve never seen anyone run like it. She goes past all eleven of them, and she doesn’t look at one of them, and she doesn’t stop at the line, because you’re on the other side of it.',
-      'She pulls up right in front of you with her fist back.',
+      'She pulls up right in front of you, bright red, with her fist back.',
       'You wait for it. She’s breathing in your face, and you can feel the heat coming off her.',
       'Then she puts her hand down. She looks at it.',
       'sunrise: Huh.',
-      'She always hits things. You’ve just watched it go into her legs instead.',
+      'She’s so scared that she’ll hit somebody. You’ve just watched it go into her legs instead.',
       { choice: [
         { text: '“Again!”', do: { rivalry: { sunrise: 5 }, m: { heresy: -3 } }, then: [
           { do: { fn: addStrain(5, 'sunrise') }, silent: true },
@@ -1096,7 +1124,7 @@ const SUNRISE = [
         ] },
         { text: 'Hold out your cheek.', do: { rivalry: { sunrise: 4 }, m: { heresy: -2 } }, then: [
           'She looks at your cheek. She really wants to.',
-          'sunrise: You’re fucked in the head, you know that?',
+          'sunrise: What’s wrong with you? Really, what’s wrong with you?',
           'She goes back to the start on her own.',
         ] },
       ] },
@@ -1108,30 +1136,30 @@ const SUNRISE = [
     when: all(S_ON, after(2002, 12), hate('sunrise', 14)),
     title: 'A BAG OF PEARS', sub: 'The school gate',
     beats: [
-      'There’s a girl at the gate, asking for Sunrise. She’s about your age. She’s got a bag of pears, and she walks with a stick.',
-      'You run up to the third floor to tell her. Sunrise gets as far as the window, and she sees who it is.',
+      'There’s a girl at the gate, asking for Praetor. She’s about your age. She’s got a bag of pears, and she walks with a stick.',
+      'You run up to the third floor to tell her. Praetor gets as far as the window, and she sees who it is.',
       'sunrise: Tell her that I’m out.',
-      'You’ve never heard her talk so quietly.',
+      'She’s already backing away from the glass.',
       '--',
       'player: She’s out!',
       'stranger: Oh. She’s always out.',
       'She isn’t upset about it. She gives you the pears.',
-      'stranger: We were at school together. We used to train together. She got angry one day, and she pushed me, and there was a fence. She didn’t mean it.',
+      'stranger: We were at school together, in Rome. We used to train together. She saw red one day, and she pushed me, and there was a fence. She didn’t mean it.',
       'player: Does it hurt?',
-      'stranger: Not anymore. Only when it rains. Would you tell her that? I write it to her, but I don’t think she opens them.',
+      'stranger: Not anymore. Only when it rains. I came here for the hospital, and they’re really good. Would you tell her that? I write it to her, but I don’t think she opens them.',
       'It’s starting to rain.',
       { do: { flags: { sore_sunrise: true } }, silent: true },
-      { prompt: 'Sunrise is sitting on the top stair when you get back.', choice: [
+      { prompt: 'Praetor is sitting on the top stair when you get back.', choice: [
         { text: 'Give her the pears, and the message.', do: { bond: { sunrise: 5 }, rivalry: { sunrise: 1 }, m: { heresy: 2, gGodolphin: 1 } }, then: [
           'player: She says it doesn’t hurt anymore.',
           'sunrise: She said that?',
           'player: Yes!',
-          'You leave out the rain. Sunrise holds the bag on her knees with both arms around it.',
+          'You leave out the rain. Praetor holds the bag on her knees with both arms around it.',
         ] },
         { text: 'Give her the pears, and say it’s raining.', do: { rivalry: { sunrise: 7 }, m: { heresy: -3 } }, then: [
           { do: { fn: addStrain(8, 'sunrise') }, silent: true },
           'player: It only hurts her when it rains!',
-          'Sunrise looks at the window. It’s really coming down now.',
+          'Praetor looks at the window. It’s really coming down now.',
           'She sits there until dark. The pears are still on the stair in the morning, and there’s a dent in the wall.',
         ] },
         { text: 'Eat a pear in front of her.', do: { rivalry: { sunrise: 5 }, m: { heresy: -1, energy: 3 } }, then: [
@@ -1149,9 +1177,9 @@ const SUNRISE = [
     when: all(S_ON, sunTired({ gte: 42 })),
     title: 'GOOD MORNING', sub: 'The corridor',
     beats: [
-      'Sunrise has stopped swearing.',
-      'She holds doors open. She says good morning to the first-years, in a small, careful voice, and they’re more frightened of it than they were of the other one.',
-      'Her roommate’s asked to move out. Nothing happened. She woke up one night, and Sunrise was sitting on the end of the bed, holding her own wrists.',
+      'Praetor has stopped touching things.',
+      'She waits in front of doors until somebody else opens them. She says good morning to the first-years from the other side of the corridor, in a small, careful voice, and it scares them.',
+      'Her roommate’s asked to move out. Nothing happened. She woke up one night, and Praetor was sitting on the end of the bed, holding her own wrists.',
       'sunrise: Good morning, Khan.',
       'player: What’s wrong with you?',
       'sunrise: Nothing. I’m being good.',
@@ -1185,8 +1213,8 @@ const SUNRISE = [
     beats: [
       'The autumn Tennō Shō’s today. The Emperor gives a prize for it. The gates don’t open until nine.',
       { if: hate('sunrise', 36), then: [
-        'Sunrise is on the steps with her shoes in a bag. She’s been there all night. There’s frost on her sleeves.',
-        'sunrise: Sit down or fuck off.',
+        'Praetor is on the steps with her shoes in a bag. She’s been there all night. There’s frost on her sleeves.',
+        'sunrise: You can sit down. Not that close.',
         'You sit down.',
         'sunrise: I’ve never wanted anything like I want to never see you again. I think about it when I’m brushing my teeth.',
         'player: Good.',
@@ -1200,7 +1228,7 @@ const SUNRISE = [
           ] },
           { text: '“Yes.”', do: { flags: { y1_sun_said: 'yes' }, rivalry: { sunrise: 2 }, m: { heresy: 1 } }, then: [
             'She turns her head and looks at you.',
-            'sunrise: You’re a shit liar.',
+            'sunrise: You’re a really bad liar.',
           ] },
           { text: '“I love you.”', do: { flags: { y1_sun_said: 'love' }, rivalry: { sunrise: 5 }, m: { heresy: -2, stress: 2 } }, then: [
             'You do. You love all of them. You’d have thought they’d know.',
@@ -1208,10 +1236,10 @@ const SUNRISE = [
           ] },
         ] },
       ], else: [
-        'You go up to Sunrise’s room to get her ready. You can hear her snoring from the stairs.',
+        'You go up to Praetor’s room to get her ready. You can hear her snoring from the stairs.',
         'You stand over her bed. She’s got her mouth open, and there’s nothing wrong with her at all.',
         'She opens one eye.',
-        'sunrise: Piss off, weirdo. Wish me luck.',
+        'sunrise: Oh, no. It’s you. Wish me luck?',
         { choice: [
           { text: 'Wish her luck.', do: { bond: { sunrise: 4 }, m: { heresy: 3 } }, then: ['You wish her luck. She’s asleep again before you’ve finished.'] },
           { text: 'Tip her out of bed.', do: { rivalry: { sunrise: 5 }, m: { heresy: -2 } }, then: ['She lands on her elbow, and she calls you something, and she’s laughing. She isn’t angry at all, and the race is in a few hours.'] },
@@ -1223,7 +1251,7 @@ const SUNRISE = [
     id: 'khan.y1.sun.won', trigger: 'turn', group: 'sunrise', priority: 78, when: all(PROG, SUN_END('won')),
     title: 'AN INTERVIEW', sub: 'Late November 2002',
     beats: [
-      'Sunrise won the autumn Tennō Shō.',
+      'Praetor won the autumn Tennō Shō.',
       'They’re showing it again on the television in the common room, with the interview. She’s wearing the sash, and she’s got her hands behind her back.',
       'reporter: And is there anybody you’d like to thank?',
       'sunrise: No.',
@@ -1234,7 +1262,7 @@ const SUNRISE = [
       'sunrise: You were the worst year of my life.',
       'It was less than half a year, but you don’t say so.',
       'sunrise: I won because I wanted to get as far away from you as a person can get on grass. I wanted you to know that I’ve thought about it, and I’m not angry when I say it.',
-      'She isn’t. She hasn’t raised her voice. She used to shout at hurdles.',
+      'She isn’t. She’s looking you right in the eye, and she isn’t scared of anything. She used to say sorry to hurdles.',
       'sunrise: I’d like you to move, please.',
       { choice: [
         { text: 'Move.', do: { m: { heresy: 2 } }, then: ['You move, and she says thank you.'] },
@@ -1243,19 +1271,19 @@ const SUNRISE = [
       ] },
       { do: { m: { heresy: -12, stress: -4 }, stats: { willpower: 6, charisma: 4 }, mood: 1 } },
       'eejee: ..!',
-      'Eejee’s so proud of you. You’d been hoping that Sunrise would hit you, though.',
+      'Eejee’s so proud of you. You’d been hoping that Praetor would hit you, though.',
     ],
   },
   {
     id: 'khan.y1.sun.lost', trigger: 'turn', group: 'sunrise', priority: 78, when: all(PROG, SUN_END('lost')),
     title: 'FOUR TEAS', sub: 'Behind the gym · Late November 2002',
     beats: [
-      'Sunrise didn’t win the autumn Tennō Shō. She came with her run at the end, like she always does, and there wasn’t enough of it.',
-      'She’s behind the gym, kicking the vending machine.',
-      'sunrise: Oh, cheer up! It’s a race! There’s another one next year!',
-      'She slaps you on the back so hard that you cough.',
+      'Praetor didn’t win the autumn Tennō Shō. She came with her run at the end, like she always does, and there wasn’t enough of it.',
+      'She’s behind the gym, shaking the vending machine. She’s being really gentle with it.',
+      'sunrise: Oh, don’t be sad! It’s only a race! There’s another one next year!',
+      'She pats you on the back so hard that you cough, and then she says sorry.',
       'player: You could have had it! You weren’t angry enough!',
-      'sunrise: Nah. I was angry. I just got to the turn, and I thought, fuck it, it’s a nice day.',
+      'sunrise: I was! I was really angry! And then I got to the turn, and I thought, it’s okay, I don’t have to be. It’s such a nice day.',
       'It’s the worst thing you’ve ever been told.',
       { choice: [
         { text: 'Kick the machine.', do: { m: { stress: -5, heresy: 2 }, bond: { sunrise: 5 } }, then: [
@@ -1264,7 +1292,7 @@ const SUNRISE = [
         ] },
         { text: '“Nice day?!”', do: { rivalry: { sunrise: 4 }, m: { stress: 3 } }, then: [
           'You shout at her until you’re hoarse. She drinks her tea and nods in the right places.',
-          'sunrise: You done? Do you want one?',
+          'sunrise: Are you done? Do you want one?',
         ] },
         { text: 'Go and tell the goddesses that you’re sorry.', do: { m: { heresy: -2, energy: -4 } }, then: [
           'You’re on your knees until midnight. The Third Goddess has got the same face on as always, and tonight you know what it’s for.',
@@ -1285,7 +1313,7 @@ const SUNRISE = [
       'She doesn’t run.',
       'She sits down on the floor next to you. She takes hold of her sleeve, and she presses it against your forehead, and she keeps it there.',
       'sunrise: I did it again.',
-      'player: It’s good! It’s good, Sunrise! It doesn’t even hurt!',
+      'player: It’s good! It’s good, Praetor! It doesn’t even hurt!',
       'sunrise: I did it again. I did it again. I did it again.',
       'You tell her to get up. She’s rocking, and each time she rocks, her sleeve pulls the cut open.',
       { do: { m: { stress: 9, heresy: 7, energy: -12 }, bond: { sunrise: -10 }, add: { trouble: 5 } } },
@@ -1305,7 +1333,7 @@ const SUNRISE = [
           'nurse: Hold still, please.',
         ] },
       ] },
-      'Sunrise won’t run with other people anymore. She’s given her number back, and she’s stopped going down to the track in case there’s somebody on it.',
+      'Praetor won’t run with other people anymore. She’s given her number back, and she’s stopped going down to the track in case there’s somebody on it.',
       'On Monday there’s a letter under your door. It’s a page and a half, and she’s copied it out twice to get the writing neat.',
       'It says she’s sorry.',
     ],
@@ -1376,9 +1404,9 @@ const YEARS = [
       { if: ROSE_END('won'), then: ['trainer: Rosebud’s asked to move to another dormitory. It’s gone through.'] },
       { if: ROSE_END('broke'), then: ['trainer: Rosebud’s locker’s gone to a first-year. I had to scrape the inside of the door.'] },
       { if: ROSE_END('lost'), then: ['trainer: Rosebud’s well. She sends you her regards.', 'player: She would!'] },
-      { if: SUN_END('won'), then: ['trainer: Sunrise has a trainer now. She asked for a quiet one.'] },
-      { if: SUN_END('broke'), then: ['trainer: Sunrise still won’t come down to the track. I’ve been walking her around the parking lot.'] },
-      { if: SUN_END('lost'), then: ['trainer: Sunrise broke another vending machine. They’re sending us the bill.'] },
+      { if: SUN_END('won'), then: ['trainer: Praetor has a trainer now. She asked for a quiet one.'] },
+      { if: SUN_END('broke'), then: ['trainer: Praetor still won’t come down to the track. I’ve been walking her around the parking lot.'] },
+      { if: SUN_END('lost'), then: ['trainer: Praetor broke another vending machine. They’re sending us the bill.'] },
       'She turns to the second sheet. It’s got a line at the top for a name, and she hasn’t filled it in.',
       'trainer: Who is it this year?',
       { choice: [
@@ -1693,9 +1721,9 @@ const SOCIAL = [
     ] },
   ]),
   soc('sunrise', 'arm', 'BEST OF THREE', all(S_ON, { rivalry: 'sunrise', lt: 34 }), [
-    'sunrise: Arm wrestling. If I win, you leave me alone for a day.',
+    'sunrise: Um. Arm wrestling? If I win, you leave me alone for a day.',
     'player: And if I win?',
-    'sunrise: You won’t.',
+    'sunrise: You won’t. Sorry.',
     'She wins the first one so fast that you knock over the salt. You win the second one, because you’ve licked your palm.',
     'sunrise: That’s disgusting!',
     'player: Yes!',
@@ -1703,17 +1731,17 @@ const SOCIAL = [
     { do: { bond: { sunrise: 4 }, stats: { strength: 2 }, m: { heresy: 1, stress: -3 } } },
   ]),
   soc('sunrise', 'cat', 'BEHIND THE BINS', all(S_ON), [
-    'Sunrise is crouching behind the bins with a can of tuna. There’s a cat. It’s got one ear, and it’s eating off her fingers.',
+    'Praetor is crouching behind the bins with a can of tuna. There’s a cat. It’s got one ear, and it’s eating off her fingers.',
     'She’s talking to it in a baby voice.',
     'She sees you.',
-    'sunrise: If you tell anyone about this, I’ll break your fucking neck.',
+    'sunrise: Please go away. You’ll scare her.',
     'player: What’s its name?',
     'sunrise: …Princess.',
     { if: sunTired({ gte: 40 }), then: [
-      'The cat scratches her, just playing. Sunrise snatches her hand back and holds it against her chest, and she’s gone gray.',
+      'The cat scratches her, just playing. Praetor snatches her hand back and holds it against her chest, and she’s gone gray.',
       'She pushes the can over to you with her foot. She asks if you’d mind doing it.',
     ], else: [
-      'You sit down. Princess climbs into Sunrise’s hood and goes to sleep there, and Sunrise can’t move for an hour.',
+      'You sit down. Princess climbs into Praetor’s hood and goes to sleep there, and Praetor can’t move for an hour.',
     ] },
     { do: { bond: { sunrise: 5 }, m: { stress: -4 } } },
   ]),
@@ -1724,27 +1752,27 @@ const SOCIAL = [
     'She’s peeling the label off her bottle.',
     'sunrise: I came in one day, and she’d gone, and she’d left her mug.',
     'player: I’m not going to leave!',
-    'sunrise: No. I bet you’re fucking not.',
+    'sunrise: No. I bet you’re not.',
     { do: { bond: { sunrise: 3 }, rivalry: { sunrise: 1 } } },
   ]),
   soc('sunrise', 'polite', 'EXCUSE ME', SUN_END('won'), [
-    'Sunrise is at the third tap from the left. You go and stand behind her.',
+    'Praetor is at the third tap from the left. You go and stand behind her.',
     'sunrise: Excuse me.',
-    'She steps to one side so that you can get by. There’s a first-year with her, holding her towel, and the first-year asks who that was.',
+    'She steps to one side so that you can get by. There’s a first-year with her, holding her towel, and the first-year asks who that was. She isn’t careful with you anymore, or shy.',
     'sunrise: That’s somebody I used to train with.',
     { do: { m: { stress: 2 } } },
   ]),
   soc('sunrise', 'corn', 'CORN SOUP', SUN_END('lost'), [
-    'sunrise: Oi, weirdo! Hold this!',
+    'sunrise: Khan! Can you hold this? Please?',
     'She’s got you holding one side of the vending machine while she rocks the other. You get two corn soups and somebody’s umbrella.',
-    'She tells you that she’s thinking of training kids after she graduates. She thinks she’d be good with the angry ones.',
+    'She tells you that she’s thinking of training kids after she graduates. She thinks she’d be good with the ones who are scared of themselves.',
     'You think so, too. You drink your soup, and you try to be sad about it.',
     { do: { bond: { sunrise: 4 }, m: { stress: -6, heresy: 2 }, mood: 1 } },
   ]),
 ];
 
 // ═════════════════════════ IDLE LINES ═════════════════════════
-// Not once she's won: Rosebud doesn't speak to you then, and Sunrise is polite.
+// Not once she's won: Rosebud doesn't speak to you then, and Praetor isn't shy anymore.
 const unlessWon = (end, ...lines) => lines.map((text) => ({ when: not(end('won')), text }));
 const CHATTER = {
   rosebud: [
@@ -1764,18 +1792,18 @@ const CHATTER = {
   ],
   sunrise: [
     ...unlessWon(SUN_END,
-      'Sunrise asks if you’ve got a death wish. You tell her no, and that you’re looking forward to Tuesday.',
-      'Sunrise eats a boiled egg in one bite and stares at you while she does it.',
-      'Sunrise has written KEEP OUT on her door. You knock. She’s written FUCK OFF on the inside of it, for when it’s open.',
-      'You tell Sunrise that she’s got beautiful calves. She doesn’t know what to do with that, so she kicks a bin.',
-      'Sunrise is teaching a first-year how to throw a punch. She stops when she sees you, and she tells the girl to forget it.'),
-    { when: hate('sunrise', 20), text: 'Sunrise has drawn you on the punching bag. It’s quite a good likeness. She’s got your eyebrows.' },
-    { when: hate('sunrise', 34), text: 'Sunrise can’t sit in the same room as you. She’s tried it, and her leg starts going, and then the table does.' },
-    { when: sunTired({ gte: 40 }), text: 'Sunrise puts her cup down very gently. She checks that it isn’t broken.' },
-    { when: sunTired({ gte: 60 }), text: 'Sunrise has moved her chair, so that there isn’t anyone within reach of it.' },
-    { when: SUN_END('won'), text: 'Sunrise nods to you in the corridor, like you’d nod to a teacher.' },
-    { when: SUN_END('won'), text: 'They’ve put up a poster of Sunrise by the gate. Somebody’s asked her to sign it, and she’s written “Best wishes.”' },
-    { when: SUN_END('lost'), text: 'Sunrise has named the vending machine after you. She says it’s because it takes your money and gives you nothing.' },
+      'Praetor asks if you want to die. She’s really worried about it. You tell her no, and that you’re looking forward to Tuesday.',
+      'Praetor tries to peel a boiled egg, and it goes everywhere. She looks around to see if anyone saw.',
+      'Praetor has written PLEASE DON’T COME IN on her door. You knock. She’s written it on the inside, too, for when it’s open.',
+      'You tell Praetor that she’s got beautiful calves. She goes red and walks into a bin. The bin’s ruined.',
+      'Praetor is teaching a first-year how to throw a punch. She won’t show her. She only tells her, with her hands in her pockets.'),
+    { when: hate('sunrise', 20), text: 'Praetor has drawn you on the punching bag. It’s quite a good likeness. She’s got your eyebrows.' },
+    { when: hate('sunrise', 34), text: 'Praetor can’t sit in the same room as you. She’s tried it, and her leg starts going, and then the table does.' },
+    { when: sunTired({ gte: 40 }), text: 'Praetor puts her cup down very gently. She checks that it isn’t broken.' },
+    { when: sunTired({ gte: 60 }), text: 'Praetor has moved her chair, so that there isn’t anyone within reach of it.' },
+    { when: SUN_END('won'), text: 'Praetor nods to you in the corridor, like you’d nod to a teacher.' },
+    { when: SUN_END('won'), text: 'They’ve put up a poster of Praetor by the gate. Somebody’s asked her to sign it, and she’s written “Best wishes.”' },
+    { when: SUN_END('lost'), text: 'Praetor has named the vending machine after you. She says it’s because it takes your money and gives you nothing.' },
   ],
 };
 

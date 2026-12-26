@@ -62,7 +62,7 @@ const COUSINS = {
   },
 };
 const did = (id, k) => (COUSINS[id] ? COUSINS[id][k] : DID[k]);
-const PUSHED = { rosebud: 'Rosebud', sunrise: 'Sunrise Pegasus' };
+const PUSHED = { rosebud: 'Rosebud', sunrise: 'Praetor' };
 // The things she's looked at in her own room, by what they're called in the rooms' own lists.
 const SEEN = { photo: 'the photograph', letters: 'the letters', shelf: 'the shelf', drum: 'the drum', window: 'the window', stove: 'the stove', bed: 'the other bed', boots: 'her boots', chair: 'the chair', coat: 'the coats', door: 'the door', wall: 'the wall', floor: 'the floor', box: 'the box', radiator: 'the radiator', card: 'the race card', aprons: 'the aprons', cups: 'the cups', tv: 'the television', tapes: 'the tapes', board: 'the board', blinds: 'the blinds' };
 const EMEE = { no: 'She said that there hadn’t been any.', lie: 'She made something up.', silent: 'She looked at her soup, and she didn’t answer.' };

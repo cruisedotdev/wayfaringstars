@@ -2,8 +2,8 @@
 //
 // Red Desire of Sapporo writes once a month and calls herself a saint. She's never suffered for it, and it
 // has never crossed her mind that she should. In April 2004 she moves in over her aunt's rice shop, two
-// streets from the church (`redMoved`), and goes on writing. Lady Pastel, Trot Star, Rosebud and Sunrise
-// Pegasus write one or two a year, or somebody does it for them. And Emee's on the telephone.
+// streets from the church (`redMoved`), and goes on writing. Lady Pastel, Trot Star, Rosebud and Praetor
+// write one or two a year, or somebody does it for them. And Emee's on the telephone.
 //
 // The letters arrive in the mail on their own (post(), once a turn): what's been sent is in state.kh.post.
 // Flags: redMoved · red_visit (she's been to Tokyo) · red_honey ('tried' | 'no').
@@ -114,13 +114,13 @@ const OTHERS = [
   { id: 'rose.lost', from: 'rosebud', at: [2003, 13], when: ended('rosebud', 'lost'), text: 'Hey Khan! We’re at the beach! I came last in a swimming race, and I got a prize for it, it’s a towel. I told my friends some of the things you used to say to me at breakfast, and they didn’t believe that a person would do that. I kind of miss your hat. Rosebud' },
   { id: 'rose.lost2', from: 'rosebud', at: [2004, 20], when: ended('rosebud', 'lost'), text: 'Hey Khan! I’m getting a car. It’s yellow, like my mom’s. I drove past the track with the windows down, and I waved at everybody. I think that one of them was you. You had your fist up? Was that hello?' },
 
-  // Sunrise Pegasus, by how it ended.
-  { id: 'sun.won', from: 'sunrise', at: [2003, 20], when: ended('sunrise', 'won'), text: 'Thank you for your letter and your support. Due to the amount of mail, Sunrise Pegasus can’t reply to everybody in person. This is a printed card. I knew the handwriting. S.' },
-  { id: 'sun.won2', from: 'sunrise', at: [2005, 3], when: ended('sunrise', 'won'), text: 'Somebody cut me off in the street today. He nearly took my foot off. I looked at him, and there wasn’t anything there. I used to have such a temper. I went home and I tried to throw a plate, and I put it back in the cupboard. I wanted to ask you if you’ve got it. S.' },
-  { id: 'sun.broke', from: 'sunrise', at: [2003, 9], when: ended('sunrise', 'broke'), text: 'Dear Khan, I hope that your eye’s healed. I think about it on most days. I’ve got a room at my sister’s now, and I run on the roof, in the mornings, by myself, so that there’s nobody I could hurt. Please don’t think that I’m asking you for anything. I just wanted to say sorry again. Sunrise Pegasus' },
-  { id: 'sun.broke2', from: 'sunrise', at: [2004, 21], when: ended('sunrise', 'broke'), text: 'Dear Khan, it’s two years, so I’m writing. Is there a scar? My sister says that I’m supposed to stop asking. I held her baby today. I’d been afraid to. I held it for four minutes, and I gave it back. Sorry for the trouble. Sunrise Pegasus' },
-  { id: 'sun.lost', from: 'sunrise', at: [2003, 14], when: ended('sunrise', 'lost'), text: 'Oi Khan. Guess who’s got a job. I break up roads! They give you a hammer the size of a goat, and you hit the fucking road with it, and then they PAY you. I told them I’d do it for free. I think about you on the big ones. Sunrise' },
-  { id: 'sun.lost2', from: 'sunrise', at: [2005, 7], when: ended('sunrise', 'lost'), text: 'Oi Khan. They made me foreman. I’ve got nine idiots under me, and I yelled at one of them so hard that he fell in the hole, and then I bought him lunch. That’s how you do it, by the way. You forgot the lunch. Sunrise' },
+  // Praetor, by how it ended.
+  { id: 'sun.won', from: 'sunrise', at: [2003, 20], when: ended('sunrise', 'won'), text: 'Thank you for your letter and your support. Due to the amount of mail, Praetor can’t reply to everybody in person. This is a printed card. I knew the handwriting. P.' },
+  { id: 'sun.won2', from: 'sunrise', at: [2005, 3], when: ended('sunrise', 'won'), text: 'Somebody cut me off in the street today. He nearly took my foot off. I looked at him, and there wasn’t anything there. I used to be so scared of what I’d do. I went home and I tried to throw a plate, and I put it back in the cupboard. I wanted to ask you if you’ve got it. P.' },
+  { id: 'sun.broke', from: 'sunrise', at: [2003, 9], when: ended('sunrise', 'broke'), text: 'Dear Khan, I hope that your eye’s healed. I think about it on most days. I’m back in Rome. I’ve got a room at my sister’s, and I run on the roof, in the mornings, by myself, so that there’s nobody I could hurt. Please don’t think that I’m asking you for anything. I just wanted to say sorry again. Praetor' },
+  { id: 'sun.broke2', from: 'sunrise', at: [2004, 21], when: ended('sunrise', 'broke'), text: 'Dear Khan, it’s two years, so I’m writing. Is there a scar? My sister says that I’m supposed to stop asking. I held her baby today. I’d been afraid to. I held it for four minutes, and I gave it back. Sorry for the trouble. Praetor' },
+  { id: 'sun.lost', from: 'sunrise', at: [2003, 14], when: ended('sunrise', 'lost'), text: 'Hi Khan! I’ve got a job. I break up roads! They give you a hammer the size of a goat, and you hit the road with it as hard as you can, and then they PAY you. The others aren’t even scared of me. They cheer. I think about you on the big ones. Praetor' },
+  { id: 'sun.lost2', from: 'sunrise', at: [2005, 7], when: ended('sunrise', 'lost'), text: 'Hi Khan. They made me foreman! I’ve got nine men under me. I yelled at one of them so hard that he fell in the hole, and I felt horrible, so I bought him lunch. That’s how you do it, by the way. You forgot the lunch. Praetor' },
 ];
 
 // What's due this turn. One letter of hers a month (the second half of it), and anybody else's on its day.
@@ -1014,10 +1014,10 @@ const NEWS = [
     ] },
   ]),
   news('sun', 'A CLIP', 'The common room', { all: [PROG, ended('sunrise', 'won'), between([2003, 2], [2004, 12])] }, [
-    'Sunrise Pegasus is on a quiz show. Somebody’s let off a paper cannon behind her for a joke, and everybody else on the panel’s screaming.',
+    'Praetor is on a quiz show. Somebody’s let off a paper cannon behind her for a joke, and everybody else on the panel’s screaming.',
     'She doesn’t jump. She turns around, and she looks at it, and she turns back.',
     'announcer: Ice cold! Nothing gets to her, folks!',
-    'She used to kick vending machines. You wait for the next question, and she gets it right.',
+    'She used to say sorry to hurdles. You wait for the next question, and she gets it right.',
     { do: { m: { stress: 3 } } },
   ]),
   news('sunbroke', 'THE FILM ROOM', 'Tracen', { all: [PROG, ended('sunrise', 'broke'), between([2003, 0], [2004, 12])] }, [

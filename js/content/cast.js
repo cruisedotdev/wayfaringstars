@@ -347,7 +347,7 @@ export const CAST = {
   ladypastel: { name: 'Lady Pastel', short: 'LADY PASTEL', color: '#e8c9dc', noSocial: true, bio: 'Won the 2001 Oaks.' },
   trotstar: { name: 'Trot Star', short: 'TROT STAR', color: '#c9dbe8', noSocial: true, bio: 'Won the 2001 Takamatsunomiya Kinen.' },
   rosebud: { name: 'Rosebud', short: 'ROSEBUD', color: '#e59bb0', noSocial: true, bio: 'Second in the 2001 Oaks, by a neck.' },
-  sunrise: { name: 'Sunrise Pegasus', short: 'SUNRISE', color: '#f0b98a', noSocial: true, bio: 'A Tracen runner with a bad temper and a good stretch.' },
+  sunrise: { name: 'Praetor', short: 'PRAETOR', color: '#f0b98a', noSocial: true, bio: 'A shy Tracen runner from Italy with a good stretch. She’s scared of how strong she is.' },
   pilgrim: { name: 'An old woman', short: 'OLD WOMAN', color: '#b8aea2', noSocial: true },
   raider: { name: 'A man', short: 'A MAN', color: '#9c8f86', noSocial: true },
   mother: { name: 'Mother', short: 'MOTHER', color: '#f0e2b0', noSocial: true },

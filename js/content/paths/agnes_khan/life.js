@@ -1468,9 +1468,9 @@ const CHATTER = {
     { when: { rivalry: 'rosebud', gte: 25 }, text: 'Rosebud has started leaving the room when you come into it. She does it quicker each time. It’s good for her acceleration.' },
   ],
   sunrise: [
-    'Sunrise Pegasus kicks a water bottle the length of the locker room because it was in her way. You applaud.',
-    'Sunrise eats lunch with one arm around her tray. You ask who used to take it off her, and she says none of your fucking business.',
-    { when: { rivalry: 'sunrise', gte: 25 }, text: 'Sunrise tells you exactly where she’s going to put her foot. You’ve never heard it put so well. You ask her to write it down.' },
+    'Praetor has pulled the handle off the locker room door again. She’s standing there with it, and she’s gone bright red. You applaud.',
+    'Praetor eats lunch with a plastic fork. You ask her what happened to the metal ones, and she asks you to please not tell the kitchen.',
+    { when: { rivalry: 'sunrise', gte: 25 }, text: 'Praetor asks you to please stop following her. Then she goes red, and she tells you exactly where she’s going to put her foot. You’ve never heard it put so well. You ask her to write it down.' },
   ],
   manowar: [
     'Man O’ War wants to know if there’s a hell for people who wear socks with sandals. You tell her which one. She sends it to everybody she knows.',
@@ -1526,8 +1526,8 @@ const DIARY = [
   { id: 'kh.d.rank', cooldown: 26, priority: 3, when: { all: [HER_RACE, { flag: 'oathRank', lte: 10 }] }, tone: 'warm', text: 'She is number {flag:oathRank} in the world. In the WORLD! Not long ago she could not look at me without laughing.' },
   { id: 'kh.d.rosewon', once: true, priority: 7, when: { flag: 'rosebudEnd', eq: 'won' }, tone: 'warm', text: 'Rosebud won. She did not thank me. She spat! It landed on my shoe, and I have not wiped it off.' },
   { id: 'kh.d.rosebroke', once: true, priority: 7, when: { flag: 'rosebudEnd', eq: 'broke' }, tone: 'dark', text: 'They have taken Rosebud’s name off her locker. You can still read it, because the paint is a different color underneath.' },
-  { id: 'kh.d.sunwon', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'won' }, tone: 'warm', text: 'Sunrise did it. She said on television that she had nobody to thank. She said it right into the camera, and I knew that she meant me!' },
-  { id: 'kh.d.sunbroke', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'broke' }, tone: 'dark', text: 'Sunrise does not shout anymore. I went past her door on purpose, singing, and there was not a sound.' },
+  { id: 'kh.d.sunwon', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'won' }, tone: 'warm', text: 'Praetor did it. She said on television that she had nobody to thank. She said it right into the camera, and I knew that she meant me!' },
+  { id: 'kh.d.sunbroke', once: true, priority: 7, when: { flag: 'sunriseEnd', eq: 'broke' }, tone: 'dark', text: 'Praetor does not even ask me to stop anymore. I went past her door on purpose, singing, and there was not a sound.' },
   // what it costs
   { id: 'kh.d.alone', cooldown: 20, priority: 2, when: { all: [CAMPUS, { flag: 'trouble', gte: 22 }] }, text: ['I had a table to myself again. It seats eight! I put my things on all of it.', 'Someone wrote a word on my door. She spelled it wrong. I corrected it.', 'I counted, and today I was spoken to by four people, and two of them were on the telephone.'] },
   { id: 'kh.d.trouble', cooldown: 18, priority: 4, when: { all: [JAPAN, { flag: 'trouble', gte: 50 }] }, tone: 'dark', text: 'They all look at me in the same way now. I used to be able to tell them apart.' },

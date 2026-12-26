@@ -4,7 +4,7 @@ Built like König's: straight into the game on `agnes-khan-career`, committed in
 
 ## 1. Please check these first
 - **(mine)** The four are real racehorses. Before the career: Lady Pastel (won the 2001 Oaks) and Trot Star (won the 2001 Takamatsunomiya Kinen).
-- **(mine)** The two you play in 2002: Rosebud, second by a neck to Lady Pastel in that same Oaks and never a G1 winner, and Sunrise Pegasus, third in the real 2002 autumn Tennō Shō.
+- **(mine)** The two you play in 2002: Rosebud, second by a neck to Lady Pastel in that same Oaks and never a G1 winner, and Praetor. (She was called Sunrise Pegasus until Dec 25 2026, after the real third in the 2002 autumn Tennō Shō.)
 - **(mine)** Zange is about 17 in late 2004, so it's hand holding and kisses. Nothing sexual is even mentioned until after her 18th birthday in 2005, and it's never described.
 - **(mine)** You picked "all of it" for the war's violence. Nobody under 18 is killed on screen; students flee or are taken.
 - **(mine)** Fixing Flora's and Flight's "Mongolia at six" lines changes text in Lüft's career, so her golden test runs need re-recording for those lines only.
@@ -38,7 +38,7 @@ Built like König's: straight into the game on `agnes-khan-career`, committed in
 - They ask for ordinary things, cruel things, things that cost you, and things that really help. Obeying raises Eejee and the goddess who asked. Ignoring lowers both and raises Heresy.
 
 ## 6. The oath and pushing
-- 2002: Rosebud and Sunrise Pegasus. Each can win or break, depending on you. Afterwards you hear of all four in letters and news.
+- 2002: Rosebud and Praetor. Each can win or break, depending on you. Afterwards you hear of all four in letters and news.
 - Early 2003, in a dream: swear one to the goddesses, for good. Lüft, Flight, Flora or Caviar. Flora and Caviar are much harder.
 - PUSH is a day action with two bars. Hate (the rivalry we already have) makes her faster. Strain breaks her. Methods wear off when repeated.
 - Sore spots, found through scenes. Lüft: König and the exile. Flight: everyone leaves her. Flora: her sisters outrun her. Caviar: her parents, and being looked at.

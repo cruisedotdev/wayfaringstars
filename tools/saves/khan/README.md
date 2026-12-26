@@ -19,7 +19,7 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 02-2002-01-first-dream | E·JAN 2002 | Early January 2002. The first night is the first dream. | Heresy 8 |
 | 03-2002-02-first-command | L·FEB 2002 | Late February 2002: Eejee’s first command. Obey it or don’t. | Heresy 2 |
 | 04-2002-05-rosebud-breaking | L·MAY 2002 | Rosebud’s about to break. Push her hard and she does. Leave her alone and she runs the Yasuda Kinen in June. | Heresy 2 |
-| 05-2002-10-sunrise-tenno-sho | L·OCT 2002 | Late October 2002. Sunrise Pegasus hates you enough: she wins the autumn Tennō Shō this month unless you break her. | Heresy 0 |
+| 05-2002-10-praetor-tenno-sho | L·OCT 2002 | Late October 2002. Praetor hates you enough: she wins the autumn Tennō Shō this month unless you break her. | Heresy 0 |
 | 06-2003-01-the-oath | E·JAN 2003 | Early January 2003: go to bed, and tonight they ask you who it’s going to be. | Heresy 0 |
 | 07-2003-zange-interrogation | L·APR 2003 | Late April 2003. Zange’s in the room by the river. Go up, and it’s one hard Charisma check, and you only get it once. | oath caviar #37, Heresy 1 |
 | 08-2003-09-the-attack | E·SEP 2003 | Early September 2003, and you never turned Zange. Lüft runs at Nakayama this turn. | oath flora #33, Heresy 1 |

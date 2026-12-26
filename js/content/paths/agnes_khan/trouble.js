@@ -61,7 +61,7 @@ const BILL = [
       '~ LADY PASTEL ✓',
       '~ TROT STAR ✗',
       { if: { flag: 'rosebudEnd' }, then: [{ if: { flag: 'rosebudEnd', eq: 'won' }, then: ['~ ROSEBUD ✓'], else: ['~ ROSEBUD ✗'] }] },
-      { if: { flag: 'sunriseEnd' }, then: [{ if: { flag: 'sunriseEnd', eq: 'won' }, then: ['~ SUNRISE PEGASUS ✓'], else: ['~ SUNRISE PEGASUS ✗'] }] },
+      { if: { flag: 'sunriseEnd' }, then: [{ if: { flag: 'sunriseEnd', eq: 'won' }, then: ['~ PRAETOR ✓'], else: ['~ PRAETOR ✗'] }] },
       'Under that there’s a line with a question mark on it, and nothing else.',
       'You read it sitting down, and you’re so touched. They’ve kept count!',
       'Someone’s put money on it, too. You can see the odds, very small, next to the hinge.',

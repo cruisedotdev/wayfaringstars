@@ -84,7 +84,7 @@ Read this whole file before any Khan pass. Don't re-ask §1.
 | 64 | Church work | **Pray, work and offer, preach.** (No rites as a system.) |
 | 65 | Red Desire | **A real friend, small arc.** Letters, visits, moves near in 2004. |
 | 66 | Habits | **Overdoing devotion**: fasting, vigils, blood in the milk. Drink and gambling possible, a lot of Heresy. |
-| 67 | The four's names | **Real racehorses.** (Claude: Lady Pastel, Trot Star, Rosebud, Sunrise Pegasus.) |
+| 67 | The four's names | **Real racehorses.** (Claude: Lady Pastel, Trot Star, Rosebud, Praetor.) |
 | 68 | Their part | **Letters and news** afterwards. |
 | 69 | Agnes family | **They try, she keeps away.** Who she lets in matters in the horror. |
 | 70 | Sore spots | Lüft: König and the exile. Flight: that everyone leaves her. Flora: that her sisters outrun her. Caviar: her parents and being looked at. |

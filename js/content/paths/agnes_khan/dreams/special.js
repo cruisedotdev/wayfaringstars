@@ -1,6 +1,6 @@
 // The dreams that come by themselves (dream:special): they play instead of the three lights.
 //   khan.dream.first   the first night · khan.oath  the first night of 2003 · the two winters in the village
-//   after what happened to Rosebud, Sunrise and the one she swore · after she's told somebody · Lüft's fall
+//   after what happened to Rosebud, Praetor and the one she swore · after she's told somebody · Lüft's fall
 //   the Second's warnings, if there's nobody by the end · the prophecy refused · 2005, up to the last night
 //   and nights with nothing in them but the three of them.
 // Darley never comes again once she's been refused (prophecyRefused, from June 2004): W.NOT_COLD, or W.three(with
@@ -259,7 +259,7 @@ const VILLAGE = [
   ], 'godolphin'),
 ];
 
-// ───────────────────────── 2002: Rosebud and Sunrise ─────────────────────────
+// ───────────────────────── 2002: Rosebud and Praetor ─────────────────────────
 const PRACTICE = [
   special('khan.dream.won.rosebud', 65, 'ROSEBUD’S MILE', { flag: 'rosebudEnd', eq: 'won' }, [
     'They’re doing the race when you get there. They’re doing all of it, right there in the grass, and the First is being Rosebud.',
@@ -286,15 +286,15 @@ const PRACTICE = [
     'There’s a picnic on the finishing line at Tokyo Racecourse. They’ve got the big shield from the Tennō Shō lying flat on the turf, and they’re using it as a plate.',
     'darley: Sit, sit! Have a sausage! She was AMAZING!',
     'They all look so happy. The Second’s taken her shoes off. You eat a sausage off the most famous shield in the country, and you tell them about the last furlong, and the First keeps on grabbing your arm at the good parts.',
-    'player: She was very polite to me, afterward.',
-    'byerley: Polite?',
-    'player: She said please. She said that I was the worst year of her life, and she’d like me to move, please.',
+    'player: She was very calm with me, afterward.',
+    'byerley: Calm?',
+    'player: She said that I was the worst year of her life, and she’d like me to move, please. She wasn’t even red.',
     'The First stops chewing.',
     'byerley: It was five months.',
     'player: That’s what I thought!',
     'godolphin: You were waiting for her to shout at you. You miss it.',
     { choice: [
-      { text: '“Where did it go? She was always so angry.”', do: { stats: { intelligence: 5 } }, then: ['byerley: She ran it. It’s in the turf, about two hundred meters out.', 'You look over at the place. It’s only grass, and it’s been mowed.'] },
+      { text: '“Where did it go? She was always so scared of it.”', do: { stats: { intelligence: 5 } }, then: ['byerley: She ran it. It’s in the turf, about two hundred meters out.', 'You look over at the place. It’s only grass, and it’s been mowed.'] },
       { text: '“She had the shield in her arms.”', do: { stats: { willpower: 5 } }, then: ['godolphin: Yes. She’ll have it for the rest of her life. She’ll have the other thing, too.', 'You think about the two of them next to each other, on a shelf.'] },
       { text: 'Have another sausage.', do: { m: { stress: -5, energy: 4 } }, then: ['darley: That’s the spirit!', 'You have four.'] },
     ] },
@@ -339,18 +339,18 @@ const PRACTICE = [
   special('khan.dream.break.sunrise', 82, 'THE EMPTY GATE', { flag: 'sunriseEnd', eq: 'broke' }, [
     'Your eye doesn’t hurt here. You put your hand up, and the stitches are gone.',
     'You’re at Tokyo Racecourse, in the infield, and it’s the autumn Tennō Shō. Eighteen gates are open. One of them’s got nobody in it.',
-    'The bell goes, and the field goes, and it all goes on without her. She’d have been on the outside by now. She’d have been swearing at the grass.',
+    'The bell goes, and the field goes, and it all goes on without her. She’d have been on the outside by now. She’d have been bright red.',
     'byerley: Call the roll.',
     'She’s standing next to you with a clipboard. The other two are behind her, and they’re being very quiet.',
     'player: I don’t want to.',
     'byerley: I know. Call it.',
     'You call it. You call out seventeen names, and they answer you from the back straight. Then you get to hers.',
     { choice: [
-      { text: '“Sunrise Pegasus.”', do: { stats: { willpower: 7 } }, then: ['You say it loudly, the way that you say everything. It goes across the turf and up into the empty stand, and it takes a long time to come back.', 'byerley: Again. She was somebody.', 'You say it again.'] },
+      { text: '“Praetor.”', do: { stats: { willpower: 7 } }, then: ['You say it loudly, the way that you say everything. It goes across the turf and up into the empty stand, and it takes a long time to come back.', 'byerley: Again. She was somebody.', 'You say it again.'] },
       { text: '“Absent.”', do: { stats: { intelligence: 7 } }, then: ['byerley: Reason?', 'player: ...Me.', 'She writes it down. She’s got very small handwriting, and she shows you the page, so you know that it’s been written.'] },
       { text: 'You can’t say it.', do: { m: { stress: -5 } }, then: ['Your mouth’s open, and there’s nothing in it. The First comes over and says it for you, very softly, with her hand on the back of your neck.'] },
     ] },
-    'godolphin: She was angry before she ever met you, Khan. She was so tired of it.',
+    'godolphin: She was scared of herself before she ever met you, Khan. She was so tired of it.',
     'player: That doesn’t help.',
     'godolphin: No. But it’s true.',
     'The race finishes. You don’t look to see who won.',

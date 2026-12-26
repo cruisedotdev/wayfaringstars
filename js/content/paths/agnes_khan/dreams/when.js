@@ -16,7 +16,7 @@ const today = (key) => is((g, s) => (s.flags[key] || 0) > (kh(g).dr?.[key] ?? s.
 
 // The girl she's pushing now, or has sworn, or pushed last.
 const lastOne = (g) => target(g) || oathOf(g) || (g.bond('sunrise').met ? 'sunrise' : g.bond('rosebud').met ? 'rosebud' : null);
-const NAMES = { luft: 'Lüft', flight: 'Flight', flora: 'Flora', caviar: 'Caviar', rosebud: 'Rosebud', sunrise: 'Sunrise' };
+const NAMES = { luft: 'Lüft', flight: 'Flight', flora: 'Flora', caviar: 'Caviar', rosebud: 'Rosebud', sunrise: 'Praetor' };
 export const nameOf = (g) => NAMES[lastOne(g)] || 'her';
 // A line with {her} in it: the name of the girl she's pushing.
 export const H = (text) => (ctx) => [text.replaceAll('{her}', nameOf(ctx.game))];
