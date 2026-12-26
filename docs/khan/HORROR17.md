@@ -58,3 +58,19 @@ Turned down (don't propose again): hide and seek, the stage, tag, the flooded do
 - Who comes, in what order, what can be asked and which rules get broken is made out of `kh.hor.run`, a number that's picked on the first night. Loading the save again doesn't change it.
 - What to do next is at the top of the screen the entire night, with where that is (`todo` in `keep.js`). The first time it's one step after the other.
 - Somebody who takes seven seconds to react gets through it every time in the simulation, and somebody who does nothing loses in the third round.
+
+## 4. A different run every time, as built
+Everything here is Claude's own call where §2 doesn't say it.
+- `content/…/horror/deal.js` deals a run on its first night, out of `kh.hor.run`, and it stays in the save (`kh.hor.deal`). Still fifteen nights. The first tape is always first, the church is always fourteenth, the last night is last, and the hallway is somewhere from the sixth to the eleventh.
+- **An id like `n5` is the name of a night, and not its place in the run.** The titles, how wrong the interface is (`wrong.js`, `lost.js`, `page.js`) and what's in the bowl go by the place. What happens goes by the id. `nightOf`, `had`, `has` and `cardAt` in `horror_mech.js` tell them apart.
+- What depends on something else is written next to each night (`after`, `need`, `next`, `lo`, `hi`): the tapes stay in order, the empty academy starts with the night where everybody's gone, the ninth and tenth nights of old stay together, race day stays on the day of the race alone, the big doors are always in winter. There are never three nights in a row that are mostly reading.
+- The tapes are how you learn the rules, so all three are in somebody's first run. Later on the second and third can be missing, and then the paper that's in the box with the first tape has all four rules on it.
+- The blizzard and the house used to count down to the church. When they come earlier than that the chalk says SOON.
+- In the last night the counselor, the correction on the third tape, and the girl who had the room are only brought up if they were in this run.
+- **Whose run it is.** The titles of the nights are in her color. Five or so nights begin with a line in that color and no name on it, and Khan doesn't answer. On the last night she's the first one in, and she's the one who talks while you're keeping the light out. The goddesses take turns: it's never the same one twice in a row.
+- **What's remembered** is in this browser only (`ui/khan/recall.js`, `wfs.khan.nights`): which nights have been seen, whose runs there have been, and how the last one went. It's never in a save that's handed on, and nothing's sent anywhere. Nights that haven't been seen are dealt first, and so are the ones that weren't in the last run.
+- **They bring it up**: three of the lines are about the last run, and only about things that really happened (who was let in or sent away, what was on the table, how many rules, the milk, the church).
+- **Somebody was here**: in the evening there's a page in the pillowcase, in Khan's handwriting, three or four times in a run. Each of them is about something that's really coming in this run, and it's true, and most of them help.
+- **They cheat a little**: whoever was let in the last time is the first one who knocks, and she isn't real.
+- **After it**: "This one was Darley's. You've seen 19 of 24 nights." The days and strange places count, too, and the evenings don't.
+- A save from the middle of the old order keeps the old order (`CLASSIC`). The test saves for single nights use it as well. 40 to 42 are a run of each goddess, and 43 is a second run.

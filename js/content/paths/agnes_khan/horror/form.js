@@ -1,4 +1,4 @@
-// The day before the seventh night (docs/khan/HORROR7.md): somebody's told the school that Khan isn't well, and
+// One of the days (docs/khan/HORROR7.md): somebody's told the school that Khan isn't well, and
 // the counselor has to come and look in on her. She's real. Khan tries all four rules on her and she passes.
 //
 // The questions on the form are ordinary ones, and there are four of them. The rest is what Khan hears. How much
@@ -9,7 +9,7 @@
 // Afterwards she has to be there when it's stamped, and she's alone in the counselor's office for a minute with a report that has her
 // name on it (docs/khan/HORROR16.md 2, report.js). `asked` is what she was asked, what she said and how long it took her to say it, and
 // only the report reads it.
-import { hor, real, honest } from '../horror_mech.js';
+import { hor, real, honest, had } from '../horror_mech.js';
 import { home } from './act1.js';
 import { knows } from '../../../../ui/khan/knows.js';
 
@@ -110,7 +110,7 @@ export const FORM = [
         'counselor: One of the girls went to see our nurse, back in 2001. She told her that somebody kept coming to her door at night. The nurse gave her a leaflet about sleep.',
         'player: What happened to her?',
         'counselor: I don’t know. The last counselor couldn’t tell me, either. That’s how I got the job.',
-        'You know what happened to her. You were there. You’ve got no idea how you’d put that on a form.',
+        had(ctx.game, 'n4') ? 'You know what happened to her. You were there. You’ve got no idea how you’d put that on a form.' : 'You think about the voice on the tapes. You don’t tell her about that, because you’d have to tell her about the rest of it, too.',
         'counselor: I’ve got a drawer full of those leaflets, and I’m not giving you one.',
         ...ask('Do you want me to help you?', [
           { text: '“You will go home now.”', then: ['counselor: All right.', 'It takes her two tries to get up off the chair.'] },

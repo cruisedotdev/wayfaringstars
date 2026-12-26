@@ -11,7 +11,7 @@ import * as E from './eejee.js';
 import * as R from './rites.js';
 import { shrineView, oathView, goalView } from './shrine.js';
 import { warTurn } from './war_mech.js';
-import { horrorTurn } from './horror_mech.js';
+import { horrorTurn, endNote } from './horror_mech.js';
 import { PROLOGUE } from './prologue.js';
 import { ENDINGS } from './endings.js';
 import year1 from './year1.js';
@@ -212,6 +212,7 @@ export default {
   // Shared events written for Lüft's life.
   skipShared: ['out.shrine', 'out.library', 'out.arcade', 'train.trainer', 'rest.nightmare'],
   noRetire: true,
+  endNote, // a line under the ending (ui/webio.js)
 
   // ── the night, and Eejee ──
   night: R.night,

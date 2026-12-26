@@ -1,9 +1,9 @@
-// The normal days that go in between the nights (horror_mech.js dayBefore, docs/khan/HORROR3.md 20). The
+// The normal days that go in between the nights (docs/khan/HORROR3.md 20). When they come is up to deal.js, and the
 // interface behaves on all four of them.
 //
-//   d1   before the fourth night: three friends tell her the same thing, word for word
-//   d2   before the ninth night: there's nothing wrong with it at all, and it's the longest
-//   d4   before the twelfth night: she's late for lunch, and somebody's already there being her
+//   d1   three friends tell her the same thing, word for word
+//   d2   there's nothing wrong with it at all, and it's the longest
+//   d4   she's late for lunch, and somebody's already there being her
 //   d3   before the fourteenth or the fifteenth: somebody she's given away is still there
 import { hor, PEOPLE } from '../horror_mech.js';
 import { home } from './act1.js';
@@ -261,7 +261,7 @@ export const DAYS = [
       'The bell rings, and they all get up. Flight stacks the trays by size. Flora kisses the top of its head, and she tells it to put a scarf on.',
       'It doesn’t get up with them.',
       'The canteen empties out around you. Somebody’s left a door open somewhere, and the fog’s been coming in the entire time. You can’t see the clock any more.',
-      { fx: 'horror', on: true }, { fx: 'lost', n: 11 },
+      { fx: 'horror', on: true }, { fx: 'lost', n: hor(ctx.game).night },
       { widget: 'lunch', spec: { bot: () => null } },
       { fx: 'horror', on: false },
       'You come out next to the bicycle sheds. It’s dark, and all the lights are off, and lunch was seven hours ago.',

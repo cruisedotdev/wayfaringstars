@@ -2,9 +2,9 @@
 // Fifteen nights, each one a turn of its own (path.turnMode). The weeks between them go by without her, the
 // world keeps racing, and it always ends in Late December 2005.
 //
-//   Act 1, nights 1–4     the tapes: how to tell a real person from a copy, and who recorded them
-//   Act 2, nights 5–11    the empty academy: the hub, with nobody in it, and then with somebody else at it
-//   Act 3, nights 12–15   the offerings, the village, and the door
+// Which nights those are, and in what order, is dealt on the first one, and it's different every time (horror/deal.js). The files are
+// still called what they were when they had one order: act1.js the tapes, act2.js the empty academy, act3.js the offerings and the village,
+// act4.js the last night. An id like n5 is the name of a night and not its place in the run. For that there's nightOf().
 //
 // More goes in between (docs/khan/HORROR7.md), and `days` has whatever's already happened: the normal days
 // (horror/days.js), the day with the form (form.js), five strange places (strange.js), and from the fourth night
@@ -17,16 +17,17 @@ import { playEvent } from '../../../engine/scenes.js';
 import { eventById } from '../../../engine/events.js';
 import { resolveEnding } from '../../../engine/progression.js';
 import { DEADLINE, kh, partnerOf } from './mech.js';
+import { NIGHTS, CLASSIC, ALL, GOD, TINT, dealOut } from './horror/deal.js';
 
-export const NIGHTS = 15;
+export { NIGHTS };
+// LAST: nights 1 to 11 are spread over the time that's left. The last four are the same half-month.
+const LAST = NIGHTS - 4;
 // The horror had ten nights at first, and then fourteen (both until Dec 23 2026): where a save from the
 // middle of one of those goes on, by how many nights it's had.
 const OLD_NIGHTS = { 10: [0, 1, 2, 4, 5, 6, 10, 12, 13, 14], 14: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14] };
 export const PEOPLE = ['luft', 'zange', 'flight', 'flora', 'caviar', 'reddesire'];
 const NEAR = 55; // bond: from here on she'd come looking for you
 
-// Nights 1 to 11 are spread over the time that's left. The last four are the same half-month.
-const LAST = NIGHTS - 4;
 const spread = (from, done = 0) => Array.from({ length: NIGHTS }, (_, i) => (i >= LAST ? DEADLINE : i <= done ? from : from + Math.round(((DEADLINE - from) * (i - done)) / Math.max(1, LAST - done))));
 
 export function hor(game) {
@@ -45,6 +46,7 @@ export function hor(game) {
   }
   k.hor.milk ||= { n: 0, of: 0 };
   k.hor.run ||= 1 + Math.floor(Math.random() * 0x7ffffffe);
+  if (!k.hor.deal && k.hor.night) k.hor.deal = CLASSIC;
   return k.hor;
 }
 
@@ -69,7 +71,16 @@ export function copyOf(game, not = []) {
   const s = game.state;
   return ['flora', 'luft', 'flight', 'caviar', 'reddesire'].find((id) => s.bonds[id]?.met && !not.includes(id)) || 'flora';
 }
+// Which night it is, from 1, and which one it is that's on (or is just about to be). has: it's in this run. had: it's been.
 export const nightOf = (game) => hor(game).night + 1;
+export const dealOf = (game) => hor(game).deal || CLASSIC;
+export const cardAt = (game, n) => dealOf(game).n[n - 1];
+export const has = (game, id) => { const D = dealOf(game); return D.n.includes(id) || Object.values(D.x).some((l) => l.includes(id)); };
+export const had = (game, id) => { const i = dealOf(game).n.indexOf(id); return i >= 0 ? i < hor(game).night : (hor(game).days || []).includes(id); };
+// What a night's called goes by when it is. The last four are the same half-month, and they count down.
+const NTH = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH', 'NINTH', 'TENTH', 'ELEVENTH'];
+export const countdown = (n) => (n > LAST ? ['IN 3 DAYS', 'IN 2 DAYS', 'TOMORROW', 'TODAY'][n - LAST - 1] : null);
+export const titleOf = (n) => countdown(n) || `THE ${NTH[n - 1]} NIGHT`;
 
 // What she can put on the table. The first four each cost her a question on the last night.
 export const THINGS = {
@@ -101,20 +112,18 @@ export function give(game, ids) {
 }
 // What she's learned by the last night, from 0 to 5: people she's read right, the letter she answered, the questions on the tapes, and telling the counselor the truth.
 // It takes some of the light back that her broken rules let in, and from three up the ones who aren't real get three of the four rules wrong and not two (horror/act4.js).
-export const knows = (game) => { const H = hor(game); return Math.min(2, H.eye || 0) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= 5 ? 1 : 0) + (honest(game) ? 1 : 0); };
+export const knows = (game) => { const H = hor(game); return Math.min(2, H.eye || 0) + (H.answered ? 1 : 0) + ((H.quiz || 0) >= [2, 2, 4, 5][['n1', 'n2', 'n3'].filter((id) => has(game, id)).length] ? 1 : 0) + (honest(game) ? 1 : 0); };
 // She drinks the milk herself, asleep. Without it there isn't much left of her by the end.
 export const weak = (game) => { const M = hor(game).milk; return M.of >= 4 && M.n * 2 < M.of; };
 export const honest = (game) => (hor(game).form || 0) >= 3;
 
-// What comes before night `n`, in order: a normal day or a strange place, and then the evening. The last normal
-// day needs a friend on the table.
-// A save from before race day was moved still has it before the eleventh.
-const BEFORE = { 4: ['d1'], 6: ['late'], 7: ['form'], 8: ['bend'], 9: ['d2', 'milk'], 11: ['late'], 12: ['d4'], 13: ['big'] };
 // How many of their rules she's broken on her walks (ui/khan/rule.js). On the last night the light starts that much further in.
 export const rulesBroken = (c, res) => { const H = hor(c.game); H.broke = Math.min(6, (H.broke || 0) + (res?.broke || 0)); };
+// What comes before night `n`, in order: a normal day or a strange place, and then the evening. The last normal
+// day needs a friend on the table.
 function before(H, n) {
-  const had = H.days || (H.days = []);
-  return [...(BEFORE[n] || []), (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !had.includes(id));
+  const done = H.days || (H.days = []);
+  return [...(H.deal.x[n] || []), (n === 14 || n === 15) && H.given.some((x) => PEOPLE.includes(x)) ? 'd3' : null, n >= 4 && n < NIGHTS ? `e${n}` : null].filter((id) => id && !done.includes(id));
 }
 
 function finish(game, how) {
@@ -124,6 +133,17 @@ function finish(game, how) {
   s.pendingEnding = resolveEnding(game);
 }
 export const endNight = (how) => (ctx) => { finish(ctx.game, how); };
+
+// What the next run gets to know about this one. The browser keeps it (ui/khan/recall.js), and it never goes anywhere else. `out` is what the last night gave back (act4.js).
+export function summary(game) {
+  const s = game.state; const H = hor(game); const o = H.out || {}; const real = o.mine || null; const let_ = o.open ? String(o.open).replace(/^x-/, '') : null;
+  return { by: dealOf(game).by, how: s.flags.horrorEnd, real, let: let_ && PEOPLE.includes(let_) ? let_ : null, sentReal: !!(real && o.sent?.includes(real)), given: H.given.slice(), broke: H.broke || 0, truth: !!H.truth, milk: { n: H.milk.n, of: H.milk.of }, nights: [...dealOf(game).n, ...(H.days || []).filter((id) => !/^e\d/.test(id))] };
+}
+// Under the ending: whose run it was, and how much of all this they've seen. mem: recall.js
+export function endNote(game, mem) {
+  if (!game.state.flags.horrorEnd || !mem) return null; const { by } = dealOf(game); const k = ALL.filter((id) => mem.seen?.[id]).length;
+  return `${by ? `This one was ${GOD[by]}’s. ` : ''}You’ve seen ${k} of ${ALL.length} nights.`;
+}
 
 // The save for people who only want the horror starts with a few pages for the player (horror/intro.js). The flag is the page.
 // They can be read again in LOG. They're marked there, because the horror reads the log too, and they aren't something that Khan did.
@@ -158,11 +178,14 @@ export async function horrorTurn(game, io, { skipTurn }) {
     if (f.oath && !f.oathLost && f.oathRank === 1) { f.endBy = 'vessel'; s.pendingEnding = resolveEnding(game); return; }
   }
   s.time.step = 'hub';
+  if (!H.deal) { const T = kh(game).test || {}; H.deal = T.classic ? CLASSIC : dealOut({ at: H.at, rand: dice(game, 'deal'), mem: T.mem || (await io.fx?.('recall', { wait: true })) || null, who: (id) => game.name(id), by: T.by }); }
   await io.checkpoint();
   if (n === 1) await intro(game, io);
-  for (const id of before(H, n)) { await playEvent(game, io, eventById(game, `khan.hor.${id}`)); H.days.push(id); await io.checkpoint(); }
-  await playEvent(game, io, eventById(game, `khan.hor.n${n}`));
+  const seen = (id) => io.fx?.('recall', { run: H.run, night: id, wait: true });
+  for (const id of before(H, n)) { await playEvent(game, io, eventById(game, `khan.hor.${id}`)); H.days.push(id); await io.checkpoint(); if (!/^e\d/.test(id)) await seen(id); }
+  const card = cardAt(game, n); const ev = eventById(game, `khan.hor.${card}`);
+  await playEvent(game, io, { ...ev, title: titleOf(n), sub: ev.sub || (countdown(n) ? '' : '{date}'), tint: TINT[H.deal.by] });
   H.night = n;
-  if (s.pendingEnding) return;
-  if (n >= NIGHTS) finish(game, 'offerance');
+  if (!s.pendingEnding && n >= NIGHTS) finish(game, 'offerance');
+  await seen(card); if (s.flags.horrorEnd) await io.fx?.('recall', { run: H.run, end: summary(game), wait: true });
 }

@@ -97,7 +97,7 @@ export function noted(widgets) {
   for (const [w, keys] of Object.entries(KEEP)) {
     const play = widgets[w]; if (!play) continue;
     widgets[w] = async (io, spec, ...rest) => {
-      const on = io?.game && hor(io.game).night < 7; if (!on) return play(io, spec, ...rest); const looked = []; let s = 0; let was = performance.now(); let sees = null;
+      const on = io?.game && !hor(io.game).days?.includes('form'); if (!on) return play(io, spec, ...rest); const looked = []; let s = 0; let was = performance.now(); let sees = null;
       // Only the time that she can see it, and none of the time that it's loading.
       const tick = setInterval(() => { const n = performance.now(); if (!document.hidden && !document.querySelector('.kg')) s += Math.min(1, (n - was) / 1000); was = n; }, 250);
       // The rooms read one of these when she looks at that thing. The version in words reads all of them at once, and that doesn't count.

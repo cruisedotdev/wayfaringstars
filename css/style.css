@@ -387,6 +387,9 @@ body:has(.k3w) .adv { color: var(--hi); background: #000; padding: 2px 10px; }
 .transcript { overflow: auto; font-size: 15px; line-height: 1.5; padding-right: 8px; scrollbar-width: thin; }
 .transcript .ln { margin: 0 0 9px; }
 .transcript .ln.dim { color: var(--dim); font-style: italic; }
+/* a page in her own handwriting (Agnes Khan's horror, content's horror/evenings.js) */
+.story .ln.hand, .transcript .ln.hand { display: table; font-family: 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; font-size: 30px; line-height: 1; color: #0b0b0b; background: #dcdcdc; padding: 9px 20px 12px; max-width: 26em; transform: rotate(-.7deg); }
+.transcript .ln.hand { font-size: 23px; padding: 5px 13px 7px; }
 .transcript .ln.pause { height: 4px; margin: 0 0 10px; border-bottom: 1px dotted var(--faint); }
 .transcript .ln.say { display: grid; grid-template-columns: minmax(70px, max-content) 1fr; gap: 0 12px; }
 .transcript .ln.say .who { font-family: var(--pixel); font-size: 1.15em; line-height: 1.3; text-align: right; }
@@ -1172,6 +1175,7 @@ body[data-lost~="next"] .adv::after { color: var(--dim); }
 @keyframes k3in { from { opacity: 0; } }
 .k3-say p.whisper { color: #9d9d9d; font-size: .84em; letter-spacing: .02em; }
 .k3-say p.whisper::first-letter { color: #c4c4c4; }
+p.whisper.by-darley, p.whisper.by-darley::first-letter { color: #ff6f6f; } p.whisper.by-godolphin, p.whisper.by-godolphin::first-letter { color: #7fb6ff; } p.whisper.by-byerley, p.whisper.by-byerley::first-letter { color: #d99a3c; }
 .story .ln.whisper, .transcript .ln.whisper, .kh-say p.whisper, .old-say p.whisper { color: var(--dim); font-size: .86em; }
 .k3-keys { position: absolute; left: 14px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: calc(100% - 28px); font-family: var(--pixel); font-size: 19px; color: #bdbdbd; background: #000; padding: 2px 10px; transition: opacity 1.4s; pointer-events: none; z-index: 3; }
 .k3-keys b { font-weight: normal; color: #fff; margin-right: 7px; }

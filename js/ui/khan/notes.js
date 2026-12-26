@@ -31,7 +31,7 @@ export function notesPanel(k, o) {
   };
   const draw = () => {
     if (over) return; const had = document.activeElement?.closest?.('.ln') ? document.activeElement.textContent : null;
-    clear(rules).append(...RULES.map((r) => h('div.ln-rule', h('div.ln-t', h('b', String(r.n)), h('span', r.t, r.more ? h('span.dim', ` ${r.more}`) : null)), k.asks.map((q, i) => {
+    clear(rules).append(...RULES.map((r) => h('div.ln-rule', h('div.ln-t', h('b', String(r.n)), h('span', r.t, r.more && k.told ? h('span.dim', ` ${r.more}`) : null)), k.asks.map((q, i) => {
       if (q.rule !== r.n) return null; const said = k.notes[q.id]; const know = q.know ? h('span.ln-know', fill(q.know)) : null;
       return h('div.ln-q', { 'data-q': q.id }, said || k.busy === q.id ? h('div.ln-asked', q.q) : btn(q.q, () => ask(i), { cls: 'ln-b', disabled: !!k.busy }), know, said ? paper(said) : k.busy === q.id ? h('div.ln-wait', 'She’s writing.') : null);
     }))));

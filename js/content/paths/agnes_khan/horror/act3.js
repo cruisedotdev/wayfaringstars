@@ -1,6 +1,6 @@
-// The horror, nights 12 to 14: the offerings and the village (act4.js has the last night). They're all the last week
-// of December 2005. The narration isn't on her side any more, and by the last night it says who it is.
-import { hor, real, offerings, give, rulesBroken } from '../horror_mech.js';
+// The horror: the offerings and the village. n14, the church, is always the night before the last one (act4.js). n12 and n13 can be
+// earlier than that, and then nobody's counting down yet. The narration isn't on her side any more, and by the last night it says who it is.
+import { hor, real, offerings, give, rulesBroken, nightOf, countdown, had, cardAt } from '../horror_mech.js';
 
 import { VOICE } from './voices.js';
 import { night, home } from './act1.js';
@@ -13,6 +13,8 @@ const TAKEN = {
   drum: 'You put the drum down. You give it one tap with your finger first. Your grandmother made it for you, the spring that you started talking again.',
   labels: 'You put the label maker down. It’s got half a word still in it.',
 };
+// What's been written on the table in chalk, and what she asks Eejee about it.
+const chalk = (ctx) => countdown(nightOf(ctx.game)) || 'SOON';
 const taken = (ctx, id) => TAKEN[id] || (VOICE[id] ? VOICE[id].given : 'You put the medal down. It hardly weighs anything.');
 
 // What outside_door.js wants to know about the night: which room, what there is to give, and what she says about it.
@@ -106,21 +108,21 @@ export const ACT3 = [
     id: 'khan.hor.n12', title: 'IN 3 DAYS', sub: '', card: true,
     beats: (ctx) => {
       const spec = out(ctx, 1, {
-        look: { window: 'none' }, clock: [3, 10], chalk: 'IN 3 DAYS', feet: ['boot', 'bare'],
+        look: { window: 'none' }, clock: [3, 10], chalk: chalk(ctx), feet: ['boot', 'bare'],
         lines: {
           bed: [[0.9, 'They’re waiting for you outside. They’d like one thing tonight, and it has to be yours.']], short: 'They’d like one thing. It has to be yours.', full: 'You take it with you.', hint: 'Anything will do, as long as it’s yours.',
           out: 'You know where this is.', pump: 'It’s the pump. They want a picture of it.', after: 'The buckets are really here. So are the footprints.',
         },
       });
       return [
-        ...night(12, 'It’s getting dark', 'IN 3 DAYS'),
+        ...night(ctx, 'It’s getting dark'),
         { fx: 'clip', line: 'Have you eaten?' },
         // Her room, the snow, the table, the pump, and her bed, all in one go (ui/khan/village_nights.js).
         { widget: 'pump', spec, done: (c, res) => [
           'You’re in bed. You’ve still got the one boot on, and the snow on the floor hasn’t melted.',
           'When people ask you about that village, you say that your parents are with the goddesses, and they stop asking.',
-          { text: 'IN 3 DAYS', style: 'sys' },
-          'player: In three days, what?',
+          { text: chalk(ctx), style: 'sys' },
+          `player: ${{ 12: 'In three days, what?', 13: 'In two days, what?' }[nightOf(ctx.game)] || 'What’s soon?'}`,
           'eejee: ...',
           'player: Is it them? Are they coming here? For me?',
           'It’s for you.',
@@ -144,20 +146,20 @@ export const ACT3 = [
       const g = ctx.game;
       const oath = g.state.flags.oathLost ? null : g.state.flags.oath;
       const spec = out(ctx, 2, {
-        look: { box: true }, clock: [3, 10], chalk: 'IN 2 DAYS', chair: true, feet: ['bare', 'bare'],
+        look: { box: true }, clock: [3, 10], chalk: chalk(ctx), chair: true, feet: ['bare', 'bare'],
         lines: {
           bed: [[0.9, 'They want two things tonight.']], short: 'They want two things tonight.', full: 'That’s both of them.', hint: 'They want two things, and they have to be yours.',
           out: 'They’ve put out a chair for you, so that you can take your time.', look: 'They want you to go home and look in.',
         },
       });
       return [
-        ...night(13, 'There’s somebody behind you', 'IN 2 DAYS'),
+        ...night(ctx, 'There’s somebody behind you'),
         // Her room, the table, the house that she grew up in, the box, the lake, and her bed, all in one go.
         { widget: 'lake', spec, done: (c, res) => [
           'You’re in bed. You can’t feel your feet, and you’ve stopped shivering. You think that means that you’re being looked after.',
           'It doesn’t mean that.',
-          { text: 'IN 2 DAYS', style: 'sys' },
-          'The chalk was darker tonight, and the writing’s the same as on the tapes.',
+          { text: chalk(ctx), style: 'sys' },
+          had(ctx.game, 'n12') ? 'The chalk was darker tonight, and the writing’s the same as on the tapes.' : 'It was written on the table in chalk, and the writing’s the same as on the tapes.',
           ...(res?.found ? ['They never found you. You were six, and you were so good at it, and they never found you. Tonight they did.'] : []),
           'He’d said that he’d come back for you. You only got out of there because he hadn’t.',
           '--',
@@ -173,7 +175,7 @@ export const ACT3 = [
             'player: She’s going to be the greatest in the world. I promised you.',
             `You think about her face. You find that you can’t do the face. You can do it crying, and you can do it when she’s seen you coming down the corridor, and you haven’t got any others.`,
           ] : []),
-          { fx: 'paper', which: 'names' },
+          { fx: 'paper', which: 'names', data: { more: cardAt(g, nightOf(g) + 1) === 'n14' ? 'We’ll want three more tomorrow.' : 'We’ll want three more.' } },
           ...gone(c, res, spec.have),
         ] },
       ];
@@ -183,7 +185,7 @@ export const ACT3 = [
   {
     id: 'khan.hor.n14', title: 'TOMORROW', sub: '', card: true,
     beats: (ctx) => [
-      ...night(14, 'They want you to look', 'TOMORROW'),
+      ...night(ctx, 'They want you to look'),
       { fx: 'silence' },
       { fx: 'buttons', mode: 'silent' },
       'It’s quiet.',

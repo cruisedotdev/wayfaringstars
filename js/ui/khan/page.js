@@ -13,7 +13,7 @@ import { overlay } from './nerves.js';
 
 const LINES = [['SIT UP STRAIGHT', 'NOT LIKE THAT'], ['READ THIS PART SLOWLY', 'YOU’RE GOING TOO SLOWLY'], ['DON’T LOOK AT THE DOOR', 'YOU LOOKED AT IT'], ['KEEP YOUR HANDS WHERE THEY CAN BE SEEN', 'BOTH OF THEM'], ['READ THAT LAST PART AGAIN', 'AGAIN'], ['TURN AROUND', 'DON’T TURN AROUND'], ['BREATHE IN', 'NOT YET']];
 // From which night, and how often each of them is picked.
-const WHAT = [['quiet', 1, 3], ['count', 4, 2], ['orders', 5, 3]]; const NOT = [11, 15];
+const WHAT = [['quiet', 1, 3], ['count', 4, 2], ['orders', 5, 3]]; const NOT = [15];
 const rnd = (a, b) => a + Math.random() * (b - a); let last = null; let now = null;
 
 export const page = {

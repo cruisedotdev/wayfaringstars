@@ -1,16 +1,17 @@
-// Places that make no sense, on their own nights (docs/khan/HORROR7.md, HORROR8.md). Khan's the only one talking in them, in
-// whispers. Before the eighth night it's a bend that doesn't end (ui/khan/bend.js), and before the thirteenth it's a
-// corridor where every door's bigger than the last one (ui/khan/toobig.js). Before the ninth she goes out for milk
-// (ui/khan/milk.js), and before the sixth she can't find her way out to the track (ui/khan/late.js). Both of those are only
-// ordinary things that go on for too long, and nobody says anything about it afterwards. The other three belong to nights of their
-// own: the log at the end of the tenth, the wrong doors in the eleventh (act2.js), and the canteen on Wednesday (days.js).
+// Places that make no sense, in between the nights (docs/khan/HORROR7.md, HORROR8.md). Khan's the only one talking in them, in
+// whispers. There's a bend that doesn't end (ui/khan/bend.js), a corridor where every door's bigger than the last one
+// (ui/khan/toobig.js), going out for milk (ui/khan/milk.js), and not finding the way out to the track (ui/khan/late.js). The last
+// two are only ordinary things that go on for too long, and nobody says anything about it afterwards. When they come is up to
+// deal.js. Race day is always on the day of the race that nobody else comes to (act2.js, n6), and the big doors are always in winter,
+// because it snows at the end of them. The other three belong to nights of their own: the log at the end of n10, the wrong doors in
+// n11 (act2.js), and the canteen on Wednesday (days.js).
 import { hor, rulesBroken } from '../horror_mech.js';
 
 export const STRANGE = [
   {
     id: 'khan.hor.bend', title: 'THE LEFT TURN', sub: 'Ten to five', card: true,
-    beats: () => [
-      { fx: 'horror', on: true }, { fx: 'lost', n: 7 }, { fx: 'tab', away: 'It’s left-handed' },
+    beats: (ctx) => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: hor(ctx.game).night }, { fx: 'tab', away: 'It’s left-handed' },
       { fx: 'hum', bed: 'empty', secs: 5 },
       'You’ve been lying there since two, so you get up, and you put your running shoes on, and you go down to the track.',
       'You haven’t trained in weeks. You’re so stiff that you have to go down the steps sideways.',
@@ -28,8 +29,8 @@ export const STRANGE = [
   },
   {
     id: 'khan.hor.milk', title: 'MILK', sub: 'Ten past three', card: true,
-    beats: () => [
-      { fx: 'horror', on: true }, { fx: 'lost', n: 8 }, { fx: 'tab' },
+    beats: (ctx) => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: hor(ctx.game).night }, { fx: 'tab' },
       { fx: 'silence' },
       'There isn’t any milk left for the bowl.',
       'You can’t sleep, so you put your coat on over your pajamas, and you take five hundred yen out of the drawer.',
@@ -40,7 +41,7 @@ export const STRANGE = [
     ],
   },
   // It's white at the end of the tunnel, and then it's a race, and there's nothing the matter with it (ui/khan/double.js). The race that nobody else comes to
-  // is on the same night (act2.js). A save from before that was so has it before the eleventh, and by then there's more missing (lost).
+  // is on the same night (act2.js).
   {
     id: 'khan.hor.late', title: 'RACE DAY', sub: 'Under the stands', card: true,
     beats: (ctx) => [
@@ -56,8 +57,8 @@ export const STRANGE = [
   },
   {
     id: 'khan.hor.big', title: 'A DRINK OF WATER', sub: 'Ten past three', card: true,
-    beats: () => [
-      { fx: 'horror', on: true }, { fx: 'lost', n: 12 }, { fx: 'tab', away: 'It’s only a door' },
+    beats: (ctx) => [
+      { fx: 'horror', on: true }, { fx: 'lost', n: hor(ctx.game).night }, { fx: 'tab', away: 'It’s only a door' },
       { fx: 'hum', bed: 'empty', secs: 5 },
       'You’re so thirsty that your tongue’s stuck to your teeth.',
       'The tap’s at the end of the corridor. It’s twenty-six steps, and there’s one door in the way.',

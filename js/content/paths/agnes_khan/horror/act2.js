@@ -1,7 +1,7 @@
-// The horror, nights 5 to 11: the empty academy. She wakes up in Room 214 and everybody's gone. The hub
-// comes back, the same as it's been for years, with something changed in it each night, until it doesn't
-// need her for it. Then it's only the corridor.
-import { hor, real, rulesBroken } from '../horror_mech.js';
+// The horror: the empty academy (n5 to n10) and the hallway (n11). She wakes up in Room 214 and everybody's gone. The hub
+// comes back, the same as it's been for years, with something changed in it each time, until it doesn't
+// need her for it. When each of them comes is up to deal.js, and n5 is always the first of these, if it's in the run.
+import { hor, real, rulesBroken, had, nightOf, cardAt } from '../horror_mech.js';
 import { VOICE } from './voices.js';
 import { season, tape, night } from './act1.js';
 import { academy } from './hub.js';
@@ -20,13 +20,13 @@ const prayHub = (g) => ({
 const CARD = ['ladypastel', 'trotstar', 'rosebud', 'sunrise', 'luft', 'flight', 'flora', 'caviar', 'konig', 'manowar', 'venus', 'reddesire', 'zange'];
 const FILL = ['Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan', 'Agnes Khan'];
 
-// The eleventh night: in some of them she gets back to bed, and it's morning, and it's a normal one (ui/khan/double.js). One of
+// The hallway: in some of them she gets back to bed, and it's morning, and it's a normal one (ui/khan/double.js). One of
 // the buttons is a door, and she's still in there. What she did in the corridor is kept for the last night.
 const keep = (c, res) => { if (res?.mem) hor(c.game).mem = { ...hor(c.game).mem, ...res.mem }; };
-const again = (res) => [
+const again = (res, n) => [
   { fx: 'silence' }, { fx: 'horror', on: false }, { fx: 'tab' },
   { widget: 'morning', spec: { turns: 1, bot: () => null } },
-  { fx: 'horror', on: true }, { fx: 'wrong', n: 11 }, { fx: 'lost', n: 11 }, { fx: 'tab' }, { fx: 'silence' },
+  { fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, { fx: 'tab' }, { fx: 'silence' },
   { widget: 'doors', spec: { ...res, bot: () => null }, done: (c, r) => { keep(c, r); rulesBroken(c, r); return null; } },
 ];
 
@@ -37,7 +37,7 @@ export const ACT2 = [
       const f = ctx.game.state.flags;
       const gone = f.kHome || f.dormD || f.expelled;
       return [
-        ...night(5, 'There’s nobody here'),
+        ...night(ctx, 'There’s nobody here'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You wake up in Room 214.',
         gone ? 'You don’t live in Room 214 any more.' : 'Lüft’s bed has been stripped down to the mattress. There’s a clean square on the wall where her calendar was.',
@@ -100,7 +100,7 @@ export const ACT2 = [
       const g = ctx.game;
       const names = CARD.filter((id) => g.content.cast[id]).map((id) => g.name(id));
       return [
-        ...night(6, 'They’re all in the gate'),
+        ...night(ctx, 'They’re all in the gate'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You’ve been entered for another one.',
         'You hung your silks up in the changing room when you got home, and they were still wet. Somebody’s washed them and ironed them, and there’s a number 1 on them. There are seventeen other hangers, and there’s nothing on those.',
@@ -155,7 +155,7 @@ export const ACT2 = [
   {
     id: 'khan.hor.n7', title: 'THE SEVENTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: (ctx) => [
-      ...night(7, 'You should be asleep'),
+      ...night(ctx, 'You should be asleep'),
       { fx: 'hum', bed: 'empty', secs: 6 },
       'You wake up in Room 214. It’s a normal day.',
       { fx: 'clock', now: 'Somebody has set your alarm clock. It says {t}, and it’s right. You should be asleep.', alt: 'Somebody has set your alarm clock. You should be asleep.', wait: true },
@@ -226,9 +226,9 @@ export const ACT2 = [
   {
     id: 'khan.hor.n8', title: 'THE EIGHTH NIGHT', sub: 'Tracen Academy', card: true,
     beats: (ctx) => [
-      ...night(8, 'Please don’t turn around'),
+      ...night(ctx, 'Please don’t turn around'),
       { fx: 'hum', bed: 'empty', secs: 6 },
-      tape(ctx, { room: 'av' }, 4, 'WHO IS THIS FOR?', TAPE4, { more: true, hint: 'There’s something out there again.', took: 'She only ever made three.', sees: { av: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.' } } }),
+      tape(ctx, { room: 'av' }, 4, 'WHO IS THIS FOR?', TAPE4, { more: true, hint: 'There’s something out there again.', took: had(ctx.game, 'n4') ? 'She only ever made three.' : had(ctx.game, 'n3') ? 'There’s a fourth one.' : had(ctx.game, 'n2') ? 'It says four on it. I never got three.' : 'It says four on it. I never got two and three.', sees: { av: { tapes: 'They’ve all got your name on them.', board: 'It’s the exam timetable. All of the exams were yesterday.', blinds: 'It’s dark out.' } } }),
       'You get up, and you go and look. There’s nobody in the corridor. Somebody’s left a pen and some paper on the floor outside.',
       'eejee: ..?',
       'They want you to write to your mother.',
@@ -270,7 +270,7 @@ export const ACT2 = [
       const who = real(g)[0] || 'reddesire';
       const near = !!real(g)[0];
       return [
-        ...night(9, 'PRAY'),
+        ...night(ctx, 'PRAY'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You wake up on your knees.',
         { widget: 'pray', spec: { ...prayHub(g), most: 7, bot: (r) => ({ id: r() < 0.8 ? 'mail' : 'a', rec: [] }) },
@@ -316,7 +316,7 @@ export const ACT2 = [
     beats: (ctx) => {
       const H = hor(ctx.game);
       return [
-        ...night(10, 'You can stay there. It’s playing'),
+        ...night(ctx, 'You can stay there. It’s playing'),
         { fx: 'hum', bed: 'empty', secs: 6 },
         'You wake up on your knees. It’s the same morning. You’ve done this one before.',
         { fx: 'smear', ms: 1000, wait: true },
@@ -342,9 +342,12 @@ export const ACT2 = [
         (c) => [{ widget: 'oldlog', spec: { took: hor(c.game).took, bot: () => null } }],
         'You shut it. Your hands won’t keep still, so you sit on them.',
         'player: I can’t read. That’s what it is. I’m too tired to read.',
-        '--',
-        'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
-        'You push the door open. It’s only the corridor.',
+        // The hallway's next.
+        ...(cardAt(ctx.game, nightOf(ctx.game) + 1) === 'n11' ? [
+          '--',
+          'There’s snow on the floor of Room 214. It’s been coming in under the door for a while, and it’s up to the legs of the bed.',
+          'You push the door open. It’s only the corridor.',
+        ] : []),
       ];
     },
   },
@@ -352,14 +355,14 @@ export const ACT2 = [
   // One long walk with no cuts in it (ui/khan/doors.js), and it's a different one each time (ui/khan/route.js).
   {
     id: 'khan.hor.n11', title: 'THE ELEVENTH NIGHT', sub: 'Tracen Academy', card: true,
-    beats: () => [
-      ...night(11, 'It’s only the corridor'),
+    beats: (ctx) => [
+      ...night(ctx, 'It’s only the corridor', { plain: true }),
       { fx: 'hum', bed: 'empty', secs: 6 },
       'It’s half past three in the morning. You’ve got one boot on, and you couldn’t find the other one.',
       'You’re going to go and tell the caretaker that it’s snowing in your room. You’re quite angry about it. You’ve worked out what you’re going to say to him.',
-      'You’ve got your hand on the door before you remember that he’s gone, too.',
+      ['n5', 'n6', 'n7', 'n8', 'n9'].some((id) => had(ctx.game, id)) ? 'You’ve got your hand on the door before you remember that he’s gone, too.' : 'You’ve got your hand on the door before you remember that he goes home at six.',
       'You go out and look for him all the same. You don’t want to be in there with it.',
-      { widget: 'doors', spec: { bot: (r) => ({ broke: r() < 0.3 ? 1 : 0 }) }, done: (c, res) => { keep(c, res); rulesBroken(c, res); return res?.part ? again(res) : null; } },
+      { widget: 'doors', spec: { bot: (r) => ({ broke: r() < 0.3 ? 1 : 0 }) }, done: (c, res) => { keep(c, res); rulesBroken(c, res); return res?.part ? again(res, nightOf(c.game)) : null; } },
       { fx: 'silence' },
       'You put your hand flat on the door. The wood’s warm.',
       'eejee: ..!',

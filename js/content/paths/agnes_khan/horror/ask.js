@@ -1,6 +1,6 @@
 // What she can ask on the last night, and what's written on the paper that comes back (Agnes Khan; docs/khan/HORROR17.md).
 //
-//   visitor(c, { id, real, rand, broken, used }) → { id, real, who, name, hello, asks: [{ id, rule, q, know, a }] }
+//   visitor(c, { id, real, rand, broken, used }) → { id, real, who, told, name, hello, asks: [{ id, rule, q, know, a }] }     told: she's seen the correction (the third tape)
 //     broken: the rules (1 to 4) that this one breaks. Somebody real never breaks any of them.
 //
 // Each question tries one of the four rules off the tapes (tapes.js), and everybody who could be out there has an answer to each of
@@ -9,7 +9,7 @@
 //
 // In an answer: {t} the player's own clock, {about} the same but a few minutes out, {W} what day it is there, {V} a different day,
 // {N} the right number, {M} a wrong one, {S} what she said to herself in the corridor, {G} what went on the table. {n} {m} in small letters.
-import { hor, givenLabels } from '../horror_mech.js';
+import { hor, had, givenLabels } from '../horror_mech.js';
 import { called } from './door.js';
 
 export const RULES = [
@@ -130,5 +130,5 @@ export function visitor(c, { id, real = false, rand, broken = [], used }) {
       return { id: q.id, rule: n, q: q.q, know, a };
     });
   });
-  return { id, real, who, name: who === 'emee' ? 'Emee' : called(c.game, who), hello: fresh(HELLO[who], (x) => x), asks };
+  return { id, real, who, told: had(c.game, 'n3'), name: who === 'emee' ? 'Emee' : called(c.game, who), hello: fresh(HELLO[who], (x) => x), asks };
 }

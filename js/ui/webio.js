@@ -18,6 +18,7 @@ import { renderEvening, mailModal, diaryModal, recapModal, mailButtonLabel } fro
 import { sfx, effectSounds } from './sfx.js';
 import { isKey, choiceOf, keyName, keyed, choiceKey } from './keys.js';
 import { shimmer, tinted } from './khan/shimmer.js';
+import { recall } from './khan/recall.js';
 import { playFx, playWidget, stopFx, syncHum } from './khan/stage.js';
 import { knows } from './khan/knows.js';
 import { wrong } from './khan/wrong.js';
@@ -207,7 +208,7 @@ export class WebIO {
     const isStory = meta.card && meta.kind !== 'action';
     if (isStory && this.skipBtn && !this.settings.skipSeen) { this.skip = false; this.skipBtn.classList.remove('on'); }
     if (isStory) {
-      const tc = h('div.titlecard', h('div.tt', meta.title), meta.sub ? h('div.ts', meta.sub) : null);
+      const tc = h('div.titlecard', h('div.tt', meta.tint ? { style: { color: meta.tint } } : {}, meta.title), meta.sub ? h('div.ts', meta.sub) : null);
       st.append(tc);
       if (!this.skip) sfx.play('card');
       await this.waitAdvance('BEGIN', !this.skip);
@@ -540,6 +541,7 @@ export class WebIO {
     // Your own theme, at last: it plays over the ending screen until you leave it.
     const theme = this.game.content.records?.[s.pathId]?.song;
     if (theme && sfx.musicVolume > 0) music.play(theme, { from: 1, windUp: 0, fade: 3, crackle: false, restart: true });
+    const note = this.game.path.endNote?.(this.game, recall.get());
     await new Promise((resolve) => {
       this.stage.append(h('div.ending',
         m.summary?.summit ? h('div.tier.summit', 'WORLD No.1') : null,
@@ -547,6 +549,7 @@ export class WebIO {
         h('div.et', m.title),
         careerSummaryView(this.game, m.summary),
         h('p.dim', `Endings found on this path: ${Object.keys((JSON.parse(localStorage.getItem('wfs.codex') || '{}'))[s.pathId] || {}).length} / ${m.total}`),
+        note ? h('p.dim', note) : null,
         h('div.row', { style: { justifyContent: 'center', gap: '10px' } },
           btn('CODEX', () => this.app.openCodex(), { cls: 'pixel' }),
           btn('TITLE SCREEN', () => resolve(), { cls: 'pixel on' })),

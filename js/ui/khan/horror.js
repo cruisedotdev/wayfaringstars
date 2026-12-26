@@ -38,6 +38,7 @@ import { fetchText } from './fetch.js';
 import { tapeNightWidget } from './tapenight.js';
 import { reportWidget, noted } from './report.js';
 import { page } from './page.js';
+import { recall } from './recall.js';
 import { FILES } from '../../content/paths/agnes_khan/horror/files.js';
 import { hor, givenLabels } from '../../content/paths/agnes_khan/horror_mech.js';
 
@@ -53,7 +54,7 @@ export const HORROR_FX = {
   lost(io, a) { lost.night(a.n); io.renderTopbar?.(); },
   // One small thing, somewhere in the middle of the night, or nothing (page.js).
   nerves(io, a) { page.night(io, a.n); },
-  // The tapes' jingle, coming out of something else. n: which time it is. There's less of it every time (tape.js).
+  // The tapes' jingle, coming out of something else. n: what it's coming out of (tape.js).
   jingle(io, a) { const tag = {}; voice.jingle(a.n, { tag }); cue.add((s) => voice.fade(s, tag)); },
   // What came in through the door goes away again (dark.js).
   dark(io, a) { if (a.on === false) letGo(); },
@@ -63,6 +64,8 @@ export const HORROR_FX = {
     el.style.transitionDuration = `${secs}s`; await sleep(2400); el.classList.add('on'); await sleep(secs * 1000 + 900);
     el.classList.add('off'); setTimeout(() => el.remove(), 5200); await sleep(1700);
   },
+  // What's kept for the next run (recall.js).
+  recall(io, a) { if (!io.app?.test) { if (a.night) recall.night(a.run, a.night); if (a.end) recall.end(a.run, a.end); } return recall.get(); },
   // Everything off, for a moment.
   async cut(io, a) {
     const el = h('div.kh-cut', { 'aria-hidden': 'true' });

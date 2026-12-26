@@ -21,7 +21,7 @@ export async function playEvent(game, io, event, extra = {}) {
   game.markSeen(event.id);
   if (event.cooldown) game.state.cooldown[event.id] = game.state.absTurn + event.cooldown;
   const beats = typeof event.beats === 'function' ? event.beats(ctx) : event.beats;
-  await io.sceneStart({ id: event.id, title: fmt(event.title || '', ctx), sub: fmt(event.sub || '', ctx), card: event.card !== false, kind: event.kind || 'story' });
+  await io.sceneStart({ id: event.id, title: fmt(event.title || '', ctx), sub: fmt(event.sub || '', ctx), card: event.card !== false, kind: event.kind || 'story', ...(event.tint ? { tint: event.tint } : {}) });
   let i = 0;
   const top = beats || [];
   let guard = 0;

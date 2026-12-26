@@ -6,10 +6,11 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export const FILES = {
   // Night 1. The girl who had the room before her.
-  rule: () => ({
-    name: 'Rule One.txt',
+  // all: she won't get the third tape in this run, so all four of the rules are on this.
+  rule: ({ all }) => ({
+    name: all ? 'The Rules.txt' : 'Rule One.txt',
     text: page(
-      'RULE ONE', 'A real person answers what you asked.', '',
+      ...(all ? ['1. A real person answers what you asked.', '2. A real person gets small things wrong.', '3. A real person wants something.', '4. A real person only knows what you told her.'] : ['RULE ONE', 'A real person answers what you asked.']), '',
       'If you’ve got this then you’ve got my bed. I’m really sorry.',
       'I did tell people, and they thought I was making it up. So I made it look like one of the Academy’s tapes, because everybody does what those say.',
       'They come at night, and they’ll sound like somebody you like. Ask them something small, like what they had for dinner. Don’t open the door until they’ve told you.', '',
@@ -27,9 +28,10 @@ export const FILES = {
       'Come at New Year. She’d like to see the goats.', '', 'Your daughter'),
   }),
   // Night 13. What's been on the table. It types itself.
-  names: ({ given = [] }) => ({
+  // more: how many they want the next time.
+  names: ({ given = [], more = '' }) => ({
     name: 'names.txt',
-    text: page('Thank you for these.', '', ...given, '', 'We’ll want three more tomorrow.'),
+    text: page('Thank you for these.', '', ...given, '', more),
   }),
   // Night 15. The one who's been playing.
   you({ given = [], end = '', quiz = 0 }, knows) {

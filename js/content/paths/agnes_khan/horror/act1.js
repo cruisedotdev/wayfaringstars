@@ -1,7 +1,8 @@
 // The horror, nights 1 to 4: the tapes. TRACEN ACADEMY TRAINING TAPES, left outside her door, that teach
 // how to tell a real person from somebody who isn't (tapes.js has what's on them). Each one is followed by a
 // night to use it on, and the fourth night is about who recorded them.
-import { hor, real, copyOf } from '../horror_mech.js';
+import { hor, real, copyOf, nightOf, countdown, dealOf, has } from '../horror_mech.js';
+import { TINT } from './deal.js';
 import { TAPE1, TAPE2, tape3 } from './tapes.js';
 import { academy } from './hub.js';
 import { VOICE } from './voices.js';
@@ -19,16 +20,20 @@ export function home(ctx) {
 // Getting up, going to get the tape from the other end of the corridor, putting it in, and watching it, all in one go
 // (ui/khan/tapenight.js). The room's a little different every night, the way it would be if she'd done it and forgotten.
 // `sees` has what she thinks of the things she looks at, by room, and `hint` is what she whispers while she's still in bed.
-// Something's off on the way back on one of the first three nights (oddNight), and never in her own room.
+// Something's off on the way back on one of the three nights with a tape (oddNight), and never in her own room.
 const right = (ctx) => { hor(ctx.game).eye += 1; };
 
 // Every question she gets right on a tape counts toward the last night (horror_mech.js, knows).
 export const tape = (ctx, H, no, title, pages, { look = {}, sees = {}, ...more } = {}) => ({
-  widget: 'tapenight', spec: { no, title, pages, room: H.room, look, clock: [3, 10], sees: sees[H.room], odd: oddNight(ctx.game.state.seed, no), ...more, bot: (r) => ({ right: pages.filter((p) => p.q && r() < 0.75).length }) },
+  widget: 'tapenight', spec: { no, title, pages, room: H.room, look, clock: [3, 10], sees: sees[H.room], odd: oddNight(hor(ctx.game).run, no), ...more, bot: (r) => ({ right: pages.filter((p) => p.q && r() < 0.75).length }) },
   done: (c, res) => { const H = hor(c.game); H.quiz = (H.quiz || 0) + (res?.right || 0); return []; },
 });
-// How wrong the game is on this night (ui/khan/wrong.js), and what the tab says while they're looking away.
-export const night = (n, away, title) => [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, { fx: 'nerves', n }, { fx: 'tab', away, ...(title ? { title } : {}) }];
+// How wrong the game is by now (ui/khan/wrong.js), and what the tab says while they're looking away. It goes by how many nights there have been, whichever one this is.
+// On some of them the goddess whose run it is says something first (deal.js). plain: she doesn't, and nothing happens in the middle of the page.
+export const night = (ctx, away, { plain = false } = {}) => {
+  const n = nightOf(ctx.game); const title = countdown(n); const D = dealOf(ctx.game); const says = !plain && D.say[n];
+  return [{ fx: 'horror', on: true }, { fx: 'wrong', n }, { fx: 'lost', n }, ...(plain ? [] : [{ fx: 'nerves', n }]), { fx: 'tab', away, ...(title ? { title } : {}) }, ...(says ? [{ text: says, tint: TINT[D.by] }] : [])];
+};
 
 export const ACT1 = [
   {
@@ -38,7 +43,7 @@ export const ACT1 = [
       const c = copyOf(ctx.game, real(ctx.game).slice(0, 1));
       const v = VOICE[c].copy;
       return [
-        ...night(1, 'She’s knocking'),
+        ...night(ctx, 'She’s knocking'),
         'You lie down and wait for the three lights, and they don’t come.',
         'You wait with your hands folded until the birds start. You do the same thing the next night, and the night after that.',
         'After nine nights you stop washing, because you’d hate to be in the shower when they come back.',
@@ -64,7 +69,7 @@ export const ACT1 = [
           },
           kitchen: { photo: 'You and Flora. You’re fourteen in it, and you’ve just told the man with the camera to hurry up.', letters: 'Your grandmother’s letters. You’ve read all of them this week.', drum: 'You haven’t played it for nine days.', stove: 'It’s nearly out.', window: 'You look for the lights. They aren’t there.', aprons: 'There are nine of them. The old women leave them here.', tv: H.tv },
         } }),
-        { fx: 'paper', which: 'rule' },
+        { fx: 'paper', which: 'rule', data: { all: !has(ctx.game, 'n3') } },
         'The tape runs out and the screen goes blue. There’s a piece of paper folded up in the box. You put it in your pocket.',
         { fx: 'snd', name: 'knock', n: 3 },
         'Somebody knocks.',
@@ -124,7 +129,7 @@ export const ACT1 = [
         ],
       });
       return [
-        ...night(2, 'Where did you go?'),
+        ...night(ctx, 'Where did you go?'),
         `It’s ${season(ctx)} now. You don’t know where the weeks went, but you’ve worn out the part of the tape where it says your name.`,
         H.who === 'priestess' ? 'The priestess stood in the kitchen door on Tuesday and asked you when you last ate.'
           : 'Hisame-sama came on Tuesday. She stood in the door and asked you when you last ate.',
@@ -155,7 +160,7 @@ export const ACT1 = [
       const who = real(g)[0];
       const V = who && VOICE[who];
       return [
-        ...night(3, 'Are you still there?'),
+        ...night(ctx, 'Are you still there?'),
         `Somebody’s been putting food outside. You’ve been letting it go cold and then asking it questions.`,
         'You know how that sounds. You did it again yesterday.',
         tape(ctx, H, 3, 'WHAT THEY KNOW', tape3(flag(ctx, 'toldRaid'), flag(ctx, 'toldRaid') ? g.name(flag(ctx, 'toldRaid')) : null), { hint: 'There’s another one out there.', took: 'They pressed too hard on the label.', look: { chair: 'side', wardrobe: true }, sees: {
@@ -200,7 +205,7 @@ export const ACT1 = [
       const there = !(f.kHome || f.dormD || f.expelled);
       const her = { name: '', rank: '412', stats: ['SPD', 'STA', 'STR', 'WIL', 'INT', 'CHA'], values: [213, 198, 241, 305, 331, 266], left: 0 };
       return [
-        ...night(4, 'She’s still in there'),
+        ...night(ctx, 'She’s still in there'),
         'You put the third tape in again, to see if there’s any more of it.',
         'It’s blue for a long time. Then the blue goes away, and there’s a list.',
         { widget: 'slots', spec: { label: 'Room 214 · Late November 2001', date: '12/31/2001, 3:10:22 AM', bot: () => '0' } },

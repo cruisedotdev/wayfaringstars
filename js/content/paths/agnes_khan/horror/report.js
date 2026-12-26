@@ -1,5 +1,5 @@
 // The report on the counselor's desk (docs/khan/HORROR16.md 2): what's in it, and what it goes on to say. It's played by
-// js/ui/khan/report.js, after the form and before the seventh night.
+// js/ui/khan/report.js, after the form.
 //
 //   reportOf(game)     [{ h } | { t }]   a heading or a line, from the top of the report down to the form
 //   leftOver(game)     lines from the save that it hasn't used, for further down
@@ -11,7 +11,7 @@
 import { MONTHS } from '../../../../engine/calendar.js';
 import { ordinal } from '../../../../engine/util.js';
 import { itemDef } from '../../../../engine/economy.js';
-import { hor } from '../horror_mech.js';
+import { hor, had } from '../horror_mech.js';
 import { home } from './act1.js';
 
 const num = (n, d = 0) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -157,7 +157,7 @@ export function reportOf(game) {
   const looks = (q) => { const l = (q.at || []).map((k) => SEEN[k]).filter(Boolean); return l.length ? ` She looked at ${list(l)}.` : ''; };
   const tapes = noted.filter((q) => q.w === 'tapenight'); const right = H.quiz || 0;
   for (const q of tapes) t(`On the ${NTH[q.n - 1]} night she was up for ${long(q.s)}.${looks(q)}${q.asked ? ` The tape asked her ${of(q.asked, 'question')}, and she got ${q.right ? (q.right === q.asked ? (q.asked === 1 ? 'it' : 'all of them') : num(q.right)) : 'none of them'} right.` : ''}${q.late ? ` She was too slow for ${q.late === 1 ? 'one of them' : `${num(q.late)} of them`}.` : ''}`);
-  if (!tapes.length && gone >= 3) t(`She has watched three tapes. She got ${right ? of(right, 'question') : 'none of the questions'} right.`);
+  const three = ['n1', 'n2', 'n3'].filter((id) => had(game, id)).length; if (!tapes.length && three) t(`She has watched ${of(three, 'tape')}. She got ${right ? of(right, 'question') : 'none of the questions'} right.`);
   for (const q of noted.filter((x) => x.w === 'evening')) t(`Before the ${NTH[q.n - 1]} night she was in her room for ${long(q.s)} before she lay down.${looks(q)} ${q.filled ? 'She filled the bowl.' : 'She didn’t fill the bowl.'}`);
   for (const q of noted.filter((x) => x.w === 'late')) t(`On race day she was under the stands for ${long(q.s)}. She was told not to do one thing${q.broke ? ', and she did it' : ', and she didn’t do it'}.`);
   for (const q of noted.filter((x) => x.w === 'norace')) t(`On the ${NTH[q.n - 1]} night she raced on her own for ${long(q.s)}. ${q.looks ? `She looked behind her ${times(q.looks)}.` : 'She didn’t look behind her.'}`);

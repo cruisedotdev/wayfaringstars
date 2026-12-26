@@ -1,9 +1,13 @@
 // The horror's last night (Agnes Khan), and how it ends. The narration's them by now, and it says so.
-import { hor, real, copyOf, weak, honest, knows, endNight, givenLabels, dice, PEOPLE } from '../horror_mech.js';
+import { hor, real, copyOf, weak, honest, knows, endNight, givenLabels, dice, dealOf, PEOPLE } from '../horror_mech.js';
+import { TINT } from './deal.js';
 import { visitor } from './ask.js';
 import { called, willingly } from './door.js';
 import { night, home } from './act1.js';
 import { OUT } from './walkout.js';
+
+// Whose run it is. She's the first one in.
+const LEADS = { darley: 'I’m going in first! It’s my turn.', godolphin: 'I’ll be the first one in, dear. I’ll try not to scare you.', byerley: 'I’m going in first. Stand away from the door, greenhorn.' };
 
 export const ACT4 = [
   {
@@ -18,11 +22,14 @@ export const ACT4 = [
       const c1 = copies[0] || copyOf(g, [mine]); const c2 = copies[1] || 'emee';
       // Three of them. If somebody real is coming, one of the others is doing her. It's a different three each time that somebody plays it, but loading the save again doesn't change anything.
       const order = (mine ? [mine, `x-${mine}`, r() < 0.4 ? 'x-emee' : `x-${c1}`] : [`x-${c1}`, `x-${c2}`, c2 === 'emee' ? 'x-luft' : 'x-emee']).map((id) => ({ id, k: r() })).sort((a, b) => a.k - b.k).map((o) => o.id);
+      // Whoever she let in the last time that somebody played this is the first one that they try (deal.js).
+      const D = dealOf(g); const first = D.first && g.state.bonds[D.first]?.met && !H.given.includes(D.first) ? `x-${D.first}` : null;
+      if (first) { const i = order.indexOf(first); if (i >= 0) order.splice(i, 1); else order.splice(order.findIndex((id) => id !== mine && !(mine && id === `x-${mine}`)), 1); order.unshift(first); }
       // Each of theirs breaks two of the four rules, or three if Khan's learned enough by now.
       const k = knows(g); const used = { ask: new Set(), say: new Set() }; const knocks = order.map((id) => visitor(ctx, { id, real: id === mine, rand: r, used, broken: [1, 2, 3, 4].map((n) => ({ n, k: r() })).sort((a, b) => a.k - b.k).slice(0, k >= 3 ? 3 : 2).map((o) => o.n) }));
       const other = H.given.includes('luft') || !at.mine ? 'stripped' : 'made';
       return [
-        ...night(15, 'Don’t let them in', 'TODAY'),
+        ...night(ctx, 'Don’t let them in'),
         { fx: 'silence' },
         at.room === 'kitchen' ? 'You wake up in the church kitchen, in the dark, on your own bench.' : 'You wake up in your own room, in the dark, in your own bed.',
         `You’re very thin. You smell awful. There’s a glass of water by ${at.room === 'kitchen' ? 'your head' : 'the bed'}, and somebody has been changing it, because it’s clean.`,
@@ -37,6 +44,7 @@ export const ACT4 = [
         '~ We’ve been telling you what you do for four years. You get up at five. You pray. You find her on the outer track. Did you think that you were talking to yourself?',
         '--',
         'We’re under the door. You can see us on the floorboards. You thought that it was only the light in the corridor. It’s warm, isn’t it? You’ve been so cold.',
+        D.by ? { text: LEADS[D.by], tint: TINT[D.by] } : null,
         'We’re coming in tonight. You can stay in bed and wait for us if you want to, but we’ve watched you for four years, and we think you’re going to get up and stuff your blanket in the gap.',
         ...(['letters', 'photo', 'rosary', 'drum'].some((id) => H.given.includes(id)) ? ['You had more things in here to do that with before you gave them to us.'] : []),
         'Three people are going to knock on your door as well. We’re not going to tell you which of them we sent.',
@@ -46,12 +54,13 @@ export const ACT4 = [
         'You know the four rules for this. You’ve been saying them under your breath since you woke up. If one of them breaks a rule, it’s us, so ask about all four.',
         {
           widget: 'door',
-          spec: { room: at.room, given: H.given, other, weak: weak(g), broke: Math.max(0, (H.broke || 0) - Math.floor(k / 2)), look: { bowl: 'ring' }, knocks,
+          spec: { room: at.room, by: D.by, given: H.given, other, weak: weak(g), broke: Math.max(0, (H.broke || 0) - Math.floor(k / 2)), look: { bowl: 'ring' }, knocks,
             bot: (r) => {
               const x = r(); const to = (i) => ({ open: order[i], sent: order.slice(0, i), log: ['door'] }); const log = ['door', at.room === 'kitchen' ? 'tap' : 'wardrobe', 'window', 'door', 'tv', 'wall'].slice(0, 1 + Math.floor(r() * 6));
               return x < 0.4 && mine ? to(order.indexOf(mine)) : x < 0.58 ? to(Math.floor(r() * 3)) : x < 0.8 ? { floor: true, sent: order.slice(0, Math.floor(r() * 4)), log } : { shut: true, sent: order, log };
             } },
           done: (c, res) => {
+            hor(c.game).out = { mine, open: res?.open || null, sent: res?.sent || [] };
             return after(c, res, { mine, truth });
           },
         },
@@ -95,7 +104,7 @@ export function receipt(c) {
   L.push({ who: 'darley', text: 'And then there’s tonight.' });
   return L;
 }
-// The eleventh night (ui/khan/doors.js, `mem`).
+// The hallway (ui/khan/doors.js, `mem`).
 function corridor(M) {
   if (!M) return []; const said = M.told?.[M.told.length - 1];
   return [

@@ -39,7 +39,14 @@ export function loose(L, room) { const q = LOOSE[L.id]; const n = L.thing && NAM
 const MISSED = { rosary: 'Your rosary would’ve held that. You gave it to us.', photo: 'There used to be a photograph over it. We’ve got it now.', drum: 'Your drum would’ve gone in front of that. It’s down here with us.' };
 const WANT = { wardrobe: 'rosary', tap: 'rosary', wall: 'photo', tv: 'drum' };
 // What they've got to say about it, and when, as a share of the night.
-const SAYS = [[0.2, 'You can sit down if you’re tired. It doesn’t hurt.'], [0.44, 'We’ve been in here every night, you know. You slept through it.'], [0.66, 'It’s a very small room to make all this trouble over.'], [0.93, 'Come and stand with us. You’re so tired.']];
+const SAYS = {
+  all: [[0.2, 'You can sit down if you’re tired. It doesn’t hurt.'], [0.44, 'We’ve been in here every night, you know. You slept through it.'], [0.66, 'It’s a very small room to make all this trouble over.'], [0.93, 'Come and stand with us. You’re so tired.']],
+  darley: [[0.2, 'You can sit down if you’re tired! It doesn’t hurt.'], [0.44, 'We’ve been in here every night, little lamb. You slept through it.'], [0.66, 'It’s such a small room! I don’t know why you’re making all this trouble over it.'], [0.93, 'Come and stand with us. It’s nearly over, and you’ve been so much fun.']],
+  godolphin: [[0.2, 'You can sit down if you’re tired, dear. It doesn’t hurt.'], [0.44, 'We’ve been in here every night, dear. I used to pull your blanket up.'], [0.66, 'It’s only a room. You don’t need it any more.'], [0.93, 'Come and stand with us, dear. You’re so tired.']],
+  byerley: [[0.2, 'You’ve been on your feet for a long time, greenhorn. You’re allowed to sit down.'], [0.44, 'We’ve been in here every night. You didn’t wake up once.'], [0.66, 'I’ve held worse rooms than this one, and I gave all of them up in the end.'], [0.93, 'That’s enough now. Come and stand with us.']],
+};
+// Whose run it is (deal.js): she's the one who's talking, and it's in her color.
+const saying = (spec) => [SAYS[spec.by] || SAYS.all, spec.by ? `whisper.by-${spec.by}` : 'whisper'];
 const coming = (room) => (room === 'kitchen' ? 'Somebody’s walking through the church.' : 'Somebody’s coming up the hall.');
 const CHOSE = (res) => (res.open ? 'You opened the door.' : res.floor ? 'There was nowhere left to stand.' : 'You didn’t open it.');
 const HOLD = () => (coarse() ? 'keep your finger on the button' : 'hold F');
@@ -90,7 +97,7 @@ export function keepWidget(io, spec) {
     // ── what it sounds like ──
     snd.ready('knock', 'floor', 'bare', 'slide', 'writing', 'curtain', 'tapoff', 'lean', 'creak', 'inside', 'hum', 'thump', 'press', 'switch'); const beds = { warm: snd.loop('hum', { v: 0.0001, rate: 0.5 }), air: snd.loop('inside', { v: 0.05, rate: 0.55 }) }; if (kitchen) beds.tap = snd.loop('tap', { v: 0.0001 }); V.onEnd(() => { for (const k in beds) beds[k].stop(0.5); }); drone.duck(0.5, 3);
     const pan = (L) => panOf(bearing(cam, L.c[0], L.c[2])); const FREED = { door: ['slide', 0.4, 0.8], window: ['curtain', 0.45, 0.9], tv: ['switch', 0.4, 0.8], wardrobe: ['creak', 0.4, 1.1], tap: ['drip', 0.6, 1], wall: ['press', 0.5, 0.7] }; const FIXED = { door: ['slide', 0.6, 1], window: ['curtain', 0.6, 1.05], tv: ['switch', 0.6, 1], wardrobe: ['lean', 0.4, 1.2], tap: ['tapoff', 0.7, 1], wall: ['press', 0.7, 0.9] }; const noise = ([n, v, rate], L) => snd.play(n, { v, rate, pan: pan(L) });
-    const missed = new Set(); let said = 0; const later = (l, o) => { S.say(l, o); };
+    const missed = new Set(); let said = 0; const [says, hers] = saying(spec); const later = (l, o) => { S.say(l, o); };
     const ON = {
       open(L) { noise(FREED[L.id], L); },
       shut(L, w) { L.shutAt = T.t; noise(FIXED[L.id], L); const q = WANT[L.id]; if (!w && q && plan.given.includes(q) && !missed.has(q) && !T.last) { missed.add(q); later(MISSED[q], { ms: 5200, cls: 'whisper' }); } },
@@ -176,7 +183,7 @@ export function keepWidget(io, spec) {
       const k = T.knock; if (k?.state === 'here') { if (!k.wrote && k.t > 1.6) { k.wrote = true; snd.play('slide', { v: 0.9 }); comes(); } knocking(k, dt); }
       // It's warm in there, and it'd like her to stay.
       if (T.inside > 0.15 && T.phase === 'light' && !calm && !plan.soft) { const L = T.source(cam.x, cam.z); if (L) { const [x, z] = [L.stand[0] - cam.x, L.stand[1] - cam.z]; const d = Math.hypot(x, z); if (d > 0.3) { cam.x += x / d * 0.2 * dt; cam.z += z / d * 0.2 * dt; } } }
-      if (said < SAYS.length && T.t > SAYS[said][0] * T.LEN && S.quiet > 4200 && T.phase === 'light') { if (!(plan.soft && said === 3)) later(SAYS[said][1], { ms: 5600, cls: 'whisper' }); said += 1; }
+      if (said < says.length && T.t > says[said][0] * T.LEN && S.quiet > 4200 && T.phase === 'light') { if (!(plan.soft && said === 3)) later(says[said][1], { ms: 5600, cls: hers }); said += 1; }
       if (T.free < 0.4 || T.last) { beat -= dt; if (beat <= 0) { beat = 0.86 + T.free * 0.9; drone.thump(0.3 + 0.3 * (1 - T.free)); } }
       show(dt, now);
     });
@@ -194,7 +201,7 @@ const EACH = 8; // how long it takes to get an answer
 export function keepText(io, spec) {
   return new Promise((resolve) => {
     const root = stage(io, 'last-text'); const plan = { ...night(spec), secs: SHORT, pace: 1.7 }; const { room } = plan; const calm = still(); let over = false; let res = null; let run = null; let raf = 0; let last = performance.now(); let talk = null; const lines = [];
-    const T = tide(plan, { on: (kind, ...a) => ON[kind]?.(...a) }); const by = T.by; const me = { x: T.plan.bed[0], z: T.plan.bed[1] }; const missed = new Set(); let said = 0; const speed = plan.weak ? 1.4 : 1.6;
+    const T = tide(plan, { on: (kind, ...a) => ON[kind]?.(...a) }); const by = T.by; const me = { x: T.plan.bed[0], z: T.plan.bed[1] }; const missed = new Set(); let said = 0; const [says, hers] = saying(spec); const speed = plan.weak ? 1.4 : 1.6;
     const say = (t) => { if (lines[lines.length - 1] === t) return; lines.push(t); clear(log); log.append(...lines.slice(-4).map((x, i, l) => h(i === l.length - 1 ? 'p.new' : 'p', x))); };
     const ON = {
       open(L) { if (T.last) return; say(L.id === 'door' && !L.n ? 'There’s light coming in under your door.' : `${loose(L, room)}.`); }, shut(L, w) { const q = WANT[L.id]; if (!w && q && plan.given.includes(q) && !missed.has(q)) { missed.add(q); say(MISSED[q]); } },
@@ -236,7 +243,7 @@ export function keepText(io, spec) {
     let ended = false; const end = async () => { if (ended) return; ended = true; io.record({ s: 'chosen', t: CHOSE(res) }); clear(list); clear(foot); if (res.open) { snd.play('open', { v: 0.6 }); snd.play('creak', { v: 0.6, at: 0.5 }); await sleep(1900); } else if (res.floor) { say('There’s no floor left to stand on.'); await sleep(2600); } else { say('It’s getting light outside, and it’s only morning.'); await sleep(3600); } if (!root.isConnected) return; if (res.shut) { clear(io.stage); resolve(res); } else if (await black(io, root, null)) resolve(res); };
     let was = false; let phase = ''; const loop = (now) => {
       if (!root.isConnected) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; if (document.hidden || modalOpen()) { raf = requestAnimationFrame(loop); return; }
-      const quiet = T.phase === 'come' || T.phase === 'rest'; if (run || quiet) { for (let left = dt * SECS * (calm ? 1.6 : 1); left > 0 && (run || T.phase === 'come' || T.phase === 'rest') && !over; left -= 0.05) step(0.05); paint(); if (said < SAYS.length && T.t > SAYS[said][0] * T.LEN && T.phase === 'light') { if (!(plan.soft && said === 3)) say(SAYS[said][1]); said += 1; } if (over) { paint(); end(); return; } }
+      const quiet = T.phase === 'come' || T.phase === 'rest'; if (run || quiet) { for (let left = dt * SECS * (calm ? 1.6 : 1); left > 0 && (run || T.phase === 'come' || T.phase === 'rest') && !over; left -= 0.05) step(0.05); paint(); if (said < says.length && T.t > says[said][0] * T.LEN && T.phase === 'light') { if (!(plan.soft && said === 3)) say(says[said][1]); said += 1; } if (over) { paint(); end(); return; } }
       if (was !== !!run || phase !== T.phase) { was = !!run; phase = T.phase; if (phase !== 'here' || !talk) draw(); else talk.draw(); } raf = requestAnimationFrame(loop);
     };
     for (let i = 0; i < 50 && !by.door.open; i++) T.step(0.1, me); paint(); draw(); raf = requestAnimationFrame(loop); snd.ready('knock', 'open', 'creak');

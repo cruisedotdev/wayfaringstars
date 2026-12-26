@@ -34,7 +34,7 @@ const calm = (s) => { s.m.energy = Math.max(s.m.energy, 80); s.m.stress = Math.m
 // into the horror by itself) and she stays in the Program (standing, money), unless a save turns it off.
 export // The horror, one save for each night (docs/khan/HORROR2.md 4).
 const NIGHTS = [
-  'The horror, night 1: get up, open your door, get the first tape from the other end of the corridor, and put it in. You can look around while it’s on, and the arrow keys pick an answer. Leave the tab while it’s playing. Let a question run out.',
+  'The horror, night 1, in the order that the nights were in before they got shuffled: get up, open your door, get the first tape from the other end of the corridor, and put it in. You can look around while it’s on, and the arrow keys pick an answer. Leave the tab while it’s playing. Let a question run out.',
   'Night 2: the second tape, and two mails. Your own door won’t be the way you left it.',
   'Night 3: the third tape, and its correction: listen to what she says and read what’s written. Then a visit.',
   'A normal day with three invitations in it, the first minute before bed (fill the bowl, or don’t), and then night 4: somebody else’s career. Your own saves are in the list.',
@@ -105,7 +105,13 @@ const RUNS = [
   { name: 'horror', seed: 86017, bot: { strong: true, oath: 'caviar', god: 'byerley' }, guard: true, saves: [
     { file: '26-heresy-warning', note: 'Heresy at 85: the last warning, this turn.', when: (s) => at(s, 2004, 3), tweak: (s) => { s.m.heresy = 86; s.unguarded = true; } },
     { file: '27-heresy-95', note: 'Heresy at 95. Drink, bet, or ignore Eejee, and it comes. Pray, and it doesn’t.', when: (s) => at(s, 2004, 4), tweak: (s) => { s.m.heresy = 95; s.unguarded = true; for (const n of [1, 2, 3]) s.seen[`khan.warn.${n}`] ||= 1; } },
-    { file: '00-horror-only', note: 'For people who only want to play the horror. It isn’t a test save, and it’s the one to hand out. A few pages tell the player about the world, Khan and the goddesses, and then they confirm and the first night starts.', quiet: true, when: (s) => at(s, 2004, 5), tweak: (s) => { horror(s); s.flags.horrorOnly = 1; } },
+    { file: '00-horror-only', note: 'For people who only want to play the horror. It isn’t a test save, and it’s the one to hand out. A few pages tell the player about the world, Khan and the goddesses, and then they confirm and the first night starts.', quiet: true, when: (s) => at(s, 2004, 5), tweak: (s) => { horror(s); delete s.kh.test; s.flags.horrorOnly = 1; } },
+    // A run of its own for each of the goddesses, and one that remembers another one.
+    ...[['darley', 'Darley'], ['godolphin', 'Godolphin'], ['byerley', 'Byerley']].map(([by, name], i) => ({
+      file: `4${i}-horror-${by}-run`, note: `The first night of ${/s$/.test(name) ? `${name}’` : `${name}’s`} run. The nights are shuffled, and they’re different every time you load it.`, when: (s) => at(s, 2004, 5), tweak: (s) => { horror(s); s.kh.test = { by }; },
+    })),
+    { file: '43-horror-second-run', note: 'The first night, as if you’d played it before. The last time was Darley’s, and you let Flora in, and she wasn’t real. They bring that up, there are pages in your own handwriting under your pillow, and on the last night they try Flora first.', when: (s) => at(s, 2004, 5),
+      tweak: (s) => { horror(s); s.kh.test = { mem: { runs: 1, by: { darley: 1 }, seen: Object.fromEntries(['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n11', 'n14', 'n15', 'late', 'd1', 'd2', 'milk'].map((id) => [id, 1])), last: { by: 'darley', how: 'psychosis', real: 'luft', let: 'flora', sentReal: true, given: ['drum', 'photo', 'flight'], broke: 3, truth: false, milk: { n: 3, of: 11 }, nights: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n11', 'n14', 'n15', 'd1', 'd2', 'milk'] } } }; } },
     ...NIGHTS.map((note, i) => ({
       file: `28-horror-night-${String(i + 1).padStart(2, '0')}`, note, when: i ? (s) => s.kh?.hor?.night === i : (s) => at(s, 2004, 5), ...(i ? {} : { then: horror }),
       // Lüft, Flora and Flight love her, and they're not on the table, so there's always somebody to come.
@@ -138,7 +144,10 @@ function kept(s) {
   for (const id of ['luft', 'flora', 'flight']) bond(s, id, 82);
   if (s.kh.hor) s.kh.hor.given = s.kh.hor.given.filter((x) => !s.bonds[x]);
 }
+// The nights are dealt in a different order every time (horror/deal.js). These saves are for finding a certain night, so they've got the
+// old order, unless it says something else. What's dealt is up to the browser that loads it, for the ones that start at the first night.
 function horror(s) {
+  (s.kh ||= {}).test = { classic: true };
   s.m.heresy = 100; s.flags.horror = 1; s.flags.horrorAt = s.absTurn; s.unguarded = true;
   for (const id of ['luft', 'flora', 'flight']) bond(s, id, 82);
 }
@@ -191,7 +200,7 @@ async function play(run) {
       const copy = JSON.parse(JSON.stringify(s));
       copy.notices = sv.quiet ? [] : [{ text: `TEST SAVE ${sv.file}: ${sv.note}`, kind: 'big' }];
       sv.tweak?.(copy);
-      delete copy.unguarded;
+      delete copy.unguarded; if (copy.kh?.hor) delete copy.kh.hor.run; // so it's something else every time it's loaded
       out.push({ ...sv, state: copy, date: g.dateShort() });
       sv.then?.(s);
     }
