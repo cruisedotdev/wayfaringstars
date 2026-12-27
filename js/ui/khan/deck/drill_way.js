@@ -1,18 +1,19 @@
 // The way out in the fire drill (Agnes Khan's horror; docs/khan/HORROR18.md). Each of these is a piece for maze.js, in its own meters, and she comes in at 0, 0 going toward -z.
 //
 //   corridor(G, o)    o: { len, W, H, look, mouth, end, gap, man, way, dark, k, own(m, L, S, P) }     mouth: 'open' | 'pair' | 'wall'     end: 'open' | 'pair' | 'left' | 'right' | 't' | 'wall'
-//                     dark: the lamps are out, and it's got the ones that come on instead (spares: [[side, z], …]). k: how light it is in there. locked: it's got a light over the door at the end, and that door's locked
+//                     dark: the lamps are out, and it's got the ones that come on instead (spares: [[side, z], …]). k: how light it is in there
 //   flight(G, o)      stairs, always down       room(G, o)     a classroom or a canteen, and out on the other side       works(G, o)     tanks and pipes
 //   field(G, o)       where everybody has to stand. It's got one wall, and it's the one with the door in it
 import { mat4 } from '../gl.js';
-import { mesh, dormDoor } from '../places.js';
-import { make, bake, AIR, wall, across, flat, frame, grid, lampsOf, materials, hazy, once, strip, caged, pipe, tray, thing, put, shadow, mat, from, EVEN } from '../stands.js';
+import { mesh, textures, dormDoor } from '../places.js';
+import { make, bake, shine, AIR, wall, across, flat, frame, grid, lampsOf, materials, hazy, once, strip, caged, pipe, tray, thing, put, shadow, mat, from, EVEN } from '../stands.js';
 import { at as spot } from '../models.js';
 import { block as solid, turned, tubeOf } from '../shape.js';
 import { tubeLight, battenAt, roundLight, deskAt, seatAt, teacherAt, slateAt, speakerAt, lockerAt, extinguisherAt, clockAt, handrail, nosing } from '../fittings.js';
 import { sashAt } from '../lessons.js';
 import { level } from '../light.js';
-import { signs, pair, gong, plane, paints, listPic, dicer, spare, lock, PW, PH, GX, GZ } from './drill_kit.js';
+import { ease } from '../view.js';
+import { signs, pair, gong, plane, paints, listPic, dicer, spare, PW, PH, GX, GZ } from './drill_kit.js';
 import { hose } from '../gear.js';
 
 const PI = Math.PI; export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)); export const box = (x0, x1, z0, z1) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: Math.abs(x1 - x0) / 2, hd: Math.abs(z1 - z0) / 2, ry: 0 });
@@ -35,7 +36,7 @@ export const LAMP = {
 };
 // tone: how light the doors are. They're the same doors everywhere, so they can't have the light of a place on them.
 export function done(G, S, m, L, dim = null, tone = 1) {
-  bake(m, L); S.items.push(G.mesh(m)); if (dim) S.items.push(G.mesh(dim, { decal: true })); for (const [p, at] of S.doors) S.items.push(pair(G, p, at, [tone, tone, tone])); S.lights.push(...hazy(L, 16)); return S;
+  same(m, S, L); bake(m, L); S.items.push(G.mesh(m)); if (dim) S.items.push(G.mesh(dim, { decal: true })); for (const [p, at] of S.doors) S.items.push(pair(G, p, at, [tone, tone, tone])); S.lights.push(...hazy(L, 16)); return S;
 }
 // What there is along the top of a wall and along the bottom of it, and on the ceiling. Nobody'd miss it, and it's what makes it a building.
 const trim = (m, W, H, z0, z1, { skirt = 'wood', pipes = true } = {}) => {
@@ -50,24 +51,31 @@ export const put2 = (G, S, s) => { if (s.man == null) return null; const q = sig
 export const OVER = PH + 0.2; // how high up they are over a door
 export const side = (x, z0, z1) => box(x - 0.1, x + 0.1, z0, z1);
 
+// Two pieces that aren't shut off from each other by a door. Each of them's got its light painted on by its own lamps, so where they meet it'd be light on one side and dark on the other. Right at the joint both of them
+// get the light that there'd be halfway between two lamps in a corridor, and it's gone over into their own by EVENS meters further in. So it doesn't matter what's put next to what. o: how light that is (joint).
+const EVENS = 1.9; export const joint = (S, dark, k) => { S.joint = dark ? { i: 0.5, k: 0.3, up: 0.45 } : { i: 1.05 * k, k: 0.2, up: 0.14 }; return S; };
+const same = (m, S, L) => {
+  if (!S.joint) return; const J = Object.values(S.ports).filter((p) => !p.door && !p.blind && !S.doors.some(([q]) => q === p)).map((p) => { const [a, b] = [Math.sin(p.ry), Math.cos(p.ry)]; return { p, a, b, L: Object.assign([-2.3, 2.3].map((d) => ({ x: p.x + a * d, y: (p.y || 0) + p.h - S.joint.up, z: p.z + b * d, i: S.joint.i, k: S.joint.k })), { amb: L.amb }) }; });
+  for (const [mat, l] of m.parts) { if (textures(mat).mode) continue; for (let i = 0; i < l.length; i += 9) { const [x, y, z] = [l[i], l[i + 1], l[i + 2]]; let [q, far] = [null, EVENS]; for (const j of J) { const [u, v] = [x - j.p.x, z - j.p.z]; const d = Math.hypot(u * j.a + v * j.b, Math.max(0, Math.abs(u * j.b - v * j.a) - j.p.w / 2)); if (d < far) [q, far] = [j, d]; } if (!q) continue;
+    const n = Math.hypot(l[i + 3], l[i + 4], l[i + 5]) || 1; const at = [x, y, z, l[i + 3] / n, l[i + 4] / n, l[i + 5] / n]; const own = shine(L, ...at); const w = ease(far / EVENS); l[i + 8] *= w + (1 - w) * shine(q.L, ...at) / own; } }
+};
 // A piece that isn't shut off from the next one by a door. gl.js works out how much lighter a painted wall gets from a lamp in the place next to it by how light it already is, and it only knows about the six lamps that are
 // the nearest: with a sign over each of the ways that's all of them, and the walls of the next place come out white. So these lamps only shine on what isn't painted, and what they do to the walls next door is painted on (ghost).
-export const loose = (S) => { for (const l of S.lights) l.on ||= 1e-4; return S; };
+// With all of them left out like that, it'd take the walls in here for nearly black, and when a door's open and there's a lamp behind it, they'd come out white after all. So there's one next to each door that hardly shines (i), and only says how light it is there (key.i).
+export const loose = (S) => { for (const l of S.lights) l.on ||= 1e-4; for (const [p] of S.doors) S.lights.push({ x: p.x + Math.sin(p.ry) * 1.6, y: (p.y || 0) + 2.3, z: p.z + Math.cos(p.ry) * 1.6, i: 0.02, k: 0.03, key: { i: S.dark ? 0.2 : 0.8 }, far: 30, pri: 5, cast: false, bounce: 0, glow: 0, air: 0, low: false }); return S; };
 export function corridor(G, o = {}) {
-  materials(); const [skin, floor, ceil, W0, H0, kind] = LOOK[o.look || 'school']; const { len = 14, mouth = 'open', end = 'open', gap = 4.6, seed = 1, dead = 0.1, dark = false, k = 1, W = W0, H = H0, tone = dark ? 0.42 : 1 } = o; const r = dicer(seed * 977 + 5); const N = -len; const m = make(); const dim = make(); const L = lampsOf(dark ? 0.018 : 0.045); const S = fresh();
+  materials(); const [skin, floor, ceil, W0, H0, kind] = LOOK[o.look || 'school']; const { len = 14, mouth = 'open', end = 'open', gap = 4.6, seed = 1, dead = 0.1, dark = false, k = 1, W = W0, H = H0, tone = dark ? 0.42 : 1 } = o; const r = dicer(seed * 977 + 5); const N = -len; const m = make(); const dim = make(); const L = lampsOf(dark ? 0.018 : 0.045); const S = joint(fresh(), dark, k);
   const turn = ['left', 'right', 't'].includes(end); const near = turn ? N + 2 * W : N; const open = { '-1': end === 'left' || end === 't', 1: end === 'right' || end === 't' };
   // One lamp in the middle of the corner, and the rest of them on the way there. Where it goes on, the next one's counted too, so it's as light on both sides of the joint.
   const to = turn ? -near : len; const n = Math.max(1, Math.round(to / gap)); const d = to / n; for (let i = 0; i < n; i++) LAMP[kind](m, L, 0, H, -(i + 0.5) * d, !dark && (i === 0 || i === n - 1 || r() > dead), W, i, 0.82 * k); const G1 = { i: dark ? 0 : 0.8 * k, k: 0.24, y: H - 0.14, ghost: true };
   if (turn) { LAMP[kind === 'cage' ? 'strip' : kind](m, L, 0, H, N + W, !dark, W, 0, 0.55 * k); for (const s of [-1, 1]) if (open[s]) L.push({ ...G1, x: s * (W + d / 2), z: N + W }); } else if (end === 'open') L.push({ ...G1, x: 0, z: N - d / 2 }); if (mouth === 'open') L.push({ ...G1, x: 0, z: d / 2 });
   if (dark) spares(G, S, L, o.spares || Array.from({ length: Math.max(1, Math.round(to / 8)) }, (_, i, l) => [(i + seed) % 2 ? 1 : -1, -Math.min(to - 1.1, 2.2 + i * 8)]), W, { k: 0.85 * k, y: Math.min(2.12, H - 0.42) });
   const holes = { '-1': o.holes?.[-1] || [], 1: o.holes?.[1] || [] }; for (const s of [-1, 1]) { const e = open[s] ? -near : len; wall(m, (u, h) => [s * W, h, -u], [0, e], H, [-s, 0, 0], { skin, holes: holes[s] }); S.walls.push(side(s * (W + 0.1), 0.05, -e)); }
-  flat(m, floor, -W, W, 0, N, 0, 1, { sh: (u) => 1 - 0.28 * Math.exp(-(W - Math.abs(u)) / 0.14) }); flat(m, ceil, -W, W, 0, N, H, -1, { sh: 0.82 }); trim(m, W, H, -0.05, near, { skirt: kind === 'cage' || o.look === 'low' ? 'concrete' : 'wood', pipes: kind !== 'cage' && o.look !== 'low' });
-  if (mouth === 'pair') { way1(G, m, S, -W, W, H, skin); mat(m, 0, -0.66, { w: 1.6 }); } else { S.ports.in = { x: 0, z: 0, ry: PI, w: 2 * W, h: H }; if (mouth === 'wall') { across(m, -0.02, -W, W, H, -1, { skin }); S.walls.push(box(-W, W, 0, 0.2)); } }
-  if (end === 'pair') { way2(G, m, S, N, -W, W, H, skin); if (o.locked) S.ports.out.door.locked = true; } else if (turn) { across(m, N, -W, W, H, 1, { skin }); S.walls.push(box(-W - 0.1, W + 0.1, N - 0.2, N)); for (const s of [-1, 1]) if (open[s]) S.ports[s < 0 ? 'left' : 'right'] = { x: s * W, z: N + W, ry: -s * PI / 2, w: 2 * W, h: H }; } else if (end === 'wall') { across(m, N, -W, W, H, 1, { skin }); S.walls.push(box(-W - 0.1, W + 0.1, N - 0.2, N)); } else S.ports.out = { x: 0, z: N, ry: 0, w: 2 * W, h: H };
+  { const [v0, v1] = [mouth === 'open' ? 0 : -9, turn ? to : end === 'open' ? len : len + 9]; flat(m, floor, -W, W, 0, N, 0, 1, { sh: (u, v) => 1 - 0.28 * Math.exp(-(W - Math.abs(u)) / 0.14) * ease(Math.min(v - v0, v1 - v) / EVENS) }); } flat(m, ceil, -W, W, 0, N, H, -1, { sh: 0.82 }); trim(m, W, H, -0.05, near, { skirt: kind === 'cage' || o.look === 'low' ? 'concrete' : 'wood', pipes: kind !== 'cage' && o.look !== 'low' });
+  if (mouth === 'pair') { way1(G, m, S, -W, W, H, skin); mat(m, 0, -0.66, { w: 1.6 }); } else { S.ports.in = { x: 0, z: 0, ry: PI, w: 2 * W, h: H }; if (mouth === 'wall') { S.ports.in.blind = true; across(m, -0.02, -W, W, H, -1, { skin }); S.walls.push(box(-W, W, 0, 0.2)); } }
+  if (end === 'pair') { way2(G, m, S, N, -W, W, H, skin); } else if (turn) { across(m, N, -W, W, H, 1, { skin }); S.walls.push(box(-W - 0.1, W + 0.1, N - 0.2, N)); for (const s of [-1, 1]) if (open[s]) S.ports[s < 0 ? 'left' : 'right'] = { x: s * W, z: N + W, ry: -s * PI / 2, w: 2 * W, h: H }; } else if (end === 'wall') { across(m, N, -W, W, H, 1, { skin }); S.walls.push(box(-W - 0.1, W + 0.1, N - 0.2, N)); } else S.ports.out = { x: 0, z: N, ry: 0, w: 2 * W, h: H };
   if (kind === 'cage' || o.look === 'low') { tray(m, -W + 0.4, -0.3, near + 0.3, { y: H - 0.26, H, r, n: 4 }); pipe(m, W - 0.2, -0.28, near + 0.25, 0.07, { y: H - 0.28, H, mat: r() < 0.5 ? 'cloth' : 'iron', sh: 1.5 }); pipe(m, W - 0.4, -0.45, near + 0.4, 0.04, { y: H - 0.24, H, sh: 1.8, bands: 4 }); }
   o.own?.(m, L, S, { W, H, N, near, r, dim }); done(G, S, m, L, dim, tone);
-  // Somewhere to stand, and a light over the door that says when that's been long enough.
-  if (o.locked) { const q = lock(G, { y: OVER + 0.02 > H - 0.1 ? H - 0.12 : OVER + 0.02, x: PW / 2 + 0.24, z: N }); S.lock = q; S.items.push(...q.items); S.lights.push(...q.lamps); }
   // There's only a sign where she has to choose, and at the start, so that she knows who he is. way: which side it sends her to, on the wall that she's walking toward.
   if (o.man != null) put2(G, S, { z: N, man: o.man, dim: dark ? 1.25 : 1, tone, ...(end === 't' ? { y: 1.75, big: 1.7, to: o.way === 'left' ? 'l' : 'r' } : { y: Math.min(OVER, H - 0.16) }) });
   S.dark = dark; S.len = len; return mouth === 'open' || turn || end === 'open' ? loose(S) : S;

@@ -6,7 +6,7 @@
 //   well(G)         a landing with a door next to it, and stairs down to the next one. set(n, on): which one it is, and whether there's a sign over the door
 //   brick(G)        what's behind most of those doors
 //   card(G, o)      a dead end with a door from the fair in it
-//   gym(G, o)       somewhere to stand
+//   gym(G)          a gym, and there's nobody in it
 //   smoke(G, o)     a tent full of smoke, for practicing
 //   nook(G, o), line(G, o)       corridors with something in them
 import { mat4 } from '../gl.js';
@@ -19,14 +19,14 @@ import { speakerAt, cubbyAt, extinguisherAt, clockAt, handrail, nosing, benchAt 
 import { umbrellas, slats, hoopAt, wallBars, matAt, sashAt, beamAt, lampOver } from '../lessons.js';
 import { hose, doormat } from '../gear.js';
 import { outdoors } from '../school.js';
-import { corridor, clamp, box, side, LOOK, LAMP, DOOR, OVER, fresh, way1, way2, done, put2, spares, loose } from './drill_way.js';
-import { pair, plan, rules, feet, under, gong, lock, cardboard, dicer, PW, PH, GREEN } from './drill_kit.js';
+import { corridor, clamp, box, side, LOOK, LAMP, DOOR, OVER, fresh, way1, way2, done, put2, spares, loose, joint } from './drill_way.js';
+import { pair, plan, rules, feet, under, gong, spare, cardboard, dicer, PW, PH, GREEN } from './drill_kit.js';
 
 const PI = Math.PI; const TAU = PI * 2; const fine = () => level() > 1;
 // ───────────────────────── where four of them meet ─────────────────────────
 // There's a short wall in the middle of it, so nobody can see all of the ways out at once. poster: there's something on the back of that wall.
 export function hub(G, { look = 'school', men = [0, null, null], dark = false, poster = false, k = 1 } = {}) {
-  materials(); const [skin, floor, ceil, W, H, kind] = LOOK[look]; const R = W + 1.75; const D = -2 * R; const m = make(); const dim = make(); const L = lampsOf(dark ? 0.018 : 0.045); const S = fresh(); const gap = [[R - W, R + W, 0, H]]; const tone = dark ? 0.42 : 1;
+  materials(); const [skin, floor, ceil, W, H, kind] = LOOK[look]; const R = W + 1.75; const D = -2 * R; const m = make(); const dim = make(); const L = lampsOf(dark ? 0.018 : 0.045); const S = joint(fresh(), dark, k); const gap = [[R - W, R + W, 0, H]]; const tone = dark ? 0.42 : 1;
   for (const s of [-1, 1]) { LAMP[kind === 'cage' ? 'strip' : kind](m, L, 0, H, -R + s * 1.7, !dark, R, 0, 0.72 * k); wall(m, (u, h) => [s * R, h, -u], [0, 2 * R], H, [-s, 0, 0], { skin, holes: gap }); for (const [z0, z1] of [[0.05, -R + W], [-R - W, D]]) S.walls.push(side(s * (R + 0.1), z0, z1)); }
   if (!dark) for (const [x, z] of [[-R - 2.2, -R], [R + 2.2, -R], [0, 2.2], [0, D - 2.2]]) L.push({ x, y: H - 0.14, z, i: 0.7 * k, k: 0.24, ghost: true }); else spares(G, S, L, [[-1, -0.85], [1, D + 0.85]], R, { k: 0.95 * k, y: Math.min(2.12, H - 0.42) });
   for (const [z, f] of [[0, -1], [D, 1]]) { across(m, z, -R, R, H, f, { skin, holes: [[-W, W, 0, H]] }); for (const s of [-1, 1]) S.walls.push(box(s * W, s * (R + 0.1), z, z - f * 0.2)); }
@@ -71,7 +71,7 @@ export function front(G, { flip = 1, bare = false, k = 1, seed = 1 } = {}) {
 export const nook = (G, o) => corridor(G, { len: 4.6, end: 'wall', spares: [[1, -1.6]], ...o, own(m, L, S, { N }) { hose(m, spot(0, 0, N)); S.walls.push(box(-0.4, 0.4, N, N + 0.26)); } });
 // Everybody's supposed to walk in line, and the line's painted on the floor, one pair of feet behind the other. Halfway down it goes up the wall, and then it goes on along the ceiling.
 export const line = (G, o) => corridor(G, { look: 'paint', mouth: 'pair', end: 'pair', ...o, own(m, L, S, { W, H, N }) {
-  const n = Math.floor((-N - 2.4) / 0.95); const a = Math.floor(n * 0.42); for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const z = -1.8 - i * 0.95; const e = i - a - (s < 0 ? 0 : 1); if (e < 0) feet(m, under(s * 0.6, z), '', { sh: 1 }); else if (e < 2) feet(m, under(s * (0.6 + 0.3 * (e + 1) / 2), z, -s * 0.35 * (e + 1)), '', { sh: 1 }); else if (e < 5) { const P = spot(s * W, 0.55 + (e - 2) * 0.78, z, -s * PI / 2); feet(m, P, '', { sh: 1.05 }); } else feet(m, (p, q, c) => [s * 0.6 + p, H - c, z - q], '', { sh: 1.25 }); }
+  const n = Math.floor((-N - 2.4) / 0.95); const a = Math.floor(n * 0.42); for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const z = -1.8 - i * 0.95; const e = i - a - (s < 0 ? 0 : 1); if (e < 0) feet(m, under(s * 0.6, z), { sh: 1 }); else if (e < 2) feet(m, under(s * (0.6 + 0.3 * (e + 1) / 2), z, -s * 0.35 * (e + 1)), { sh: 1 }); else if (e < 5) { const P = spot(s * W, 0.55 + (e - 2) * 0.78, z, -s * PI / 2); feet(m, P, { sh: 1.05 }); } else feet(m, (p, q, c) => [s * 0.6 + p, H - c, z - q], { sh: 1.25 }); }
   speakerAt(m, spot(W, 2.3, -5.2, -PI / 2)); extinguisherAt(m, spot(W, 0, N + 1.3, -PI / 2)); } });
 // ───────────────────────── the fire doors ─────────────────────────
 // It's as wide as the doors are, so when they're open they're flat against the walls. There are two of everything: the way it looks with the lamps on, and with only the ones that have a battery.
@@ -96,7 +96,7 @@ export function well(G, { s = 1, seed = 1 } = {}) {
   frame(m, s * W, 0, Z, -s * PI / 2, { w: PW, h: PH }); { const P = spot(s * W, 0, Z, -s * PI / 2); for (const q of [-1, 1]) solid(m, 'enamel', P, 0.04, PH, 0.1, { a: q * (PW / 2 + 0.02), b: PH / 2, c: -0.045, r: 0.004, sh: 0.55, along: 'y' }); solid(m, 'enamel', P, PW + 0.08, 0.04, 0.1, { b: PH + 0.02, c: -0.045, r: 0.004, sh: 0.55 }); solid(m, 'iron', P, PW, 0.008, 0.1, { b: 0.004, c: -0.045, r: 0.001, sh: 2.2 }); }
   S.ports = { in: { x: 0, z: 0, ry: PI, w: 2 * W, h: H }, door: { x: s * W, z: Z, ry: -s * PI / 2, w: PW, h: PH, door: DOOR() }, out: { x: 0, y: -drop, z: N, ry: 0, w: 2 * W, h: H } }; S.doors = [[S.ports.door, { x: s * W, y: 0, z: Z, ry: -s * PI / 2 }]]; S.ground = (x, z) => g(z);
   done(G, S, m, L, null, 0.42); const over = put2(G, S, { x: s * W, y: OVER, z: Z, ry: -s * PI / 2, man: 0, dim: 1.25, tone: 0.42 });
-  S.set = (n, on) => { S.n = n; over.show(on); }; S.well = true; S.s = s; return loose(S);
+  S.set = (n, on) => { S.n = n; over.show(on); }; S.well = S.dark = true; S.s = s; return loose(S);
 }
 // A wall. Somebody's hung a plan on it.
 export function brick(G) {
@@ -126,16 +126,16 @@ export function card(G, { seed = 1, look = 'paint' } = {}) {
   const [hx, hz] = [0.12 - 0.46, -6.1]; S.pull = (k) => { const a = 2 * k; S.card.m = mat4.at(hx + 0.46 * Math.cos(a), 0, hz + 0.46 * Math.sin(a), -a, -0.105 * (1 - k)); }; S.at = { x: 0.12, z: hz }; return S;
 }
 
-// ───────────────────────── somewhere to stand ─────────────────────────
-// It's the gym. There's one lamp on, and under that it's got everybody's places painted on the floor.
-export function gym(G, { num = 27, seed = 1 } = {}) {
-  materials(); const [W, H, N] = [7.2, 6.2, -21]; const m = make(); const dim = make(); const L = lampsOf(0.02); const S = fresh(); const skin = 'dk-gym'; const mid = -11.4;
-  for (const s of [-1, 1]) { wall(m, (u, h) => [s * W, h, -u], [0, -N], H, [-s, 0, 0], { skin }); S.walls.push(side(s * (W + 0.1), 0.05, N)); } flat(m, 'floor', -W, W, 0, N, 0, 1, { sh: 1.05 }); flat(m, 'plaster', -W, W, 0, N, H, -1, { sh: 0.5 }); way1(G, m, S, -W, W, H, skin); way2(G, m, S, N, -W, W, H, skin); S.ports.out.door.locked = true;
-  L.push({ x: 0, y: H - 0.9, z: mid, i: 6.5, k: 0.085, ghost: true }); lampOver(m, spot(0, H - 0.5, mid)); for (let i = 0; i < 5; i++) beamAt(m, spot(0, H - 0.3, -2.4 - i * 4), 2 * W, 0.24, 0.12); spares(G, S, L, [[-1, -1.6], [1, N + 1.6]], W, { k: 0.5, y: 2.6 });
+// ───────────────────────── the gym ─────────────────────────
+// There's one lamp on in it, and she only has to walk through.
+export function gym(G) {
+  materials(); const [W, H, N] = [7.2, 6.2, -21]; const m = make(); const dim = make(); const L = lampsOf(0.02); const S = fresh(); const skin = 'dk-gym'; const mid = N / 2;
+  for (const s of [-1, 1]) { wall(m, (u, h) => [s * W, h, -u], [0, -N], H, [-s, 0, 0], { skin }); S.walls.push(side(s * (W + 0.1), 0.05, N)); } flat(m, 'floor', -W, W, 0, N, 0, 1, { sh: 1.05 }); flat(m, 'plaster', -W, W, 0, N, H, -1, { sh: 0.5 }); way1(G, m, S, -W, W, H, skin); way2(G, m, S, N, -W, W, H, skin);
+  L.push({ x: 0, y: H - 0.9, z: mid, i: 6.5, k: 0.085, ghost: true }); lampOver(m, spot(0, H - 0.5, mid)); for (let i = 0; i < 5; i++) beamAt(m, spot(0, H - 0.3, -2.4 - i * 4), 2 * W, 0.24, 0.12); spares(G, S, L, [[-1, -1.6]], W, { k: 0.5, y: 2.6 });
+  // The other one's next to the door that she has to go to, because it's pitch black behind the lamp.
+  const q = spare(G, { x: 1.4, y: 2.3, z: N }); q.set(0.6); S.items.push(...q.items); if (level() > 0) S.lights.push({ ...q.lamps[0], x: 1.4, y: 2.38, z: N + 0.3, dir: undefined, i: 1, k: 0.22, on: 0, r: 0.09, far: 14 }); L.push({ x: 1.4, y: 2.4, z: N + 0.4, i: 1.4, k: 0.2, ghost: true });
   const line = (x0, z0, x1, z1) => { const [dx, dz] = [x1 - x0, z1 - z0]; const l = Math.hypot(dx, dz); const [a, b] = [-dz / l * 0.025, dx / l * 0.025]; m.quad('white', [x0 - a, 0.004, z0 - b], [x1 - a, 0.004, z1 - b], [x1 + a, 0.004, z1 + b], [x0 + a, 0.004, z0 + b], { sh: 0.5 }); }; for (const s of [-1, 1]) line(s * 6, -1.2, s * 6, N + 1.2); for (const z of [-1.2, N + 1.2]) line(-6, z, 6, z); line(-6, N / 2, 6, N / 2);
   for (let i = 0; i < 24; i++) { const [a, b] = [i / 24 * TAU, (i + 1) / 24 * TAU]; line(Math.cos(a) * 1.8, N / 2 + Math.sin(a) * 1.8, Math.cos(b) * 1.8, N / 2 + Math.sin(b) * 1.8); }
   hoopAt(m, spot(0, 0, N + 0.02)); hoopAt(m, spot(0, 0, -0.02, PI)); for (let i = 0; i < 5; i++) wallBars(m, spot(W, 0, -7 - i, -PI / 2)); for (let i = 0; i < 4; i++) matAt(m, spot(-W + 1.15, 0.02 + i * 0.21, -5.2 + i * 0.04, 0.02 * Math.sin(i * 4)), 1.7, 0.21, 2.8, { sh: 0.55, seed: 1 + i % 2, up: i === 3 }); S.walls.push(box(-W, -W + 2.05, -3.7, -6.7)); shadow(dim, -W + 1.15, -5.2, 2.2, 3.4); extinguisherAt(m, spot(-W, 0, N + 1.2, PI / 2)); speakerAt(m, spot(W, 3.0, -3, -PI / 2));
-  // Three rows of four, and one of them's got a number. It's hers.
-  const c0 = seed % 4; const r0 = 1 + seed % 2; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { feet(m, under(-1.65 + i * 1.1, mid + 1.3 - j * 1.3), i === c0 && j === r0 ? String(num) : '', { sh: 1.7 }); } S.mine = { x: -1.65 + c0 * 1.1, z: mid + 1.3 - r0 * 1.3 };
-  done(G, S, m, L, dim, 0.7); const q = lock(G, { x: PW / 2 + 0.26, z: N }); S.lock = q; S.items.push(...q.items); S.lights.push(...q.lamps, { x: 0, y: H - 0.9, z: mid, i: 6.5, k: 0.085, far: 40, hood: -0.1, soft: 0.8, air: 1.3 }); S.env = { amb: 0.02, fogK: 0.028, fogC: 0.01, fogS: 0.018, snow: 0 }; S.sound = 'floor'; S.lampAt = { y: H - 0.5, z: mid }; return S;
+  done(G, S, m, L, dim, 0.7); S.lights.push({ x: 0, y: H - 0.9, z: mid, i: 6.5, k: 0.085, far: 40, hood: -0.1, soft: 0.8, air: 1.3 }); S.env = { amb: 0.02, fogK: 0.028, fogC: 0.01, fogS: 0.018, snow: 0 }; S.sound = 'floor'; return S;
 }

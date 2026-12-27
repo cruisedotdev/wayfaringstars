@@ -25,10 +25,9 @@ import { corridor, dormHall, schoolHall, plainHall, flight, room, works, field }
 import { hub, front, sect, well, brick, card, gym, nook, line, smoke } from './drill_odd.js';
 import { dicer } from './drill_kit.js';
 
-// Cut together from old records and from doors that somebody recorded (README): Sousa's band and a set of bells playing the song that shops play when they're closing, a lot of shoes on some stairs, and three doors.
+// Cut together from old records and from doors that somebody recorded (README): Sousa's band playing the song that shops play when they're closing, and three doors.
 snd.add({
-  drilltune: { file: 'drill18', v: 0.9, takes: [[0.1, 46.8]], loop: [0.2, 46.8] }, drillbells: { file: 'drill18', v: 0.9, takes: [[47.02, 75.02]], loop: [47.12, 121.94] },
-  drillfeet: { file: 'drill18', v: 0.9, takes: [[122.16, 12.2]], loop: [122.26, 134.26] }, drillslam: { file: 'drill18', v: 0.95, takes: [[134.48, 3.4], [138.0, 2.5], [140.62, 2.7]] },
+  drilltune: { file: 'drill18', v: 0.9, takes: [[0.1, 46.8]], loop: [0.2, 46.8] }, drillslam: { file: 'drill18', v: 0.95, takes: [[134.48, 3.4], [138.0, 2.5], [140.62, 2.7]] },
 });
 const flip = (e) => (e === 'left' ? 'right' : 'left'); const WAYS = ['left', 'out', 'right']; const to = (S, next = {}) => Object.assign(S, { next });
 
@@ -61,7 +60,7 @@ function places(R) {
   add('well', (E) => { const S = to(well(E.G, { s: R.side, seed: s }), { out: 'well', door: 'brick' }); S.fresh = () => { const n = E.d.wells = (E.d.wells || 0) + 1; const k = n - R.floors; S.yes = k >= 0 && k % 2 === 0; S.paid = false; S.set(n, S.yes); if (S.next) S.next.door = S.yes ? 'works' : 'brick'; }; return S; });
   add('brick', (E) => to(brick(E.G))); add('works', (E) => to(works(E.G, { x: R.x[2], seed: s, dark: true }), { out: 'smoke' })); add('smoke', (E) => to(smoke(E.G, { flip: R.flip, bad: R.smoke, seed: s }), { out: 'on3' })); hall('on3', { ...raw, len: 15, mouth: 'pair', end: 'pair' }, 27, { out: 'bend2' });
   hall('bend2', { ...paint, len: 8, mouth: 'pair', end: R.bends[5] }, 29, { [R.bends[5]]: 'stub2' }); add('stub2', (E) => Object.assign(to(card(E.G, { seed: s })), { behind: 'hub2' }));
-  four(2, paint, { poster: true }); hall('ok2', { ...paint, len: 16, end: 'pair' }, 31, { out: 'food' }); add('food', (E) => to(room(E.G, { kind: 'food', x: R.x[1], seed: s + 3, dark: true }), { out: 'gym' })); add('gym', (E) => to(gym(E.G, { num: R.where.num, seed: s }), { out: 'low1' }));
+  four(2, paint, { poster: true }); hall('ok2', { ...paint, len: 16, end: 'pair' }, 31, { out: 'food' }); add('food', (E) => to(room(E.G, { kind: 'food', x: R.x[1], seed: s + 3, dark: true }), { out: 'gym' })); add('gym', (E) => to(gym(E.G), { out: 'low1' }));
   // The low corridors. She has to run in there.
   hall('low1', { ...low, len: 19, mouth: 'pair' }, 33, { out: 'hub3' }); four(3, low); hall('ok3', { ...low, len: 18, end: 'pair' }, 35, { out: 'low2' }); hall('low2', { ...low, len: 8, mouth: 'pair' }, 36, { out: 'hub4' });
   // It's the last one, and then it's the last one again.
@@ -94,10 +93,10 @@ const ODD = /^(stub1|hub1|front2|hub2)$/;
 const SHOUT = [['byerley', 'faster'], ['darley', 'go'], ['byerley', 'late'], ['godolphin', 'back'], ['byerley', 'run'], ['darley', 'left'], ['godolphin', 'stop'], ['darley', 'faster'], ['byerley', 'now'], ['godolphin', 'turn'], ['darley', 'right'], ['byerley', 'wrong']]; const EARLY = 3;
 const ANGRY = [['darley', 'We waited and waited!'], ['byerley', 'I counted you. I counted you and you weren’t there.'], ['godolphin', 'Nobody’s coming back in for you.'], ['darley', 'You said you’d come!']];
 const TELL = [[60, 'The roll call ends in one minute.'], [30, 'Thirty seconds.'], [10, 'Ten seconds.']];
-const HINT = 'Where’s the green sign? There’s always a green sign.'; const RED = 'The light’s red. I’m supposed to stand on my number.'; const [GOAL, MINE, BED] = ['Go to the assembly point before the roll call ends.', 'Find your number and stand on it.', 'Go back to bed.'];
+const HINT = 'Where’s the green sign? There’s always a green sign.'; const [GOAL, MINE] = ['Go to the assembly point before the roll call ends.', 'Find your number and stand on it.'];
 
 export function drillWidget(io, spec) {
-  const R = route(spec.seed || 1); const soft = gentle(); const r = dicer((spec.seed || 1) * 7 + 3); const segs = places(R); let A = null; let T = null; let bell = null; let tune = null; let bells = null; let feet = null; let [v, p, bank, tick, on, still, told, shout, angry] = [0, 0, FIRST, 0, 0, 0, 0, 7, 0]; const seen = new Set(); const said = new Set(); const first = {}; let quick = 0; let last = null; let here = null; let from = null; let phase = 'on'; let since = 0; let gymT = -1; let stood = 0; const queue = []; const dims = []; let ends = false; let rest = -20; let clock = 0; let heard = 0; let shouted = null; let scold = -60;
+  const R = route(spec.seed || 1); const soft = gentle(); const r = dicer((spec.seed || 1) * 7 + 3); const segs = places(R); let A = null; let T = null; let bell = null; let tune = null; let [v, p, bank, tick, on, still, told, shout, angry] = [0, 0, FIRST, 0, 0, 0, 0, 7, 0]; const seen = new Set(); const said = new Set(); const first = {}; let quick = 0; let last = null; let here = null; let from = null; let phase = 'on'; let since = 0; let stood = 0; const queue = []; const dims = []; let ends = false; let rest = -20; let clock = 0; let heard = 0; let shouted = null; let scold = -60;
   const say = (who, text, order, o) => A.say(who, text, { order: soft ? null : order, ...o }); const order = (who, k, o) => say(who, who === 'byerley' || k === 'turn' ? SPOKEN[k] : SPOKEN[k].replace('.', who === 'darley' ? '!' : '.'), k, o);
   // One thing at a time. may: has it been quiet for long enough? did: something's happening, and it takes this long.
   const may = (gap = GAP(p)) => clock - rest >= gap; const did = (secs = 3) => { rest = Math.max(rest, clock + secs); }; const reads = (t) => Math.max(1.5, t.length * 0.068);
@@ -106,7 +105,7 @@ export function drillWidget(io, spec) {
   const slam = (E, D, a) => { if (!D) return; const secs = soft ? 2.4 : 0.32; const pan = panOf(bearing(E.cam, a.x, a.z)) * 0.5; if (!E.shut(D, { secs, v: soft ? 0.3 : 1, ends: soft ? 'firedoor' : 'drillslam', pan, rate: 0.94 + 0.1 * r() })) return; D.shutFor = true; if (!soft && !E.calm) queue.push([secs, () => E.V.body.kick({ y: -0.12, f: 0.35, pitch: 0.12, roll: 0.08 })]); };
   // The lamps in a place go out, all of them, whatever they were. It's put right again if she ever comes back into it.
   const dim = (S, k) => { S.lit0 ||= { items: S.items.map((it) => [it, it.tint]), lights: S.lights.map((l) => [l, l.i]) }; for (const [it, t0] of S.lit0.items) { it.tint = k === 1 ? t0 : (t0 || [1, 1, 1]).map((c) => c * k); if (it.hand) it.hand.tint = it.tint; } for (const [l, i] of S.lit0.lights) l.i = i * (k === 1 ? 1 : k * 0.6); S.dimmed = k; };
-  const quiet = (secs) => { for (const s of [bell, tune, bells, feet]) s?.stop(secs); bell = tune = bells = feet = null; }; const finish = (E, res) => { if (ends) return; ends = true; quiet(0.6); T.clear(); A.stop(); E.end({ quick, of: R.of, ...res }); };
+  const quiet = (secs) => { for (const s of [bell, tune]) s?.stop(secs); bell = tune = null; }; const finish = (E, res) => { if (ends) return; ends = true; quiet(0.6); T.clear(); A.stop(); E.end({ quick, of: R.of, ...res }); };
   const find = (E, key, text) => { if (said.has(`find ${key}`)) return; said.add(`find ${key}`); recall.find('drill', key); if (text) speak(E, null, text); };
 
   // The roll call's over, and she isn't there. Every door in the place shuts, and the next thing that she sees is where she should've been.
@@ -136,13 +135,6 @@ export function drillWidget(io, spec) {
       if (dist(E.cam, x, z) < 1.9 && Math.abs(bearing(E.cam, x, z)) < 0.8) E.offer('LOOK BEHIND IT', () => { E.offer(null); snd.play('flat', { v: 0.6 }); find(E, 'flat', null); did(5); E.S.say('It’s cardboard. There’s a wooden brace on the back of it, and somebody’s written “2-B, fair” over that.', { ms: 5200 }); }); else E.offer(null);
     },
     hub2(E, S) { const { cam } = E; const z = -S.R - 0.16; if (cam.z < z - 0.3 && dist(cam, 0, z) < 1.9 && Math.abs(bearing(cam, 0, z)) < 0.5) { S.read = (S.read || 0) + dt1; if (S.read > 0.5) find(E, 'rules', RUNS); } },
-    // The one place where it's really quiet. It looks a lot like the end of it. She stands on her number, the song stops, and she's allowed to go. She doesn't have to wait for anything.
-    gym(E, S, dt) {
-      const near = dist(E.cam, S.mine.x, S.mine.z) < 0.4; if (gymT < 0) { on = near ? on + dt : 0; if (on > 0.5) { gymT = 0; bells?.stop(0.04); bells = null; } else if (S.ports.out.door.tried && !near) E.W.say(RED); return; } const was = gymT; gymT += dt; const at = (t) => was < t && gymT >= t;
-      if (at(1.2)) { did(3); say('byerley', 'That’s everybody.', null, { ms: 3200 }); S.lock.set(true); S.ports.out.door.locked = false; snd.play('clunk', { v: 0.4 }); T.set(BED); }
-      // If she stays, there's somebody in the building after all.
-      if (at(15)) { feet = snd.loop('drillfeet', { v: 0.12, far: 500 }); E.W.say('Somebody’s running.'); } if (at(20)) { feet?.stop(1.5); feet = null; }
-    },
     // She stands on it, and it all stops.
     field(E, S, dt) {
       const near = dist(E.cam, S.mine.x, S.mine.z) < 0.36; on = near ? on + dt : 0; if (phase === 'on' && on > 0.5) { phase = 'there'; stood = 0; quiet(0.03); A.stop(); E.offer(null); T.clear(); E.W.drop(); E.mood.lamp = 1; } if (phase !== 'there') return; const was = stood; stood += dt; const at = (t) => was < t && stood >= t;
@@ -156,19 +148,19 @@ export function drillWidget(io, spec) {
     all: [...Object.keys(segs).filter((k) => k !== 'dorm' && k !== 'lost'), 'sect', 'sect', 'well', 'well', 'well', 'hub1', 'hub2', 'hub3', 'hub4', 'brick', 'blank', 'blank'],
     begin(E) {
       A = pa(E); T = goal(E); T.set(GOAL); snd.ready('firebell', 'firedoor', 'drilltune', 'clunk', 'wallswitch', 'orders'); E.V.onEnd(() => quiet(0.2));
-      if (window.WFS?.test) window.WFS.drill = { R, AT, first, ids: Object.keys(segs), get stood() { return stood; }, get quick() { return quick; }, get bank() { return bank; }, set bank(b) { bank = b; }, get p() { return p; }, get phase() { return phase; }, get on() { return on; }, get gymT() { return gymT; } };
+      if (window.WFS?.test) window.WFS.drill = { R, AT, first, ids: Object.keys(segs), get stood() { return stood; }, get quick() { return quick; }, get bank() { return bank; }, set bank(b) { bank = b; }, get p() { return p; }, get phase() { return phase; }, get on() { return on; } };
     },
     step(E, dt) {
       const { cur, cam, W } = E; const id = cur.id; dt1 = dt; clock += dt; A.step(dt); T.step(dt); for (let i = queue.length - 1; i >= 0; i--) { queue[i][0] -= dt; if (queue[i][0] <= 0) queue.splice(i, 1)[0][1](); }
       // A place that's gone dark behind her is all right again when it comes up somewhere else.
-      if (cur !== here) { arrive(E, from, id); here = cur; from = id; told = 0; on = 0; } told += dt; if (phase === 'on') for (const S of [cur, ...Object.keys(cur.links).filter((q) => q !== (cur.came || 'in')).map((q) => cur.links[q].seg)]) if (S.dimmed < 1) dim(S, 1); for (let i = dims.length - 1; i >= 0; i--) { const q = dims[i]; q.t -= dt; if (q.t <= 0) { dims.splice(i, 1); if (q.S !== E.cur) dim(q.S, 0.12); } }
+      if (cur !== here) { arrive(E, from, id); here = cur; from = id; told = 0; on = 0; } told += dt; if (phase === 'on') for (const S of [cur, ...Object.keys(cur.links).filter((q) => q !== (cur.came || 'in')).map((q) => cur.links[q].seg)]) if (S.dimmed < 1) dim(S, Math.min(1, S.dimmed + dt * 1.2)); for (let i = dims.length - 1; i >= 0; i--) { const q = dims[i]; q.t -= dt; if (q.t <= 0) { dims.splice(i, 1); if (q.S !== E.cur) dim(q.S, 0.12); } }
       if (phase === 'over' || phase === 'lost') { late(E, dt); return; }
       // The time. With the gentler horror it doesn't run out, and after a long while she's allowed to go to bed.
-      if (phase === 'on') { bank -= dt * (id === 'gym' && gymT >= 0 ? 0 : bank < 12 ? 0.6 : 1); if (soft) bank = Math.max(bank, 12); else if (bank <= 0) { lose(E); return; } if (soft && E.t > 840 && !said.has('enough')) { said.add('enough'); say('byerley', 'That’s enough. Go back to bed, greenhorn.', null, { ms: 8000 }); E.offer('GO BACK TO BED', () => finish(E, { how: 'enough', stood: false })); } }
+      if (phase === 'on') { bank -= dt * (bank < 12 ? 0.6 : 1); if (soft) bank = Math.max(bank, 12); else if (bank <= 0) { lose(E); return; } if (soft && E.t > 840 && !said.has('enough')) { said.add('enough'); say('byerley', 'That’s enough. Go back to bed, greenhorn.', null, { ms: 8000 }); E.offer('GO BACK TO BED', () => finish(E, { how: 'enough', stood: false })); } }
       const low = AT[id][0] >= 0.86; const goalP = AT[id][0] + (cur.sect ? (cur.n - 1) * 0.026 : 0) + (cur.well ? Math.min(cur.n, 7) * 0.012 : 0); if (goalP > p) p = Math.min(goalP, p + dt * 0.05);
-      // The bell, and the song. The song starts when there's been nothing else for a while, and she says what it is when it can be heard. In the gym there's a different record on, and it's hardly worn at all.
+      // The bell, and the song. The song starts when there's been nothing else for a while, and she says what it is when it can be heard.
       if (phase === 'on') {
-        if (!bell && p < 0.7) bell = snd.loop('firebell', { v: 0 }); if (bell && p >= 0.7) { bell.stop(1.5); bell = null; } if (!tune && p > 0.06 && id !== 'gym' && (may() || p > 0.15)) { tune = snd.worn('drilltune', { v: 0, wear: WEAR(p), rate: RATE(p) }); if (!low && !said.has('tune')) { heard = clock; did(9); } } if (tune && id === 'gym') { tune.stop(1.2); tune = null; bells = snd.worn('drillbells', { v: 0.34, wear: 0.16, rate: 0.93 }); }
+        if (!bell && p < 0.7) bell = snd.loop('firebell', { v: 0 }); if (bell && p >= 0.7) { bell.stop(1.5); bell = null; } if (!tune && p > 0.06 && (may() || p > 0.15)) { tune = snd.worn('drilltune', { v: 0, wear: WEAR(p), rate: RATE(p) }); if (!low && !said.has('tune')) { heard = clock; did(9); } }
         if (heard && clock - heard > 6 && !said.has('tune')) { said.add('tune'); if (p < 0.15) speak(E, null, TUNED); }
         v += (BELL(p) * (soft ? 0.55 : 1) - v) * Math.min(1, dt * 1.6); tick -= dt; if (tick <= 0) { tick = 0.3; bell?.set({ v }); tune?.set({ v: TUNE(p) * (soft ? 0.5 : 1) * (heard ? clamp((clock - heard) / 7, 0, 1) : 1), wear: WEAR(p), rate: RATE(p) }); }
       }
@@ -180,13 +172,13 @@ export function drillWidget(io, spec) {
       if (cur.behind && !cur.turned) { if (cam.z < -2.3 && E.unseen('in', 1.2)) { cur.turned = true; did(1); E.swap(cur, 'in', cur.behind); } else if (told > 14 && !said.has(`turn ${id}`) && Math.cos(cam.yaw) > 0) { said.add(`turn ${id}`); did(); order('byerley', 'turn'); } }
       if (phase !== 'on') return;
       // It's the last part of it. The doors slam behind her, the lamps go out back there, and they get louder until they're all shouting at once.
-      if (['low1', 'low2', 'ok5', 'field'].includes(id) && !cur.shut && cam.z < (id === 'field' ? -1.7 : -2.3)) { cur.shut = true; slam(E, cur.ports.in.door, cur.ports.in); if (id === 'low1') { E.S.say(soft ? 'The door shuts behind you.' : 'The door slams behind you.', { ms: 2200 }); queue.push([2.6, () => { say('byerley', 'No, it isn’t. Run.', 'run', { ms: 2800 }); T.set(GOAL); }]); } }
+      if (['low1', 'low2', 'ok5', 'field'].includes(id) && !cur.shut && cam.z < (id === 'field' ? -1.7 : -2.3)) { cur.shut = true; slam(E, cur.ports.in.door, cur.ports.in); if (id === 'low1') { E.S.say(soft ? 'The door shuts behind you.' : 'The door slams behind you.', { ms: 2200 }); queue.push([2.6, () => { order('byerley', 'run', { ms: 2800 }); }]); } }
       if (low && id !== 'field') { shout -= dt; if (shout <= 0) { const k = clamp(1.15 - bank / 80, 0, 1); shout = (8 - 6.8 * k) * (soft ? 2 : 0.8 + 0.4 * r()); const o = { over: k > 0.42, pan: r() * 1.4 - 0.7 }; if (angry < ANGRY.length && k > 0.2 && r() < 0.35) { const [w, l] = ANGRY[angry++]; say(w, l, null, { ...o, ms: 2600 }); } else { const l = SHOUT.filter((x, i) => x !== shouted && (o.over || i < EARLY)); const [w, q] = shouted = l[Math.floor(r() * l.length)]; order(w, q, { ...o, v: 0.55 + 0.4 * k, rate: 0.94 + 0.12 * r() }); } } }
       if (low && !soft) for (const [t, l] of TELL) if (bank < t && bank > t - 4 && !said.has(l) && (id !== 'field' || t < 30)) { said.add(l); say('byerley', l, null, { over: true, ms: 2600 }); }
       // She's too slow. Somebody says so, once a minute at most, and then it gets darker and darker in there. Nobody says anything from the tanks to the door that isn't one (HUSH).
-      if (bank < 16 && !low && gymT < 0 && !(p > HUSH[0] && p < HUSH[1]) && clock - scold > 60 && may()) { scold = clock; did(); order('byerley', 'late'); } E.mood.lamp = bank < 11 && !soft && (low || gymT < 0) ? 0.4 + 0.6 * bank / 11 : 1;
+      if (bank < 16 && !low && !(p > HUSH[0] && p < HUSH[1]) && clock - scold > 60 && may()) { scold = clock; did(); order('byerley', 'late'); } E.mood.lamp = bank < 11 && !soft ? 0.4 + 0.6 * bank / 11 : 1;
       // If she's been standing around, she says something to herself.
-      if (on > 0 || gymT >= 0) still = 0; else if (last && Math.hypot(cam.x - last[0], cam.z - last[1]) < 0.02) still += dt; else still = Math.max(0, still - dt * 4); last = [cam.x, cam.z]; if (still > 20) { still = -20; did(); W.say(id === 'gym' ? RED : HINT); }
+      if (on > 0) still = 0; else if (last && Math.hypot(cam.x - last[0], cam.z - last[1]) < 0.02) still += dt; else still = Math.max(0, still - dt * 4); last = [cam.x, cam.z]; if (still > 20) { still = -20; did(); W.say(HINT); }
     },
   });
   function sees(cam, S) { return !!S && dist(cam, S.x, S.z) < 3.8 && Math.abs(bearing(cam, S.x, S.z)) < 0.5; }
@@ -196,7 +188,7 @@ export function drillWidget(io, spec) {
     const { cur } = E; const more = AT[id]?.[1] || 0; if (cur.sect || cur.well ? !cur.paid : !seen.has(id)) { bank = Math.max(bank, Math.min(bank + more, MOST)); cur.paid = true; if (ODD.test(id)) did(2); } T.got(); const again = seen.has(id); seen.add(id); cur.shut = false;
     const at = was === 'school' ? 0 : /^hub/.test(was || '') ? +was[3] : null; if (at != null && first[at] == null && id !== 'stub1' && id !== 'stub2') { first[at] = id === 'q0' || /^ok/.test(id); if (first[at]) quick += 1; }
     if (again && /^hub/.test(id) && was?.startsWith('back') && may()) speak(E, null, 'I was just here.');
-    if (id === 'field' || (id === 'gym' && gymT < 0)) T.set(MINE); if (id === 'low1' && !again) { bank = clamp(bank, 12, 30) + LAST; shout = 9; if (!tune) tune = snd.worn('drilltune', { v: 0.2, wear: 0.84, rate: 0.76 }); heard = 0; } if (id === 'field') bank = Math.max(bank, soft ? 60 : 28);
+    if (id === 'field') T.set(MINE); if (id === 'low1' && !again) { bank = clamp(bank, 12, 30) + LAST; shout = 9; if (!tune) tune = snd.worn('drilltune', { v: 0.2, wear: 0.84, rate: 0.76 }); heard = 0; } if (id === 'field') bank = Math.max(bank, soft ? 60 : 28);
     // Behind her it goes dark, one piece after the other.
     if (AT[id][0] >= 0.86 && was && !/^(back|hub)/.test(id)) { const S = cur.links[cur.came || 'in']?.seg; if (S) dims.push({ S, t: 0.7 }); }
   }
@@ -245,8 +237,8 @@ export function drillText(io, spec) {
     const s21 = hubs(1, ['There are three corridors behind you again.', said('hub2')], () => s22(), 0.75); const s22 = go(['There’s a poster on the wall behind you, and you’re already past it.'], () => s23(), 0.77, 'GO ON', look('rules', 'GO BACK AND READ IT', [['khan', RUNS]], () => s23()));
     const s23 = () => show(['It’s an empty corridor.', said('ok2')], [['KEEP GOING', s24], ['SIT DOWN', cost(2, () => show(['You sit down on the floor. When you look up again, the song’s got to the end and started from the beginning.'], [['KEEP GOING', s24]]))]], { at: 0.78 });
     const s24 = go(['It’s the canteen, with the lamps out. All of the chairs are on the tables but one.', said('food')], () => s25(), 0.79);
-    const s25 = () => { quiet(); const b = snd.worn('drillbells', { v: 0.2, wear: 0.16, rate: 0.93 }); show([`It’s the gym. There’s one lamp on, and under it there are feet painted on the floor, in rows. One pair’s got a ${R.where.num} in front of it, and that’s yours.`, 'The song’s still playing, but somebody’s playing it on bells now, and it’s quiet.'], [['STAND ON IT', () => { b.stop(0.04); show(['The bells stop in the middle of a note, and the light over the door goes green.', ['byerley', 'That’s everybody.']], [['GO BACK TO BED', () => { late = Math.max(0, late - 3); s26(); }]], { goalIs: BED }); }]], { goalIs: MINE, at: 0.83 }); };
-    const s26 = () => show([soft ? 'The doors shut behind you.' : 'The doors slam behind you.', ['byerley', 'No, it isn’t. Run.'], 'You’re in a low corridor with pipes on the ceiling. The song’s back, and it’s much too loud and much too slow.'], [['RUN', () => s27()], ['GO BACK', cost(2, () => show(['The doors are locked, and the lamp over them goes out while you’re pulling at them.'], [['RUN', () => s27()]]))]], { at: 0.87 });
+    const s25 = go(['It’s the gym. There’s one lamp on, in the middle of it, and there’s nobody there. Your steps come back from the other wall.'], () => { late = Math.max(0, late - 3); s26(); }, 0.83);
+    const s26 = () => show([soft ? 'The doors shut behind you.' : 'The doors slam behind you.', ['byerley', SPOKEN.run], 'You’re in a low corridor with pipes on the ceiling. The song’s much too loud in here, and it’s much too slow.'], [['RUN', () => s27()], ['GO BACK', cost(2, () => show(['The doors are locked, and the lamp over them goes out while you’re pulling at them.'], [['RUN', () => s27()]]))]], { at: 0.87 });
     const s27 = hubs(2, [['darley', 'We waited and waited!'], said('hub3')], () => s28(), 0.89);
     const s28 = () => show(['The lamps are going out behind you, one after the other.', ['byerley', 'I counted you. I counted you and you weren’t there.'], ...(soft ? [] : [['byerley', TELL[late > 4 ? 2 : 1][1]]])], [['RUN', () => s29()]], { at: 0.91 }); const s29 = hubs(3, [['darley', SPOKEN.left], ['byerley', SPOKEN.faster], ['godolphin', 'Nobody’s coming back in for you.']], () => s30(), 0.94);
     const s30 = () => show(['There’s only one corridor left, and it’s a long one.', ['byerley', SPOKEN.run], ['darley', 'You said you’d come!'], ['godolphin', SPOKEN.stop]], [['RUN', () => s31()], ['STOP', cost(3, () => show(['You stop. None of them say anything, and the song’s so slow now that you can’t tell what it is any more.'], [['RUN', () => s31()]]))]], { at: 0.96 });

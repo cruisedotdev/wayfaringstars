@@ -4,8 +4,8 @@
 //                              how: 'stem' hangs from a ceiling that's `drop` meters over the middle of it, and 'wall' is flat on one
 //   pair(G, port, at)        two steel doors with a bar on each. They're one item, for maze.js
 //   gong(m, P)               a bell on a wall            plan(m, P), rules(m, P)            there's one of each, and they're for finding
-//   spare(G, L, o)           the lamps that come on when the others are out     lock(G, o)     the light over a door that says whether it'll open
-//   feet(m, P, num)          a place to stand. under(x, z) is a P that's lying on the floor          cardboard(G)          a door that somebody's painted for the fair
+//   spare(G, L, o)           the lamps that come on when the others are out
+//   feet(m, P)               a pair of them, painted. under(x, z) is a P that's lying on the floor          cardboard(G)          a door that somebody's painted for the fair
 //   plane(m, mat, P, u, v, n, o)     a floor that's cut up for the light, with its picture put wherever uv says
 import { textures, mesh } from '../places.js';
 import { mat4 } from '../gl.js';
@@ -84,13 +84,6 @@ export function pair(G, port, at, tint = [1, 1, 1]) {
   const one = half(G); const it = { ...one, tint, leaf: port, hand: { ...one, tint } }; const w = (s, o) => { const q = join(at, { x: s * -0.925, z: -0.03, ry: s > 0 ? o * 1.5 : PI - o * 1.5 }); return mat4.at(q.x, at.y || 0, q.z, q.ry); };
   it.where = (o) => w(1, o); it.place = (o) => { it.m = w(1, o); it.hand.m = w(-1, o); }; it.place(0); return it;
 }
-// The box over a door that's got a lock in it. It's red until everybody who has to stand still has stood still.
-export function lock(G, { x = 0, y = PH + 0.17, z, ry = 0 }) {
-  const m = make(); const P = spot(x, y, z, ry); block(m, 'enamel', P, 0.3, 0.13, 0.07, { c: 0.035, r: 0.008, sh: 0.55, skip: 'n' }); for (const s of [-1, 1]) turned(m, 'iron', (a, b, c) => P(s * 0.07 + a, b, c), [[0.066, 0.05], [0.082, 0.05], [0.084, 0.043], [0.074, 0.042]], { axis: 'z', seg: 16, sh: 1.8 });
-  const eye = (s, tint) => { const q = mesh(); turned(q, 'glow', (a, b, c) => P(s * 0.07 + a, b, c), [[0.073, 0.042], [0.083, 0.03], [0.088, 0.001]], { axis: 'z', seg: 14 }); return G.mesh(q, { tint, gain: 0.8 }); }; const box = G.mesh(bake(m, EVEN())); const [r, g] = [eye(-1, RED), eye(1, GREEN)];
-  const q = join({ x, z, ry }, { x: 0, z: 0.22, ry: 0 }); const lamp = { x: q.x, y, z: q.z, i: 0.42, k: 1.1, c: RED, on: 1, far: 11, pri: 2, cast: false }; const S = { items: [box, r, g], lamps: [lamp], open: false, set(on) { S.open = on; r.on = r.was0 = !on; g.on = g.was0 = on; r.gain = on ? 0.05 : 0.8; lamp.c = on ? GREEN : RED; } }; S.set(false); return S;
-}
-
 // ───────────────────────── what's on the walls ─────────────────────────
 // A bell with a hammer beside it, and the pipe that its wire comes down in. H: how far it is to the ceiling from the middle of it.
 export function gong(m, P, H = 0.5) {
@@ -150,12 +143,12 @@ export function paints(num) {
   // Her number.
   const c = draw(128, 64, (g) => { g.fillStyle = '#fff'; g.font = 'bold 74px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, 64, 35); }); Object.assign(textures('dk-num'), { canvas: c, data: undefined, mode: 0, gain: 1, once: true, own: true }); mesh().scale['dk-num'] = 1;
 }
-// The same outlines on a floor indoors, with a number in front of them. They've been walked on. They go on anything that P's flat against: under(x, z) is the floor.
+// The same outlines on a floor indoors. They've been walked on. They go on anything that P's flat against: under(x, z) is the floor.
 export const under = (x, z, ry = 0) => { const q = spot(x, 0, z, ry); return (a, b, c) => q(a, c, -b); };
-export const feet = (m, P, num = '', { sh = 1.15 } = {}) => {
-  const name = pic(`dk-stand-${num}`, 256, 320, (g) => {
-    const r = dicer(31 + String(num).length); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 9; g.lineJoin = 'round'; for (const s of [-1, 1]) { g.beginPath(); SHOE.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](128 + s * 52 + s * -a * 1.35 * 330, 214 + b * 1.35 * 330)); g.closePath(); g.stroke(); }
-    if (num !== '') { g.font = 'bold 96px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, 128, 62); } g.lineWidth = 8; for (const [a, b, c, d] of [[10, 10, 1, 1], [246, 10, -1, 1], [10, 310, 1, -1], [246, 310, -1, -1]]) { g.beginPath(); g.moveTo(a, b + d * 44); g.lineTo(a, b); g.lineTo(a + c * 44, b); g.stroke(); }
+export const feet = (m, P, { sh = 1.15 } = {}) => {
+  const name = pic('dk-stand', 256, 320, (g) => {
+    const r = dicer(31); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 9; g.lineJoin = 'round'; for (const s of [-1, 1]) { g.beginPath(); SHOE.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](128 + s * 52 + s * -a * 1.35 * 330, 214 + b * 1.35 * 330)); g.closePath(); g.stroke(); }
+    g.lineWidth = 8; for (const [a, b, c, d] of [[10, 10, 1, 1], [246, 10, -1, 1], [10, 310, 1, -1], [246, 310, -1, -1]]) { g.beginPath(); g.moveTo(a, b + d * 44); g.lineTo(a, b); g.lineTo(a + c * 44, b); g.stroke(); }
     g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 70; i++) { g.beginPath(); g.ellipse(r() * 256, r() * 320, 1 + r() * 5, 1 + r() * 3, r() * 3, 0, TAU); g.fill(); }
   }); put(m, name, P, 0, 0, 0.004, 0.78, 0.975, sh);
 };
