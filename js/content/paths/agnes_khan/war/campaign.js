@@ -14,7 +14,7 @@
 //   war_box (the thing she said in the van) · war_pills (she let the old woman wait) · war_mother (what
 //   she did about the woman with the knife) · war_boot (the runner who walked on it)
 import { startWar, faith, danger, war } from '../war_mech.js';
-import { refuseProphecy, ABS } from '../mech.js';
+import { refuseProphecy, ABS, BOTH, COUPLE } from '../mech.js';
 
 const S = (ctx) => ctx.game.state;
 const F = (ctx) => ctx.game.state.flags;
@@ -125,6 +125,8 @@ const ZANGE_COMES = { if: { flag: 'zWithKhan' }, then: [
   'zange: You go somewhere. I come?',
   { if: { flag: 'zLearnedNo' }, then: ['player: You do not have to! You know that you may say no.', 'zange: I know. I say yes.'], else: ['player: Yes! Bring your bowl.', 'zange: I have it.'] },
   { if: LOVER('zange'), then: ['She takes the heavy end of the bag, and then she takes your hand, too. She’s so happy to be asked along that she forgets to ask where.'] },
+  { if: BOTH, then: ['zange: Lüft comes also?', 'player: Lüft is staying here.', 'zange: Then she will be sad.'] },
+  { if: COUPLE, then: ['She takes off her hat, and she hangs it on the door, where Lüft’s going to see it.'] },
 ] };
 
 const LEAVE = {
@@ -315,6 +317,7 @@ const TURN = [
       '~ “Khan”',
       '~ “I’m not mad. Where are you”',
       '~ “You’re on TV”',
+      { if: { all: [BOTH, { flag: 'zWithKhan' }] }, then: [{ if: COUPLE, then: ['~ “She left me her hat. She’ll be freezing. Khan, where is she”'], else: ['~ “Is Zange with you? Is she warm enough”'] }] },
       '~ “Your drum’s gone so I guess you planned it. I looked for a note”',
       '~ “I slept till nine and it was horrible”',
       '~ “You don’t have to explain it. You can just come back and be loud”',
@@ -1816,7 +1819,7 @@ const HIDE = pool('hide', [
       'stranger: And what do you do, dear?',
       'player: I work with people!',
       'The bride throws her flowers, and you catch them, because you jump higher than anybody. They all cheer. Somebody asks if there’s a lucky man.',
-      { if: { any: [LOVER('luft'), LOVER('zange')] }, then: ['player: There is a girl.', 'Your voice comes out wrong. One of the aunts gives you her napkin, and she pats your knee, and she doesn’t ask.'] },
+      { if: { any: [LOVER('luft'), LOVER('zange')] }, then: [{ if: BOTH, then: ['player: There are two girls.'], else: ['player: There is a girl.'] }, 'Your voice comes out wrong. One of the aunts gives you her napkin, and she pats your knee, and she doesn’t ask.'] },
       { do: { m: { stress: -15 } } },
       'You leave before it’s light. You tell the driver that this village is to be left out of it, and she puts a small cross next to it on her map. It’s the only cross on there.',
     ],

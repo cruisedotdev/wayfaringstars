@@ -102,9 +102,13 @@ function visitPanel(game, o, done) {
 }
 
 function datePanel(game, o, done) {
+  let who = o.target;
+  const pick = o.partners.length > 1
+    ? h('select', { 'aria-label': 'Who to take out', onchange: (e) => { who = e.target.value; } }, o.partners.map((id) => h('option', { value: id }, game.name(id))))
+    : game.name(who);
   return h('div',
-    h('div.head', h('span.t', 'A DATE'), h('span.dim', `with ${game.name(o.target)}`)),
-    h('div.opt-list', o.places.map((p) => h('button.btn.opt', { type: 'button', disabled: !p.afford || null, onclick: () => done({ action: 'date', target: o.target, place: p.id }) },
+    h('div.head', h('span.t', 'A DATE'), h('span.dim', 'with ', pick)),
+    h('div.opt-list', o.places.map((p) => h('button.btn.opt', { type: 'button', disabled: !p.afford || null, onclick: () => done({ action: 'date', target: who, place: p.id }) },
       h('span.o1', p.name, p.loud ? h('span.down', ' · loud') : null),
       h('span.oR', p.price ? fmtMoney(p.price) : 'free'),
       h('span.o2', p.desc || '')))));

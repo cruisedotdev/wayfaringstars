@@ -499,5 +499,8 @@ export const gainScale = (game, k) => (k === 'gDarley' && game.state.flags.proph
 
 // ───────────────────────── home, and who's around ─────────────────────────
 export const together = (game, id) => (game.bond(id).rstage ?? 0) >= 3;
+// She's with both of them, and those two are together as well (love.js).
+export const BOTH = { all: [{ rstage: 'luft', gte: 3 }, { rstage: 'zange', gte: 3 }] };
+export const COUPLE = { all: [BOTH, { flag: 'lzTogether' }, { notFlag: 'lzBroken' }] };
 export function partnerOf(game) { return ['luft', 'zange'].find((id) => together(game, id)) || null; }
 export const rentShare = (game) => (['church', 'steppe'].includes(game.state.flags.kHome) || game.state.flags.expelled ? 0 : 1);

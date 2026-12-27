@@ -26,6 +26,9 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 08-2003-09-the-attack | E·SEP 2003 | Early September 2003, and you never turned Zange. Lüft runs at Nakayama this turn. | oath flora #33, Heresy 1 |
 | 09-2003-zange-turned | E·AUG 2003 | Zange’s with you now. She does what you tell her, and she doesn’t know yet that no is a word. | oath caviar #21, Heresy 1 |
 | 10-2004-luft-romance | E·FEB 2004 | Lüft likes you and can’t stand you (bond 78, rivalry 48). Spend time with her until you can tell her. | oath luft #54, Heresy 9 |
+| 11-2004-both-of-them | E·OCT 2004 | You’re with Lüft and Zange. The scenes, evenings, dates and mail for all three of you. In a turn or two you’ll see Lüft and Zange holding hands, and you can push them together or keep them apart. | oath caviar #16, Heresy 2 |
+| 11-2004-luft-confesses | E·OCT 2004 | You’re with Zange, and Lüft’s at the door. Talk your way into both (Charisma), or stay with Zange. | oath caviar #16, Heresy 2 |
+| 11-2004-zange-confesses | E·OCT 2004 | You’re with Lüft, and Zange’s got something to say about it. Talk your way into both (Charisma), or stay with Lüft. | oath caviar #16, Heresy 2 |
 | 11-2004-zange-romance | E·OCT 2004 | Dormitory D, Early October 2004. Zange has learned to say no. (Hands and kisses.) | oath caviar #16, Heresy 2 |
 | 12-2004-the-stairs | E·MAY 2004 | Early May 2004. Zange tells you that she’s the one who pushed Lüft down the stairs. Tell Lüft, or hide it. | oath caviar #10, Heresy 2 |
 | 13-2004-first-break | E·APR 2004 | Your oath is Lüft, and she’s about to break for the first time. Push her. | oath luft #78, Heresy 6 |

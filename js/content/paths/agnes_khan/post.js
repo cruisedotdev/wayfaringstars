@@ -13,7 +13,7 @@
 //
 // Flags set here: kHome · post_five ('soft' | 'loud') · post_wrote (letters sent from the steppe) ·
 // post_reply · post_kept (she put something by for after December) · post_next (she said what she'd do).
-import { after, before, between, addDrive, addStrain, oathOf, partnerOf } from './mech.js';
+import { after, before, between, addDrive, addStrain, oathOf, partnerOf, BOTH } from './mech.js';
 
 const PROG = { phase: 'program' };
 const POST = { all: [{ phase: 'post' }, { calYear: 2005 }] };
@@ -198,7 +198,7 @@ const HAIL = [
           }),
         ] },
       ], else: [{ if: LOVER, then: [
-        (ctx) => `player: And I shall stay for ${lover(ctx)}! Because I want to!`,
+        { if: BOTH, then: ['player: And I shall stay for Lüft and Zange! Because I want to!'], else: [(ctx) => `player: And I shall stay for ${lover(ctx)}! Because I want to!`] },
         'You’ve said it before you thought about it. It’s the first thing that you’ve said into a microphone in your life that wasn’t for the goddesses. You feel dizzy.',
       ], else: [
         'player: There is somebody here who needs me! I don’t know who she is yet!',
@@ -242,7 +242,7 @@ const HAIL = [
       'player: She made this. And this. She taught me to read. She’s eighty, or she’s eighty-three, she doesn’t know. I’m going home.',
       'You can’t think of the rest of it. You step down.',
       { if: { any: [LUFT, { flag: 'zWithKhan' }] }, then: [
-        { if: LUFT, then: ['Lüft’s waiting for you at the bottom of the steps. She’s been there since the word “grandmother.”', 'luft: How cold is it there?', 'player: In January? Forty below.', 'luft: Is it loud?', 'player: No.', 'She’s quiet for a bit. She scratches the back of her neck.', 'luft: Can I come?'],
+        { if: LUFT, then: ['Lüft’s waiting for you at the bottom of the steps. She’s been there since the word “grandmother.”', 'luft: How cold is it there?', 'player: In January? Forty below.', 'luft: Is it loud?', 'player: No.', 'She’s quiet for a bit. She scratches the back of her neck.', 'luft: Can I come?', { if: { rstage: 'zange', gte: 3 }, then: ['Zange’s right behind her with her coat on and her bag on her back.', 'zange: I am ready. I packed for Lüft also.'] }],
           else: ['Zange’s waiting for you by the fire door with her coat on and her bag on her back. She heard “home.” She’s ready.', 'player: It’s a very long way. There aren’t any melon breads.', 'You watch her think about it. It’s a real one, and it takes a while.', 'zange: I bring six.'] },
       ] },
       { if: HERS_ALONE, then: [
@@ -415,15 +415,17 @@ const FOLLOWING = [
     id: 'khan.post.f.lover', trigger: 'turn', group: 'kPost', priority: 29, chance: 0.4, when: { all: [FOLLOW, LOVER, between([2005, 4], [2005, 17])] },
     title: 'TWO ROOMS', sub: 'A real estate window in Fuchū',
     beats: [
-      (ctx) => `You’re on your way back from the shops with ${lover(ctx)}, and she’s stopped in front of a real estate office. There are little cards in the window with floor plans on them.`,
-      { if: LUFT, then: ['luft: That one’s got two rooms. You could drum in one, and I could be in the other one. With the door shut.', 'player: There’s a balcony!', 'luft: You’re not having a goat, Khan.', 'player: It says “pets, please ask”!'],
-        else: ['zange: This one has a door here, and a door here.', 'player: That’s a closet.', 'zange: For us?', 'player: For coats!', 'She looks at it with her nose on the glass. She can’t get over it. It’s an entire room for coats.'] },
+      { if: BOTH, then: ['You’re on your way back from the shops with Lüft and Zange, and they’ve stopped in front of a real estate office. There are little cards in the window with floor plans on them.'],
+        else: [(ctx) => `You’re on your way back from the shops with ${lover(ctx)}, and she’s stopped in front of a real estate office. There are little cards in the window with floor plans on them.`] },
+      { if: BOTH, then: ['luft: That one’s got two rooms. You could drum in one, and we could be in the other one. With the door shut.', 'zange: It has three doors.', 'player: That one’s a closet.', 'zange: For us?', 'luft: For coats.', 'Zange looks at it with her nose on the glass. She can’t get over it. It’s an entire room for coats.'],
+        else: [{ if: LUFT, then: ['luft: That one’s got two rooms. You could drum in one, and I could be in the other one. With the door shut.', 'player: There’s a balcony!', 'luft: You’re not having a goat, Khan.', 'player: It says “pets, please ask”!'],
+        else: ['zange: This one has a door here, and a door here.', 'player: That’s a closet.', 'zange: For us?', 'player: For coats!', 'She looks at it with her nose on the glass. She can’t get over it. It’s an entire room for coats.'] }] },
       'It’s ¥78,000 a month. You could do that, just about, with the shifts.',
       'The card says that it’s available from January.',
       'You read that bit again.',
       { choice: [
-        { text: 'Go in and ask.', do: { flags: { post_kept: true, post_next: 'flat' }, m: { stress: -6, heresy: 4 }, mood: 1 }, then: ['A man with a comb-over gives you a tape measure, and he takes you to see it. You lie down on the floor in the big room, the two of you, to find out where the bed would go.', 'There’s sun on the ceiling. You can smell somebody’s curry. You sign up on a waiting list with your real name.'] },
-        { text: '“Perhaps next year.”', do: { m: { stress: 6, heresy: -2 } }, then: [{ if: LUFT, then: ['luft: Yeah. Okay.', 'She looks at you for a second longer. She takes the heavy bag off you, and she carries both of them.'], else: ['zange: Next year is good. I will wait.', 'She waves goodbye to the coat closet.'] }] },
+        { text: 'Go in and ask.', do: { flags: { post_kept: true, post_next: 'flat' }, m: { stress: -6, heresy: 4 }, mood: 1 }, then: [{ if: BOTH, then: ['A man with a comb-over gives you a tape measure, and he takes you to see it. Zange measures the closet. Lüft shuts herself in the small room, and you shout at her through the wall, to find out how much of it she can hear. She can hear all of it.'], else: ['A man with a comb-over gives you a tape measure, and he takes you to see it. You lie down on the floor in the big room, the two of you, to find out where the bed would go.'] }, 'There’s sun on the ceiling. You can smell somebody’s curry. You sign up on a waiting list with your real name.'] },
+        { text: '“Perhaps next year.”', do: { m: { stress: 6, heresy: -2 } }, then: [{ if: LUFT, then: ['luft: Yeah. Okay.', 'She looks at you for a second longer. She takes the heavy bag off you, and she carries both of them.', { if: BOTH, then: ['Zange waves goodbye to the coat closet.'] }], else: ['zange: Next year is good. I will wait.', 'She waves goodbye to the coat closet.'] }] },
       ] },
     ],
   },
@@ -917,10 +919,11 @@ const ANYWHERE = [
       { if: { flag: 'life_labels' }, then: ['There’s about a meter of tape left in the label maker. It’s the blue. You sit down on the floor with everything that you own.'], else: ['You’ve got some paper and some string. You sit down on the floor with everything that you own.'] },
       'It’s only tidy. If something has a name on it then it won’t get lost.',
       'The boots are for the priestess. She has the same feet. The big pot’s Emee’s, it always was. The prayer book can go to Red Desire, because she’ll like the pictures.',
-      { if: LUFT, then: ['You do one that says LÜFT, and you can’t decide what to put it on. You’ve got it stuck to your thumb.', 'luft: What are you doing?', 'She’s in the door with her coat half off. She looks at the boots, and the pot. She looks at your thumb.', 'luft: Why are you doing that?', 'player: It’s only tidy!', 'luft: No, it’s not. Fuck. Stop it. Khan, stop.', 'She sits down on top of the lot of it, right on top of the pot, and she holds on to your wrist.'],
+      { if: BOTH, then: ['You’ve done one that says LÜFT and one that says ZANGE, and you can’t decide what to put them on. They’re stuck to your thumbs.', 'luft: What are you doing?', 'They’re both in the door with their coats half off. Lüft looks at the boots, and the pot. She looks at your thumbs.', 'player: It’s only tidy!', 'luft: No, it’s not. Fuck. Stop it. Khan, stop.', 'zange: Which thing is for me?', 'player: The drum. I’d like you to have it.', 'zange: No.', 'She puts the drum back on its nail, and she stands in front of it. Lüft sits down on top of the rest of it, right on top of the pot, and she holds on to both of your wrists.'],
+        else: [{ if: LUFT, then: ['You do one that says LÜFT, and you can’t decide what to put it on. You’ve got it stuck to your thumb.', 'luft: What are you doing?', 'She’s in the door with her coat half off. She looks at the boots, and the pot. She looks at your thumb.', 'luft: Why are you doing that?', 'player: It’s only tidy!', 'luft: No, it’s not. Fuck. Stop it. Khan, stop.', 'She sits down on top of the lot of it, right on top of the pot, and she holds on to your wrist.'],
         else: [{ if: ZANGE, then: ['Zange picks up the string to help. She reads the labels. She’s getting very good at reading.', 'zange: This says Zange.', 'player: That’s for you.', 'zange: It is yours. It is your drum.', 'player: Yes. I’d like you to have it.', 'zange: No.', 'She’s so quick with it. It took you a year to teach her that. She puts the drum back on its nail, and she stands in front of it.'],
           else: [{ if: STEPPE, then: ['Emee’s watching you from the bed. She doesn’t say anything. She gets up, and it takes her a while. She takes the label off the pot, and she puts it in the stove.'], else: [{ if: CHURCH, then: ['There’s somebody in the door. It’s only one of the old women. She has a leek in her hand, and she looks at the piles for a long time.', 'pilgrim: Are you going somewhere, dear?', 'player: No!', 'She puts the leek down on top of the boots. She sits on your bed. She doesn’t go home until it’s dark.'],
-            else: ['There’s a first-year in the door. They don’t usually come any closer than that. She looks at the piles for a long time.', '“Are you moving out, senpai?”', 'player: No!', 'She comes in. She sits down on your bed, and she doesn’t go until it’s dark.'] }] }] }] },
+            else: ['There’s a first-year in the door. They don’t usually come any closer than that. She looks at the piles for a long time.', '“Are you moving out, senpai?”', 'player: No!', 'She comes in. She sits down on your bed, and she doesn’t go until it’s dark.'] }] }] }] }] },
       { prompt: 'There’s a bit of tape left.', choice: [
         { text: 'Take the labels off again.', do: { flags: { post_kept: true }, m: { heresy: 6, stress: -4 } }, then: ['They come off, mostly. They leave a sticky patch. You put the boots back on, because it’s cold, and you need them.'] },
         { text: 'Finish.', eejee: 'godolphin', words: ['All tidy.', 'You’re nearly home.', 'What a good girl.', 'Just the drum.'], do: { m: { heresy: -5, stress: 6 } }, then: ['It takes you until midnight. You have it all in rows.', 'The last bit of tape’s too short for a name. You print one letter on it, a K, and you stick it on the inside of your own wrist. You don’t know what that’s for.'] },

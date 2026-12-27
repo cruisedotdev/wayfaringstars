@@ -5,7 +5,7 @@
 //
 // Under each card, one line from each goddess in her own colour. Under Clairvoyance there are none, and the
 // narration is hers again: "I", for the first time since the prologue.
-import { GOD, partnerOf } from './mech.js';
+import { GOD, partnerOf, BOTH, COUPLE } from './mech.js';
 import { called } from './horror/door.js';
 import { standings } from '../../../engine/world.js';
 
@@ -20,6 +20,9 @@ const second = (ctx) => { try { return standings(ctx.game, 'world').find((x) => 
 const TOGETHER = { any: [{ rstage: 'luft', gte: 3 }, { rstage: 'zange', gte: 3 }] };
 const oath = (id) => ({ flag: 'oath', eq: id });
 const partner = (ctx) => (partnerOf(ctx.game) === 'zange' ? 'Zange' : 'Lüft');
+// Whoever she's with: one of them, both of them, or both of them when those two are together as well.
+const mine = (one, both, couple = both) => ({ if: COUPLE, then: couple, else: [{ if: BOTH, then: both, else: [{ if: TOGETHER, then: one }] }] });
+const GONE = (id) => ({ flag: `judge_${id}`, in: ['prison', 'exile', 'death'] });
 const STEPPE = { flag: 'kHome', eq: 'steppe' };
 // She and Lüft still have the one room, 214.
 const ROOMMATES = { all: [{ notFlag: 'dormD' }, { notFlag: 'expelled' }, { not: { flag: 'kHome', in: ['church', 'steppe'] } }] };
@@ -59,9 +62,16 @@ const CHAIR = {
     after: ['She’d stopped knitting. She got up, which took her two tries, and she held my head against her cardigan and didn’t say anything for a long time.', 'counselor: Thank you for telling me. I bet you’re hungry, aren’t you?', 'There was a machine down the hall, and all that it had in it was corn soup. We had three cans each.'],
   },
 };
+// If she's with both of them, the other one's there, too.
+const OTHER = {
+  luft: 'Zange was on the other side of the bed, asleep on her knees, with her cheek on the mattress.',
+  zange: 'Lüft was on the other side of the bed, asleep in the chair, with my coat on and her mouth open.',
+};
 const chair = (id) => ({ if: { flag: 'cameFor', eq: id }, then: [
   '--',
-  ...CHAIR[id].chair,
+  CHAIR[id].chair[0],
+  ...(OTHER[id] ? [{ if: BOTH, then: [OTHER[id], { if: COUPLE, then: [id === 'luft' ? 'They were holding hands across my legs.' : 'Her hand was in Zange’s hair.'] }] }] : []),
+  ...CHAIR[id].chair.slice(1),
   { if: TRUTH, then: ['That’s what my mother asked me, behind the church, with the last breath she had. I’d missed it that time.'],
     else: ['I opened my mouth to say that the goddesses had me in their keeping, and I couldn’t say it. I told her what happened to me instead.'] },
   { if: { flag: 'toldRaid', eq: id }, then: ['She’d heard some of it already. She let me say it again.'] },
@@ -108,7 +118,7 @@ const FIRST = {
       ['luft: There’s a girl I used to share a room with, and she wouldn’t leave me the hell alone. I hated it.', 'She scratches the back of her neck.', 'luft: I’d be about fortieth without it. I don’t know what you’re meant to do with that.'],
       ['luft: Agnes Khan. You can write that down. She made me so miserable that I couldn’t sit still for two years, so I ran.', 'reporter: So you’re grateful to her?', 'luft: No.']),
     after: feels(
-      [{ if: ROOMMATES, then: ['She’s home by eleven. She throws her bag down and she lies flat on her back on the floor, and you lie down on top of her.'], else: ['She comes and finds you at eleven. She throws her bag down and she lies flat on her back on the floor, and you lie down on top of her.'] }, 'luft: You’re crushing me, dude.', 'player: You are the greatest Umamusume who has ever lived!', 'luft: Yeah. I know. You’re still crushing me.', 'Her hands are shaking. They’ve been shaking since about March. She’s put them in your hair so that you won’t see.'],
+      [{ if: ROOMMATES, then: ['She’s home by eleven. She throws her bag down and she lies flat on her back on the floor, and you lie down on top of her.'], else: ['She comes and finds you at eleven. She throws her bag down and she lies flat on her back on the floor, and you lie down on top of her.'] }, 'luft: You’re crushing me, dude.', 'player: You are the greatest Umamusume who has ever lived!', 'luft: Yeah. I know. You’re still crushing me.', { if: BOTH, then: ['Zange’s bought her a melon bread, and she’s stuck a candle in it.', 'zange: The shop had no candle with a one. So it is a normal candle.'] }, { if: COUPLE, then: ['Lüft bursts into tears and kisses Zange, and there’s wax on all three of you.', 'Her hands are shaking. They’ve been shaking since about March. She’s put one of them in your hair so that you won’t see, and Zange’s holding on to the other one.'], else: ['Her hands are shaking. They’ve been shaking since about March. She’s put them in your hair so that you won’t see.'] }],
       ['You go and find her behind the stand. She’s sitting on a crate with her shoes off.', 'luft: So that’s it? You’re done with me?', 'player: You are finished. You are perfect.', 'luft: Cool.', { if: ROOMMATES, then: ['She holds out her hand, and you shake it. Neither of you can think of anything else to say, and you’ve lived together for three years.'], else: ['She holds out her hand, and you shake it. Neither of you can think of anything else to say, and you used to share a room.'] }],
       ['You go and find her behind the stand. She’s sitting on a crate with cotton in both her ears.', 'luft: Is it over? Is that it? Do I get to stop now?', 'player: Yes. You’ve done it. You are perfect.', 'She puts her face down on her knees. She cries the way that kids do, with her mouth open, and there’s spit and snot running down her wrists.', 'You stand there and wait for her to be happy.']),
   },
@@ -164,7 +174,9 @@ export const ENDINGS = [
       '--',
       'You go back to eating. You go back to washing. People tell you how much better you look.',
       'You still wake up at five. You kneel down and you open your mouth, and you wait, and it’s like holding a phone to your ear after they’ve hung up.',
-      { if: TOGETHER, then: [(ctx) => `${partner(ctx)} comes and gets you off the floor most mornings. She doesn’t say anything, and she’s always got a blanket with her.`] },
+      mine([(ctx) => `${partner(ctx)} comes and gets you off the floor most mornings. She doesn’t say anything, and she’s always got a blanket with her.`],
+        ['Lüft and Zange come and get you off the floor most mornings. They take an arm each. They don’t say anything, and they’ve always got a blanket with them.'],
+        ['Lüft and Zange come and get you off the floor most mornings. They don’t say anything, and they’ve always got a blanket with them. Afterwards you can hear them through the wall. One of them’s crying, and the other one’s telling her that you ate some rice yesterday.']),
       'eejee: ...',
       'It’s very faint. It might only be the streetlight.',
       { card: 'ENDING · VESSEL', sub: '', lines: three('You did your part, little lamb. Off you go.', 'She won’t remember us as kind. That’s all right.', 'Emptied, rinsed and put away. As it should be.') },
@@ -191,7 +203,9 @@ export const ENDINGS = [
       'You wash. You braid your hair, you put on your good del, and you lie down with your hands folded.',
       'You wait for the red one, and the blue one, and the amber one.',
       'It’s only sleep. You dream about missing a train.',
-      { if: TOGETHER, then: [(ctx) => `In the morning ${partner(ctx)} asks you why you’re crying, and you tell her that it’s because you’re so happy. It’s about half true.`] },
+      mine([(ctx) => `In the morning ${partner(ctx)} asks you why you’re crying, and you tell her that it’s because you’re so happy. It’s about half true.`],
+        ['In the morning Lüft and Zange ask you why you’re crying, and you tell them that it’s because you’re so happy. It’s about half true.'],
+        ['In the morning Lüft and Zange ask you why you’re crying, and you tell them that it’s because you’re so happy. It’s about half true. They look at each other over the top of your head, and they each take one of your hands.']),
       'The cup’s very big. You can see your entire face in it.',
       { card: 'ENDING · VANITY', sub: '', lines: three('You looked so happy, lamb. We couldn’t watch.', 'I’d have forgiven you anything else.', 'You ran well. You weren’t asked to.') },
     ] },
@@ -252,6 +266,9 @@ export const ENDINGS = [
       'Nobody races any more. You can’t remember what day it was that they stopped.',
       { if: { flag: 'judge_luft', eq: 'converted' }, then: ['Lüft stands behind your chair in a white robe. She agrees with everything that you say. You had a fight with her in your head this morning, both sides of it, because you missed it so much.'] },
       { if: { flag: 'judge_zange', eq: 'converted' }, then: [{ if: { flag: 'zLearnedNo' }, then: ['Zange sits on the step by your feet and does whatever she’s told to. She learned the word no once. You were so proud of her for it.'], else: ['Zange sits on the step by your feet and does whatever she’s told to. She decided something by herself once, and she opened a door. She hasn’t done it since.'] }] },
+      { if: { all: [COUPLE, { flag: 'judge_luft', eq: 'converted' }, { flag: 'judge_zange', eq: 'converted' }] }, then: ['They used to hold hands when they thought that you weren’t looking. You look all the time now, and they don’t do it.'] },
+      { if: { all: [BOTH, { flag: 'judge_luft', eq: 'converted' }, GONE('zange')] }, then: ['She hasn’t asked you where Zange is. You keep on waiting for her to.'] },
+      { if: { all: [BOTH, { flag: 'judge_zange', eq: 'converted' }, GONE('luft')] }, then: ['She puts a cup out for Lüft in the evenings. In the morning she washes it and puts it back.'] },
       { if: { flag: 'war_konig', eq: 'kneel' }, then: ['König came back over the mountains with her sixty-one squires, because there wasn’t anywhere else left to take them. She kneels in the front row at the noon prayer. You can always find her. She’s the only one who does it with her back straight.'] },
       { if: { flag: 'war_konig', eq: 'dead' }, then: ['König’s boots are in a glass case by the front gate. People spit on the glass on their way in. Somebody wipes it clean every night, and you’ve never asked who.'] },
       { if: { flag: 'judge_luft', in: ['prison', 'exile', 'death'] }, then: ['You have the same dream every week now. It’s Room 214, and there’s somebody’s suitcase on the bed, and you wait and wait and nobody comes in.'] },
@@ -280,6 +297,7 @@ export const ENDINGS = [
       'You try to say the next line. It’s a good line. It comes out of your mouth red.',
       'They’re climbing up onto the stage. They aren’t climbing up to help you. They’re putting their sleeves in it.',
       { if: { any: [{ flag: 'judge_luft', eq: 'converted' }, { all: [{ rstage: 'luft', gte: 3 }, { notFlag: 'judge_luft' }] }] }, then: ['Somebody’s got you by the face. It’s Lüft. She’s saying your name, the real one, over and over, and she isn’t praying. She’s only saying it.'] },
+      { if: { all: [{ rstage: 'zange', gte: 3 }, { flag: 'zWithKhan' }, { not: GONE('zange') }] }, then: ['Zange has both of her hands on the place where it’s coming out, and she’s pushing down as hard as she can. She wants to know if she’s doing it right.'] },
       'You look for the three lights. It’s the middle of the day, so you can’t tell.',
       '--',
       'They catch the woman. You never find out what they did to her, and it’s in all of the hymns.',
@@ -306,6 +324,9 @@ export const ENDINGS = [
       'Two of them look up. One of them makes the sign, and they hurry on, and you can see that they’re trying not to laugh.',
       '--',
       { if: { flag: 'judge_luft', in: ['prison', 'exile'] }, then: ['You write to Lüft. You’re the one who sent her away, so you know the address. The letters come back in a bundle at the end of every month with the string still on them.'] },
+      { if: { all: [BOTH, { flag: 'judge_luft', in: ['prison', 'exile'] }, { flag: 'judge_zange', eq: 'exile' }] }, then: ['You write to Zange, too. The last that you heard, she was still at the airport, reading the board, so that’s where you send them.'] },
+      { if: { all: [COUPLE, { flag: 'judge_luft', eq: 'exile' }, { flag: 'judge_zange', eq: 'exile' }] }, then: ['In the spring there’s a postcard in with your letters. It has seals on it. Lüft and Zange have both signed it, and they haven’t written anything else. Zange picked one, then. You sleep with it under your pillow.'] },
+      { if: { all: [BOTH, { flag: 'judge_zange', eq: 'converted' }, GONE('luft')] }, then: ['Zange stayed with them. You see her on the corner sometimes, handing out the leaflets. She waves at you, and then she looks behind you, to see if Lüft’s there.'] },
       { if: { flag: 'judge_luft', eq: 'converted' }, then: ['Lüft came up to see you once. She stood in the door in her white robe with the same look on her face as the rest of them. You’d put that look there. You asked her to swear at you, and she said that she’d pray for you.'] },
       'You still kneel down every night, and you still fold your hands.',
       'eejee: ..?',
@@ -366,14 +387,23 @@ export const ENDINGS = [
         else: ['Caviar rang me. She cried, and I cried, and then she said that she wasn’t ready to talk to me yet and hung up. That was fair.'] }] },
       'Rosebud never answered. She doesn’t have to.',
       '--',
-      { if: { rstage: 'luft', gte: 3 }, then: [
+      { if: BOTH, then: [
+        'I live with Lüft and Zange. It’s two rooms over the bakery where Zange works, and everything I own smells like bread. Lüft writes at the kitchen table, and she swears at it.',
+        'zange: Today a lady say to me, do you want to work on Sunday. And I say no!',
+        'player: And then what happened?',
+        'zange: She say okay!',
+        'luft: Fuck yeah, Zange! Khan, have you had your pill?',
+        'I had. I’d had lunch, too. Lüft checked the sink for the bowl, and Zange checked my face, and then they each kissed me on the top of the head.',
+        { if: COUPLE, then: ['They kissed each other while they were up there, and I told them that I could feel it.'] },
+      ] },
+      { if: { all: [{ rstage: 'luft', gte: 3 }, { not: BOTH }] }, then: [
         'I live with Lüft. It’s two rooms over a bakery and everything I own smells like bread. She writes at the kitchen table, and she swears at it.',
         'luft: You’re staring at me again.',
         'player: I’m allowed!',
         'luft: Yeah, you are. Have you had your pill?',
         'I had. I’d had lunch, too. She checked the sink for the bowl, and then she kissed me on the top of the head and went back to swearing.',
       ] },
-      { if: { rstage: 'zange', gte: 3 }, then: [
+      { if: { all: [{ rstage: 'zange', gte: 3 }, { not: BOTH }] }, then: [
         'I live with Zange. We’ve got one room and two cups. She’s got a job at a bakery, where they’re nice to her, and she comes home with flour in her eyebrows.',
         'zange: Today a lady say to me, do you want to work on Sunday. And I say no!',
         'player: And then what happened?',
@@ -431,8 +461,12 @@ export const ENDINGS = [
       '--',
       'At Tracen they tell it to the first-years after lights out. There was a girl in 214 who prayed so hard that somebody answered her. If your tap’s dripping at night, don’t get up.',
       'The Agnes family has a book with everybody’s name in it. There’s a page that’s been cut out very close to the spine. They’ve told the aunts that there was a flood.',
-      { if: { rstage: 'luft', gte: 3 }, then: ['There’s a German girl who puts up posters. She’s done every station on the Chūō Line. It’s a bad photograph, because you never would hold still for one. She saw you in October, across four lanes, and she screamed your name until she lost her voice. We waved.'] },
-      { if: { rstage: 'zange', gte: 3 }, then: ['There’s a girl in a pale jacket who follows you. She stays about forty meters back. She leaves bread on the walls where you’ve been, and at night, when you’re asleep, she comes up and puts a coat on you. We let her.'] },
+      { if: BOTH, then: [
+        'There are two girls who follow you. One of them’s German, and she used to put up posters. The other one has a pale jacket. They stay about forty meters back, because you run if they come any closer. They leave bread on the walls where you’ve been, and at night, when you’re asleep, they come up and put a coat on you. We let them.',
+        { if: COUPLE, then: ['They hold hands the entire time. The German one cries, and the other one counts our steps for her until she’s stopped.'] },
+      ] },
+      { if: { all: [{ rstage: 'luft', gte: 3 }, { not: BOTH }] }, then: ['There’s a German girl who puts up posters. She’s done every station on the Chūō Line. It’s a bad photograph, because you never would hold still for one. She saw you in October, across four lanes, and she screamed your name until she lost her voice. We waved.'] },
+      { if: { all: [{ rstage: 'zange', gte: 3 }, { not: BOTH }] }, then: ['There’s a girl in a pale jacket who follows you. She stays about forty meters back. She leaves bread on the walls where you’ve been, and at night, when you’re asleep, she comes up and puts a coat on you. We let her.'] },
       { if: { not: TOGETHER }, then: ['Your cousins looked for you until the summer. Flora still leaves a light on.'] },
       '--',
       'You’re in here with us somewhere. We hear you sometimes. You’re very small, and you’re in the box by the door, and you’re being quiet, just like you were told to.',
@@ -460,7 +494,18 @@ export const ENDINGS = [
       'eejee: ...',
       'They’re being very quiet about it.',
       '--',
-      { if: { rstage: 'luft', gte: 3 }, then: [
+      { if: BOTH, then: [
+        'You bring Lüft and Zange their coffee in the mornings now, and you put it down without a sound. You run in between them, and you tell them both that they’re doing well.',
+        'luft: You’re so nice lately. It’s freaking me out, dude.',
+        'zange: You are not loud now.',
+        'player: Do you not like it?',
+        'They look at each other.',
+        'luft: No, it’s good. I like it. Do you still… Never mind. Yell at us about something, would you?',
+        'You try to. You open your mouth, and you can’t think of anything that’s wrong with them.',
+        'zange: Loud was also nice.',
+        { if: COUPLE, then: ['They sit up together after you’ve gone to bed. You can hear them whispering, and it’s about you, and one of them’s crying. You used to get so jealous when they whispered. You feel around for it, and it’s smooth there, too.'] },
+      ] },
+      { if: { all: [{ rstage: 'luft', gte: 3 }, { not: BOTH }] }, then: [
         'You bring Lüft her coffee in the mornings now, and you put it down without a sound. You run beside her instead of behind her. You tell her that she’s doing well, and she’s got faster since the spring.',
         'luft: You’re so nice lately. It’s freaking me out, dude.',
         'player: Do you not like it?',
@@ -468,7 +513,7 @@ export const ENDINGS = [
         'luft: No, it’s good. I like it. Do you still… Never mind. Yell at me about something, would you?',
         'You try to. You open your mouth, and you can’t think of anything that’s wrong with her.',
       ] },
-      { if: { rstage: 'zange', gte: 3 }, then: [
+      { if: { all: [{ rstage: 'zange', gte: 3 }, { not: BOTH }] }, then: [
         'You run with Zange in the mornings. You hold her wrist and you count for her, very softly, and she’s getting so fast.',
         'zange: You are not loud now.',
         'player: Is that better?',
@@ -476,7 +521,7 @@ export const ENDINGS = [
         'She thinks it over for the entire next lap.',
         'zange: Loud was also nice.',
       ] },
-      'You’re going to love her all the way to the top. It might take ten years. You’ve never felt so calm.',
+      { if: BOTH, then: ['You’re going to love them both all the way to the top. It might take ten years. You’ve never felt so calm.'], else: ['You’re going to love her all the way to the top. It might take ten years. You’ve never felt so calm.'] },
       'You go to bed early. You can’t wait to find out who you’ll be in the morning.',
       { card: 'ENDING · GODOLPHIN’S CHOSEN', sub: '', lines: three('Aw. I liked her noisy.', 'There. Isn’t that softer? We’ll do the rest of it tomorrow.', 'You’ve filed the edge off a good knife, sister.') },
     ] },
@@ -502,7 +547,9 @@ export const ENDINGS = [
       'You’re on the first train north. There’s a place past the end of the line in Hokkaido with a hill, a hut and a post.',
       'You run the hill in the dark. When your knee goes you run it on the other one. You carry stones up and you carry them down again. You sleep on the boards for four hours. You’ve cut your hair off, because it kept freezing to the wall.',
       'By February you’ve lost two toenails and a tooth, and you’ve stopped noticing the cold. You’ve started to notice when it isn’t there.',
-      { if: TOGETHER, then: [(ctx) => `${partner(ctx)} came up as far as the last station. You could see her from the hill, sitting on the bench in her coat. She came every day for a week. On the seventh day you did four more laps, so that you wouldn’t have to look.`] },
+      mine([(ctx) => `${partner(ctx)} came up as far as the last station. You could see her from the hill, sitting on the bench in her coat. She came every day for a week. On the seventh day you did four more laps, so that you wouldn’t have to look.`],
+        ['Lüft and Zange came up as far as the last station. You could see them from the hill, sitting on the bench in their coats. They came every day for a week. On the seventh day you did four more laps, so that you wouldn’t have to look.'],
+        ['Lüft and Zange came up as far as the last station. You could see them from the hill, sitting on the bench with one blanket around the two of them, and they’d left room for you in it. They came every day for a week. On the seventh day you did four more laps, so that you wouldn’t have to look.']),
       { if: { not: TOGETHER }, then: ['A letter gets through in March. It’s from Red Desire, and she’s sent you socks. You burn the letter for the heat. You keep the socks on for one night, and then you give them back to the hill.'] },
       '--',
       'Some people have started leaving food at the bottom. They stand there with their hats off and watch you go up. You don’t know what they’ve been told.',
@@ -529,7 +576,7 @@ export const ENDINGS = [
       'eejee: ...',
       'They’re furious with you, and they’re right. You’re furious, too.',
       '--',
-      { if: STEPPE, then: ['You told your grandmother that you’d left something in Japan. She packed you two days of food for the train and the plane.', { if: TOGETHER, then: [(ctx) => `${partner(ctx)} came with you. You’ve got a room by the station for the week, with a hot plate in it.`] }, '--'] },
+      { if: STEPPE, then: ['You told your grandmother that you’d left something in Japan. She packed you two days of food for the train and the plane.', mine([(ctx) => `${partner(ctx)} came with you. You’ve got a room by the station for the week, with a hot plate in it.`], ['Lüft and Zange came with you. You’ve got a room by the station for the week, with a hot plate in it.']), '--'] },
       'The church in Fuchū closes at nine. You know where the priestess keeps the key, because you’re the one who labeled the hook.',
       'The stove’s nearly out. You sweep the floor. You straighten the nine chairs. You wash the bowl and dry it and put it back, and you beat the rug and lay it flat again.',
       'You’ve got nothing left to give them that’s worth anything. You’ve thought about it very carefully, the way that you think about everything, and you’ve found one thing.',
@@ -537,14 +584,20 @@ export const ENDINGS = [
       { if: TOGETHER, then: [
         { if: { rstage: 'luft', gte: 3 }, then: ['Your keitai buzzes. It’s Lüft.', '~ “Where are you? I made that soup you like, it’s kind of burned. Hurry up”'] },
         { if: { rstage: 'zange', gte: 3 }, then: ['Your keitai buzzes. It’s Zange.', '~ “I am at home and you are not at home. I wait with the dinner. I do not eat first”'] },
-        'You read it twice. You turn the phone over on its face, and you’re careful to put it where it won’t get dirty.',
+        { if: BOTH, then: ['You read them both twice.'], else: ['You read it twice.'] },
+        'You turn the phone over on its face, and you’re careful to put it where it won’t get dirty.',
       ] },
       'player: It’s all that I’ve got. Please. Please take it.',
       'eejee: ..!',
       'eejee: ..!',
       'It’s the loudest that they’ve ever been. You think that it means yes.',
       '--',
-      { if: { rstage: 'luft', gte: 3 }, then: ['Lüft finds you. She’d walked the entire way with the soup in a pot, because it was cold out and she thought that you’d forgotten your scarf.', 'She doesn’t scream. She sits down on the floor next to you and she starts to tell you about her day. They have to lift her away from you in the morning.'] },
+      { if: BOTH, then: [
+        'Lüft and Zange find you. They’d walked the entire way with the soup in a pot, because it was cold out and they thought that you’d forgotten your scarf.',
+        'Lüft doesn’t scream. She sits down on the floor next to you and she starts to tell you about her day. Zange takes your hand and asks you to get up. She asks you very nicely, and she waits, and then she asks again.',
+        { if: COUPLE, then: ['They’ve each got one of your hands, and they’ve got hold of each other’s, so that it goes all the way around. They’re still like that when the priestess comes in.'], else: ['They have to lift them both away from you in the morning.'] },
+      ] },
+      { if: { all: [{ rstage: 'luft', gte: 3 }, { not: BOTH }] }, then: ['Lüft finds you. She’d walked the entire way with the soup in a pot, because it was cold out and she thought that you’d forgotten your scarf.', 'She doesn’t scream. She sits down on the floor next to you and she starts to tell you about her day. They have to lift her away from you in the morning.'] },
       { if: { all: [{ rstage: 'zange', gte: 3 }, { not: { rstage: 'luft', gte: 3 } }] }, then: ['Zange finds you. She takes your hand and asks you to get up. She asks you very nicely, and she waits, and then she asks again. She’s still asking when the priestess comes in.'] },
       { if: { not: TOGETHER }, then: ['The priestess finds you at six, when she comes in to light the stove. She never opened the church again.'] },
       'Your grandmother didn’t have a telephone, and the road out to her was snowed shut. It took nine days for somebody to get out there and tell her. She’d had a bowl out for you.',

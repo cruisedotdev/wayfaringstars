@@ -151,7 +151,8 @@ export class BotIO {
     if (model.invites.length && this.r() < 0.65) sel = { action: 'invite', idx: Math.floor(this.r() * model.invites.length) };
     else if (opt('date') && opt('date').places.some((p) => p.afford) && this.r() < 0.35) {
       const pl = opt('date').places.filter((p) => p.afford);
-      sel = { action: 'date', target: opt('date').target, place: pl[Math.floor(this.r() * pl.length)].id };
+      const who = opt('date').partners;
+      sel = { action: 'date', target: who.length > 1 ? who[Math.floor(this.r() * who.length)] : who[0], place: pl[Math.floor(this.r() * pl.length)].id };
     } else if (opt('trouble') && this.r() < 0.25) sel = { action: 'trouble' };
     else if (model.withdrawal && this.r() < 0.6) sel = { action: 'drink', where: 'room' };
     else if (!this.o.strong && s.m.alcohol >= 30 && this.r() < 0.25) sel = { action: 'drink', where: 'machine' };

@@ -18,7 +18,7 @@ import { knows } from './ui/khan/knows.js';
 import { haunt } from './ui/khan/haunt.js';
 
 const app = {
-  version: '2.2.0',
+  version: '2.2.1',
   build: '2026.12',
   content: null,
   settings: loadSettings(),

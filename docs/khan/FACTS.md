@@ -164,6 +164,17 @@ Not every run has all of them, so ask `had()` first. Nobody can be seen in any o
 ## Zange
 - Found in Room 6, spring to summer 2003, or not found. The Director writes her down as an Agnes cousin. Works mornings at a bakery behind Fuchū station. She turns 17 at Tsagaan Sar 2004. If she isn't turned: the attack, Early September 2003, and Lüft breaks her collarbone and two ribs.
 - She's in Dormitory D (`dormD` when Khan moves in with her), or at the church.
+## Lüft, Zange, or both (`love.js`)
+- If Khan's with one and there's something with the other (Something There, or On Your Mind and bond 60), the other one comes and says so, from early September 2004, and her girlfriend turns up in the middle of it. It only happens one time. Khan talks them into both (Charisma, 380), says it badly, or stays with the one she has.
+- **It needs the stairs to be settled first** (`khan.zange.stairs.visit`). If Khan hid that from Lüft and she found out on her own, there's no way to both. Lüft doesn't come if she's the oath, or if Khan's on the steppe without her.
+- "Both" is the two stages at 3 or more, never a flag. `k_poly` ('yes', 'no', 'stay') only says how that talk went.
+- Lüft and Zange can become a couple as well (`COUPLE` in `mech.js`: both with Khan, `lzTogether`, not `lzBroken`). Two months or so after Khan has both, she sees them holding hands (`khan.lz.notice`). She pushes them together, keeps them apart, or leaves it to a coin toss (`lzFate`). If it stalls, she gets one last go at it (`khan.lz.stall`). When they're together she can split them up by telling Lüft that Zange's only sorry about the stairs (`khan.lz.break`). It's a lie, and if she owns up to it they get back together, and they're both furious with her (`khan.lz.after`).
+- Zange kissed Lüft first. They're both still with Khan, whatever happens between the two of them.
+- Every ending that changes for one partner has a version for both, and most have one for the couple (`mine` and `BOTH`/`COUPLE` in `endings.js`). If a new line names whoever she's with, it needs all three. `tools/khan-love-check.mjs` checks it.
+- Lüft said “I love you” first by accident, on the phone, after the eggs (`khan.love.l.eggs`). Zange said it at the register, or in the talk if she's the one who came.
+- Zange can't hum her counting song around Lüft. She does the supermarket's now, and it's about fish.
+- It's hands, hugs and kisses for both of them, and nothing more.
+
 ## Others
 - The drum game: arcade by Fuchū station, her initials KHN, rival AAA (a boy of ten).
 - Hisame-sama: raced eleven times without a win, grew up over her mom's bar in Kawasaki, lives in Chōfu, has a cat.

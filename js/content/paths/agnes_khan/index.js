@@ -24,6 +24,7 @@ import flight from './flight.js';
 import flora from './flora.js';
 import caviar from './caviar.js';
 import zange from './zange.js';
+import love from './love.js';
 import people from './people.js';
 import letters from './letters.js';
 import life from './life.js';
@@ -35,7 +36,7 @@ import warFalls from './war/falls.js';
 import horror from './horror/index.js';
 import warnings from './warnings.js';
 
-const PARTS = [warnings, year1, dreams, eejeeText, church, luft, rivalLuft, flight, flora, caviar, zange, people, letters, life, trouble, post, warCampaign, warJudge, warFalls, horror];
+const PARTS = [warnings, year1, dreams, eejeeText, church, luft, rivalLuft, flight, flora, caviar, zange, love, people, letters, life, trouble, post, warCampaign, warJudge, warFalls, horror];
 const all = (key) => PARTS.flatMap((p) => p[key] || []);
 // castLife / giftLines / chatter: per character, arrays concatenated.
 function mergeById(key) {

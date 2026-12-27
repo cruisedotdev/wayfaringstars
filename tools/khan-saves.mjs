@@ -89,6 +89,13 @@ const RUNS = [
     { file: '09-2003-zange-turned', note: 'Zange’s with you now. She does what you tell her, and she doesn’t know yet that no is a word.', when: (s) => s.flags.zWithKhan && from(s, 2003, 14), tweak: calm },
     { file: '11-2004-zange-romance', note: 'Dormitory D, Early October 2004. Zange has learned to say no. (Hands and kisses.)', when: (s) => at(s, 2004, 18) && s.flags.zWithKhan,
       tweak: (s) => { const b = bond(s, 'zange', 80); b.rstage = Math.max(1, b.rstage || 0); s.flags.dormD = true; s.flags.zLearnedNo = true; s.flags.zKeitai = true; bond(s, 'luft').rstage = 0; calm(s); } },
+    // Both of them (love.js). The stairs are settled, and it's this turn.
+    ...[['zange-confesses', 3, 2, 'You’re with Lüft, and Zange’s got something to say about it. Talk your way into both (Charisma), or stay with Lüft.', 'khan.poly.zange'],
+      ['luft-confesses', 2, 3, 'You’re with Zange, and Lüft’s at the door. Talk your way into both (Charisma), or stay with Zange.', 'khan.poly.luft'],
+      ['both-of-them', 3, 3, 'You’re with Lüft and Zange. The scenes, evenings, dates and mail for all three of you. In a turn or two you’ll see Lüft and Zange holding hands, and you can push them together or keep them apart.', 'khan.poly.people']].map(([file, l, z, note, id]) => ({
+      file: `11-2004-${file}`, note, when: (s) => at(s, 2004, 18) && s.flags.zWithKhan,
+      tweak: (s) => { Object.assign(bond(s, 'luft', 80, 40), { rstage: l, romance: l >= 3, rstageAt: s.absTurn - 8 }); Object.assign(bond(s, 'zange', 80), { rstage: z, romance: z >= 3, rstageAt: s.absTurn - 8 });
+        Object.assign(s.flags, { zLearnedNo: true, zKeitai: true, zStairs: 'told', dormD: z >= 3 }); for (const k of ['luftShutOut', 'k_poly']) delete s.flags[k]; s.seen['khan.zange.stairs.visit'] = s.absTurn - 9; soon(s, id); calm(s); } })),
     { file: '12-2004-the-stairs', note: 'Early May 2004. Zange tells you that she’s the one who pushed Lüft down the stairs. Tell Lüft, or hide it.', when: (s) => at(s, 2004, 8) && s.flags.zWithKhan,
       tweak: (s) => { for (const k of ['zStairs', 'z_toldLuft', 'z_late', 'luftShutOut']) delete s.flags[k]; for (const k of Object.keys(s.seen)) if (k.startsWith('khan.zange.stairs')) delete s.seen[k];
         bond(s, 'zange', 60); bond(s, 'luft', 45, 30); s.queue = s.queue.filter((q) => !q.id.startsWith('khan.zange.stairs')); soon(s, 'khan.zange.stairs'); calm(s); } },

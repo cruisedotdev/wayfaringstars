@@ -45,7 +45,7 @@ export function titleScreen(app) {
     btn('CHANGELOG', () => changelogScreen(app), { cls: 'pixel' }),
     btn('ABOUT', () => aboutScreen(app), { cls: 'pixel' }));
   stage.append(h('div.title', sky,
-    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.2.0'} · build ${app.build}`)),
+    h('div.fineprint', h('span', 'Contains mature themes. Made by Soup!'), h('span', `v${app.version || '2.2.1'} · build ${app.build}`)),
     h('div.logo', h('h1', 'WAYFARING', h('br'), 'STARS'), h('div.tagline', '')),
     h('div.meteors', { 'aria-hidden': 'true' }),
     menu));
@@ -347,6 +347,9 @@ function aboutScreen(app) {
 
 // What changed, newest first.
 const CHANGELOG = [
+  { version: '2.2.1', notes: [
+    'more romance with Lüft and Zange in Khan\'s career, and you can be with both of them',
+  ] },
   { version: '2.2.0', notes: [
     'AGNES KHAN\'S CAREER!!! very well awaited!',
     '3d rendering',

@@ -10,7 +10,7 @@
 // wouldn't take Khan's arm on the church steps).
 //
 // The romance can't start before she's learned that no is a word. It's hands and kisses, nothing more.
-import { after, before, between, hurtNpc, addDrive } from './mech.js';
+import { after, before, between, hurtNpc, addDrive, BOTH, COUPLE } from './mech.js';
 
 const W = { flag: 'zWithKhan' };
 const ALONE = { all: [{ notFlag: 'zWithKhan' }, { notFlag: 'zTried' }] };
@@ -1666,7 +1666,7 @@ const ROMANCE = [
       'pilgrim: Is she eating? Are you letting her sleep? You’re very loud, dear.',
       'player: I am adored for it!',
       'zange: Is loud. But is a nice loud.',
-      { if: { all: [{ here: 'luft' }, { not: { flag: 'zStairs', eq: 'found' } }, { notFlag: 'luftShutOut' }, { flag: 'zKeitai' }] }, then: [
+      { if: { all: [{ here: 'luft' }, { not: { flag: 'zStairs', eq: 'found' } }, { notFlag: 'luftShutOut' }, { flag: 'zKeitai' }, { not: LUFT_LOVE }] }, then: [
         'She’s told Lüft, too, by mail. You find that out when Lüft writes to you.',
         '~ From Lüft. “she just sent me ‘Khan kiss me. I say yes. goodnight’. what the fuck. congrats”',
       ] },
@@ -1770,7 +1770,7 @@ const ROMANCE = [
       'zange: In February I am nineteen.',
       'player: Yes.',
       'zange: So we need more than last time. And I think, this year I say the peaceful winter first, and you put the arms on top.',
-      { if: STEPPE, then: ['zange: And Emee must be on top of you, and then who is on top of Emee?', 'player: The goats.', 'zange: Okay. I write that.'], else: ['zange: The soup lady bring her son. And I want to ask Lüft. If she not want, she can say no.', 'player: She can.'] },
+      { if: STEPPE, then: ['zange: And Emee must be on top of you, and then who is on top of Emee?', 'player: The goats.', 'zange: Okay. I write that.'], else: [{ if: COUPLE, then: ['zange: The soup lady bring her son. And Lüft must sit next to me. I want to hold her hand when the year is new, and yours on the other side.', 'player: Then how will you eat?', 'zange: Before.'], else: [{ if: BOTH, then: ['zange: The soup lady bring her son. And Lüft can pinch also. Hers look like potatoes.', 'player: They taste the same.'], else: ['zange: The soup lady bring her son. And I want to ask Lüft. If she not want, she can say no.', 'player: She can.'] }] }] },
       'You’re looking at the calendar on the wall behind her. It’s from the rice shop, and it stops at the thirty-first.',
       'zange: You is not listening.',
       'player: I am listening. February.',

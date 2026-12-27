@@ -57,13 +57,14 @@ function socialPeople(game) {
 export function eveningModel(game) {
   const s = game.state;
   const people = socialPeople(game);
-  const partner = people.find((p) => p.rstage >= 3 && !p.locked);
+  const partners = people.filter((p) => p.rstage >= 3 && !p.locked);
+  const partner = partners[0];
   const opts = [];
   const invites = (s.invites || []).map((iv, idx) => ({ idx, ...iv, name: game.name(iv.from), color: game.content.cast[iv.from]?.color, bond: game.bond(iv.from).bond }));
   opts.push({ id: 'visit', label: 'See someone', desc: 'Bring a gift, socialize, or romance.', people, gifts: giftable(game), locked: !people.some((p) => !p.locked), reason: 'No one to see' });
   if (partner) {
     const places = (game.path.dates || []).filter((d) => !d.when || evalCond(d.when, game.ctx())).map((d) => ({ ...d, afford: s.m.money >= (d.price || 0), loud: !!d.loud && sensitive(game), taste: d.taste?.[partner.id] }));
-    opts.push({ id: 'date', label: 'A date', desc: `Take ${partner.name} out. Raises bond and lowers stress, if she likes the place.`, target: partner.id, places });
+    opts.push({ id: 'date', label: 'A date', desc: `Take ${partners.map((p) => p.name).join(' or ')} out. Raises bond and lowers stress, if she likes the place.`, target: partner.id, partners: partners.map((p) => p.id), places });
   }
   const temptation = s.m.alcohol >= 40 || s.vice?.dry > 0 && s.m.alcohol >= 60;
   // Drinking is only on the menu once it's a habit (alcohol level 1, Thirsty, or worse). Sober

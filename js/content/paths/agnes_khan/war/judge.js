@@ -16,11 +16,13 @@
 // Reads: judge_* · fell_* · war_konig (falls.js) · toldRaid · zLearnedNo · oath · cruelties · war_file ·
 //   war_told · war_from · redMoved
 import { judged } from '../war_mech.js';
+import { BOTH, COUPLE } from '../mech.js';
 
 const F = (ctx) => ctx.game.state.flags;
 const LOVER = (id) => ({ rstage: id, gte: 3 });
 const done = (id, how) => ({ do: { fn: judged(id, how) } });
 const OATH = (id) => ({ flag: 'oath', eq: id });
+const GONE = (id) => ({ flag: `judge_${id}`, in: ['exile', 'prison', 'death'] });
 const FROM_TRACEN = { flag: 'war_from', in: ['214', 'dormD'] };
 const hated = (ctx, id, n = 60) => (ctx.game.bond(id).rivalry || 0) >= n;
 
@@ -105,6 +107,13 @@ const LUFT_LOVER = [
   '--',
   'She puts the milk in the refrigerator. There are two cartons in there already, with the same blue lid. She sees you looking.',
   'luft: I kept thinking you’d be back. So I kept getting it.',
+  // She's with Zange as well.
+  { if: BOTH, then: [
+    { if: COUPLE, then: ['Zange’s hat’s on the hook by the door, next to hers. She sees you looking at that, too.'] },
+    'luft: Is Zange in the van?',
+    { if: GONE('zange'), then: ['player: No.', 'luft: Khan. Where is she?', 'You tell her that Zange’s somewhere safe. She watches your face while you’re saying it, and she has to sit down.'],
+      else: ['player: She is seeing to the boots.', 'luft: Is she okay?', 'player: She is very useful!', 'luft: That’s not what I asked you.'] },
+  ] },
   'You sit under the heated table with your feet on top of hers. She peels a mandarin and gives you all of the good bits, and she complains about it.',
   'luft: Do you still snore?',
   'player: I have never snored.',
@@ -393,6 +402,12 @@ const ZANGE = [
     'zange: Those men. Somebody tells them also, is for good. I think so.',
     'zange: And you were little. And nobody opens a door.',
     'You look at the wall bars until you can see them properly again.',
+  ] },
+  { if: { all: [BOTH, GONE('luft')] }, then: [
+    'zange: They tell me that Lüft is somewhere nice.',
+    'player: She is.',
+    'zange: You look at the floor when you say it.',
+    { if: COUPLE, then: ['She’s wearing Lüft’s old training jacket under her own. She does it up to the top.'] },
   ] },
   argue('zange', [
     { text: '“Stand up. That’s an order.”', need: (ctx) => (F(ctx).zLearnedNo ? WRONG : 20),
