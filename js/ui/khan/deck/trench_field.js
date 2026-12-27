@@ -10,7 +10,7 @@ import { sign } from './trench_props.js';
 
 const PI = Math.PI;
 // How far it is to the middle of the trench.
-export function near(D, x, z) { let d = 1e9; for (let i = 0; i < D.n - 1; i++) { const [a, b] = [D.path[i], D.path[i + 1]]; const [dx, dz] = [b[0] - a[0], b[1] - a[1]]; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; }
+export function near(D, x, z) { let d = 1e9; for (let i = 0; i < D.n - 1; i++) { if (D.skip === i) continue; /* open ground, between two pieces of it */ const [a, b] = [D.path[i], D.path[i + 1]]; const [dx, dz] = [b[0] - a[0], b[1] - a[1]]; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; }
 // How high it is out there. It's been dug up more the later it gets.
 export const land = (D, seed, act) => (x, z) => { const k = act > 2 ? 1 : act > 1 ? 0.55 : 0.15; const hole = Math.max(0, noise(x * 0.32 + 7, z * 0.32, seed + 1) - 0.56) * 2.6; return D.h + (0.34 * (noise(x * 0.5, z * 0.5, seed) - 0.5) + 0.12 * (noise(x * 1.9, z * 1.9, seed + 2) - 0.5) - 1.1 * hole) * k; };
 
@@ -37,6 +37,6 @@ function course(K, y, { act, seed, x0, x1, z0, z1, post }) {
 // It comes down under a small parachute, so whatever's under it swings from side to side, and the shadows do too.
 export function lampUp(K, { i: bright = 13 } = {}) {
   const { G, S } = K; const q = mesh(); skin(q, 'glow', (...p) => p, (u, v) => { const [t, p] = [u * PI * 2, (v - 0.5) * PI]; return [Math.cos(t) * Math.cos(p) * 0.16, Math.sin(p) * 0.16, Math.sin(t) * Math.cos(p) * 0.16]; }, 10, 6, { round: true }); const it = G.mesh(q, { on: false, gain: 1, cast: false }); S.items.push(it);
-  const l = { x: 0, y: 0, z: 0, i: 0, k: 0.012, r: 0.25, far: 90, pri: 60, on: 1, glow: 1.6, air: 0.5, bounce: 0.1, reach: 90 }; S.lights.push(l);
+  const l = { x: 0, y: 0, z: 0, i: 0, k: 0.012, r: 0.25, far: 90, pri: 60, on: 1, glow: 1.6, air: 0.5, haze: 0.03, bounce: 0.1, reach: 90 }; S.lights.push(l);
   return { l, it, set(x, y, z, i, s = 1) { Object.assign(l, { x, y, z, i: i * bright }); it.on = i > 0.01; it.m = mat4.at(x, y, z, 0, 0, 0, s * (0.5 + 0.8 * Math.min(1, i))); }, off() { l.i = 0; it.on = false; } };
 }

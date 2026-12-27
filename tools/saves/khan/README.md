@@ -85,7 +85,7 @@ Rebuild them (and this table) after content changes with `node tools/khan-saves.
 | 52-horror-humming | E·MAR 2005 | Straight to the humming. | oath caviar #10, Heresy 100, night 7 |
 | 53-horror-exam | E·MAR 2005 | Straight to the exam. | oath caviar #10, Heresy 100, night 7 |
 | 54-horror-fire-drill | E·MAR 2005 | Straight to the fire drill. | oath caviar #10, Heresy 100, night 7 |
-| 55-horror-trench | E·MAR 2005 | Straight to the trench. Two of its four events are in it, and they’re different every time you load it. | oath caviar #10, Heresy 100, night 7 |
+| 55-horror-trench | E·MAR 2005 | Straight to the trench. Three of its six events are in it, and they’re different every time you load it. | oath caviar #10, Heresy 100, night 7 |
 | 56-horror-staircase | E·MAR 2005 | Straight to the staircase. | oath caviar #10, Heresy 100, night 7 |
 | 57-horror-lost-and-found | E·MAR 2005 | Straight to lost and found. | oath caviar #10, Heresy 100, night 7 |
 | 58-horror-day-before-the-fair | E·MAR 2005 | Straight to the day before the fair. | oath caviar #10, Heresy 100, night 7 |

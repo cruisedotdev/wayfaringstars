@@ -1,22 +1,40 @@
-// What's written down in the trench, and what's in front of her eyes (Agnes Khan's horror; docs/khan/HORROR18.md §4).
+// Everything that's written down in the trench (Agnes Khan's horror; docs/khan/HORROR18.md §9.1). What's in front of her eyes is in trench_mask.js.
 //
-//   letter(root, open, acts)   the message. acts: { 'WHAT IT SAYS ON THE BUTTON': fn }, and it's put away after any of them     postcard(root, done)   what's sent home for her when she's lost
-//   mask(root) → { set({ k, wet }) or set(null), slit(k) }     k: how far down it's come, wet: how fogged up it is. slit: what she sees through the periscope
+//   sheet(root, label, el, acts)     a piece of paper over the picture. acts: { 'WHAT IT SAYS ON THE BUTTON': fn }, and it's put away after any of them
+//   noteEl · messageEl({ late }) · pileEl · slipEl        what's on them: the counselor's note, the message, the ones that are in the tray already, and what she's got left when she's lost it
+//   cover(G, k, who)      the envelope, as something that she can hold. k: 0 it's clean, 1 there's mud on it, 2 a corner's gone     who: 0 THE OFFICE, 1 THE OFFICER, and somebody else has written that
+//   noteIn(G) · slipIn(G, late)      the note, and the message without its envelope, with the stamp on it or without
 import { btn, h } from '../../dom.js';
+import { textures } from '../places.js';
+import { lampsOf } from '../stands.js';
+import { make, shine, noise, st } from './trench_kit.js';
 
-// She's crossed some of it out. It's in the same order as she wrote it.
-export const LETTER = ['Dear Emee,', 'I’m fine, so you can stop asking. They’re looking after me here. I get up early and I run a lot, and the food’s good.', ['I want to come home.'], 'I’ve got everything I need, so please don’t send anything. Don’t ring the school. They’ll only tell you that I’m fine.', ['I think somebody’s'], 'You don’t have to come. It’s a long way, and I won’t be here when you get here.', 'They’re looking after me.', 'Agnes'];
-export const letterEl = () => h('div.trench-letter', LETTER.map((t) => (Array.isArray(t) ? h('p', h('s', t[0])) : h('p', t))));
-export function letter(root, open, acts) { const row = h('div.actions', Object.entries(acts).map(([t, f]) => btn(t, () => { box.remove(); f(); }, { cls: 'pixel' }))); const box = h('div.trench-sheet', { role: 'dialog', 'aria-label': 'The message' }, letterEl(), row); root.append(box); row.querySelector('button')?.focus({ preventScroll: true }); return box; }
-// The card has got all of the lines on it already, and you cross out whatever isn't true.
-export const CARD = [['I am quite well.', 1], ['I have been admitted into hospital and am going on well.', 1], ['I am being sent down to the base.', 0], ['I have received your letter.', 1], ['Letter follows at first opportunity.', 1]];
-export const cardEl = () => h('div.trench-card', h('p.small', 'NOTHING is to be written on this side except the date and the signature of the sender. Sentences not required may be erased.'), CARD.map(([t, out]) => h('p', out ? h('s', t) : t)), h('p.name', 'A. Khan'));
-export function postcard(root, done) { const box = h('div.trench-sheet', { role: 'dialog', 'aria-label': 'A postcard' }, cardEl(), h('div.actions', btn('LET GO OF IT', () => { box.remove(); done(); }, { cls: 'pixel' }))); root.append(box); box.querySelector('button').focus({ preventScroll: true }); return box; }
+export function sheet(root, label, el, acts) { const row = h('div.actions', Object.entries(acts).map(([t, f]) => btn(t, () => { box.remove(); f(); }, { cls: 'pixel' }))); const box = h('div.trench-sheet', { role: 'dialog', 'aria-label': label }, el, row); root.append(box); row.querySelector('button')?.focus({ preventScroll: true }); return box; }
 
-const NS = 'http://www.w3.org/2000/svg'; const el = (n, a = {}, ...c) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); e.append(...c); return e; };
-export function mask(root) {
-  // Two round windows in a lot of rubber. What's on the inside of them is drawn as dots, the same as everything else, and the dots get bigger.
-  const dot = el('circle', { cx: 2, cy: 2, r: 0, fill: '#d8d8d8' }); const eye = (x) => [el('circle', { cx: x, cy: 50, r: 42.5, fill: 'none', stroke: '#8a8a8a', 'stroke-width': 1.2 }), el('circle', { cx: x, cy: 50, r: 45, fill: 'none', stroke: '#3a3a3a', 'stroke-width': 3 })];
-  const id = `trf${Math.random().toString(36).slice(2, 8)}`; const svg = el('svg', { viewBox: '0 0 200 100', preserveAspectRatio: 'xMidYMid slice', class: 'trench-mask', 'aria-hidden': 'true' }, el('defs', {}, el('pattern', { id, width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'scale(0.24)' }, dot)), ...[53, 147].map((x) => el('circle', { cx: x, cy: 50, r: 42, fill: `url(#${id})` })), el('path', { 'fill-rule': 'evenodd', fill: '#000', d: `M-200 -100H400V200H-200Z ${[53, 147].map((x) => `M${x - 42} 50a42 42 0 1 0 84 0a42 42 0 1 0 -84 0Z`).join(' ')}` }), ...eye(53), ...eye(147)); svg.style.display = 'none'; const box = h('div.trench-slit', { 'aria-hidden': 'true' }); box.hidden = true; root.append(svg, box);
-  return { set(o) { if (!o || o.k <= 0) { svg.style.display = 'none'; return; } svg.style.display = ''; svg.style.transform = o.k < 1 ? `translateY(${-(1 - Math.min(1, o.k)) * 92}%)` : ''; dot.setAttribute('r', (Math.max(0, o.wet) ** 1.15 * 2.35).toFixed(2)); }, slit(k) { box.hidden = k < 0.02; box.style.setProperty('--k', k.toFixed(3)); } };
-}
+export const NOTE = ['Dear Miss Khan,', 'Could you drop this off at the office for me tonight? They need it before the morning, and I’m no good on the stairs with my hip.', 'I’d have knocked, but my watch has stopped, and I don’t know how late it is.', 'I’ve heard that you’re very fast.', 'Ms. Sakuma'];
+export const noteEl = () => h('div.trench-letter.neat', NOTE.map((t) => h('p', t)));
+// It's always the same message, and it's always in her handwriting.
+export const MESSAGE = ['There are three trucks on the north road, and they’ve got their lights off.', 'Get everybody out of the church. There’s only one door.', 'I’m coming as fast as I can.'];
+const stamp = () => h('div.trench-stamp', h('b', 'RECEIVED'), '40 MINUTES LATE');
+export const messageEl = ({ late = false } = {}) => h('div.trench-letter.form', h('div.head', h('span', 'MESSAGE'), h('span', 'TO: the officer'), h('span', 'FROM: A. Khan')), MESSAGE.map((t) => h('p', t)), late ? stamp() : null);
+// Three out of the tray: one from the top, one from the middle, and the one that's right at the bottom.
+const OLD = [['two', 'There are 3 trucks on the north road. They havent got there lights on. Get everybody out of the church.'], ['six', '3 trucks NO LIGHTS. get evrybody out of the church. I am coming']];
+export const pileEl = () => h('div.trench-pile', OLD.map(([c, t]) => h(`div.trench-letter.form.${c}`, h('p', t), stamp())));
+// It's all printed already, and whatever isn't true gets crossed out.
+export const SLIP = [['is at the hospital.', 1], ['has been taken prisoner.', 1], ['is dead.', 1], ['was too slow.', 0]];
+export const slipEl = () => h('div.trench-card', h('p.small', 'THE MESSAGE WAS NOT DELIVERED. Cross out whatever isn’t true.'), h('p', 'The runner'), SLIP.map(([t, out]) => h('p', out ? h('s', t) : t)), h('p.name', 'A. Khan'));
+
+// ───────────────────────── the same, in her hands ─────────────────────────
+const drawn = (name, w, hh, f) => { const T = textures(name); if (T.own) return name; const cv = document.createElement('canvas'); cv.width = w; cv.height = hh; const g = cv.getContext('2d', { willReadFrequently: true }); f(g, cv); delete T.data; Object.assign(T, { canvas: cv, once: true, mode: 0, gain: 1, bump: 0, own: true, skin: [0, 0.03, 0.7] }); return name; };
+export const envelope = (k, who) => drawn(`tr-cover ${k} ${who}`, 512, 256, (g) => {
+  g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#8a8a8a'; g.lineWidth = 3; g.strokeRect(3, 3, 506, 250); g.beginPath(); g.moveTo(6, 6); g.lineTo(256, 96); g.lineTo(506, 6); g.strokeStyle = '#bdbdbd'; g.stroke(); g.fillStyle = '#141414'; g.textAlign = 'center';
+  if (!who) { g.font = 'italic 62px Georgia, "Times New Roman", serif'; g.fillText('The Office', 256, 168); g.fillRect(150, 186, 212, 2.5); } else { [...'THE OFFICER'].forEach((c, i) => { g.save(); g.translate(58 + i * 40, 172 + (i * 37 % 11) - 5); g.rotate(((i * 53 % 13) - 6) * 0.022); g.font = 'bold 74px "Segoe Print", "Bradley Hand", cursive'; g.fillText(c, 0, 0); g.fillText(c, 2, 1); g.restore(); }); g.lineWidth = 7; g.strokeStyle = '#141414'; g.beginPath(); g.moveTo(52, 198); g.lineTo(470, 190); g.moveTo(66, 210); g.lineTo(455, 204); g.stroke(); }
+  if (k) { const im = g.getImageData(0, 0, 512, 256); for (let i = 0; i < 512 * 256; i++) { const [x, y] = [i % 512, i >> 9]; const n = noise(x / 60, y / 60, 3) * 0.6 + noise(x / 17, y / 17, 4) * 0.4; const q = st(0.62 - 0.1 * k, 0.72 - 0.1 * k, n + 0.12 * (x / 512)); const v = (1 - q) + q * (0.3 + 0.25 * noise(x / 5, y / 5, 6)); for (let c = 0; c < 3; c++) im.data[i * 4 + c] *= v; } g.putImageData(im, 0, 0); }
+});
+const flat = (G, mat, pts, w, hh, sh) => { const m = make(); for (let i = 1; i < pts.length - 1; i++) { const l = [pts[0], pts[i], pts[i + 1]]; m.tri(mat, ...l.map(([x, y]) => [x, y, 0.001]), ...l.map(([x, y]) => [x / w + 0.5, y / hh + 0.5]), 1, [0, 0, 1]); } return G.mesh(shine(m, lampsOf(sh), { sky: () => 1, clear: () => 1 }), { cast: false }); };
+export function cover(G, k = 0, who = 0, sh = 0.75) { const e = [0, 0.012, 0.07][k]; return flat(G, envelope(k, who), [[-0.115, -0.06], [0.115 - e, -0.06], [0.115 - e * 0.45, -0.06 + e * 0.35], [0.115, -0.06 + e * 0.8], [0.115, 0.06], [-0.115, 0.06]], 0.23, 0.12, sh); }
+const lines = (g, l, x, y, step, font) => { g.font = font; l.forEach((t, i) => g.fillText(t, x, y + i * step)); };
+const page = (name, f) => drawn(name, 256, 256, (g) => { g.fillStyle = '#dadada'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#1a1a1a'; f(g); });
+const card = (G, name, sh, w = 0.15, hh = 0.19) => flat(G, name, [[-w / 2, -hh / 2], [w / 2, -hh / 2], [w / 2, hh / 2], [-w / 2, hh / 2]], w, hh, sh);
+export const noteIn = (G, sh = 0.6) => card(G, page('tr-note', (g) => lines(g, ['Dear Miss Khan,', 'Could you drop this', 'off at the office for', 'me tonight? They', 'need it before the', 'morning, and I’m no', 'good on the stairs'], 20, 40, 31, 'italic 25px Georgia, serif')), sh);
+export const slipIn = (G, late = false, sh = 0.75) => card(G, page(`tr-slip ${late}`, (g) => { g.fillRect(14, 40, 228, 3); g.font = 'bold 20px "Courier New", monospace'; g.fillText('MESSAGE', 16, 30); lines(g, ['There are three trucks', 'on the north road, and', 'they’ve got their lights', 'off. Get everybody out'], 18, 78, 34, '34px "Reenie Beanie", "Segoe Print", cursive'); if (late) { g.save(); g.translate(130, 208); g.rotate(-0.1); g.strokeStyle = '#1a1a1a'; g.lineWidth = 5; g.strokeRect(-104, -30, 208, 60); g.textAlign = 'center'; g.font = 'bold 32px Impact, "Arial Narrow", sans-serif'; g.fillText('RECEIVED', 0, 2); g.font = 'bold 19px Impact, "Arial Narrow", sans-serif'; g.fillText('40 MINUTES LATE', 0, 23); g.restore(); } }), sh);

@@ -1,13 +1,11 @@
-// The trench's own recordings (assets/horror/trench18.mp3, and docs/khan/research/trench.md for what they're of). All of them are CC0.
+// The trench's own recordings (assets/horror/trench18.mp3 and trench18b.mp3, and docs/khan/research/trench.md for what they're of). All of them are CC0.
 import { snd } from '../snd.js';
 
 snd.add({
   trin: { file: 'trench18', v: 0.9, takes: [[0.1, 3.7], [4.3, 3.72], [8.52, 3.7]] },
   trover: { file: 'trench18', v: 0.6, takes: [[12.72, 2.574], [15.793, 2.574], [18.867, 2.574]] },
-  trblast: { file: 'trench18', v: 1.0, takes: [[21.941, 4.2], [26.641, 4.2], [31.341, 4.2]] },
   trblastfar: { file: 'trench18', v: 0.7, takes: [[36.041, 4.6], [41.141, 2.3], [43.94, 2.4]] },
   trdirt: { file: 'trench18', v: 0.6, takes: [[46.84, 1.9], [49.24, 1.9], [51.64, 1.9]] },
-  trgate: { file: 'trench18', v: 0.95, takes: [[54.04, 3.2]] },
   trpop: { file: 'trench18', v: 0.8, takes: [[57.74, 1.6], [59.84, 1.6]] },
   trhiss: { file: 'trench18', v: 0.5, takes: [[61.94, 3.5]], loop: [61.96, 65.42] },
   trdig: { file: 'trench18', v: 0.8, takes: [[66.04, 0.6], [67.14, 0.75], [68.39, 0.7], [69.59, 0.65], [70.74, 0.65]] },
@@ -23,5 +21,18 @@ snd.add({
   trbuzz: { file: 'trench18', v: 0.5, takes: [[160.23, 8.0]], loop: [160.25, 168.21] },
   trboard: { file: 'trench18', v: 0.75, takes: [[171.653, 0.5], [172.653, 0.5], [173.653, 0.5], [174.653, 0.5], [175.653, 0.5], [176.653, 0.5], [177.653, 0.5], [178.653, 0.5], [179.653, 0.5], [180.653, 0.5]], step: true },
   trmud: { file: 'trench18', v: 0.75, takes: [[181.653, 0.62], [182.773, 0.62], [183.893, 0.62], [185.013, 0.62], [186.133, 0.62], [187.253, 0.62], [188.373, 0.62], [189.493, 0.62], [190.613, 0.62], [191.733, 0.62], [192.853, 0.62], [193.973, 0.62]], step: true },
-  trgrass: { file: 'trench18', v: 0.6, takes: [[195.093, 0.45], [196.043, 0.45], [196.993, 0.45], [197.943, 0.45], [198.893, 0.45], [199.843, 0.45], [200.793, 0.45], [201.743, 0.45]], step: true },
+  // trench18b.mp3: what a shell does when it hits close by, the mask, her hands in the earth, crawling, and the boots behind her.
+  trhit: { file: 'trench18b', v: 1.0, takes: [[0.1, 6.2], [6.8, 6.2], [13.5, 6.2], [20.2, 6.2]] },
+  trrain: { file: 'trench18b', v: 0.8, takes: [[26.9, 3.6], [31.0, 3.6], [35.1, 3.6]] },
+  trwood: { file: 'trench18b', v: 0.85, takes: [[39.2, 1.6], [41.3, 1.425]] },
+  trbag: { file: 'trench18b', v: 0.8, takes: [[43.225, 0.778], [44.503, 0.897], [45.9, 1.029]] },
+  trcreak: { file: 'trench18b', v: 0.5, takes: [[47.43, 1.25], [49.18, 1.125], [50.805, 1.125]] },
+  trslide: { file: 'trench18b', v: 0.95, takes: [[52.43, 4.2]] },
+  trpull: { file: 'trench18b', v: 0.8, takes: [[57.13, 0.882], [58.512, 1.4], [60.412, 0.667]] },
+  trsnap: { file: 'trench18b', v: 0.85, takes: [[61.579, 0.5], [62.579, 0.424]] },
+  trhand: { file: 'trench18b', v: 0.8, takes: [[63.502, 0.75], [64.752, 0.75], [66.002, 0.75], [67.252, 0.75], [68.502, 0.75], [69.752, 0.75], [71.002, 0.75]] },
+  trcrawl: { file: 'trench18b', v: 0.75, takes: [[72.252, 0.745], [73.497, 0.745], [74.742, 0.745], [75.987, 0.745], [77.232, 0.745]], step: true },
+  trboot: { file: 'trench18b', v: 0.85, takes: [[78.477, 0.795], [79.773, 0.795], [81.068, 0.795], [82.363, 0.795], [83.659, 0.795], [84.954, 0.795], [86.25, 0.795], [87.545, 0.795], [88.841, 0.795]] },
+  trzip: { file: 'trench18b', v: 0.85, takes: [[90.136, 0.5], [91.136, 0.5], [92.136, 1.3]] },
+  trring: { file: 'trench18b', v: 0.5, takes: [[93.936, 7.5]] },
 });

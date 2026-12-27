@@ -131,7 +131,7 @@ const RUNS = [
       ['humming', 'lullaby', 'godolphin', 'Straight to the humming.'],
       ['exam', 'exam', 'byerley', 'Straight to the exam.'],
       ['fire-drill', 'drill', 'byerley', 'Straight to the fire drill.'],
-      ['trench', 'trench', 'byerley', 'Straight to the trench. Two of its four events are in it, and they’re different every time you load it.'],
+      ['trench', 'trench', 'byerley', 'Straight to the trench. Three of its six events are in it, and they’re different every time you load it.'],
       ['staircase', 'stairs', null, 'Straight to the staircase.'],
       ['lost-and-found', 'umbrella', null, 'Straight to lost and found.'],
       ['day-before-the-fair', 'fair', null, 'Straight to the day before the fair.'],
