@@ -1,98 +1,249 @@
-// The race that goes indoors (Agnes Khan's horror; docs/khan/HORROR17.md). It starts on the academy's own course, at night and with the lights on, and she's missed the start. At the end of the back straight the rail
-// goes left, through the open doors of the school, and it's the same race in there.
+// The race that goes indoors (Agnes Khan's horror; docs/khan/HORROR18.md). Darley's.
 //
-//   turfWidget(io, spec) → { place, of, pushed }      spec: { seed, runners, fallback }
+// Her gate's the first one that opens, and it's the only one. She gets a few seconds, and then the others are let out behind her. The course goes into the school, and in there it doesn't always go where it went a
+// moment ago: she runs into a dead end, and when she turns around there are more ways out than there were. The pieces are in turf_course.js, and all of them are normal walking for maze.js, only faster.
 //
-// Her legs do the running, along what's in turf_course.js. The player steers, pushes, and slows down as far as standing still. Nothing on the way can stop her: a rail takes some of her speed, and so does a chair. Everybody else is
-// always around the next corner. place: she's never passed anybody, and how hard she pushed decides if she's last anyway.
-import { h, clear, btn, win } from '../../dom.js';
-import { drone } from '../drone.js';
+//   lead     how many seconds the field's behind her. Every meter that's new gives her some, and it goes down all the time. At nothing they go over her, and she's lost (never with Gentler horror)
+//   orders   the goddesses take turns, and then they don't. When she does what one of them says, the music's all right again for a while, and that's shorter every time. It doesn't matter which one of them it was
+//   seed     the same one's always the same course: which rooms, which side, which way's right (route)
+//
+//   → { how: 'won' | 'lost', wrong, obeyed, took: how many seconds, by: how many lengths, at: where she lost }
+import { clear, btn, h, win } from '../../dom.js';
 import { snd } from '../snd.js';
+import { drone } from '../drone.js';
 import { stage } from '../nights.js';
-import { still } from '../shimmer.js';
-import { open3d, controls, sayer, fullscreen, keysLine, coarse, supported3d, wrap, clamp, ease } from '../view.js';
+import { maze } from '../maze.js';
+import { goal, flatGoal } from '../goal.js';
+import { pa, flatPa, SPOKEN } from '../pa.js';
+import { recall } from '../recall.js';
+import { mat4 } from '../gl.js';
+import { seeded } from '../places.js';
+import { gentle, coarse, dist, bearing, panOf, wrap, clamp, ease } from '../view.js';
 import { course } from './turf_course.js';
 
-const placeOf = (pushed) => (pushed > 0.72 ? 9 : pushed > 0.45 ? 10 : pushed > 0.2 ? 11 : 12);
-// What the speakers say: how far it still is (or where, for the ones that go by a part of the school), and the line. ~ is how many meters there are to go.
-const CALLS = [
-  { at: 34, t: 'They’re all away but one.' }, { at: 78, t: 'Agnes Khan was tying her shoe.' }, { at: 215, t: 'They go down the back, and nobody wants to be in front.' },
-  { on: 'corridor', n: 0, d: 6, t: 'They’re past the lockers with ~ to run.' }, { on: 'room', n: 0, d: -10, room: { classroom: 'Mind the desks.', music: 'Mind the piano.', science: 'Please don’t touch the jars.', library: 'Quiet in the library, please.' } }, { on: 'stairs', n: 0, d: -6, t: 'They take the stairs in single file.' },
-  { on: 'corridor', n: 3, d: 12, t: 'There’s ~ to run, and it’s still anybody’s race.' }, { on: 'corridor', n: 5, d: 8, t: 'Agnes Khan’s got a lot to do from there.' }, { on: 'dorm', n: 0, d: 3, t: 'And the first of them’s home.' }, { on: 'dorm', n: 0, d: 21, t: 'We’re waiting for one more.' },
-];
+snd.add({
+  turfgalop: { file: 'turf18', v: 1, takes: [[0.12, 50.324]], loop: [0.12, 50.444] }, turfslam: { file: 'turf18', v: 1, takes: [[50.564, 2.2], [52.884, 2.2], [55.204, 2.2], [57.524, 1.605]] },
+  turfover: { file: 'turf18', v: 1, takes: [[59.249, 16.3]] }, turfnear: { file: 'turf18', v: 1, takes: [[75.669, 6.1]], loop: [75.669, 81.769] }, turflatch: { file: 'turf18', v: 0.9, takes: [[81.889, 0.737]] },
+});
+
+// ───────────────────────── the way ─────────────────────────
+const SIDES = ['left', 'right']; const other = (s) => (s === 'left' ? 'right' : 'left'); const sg = (s) => (s === 'left' ? -1 : 1);
+export function route(seed) {
+  const r = seeded(seed * 7 + 31); for (let i = 0; i < 5; i++) r(); const side = () => SIDES[r() < 0.5 ? 0 : 1]; const rooms = ['classroom', 'music', 'science', 'library']; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rooms[i], rooms[j]] = [rooms[j], rooms[i]]; }
+  const three = ['left', 'on', 'right']; const x1 = side(); const x2 = three[Math.floor(r() * 3)]; const x2b = three[Math.floor(r() * 3)]; return { rooms, d: Array.from({ length: 7 }, side), x1, x2, x2b, x6: side(), x6b: three[Math.floor(r() * 3)], cloth: 3 + Math.floor(r() * 6), three };
+}
+// What each part of it is, and what comes after it. K: turf_course.js
+function parts(K, R) {
+  const dead = (i, o = {}) => ({ side: sg(R.d[i]), ...o }); const S = {}; const put = (id, f, next) => { S[id] = () => { const s = f(); s.next = next || {}; return s; }; }; const wrong2 = R.three.filter((w) => w !== R.x2);
+  put('out', () => K.outside(), { out: 'foyer' }); put('foyer', () => K.foyer(), { out: 'h1' }); put('h1', () => K.hall({ n: 5, mouth: 'doors', end: 'doors', signs: [[-7.9, '1000'], [-23.9, '800']] }), { out: 'b1' }); put('b1', () => K.bend(R.rooms[0]), { out: 'h2' });
+  put('h2', () => K.hall({ n: 4, mouth: 'doors', signs: [[-7.9, '600']] }), { out: 'd1' }); put('d1', () => K.dead(dead(0)), {}); put('x1', () => K.cross({ on: true, [R.x1]: true }), { on: 'w1', [R.x1]: 'h3' }); put('w1', () => K.hall({ n: 2, end: 'shut', things: false }), {});
+  put('h3', () => K.hall({ n: 3, end: 'doors', signs: [[-7.9, '400']] }), { out: 'b2' }); put('b2', () => K.bend(R.rooms[1]), { out: 'h4' }); put('h4', () => K.hall({ n: 2, mouth: 'doors', signs: [[-7.9, '200']] }), { out: 'd6' }); put('d6', () => K.dead(dead(6, { b: 6, end: 'doors' })), {}); put('h4b', () => K.hall({ n: 1, end: 'doors', kinds: ['lockers'] }), { out: 'up' }); put('up', () => K.stairs(), { out: 'big' }); put('big', () => K.big(), { out: 'h5' });
+  put('h5', () => K.hall({ n: 8, mouth: 'doors', signs: [[-3.9, '200'], [-11.9, '400'], [-19.9, '600'], [-27.9, '800'], [-35.9, '1000'], [-43.9, '1200'], [-51.9, '1400'], [-59.9, '1600']] }), { out: 'd2' }); put('d2', () => K.dead(dead(1, { end: 'slate' })), {}); put('x2', () => K.cross({ left: true, on: true, right: true }), { [R.x2]: 'h6', [wrong2[0]]: 'w2a', [wrong2[1]]: 'w2b' });
+  put('w2a', () => K.dead(dead(2, { rails: false, b: 5, end: 'clock' })), {}); put('w2b', () => K.dead(dead(3, { rails: false, b: 5, end: 'board' })), {}); put('x2b', () => K.cross({ [R.x2b]: true }), { [R.x2b]: 'h6' }); put('h6', () => K.hall({ n: 3, end: 'doors', kinds: ['rooms', 'lockers', 'plain'] }), { out: 'pool' }); put('pool', () => K.pool(), { out: 'hp' }); put('hp', () => K.hall({ n: 2, mouth: 'doors', end: 'doors' }), { out: 'chairs' });
+  put('chairs', () => K.chairs(), { out: 'h7' });
+  // h7 and b3 again, and again. It only stops when she turns around: then it's lx that's behind her (turf.js, ring).
+  const same = () => K.hall({ n: 2, mouth: 'doors', end: 'doors', kinds: ['rooms', 'lockers'], signs: [[-7.9, '300']], as: 5 }); put('h7', same, { out: 'b3' }); put('b3', () => K.bend(R.rooms[2]), { out: 'lp' }); put('lp', same, { out: 'lb' }); put('lb', () => K.bend(R.rooms[2]), { out: 'lp' });
+  put('lx', () => K.hall({ n: 1, mouth: 'doors', kinds: ['plain'], things: false }), { out: 'x6' }); put('x6', () => K.cross({ left: true, right: true }), { [R.x6]: 'h8', [other(R.x6)]: 'w3' }); put('w3', () => K.dead(dead(5, { rails: false, b: 5, end: 'clock' })), {}); put('x6b', () => K.cross({ [R.x6b]: true }), { [R.x6b]: 'h8' }); put('h8', () => K.hall({ n: 3, end: 'doors' }), { out: 'gym' }); put('gym', () => K.gym(R.cloth), { out: 'q1' });
+  put('q1', () => K.hall({ n: 1, mouth: 'doors', end: 'doors', kinds: ['plain'] }), { out: 'b4' }); put('b4', () => K.bend(R.rooms[3]), { out: 'q2' }); put('q2', () => K.hall({ n: 1, mouth: 'doors', end: 'doors', kinds: ['rooms'] }), { out: 'q3' }); put('q3', () => K.hall({ n: 1, mouth: 'doors', end: 'doors', kinds: ['lockers'] }), { out: 'plain' }); put('plain', () => K.ordinary(), { out: 'l1' });
+  put('l1', () => K.hall({ n: 3, mouth: 'gate', signs: [[-7.9, '100']] }), { out: 'd3' }); put('d3', () => K.dead(dead(4, { end: 'post' })), {}); put('x3', () => K.cross({ left: true, right: true, text: '100' }), { left: 'o1', right: 'o1' }); put('o1', () => K.hall({ n: 2, over: true, kinds: ['rooms', 'lockers'] }), { out: 'd4' }); put('d4', () => K.dead(dead(5, { end: 'board' })), {});
+  put('x4', () => K.cross({ left: true, on: true, right: true, text: '100' }), { left: 'y4', on: 'y4', right: 'y4' }); put('y4', () => K.hall({ n: 1, kinds: ['lockers'] }), { out: 'box' }); put('box', () => K.box(), { out: 'tw' }); put('tw', () => K.hall({ n: 5, end: 'doors', roll: true, things: false, kinds: ['rooms', 'plain', 'lockers', 'rooms', 'plain'], signs: [[-11.9, '100']] }), { out: ['big2', 'out'] });
+  put('big2', () => K.big({ back: true }), { in: 'y6' }); put('y6', () => K.hall({ n: 1, mouth: 'doors', kinds: ['rooms'], signs: [[-5.9, '100']] }), { out: 'd5' });
+  put('d5', () => K.dead(dead(3, { a: 4, b: 4 })), {}); put('x5', () => K.cross({ left: true, on: true, right: true, text: '100' }), { left: 'y5', on: 'y5', right: 'y5' }); put('y5', () => K.hall({ n: 1, end: 'small', kinds: ['plain'] }), { out: 'dorm' }); put('dorm', () => K.dorm(54), { out: 'room' }); put('room', () => K.room(), {}); put('stub', () => K.stub(), {}); return S;
+}
+const TWICE = ['h6', 'lp', 'lb', 'h8', 'o1', 'd4', 'y4', 'y4', 'box', 'box', 'y5', 'y5', 'dorm', 'dorm', 'stub']; // where there's more than one way to the same place, it has to be there more than once
+const BEHIND = { d1: 'x1', d6: 'h4b', d2: 'x2', w2a: 'x2b', w2b: 'x2b', w3: 'x6b', d3: 'x3', d4: 'x4', d5: 'x5' }; // what's behind her in a dead end, once she can't see it
+const ACT = { out: 0, foyer: 0, h1: 0, b1: 0, h2: 1, d1: 1, x1: 1, w1: 1, h3: 2, b2: 2, h4: 2, d6: 2, h4b: 2, up: 2, big: 3, h5: 3, d2: 3, x2: 3, w2a: 3, w2b: 3, x2b: 3, h6: 3, pool: 3, hp: 3, chairs: 4, h7: 4, b3: 4, lp: 4, lb: 4, lx: 4, x6: 4, w3: 4, x6b: 4, h8: 4, gym: 4, q1: 5, b4: 5, q2: 5, q3: 5, plain: 5 };
+// How worn out the music is in each part, how loud it is, how fast she has to be to stay as far ahead as she is, and how far ahead she can be.
+const WEAR = [0, 0.12, 0.24, 0.38, 0.5, 0.64, 0.88]; const LOUD = [0.2, 0.24, 0.3, 0.36, 0.42, 0.5, 0.68]; const PAR = [2.6, 2.8, 3.0, 3.15, 3.15, 3.3, 3.65]; const CAP = [17, 16, 14.5, 13, 12, 12, 10];
+const CLEAN = [22, 18, 15, 12, 10, 8, 6, 5, 4, 3]; // for how long the music's all right again, in seconds
+const SLAM = new Set(['q1', 'b4', 'q2', 'q3', 'plain']); const LAST = { l1: 10, d3: 10, x3: 8.5, o1: 8, d4: 7.5, x4: 7, y4: 7, box: 7.5, tw: 7, big2: 6.5, y6: 6, d5: 6.5, x5: 5.5, y5: 5, dorm: 4.5 }; // it's less and less at the end
+const LENGTH = 1.6; // lengths in a second
+const HER = { classroom: 'That’s my classroom. That’s my desk, too!', music: 'They’ve still got that piano?', science: 'I set fire to something in here once.', library: 'So this is the library.' };
 
 export function turfWidget(io, spec) {
-  const instead = () => (spec.fallback ? spec.fallback(io, spec) : Promise.resolve({ place: 12, of: 12, pushed: 0 }));
-  if (!supported3d()) return instead();
-  return new Promise((resolve) => {
-    const root = stage(io, 'k3w'); const V = open3d('A racecourse at night, from where she’s running. The rail goes on through a school.'); if (!V) { resolve(instead()); return; }
-    const { G } = V; const calm = still(); const wet = (spec.seed >>> 3) % 2 === 1; const K = course(G, { seed: spec.seed || 1, wet }); const lane = K.parts[0].lane;
-    const cam = { x: 0, y: 1.5, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 1.15 }; const scene = { items: K.items, lights: [], env: K.env, cam, hand: null }; const S = sayer(); const call = h('div.k3-call.pixel', { 'aria-live': 'polite' });
-    let s = 0; let lat = lane; let head = 0; let v = 0; let t = 0; let over = false; let foot = 0; let gone = 0; let hurt = 0; let wide = 0; let idle = 0; let home = 0; let pushed = 0; let went = 0; let rub = 0; let calm0 = 9; let callT = 0; let stood = 0; let pack = 60; const once = {};
-    const say1 = (k, l, o) => { if (!once[k]) { once[k] = 1; S.say(l, o); } };
-    const C = controls(V, cam); const keys = keysLine(coarse() ? [['▲', 'push'], ['▼', 'slow down, stop'], ['◀ ▶', 'left and right'], ['', 'Drag to look around']] : [['A D', 'left and right'], ['W', 'push'], ['S', 'slow down, stop'], ['mouse', 'look']]);
-    const bed = btn('LIE DOWN', () => finish(), { cls: 'pixel' }); bed.hidden = true;
-    root.append(V.box, call, S.el, keys, h('div.k3-btns', bed, fullscreen(V)), C.pad); V.lost = () => { if (!over) { over = true; resolve(instead()); } }; V.body.glance = false;
-    snd.ready('hoof', 'pack', 'rush', 'railrattle', 'swing', 'puddle'); const air = snd.loop('rush', { v: 0.0001 }); const field = snd.loop('pack', { v: 0.0001 }); V.onEnd(() => { air.stop(0.4); field.stop(0.3); }); drone.set('empty', 3);
-    const finish = () => { if (over) return; over = true; const p = went > 1 ? pushed / went : 0; root.classList.add('k3-black'); C.walk = C.look = false; setTimeout(() => { V.close(); clear(io.stage); resolve({ place: placeOf(p), of: 12, pushed: +p.toFixed(2) }); }, 1100); };
+  const R = route(spec.seed || 1); const soft = gentle(); let K = null; let S = null; const segs = {}; for (const id of [...Object.keys(ACT), 'l1', 'd3', 'x3', 'o1', 'd4', 'x4', 'y4', 'box', 'tw', 'big2', 'y6', 'd5', 'x5', 'y5', 'dorm', 'room', 'stub']) segs[id] = (E) => { K ||= course(E.G, spec.seed || 1); S ||= parts(K, R); return S[id](); };
+  const st = { lead: 14, race: false, home: 0, over: false, wrong: 0, n: 0, clean: 0, wear: 0, act: 0, v: 0, took: 0, told: 0, quiet: false, last: -9, laps: 0 }; let P = null; let g = null; let tag = null; let music = null; let far = null; let near = null; let was = null; let last = null; const seen = new Set(); const later = []; let O = []; let rattle = 3; let stuck = 0;
+  const wait = (t, f) => later.push({ t, f }); const say = (who, text, o = {}) => P.say(who, text, { v: 0.7, ...o });
+  // An order: it's heard, it's written, and she's got a few seconds to do it.
+  const tell = (E, who, key, { text = SPOKEN[key], over = st.act > 4, pan = 0 } = {}) => { if (!over) P.stop(); say(who, text, { order: key, over, pan, v: 0.62 + 0.06 * st.act, rate: 1 - 0.025 * st.act }); O.push({ key, t: ['left', 'right'].includes(key) ? 9 : 5.5, yaw: E.cam.yaw, y: E.cam.y, k: 0 }); };
+  const obey = (E) => { if (E.t - st.last < 4) return; st.last = E.t; st.clean = CLEAN[Math.min(st.n, CLEAN.length - 1)]; st.n += 1; if (st.race) st.lead += 1.5; if (st.n === 1) wait(1.2, () => E.W.say('The music’s better now.')); if (st.n === 3) wait(1, () => E.W.say('It gets better when I do what they say. That’s not creepy at all.')); };
+  const DID = { faster: () => st.v > 3.3, run: () => st.v > 3.3, keep: () => st.v > 3.0, go: () => st.v > 2, out: () => st.v > 3.3, now: () => st.v > 3.3, stop: () => st.v < 0.25, still: () => st.v < 0.25, climb: (E, o) => E.cam.y > o.y + 0.9, up: (E, o) => E.cam.y > o.y + 0.9, turn: (E, o) => Math.abs(wrap(E.cam.yaw - o.yaw)) > 2, back: (E, o) => Math.abs(wrap(E.cam.yaw - o.yaw)) > 2, wrong: (E, o) => Math.abs(wrap(E.cam.yaw - o.yaw)) > 2 };
+  const heed = (E, dt) => { for (const o of O) { o.t -= dt; const f = DID[o.key]; if (f?.(E, o)) { o.k += dt; if (o.k > (['turn', 'back', 'wrong', 'climb', 'up'].includes(o.key) ? 0 : 0.9)) { o.t = 0; obey(E); } } } O = O.filter((o) => o.t > 0); }; const went = (E, p) => { const o = O.find((q) => q.key === p); if (o) { O.splice(O.indexOf(o), 1); obey(E); } };
 
-    // When each line's said: how far along that is.
-    const nth = (kind, n) => K.parts.filter((p) => p.kind === kind)[n]; const calls = CALLS.map((c) => { if (!c.on) return { s: c.at, t: c.t }; const p = nth(c.on, c.n); return { s: p.s0 + c.d, t: c.room ? c.room[p.what] : c.t }; }).sort((a, b) => a.s - b.s).map((c) => ({ ...c, t: c.t.replace('~', String(Math.round((K.post - c.s) / 50) * 50)) })); let next = 0;
-    // Where the others are: around the next corner, and when she's in the hall they're through the doors at the far end of it.
-    const corners = K.parts.filter((p) => p.kind === 'room' || p.kind === 'hall').map((p) => (p.kind === 'hall' ? p.s1 + 4 : p.s0 + 12)); const others = () => { if (s < 172) return 205; if (s < K.parts[1].s1 - 40) return K.parts[1].s1 + 12; for (const c of corners) if (c > s + 9) return c + 6; return 1e4; };
-    // Somewhere on the course, with her head where the player's turned it.
-    const stand = () => { const p = K.at(s, lat); cam.x = p.x; cam.z = p.z; cam.y = 1.5 + K.height(s); };
-    K.see(0); { const all = K.items.map((it) => it.on); for (const it of K.items) it.on = true; G.warm(scene); K.items.forEach((it, i) => { it.on = all[i]; }); } cam.yaw = K.at(0, 0).yaw; s = -1.0; stand();
-    const look = () => { for (const l of K.lamps) { const d = Math.hypot(l.x - cam.x, l.z - cam.z) + Math.abs(l.y - cam.y) * 0.4; l.d0 = d / l.reach0; l.i0 ??= l.i; l.i = l.i0 * ease((l.reach0 - d) / (l.soft0 || 7)); l.away = !l.part.on; } scene.lights = K.lamps.filter((l) => !l.away && l.d0 < 1).sort((a, b) => a.d0 - b.d0).slice(0, 5); };
+  // ── what happens where ──
+  // [how far into it she is, what]. Each one's only once, however often she comes by.
+  const W = (...t) => (E) => E.W.say(...t); const all = (...l) => (E) => l.forEach(([who, key, text, pan], i) => wait(i * 0.45, () => (key ? tell(E, who, key, { text: text || SPOKEN[key], pan: pan || 0, over: true }) : say(who, text, { over: true })))); const [D, G, B] = ['darley', 'godolphin', 'byerley'];
+  const right = (E, who, key) => { if (key !== 'on') tell(E, who, key); else say(who, 'Straight on.'); };
+  const CUES = {
+    foyer: [[0.05, (E) => { say(D, 'Mind the step, darling. You’re looking lovely.'); E.W.say('There’s grass in here. Who mows this?'); }]],
+    h1: [[0.12, (E) => tell(E, D, 'faster')], [0.62, () => say(D, 'You’re in front! You’re in front by miles!')]],
+    b1: [[0.25, W(HER[R.rooms[0]])]],
+    h2: [[0.05, () => say(D, 'Listen to them. They’re all here for you.')], [0.5, (E) => tell(E, D, 'faster')]],
+    d1: [[0.3, W('It’s a wall. They put a wall on the track!')], [0.36, (E) => tell(E, D, 'turn')]],
+    x1: [[0, (E) => { E.W.say('That way wasn’t there. I just came through here.'); wait(0.5, () => right(E, D, R.x1)); }]],
+    w1: [[0.55, (E) => { tell(E, D, 'wrong'); wait(1.8, () => say(D, 'I said it so nicely, too.')); E.W.say('That’s the way I came in. Why’s it locked?'); }]],
+    h3: [[0.1, () => say(G, 'Is she all right? She’s so red.')], [0.55, () => say(G, 'They’re getting closer. I don’t want them to hurt you.')]],
+    b2: [[0.25, W(HER[R.rooms[1]])], [0.6, (E) => tell(E, G, 'faster', { text: 'Please go faster. I can’t look.' })]],
+    h4: [[0.15, () => say(G, 'It’s only two hundred meters. You can lie down after that.')], [0.5, W('Two hundred! Come on, legs!')]],
+    d6: [[0.32, (E) => tell(E, G, 'turn', { text: 'Not there. Turn around, please.' })], [0.42, W('It’s a door, and there’s no handle on it!')]], h4b: [[0.05, W('This was a lot longer when I came through it.')]],
+    up: [[0.12, (E) => tell(E, G, 'climb')], [0.77, (E) => { snd.play('swell', { v: 0.7 }); st.cheer = 5; say(D, 'First! You’re first! I told all of them that you would be!', { over: true }); E.W.say('Yes! Ha! Eat my grass!'); wait(4.4, () => { tell(E, B, 'keep', { text: 'That’s the wrong post. Keep moving.' }); }); }]],
+    big: [[0.06, W('This is upstairs. What’s it standing on?!')], [0.3, () => say(B, 'They got up at four this morning. When did you get up, greenhorn?')], [0.52, () => say(G, 'I can see them. They’re on the other side of the room.')], [0.7, (E) => tell(E, B, 'faster')]],
+    h5: [[0.03, W('Two hundred. That’s what it said before.')], [0.36, W('It said four hundred a second ago. Why’s it going up?')], [0.45, (E) => tell(E, B, 'faster')], [0.82, W('Fourteen hundred?! I’m going to be sick.')]],
+    d2: [[0.32, (E) => { tell(E, B, 'wrong'); wait(1.3, () => tell(E, B, 'turn')); }], [0.4, W('Yeah, I can read, thanks.')]],
+    x2: [[0, (E) => { E.W.say('There was one corridor here!'); wait(0.3, () => right(E, B, R.x2)); }]],
+    w2a: [[0.3, (E) => { say(B, R.x2 === 'on' ? 'I said straight on.' : `I said ${R.x2}.`); wait(1.6, () => tell(E, G, 'back')); }]], w2b: [[0.3, (E) => { say(B, 'Are you deaf, greenhorn?'); wait(1.6, () => tell(E, G, 'back')); }]],
+    x2b: [[0, W('Fine. That one, then.')]],
+    h6: [[0.2, (E) => tell(E, B, 'run')]],
+    pool: [[0.04, W('That’s the swimming pool! There’s grass in the swimming pool!')], [0.3, (E) => tell(E, B, 'keep', { text: 'It’s downhill. Keep moving.' })], [0.62, W('The water’s over my head here. It was over my head on Tuesday.')]],
+    hp: [[0.3, () => say(G, 'She can’t breathe, look at her. Can’t they wait for her for a minute?')], [0.7, () => say(B, 'No.')]],
+    chairs: [[0.05, () => say(D, 'Look who’s come to watch you!')], [0.3, W('That’s every chair in the school.')], [0.62, (E) => { if (E.cur.turned) E.W.say('They weren’t looking this way before.'); }]],
+    h7: [[0.1, (E) => tell(E, B, 'late')], [0.5, () => say(D, 'You were so much faster when I picked you.')]],
+    b3: [[0.25, W(HER[R.rooms[2]])]], lp: [], lb: [],
+    lx: [[0.1, W('That’s not what I ran through before. Good!')]],
+    x6: [[0, (E) => { tell(E, D, R.x6); wait(1.0, () => tell(E, B, other(R.x6), { over: true })); wait(1.6, () => E.W.say('Which one? There’s only a rail in one of them!')); }]],
+    w3: [[0.3, (E) => { say(D, 'You listened to her. You listened to her, and not to me!'); wait(1.8, () => tell(E, G, 'back')); }]], x6b: [[0, W('Yes, yes. I’m going.')]],
+    h8: [[0.08, (E) => { tell(E, G, 'stop', { text: 'Stop. You’re going to fall.' }); wait(1.6, () => tell(E, B, 'faster', { text: 'If you stop, I’ll come down there. Faster.' })); }], [0.6, W('Could you two agree on something?')]],
+    gym: [[0, () => { say(B, 'Where’s your number, greenhorn? You don’t get out of here without a number.'); g.set('Find the number 1.'); }]],
+    q1: [[0, (E) => tell(E, B, 'run')], [0.5, W('Stop slamming the fucking doors!')]],
+    b4: [[0.2, W(HER[R.rooms[3]])], [0.55, () => say(D, 'I’ve told everybody that you’re going to win. Don’t you dare make me look stupid.', { over: true })]],
+    q2: [[0, (E) => tell(E, B, 'faster')]], q3: [[0, () => say(G, 'Why aren’t you listening to me?', { over: true })], [0.4, (E) => tell(E, D, 'faster')]],
+    plain: [[0.16, W('It’s stopped.')], [0.34, W('There’s a floor in this one. They’ve even mopped it.')], [0.78, W('Oh, come on.')]],
+    l1: [[0.05, () => say(D, 'It’s only a hundred meters. Anybody can do a hundred meters.', { over: true })], [0.45, (E) => tell(E, B, 'faster')]],
+    d3: [[0.26, all([D, 'faster'], [G, 'stop'], [B, 'turn'])], [0.4, W('That’s the post! That’s it, I’m done! I’m done!')], [0.52, () => say(B, 'Does that look like the end to you?', { over: true })]],
+    x3: [[0, all([D, 'left', '', -0.7], [G, 'right', '', 0.7], [B, 'go'])]],
+    o1: [[0.05, W('Oh, that’s disgusting. I’m on the ceiling.')], [0.4, all([G, 'down'], [D, 'keep'])]],
+    d4: [[0.26, all([B, 'wrong'], [D, 'wrong'], [G, 'back'])], [0.56, () => say(D, 'You’re embarrassing me!', { over: true })]],
+    x4: [[0, all([D, 'right', '', 0.7], [B, 'left', '', -0.7], [G, 'stop'])]],
+    y4: [[0.3, () => say(B, 'I’ve buried better runners than you.', { over: true })]],
+    box: [[0.3, all([D, 'turn'], [G, 'turn', '', 0.6])], [0.5, all([B, 'turn', '', -0.6], [D, 'turn'], [G, 'turn', '', 0.6])], [0.56, W('I did turn around!')]],
+    tw: [[0.04, () => say(D, 'I gave you those legs!', { over: true })], [0.3, all([B, 'faster'], [G, 'stop'])], [0.6, () => say(G, 'You’re going to leave me here with them.', { over: true })], [0.8, all([D, 'late'], [B, 'late', '', 0.5])]],
+    big2: [[0.02, W('It’s the big room. I’m at the wrong end of it!')], [0.09, all([D, 'wrong'], [B, 'faster', '', 0.5])], [0.27, () => say(D, 'There are eleven girls back there, and all of them want it more than you do!', { over: true })], [0.42, all([G, 'run', '', -0.6], [B, 'run', '', 0.6], [D, 'run'])], [0.56, () => say(G, 'They’re going to step on you. They stepped on the last one, too.', { over: true })], [0.7, all([B, 'faster', 'I don’t want to hear about your legs, greenhorn. Faster.'], [D, 'faster', '', 0.5])], [0.85, W('Shut up, shut up, shut up!')]],
+    d5: [[0.24, all([G, 'back'], [B, 'back', '', 0.6], [D, 'turn', '', -0.6])], [0.6, () => say(D, 'After everything that I’ve done for you!', { over: true })]],
+    x5: [[0, all([B, 'right', '', 0.7], [D, 'left', '', -0.7], [G, 'keep'], [B, 'now'])]],
+    y5: [[0.2, all([D, 'run'], [B, 'run', '', 0.6], [G, 'run', '', -0.6])]],
+    dorm: [[0.04, W(spec.own === false ? 'I used to live on this corridor!' : 'That’s my corridor!')], [0.18, all([D, 'faster'], [B, 'faster', '', 0.7], [G, 'faster', '', -0.7], [D, 'faster'])], [0.5, all([B, 'now'], [G, 'keep', '', -0.5], [D, 'late', '', 0.5], [B, 'faster'])], [0.75, all([D, 'faster'], [G, 'faster', '', 0.6], [B, 'faster', '', -0.6])]],
+    room: [],
+  };
 
-    V.loop((dt, now) => {
-      if (over) { G.frame(scene, now); return; } t += dt; const c = C.read(); const part = K.find(s); const left = K.post - s;
-      // How fast she wants to be. She runs by herself, she can be made to walk and to stand, and as soon as she's let go of she runs again.
-      const push = c.f > 0 || c.run; let want = t < 1.6 ? 0 : c.f < 0 ? 0 : push ? 8.4 : 6.3; if (part.stairs) want *= part.stairs > 0 ? 0.68 : 0.82; if (hurt > 0) want = Math.min(want, 3.2); if (left < 22) want = Math.min(want, 5.4); if (left < 9) want = Math.min(want, 3.6); if (left < 3.4) want = Math.min(want, 2.4); if (home) want = 0; hurt -= dt;
-      const brake = want < v; v += (want - v) * (1 - Math.exp(-dt * (c.f < 0 ? 1.5 : brake ? 2.6 : 1.5))); if (left < 1.2) v = Math.min(v, Math.max(0, (left + 0.42) * 1.8)); if (v < 0.12 && (want === 0 || left < 0)) v = 0; stood = v < 0.3 && t > 4 && !home ? stood + dt : 0;
-      const w0 = K.at(s).yaw; s += v * dt; went += v * dt; if (push && c.f >= 0) pushed += v * dt; const w = K.at(s).yaw; const dy = wrap(w - w0);
-      // In a bend she's carried to the outside of it, and the faster she goes, the more.
-      wide += ((v > 0.5 ? -dy / Math.max(dt, 0.001) * v * 0.115 : 0) - wide) * (1 - Math.exp(-dt * 5)); const lim = K.lim(s); const from = lat; lat += (c.s * 2.3 * clamp(v / 3, 0, 1) - (-wide)) * dt; if (part.kind === 'dorm' || left < 6) lat += (0 - lat) * (1 - Math.exp(-dt * 0.9));
-      if (Math.abs(lat) > lim) { const hit = Math.abs(from) < lim - 0.001 || Math.abs(lat) - lim > 0.02; const e = Math.sign(lat) * lim; const far = Math.abs(lat - e); lat = far > 0.02 ? lat + (e - lat) * (1 - Math.exp(-dt * 9)) : e; if (hit && Math.sign(c.s) === Math.sign(lat) && v > 3) { v *= 1 - dt * 0.9; rub -= dt; if (rub <= 0) { rub = 0.7; snd.play('railrattle', { v: 0.35, pan: Math.sign(lat) * 0.6 }); } } } else rub = 0;
-      // What's lying around: it's kicked out of the way, and it costs her some of her speed.
-      for (const o of K.things) { if (!o.hit && Math.abs(o.s - s) < o.r + 0.1 && Math.abs(o.lat - lat) < o.r && v > 0.4) { o.hit = true; hurt = 0.55; const y = K.at(s).yaw; const side = o.lat >= lat ? 1 : -1; o.vx = Math.sin(y) * v * 0.55 + Math.cos(y) * side * 1.7; o.vz = -Math.cos(y) * v * 0.55 + Math.sin(y) * side * 1.7; v *= 0.45; snd.play('scrape', { v: 0.5, pan: side * 0.3, rate: 1.25 }); say1('kick', 'You kick it out of the way.', { ms: 2600 }); } if (o.vx || o.vz) { const f = Math.exp(-dt * 3.4); o.vx *= f; o.vz *= f; if (Math.hypot(o.vx, o.vz) < 0.05) o.vx = o.vz = 0; o.x += o.vx * dt; o.z += o.vz * dt; const m = o.it.m.slice(); m[12] = o.x; m[14] = o.z; o.it.m = m; } }
-      for (const p of K.pools) if (!p.hit && Math.abs(p.s - s) < p.r && Math.abs(p.lat - lat) < p.r * 0.8) { p.hit = true; snd.play('puddle', { v: 0.45 }); v *= 0.9; }
+  // How far she's got through the piece that she's in, from 0 to 1.
+  const along = (s, cam) => { let b = s.d ?? 0; let q = 1e9; for (let d = Math.max(0, b - 4); d <= Math.min(s.way.len, b + 6); d += 0.4) { const p = s.way.at(d, 0); const k = Math.hypot(p.x - cam.x, p.z - cam.z); if (k < q) [q, b] = [k, d]; } s.d = b; return b / s.way.len; };
+  // Where the others are, as seen from her: the way that she's come, or on the other side of what she's turned away from.
+  const behind = (s) => (s.way && !s.dead ? s.way.at(clamp((s.d || 0) - (s.rev ? -1 : 1) * Math.max(3, st.lead * 4), 0, s.way.len)) : !s.back ? s.ports.in : s.way ? s.way.at(s.way.len) : s.ports.out);
+  const far1 = (s, cam) => { if (s.dead) { const k = along(s, cam); return s.back ? 0.5 + 0.5 * (1 - k) : 0.5 * k; } if (s.way) return s.rev ? 1 - along(s, cam) : along(s, cam); if (s.box) return s.k === 0 ? 0.42 * clamp(-cam.z / 11, 0, 1) : s.k === 1 ? 0.5 : 0.6 + 0.4 * clamp((-cam.z - 11) / 5, 0, 1); if (s.hub || s.paddock) return 0; if (s.what) { const e = s.ports.out; const [a, b] = [dist(cam, 0, 0), dist(cam, e.x, e.z)]; return a / (a + b); } return clamp(-cam.z / s.len, 0, 1); };
+  const shade = (s, k) => { if (s.dk === k) return; s.dk = k; for (const it of s.items) for (const q of [it, it.hand]) if (q?.k0) q.tint = [q.k0 * k, q.k0 * k, q.k0 * k]; for (const l of s.lights) { l.i0 ??= l.i; l.i = l.i0 * k; } };
 
-      // Her head stays where it's turned, and it comes back to the front by itself after a while.
-      if (c.turn) cam.yaw += c.turn * dt * 2.4; head = wrap(cam.yaw - w0); idle = Math.abs(head - calm0) > 0.002 || c.turn ? 0 : idle + dt; if (idle > 1.5 && v > 2) { head *= Math.exp(-dt * 1.4); cam.pitch *= Math.exp(-dt * 1.4); } head = clamp(head, -2.9, 2.9); calm0 = head; cam.yaw = wrap(w + head); stand();
-      cam.fov += (1.15 + (calm ? 0 : 0.06 * ease((v - 6.6) / 1.6)) - cam.fov) * (1 - Math.exp(-dt * 2));
-      const run = clamp((v - 2) / 4, 0, 1); const stride = 0.75 + 1.8 * run; gone += v * dt; V.body.gait({ phase: Math.min(1, gone / stride), foot, speed: v, side: c.s * 1.6, run, soft: 0.4 }); if (gone > stride && v > 0.4) { gone = 0; foot ^= 1; V.body.fall({ foot, run, soft: 0.4 }); snd.play('hoof', { v: 0.2 + 0.22 * run, rate: 1 + foot * 0.06, pan: foot ? 0.06 : -0.06 }); }
-      K.swing(s, dt); for (const d of K.doors) if (d.pushed === 1) { d.pushed = 2; if (v > 1) snd.play('swing', { v: 0.4, rate: 0.9 }); }
+  // ── they've caught up with her ──
+  const lose = (E) => {
+    st.over = true; const s = E.cur; E.stop(); E.C.look = false; E.offer(null); g.clear(); tag.hidden = true; P.stop(); E.W.drop(); far?.stop(0.8); near?.stop(0.8); const t0 = E.t; const cam = E.cam; const [y0, p0] = [cam.yaw, cam.pitch]; snd.play('turfover', { v: 1, skip: 7.7 }); wait(0.9, () => music?.stop(0.25)); if (E.calm) E.S.say('Something hits you between the shoulders, and you’re lying on your face. They go over you.', { ms: 3000 }); const eye0 = s.eye; const from = behind(s); const a = s.back || s.k ? cam.yaw : Math.atan2(cam.x - from.x, -(cam.z - from.z)); const [dx, dz] = [Math.sin(a), -Math.cos(a)];
+    // They're only legs, and it's too dark to see whose.
+    const legs = []; if (!E.calm) { const one = K.leg(); for (let i = 0; i < 22; i++) { const n = i >> 1; const it = { ...one, on: false, tint: [0.34, 0.34, 0.34] }; E.add(s, it); const x = ((n * 0.618 + 0.13) % 1 - 0.5) * 3.2; legs.push({ it, x: x + (i % 2 ? 0.1 : -0.1) + (Math.abs(x) < 0.3 ? 0.35 : 0), t: 0.66 + n * 0.13, v: 8 + (n * 7) % 3, p: n * 1.7 + (i % 2) * Math.PI }); } }
+    if (!E.calm) s.eye = () => { const t = E.t - t0; return 1.5 - 1.22 * ease((t - 0.7) / 0.3); };
+    lose.step = () => { const t = E.t - t0; if (!E.calm) { const k = ease((t - 0.68) / 0.26); cam.roll = 0.62 * k; cam.pitch = p0 + (-0.28 - p0) * k; cam.yaw = y0 + 0.3 * k; if (t > 0.7 && t < 2.2) E.V.body.kick({ y: (Math.random() - 0.5) * 0.05, roll: (Math.random() - 0.5) * 0.05 }); } for (const l of legs) { const u = (t - l.t) * l.v; const q = t * 19 + l.p; const [x, z] = [cam.x + dx * u - dz * l.x, cam.z + dz * u + dx * l.x]; l.it.m = mat4.at(x, (s.ground?.(x, z) || 0) + 1.03 + 0.07 * Math.abs(Math.cos(q)), z, -a, Math.sin(q) * 0.75); l.it.on = u > -6 && u < 9; } shade(s, 1 - 0.5 * ease((t - 0.5) / 0.4)); if (t > (E.calm ? 3 : 2.3) && !lose.done) { lose.done = true; s.eye = eye0; E.end({ how: 'lost', wrong: st.wrong, obeyed: st.n, took: Math.round(st.took), by: 0, at: s.id }, 2600); } };
+  };
+  // ── she's there ──
+  const lie = (E) => { if (st.over) return; st.over = true; E.offer(null); g.clear(); E.stop(); snd.play('bedspring', { v: 0.6 }); const { cam, cur } = E; const c0 = { ...cam }; const t0 = E.t; const res = { how: 'won', wrong: st.wrong, obeyed: st.n, took: Math.round(st.took), by: st.by }; if (E.calm) { E.end(res, 1600); return; } E.C.look = false; cur.walls = []; E.rewall(); const b = cur.bed; cur.eye = () => 1.5 - 0.72 * ease((E.t - t0) / 1.1); const yaw = c0.yaw + wrap(Math.PI - c0.yaw); lose.step = () => { const k = ease((E.t - t0) / 1.2); cam.x = c0.x + (b.x - c0.x) * k; cam.z = c0.z + (b.z - 0.6 - c0.z) * k; cam.yaw = c0.yaw + (yaw - c0.yaw) * k; cam.pitch = c0.pitch + (0.95 - c0.pitch) * k; if (E.t - t0 > 2.4 && !lose.done) { lose.done = true; cur.eye = null; E.end(res, 1800); } }; };
+  const find = (E, key, text) => { recall.find('turf', key); seen.add(key); E.S.say(text, { ms: 6800 }); };
 
-      // The wind, and everybody else. They're louder the closer she is to the corner that they've just gone around.
-      air.set({ v: 0.34 * clamp(v / 8.4, 0, 1) ** 2 }); pack = others(); { const d = pack - s; const q = K.at(Math.min(pack, K.post)); const b = Math.atan2(q.x - cam.x, -(q.z - cam.z)) - cam.yaw; field.set({ v: d > 500 ? 0.0001 : 0.75 / (1 + (d / 26) ** 1.5), pan: clamp(Math.sin(b) * 0.7, -1, 1) }); }
-      if (next < calls.length && s > calls[next].s && t > callT) { clear(call).append(h('span', calls[next].t)); call.classList.add('on'); callT = t + 4.4; next += 1; } else if (t > callT - 0.4) call.classList.remove('on');
-      if (t > 7 && s > 24) say1('how', coarse() ? 'Hold ▲ and you’ll go faster. Hold ▼ and you’ll slow down, until you’re standing still.' : 'Hold W and you’ll go faster. Hold S and you’ll slow down, until you’re standing still.', { ms: 6000 }); if (stood > 5) say1('stood', 'Come on, legs. They’ll all have had their showers by the time I get there.', { cls: 'whisper' });
-      // Past the post there's only her room. She can look around in there until she's had enough of it.
-      if (left < -0.2 && v < 0.35 && !home) { home = t; bed.hidden = false; keys.classList.add('gone'); } if (home && t - home > 45 || t > 440) finish();
-      K.see(s); K.env.fogK = K.air(s); look(); G.frame(scene, now);
-    });
-    setTimeout(() => keys.classList.add('gone'), 17000);
-    if (window.WFS?.test) window.WFS.walk = { cam, C, V, K, scene, to: (q, l = 0) => { cam.yaw = wrap(cam.yaw + K.at(q).yaw - K.at(s).yaw); s = q; lat = l; }, get s() { return s; }, get v() { return v; }, get t() { return t; }, get lat() { return lat; }, set v(x) { v = x; }, get home() { return home; }, bed };
+  return maze(io, spec, {
+    label: 'A race track at night. It goes into the school.', start: 'out', from: { x: -6.42, z: -0.7, yaw: 0, pitch: 0 }, glass: null, segs, stub: 'stub', all: [...Object.keys(segs).filter((k) => k !== 'out'), ...TWICE], speed: coarse() ? 4.1 : 2.95,
+    begin(E) {
+      g = goal(E); P = pa(E); tag = h('p.turf-lead', { 'aria-hidden': 'true' }); tag.hidden = true; E.root.append(tag); if (coarse()) E.C.slow = 1; E.cam.x = E.cur.lane; snd.ready('turfgalop', 'turfslam', 'turfover', 'turfnear', 'pack', 'gate', 'orders', 'swell'); lose.step = null; lose.done = false;
+      E.V.onEnd(() => { music?.stop(0.4); far?.stop(0.3); near?.stop(0.3); }); if (window.WFS?.test) window.WFS.turf = { R, st, get orders() { return O; }, find: seen, lose: () => { st.lead = -9; }, lie: () => lie(E) };
+    },
+    step(E, dt) {
+      const { cur, cam } = E; const id = cur.id; if (!st.t0) { st.t0 = true; drone.cut?.(0.5); music = snd.worn('turfgalop', { v: 0.12, wear: 0 }); far = snd.loop('pack', { v: 0 }); near = snd.loop('turfnear', { v: 0 }); wait(0.6, () => say(D, 'Good evening, everybody! It’s the last race of the night. Music, please!')); wait(5.4, () => say(D, 'Khan, darling, I like you, so I’m letting you out first.')); wait(9.6, () => { P.stop(); tell(E, D, 'go'); open(E); }); }
+      for (let i = later.length - 1; i >= 0; i--) { const l = later[i]; l.t -= dt; if (l.t <= 0) { later.splice(i, 1); if (!st.over || l.f === st.end) l.f(); } } P.step(dt); g.step(dt); lose.step?.(); if (st.over) return;
+      const d = last && last[2] === cur ? Math.hypot(cam.x - last[0], cam.z - last[1]) : st.v * dt; last = [cam.x, cam.z, cur]; st.v += (d / Math.max(dt, 1e-3) - st.v) * (1 - Math.exp(-dt * 7)); if (st.race) st.took += dt;
+      if (cur !== was) arrive(E, cur); const p = far1(cur, cam); const quiet = cur.quiet && !st.home; const act = st.act;
+      // Ground that she hasn't been over yet. Backwards it's worth nothing, and neither is a wrong way.
+      if (p > (cur.best ?? 0)) { const more = p - (cur.best || 0); cur.best = p; stuck = 0; g.got(); if (st.race && !cur.old && !/^w\d/.test(id)) st.lead += more * (cur.dead ? 2 * cur.way.len : cur.len) / (PAR[act] * (soft ? 0.7 : 1)); } else stuck += dt; for (const [i, c] of (CUES[id] || []).entries()) if (cur.best >= c[0] && !seen.has(`${id}${i}`)) { seen.add(`${id}${i}`); c[1](E); }
+      heed(E, dt); doors(E, dt); if (BEHIND[id] && !cur.back && cur.around(E)) { cur.back = true; E.swap(cur, 'in', BEHIND[id]); }
+      if (cur.out) outside(E); if (cur.paddock) paddock(E); if (quiet) stall(E, dt); if (id === 'lp') ring(cur, E); if (cur.room) { room(E, dt); return; } if (cur.shoes || cur.card) { const [q, key, label] = cur.shoes ? [cur.shoes, 'shoes', 'LOOK AT THE SHOES'] : [cur.card, 'card', 'PICK UP THE CARD']; if (!seen.has(key) && dist(cam, q.x, q.z) < 1.5) E.offer(label, () => { E.offer(null); find(E, key, key === 'shoes' ? 'Your own running shoes are on top of the shelf, with grass on them. You’ve got them on.' : 'It’s the card for tonight’s race. You’re number 1. There are eleven more numbers under yours, and there aren’t any names next to them.'); }); else if (!seen.has(key)) E.offer(null); }
+      // The field.
+      if (st.race && !quiet) { const cap = (cur.paddock ? 26 : LAST[id] ?? CAP[act]) * (soft ? 1.5 : 1); st.lead -= dt * (st.lead < 4 ? 0.72 : 1) * (soft ? 0.7 : 1); if (st.lead > cap) st.lead = Math.max(cap, st.lead - dt * 4); if (soft) st.lead = Math.max(3.5, st.lead); else if (!act) st.lead = Math.max(2.5, st.lead); if (st.lead <= 0) { lose(E); return; } }
+      sound(E, dt, quiet); const n = Math.max(1, Math.round(st.lead * LENGTH)); tag.hidden = !st.race || quiet; if (!tag.hidden && tag.n !== n) { tag.n = n; tag.textContent = n === 1 ? 'First by a length' : `First by ${n} lengths`; tag.classList.toggle('close', st.lead < 5); }
+      if (stuck > 16 && st.race) { stuck = 0; E.W.say(cur.dead && cur.back ? 'Turn around, you idiot.' : cur.paddock ? 'It’s got to be one of these.' : quiet ? 'There’s only one way out of here.' : 'Come on, feet. Any way’s better than none.'); }
+    },
   });
+
+  function open(E) { const s = E.cur; if (s.id !== 'out') return; snd.play('gate', { v: 0.5, take: 0 }); st.open = E.t; s.shut(E, false); st.race = 0; g.set('Get to the finishing post.'); wait(1.4, () => E.W.say('First? What do you mean, first?')); }
+  function outside(E) {
+    const s = E.cur; if (st.open == null) return; const k = ease((E.t - st.open) / 0.22); if (st.k !== k) { st.k = k; s.gate(0, k); } const d = s.d || 0;
+    // The others are let out once she's gone, or when she's been standing there for a while.
+    if (!st.race && (d > 34 || E.t - st.open > 13)) { st.race = true; st.lead = CAP[0]; s.gate(null, 1); snd.play('gate', { v: 0.42, take: 1, far: 1400 }); snd.play('crowd', { v: 0.35, take: 0 })?.(9); wait(0.6, () => say(D, 'And there go the other eleven!')); wait(3.4, () => E.W.say('Good luck back there, slowpokes!')); }
+    if (d > 92 && !seen.has('goesin')) { seen.add('goesin'); E.W.say('The track goes into the school. It goes in through the door!'); }
+  }
+  function arrive(E, s) {
+    if (was && was !== s) { const p = Object.keys(was.links).find((q) => was.links[q].seg === s); if (was.hub && p) { went(E, p); O = O.filter((o) => !SIDES.includes(o.key)); } } const first = !seen.has(`in ${s.id}`); s.old = !first; seen.add(`in ${s.id}`); if (first || s.dead || s.box || s.id === 'lp') { s.best = 0; s.d = s.rev ? s.way.len : 0; } if (s.id === 'lp') lap(E); if (s.id === 'lb' && first) wait(1.4, () => E.W.say('It’s the same room. It’s exactly the same room!')); s.back = false; shade(s, 1); was = s; st.act = ACT[s.id] ?? 6; stuck = 0; if (/^w\d/.test(s.id) && first) st.wrong += 1; if (first && s.hub && st.race && !/b$/.test(s.id)) st.lead += 1; if (s.id !== 'gym' && s.id !== 'plain' && st.race) g.set('Get to the finishing post.'); E.offer(null); if (s.id === 'gym' && first) st.lead += 14;
+  }
+  // The same corridor and the same room, for as long as she keeps going. Once the door's shut behind her there's something else on the other side of it.
+  function lap(E) {
+    const n = st.laps += 1; if (n === 1) wait(1.1, () => E.W.say('Wait. I’ve been past that chair.')); else if (n === 2) { wait(0.4, () => tell(E, B, 'turn')); wait(1.6, () => E.W.say('It’s been three hundred meters for ages!')); } else { tell(E, n % 2 ? D : B, n % 2 ? 'wrong' : 'turn', n % 2 ? { text: 'Wrong way, darling. Turn around.' } : {}); wait(1.2, () => E.W.say('Turn around, you idiot. Go back through that door.')); }
+  }
+  function ring(s, E) { const D = s.ports.in.door; if (!s.back && s.links.in && D && D.k < 0.01 && -E.cam.z > 3 && E.unseen('in')) { s.back = true; E.swap(s, 'in', 'lx'); } }
+  // The doors swing open when she runs into them, and they fall shut behind her. Some of them don't fall.
+  function doors(E) {
+    const { cur, cam } = E; for (const p in cur.ports) { const a = cur.ports[p]; const D = a.door; if (!D || !cur.links[p] || (cur.quiet && p === 'out')) continue; const d = dist(cam, a.x, a.z); if (!D.open && !D.locked && !D.shut && d < 2.3 && Math.abs(bearing(cam, a.x, a.z)) < 1.15) { D.dir = (p === 'in' ? -1 : 1) * (a.flip ? -1 : 1); Object.assign(D, { open: true, t: 0, q: 0.4, secs: 0.42 }); snd.play('swing', { v: 0.5, rate: 0.95 + Math.random() * 0.1 }); E.V.body.kick({ f: 0.05, pitch: -0.05 }); }
+      if (p === (cur.rev ? 'out' : 'in') && D.open && !D.shut && d > (SLAM.has(cur.id) ? 1.9 : 2.8) && D.k > 0.9) { const pan = panOf(bearing(cam, a.x, a.z)); if (SLAM.has(cur.id) && !soft) { E.shut(D, { secs: 0.16, ends: null }); snd.play('turfslam', { v: 0.95, pan, at: 0.09 }); if (!E.calm) wait(0.14, () => E.V.body.kick({ y: -0.12, pitch: 0.05 })); } else E.shut(D, { secs: 0.75, ends: 'swing', v: 0.28, pan }); } }
+  }
+  function paddock(E) {
+    const s = E.cur; const m = s.mine; if (s.took) return; if (dist(E.cam, m.x, m.z) < 1.5) E.offer('PUT THE NUMBER ON', () => { E.offer(null); s.took = true; m.it.on = false; s.ports.out.door.locked = false; snd.play('coat', { v: 0.5 }); snd.play('turflatch', { v: 0.8, at: 0.35 }); st.lead += 7; g.set('Get to the finishing post.'); wait(0.3, () => tell(E, 'byerley', 'out')); E.W.say('Got it! Number one! Open the door!'); }); else E.offer(null);
+  }
+  // It's quiet in here, until she's standing in the gate.
+  function stall(E, dt) {
+    const s = E.cur; if (!st.quiet) { st.quiet = true; st.hold = 0; g.set(null); P.stop(); music?.set({ v: 0.0001 }); } const d = dist(E.cam, s.stall.x, s.stall.z); if (s.best > 0.72) g.set('Stand in the gate.'); if (st.go || d > 0.75) return; if (!st.in) { st.in = E.t; tell(E, 'byerley', 'still', { over: false }); } if (st.v < 0.5 || E.t - st.in > 14) st.hold += dt; near?.set({ v: 0.32 * ease((st.hold - 1.6) / 4.6) * (soft ? 0.5 : 1), pan: panOf(bearing(E.cam, 0, 0)) }); if (st.hold > 2.6 && !seen.has('no')) { seen.add('no'); E.W.say('No. No, I’ve done this one.'); }
+    if (st.hold > 6.5) { st.go = true; const D = s.ports.out.door; Object.assign(D, { open: true, t: 0 }); snd.play('gate', { v: 0.6, take: 0 }); st.lead = CAP[6] + 2; st.quiet = false; tell(E, 'byerley', 'again'); s.quiet = false; s.stay = true; D.stay = true; st.act = 6; }
+  }
+  function room(E, dt) {
+    const s = E.cur; const { cam } = E; if (!st.home) { if (cam.z > -0.5) { sound(E, dt, false); return; } st.home = E.t; st.by = Math.max(1, Math.round(st.lead * LENGTH)); st.race = false; tag.hidden = true; later.length = 0; O = []; P.stop(); E.W.drop(); music?.stop(0.03); far?.stop(0.1); near?.stop(0.1); g.set('Lie down.'); for (const p in s.links) shade(s.links[p].seg, 0.25); wait(1.6, () => E.W.say(spec.own === false ? 'It’s next to my old bed. The post’s next to my old bed.' : 'It’s next to my bed. The post’s next to my bed.')); wait(7, () => E.W.say('I can’t hear them any more. I can’t hear anything.')); }
+    // She can lie down from anywhere in here, however fast she's still going.
+    const c = s.clip; const at = dist(cam, c.x, c.z) < 1.8 && Math.abs(bearing(cam, c.x, c.z - 0.3)) < 0.8 && !seen.has('clipboard'); if (at) E.offer('READ THE CLIPBOARD', () => { find(E, 'clipboard', '“Bed 214. Khan, A. Ran in the corridors. There’s grass in her bed.”'); snd.play('clipboard', { v: 0.6, take: 0 }); wait(5.2, () => E.W.say('214’s the number of this room. Who the hell’s been writing this down?')); }, 'LIE DOWN', () => lie(E)); else E.offer('LIE DOWN', () => lie(E));
+  }
+  function sound(E, dt, quiet) {
+    const { cur, cam } = E; const act = st.act; st.clean -= dt; st.told += dt; if (st.cheer) st.cheer = Math.max(0, st.cheer - dt); const worn = clamp(WEAR[act] + 0.16 * (1 - Math.exp(Math.min(0, st.clean) / 18)), 0, 1); const to = st.clean > 0 ? WEAR[act] * 0.12 : worn; st.wear += (to - st.wear) * (1 - Math.exp(-dt * (st.clean > 0 ? 4 : 0.9))); const v = quiet ? 0.0001 : (st.race || st.home ? LOUD[act] : 0.13) * (soft ? 0.55 : 1) * (st.cheer ? 0.35 : 1); music?.set({ v, wear: st.wear });
+    if (!st.race || quiet) { far?.set({ v: 0 }); if (!cur.quiet) near?.set({ v: 0 }); return; } const l = st.lead; const back = behind(cur); const pan = panOf(bearing(cam, back.x, back.z)); far?.set({ v: clamp(0.18 + (14 - l) * 0.035, 0.12, 0.6) * (soft ? 0.6 : 1), pan }); near?.set({ v: 0.85 * clamp((8.5 - l) / 8, 0, 1) ** 1.5 * (soft ? 0.4 : 1), pan });
+    // The rails shake, and so does she. Behind her it gets dark, a piece at a time.
+    rattle -= dt; if (rattle < 0) { rattle = 0.7 + l * 0.32 + Math.random() * 1.6; if (l < 9) { snd.play('railrattle', { v: 0.16 + 0.4 * clamp((9 - l) / 9, 0, 1), pan: panOf(bearing(cam, cam.x + 1, cam.z)) }); if (!seen.has('shakes')) { seen.add('shakes'); E.W.say('The rail’s shaking. They’re close.'); } } } if (l < 4.5 && !E.calm && Math.random() < dt * 9) E.V.body.kick({ y: -0.035 * (4.5 - l) / 4.5, roll: (Math.random() - 0.5) * 0.02 }); if (l < 3 && st.told > 24) { st.told = 0; E.W.say(['They’re right behind me!', 'Get off my heels!', 'I can feel them breathing on me!'][st.close = ((st.close ?? -1) + 1) % 3]); }
+    let s = cur; for (let i = 0; i < 3; i++) { s = s.links[s.rev ? 'out' : 'in']?.seg; if (!s || s === cur) break; shade(s, clamp((l - 2.4 + i * -2.6) / 6, 0.1, 1)); }
+  }
 }
 
-// ───────────────────────── in words ─────────────────────────
-const ROOMS = { classroom: 'It’s a classroom. The desks have been pushed up against the walls to make room, and some of them are standing on top of each other.', music: 'It’s the music room. They’ve got the piano into the corner, and the stands are all in a row.', science: 'It’s the science room. The jars are rattling on the shelf from all the feet that have just gone by.', library: 'It’s the library. There’s grass right up to the shelves, and somebody’s shoe has taken a piece out of it.' };
-export function turfText(io, spec = {}) {
+// ───────────────────────── in writing ─────────────────────────
+// It's the same course, and she's as far ahead as it says. Looking at things costs a few lengths, and so does the wrong way.
+export function turfText(io, spec) {
   return new Promise((resolve) => {
-    const seed = spec.seed || 1; const wet = (seed >>> 3) % 2 === 1; const kinds = Object.keys(ROOMS); const a = kinds[seed % 4]; const b = kinds[(seed + 1 + (seed >>> 5) % 3) % 4]; const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); root.append(win('THE RACE', [say, acts])); drone.set('empty', 3); let n = 0; let hard = 0;
-    const at = [
-      ['The gate’s open, and the other eleven are gone. You can hear them on the first bend, a long way off. The lights are on all the way around.', 'You get your legs under you and you go after them. The grass is full of holes from their shoes.'],
-      ['You come down the back on the rail. At the end of it the rail goes left, and there’s the back of the school, with both doors open. The rail goes in.', 'So does the grass. You run past the shelves where everybody leaves their shoes.'],
-      [wet ? 'It’s a corridor, and there’s a white rail down each side of it. It’s been raining in here. The grass is soaked, and there’s water standing in it.' : 'It’s a corridor, and there’s a white rail down each side of it. The grass goes all the way to the walls. There’s a pole between two lockers that says how far it still is.', 'You can hear them around the next corner. The doors down there are still swinging.'],
-      [ROOMS[a], 'The course bends left through the middle of it and out through the other door. After that there are stairs. There’s grass on those, too, and your legs hate them.'],
-      ['You push the next doors open, and it’s the last bend.', 'It’s as big as the one outside. It’s all in one room, with wood along the bottom of the walls and a blackboard on the far side. The ceiling’s as high up as the roof of a stadium, and it’s got the same lights on it as a classroom, hundreds of them, and they’re tiny. It takes you most of half a minute to get around.'],
-      [ROOMS[b], 'The rails come in closer after that. You know this corridor. You live here.'],
-      ['Your door’s open. The finishing post is standing next to your bed.', 'You go past it, and you get your hands on the windowsill just in time.'],
-    ];
-    const end = () => { const p = hard / 5; clear(io.stage); resolve({ place: placeOf(p), of: 12, pushed: +p.toFixed(2) }); };
-    const show = () => { clear(say); clear(acts); say.append(...at[n].map((t) => h('p', t))); snd.play('hoof', { v: 0.4 }); const go = (label, k) => acts.append(btn(label, () => { hard += k; n += 1; show(); }, { cls: 'pixel' })); if (n === at.length - 1) { acts.append(btn('LIE DOWN', end, { cls: 'pixel' })); return; } if (n) go('PUSH', 1); go(n ? 'KEEP GOING' : 'RUN', 0); if (n > 1) go('SLOW DOWN', -0.5); };
-    show();
+    const R = route(spec.seed || 1); const soft = gentle(); const root = stage(io, 'room'); const log = h('div.kh-say', { 'aria-live': 'polite' }); const by = h('p.turf-lead.flat'); const row = h('div.actions'); const room = (i) => (R.rooms[i] === 'classroom' ? 'classroom that you have math in' : R.rooms[i] === 'library' ? 'library' : `${R.rooms[i]} room`); root.append(win('THE LAST RACE', [by, log, row])); snd.ready('orders'); const music = snd.worn('turfgalop', { v: 0.14, wear: 0 }); let lead = 22; let wrong = 0; let n = 0; let wear = 0; const got = new Set(); const NAME = { left: 'LEFT', right: 'RIGHT', on: 'STRAIGHT ON' };
+    const end = (how, at) => { music.stop(how === 'won' ? 0.03 : 0.4); clear(io.stage); resolve({ how, wrong, obeyed: n, took: 420, by: how === 'won' ? Math.max(1, lead) : 0, ...(at ? { at } : {}) }); };
+    const show = (lines, acts, { goalIs = 'Get to the finishing post.', v = 0.16 + wear * 0.3, bare = false } = {}) => { music.set({ v: v * (soft ? 0.6 : 1), wear }); by.hidden = bare; by.textContent = lead === 1 ? 'First by a length' : `First by ${lead} lengths`; log.replaceChildren(...[flatGoal(goalIs), ...lines.map((t) => (typeof t === 'string' ? h('p', t) : flatPa(...t)))].filter(Boolean)); row.replaceChildren(...acts.map(([t, f]) => btn(t, f, { cls: 'pixel' }))); };
+    const cost = (k, at, then) => { lead -= k; if (soft) lead = Math.max(4, lead); if (lead > 0) { then(); return; } lead = 0; snd.play('turfover', { v: 0.8, skip: 7.7 }); by.hidden = true; music.stop(0.8); show(['The rail next to you starts to hum, and then it jumps up and down on its posts.', 'You don’t get to look around. Something hits you between the shoulders, and you’re lying on your face in the grass with your hands over your head. They go over you, all eleven of them, and it takes a long time.', 'You only see legs.'], [['GO ON', () => end('lost', at)]], { goalIs: null, bare: true }); };
+    const obey = (k = 2) => { n += 1; lead += k; }; const ok = (then) => () => { obey(); then(); }; const slow = (k, at, then) => () => cost(k, at, then);
+    // One more thing that she can look at, if she's got the time for it.
+    const look = (key, label, k, text, back) => (got.has(key) ? [] : [[label, () => cost(k, key, () => { got.add(key); recall.find('turf', key); show([text], [['RUN', back]]); })]]);
+    const s0 = () => show([['darley', 'Good evening, everybody! It’s the last race of the night. Music, please!'], 'A brass band starts to play over the loudspeakers. It’s an old recording, and it’s the one that they play at every school sports day there’s ever been.', ['darley', 'Khan, darling, I like you, so I’m letting you out first.'], ['darley', 'Go.'], 'Your gate flies open. The other eleven stay shut.'], [['GO', ok(s1)]], { bare: true });
+    const s1 = () => show(['You’re around the bend when you hear the bell again behind you, and then a lot of feet.', 'The track goes straight up to the back of the school, and it goes in through the door. There’s grass on the floor in there, all the way to the walls, and there’s a white rail along both sides.', 'You run in between the shelves where everybody leaves their shoes.'], [['RUN', s2], ...look('shoes', 'LOOK AT THE SHOES', 4, 'Your own running shoes are on top of the shelf, with grass on them. You’ve got them on.', s2)]);
+    const s2 = () => show([`The course goes down a corridor and around a bend, and the bend’s in the ${room(0)}. They’ve pushed all of the furniture up against the walls.`, 'There are boards next to the rail, and they say how far it still is. You go past 1000, and then 800, and then 600.', ['darley', 'Faster.']], [['GO FASTER', ok(s3)], ['SAVE YOUR LEGS', slow(4, 'h2', s3)]]);
+    const s3 = () => { wear = 0.15; show(['You turn a corner, and there’s a wall. The rails go straight into it.', ['darley', 'Turn around.']], [['TURN AROUND', ok(s4)], ['PUSH AGAINST THE WALL', slow(5, 'd1', () => show(['It’s a wall. It’s got paint on it, and the paint’s dry.'], [['TURN AROUND', s4]]))]]); };
+    const fork = (at, lines, ways, good, then, miss) => { const go = (w) => () => { if (!good || w === good) { obey(good ? 2 : 0); then(); return; } wrong += 1; cost(9, at, () => miss(w)); }; show(lines, ways.map((w) => [NAME[w], go(w)])); };
+    const s4 = () => fork('x1', ['You came through here ten seconds ago, and it was only a corridor. Now there’s another one that goes off to the side.', ['darley', `${SPOKEN[R.x1]}`]], R.x1 === 'left' ? ['left', 'on'] : ['on', 'right'], R.x1, s5, () => show(['It’s the way that you came in by. There’s a door across it now, and it’s locked. You can hear them on the other side of it.', ['darley', 'I said it so nicely, too.']], [['GO BACK', s5]]));
+    const s5 = () => { wear = 0.3; show([['godolphin', 'They’re getting closer. I don’t want them to hurt you.'], `You go past 400, and then through the ${room(1)}, and then you go past 200. There’s a trumpet in the band that’s gone flat.`, 'You come around a corner, and there’s a door in the middle of a wall. It hasn’t got a handle.', ['godolphin', 'Not there. Turn around, please.']], [['TURN AROUND', ok(s5b)], ['KNOCK', slow(5, 'd6', s5b)]]); };
+    const s5b = () => show(['The corridor behind you was a lot longer when you came through it. There are stairs right at the end of it now, and there’s grass on each of the steps. You can see the finishing post at the top of them.', ['godolphin', 'Climb.']], [['RUN UP THE STAIRS', ok(s6)], ['HOLD ON TO THE HANDRAIL', slow(5, 'up', s6)]]);
+    const s6 = () => show(['You go past the post, and there’s so much cheering that you put both of your arms up.', ['darley', 'First! You’re first! I told all of them that you would be!'], ['byerley', 'That’s the wrong post. Keep moving.'], 'The cheering stops. Your arms are still up.'], [['KEEP MOVING', ok(s7)], ['ARGUE WITH HER', slow(6, 'up', s7)]]);
+    const s7 = () => { wear = 0.42; show(['The door behind the post goes into a room that’s as big as the whole track. It’s got the same wood on the walls as your classroom, and the ceiling’s so high that the lamps look like matches. You’re on the second floor.', 'On the other side of it there’s a corridor. The first board says 200. The next one says 400, and the one after that says 600. The last one says 1600.', 'It ends at a blackboard. Somebody’s written WRONG WAY on it.', ['byerley', 'Turn around.']], [['TURN AROUND', ok(s8)], ['WIPE IT OFF', slow(5, 'd2', s8)]]); };
+    const s8 = () => fork('x2', ['There was one corridor behind you. There are three now, and only one of them’s got a rail in it.', ['byerley', R.x2 === 'on' ? 'Straight on.' : SPOKEN[R.x2]]], R.three, R.x2, s9, (w) => show([w === 'left' ? 'It goes around a corner, and there’s a clock on a wall. It’s ten past three.' : 'It goes around a corner, and there’s a wall with a corkboard on it.', ['godolphin', 'Go back.'], 'You go back, and there’s only one corridor left to go down.'], [['RUN', s9]]));
+    const s9 = () => show(['You run through a pair of doors, and you’re at the swimming pool. Somebody’s let the water out. The grass goes over the edge and all the way down to the deep end, and the ropes between the lanes are still hanging where they always hang. They’re over your head.', ['byerley', 'It’s downhill. Keep moving.']], [['RUN DOWN INTO IT', ok(s9b)], ['USE THE LADDER', slow(5, 'pool', s9b)]]);
+    const s9b = () => { wear = 0.52; show(['There’s a door in the wall of the deep end. The room behind it’s got a stand in it, five steps high, and there’s a chair on it for each girl in the school. The chairs are looking at the wall across from them.', 'By the time you’ve gone past, all of them are looking at you.', ['darley', 'You were so much faster when I picked you.']], [['RUN', s9c], ...look('card', 'PICK UP THE RACE CARD', 4, 'It’s the card for tonight’s race. You’re number 1. There are eleven more numbers under yours, and there aren’t any names next to them.', s9c)]); };
+    const s9c = () => show(['You go past a board that says 300, and past a chair that’s lying on its side in the grass.', `The course goes through the ${room(2)}. Behind that there’s a corridor with a board that says 300, and there’s a chair lying on its side in the grass.`, ['byerley', 'Turn around.']], [['TURN AROUND', ok(s9d)], ['KEEP GOING', slow(8, 'lp', () => show([`You run through the ${room(2)} again. The board on the other side of it says 300. It’s the same fucking chair.`, ['darley', 'Wrong way, darling. Turn around.']], [['TURN AROUND', ok(s9d)]]))]]);
+    const s9d = () => fork('x6', [`You go back through the door that you came in by, and it doesn’t go to the ${room(2)} any more. There’s a corridor to the left and one to the right, and there’s only a rail in the one on the ${R.x6}.`, ['darley', SPOKEN[R.x6]], ['byerley', SPOKEN[other(R.x6)]]], SIDES, R.x6, s10, () => show(['It goes around a corner, and there’s a wall.', ['darley', 'You listened to her. You listened to her, and not to me!'], 'You go back, and there’s only one way left to go.'], [['RUN', s10]]));
+    const s10 = () => show([['godolphin', 'Stop. You’re going to fall.'], ['byerley', 'If you stop, I’ll come down there. Faster.']], [['FASTER', ok(s11)], ['STOP', () => { n += 1; cost(8, 'h8', s11); }]]);
+    const s11 = () => { const l = [2, 9, 1, 7]; const go = (k) => () => (k === 1 ? (obey(3), s12()) : cost(4, 'gym', () => { l.splice(l.indexOf(k), 1); ask(['It’s the wrong one, and it’s damp. The rail’s started to rattle.']); })); const ask = (t) => show(t, l.map((k) => [`NUMBER ${k}`, go(k)]), { goalIs: 'Find the number 1.' }); ask(['It’s the gym, and somebody’s made a paddock out of it. There are twelve numbers hanging on the rail in the middle, and the doors on the other side are locked.', ['byerley', 'Where’s your number, greenhorn? You don’t get out of here without a number.']]); };
+    const s12 = () => { wear = 0.65; show(['You put it on, and the lock clicks.', soft ? 'The doors shut behind you, one after another.' : 'You run through four doors, and each of them slams shut behind you. You can feel it in your teeth.', ['darley', 'I’ve told everybody that you’re going to win. Don’t you dare make me look stupid.'], ['byerley', 'Run.']], [['RUN', ok(s13)], ['LOOK BEHIND YOU', slow(7, 'q2', s13)]]); };
+    const s13 = () => show(['The music stops.', 'This corridor’s got a floor in it. The floor’s been mopped, and there’s a yellow sign next to the bucket. It looks like it does on any other night.', 'There’s a stall of a starting gate in the doorway at the end, with a 1 on it, and there isn’t any way around it.'], [['STAND IN IT', () => show(['The front of it is shut. You wait. Far away behind you there’s a sound like a lot of furniture being moved.', ['byerley', 'Stand still.']], [['STAND STILL', () => { obey(0); s14(); }], ['PUSH AGAINST IT', slow(3, 'plain', s14)]], { bare: true, v: 0.0001, goalIs: 'Stand in the gate.' })]], { bare: true, v: 0.0001, goalIs: null });
+    const s14 = () => { wear = 0.88; lead = Math.min(lead, 20); show([['byerley', 'Again.'], 'The gate flies open. There’s a board next to the rail, and it says 100.', 'You turn a corner, and there’s the finishing post. There’s a wall right behind it, and none of them stop shouting.', ['darley', 'Faster.'], ['godolphin', 'Stop.'], ['byerley', 'Turn around.']], [['TURN AROUND', ok(s15)], ['STAY AT THE POST', slow(9, 'd3', s15)]]); };
+    const s15 = () => fork('x3', ['There’s a corridor to the left, and there’s one to the right. The board between them says 100.', ['darley', 'Left.'], ['godolphin', 'Right.'], ['byerley', 'Go.']], ['left', 'right'], null, s16);
+    const s16 = () => show(['There are lamps on the floor in this one, and the doors are upside down. The grass is over your head, and a bit of it falls into your eyes.', 'It ends at a wall. You turn around, and there’s a wall there, too.', ['darley', 'Turn around.'], ['byerley', 'Turn around.'], ['godolphin', 'Turn around.']], [['TURN AROUND', ok(s16b)], ['HIT THE WALL', slow(7, 'box', s16b)]]);
+    const s16b = () => show(['The wall that you ran into isn’t there any more. The corridor behind it turns over while you’re in it, and there’s a pair of doors at the end.', 'It’s the big room with the track in it, and you’re at the wrong end. Most of the lamps have gone out. You can’t see the other side.', ['darley', 'There are eleven girls back there, and all of them want it more than you do!'], ['godolphin', 'They’re going to step on you. They stepped on the last one, too.'], ['byerley', 'I don’t want to hear about your legs, greenhorn. Faster.']], [['FASTER', ok(s17)], ['WALK UNTIL YOUR EYES ARE USED TO IT', slow(8, 'big2', s17)]]);
+    const s17 = () => fork('x5', ['You turn a corner, and there’s a wall, and you’ve turned around again before any of them can say it. There are three corridors, and there’s a board at the beginning of each. All of them say 100.', ['byerley', 'Right.'], ['darley', 'Left. After everything that I’ve done for you!'], ['godolphin', 'You’re going to leave me here with them.']], R.three, null, s18);
+    const s18 = () => { wear = 1; show([`It’s the corridor that your ${spec.own === false ? 'old ' : ''}room’s on. You can feel them through the grass now, and the band sounds like it’s being pulled down a flight of stairs.`, ['darley', 'Faster.'], ['byerley', 'Faster.'], ['godolphin', 'Faster.']], [['RUN', () => { n += 1; s19(); }], ['STOP AND CATCH YOUR BREATH', slow(14, 'dorm', s19)]]); };
+    const s19 = () => { music.stop(0.03); show([`You run in through your ${spec.own === false ? 'old' : 'own'} door, and it’s quiet.`, 'The finishing post’s standing next to the bed. You went past it with your chest out, and there wasn’t anybody there to see it.', ...(got.has('clipboard') ? [] : ['There’s a clipboard hanging on the foot of the bed.'])], [['LIE DOWN', () => end('won')], ...(got.has('clipboard') ? [] : [['READ THE CLIPBOARD', () => { got.add('clipboard'); recall.find('turf', 'clipboard'); show(['“Bed 214. Khan, A. Ran in the corridors. There’s grass in her bed.”', 'It’s a hospital’s clipboard, and 214 is the number of this room.'], [['LIE DOWN', () => end('won')]], { bare: true, goalIs: 'Lie down.' }); }]])], { bare: true, goalIs: 'Lie down.' }); }; s0();
   });
 }

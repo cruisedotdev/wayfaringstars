@@ -1,29 +1,39 @@
-// The race that goes indoors (Agnes Khan's horror; docs/khan/HORROR17.md). Darley’s.
+// The race that goes indoors (Agnes Khan's horror; docs/khan/HORROR18.md §4). Darley’s.
 import { night, home } from '../act1.js';
 import { seedOf } from '../../horror_mech.js';
 
-const NTH = { 9: 'ninth', 10: 'tenth', 11: 'eleventh', 12: 'twelfth' };
+// Where she was when they caught up with her, the way that the board has it.
+const AT = { foyer: 'by the shoe shelves', up: 'on the stairs', pool: 'in the swimming pool', chairs: 'in front of the stand', gym: 'in the gym', plain: 'in the gate', o1: 'on the ceiling', dorm: 'outside her own room', big: 'on the last bend', big2: 'on the last bend' };
 export default {
   id: 'khan.hor.turf', title: 'TONIGHT', sub: 'The academy’s own course', card: true,
+  finds: { shoes: 'Your own running shoes, on the shelf by the door. You had them on.', card: 'The card for the race. You were number 1, and the other eleven didn’t have names.', clipboard: 'A clipboard on the foot of your bed. “Bed 214. Khan, A. Ran in the corridors. There’s grass in her bed.”' },
   beats: (ctx) => [
     ...night(ctx, 'They’re all away but one'),
     'There’s a trial race tonight. It’s only twelve girls on the academy’s own course, on the grass, with the lights on, but there’s a list for it, and your name’s been on that for two weeks.',
     'You’re almost happy about it. A race is a race, and you know what to do in one.',
-    'You’re in the first stall, on the rail. The others have gone in already. None of them says good evening, but nobody ever does in the gate.',
-    'Then you see that your left shoe’s come undone.',
-    'You’re still bending down when the gate opens.',
-    'player: Shit!',
-    { widget: 'turf', spec: { seed: seedOf(ctx.game, 'turf'), bot: (r) => { const pushed = +r().toFixed(2); return { place: pushed > 0.72 ? 9 : pushed > 0.45 ? 10 : pushed > 0.2 ? 11 : 12, of: 12, pushed }; } },
-      done: (c, res) => { const p = res?.place || 12; const own = home(c).room === 'dorm'; return [
+    'You’re in the first stall, next to the rail. The others have gone in already. You say good evening to the girl in number two, and she doesn’t answer.',
+    'There’s a 1 on the stall over your head. There’s supposed to be one on your shirt, too, and they’ve forgotten to give it to you.',
+    'player: Hey! I haven’t got a number!',
+    'The loudspeaker on the stand crackles.',
+    { widget: 'turf', spec: { seed: seedOf(ctx.game, 'turf'), own: home(ctx).room === 'dorm', bot: (r) => (r() < 0.72 ? { how: 'won', by: 3 + Math.floor(r() * 8), wrong: 1, obeyed: 28, took: 400 } : { how: 'lost', by: 0, wrong: 2, obeyed: 14, took: 230, at: Object.keys(AT)[Math.floor(r() * 9)] }) },
+      done: (c, res) => { const own = home(c).room === 'dorm'; const by = res?.by || 1; return res?.how === 'lost' ? [
         { fx: 'silence' },
-        own ? 'You lie down in your kit, with your shoes on, and you sleep like you haven’t slept in weeks.' : 'It’s your old bed, from when you still lived here. You lie down on it with your shoes on, and you sleep like you haven’t slept in weeks.',
+        'You wake up in your bed. You’re lying on your front, and you’ve got both hands on the back of your head.',
+        { text: '12th of 12 · AGNES KHAN', style: 'sys' },
+        `That’s on the board downstairs. There’s a note next to it, and it says that you fell over ${AT[res.at] || 'in the corridor'}.`,
+        'player: I didn’t fall over! They ran over me!',
+        'There’s a bruise between your shoulders. You have to use two mirrors to see it. It’s from a shoe, and you can count the nails.',
+        { text: 'You look at all of the shoes on the shelf by the door before you go to class. They’re clean.', style: 'dim' },
+      ] : [
+        { fx: 'silence' },
+        own ? 'You lie down in your kit, with your shoes on, and you’re asleep before you’ve got the blanket over you.' : 'It’s your old bed, from when you still lived here. You lie down on it in your kit, with your shoes on, and you’re asleep before you’ve got the blanket over you.',
         '--',
-        { text: `${p === 11 ? '11th' : `${p}th`} of 12 · AGNES KHAN`, style: 'sys' },
-        p === 12 ? 'That’s on the board downstairs in the morning. You were last. It says that you were beaten by eight lengths.' : `That’s on the board downstairs in the morning. You were ${NTH[p]}. You read it twice, because you never went past anybody.`,
-        p === 12 ? 'player: I was tying my shoe!' : 'player: So who was behind me?',
+        { text: '1st of 12 · AGNES KHAN', style: 'sys' },
+        `That’s on the board downstairs in the morning. It says that you won by ${by === 1 ? 'a length' : `${by} lengths`}. The other eleven lines are empty.`,
+        'player: Then who the fuck was I running away from?',
         own ? 'There’s grass in your sheets when you make your bed. It’s been cut, and it’s still wet.' : 'You wake up where you live now, and there’s grass in your sheets. It’s been cut, and it’s still wet.',
         'You go out and have a look at the corridor. The floor’s clean, and it’s dry.',
-        { text: 'You’ve got a white mark on your hip, too. It’s paint, from the rail.', style: 'dim' },
+        { text: 'You only find the number when you take your shirt off. It’s pinned to the back of it, and it’s a 1.', style: 'dim' },
       ]; } },
   ],
 };
