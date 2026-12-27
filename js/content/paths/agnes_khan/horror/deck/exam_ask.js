@@ -1,10 +1,10 @@
-// The questions in the exam (Agnes Khan's horror; docs/khan/HORROR18.md §4). The ones about her come out of the save, and the ones about right now are checked against what's really in the hall when she answers them.
+// The questions in the exam (Agnes Khan's horror; docs/khan/HORROR18.md §4 and §8). The ones about her come out of the save, and the ones about right now are checked against what's really in the hall when she answers them.
 //
 //   paper(ctx, rand) → everything that's on it, in order: { n, of, id, kind, q, right, opts: [4], her, why }     n of of: what it says at the top. her: what somebody at the door says, for the ones about the rules. why: what it says next to a wrong answer to one of those
 //                       { n, of, now: 'lamps', sure }     one about right now. sure: it asks her if she's sure, once she's got it right (exam.js)     { n, of, empty: true }     there's nothing on that page
-//   now(id, S, rand) → { q, right, opts }     S: what's there. { lamps, clock: 'on' | 'back' | 'stopped', behind, board: a number in BOARD, door: 'open' | 'half' | 'shut' | 'none', boots: 'left' | 'right' | 'front' | 'behind', blank }
+//   now(id, S, rand) → { q, right, opts }     S: what's there. { lamps, clock: 'on' | 'back' | 'stopped', behind, door: 'open' | 'half' | 'shut' | 'none', boots: 'left' | 'right' | 'front' | 'behind', blank }
 //
-// Three are about the rules at the door (ask.js), with something that somebody who isn't real would say. The other seven are about her races, her people, these nights, and where she comes from.
+// Three are about the rules at the door (ask.js), with something that somebody who isn't real would say. The other eight are about her races, her people, these nights, and where she comes from.
 // Each question gives back { q, right, wrong } or null, if there isn't enough in this save to ask it. None of the wrong answers can ever be right, too.
 import { hor, THINGS } from '../../horror_mech.js';
 import { ASK, RULES } from '../ask.js';
@@ -57,6 +57,7 @@ const Q = {
   six: { kind: 'home', f: (c, r) => ({ q: 'How old were you when your grandmother came and got you?', right: 'Six', wrong: shuffled(['Four', 'Five', 'Seven', 'Eight'], r).slice(0, 3) }) },
   frog: { kind: 'home', f: (c, r) => ({ q: 'Why did you bite Flora?', right: 'She took your frog.', wrong: shuffled(['She took your drum.', 'She sat on your bed.', 'She called you short.', 'She pulled your ear.'], r).slice(0, 3) }) },
   town: { kind: 'home', f: (c, r) => ({ q: 'How do you spell the name of your town?', right: 'Mörön', wrong: shuffled(['Mörrön', 'Möröm', 'Morön', 'Mörun'], r).slice(0, 3) }) },
+  call: { kind: 'home', f: (c, r) => ({ q: 'What day does your grandmother call you on?', right: 'Sunday', wrong: shuffled(['Monday', 'Wednesday', 'Friday', 'Saturday'], r).slice(0, 3) }) },
   drum: { kind: 'home', f: (c, r) => ({ q: 'Who made your drum?', right: 'Your grandmother', wrong: shuffled(['Your father', 'Your mother', 'A man in Mörön', 'You did'], r).slice(0, 3) }) },
 };
 
@@ -80,13 +81,12 @@ const val = (t) => { const i = NUM.indexOf(t); return i >= 0 ? i : NTH.indexOf(t
 export const laid = (l, r) => (l.every((t) => val(t) >= 0) ? [...l].sort((a, b) => val(a) - val(b)) : shuffled(l, r));
 
 // ── right now ──
-export const BOARD = ['SIT UP', 'SHUT UP', 'GET UP', 'HURRY UP'];
 const count = (q, n, r, max = 99) => ({ q, right: word(n), opts: laid([n, ...near(n, r, { max, by: [1, 2, 3] })].map(word), r) }); const list = (q, L, k, r) => ({ q, right: L[k], opts: shuffled(Object.values(L), r) });
 export const NOW = {
-  lamps: (S, r) => count('How many lamps are on? Count yours, too.', S.lamps, r),
+  // Two more of them can come on while she's got the page in front of her, so there's always room for that.
+  lamps: (S, r) => { const a = Math.max(1, S.lamps - (r() < 0.5 ? 1 : 0)); return { q: 'How many lamps are on? Count yours, too.', right: word(S.lamps), opts: [0, 1, 2, 3].map((i) => word(a + i)) }; },
   behind: (S, r) => count('How many desks are right behind yours?', S.behind, r),
   clock: (S, r) => list('Which way is the clock going?', { on: 'Forward', back: 'Backward', stopped: 'It’s stopped.', none: 'There isn’t a clock.' }, S.clock, r),
-  board: (S, r) => list('What does it say on the board?', BOARD, S.board, r),
   door: (S, r) => list('Is the door still open?', { open: 'Yes', half: 'Only one half of it', shut: 'No, it’s shut.', none: 'There isn’t a door.' }, S.door, r),
   boots: (S, r) => list('Where am I?', { left: 'On your left', right: 'On your right', front: 'In front of you', behind: 'Behind you' }, S.boots, r),
   blank: (S, r) => count('How many of the questions have you left blank?', S.blank, r),
@@ -98,9 +98,9 @@ export const now = (id, S, r) => NOW[id](S, r);
 // It says that there are twelve. After that it's 14 of 20, and nobody knows what thirteen was, and then it's 31 of 200. She only ever has to do two of the ones that are left by then.
 export function paper(c, r) {
   const all = shuffled(IDS, r).map((id) => asked(c, id, r)).filter(Boolean); const of = (k) => all.filter((x) => x.kind === k); const got = [...of('night').slice(0, 2), ...of('people').slice(0, 1), ...of('race').slice(0, 3)];
-  for (const x of [...of('home'), ...all]) if (got.length < 7 && !got.includes(x)) got.push(x);
-  const mine = shuffled(got, r).map((x) => ({ ...x, opts: laid([x.right, ...x.opts], r) })); const i = mine.findIndex((x) => x.kind === 'race'); if (i > 0) mine.unshift(...mine.splice(i, 1)); const D = doors(c, r); const [a, b] = shuffled(['clock', 'board'], r); const at = (n, of, x) => ({ n, of, ...x }); const [q, w] = [(n) => at(n, 12, mine.shift()), (n, id, o) => at(n, 12, { now: id, ...o })];
-  return [q(1), q(2), w(3, 'behind'), at(4, 12, D[0]), w(5, 'lamps', { sure: true }), q(6), q(7), w(8, a), q(9), at(10, 12, D[1]), w(11, b), q(12),
+  for (const x of [...of('home'), ...all]) if (got.length < 8 && !got.includes(x)) got.push(x);
+  const mine = shuffled(got, r).map((x) => ({ ...x, opts: laid([x.right, ...x.opts], r) })); const i = mine.findIndex((x) => x.kind === 'race'); if (i > 0) mine.unshift(...mine.splice(i, 1)); const D = doors(c, r); const at = (n, of, x) => ({ n, of, ...x }); const [q, w] = [(n) => at(n, 12, mine.shift()), (n, id, o) => at(n, 12, { now: id, ...o })];
+  return [q(1), q(2), w(3, 'behind'), at(4, 12, D[0]), w(5, 'lamps', { sure: true }), q(6), q(7), w(8, 'clock'), q(9), at(10, 12, D[1]), q(11), q(12),
     at(14, 20, { now: 'door' }), at(15, 20, mine.shift()), at(16, 20, { now: 'behind' }), at(17, 20, { now: 'boots' }), ...[18, 19, 20].map((n) => at(n, 20, { empty: true })),
     at(31, 200, { now: 'blank' }), at(32, 200, D[2]), at(33, 200, { now: 'name', sure: true })];
 }

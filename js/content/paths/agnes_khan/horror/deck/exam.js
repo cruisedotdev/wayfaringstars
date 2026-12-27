@@ -1,4 +1,4 @@
-// The exam (Agnes Khan's horror; docs/khan/HORROR18.md §4). Byerley’s. The questions are made here, out of the save (exam_ask.js), and she answers them in a hall that's too big (ui/khan/deck/exam.js).
+// The exam (Agnes Khan's horror; docs/khan/HORROR18.md §4 and §8). Byerley’s. The questions are made here, out of the save (exam_ask.js), and she answers them in a hall that's too big (ui/khan/deck/exam.js).
 import { night, home } from '../act1.js';
 import { hor, dice, seedOf } from '../../horror_mech.js';
 import { paper } from './exam_ask.js';
@@ -25,7 +25,7 @@ export default {
         'The marks are up on the notice board in the morning. You had to go and look.',
         `${right ? `You got ${NUM[right] || right} out of two hundred.` : 'You didn’t get any of them right, and they were all about you.'} There’s only one name above yours, and it’s yours, too. She answered all of them.`,
         'player: Who the fuck is that? Who sits through two hundred questions?',
-        'You look at the clock over the board to see if you’re late for training. It’s still ten past three.',
+        'You look at the clock to see if you’re late for training. It’s still ten past three.',
       ]; } },
   ]; },
 };
