@@ -1,5 +1,5 @@
-// The long ward (Agnes Khan's horror; docs/khan/HORROR17.md). Godolphin’s. She wakes up in a hospital bed, and somebody's been keeping a chart about this run
-// (ui/khan/deck/ward.js). In the good ending she really is in a hospital. Nobody says so here.
+// The long ward (Agnes Khan's horror; docs/khan/HORROR18.md §4). Godolphin’s. She wakes up in a hospital bed that isn't hers, and hers is number 214. Somebody's been keeping a chart about this
+// run (ui/khan/deck/ward.js). In the good ending she really is in a hospital. Nobody says so here.
 import { night, home } from '../act1.js';
 import { seedOf, dealOf, had, nightOf } from '../../horror_mech.js';
 
@@ -36,11 +36,11 @@ const CHART = {
   story: ['Couldn’t sleep. Told a story in the common room.', 'Ghost stories in the common room. She goes last.'],
   tank: ['Went to the aquarium after it had closed.', 'Trip to the aquarium. One of the tanks looks empty. It isn’t.'],
   sea: ['Bed soaked through. Says that it came from upstairs.', 'Her bed’s going to get wet. Put a bowl under it.'],
-  ward: ['Got out of bed. Went for a walk.', 'Got out of bed. Went for a walk.'],
+  ward: ['Woke up in the wrong bed. Went and found her own.', 'She’ll wake up in the wrong bed. Hers is 214.'],
   lullaby: ['Hears somebody humming in the wall.', 'She’ll hear humming in the wall. When it stops, she should stand still.'],
   exam: ['Had an exam. It was all about her.', 'Exam. She can’t study for it. It’s all about her.'],
   drill: ['Fire drill. There wasn’t a fire.', 'Fire drill. There’s no fire. Her place has got her number on it.'],
-  wait: ['Had an appointment. Took a number.', 'Appointment. It’s a long wait, so she should bring something to read.'],
+  trench: ['Out all night with a message. Mud up to her knees.', 'She’ll be asked to carry a message. She should wrap up warm.'],
   stairs: ['Met somebody on the stairs.', 'Somebody’s going to come down the stairs. She should let them past.'],
   umbrella: ['Got her umbrella back. It was still wet.', 'Her umbrella’s been handed in. It’s still wet.'],
   fair: ['Went back to the school for her jacket. Knocks on the walls now.', 'She’ll be knocking on the walls. Some of them are cardboard.'],
@@ -56,7 +56,8 @@ export function wardChart(game) {
 }
 
 export default {
-  id: 'khan.hor.ward', title: 'BED 1', sub: 'It’s past midnight', card: true,
+  id: 'khan.hor.ward', title: 'THE WRONG BED', sub: 'It’s past midnight', card: true,
+  finds: { drawing: 'A crayon drawing over one of the cots. Somebody with really big ears is asleep in a bed in it.', call: 'A board with a light for every bed. The one for 214 was on.', tea: 'A cup of tea with salt in it, on a trolley that came by itself.' },
   beats: (ctx) => {
     const dorm = home(ctx).room === 'dorm';
     return [
@@ -64,15 +65,18 @@ export default {
       'You can’t remember when you last slept for more than two hours. Your hands have started to shake when you hold a cup.',
       'godolphin: Go to bed early tonight, dear. Somebody’s going to look after you.',
       'You don’t even take your socks off. When you wake up your feet are bare, and the sheet’s been tucked in so tightly that you can’t move your legs.',
-      { widget: 'ward', spec: { seed: seedOf(ctx.game, 'ward'), ...wardChart(ctx.game), bot: (r) => ({ way: r() < 0.5 ? 'take' : 'lie' }) }, done: (c, res) => [
+      { widget: 'ward', spec: { seed: seedOf(ctx.game, 'ward'), ...wardChart(ctx.game), bot: (r) => ({ way: r() < 0.5 ? 'sit' : 'lie', took: r() < 0.5, slip: r() < 0.5, tea: r() < 0.5, bell: true, umbrella: r() < 0.5 }) }, done: (c, res) => [
         { fx: 'silence' },
-        dorm ? 'You wake up in your own bed, and it’s still dark.' : 'You wake up on the bench next to the stove, and it’s still dark.',
-        res?.way === 'take' ? 'There’s a sheet of paper in your hand. You’ve been holding on to it so tightly that the ink’s come off on your fingers, and only the last line’s left.' : 'Somebody’s tucked your blanket in on both sides. You have to kick it loose.',
-        res?.way === 'take' ? 'You tear it up, and you put the pieces in different pockets.' : null,
-        'There’s a plastic band around your wrist. It’s got a 1 on it, and the name’s been crossed out.',
+        res?.way !== 'sit' ? (dorm ? 'You wake up in your own bed, and it’s still dark.' : 'You wake up on the bench next to the stove, and it’s still dark.') : dorm ? 'You wake up on the chair next to your own bed, and it’s still dark. There’s a blanket around your shoulders.' : 'You wake up on a stool next to the stove, and it’s still dark. There’s a blanket around your shoulders.',
+        res?.way !== 'sit' ? 'Somebody’s tucked your blanket in on both sides. You have to kick it loose.' : dorm ? 'The bed’s been made. When you put your hand on it, the sheet’s warm.' : 'Somebody’s made up the bench for you. When you put your hand on it, the blanket’s warm.',
+        res?.took ? 'There’s a sheet of paper in your hand. You’ve been holding on to it so tightly that the ink’s come off on your fingers, and only the last line’s left.' : null,
+        res?.took ? 'You tear it up, and you put the pieces in different pockets.' : null,
+        res?.umbrella ? null : 'Your hair’s wet.',
+        'There’s a plastic band around your wrist. It’s got your name on it, and the number 214.',
         'You can’t get it over your hand, so you cut it off with your nail scissors, and you cut yourself a bit as well.',
         'player: I was only asleep.',
-        'Your socks are on the floor. They’ve been folded.',
+        res?.tea ? 'You can still taste the salt in the tea.' : null,
+        res?.slip ? 'You’ve got slippers on that you’ve never seen before. They fit, and there’s mud on them.' : 'Your socks are on the floor. They’ve been folded.',
       ].filter(Boolean) },
     ];
   },
