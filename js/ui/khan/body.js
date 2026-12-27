@@ -82,7 +82,7 @@ export function body(cam, C = null) {
       const e = G.foot ? 1 : -1; const q = clamp(G.phase, 0, 1); const arc = Math.sin(Math.PI * q); const k = on * own; const gk = 1 + 0.4 * soft; const o = 0.35 + 0.65 * own; const heavy = 1 + 0.9 * B.limp;
       // Walking, she's highest over the leg that she's standing on. Running, there's a moment when she isn't on either of them.
       const wave = (1 - Math.cos(TAU * q)) * S.y; const up = (mix((wave - 1) * 0.0125 * (1 + Math.min(0.8, Math.abs(slope))), (1 - (2 * q - 1) ** 2) * S.y * 0.052 - 0.032, run)) * gk; const across = e * arc * mix(0.0125, 0.019, run) * S.x * gk * heavy;
-      const inn = air < 0.4 ? ease(air / 0.4) : air < 0.88 ? 1 - ease((air - 0.4) / 0.48) : 0; const hard = Math.max(tired, fear * 0.8); const br = (inn - 0.45) * deep * o * (1 - 0.55 * Math.min(1, on));
+      const inn = air < 0.4 ? ease(air / 0.4) : air < 0.88 ? 1 - ease((air - 0.4) / 0.48) : 0; const hard = Math.max(tired, fear * 0.8); const br = 0.4 * /* it was too much of it */ (inn - 0.45) * deep * o * (1 - 0.55 * Math.min(1, on));
       const loose = (1 + 0.8 * ease(idle / 12)) * o * (1 - 0.4 * Math.min(1, on)); const far = run * k; const shake = fear * o;
       let look = 0; if (L.t >= 0) look = L.t < L.a ? ease(L.t / L.a) : L.t < L.a + L.b ? 1 : 1 - ease((L.t - L.a - L.b) / L.c);
       O.r = across * k + drift(t * 0.27, seed) * 0.005 * loose + hip.x * 0.015 * own; O.f = hit.f.x + drift(t * 0.23, seed + 1) * 0.0055 * loose + Math.sin(TAU * q) * 0.005 * k; O.u = up * k + hit.y.x + br * mix(0.0065, 0.021, hard) - Math.abs(hip.x) * 0.005 * own;

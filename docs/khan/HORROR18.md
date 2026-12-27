@@ -208,3 +208,16 @@ A night puts its own finds in its content file: `finds: { key: 'What it was.' }`
 - `level()` in `light.js`: 2 is high, 1 is medium, 0 is low. High can have everything. Low can't have more than it had before this pass.
 - `recall.find(night, key)`.
 - `tools/chrome.mjs` opens any of the nights in a headless Chrome, takes pictures and runs scripts in it.
+
+## 8. Soup's notes after playing the exam and the long ward (Dec 26 2026). They're for every night, and they win over everything above
+
+1. **Slower.** Those two throw far too many events at the player.
+   - One thing at a time. A sound, a caption, something that Khan says, something over the loudspeaker and something that changes each count as one. Nothing starts until the last one's been over for about 20 seconds, and in the last third for about 10.
+   - Every night has at least two stretches of 40 seconds or more where nothing happens at all. There's only the place, and its own sound.
+   - Cut things, don't squeeze them further apart. About half of the captions, of Khan's lines and of the goddess's lines go. The best ones stay. The night's about as long as before, because there's more room in it.
+   - If somebody runs, the events don't pile up. They're skipped, or they wait. Nobody's ever made to stand around and wait, either.
+   - The indoor race and the fire drill still get worse and worse until the end, because Soup asked for that. It starts from almost nothing, though, and the voices only talk over each other in about the last minute and a half.
+2. **Hardly any breathing.** No breathing sounds, no captions or lines about somebody breathing, no fogged glass from somebody's breath, no gasps. If it was a cue for something, the cue's something else now. The one exception's the gas mask in the trench, and it's quiet there.
+3. **Far fewer signs.** Only what somebody needs to find their way or to know what to do, and where the place itself can show it, there's no sign. No signs for a joke or for the story, no labels on things, and never two that say the same.
+4. **No silhouettes and no fake people.** No figures, shapes under blankets, dummies, shadows of somebody, people who stand or walk or sit somewhere, legs, hands or faces, not in 3D and not in the words version. The one that stays is Khan walking up to her own bed in the ward after she's lain down, because that was the good one. Somebody can still be heard, now and then.
+5. **The exam:** the board's gone. The exam is a real sheet of paper on the desk. You look down at it, and it zooms in on the sheet, and only then can you read the questions and answer them. When you look up again, there's only the hall.
