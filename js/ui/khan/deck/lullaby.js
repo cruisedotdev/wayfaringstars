@@ -1,185 +1,239 @@
-// The humming (Agnes Khan's horror; docs/khan/HORROR17.md). Godolphin's.
+// The humming (Agnes Khan's horror; docs/khan/HORROR17.md, HORROR18.md). Godolphin's.
 //
-// Somebody's humming inside the wall by her bed. There are cracks in the plaster, and there's some light behind them where the humming is, so it can be followed without any sound.
-// It goes on ahead of her and waits for her. When it stops, the light stays where it is and burns low, and she's got to stand still until it starts again, and something happens that
-// makes that hard. If she moves, then something in the wall comes back to where she is, and it starts again a bit further back. After the third time it doesn't stop there any more.
-// The way goes along a corridor, around a corner into the old part, through a gap, and in between the walls to the other side of her own bed. Nothing ever comes out.
+// Somebody's humming inside the wall by her bed. While it's humming she can walk, and when it's quiet she's got to stand still. It goes on ahead of her: along the corridor, in at a gap,
+// and then through the inside of the walls, until she's behind her own bed. It always hums a whole line, and it slows down at the end of it. The light in the walls goes down with it, and there's
+// a moment after the last note when she can still move. Before it goes on it knocks on the wall, twice, and the light comes on with that. The first line's for practice.
+// There are three rounds of that. In between them it goes on ahead until she can't hear it any more, the light stays on, and for forty seconds or more there's only the house.
+// If she moves while it's quiet, the lights in the walls go out toward her, the next line's hummed right at her ear, and she's further back than she was. The second time the wall closes
+// behind her, and it's harder for a while. If she gets through that it's forgiven one of them, and if she doesn't, it doesn't let go of her any more: { how: 'lost' }. With Gentler horror that
+// doesn't happen, there's nobody else, and it's all slower. Nobody's ever seen, only heard.
 //
-// spec: { seed, away }. Everything goes by the seed: which side of the corridor the cracks are on, where it stops, and what happens there.
+// lullaby_rooms.js has her room, the corridor and the space behind the rooms, and lullaby_walls.js has the inside of the walls. There's nothing in here that isn't decided by the seed.
+// spec: { seed, away }. away: she's asleep at the church tonight, and not in Room 214.
 import { h, win, clear, btn } from '../../dom.js';
 import { snd } from '../snd.js';
 import { drone } from '../drone.js';
 import { stage } from '../nights.js';
 import { maze } from '../maze.js';
+import { goal, flatGoal } from '../goal.js';
+import { recall } from '../recall.js';
+import { mesh } from '../places.js';
 import { mat4 } from '../gl.js';
-import { leaf, doorway, lining, DW, DH } from '../halls.js';
-import { across, jambs, side } from '../odd.js';
-import { wall } from '../school.js';
-import { mesh, bedFrame } from '../places.js';
-import { at as spot, pillow, mattress } from '../models.js';
-import { cover } from '../cloth.js';
-import { dice } from '../shape.js';
-import { payphone } from '../fixtures.js';
-import * as I from '../indoors.js';
+import { level } from '../light.js';
+import { at as spot } from '../models.js';
+import { tubeOf } from '../shape.js';
 import { flatWhisper } from '../whisper.js';
-import { gentle, clamp, ease, wrap, bearing, dist, panOf } from '../view.js';
+import { gentle, clamp, ease, bearing, dist, panOf } from '../view.js';
+import { fish, lifeStuff } from './tank_life.js';
 import { mulberry } from './chairs.js';
+import { cavity, plumbing, mid, BAY } from './lullaby_walls.js';
+import { bedroom, hall, between } from './lullaby_rooms.js';
 
-const TAU = Math.PI * 2; const [HALL, TWO, SLOT] = [14, 19, 14.2]; const LOW = ['wood', 0.95]; const GAPW = 0.7; const GAPH = 2.15; const DEEP = 1.15; const GAPZ = -TWO + 1.5;
-const HUSH = 6.4; const PIECE = 0.3; // how long it's quiet for, and how long the pieces of a crack are that can be lit by themselves
-const mid = (a, b, t) => a + (b - a) * t;
+// ───────────────────────── what's hummed ─────────────────────────
+// Real women, humming. What they hummed has been moved onto these tunes a note at a time, and all of them are a lot older than anybody who could own them. Each one: where it is in the file, how long, when it starts
+// slowing down, and when it's over. b: Brahms · e: Edo Komoriuta · s: Schlaf, Kindlein, schlaf (and h: the voice under it) · t: Twinkle (w: through a wall) · k: Emee's · n: at her ear · me: Khan · choir: all of them · all: all of them at once, and nothing fits
+const LINES = { b1: [8.85, 9.996, 5.94, 9.4], b2: [19.196, 9.717, 5.22, 9.12], b3: [29.263, 11.228, 5, 8.83], b4: [40.84, 11.228, 5, 8.83], choir: [52.418, 12.117, 5.22, 9.12], e1: [64.885, 9.682, 6.54, 9.08], e2: [74.917, 9.881, 5.67, 9.28], k1: [85.148, 10.785, 7.17, 10.18], k2: [96.283, 10.785, 7.17, 10.18], me: [107.418, 9.717, 5.22, 9.12], n1: [117.485, 9.646, 5.94, 9.4], n2: [127.481, 9.332, 6.54, 9.08], s1: [137.163, 8.522, 4.55, 7.92], s1h: [146.035, 8.522, 4.55, 7.92], s2: [154.907, 11.713, 7.89, 11.11], s2h: [166.971, 11.713, 7.89, 11.11], t1: [179.034, 10.911, 6.67, 10.31], t1w: [190.295, 11.061, 6.67, 10.31], all: [0.1, 8.4, 8.4, 8.4] };
+snd.add({ ...Object.fromEntries(Object.entries(LINES).map(([k, [from, long]]) => [`lullaby_${k}`, { file: 'lullaby18', v: 0.8, takes: [[from, long]], loop: [from, from + long] }])), lullaby_pipe: { file: 'lullaby18', v: 0.8, takes: [[201.7, 8]], loop: [201.7, 209.7] } });
+// One line of it, and it stops by itself, since a recording that's only played once goes on into the next one in its file.
+function sing(k, o = {}) { const l = snd.loop(`lullaby_${k}`, { once: true, ...o }); const t = setTimeout(() => l.stop(0.1), LINES[k][1] / (o.rate || 1) * 1000 + 60); return { set: l.set, stop(secs) { clearTimeout(t); l.stop(secs); } }; }
 
-// ───────────────────────── a crack ─────────────────────────
-// Along pts ([x, z], …) on a wall, at about the height of her eyes. sgn: which side of the way it goes the room's on. It gives back { items, len, P(u), light(at, k, wide) }.
-function crack(G, pts, sgn, seed, { fat = null } = {}) {
-  const legs = []; let len = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); const d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; legs.push({ a, d, l, from: len, n: [-d[1] * sgn, d[0] * sgn] }); len += l; }
-  const P = (u, out = 0) => { const g = legs.find((q) => u <= q.from + q.l) || legs.at(-1); const v = clamp(u, 0, len) - g.from; return { x: g.a[0] + g.d[0] * v + g.n[0] * out, z: g.a[1] + g.d[1] * v + g.n[1] * out, n: g.n }; };
-  const ends = (u) => ease(Math.min(u, len - u) / 0.7); const y = (u) => 1.37 + ends(u) * (0.13 * Math.sin(u * 0.9 + seed) + 0.07 * Math.sin(u * 2.3 + seed * 2)) + 0.035 * (dice(Math.round(u / 0.075), seed) - 0.5) * 2; const w = (u) => 0.006 + 0.016 * dice(Math.round(u / 0.075), seed + 3) + (fat && Math.abs(u - fat) < 0.6 ? 0.05 * ease(1 - Math.abs(u - fat) / 0.6) : 0);
-  const dark = mesh(); const items = []; const bits = []; const strip = (m, mat, u, v, more, o, sh) => { const [a, b] = [P(u, o), P(v, o)]; const [p, q] = [y(u), y(v)]; const [c, d] = [w(u) + more, w(v) + more]; m.quad(mat, [a.x, p - c, a.z], [b.x, q - d, b.z], [b.x, q + d, b.z], [a.x, p + c, a.z], { sh }); };
-  // Little ones that go off to the side, and where the plaster's come off next to it.
-  const twig = (m, mat, u, more, o, sh) => { const k = Math.round(u / 0.075); if (dice(k, seed + 5) > 0.13) return; const up = dice(k, seed + 6) < 0.5 ? -1 : 1; let [a, b] = [u, y(u)]; for (let i = 0; i < 4; i++) { const [c, e] = [a + 0.07 * (dice(k + i, seed + 7) - 0.3), b + up * (0.05 + 0.07 * dice(k + i, seed + 8))]; const [p, q] = [P(a, o), P(Math.min(c, len), o)]; const t = 0.005 * (1 - i / 4.4) + more; m.quad(mat, [p.x - t * p.n[1], b, p.z + t * p.n[0]], [p.x + t * p.n[1], b, p.z - t * p.n[0]], [q.x + t * 0.7 * q.n[1], e, q.z - t * 0.7 * q.n[0]], [q.x - t * 0.7 * q.n[1], e, q.z + t * 0.7 * q.n[0]], { sh }); [a, b] = [c, e]; } };
-  const n = Math.ceil(len / PIECE); const cut = (u, v) => { const s = [u]; for (const g of legs) if (g.from > u + 1e-6 && g.from < v - 1e-6) s.push(g.from); return [...s, v]; };
-  for (let i = 0; i < n; i++) { const m = mesh(); for (let j = 0; j < 4; j++) { const [u, v] = [i * PIECE + j * 0.075, Math.min(len, i * PIECE + (j + 1) * 0.075)]; if (u >= len) break; const s = cut(u, v); for (let q = 1; q < s.length; q++) { strip(dark, 'black', s[q - 1], s[q], 0.005, 0.004, 1); strip(m, 'glow', s[q - 1], s[q], 0, 0.007, 0.9); } twig(dark, 'black', u, 0.003, 0.005, 1); twig(m, 'glow', u, 0, 0.008, 0.6); } const it = G.mesh(m, { cast: false, gain: 0 }); it.on = false; bits.push({ u: (i + 0.5) * PIECE, it }); items.push(it); }
-  items.push(G.mesh(dark, { cast: false }));
-  return { items, len, P, bits, light(at, k, wide = 0.8) { for (const b of bits) { const g = k * Math.exp(-(((b.u - at) / wide) ** 2)); b.it.on = g > 0.015; b.it.gain = g; } }, near(c) { let best = [1e9, 0]; for (let u = 0; u <= len; u += 0.15) { const p = P(u, 0.5); const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < best[0]) best = [d, u]; } return best[1]; } };
-}
+// ───────────────────────── how hard it is ─────────────────────────
+// ponytail: these come from a made-up player (reaction times of about half a second, with a slip now and then), not from people. If too many real ones get stuck, GRACE is the first thing to turn up.
+const GRACE = [1.3, 0.65]; const GRACE2 = 0.5; const SLIP = 0.32; const WARN = 0.16; // seconds after the last note (at the start, and when she's nearly there), the same once it's harder, how far she can shift (m), and when she's told
+const SHUT = 2; const LIVES = 3; const LOSE = 8; const HARD = 3; // the time that the wall closes, the time that she's lost, how far back it puts her (m), and how many stops it's harder for
+const PACE = 0.52; const LONG = { lath: 23, pipes: 20, wool: 6, ger: 32 }; const HALL = 17.5; // how fast she is in between the walls, compared to out in the corridor, and how long each of the stretches is (one's 1.6 m), and the corridor (m)
+const STOPS = [2, 2, 1e9]; // how often it stops in each round, before it goes on ahead. In the last one it's until she's there
+const OTHERS = ['e2', 'b2', 's2h', 'e1', 'b1']; // what somebody else hums, on the wrong side
+const SONGS = { room: ['b1', 'b4'], hall: ['b2', 'b1'], lath: ['e1', 'e2'], pipes: ['s1+s1h', 's2+s2h'], wool: ['t1w'], back: ['t1'], ger: ['k1', 'k2'], between: ['b3', 'b4'] };
+const NOTES = 14; const INSIDE = 'This is the inside of the wall. It’s wider in here than it is on the outside.'; const GOAL = 'Follow the humming. Stand still when it stops.';
+const ENDING = ['Thank you, dear. I can never remember how it ends.', 'You always come and do the last part for me. You just don’t remember it in the morning.'];
+// The way there. The two middle ones can be the other way around, and she goes through the wool twice.
+const wayOf = (r) => { const two = r() < 0.5 ? ['lath', 'pipes'] : ['pipes', 'lath']; return [{ id: 'room' }, { id: 'hall' }, { id: two[0] }, { id: two[1] }, { id: 'wool' }, { id: 'wool', back: true }, { id: 'ger' }, { id: 'between' }]; };
 
-// ───────────────────────── the places ─────────────────────────
-const dressed = (G, x, z, ry, slept) => { const m = mesh(); bedFrame(m, 0, 0, 0, 0, { w: 0.92, l: 2, mat: 'enamel' }); mattress(m, 0, 0.35, 0, 0.88, 0.18, 1.9, { plain: true }); pillow(m, 0, 0.532, -0.71, 0.05, { dent: 0.05 }); cover(m, spot(0, 0.533, 0), { slept, w: 0.93, sh: 0.95 }); const it = G.mesh(m); it.m = mat4.at(x, 0, z, ry); return it; };
-const lampAt = (x, y, z, o = {}) => ({ x, y, z, i: 0, k: 0.55, far: 40, cast: false, r: 0.12, pri: 4, ...o });
-// Her room, with the bed on the side that the cracks are on.
-function bedroom(E, s) {
-  const { G } = E; const [W, N, H] = [1.7, -4.4, 2.5]; const m = mesh(); m.quad('floor', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N], {}); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.75 }); for (const a of [-1, 1]) { wall(m, a > 0 ? [W, N] : [-W, 0], a > 0 ? [W, 0] : [-W, N], H); I.skirt(m, spot(a * W, 0, N / 2, -a * Math.PI / 2), -N - 0.01); } across(m, 0, W, H); across(m, N, W, H, { w: DW, h: DH }); doorway(m, 0, N, 0, { w: DW, h: DH });
-  I.rug(m, spot(-s * 0.5, 0, -2.1), 1.1, 1.5); I.shelf(m, spot(-s * W, 1.5, -2.6, s * Math.PI / 2), 1.1, 0.2, 0.03, [-0.4, 0.4]); for (let i = 0; i < 9; i++) I.book(m, spot(-s * (W - 0.1), 1.515, -2.2 - i * 0.04, s * Math.PI / 2), 0.03, 0.17 + 0.05 * dice(i, 4), 0.13, { mat: ['cloth', 'leather', 'card'][i % 3], sh: 0.7 + 0.6 * dice(i, 5), kind: i }); I.stool(m, spot(-s * 1.2, 0, -0.7)); 
-  const c = crack(G, [[s * W, -1.1], [s * W, N], [s * 0.54, N]], -s, 3, { fat: 1.2 }); const night = lampAt(-s * 1.1, 1.1, -0.6, { i: 0.16, k: 0.5, pri: 0 }); const lamp = lampAt(0, 1.4, 0); const ports = { out: { x: 0, z: N, ry: 0, w: DW, h: DH, door: { k: 0, open: false, secs: 1 } } };
-  return { items: [G.mesh(m), dressed(G, s * (W - 0.5), -1.9, 0, true), leaf(G, ports.out, { x: 0, z: N, ry: 0 }), ...c.items], crack: c, lamp, lights: [lamp, night], ports, next: { out: 'one' }, people: [], sound: 'floor', walls: [side(-W - 0.1, 0, N), side(W + 0.1, 0, N), ...jambs(N - 0.03, W, DW), { x: s * (W - 0.5), z: -1.9, hw: 0.47, hd: 1.03, ry: 0 }, { x: -s * 1.2, z: -0.7, hw: 0.18, hd: 0.18, ry: 0 }], bounds: [-W + 0.25, W - 0.25, N - 1, -0.3], env: { amb: 0.022, fogK: 0.02, fogC: 0.015, fogS: 0.02, snow: 0 } };
-}
-// What's in front of her while it's quiet. x: the wall across from the cracks. Each of them builds what it needs at z, and it gives back go(E) and step(E, dt).
-const THING = {
-  // A linen cupboard comes open, and there are blankets in it.
-  door(E, S, m, x, z, t) {
-    const ry = t > 0 ? -Math.PI / 2 : Math.PI / 2; const o = (a, y, b) => [x + t * b, y, z + a]; const box = (mat, a0, a1, y0, y1, b0, b1, sh = 1) => m.box(mat, x + t * (b0 + b1) / 2, (y0 + y1) / 2, z + (a0 + a1) / 2, Math.abs(b1 - b0), y1 - y0, a1 - a0, { sh }); const [w, d] = [DW / 2 + 0.05, 0.62];
-    for (const [a, b] of [[-w, -w], [w, w]]) m.quad('wood', o(a, 0, 0), o(b, 0, d), o(b, DH, d), o(a, DH, 0), { sh: 0.6 }); m.quad('wood', o(-w, 0, d), o(w, 0, d), o(w, DH + 0.05, d), o(-w, DH + 0.05, d), { sh: 0.5 }); m.quad('wood', o(-w, DH, 0), o(w, DH, 0), o(w, DH, d), o(-w, DH, d), { sh: 0.5 });
-    for (let i = 0; i < 4; i++) { const y = 0.16 + i * 0.5; box('wood', -w, w, y, y + 0.03, 0.06, d, 1.2); for (const s of [-0.23, 0.23]) { const n = 2 + Math.floor(3 * dice(i, s * 10 + 4)); for (let k = 0; k < n; k++) box(k % 2 ? 'linen' : 'cloth', s - 0.19 + 0.01 * dice(k, i), s + 0.19, y + 0.03 + k * 0.085, y + 0.11 + k * 0.085, 0.1 + 0.03 * dice(k, i + 3), d - 0.05, 0.9 + 0.2 * dice(k, i + 7)); } }
-    doorway(m, x, z, ry, { w: DW, h: DH }); S.ports.cup = { x, z, ry, w: DW, h: DH, door: { k: 0, open: false, locked: true, shy: true, secs: 1 } }; S.items.push(leaf(E.G, S.ports.cup, { x, z, ry })); S.walls.push({ x: x + t * 0.1, z, hw: 0.1, hd: 0.5, ry: 0 });
-    let on = 0; return { hole: { z, w: DW, h: DH }, go() { const D = S.ports.cup.door; D.tried = true; snd.play('handle', { v: 0.3, take: 1, pan: panOf(bearing(E.cam, x, z)) }); snd.play('creak', { v: 0.22, at: 0.5, pan: panOf(bearing(E.cam, x, z)) }); on = 0.001; }, step(dt) { if (!on) return; on += dt; if (on > 0.5) { on = 0; Object.assign(S.ports.cup.door, { open: true, stay: true, q: 1, t: 0, jig: 0, ask: 0, secs: E.calm ? 0.1 : 5.2 }); } } };
-  },
-  // A ball comes rolling up out of the dark, and it stops at her foot.
-  ball(E, S) {
-    const q = mesh(); const R = 0.11; for (let i = 0; i < 8; i++) for (let j = 0; j < 12; j++) { const p = (a, b) => { const [s, c] = [Math.sin(a / 8 * Math.PI), Math.cos(a / 8 * Math.PI)]; return [R * s * Math.cos(b / 12 * TAU), R * c, R * s * Math.sin(b / 12 * TAU)]; }; q.quad('white', p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), { sh: i > 2 && i < 5 ? 0.3 : 1.7 }); }
-    const it = E.G.mesh(q, { on: false }); S.items.push(it); let T = null; return { go() { const c = E.cam; const stop = c.z - (gentle() ? 0.95 : 0.42); T = { t: 0, z1: stop, z0: Math.max(stop - 7.5, S.end + 0.3), x: clamp(c.x + 0.1, -0.7, 0.7) }; it.on = true; snd.play('ball', { v: 0.42, take: 0 }); }, step(dt) { if (!T || T.t > 6) return; T.t += dt; const u = 1 - (1 - clamp(T.t / (gentle() ? 5.6 : 4.4), 0, 1)) ** 2; const z = mid(T.z0, T.z1, u); it.m = mat4.at(T.x + 0.12 * Math.sin((z - T.z1) * 0.7), R, z, 0.4, (z - T.z0) / R); } };
-  },
-  // The payphone rings, and it rings until it doesn't.
-  phone(E, S, m, x, z, t) { payphone(m, x, z, t > 0 ? -Math.PI / 2 : Math.PI / 2); let on = 0; let n = 0; return { go() { on = 0.001; n = 0; }, step(dt) { if (!on) return; on += dt; if (n < 3 && on > n * 2) { snd.play('phone', { v: [0.22, 0.4, 0.4][n] * (gentle() ? 0.6 : 1), take: n % 2, pan: panOf(bearing(E.cam, x, z)) }); n += 1; if (n === 3) on = 0; } } }; },
-  // Something leans on the wall from the inside, and some of the plaster comes off.
-  plaster(E, S, m, x, z, t) {
-    const q = mesh(); for (let i = 0; i < 26; i++) { const [a, b] = [0.012 + 0.03 * dice(i, 1), 0.01 + 0.02 * dice(i, 2)]; const X = -x + t * (0.02 + 0.3 * dice(i, 3) ** 2); const Z = z + (dice(i, 4) - 0.5) * 0.9; q.box('plaster', X, 0.006 + b / 3, Z, a, b * 0.7, a * 1.3, { ry: dice(i, 5) * 3, sh: 1.1 }); } const pile = E.G.mesh(q, { on: false }); const f = mesh(); for (let i = 0; i < 14; i++) { const a = 0.012 + 0.02 * dice(i, 11); f.box('plaster', t * 0.1 * dice(i, 12), 0.25 * dice(i, 13), (dice(i, 14) - 0.5) * 0.5, a, a, a, { sh: 1.3 }); } const fall = E.G.mesh(f, { on: false }); S.items.push(pile, fall); let on = 0;
-    return { go() { on = 0.001; snd.play('inwall', { v: 0.5, take: 2, pan: panOf(bearing(E.cam, -x, z)) }); snd.play('plaster', { v: 0.5, take: 0, at: 0.9 }); }, step(dt) { if (!on || on > 3) return; on += dt; const k = on - 1; fall.on = k > 0 && k < 0.55; if (fall.on) fall.m = mat4.at(-x + t * (0.03 + 0.2 * k), 1.35 - 4.9 * k * k, z, 0); if (k >= 0.5) pile.on = true; } };
-  },
-};
-// A corridor. s: the side that the cracks are on. It turns away from them, or there's a gap at the end of it.
-function corridor(E, s, { len, old, rests, seed, r }) {
-  const { G } = E; const [W, H] = [1.05, old ? 2.62 : 2.5]; const m = mesh(); const t = -s; const N = -len; const low = old ? ['wood', 0.62] : LOW; const S = { items: [], walls: [], ports: {}, people: [], sound: 'floor', end: N }; const things = rests.map((q) => { const f = THING[q.what](E, S, m, t * W, -q.u - (q.what === 'plaster' ? -0.6 : 0.7), t); return f; }); S.things = things;
-  m.quad(old ? 'plank' : 'lino', [-W, 0, 0], [W, 0, 0], [W, 0, N], [-W, 0, N], { sh: old ? 0.85 : 1 }); m.quad('plaster', [-W, H, N], [W, H, N], [W, H, 0], [-W, H, 0], { sh: 0.75 }); const open = old ? N : N + 2 * W; const cuts = things.filter((f) => f.hole).map((f) => f.hole);
-  const along = (a, z0, z1, holes) => { const [p, q] = a > 0 ? [[W, z1], [W, z0]] : [[-W, z0], [-W, z1]]; wall(m, p, q, H, { low, sh: old ? 0.8 : 1, holes: holes.map((o) => { const c = a > 0 ? o.z - z1 : z0 - o.z; return { from: c - o.w / 2, to: c + o.w / 2, lo: 0, hi: o.h }; }) }); };
-  along(s, 0, N, old ? [{ z: GAPZ, w: GAPW, h: GAPH }] : []); along(t, 0, open, cuts); across(m, N, W, H, { low }); if (!old) { across(m, -0.06, W, H, { w: DW, h: DH, low }); doorway(m, 0, -0.06, Math.PI, { w: DW, h: DH }); lining(m); S.ports.in = { x: 0, z: 0, ry: Math.PI, w: DW, h: DH }; S.items.push(leaf(G, S.ports.in, { x: 0, z: 0, ry: 0 })); S.walls.push(...jambs(-0.03, W, DW)); } else S.ports.in = { x: 0, z: 0, ry: Math.PI, w: 2 * W, h: 2.5 };
-  if (old) { m.quad('plaster', [-W, 2.5, 0], [W, 2.5, 0], [W, H, 0], [-W, H, 0], { sh: 0.6 }); for (let z = -2.2; z > N + 0.4; z -= 2.3) m.box('wood', 0, H - 0.07, z, 2 * W, 0.14, 0.16, { sh: 0.8 }); }
-  // The boards at the bottom, the rail, some doors that have been shut for a long time, and what's been left out here.
-  const boards = (a, z0, z1) => { if (z0 - z1 < 0.05) return; I.skirt(m, spot(a * W, 0, (z0 + z1) / 2, -a * Math.PI / 2), z0 - z1); I.picrail(m, spot(a * (W - 0.012), low[1], (z0 + z1) / 2, Math.PI / 2), z0 - z1, 0.022); }; const gapsAt = (a) => (a === s ? (old ? [{ z: GAPZ, w: GAPW + 0.1 }] : []) : cuts.map((o) => ({ z: o.z, w: o.w + 0.2 }))); for (const a of [-1, 1]) { let z = 0; for (const o of [...gapsAt(a)].sort((p, q) => q.z - p.z)) { boards(a, z, o.z + o.w / 2); z = o.z - o.w / 2; } boards(a, z, a === s ? N : open); }
-  const busy = (z) => rests.some((q) => Math.abs(z + q.u + 0.7) < 1.25); for (let z = -1.6; z > open + 0.8; z -= 2.6) if (!busy(z)) { doorway(m, t * W, z, t > 0 ? -Math.PI / 2 : Math.PI / 2, { w: DW, h: DH }); m.box('door', t * (W + 0.0), 1.02, z, 0.03, 2.03, 0.92, { faces: t > 0 ? 'w' : 'e', sh: old ? 0.7 : 1 }); }
-  if (old) { I.heater(m, spot(t * (W - 0.1), 0, -7.7, t > 0 ? -Math.PI / 2 : Math.PI / 2)); I.rolled(m, spot(t * (W - 0.12), 0, -16.6, Math.PI / 2), 1.9); }
-  // It comes along the wall, around the corner, and on to where the next one begins, or up to the gap.
-  const c = crack(G, old ? [[s * W, -0.02], [s * W, GAPZ + GAPW / 2 + 0.04]] : [[s * W, -0.12], [s * W, N], [t * W, N]], -s, seed); const lamp = lampAt(0, 1.4, 0); const dim = lampAt(0, H - 0.15, old ? -4.4 : -3, { i: 0.46, k: 0.17, pri: 0 }); const far = lampAt(0, H - 0.15, N + 2.4, { i: old ? 0.48 : 0.36, k: 0.18, pri: 0 });
-  const more = [lampAt(0, H - 0.15, old ? -10.9 : -7.6, { i: 0.4, k: 0.18, pri: 0 })]; for (const l of [dim, far, ...more]) { const q = mesh(); q.tube('iron', 0, H - (old ? 0.09 : 0.02), l.z, 0.012, 0.05, { seg: 6 }); q.tube('glow', 0, H - (old ? 0.16 : 0.08), l.z, 0.032, 0.07, { r2: 0.02, seg: 10, sh: 0.55 }); S.items.push(G.mesh(q, { cast: false })); }
-  S.walls.push({ x: 0, z: N - 0.1, hw: W, hd: 0.1, ry: 0 }, side(t * (W + 0.1), 0, open)); if (old) { S.walls.push(side(s * (W + 0.1), 0, GAPZ + GAPW / 2), side(s * (W + 0.1), GAPZ - GAPW / 2, N)); S.ports.out = { x: s * W, z: GAPZ, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2, w: GAPW, h: GAPH }; gap(m, s, W); S.next = { out: 'between' }; } else { S.walls.push(side(s * (W + 0.1), 0, N)); S.ports.out = { x: t * W, z: N + W, ry: t > 0 ? -Math.PI / 2 : Math.PI / 2, w: 2 * W, h: H }; S.next = { out: 'two' }; }
-  S.items.push(G.mesh(m), ...c.items); return Object.assign(S, { crack: c, lamp, lights: [lamp, dim, far, ...more], env: { amb: 0.035, fogK: 0.03, fogC: 0.014, fogS: 0.022, snow: 0 } });
-}
-// Where the wall's come open. It's as tall as a door, and it isn't much wider than she is. There are bits of lath sticking out of it on both sides.
-function gap(m, s, W) {
-  for (const e of [-1, 1]) for (let i = 0; i < 14; i++) { const [y0, y1] = [i * GAPH / 14, (i + 1) * GAPH / 14]; const d = (k) => (k <= 0 || k >= 14 ? 0.06 : 0.015 + 0.085 * dice(k, 40 + e)); const z = GAPZ + e * GAPW / 2; m.quad('plaster', [s * (W - 0.002), y0, z + e * 0.02], [s * (W - 0.002), y0, z - e * d(i)], [s * (W - 0.002), y1, z - e * d(i + 1)], [s * (W - 0.002), y1, z + e * 0.02], { sh: 0.95 }); m.quad('plaster', [s * (W - 0.002), y0, z - e * d(i)], [s * (W + 0.05), y0, z - e * d(i)], [s * (W + 0.05), y1, z - e * d(i + 1)], [s * (W - 0.002), y1, z - e * d(i + 1)], { sh: 1.5 }); if (i % 2) m.box('wood', s * (W + 0.07), y0 + 0.05, z - e * 0.03, 0.014, 0.035, 0.12 + 0.05 * dice(i, 44 + e), { sh: 1.3 }); }
-  for (let i = 0; i < 9; i++) { const k = i / 9; m.quad('plaster', [s * (W - 0.002), GAPH + 0.02, GAPZ + GAPW * (k - 0.5)], [s * (W - 0.002), GAPH + 0.02, GAPZ + GAPW * (k + 1 / 9 - 0.5)], [s * (W - 0.002), GAPH - 0.02 - 0.08 * dice(i + 1, 47), GAPZ + GAPW * (k + 1 / 9 - 0.5)], [s * (W - 0.002), GAPH - 0.02 - 0.08 * dice(i, 47), GAPZ + GAPW * (k - 0.5)], { sh: 0.9 }); }
-  for (let i = 0; i < 40; i++) { const a = 0.015 + 0.05 * dice(i, 51); m.box('plaster', s * (W - 0.05 - 0.55 * dice(i, 52) ** 2), a * 0.2, GAPZ + (dice(i, 53) - 0.5) * 1.5, a, a * 0.4, a * 1.2, { ry: 3 * dice(i, 54), sh: 1.1 }); }
-}
-// In between the walls. It's only as wide as she needs to begin with. Then the wall on the other side stops at her waist, and past it there's the back of every room in the building.
-// Nobody says anything about that. d: which way she goes.
-const FLOORS = 24; const DOWN = 5; const TALL = 2.75; const OPEN = 2.7; const LEDGE = 1.02; const ACROSS = 9.6;
-function between(E, s) {
-  const { G } = E; const d = -s; const [Z0, Z1] = [-0.1, -DEEP]; const [A, B] = [-3, 46]; const [top, low] = [FLOORS * TALL, -DOWN * TALL]; const m = mesh(); const X = (v) => d * v; const box = (mat, x, y, z, w, hh, l, o) => m.box(mat, X(x), y, z, w, hh, l, o);
-  // The backs of the walls: boards, and the posts they're nailed to. Her own wall has got a hole in it.
-  const back = (z, a, b, y0, y1, sh = 1) => m.quad('shed', [X(a), y0, z], [X(b), y0, z], [X(b), y1, z], [X(a), y1, z], { sh }); const [h0, h1, y0, y1] = [SLOT - 1.35, SLOT - 0.45, 1.02, 1.36];
-  for (let f = 0; f < FLOORS; f++) for (let x = A; x < B; x += 5) { const [a, b, e] = [f * TALL, (f + 1) * TALL, Math.min(B, x + 5)]; if (f || e <= h0 || x >= h1) back(Z1, x, e, a, b); else { back(Z1, x, h0, a, b); back(Z1, h1, e, a, b); back(Z1, h0, h1, a, y0); back(Z1, h0, h1, y1, b); } }
-  back(Z0, A, -0.35, 0, top); back(Z0, 0.35, OPEN, 0, top); back(Z0, -0.35, 0.35, GAPH, top); back(Z0, OPEN, B, 0, LEDGE, 0.8); back(Z0 + 0.1, OPEN, B, low, LEDGE, 0.5); box('wood', (OPEN + B) / 2, LEDGE + 0.02, Z0 + 0.05, B - OPEN, 0.05, 0.17, { sh: 1.3 }); box('wood', OPEN, top / 2, Z0 + 0.02, 0.1, top, 0.16, { sh: 1.2, faces: 'nsew' });
-  for (let f = -DOWN; f < FLOORS; f++) for (let x = OPEN; x < B; x += 5.5) back(ACROSS, x, Math.min(B, x + 5.5), f * TALL, (f + 1) * TALL); for (const [x, z] of [[OPEN, Z0], [B, Z1]]) for (let f = -DOWN; f < FLOORS; f++) m.quad('shed', [X(x), f * TALL, z], [X(x), f * TALL, ACROSS], [X(x), (f + 1) * TALL, ACROSS], [X(x), (f + 1) * TALL, z], { sh: 0.8 }); m.quad('shed', [X(A), 0, Z0], [X(A), 0, Z1], [X(A), top, Z1], [X(A), top, Z0], {});
-  for (const e of [-1, 1]) m.quad('wood', [X(e * 0.35), 0, 0], [X(e * 0.35), 0, Z0], [X(e * 0.35), GAPH, Z0], [X(e * 0.35), GAPH, 0], { sh: 0.9 }); m.quad('wood', [X(-0.35), GAPH, 0], [X(0.35), GAPH, 0], [X(0.35), GAPH, Z0], [X(-0.35), GAPH, Z0], { sh: 0.7 }); m.quad('plank', [X(-0.35), 0, 0], [X(0.35), 0, 0], [X(0.35), 0, Z0], [X(-0.35), 0, Z0], {});
-  for (let x = A + 0.9; x < B; x += 1.45) { if (!(x > h0 - 0.06 && x < h1 + 0.06)) box('wood', x, top / 2, Z1 + 0.03, 0.07, top, 0.06, { sh: 1.1, faces: 'nsew' }); if (Math.abs(x) > 0.5 && x < OPEN) box('wood', x, top / 2, Z0 - 0.03, 0.07, top, 0.06, { sh: 1.1, faces: 'nsew' }); } for (let f = 1; f < FLOORS; f++) box('wood', (A + B) / 2, f * TALL, Z1 + 0.035, B - A, 0.16, 0.07, { sh: 0.9, faces: 'nstb' });
-  for (let x = OPEN + 1.6; x < B; x += 3.4) box('wood', x, (top + low) / 2, ACROSS - 0.1, 0.2, top - low, 0.2, { sh: 1.5, faces: 'nsew' }); for (let f = 1 - DOWN; f < FLOORS; f++) box('wood', (OPEN + B) / 2, f * TALL, ACROSS - 0.08, B - OPEN, 0.24, 0.16, { sh: 1.3, faces: 'nstb' });
-  m.quad('plank', [X(A), 0, Z0], [X(B), 0, Z0], [X(B), 0, Z1], [X(A), 0, Z1], { sh: 0.8 }); m.tube('iron', X(-1.7), top / 2, Z1 + 0.11, 0.035, top, { seg: 7, cap: false, sh: 1.6 }); for (const x of [-0.95, SLOT + 1.1]) for (const y of [0.5, 1.12]) m.box('wood', X(x), y, (Z0 + Z1) / 2, 0.05, 0.11, DEEP - 0.1, { ry: 0, sh: 1.1 }); // two boards across, so she can't go on any further
-  for (let i = 0; i < 60; i++) { const a = 0.015 + 0.04 * dice(i, 61); m.box('plaster', X(-1 + 16 * dice(i, 62)), a * 0.2, dice(i, 63) < 0.5 ? Z0 - 0.02 - 0.16 * dice(i, 64) : Z1 + 0.02 + 0.16 * dice(i, 64), a, a * 0.4, a, { ry: 3 * dice(i, 65), sh: 1 }); }
-  // There's a light on in all of the rooms, and every room's got a crack in it. The higher up they are, the wider, or there wouldn't be enough of them left to see from down here.
-  const floors = Array.from({ length: FLOORS + DOWN }, (_, q0) => {
-    const f = q0 - DOWN; const q = mesh(); const one = (z, x0, n, w0, long) => { let [a, b] = [x0, f * TALL + 0.8 + 1.2 * dice(n, 2)]; const l = 5 + Math.floor(7 * dice(n, 3)); const sh = 0.35 + 0.65 * dice(n, 4); for (let j = 0; j < l; j++) { const [c, e] = [a + (0.1 + 0.09 * dice(n + j, 5)) * long, clamp(b + 0.42 * (dice(n + j, 6) - 0.5), f * TALL + 0.3, f * TALL + 2.4)]; const w = w0 * (0.4 + dice(n + j, 7)) * Math.sin((j + 1) / (l + 1) * Math.PI) + w0 * 0.2; q.quad('glow', [X(a), b - w, z], [X(c), e - w, z], [X(c), e + w, z], [X(a), b + w, z], { sh }); [a, b] = [c, e]; } };
-    for (let i = 0; i < 12; i++) one(ACROSS - 0.02, OPEN + 1.9 + i * 3.4 + 0.9 * dice(q0 * 40 + i, 1), q0 * 40 + i, 0.045 * (1 + 0.07 * Math.abs(f)), 1.35); if (f > 0) for (let i = 0; i < 13; i++) one(Z1 + 0.02, A + 1 + i * 3.6 + 1.4 * dice(q0 * 40 + i + 900, 1), q0 * 40 + i + 900, 0.016 * (1 + 0.1 * f), 1.2);
-    return G.mesh(q, { cast: false, gain: 0.55, air: { fogK: 0.004, dark: 0 } });
-  });
-  const c = crack(G, [[X(0.1), Z1], [X(h0 - 0.05), Z1]], 1 * d, 11);
-  // Her own room, through the hole. The bed's right up against the wall.
-  const rm = mesh(); const bx = (h0 + h1) / 2; const [r0, r1, rz] = [bx - 2.1, bx + 2.1, Z1 - 3.4]; rm.quad('floor', [X(r0), 0, Z1 - 0.1], [X(r1), 0, Z1 - 0.1], [X(r1), 0, rz], [X(r0), 0, rz], {}); rm.quad('plaster', [X(r0), 2.5, rz], [X(r1), 2.5, rz], [X(r1), 2.5, Z1 - 0.1], [X(r0), 2.5, Z1 - 0.1], { sh: 0.75 }); for (const x of [r0, r1]) rm.quad('plaster', [X(x), 0, Z1 - 0.1], [X(x), 0, rz], [X(x), 2.5, rz], [X(x), 2.5, Z1 - 0.1], {}); rm.quad('plaster', [X(r0), 0, rz], [X(r1), 0, rz], [X(r1), 2.5, rz], [X(r0), 2.5, rz], {}); for (const x of [h0, h1]) rm.quad('plaster', [X(x), y0, Z1], [X(x), y0, Z1 - 0.1], [X(x), y1, Z1 - 0.1], [X(x), y1, Z1], { sh: 1.2 }); for (const y of [y0, y1]) rm.quad('plaster', [X(h0), y, Z1], [X(h1), y, Z1], [X(h1), y, Z1 - 0.1], [X(h0), y, Z1 - 0.1], { sh: 1.2 }); I.shelf(rm, spot(X(bx + 0.4), 1.5, rz, 0), 1.1, 0.2, 0.03, [-0.4, 0.4]); for (let i = 0; i < 9; i++) I.book(rm, spot(X(bx + 0.1) + i * 0.04, 1.515, rz + 0.1, 0), 0.03, 0.17 + 0.05 * dice(i, 4), 0.13, { mat: ['cloth', 'leather', 'card'][i % 3], sh: 0.7 + 0.6 * dice(i, 5), kind: i }); I.rug(rm, spot(X(bx), 0, Z1 - 1.9), 1.5, 1.1); I.stool(rm, spot(X(bx - 1.4), 0, Z1 - 2.8));
-  // The edge of the hole, so that it's broken and not cut.
-  for (let i = 0; i < 18; i++) for (const [y, k] of [[y0, 1], [y1, -1]]) { const w = (h1 - h0) / 18; const e = (n) => 0.05 * dice(n, y > 1.2 ? 71 : 72) + (n < 3 || n > 15 ? 0.045 * (3 - Math.min(n, 18 - n)) : 0); rm.quad('shed', [X(h0 + i * w), y, Z1 + 0.003], [X(h0 + (i + 1) * w), y, Z1 + 0.003], [X(h0 + (i + 1) * w), y + k * e(i + 1), Z1 + 0.003], [X(h0 + i * w), y + k * e(i), Z1 + 0.003], { sh: 0.9 }); }
-  // What comes down while it's quiet: some dust, from a long way up.
-  const f = mesh(); for (let i = 0; i < 40; i++) { const a = 0.004 + 0.012 * dice(i, 81) ** 3; f.box('plaster', 0.5 * (dice(i, 82) - 0.5), 2.6 * dice(i, 83), 0.5 * (dice(i, 84) - 0.5), a, a, a, { sh: 1.4 }); } const dust = G.mesh(f, { on: false, cast: false }); let on = 0; const falls = { go: () => { on = 0.001; dust.x = E.cam.x + d * 0.95; snd.play('plaster', { v: 0.35, take: 1, at: 1.5 }); snd.play('inwall', { v: 0.3, take: 3, far: 900 }); }, step: (dt) => { if (!on) return; on += dt; const y = 9 - 5.2 * (on - 0.2); dust.on = on > 0.2 && y > -2.6; dust.m = mat4.at(dust.x, y, (Z0 + Z1) / 2, 0); if (y < -2.6) on = 0; } };
-  const lamp = lampAt(0, 1.4, 0); const night = lampAt(X(bx + 1.6), 1.1, Z1 - 1.4, { i: 0.85, k: 0.4 }); const fill = lampAt(X(16), 9, 3.4, { i: 0.3, k: 0.004, fill: true, pri: 2, far: 90 }); const walls = [{ x: X(-0.35 - 4), z: 0, hw: 4, hd: 0.1, ry: 0 }, { x: X(0.35 + 10), z: 0, hw: 10, hd: 0.1, ry: 0 }, { x: X(8), z: Z1 - 0.1, hw: 12, hd: 0.1, ry: 0 }, { x: X(-1), z: -0.6, hw: 0.1, hd: 0.6, ry: 0 }, { x: X(SLOT + 1.1), z: -0.6, hw: 0.1, hd: 0.6, ry: 0 }];
-  return { things: [falls], items: [G.mesh(m), G.mesh(rm), dressed(G, X(bx + 0.1), Z1 - 0.62, d * Math.PI / 2, false), dust, ...floors, ...c.items], crack: c, lamp, lights: [lamp, night, fill], floors, walls, people: [], sound: 'floor', bed: { x: X(bx), z: Z1 }, d, ports: { in: { x: 0, z: 0, ry: Math.PI, w: GAPW, h: GAPH } }, env: { amb: 0.012, fogK: 0.005, fogC: 0.01, fogS: 0.014, snow: 0 } };
-}
-
-// ───────────────────────── following it ─────────────────────────
 export function lullabyWidget(io, spec) {
-  const r = mulberry((spec.seed ?? 1) >>> 0); const s = r() < 0.5 ? -1 : 1; const what = ['door', 'ball', 'phone', 'plaster'].map((w) => [r(), w]).sort((a, b) => a[0] - b[0]).map((v) => v[1]); const R = (u, w) => ({ u: u + 1.4 * r(), what: w, tries: 0 });
-  const rests = { room: [], one: [R(4.2, what[0]), R(9, what[1])], two: [R(4.6, what[2]), R(11, what[3])], between: [R(6, 'dust')] }; const ORDER = ['room', 'one', 'two', 'between'];
-  const T = { seg: 0, u: 0.9, mode: 'wait', t: 0, v: 0, k: 0.6, no: 0 }; const chip = h('div', { style: 'position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000;color:#fff;padding:2px 12px;font-size:19px;letter-spacing:.3em;pointer-events:none;z-index:3', 'aria-label': 'Somebody’s humming' }, '♪♪♪');
+  const r = mulberry((spec.seed ?? 1) >>> 0); const s = r() < 0.5 ? -1 : 1; const PLACES = wayOf(r); const what = ['door', 'ball', 'phone', 'plaster'].map((w) => [r(), w]).sort((a, b) => a[0] - b[0])[0][1]; const rest = { u: 11.8 + 1.2 * r(), what }; const [first, second] = [PLACES[2].id, PLACES[3].id]; const pick = Array.from({ length: 24 }, () => r()); const LAST = PLACES.length - 1;
+  const easy = gentle(); const T = { mode: 'wait', t: 0, clock: 0, p: 0, u: 0.7, v: 0, k: 0, dim: 1, free: true, bad: 0, hard: 0, line: null, no: 0, sung: {}, frees: 0, seen: 0, quiet: 0, part: 0, stops: 0, away: false, idle: 0 };
+  // What she can see of it at the top: how far she's come, what it's doing right now, and how often she's moved.
+  const notes = Array.from({ length: NOTES }, () => h('i')); const now = h('b'); const left = h('i'); const bad = h('span.lullaby-bad', { 'aria-hidden': 'true' }); const bar = h('div.lullaby-bar', { role: 'status' }, h('span.lullaby-way', { 'aria-hidden': 'true' }, notes), now, h('span.lullaby-left', { 'aria-hidden': 'true' }, left), bad); const edge = h('div.lullaby-edge', { 'aria-hidden': 'true' });
+  const tell = (t, cls = '') => { if (now.textContent !== t) now.textContent = t; if (bar.dataset.now !== cls) bar.dataset.now = cls; edge.classList.toggle('on', cls === 'still'); };
+  const counted = () => bad.replaceChildren(...Array.from({ length: easy ? 0 : LIVES }, (_, i) => h(i < T.bad ? 'i.on' : 'i')));
   const go = (m) => { T.mode = m; T.t = 0; };
-  const segs = { room: (E) => bedroom(E, s), one: (E) => corridor(E, s, { len: HALL, old: false, rests: rests.one, seed: 5, r }), two: (E) => corridor(E, s, { len: TWO, old: true, rests: rests.two, seed: 8, r }), between: (E) => between(E, s) };
+
+  // ── the places, with what's in them ──
+  const make = {
+    room: (E) => bedroom(E, s), hall: (E) => Object.assign(hall(E, s, { len: HALL, rests: [rest], seed: 8 }), { next: { out: first } }), between: (E) => between(E, s),
+    lath(E) {
+      const far = first === 'lath' ? 14 : LONG.lath - 3; const S = cavity(E, { len: LONG.lath * BAY, s, end: 'turn', wideIn: first !== 'lath', kind: 'lath', seed: Math.floor(pick[3] * 900) + 1, peeps: [{ e: s, i: far, kind: 2, light: 0.8, id: 'fish' }, { e: -s, i: far - 7, kind: Math.floor(pick[0] * 4), light: 0.45 }] }); S.next = { out: first === 'lath' ? 'pipes' : 'wool' };
+      lifeStuff(); const F = fish(E.G, 'grouper', [1, 1, 1]); for (const it of F.items) { it.on = false; S.items.push(it); } S.fish = { R: S.rooms.find((q) => q.id === 'fish'), F, t: 0 }; return S;
+    },
+    pipes(E) {
+      const S = cavity(E, { len: LONG.pipes * BAY, s, end: 'turn', wideIn: first !== 'pipes', kind: 'pipes', seed: Math.floor(pick[4] * 900) + 1, peeps: [{ e: s, i: 6, kind: 3, light: 0.45 }] }); S.next = { out: first === 'pipes' ? 'lath' : 'wool' }; plumbing(E, S, -s, -0.03, S.Z + 2 * S.W + 0.02); S.walls.push({ x: -s * (S.W - 0.09), z: (S.Z + 2 * S.W) / 2, hw: 0.09, hd: -(S.Z + 2 * S.W) / 2, ry: 0 });
+      // A radio that somebody's left on a crosspiece, for years. It's what she thought it was.
+      const m = mesh(); const X = s * (S.W - 0.09); const z = -(first === 'pipes' ? 14.5 : LONG.pipes - 1.5) * BAY; m.box('lullabyLath', s * (S.W - 0.05), 1.0, z, 0.1, 0.05, BAY - 0.05, { sh: 1.4, faces: 'nsewtb' }); radio(m, spot(X, 1.026, z, s > 0 ? -Math.PI / 2 : Math.PI / 2)); S.items.push(E.G.mesh(m)); S.radio = { x: X, z }; return S;
+    },
+    wool(E) { const S = cavity(E, { len: LONG.wool * BAY, s, end: 'dead', wideIn: true, kind: 'wool', seed: Math.floor(pick[5] * 900) + 1 }); S.next = {}; return S; },
+    ger(E) {
+      const S = cavity(E, { len: LONG.ger * BAY, s, end: 'gap', wideIn: true, kind: 'ger', seed: 5 }); S.next = { out: 'between' }; S.sound = 'snow';
+      const m = mesh(); const z = -(LONG.ger * BAY - 12.5); sock(m, spot(-s * (S.W - 0.05), 1.3, z, s > 0 ? Math.PI / 2 : -Math.PI / 2)); S.items.push(E.G.mesh(m)); S.sock = { x: -s * S.W, z }; return S;
+    },
+  };
+  // ── where she is on the way, and where it is ──
+  let G0 = null; const LEN = []; const START = []; const from = (i) => LEN.slice(0, i).reduce((a, b) => a + b, 0);
+  const at = (E) => (E.cur.id === 'wool' ? (T.back ? 5 : 4) : PLACES.findIndex((q) => q.id === E.cur.id)); const segOf = (E, i) => (E.cur.id === PLACES[i].id ? E.cur : Object.values(E.cur.links).find((l) => l.seg.id === PLACES[i].id)?.seg); const wayIn = (S, i) => (PLACES[i].back ? S.back : S.way);
+  // The next line. After she's moved it's right at her ear (T.ear). T.line.on: this one goes on into the next one. T.away: it's on its way, and it doesn't stop at the end of this one.
+  const tune = () => (T.away ? (T.back ? 'back' : T.part === 1 ? first : 'wool') : [T.stops ? 'hall' : 'room', T.back ? 'back' : T.stops ? 'wool' : second, T.onward && !T.line.on ? 'between' : 'ger'][T.part]);
+  function start() {
+    const k = tune(); const n = T.sung[k] = (T.sung[k] ?? -1) + 1; const list = SONGS[k]; const names = T.ear ? [['n1', 'n2'][T.bad % 2]] : list[n % list.length].split('+'); const rate = T.hard ? 0.94 : 1; const [, , slow, end] = LINES[names[0]]; T.line = { names, rate, slow: slow / rate, end: end / rate, s: 0, ear: T.ear, on: k === 'ger' && !T.ear && !T.onward }; if (T.line.on) T.onward = true; T.voices?.forEach((v) => v.stop(0.2)); T.voices = names.map((q) => sing(q, { v: 0.05, rate })); T.ear = false; if (T.away) { T.away = false; go('away'); } else { T.no += 1; go('hum'); }
+  }
+  const last = { v: 0 };
+
   return maze(io, spec, {
-    label: 'A corridor at night. There are cracks in the wall, with a light going along behind them.', start: spec.start || 'room', speed: 1.55, barefoot: true, segs, all: ['two', 'between'], from: { x: -s * 0.35, z: -1.2, yaw: s * 0.9 },
-    begin(E) { drone.set(null, 2); snd.ready('humming', 'inwall', 'plaster', 'ball', 'phone', 'creak'); const night = snd.loop('night', { v: 0.25 }); T.hum = snd.loop('humming', { v: 0.6 }); E.root.append(chip); E.V.onEnd(() => { T.hum?.stop(0.4); night.stop(0.4); }); if (window.WFS?.test) window.WFS.lull = { T, rests, E }; },
+    label: 'A corridor at night. There are cracks in the wall, with a light going along behind them.', start: spec.start || 'room', speed: 1.5, barefoot: true, segs: make, all: ['hall', 'lath', 'pipes', 'wool', 'ger', 'between'], from: { x: -s * 0.35, z: -1.2, yaw: s * 0.9 },
+    begin(E) {
+      drone.set(null, 2); snd.ready('lullaby_b1', 'plaster', 'ball', 'phone', 'creak', 'boardcreak', 'wallswitch', 'knock', 'thump'); const night = snd.loop('night', { v: 0.22 }); T.pipe = snd.loop('lullaby_pipe', { v: 0.0001 }); G0 = goal(E); G0.set(GOAL); E.root.append(edge, bar); counted(); tell('');
+      LEN.push(...PLACES.map((q) => ({ room: 4.4, hall: HALL - 1.9, between: 12.7 })[q.id] || LONG[q.id] * BAY + (q.id === 'lath' || q.id === 'pipes' ? 1.2 : 0))); START.push(0, from(4) - 8, from(7) - 16.5); // where each of the rounds starts
+      E.V.onEnd(() => { for (const v of [...(T.voices || []), night, T.pipe, T.all, T.pair, T.other]) v?.stop(0.3); }); if (window.WFS?.test) window.WFS.lull = { T, E, PLACES, LEN, START, from, at: () => at(E), me: () => T.me };
+    },
     step(E, dt) {
-      if (E.over) return; const { cam } = E; T.t += dt; T.clock = (T.clock || 0) + dt; const id = ORDER[T.seg]; const there = (n) => (E.cur.id === n ? E.cur : Object.values(E.cur.links).find((l) => l.seg.id === n)?.seg); const S = there(id); const at = ORDER.indexOf(E.cur.id); if (!S || at < 0) return; const C = S.crack;
-      const me = at === T.seg ? C.near(cam) : at < T.seg ? -(E.cur.crack.len - E.cur.crack.near(cam)) - 0.3 : C.len + 1; const lead = T.u - me; const rest = rests[id].find((q) => !q.done && !q.off); for (const f of E.cur.things || []) f.step(dt);
-      let want = 1; // how bright it is, and how loud
-      if (T.mode === 'wait') { if (T.t > 1.6) go('go'); }
-      else if (T.mode === 'go') {
-        const v = lead < 1.9 ? 1.9 : lead < 3.6 ? 1.15 : lead < 4.6 ? 0.5 : 0; T.v += (v - T.v) * (1 - Math.exp(-dt * 3)); if (E.calm || T.v > 0.02) T.u += T.v * dt; T.idle = v ? 0 : (T.idle || 0) + dt; if (T.idle > 11) { T.idle = -14; E.W.say(['It’s waiting for me.', 'It goes along behind the wall. I can see it in the cracks.', 'Where the light is. That’s where it is.'][T.no++ % 3]); }
-        if (rest && T.u >= rest.u && lead < 4 && at === T.seg) { T.u = rest.u; go('hush'); T.rest = rest; T.held = null; T.fired = false; }
-        else if (T.u >= C.len) { if (T.seg < 3) { if (there(ORDER[T.seg + 1]) && at === T.seg && lead < 4.2) { C.light(0, 0); S.lamp.i = 0; T.seg += 1; T.u = 0; } else T.u = C.len; } else { T.u = C.len; if (at === 3 && dist(cam, S.bed.x, S.bed.z) < 2.7) go('last'); } }
-      } else if (T.mode === 'hush') {
-        want = 0.4; const q = T.rest; const easy = q.tries > 1; if (!T.told && T.t > 0.5) { T.told = true; E.W.say('It’s stopped. I’m not moving until it starts again.'); } if (T.t > 0.9 && !T.held) T.held = { x: cam.x, z: cam.z }; if (T.t > 1.3 && !T.fired) { T.fired = true; if (!q.tries) S.things[rests[id].indexOf(q)].go(); }
-        if (T.held && dist(cam, T.held.x, T.held.z) > (easy ? 0.8 : 0.3)) { q.tries += 1; if (q.tries > 2) q.off = true; T.from = T.u; T.to = clamp(me, 0.2, C.len); go('back'); snd.play('inwall', { v: 0.55, take: 1, pan: panOf(bearing(cam, C.P(T.to).x, C.P(T.to).z)) }); }
-        else if (T.t > (easy ? 3.6 : gentle() ? HUSH - 1 : HUSH)) { q.done = true; go('go'); T.v = 0; }
-      } else if (T.mode === 'back') { want = 0.5; const g = clamp(T.t / Math.max(0.5, Math.abs(T.from - T.to) / 4.2), 0, 1); T.u = mid(T.from, T.to, E.calm ? (g < 1 ? 0 : 1) : ease(g)); if (g >= 1) { go('stay'); E.W.say(['Shit. It heard me.', 'It’s right here. It’s on the other side of the wall.', 'I moved. I’m sorry. I’m sorry!'][T.said = ((T.said ?? -1) + 1) % 3]); snd.play('inwall', { v: 0.4, take: 0, at: 0.6 }); } }
-      else if (T.mode === 'stay') { want = 0.42; if (T.t > 3) { T.u = clamp(T.to - 3.2, 0.2, C.len); go('go'); T.v = 0; } }
-      else if (T.mode === 'last') {
-        want = 0; if (T.t > 1.4 && !T.w1) { T.w1 = true; E.W.say('That’s my bed.'); } if (T.t > 4.5) E.offer('HUM', () => { E.offer(null); go('hum'); T.hum?.stop(0.2); T.hum = snd.loop('humming', { v: 0.75, rate: 1.03 }); }); if (T.t > 9 && !T.w2) { T.w2 = true; E.W.say('It’s waiting. It wants me to do it.'); } if (T.t > 24) E.W.say('I know how it goes. I’ve always known how it goes.');
-      } else if (T.mode === 'hum') {
-        want = 0; S.floors.forEach((it, f) => { const g = ease((T.t - 0.5 - f * 0.26) / 1.2); it.gain = 0.55 + 0.9 * g; }); S.lights[2].i = 0.3 + 0.2 * ease(T.t / 8); if (T.t > 5 && !T.w3) { T.w3 = true; const t = 'Thank you, dear. I can never remember how it ends.'; E.S.say(t, { ms: 4200, cls: 'whisper.by-godolphin' }); io.record?.({ s: 'whisper', t }); } if (T.t > 10) E.end({ back: Object.values(rests).flat().reduce((n, q) => n + q.tries, 0) }, 1800);
+      if (E.over) return; const { cam } = E; const i = at(E); if (i < 0) return; const here = E.cur; T.t += dt; T.clock += dt; G0.step(dt); const W0 = wayIn(here, i); const u = W0.near(cam); const me = T.me = from(i) + Math.min(u, LEN[i]); if (me > (T.far || 0) + 2 || T.mode === 'walk') G0.got(); if (me > (T.far || 0) + 2) { T.far = me; T.idle = 0; } E.C.slow = i > 1 && i < LAST ? PACE : i === LAST ? 0.7 : 0.62;
+      if (T.was !== here.id) { T.was = here.id; if (here.id === first) E.W.say(INSIDE); if (T.hold) T.hold = { x: cam.x, z: cam.z, more: T.moved || 0 }; }
+      T.pipe.set({ v: here.id === 'pipes' ? 0.3 : 0.0001 }); for (const f of here.things || []) f.step(dt);
+
+      // ── where the light's gone to ──
+      let S = segOf(E, T.p); if (!S) { T.p = i; T.u = u; S = here; } let w = wayIn(S, T.p); const lead = from(T.p) + T.u - me; const end = T.p === LAST ? w.len : T.p === 4 ? w.len - 0.5 : w.len; const on = ['hum', 'away', 'walk'].includes(T.mode);
+      if (on) {
+        const go2 = lead < 2.1 ? 2.1 : lead < 3.1 ? 1.0 : lead < 3.8 ? 0.35 : 0; T.v += (go2 - T.v) * (1 - Math.exp(-dt * 3)); T.u = Math.min(end, T.u + T.v * dt);
+        if (T.u >= end - 1e-6 && T.p < LAST && T.p !== 4 && segOf(E, T.p + 1) && lead < 4) { T.p += 1; T.u = 0; S = segOf(E, T.p); w = wayIn(S, T.p); }
       }
-      // What that looks like, and what it sounds like.
-      T.k += (want - T.k) * (1 - Math.exp(-dt * (want < T.k ? 5 : 3))); const sing = T.mode === 'go' || T.mode === 'wait' || T.mode === 'hum'; const beat = sing && !E.calm ? 1 + 0.14 * Math.sin(T.clock * 3.7) + 0.07 * Math.sin(T.clock * 6.1) : 1; C.light(T.u, 1.15 * T.k * beat, 0.35 + 0.55 * T.k); const p = C.P(T.u, 0.2); S.lamp.x = p.x; S.lamp.z = p.z; S.lamp.y = 1.4; S.lamp.i = 1.15 * T.k * beat; chip.hidden = !sing || T.mode === 'last';
-      const off = at === T.seg ? dist(cam, p.x, p.z) : Math.abs(lead); if (T.mode !== 'hum') T.hum?.set({ v: sing ? clamp(1.15 - off * 0.12, 0.35, 1) * 0.75 : 0, pan: at === T.seg ? clamp(panOf(bearing(cam, p.x, p.z)), -0.8, 0.8) : 0 });
-      // The gap's hardly any wider than she is, so she's helped into the middle of it.
-      if (E.cur.id === 'two' && Math.abs(cam.z - GAPZ) < 0.5 && Math.abs(cam.x) > 0.3 && s * cam.x > 0) cam.z += (GAPZ - cam.z) * Math.min(1, dt * 5); if (E.cur.id === 'between' && cam.z > -0.4 && Math.abs(cam.x) < 0.3) cam.x += -cam.x * Math.min(1, dt * 5);
+      // The wool's a dead end. The next time that it knocks it's behind her, and what she came in through isn't there any more. If the wall's closed behind her, that's got to go, too, or she couldn't get out.
+      const behind = () => { if (i !== 4 || u < W0.len - 2.8) return false; T.back = true; T.p = 5; T.u = clamp(here.back.near(cam) + 4.6, 0, here.back.len); Object.assign(last, here.back.P(T.u, 0.16)); return true; };
+      if (T.back && !T.swapped && here.id === 'wool' && (E.unseen('in', 1.6) || (T.waited = (T.waited || 0) + dt) > 7)) { here.fresh(E); E.swap(here, 'in', 'ger'); E.rewall(); T.swapped = true; }
+
+      // ── what it's doing ──
+      let bright = 1; let dim = 1; const L = T.line; const hold = (more = 0) => { T.hold = { x: cam.x, z: cam.z, more }; T.moved = 0; T.warned = false; };
+      if (T.mode === 'wait') { bright = 0; if (T.t > 3) go('in'); }
+      else if (T.mode === 'in') { // it knocks, twice, and she can go
+        bright = 0.35; if (!T.knocked) { T.knocked = true; snd.knock(2, { v: T.ear ? 0.9 : 0.6, pan: T.ear ? T.side : clamp(panOf(bearing(cam, last.x ?? cam.x, last.z ?? cam.z)), -0.8, 0.8) }); } if (T.t < 0.1 || (T.t > 0.24 && T.t < 0.34)) T.k = 1.3; tell(T.ear ? 'It’s right next to you.' : T.no ? 'It’s knocking.' : 'Somebody’s knocking on the wall.', 'go'); if (T.t > 1.5) { T.knocked = false; T.hold = null; start(); }
+      } else if (T.mode === 'hum') {
+        L.s += dt; const k = clamp((L.s - L.slow) / (L.end - L.slow), 0, 1); bright = 1 - 0.75 * k; dim = 1 - 0.8 * k; left.style.width = `${Math.round((1 - k) * 100)}%`; tell(k > 0 ? 'It’s slowing down.' : T.free ? 'You can walk while it’s humming. This one’s for practice.' : T.hard ? 'If you move again, it keeps you.' : T.no < 4 ? 'Stop when it stops.' : 'It’s humming.', k > 0 ? 'slow' : 'hum');
+        if (i === LAST && L.s >= L.slow && me > from(LAST) + LEN[LAST] - 1.8) { go('last'); T.voices.forEach((v) => v.stop(0.4)); } // it stops in the middle of that one
+        else if (L.s >= L.end) { if (L.on) { start(); E.W.say('She never stopped until I was asleep.'); } else { go('quiet'); T.quiet += 1; T.fired = false; const long = T.part === 2 && !T.stops; T.decoy = !easy && T.part > 0 && T.stops === 1; T.for = (easy ? 4 : 8.5 + 3.5 * pick[(T.quiet * 5) % 24] + (long ? 3 : 0) + (T.decoy ? 1.5 : 0)) * (T.hard ? 1.7 : 1); } }
+      } else if (T.mode === 'away') { // it goes on, and it doesn't wait for her
+        L.s += dt; bright = 0.9; left.style.width = '100%'; tell('It’s going on ahead. You can walk.', 'hum'); if (behind()) { T.away = true; T.voices.forEach((v) => v.stop(0.4)); go('in'); } else if (L.s >= L.end) { T.idle = 0; tell(''); go('walk'); }
+      } else if (T.mode === 'walk') { // there's nobody here but her
+        bright = 0.8; T.idle += dt; if (T.idle > 12) tell('You can walk. Follow the light.', 'hum'); if (behind()) { T.away = true; go('in'); } else if (me > START[T.part]) go('in');
+      } else if (T.mode === 'quiet') {
+        bright = 0.22; dim = 0.2; const G = (T.hard ? GRACE2 : mid(...GRACE, i / LAST)) * (easy ? 2 : 1); if (T.decoy && T.t > G + 2.2) { T.decoy = false; T.n2 = (T.n2 ?? Math.floor(5 * pick[7])) + 1; T.other = sing(OTHERS[T.n2 % OTHERS.length], { v: 0.5, rate: 0.9, far: 2600, pan: -0.75 * (Math.sign(panOf(bearing(cam, last.x ?? cam.x, last.z ?? cam.z))) || 1) }); E.W.say('That’s a different one. That’s on the other side.'); }
+        tell(T.slipped ? 'You moved. When it’s quiet, stand still. This one didn’t count.' : T.quiet < 3 ? 'It’s stopped. Stand still. You can look around.' : T.hard ? 'Stand still, or it keeps you.' : 'Stand still.', 'still'); if (!T.hold && T.t > G) hold();
+        if (T.t > G + 2 && !T.fired && !T.free) { T.fired = true; const f = (here.things || []).find((q) => !q.used && (q.u == null || Math.abs(q.u - u) < 4.2)); if (f) { f.used = true; f.go(E); } }
+        if (T.hold && !T.slipped) { T.moved = T.hold.more + dist(cam, T.hold.x, T.hold.z); if (T.moved > WARN && !T.warned) { T.warned = true; snd.play('boardcreak', { v: 0.6 }); } if (T.warned) tell('Don’t move.', 'still'); if (T.moved > SLIP) { if (T.free) { hold(); T.slipped = true; T.t = G + T.for - 4; E.stop(); } else caught(E, W0, u); } }
+        if (T.mode === 'quiet' && T.t > G + T.for) {
+          if (!T.slipped || T.frees) T.stops += 1; if (T.slipped) { T.frees += 1; E.go(); } if (!T.slipped || T.frees > 1) T.free = false; T.slipped = false; if (T.hard && !(T.hard -= 1)) { T.bad = SHUT - 1; T.closed = false; counted(); }
+          if (T.stops >= STOPS[T.part]) { T.part += 1; T.stops = 0; T.away = true; } behind(); T.other?.stop(0.9); T.other = null; go('in');
+        }
+      } else if (T.mode === 'caught') { // the lights go out toward her
+        const k = T.t / 1.9; bright = 0.15; dim = 0.9; T.hide = [u, mid(9, 0.2, ease(k))]; E.mood.lamp = 1 - 0.94 * ease(k); for (const [q, v] of [[0.1, 0.12], [0.55, 0.2], [1, 0.3], [1.45, 0.42]]) if (T.t > q && T.off < q) { T.off = q; snd.play('wallswitch', { v, pan: T.side * (1 - q / 3), far: q < 0.9 ? 1200 : false }); }
+        if (T.t > 2 && !T.put) { T.put = true; E.root.classList.add('k3-black', 'k3-now'); const b = clamp(u - (easy ? LOSE / 2 : LOSE), 0.35, W0.len); const p = W0.mid(b); const d = W0.dir(b); cam.x = p.x; cam.z = p.z; cam.yaw = Math.atan2(d[0], -d[1]); T.p = i; T.u = b + 0.5; T.v = 0; T.far = 0; if (T.bad >= SHUT && !T.closed && here.close && b > 1.9 && !easy) { T.closed = true; here.close(W0.mid(b - 1.25), d); E.rewall(); snd.play('thump', { v: 0.5, at: 0.1 }); snd.play('plaster', { v: 0.5, at: 0.35, take: 0 }); } }
+        if (T.t > 2.7) { E.root.classList.remove('k3-black', 'k3-now'); T.hide = null; T.ear = true; T.hold = null; T.fall = 1; E.go(); go('in'); tell('It’s right next to you.'); }
+      } else if (T.mode === 'lost') lose(E, u);
+      else if (T.mode === 'last' || T.mode === 'sing') { ending(E, here); bright = T.mode === 'last' ? 0.25 : 0; dim = T.mode === 'last' ? 0.2 : 1; }
+      if (T.mode === 'lost') { bright = 1.6; dim = 1 + 2 * ease(T.t / 7); }
+
+      // ── what that looks like, and what it sounds like ──
+      const q = 1 - Math.exp(-dt * 6); T.k += (bright - T.k) * q; T.dim += (dim - T.dim) * q; if (T.mode !== 'caught' && T.mode !== 'lost') E.mood.lamp += ((i < 2 ? mid(0.6, 1, T.dim) : 1) - E.mood.lamp) * q; const beat = T.mode === 'hum' && !E.calm ? 1 + 0.12 * Math.sin(T.clock * 3.7) + 0.06 * Math.sin(T.clock * 6.1) : 1; const lure = T.mode === 'hum' && lead > 3.6 && !E.calm ? 0.4 * Math.sin(T.clock * 1.9) : 0; const uu = clamp(T.u + lure, 0, w.len);
+      const lit = (S2, w2, k) => w2.light(uu, k, 0.4 + 0.5 * T.k, { dim: T.dim, hide: S2 === here ? T.hide : null }); lit(S, w, 1.15 * T.k * beat); if (here !== S || w !== W0) W0.light(-99, 0, 1, { dim: T.dim, hide: T.hide }); const two = T.line?.names.length > 1 && S.other && T.mode !== 'walk'; if (S.other && S.other !== w && !PLACES[T.p].back) S.other.light(uu, two ? 1.0 * T.k * beat : 0, 0.8, { dim: T.dim, hide: S === here ? T.hide : null });
+      for (const X of new Set([here, S])) { if (X !== S && X.lamp) X.lamp.i = 0; if (X.lamp2) X.lamp2.i = 0; } const p = w.P(uu, S.W ? 0.16 : 0.2); Object.assign(S.lamp, { x: p.x, z: p.z, y: 1.4, i: ({ wool: 1.1, ger: 2, lath: 2.3, pipes: 2.3 }[S.id] || 1.1) * T.k * beat }); if (here.fill) Object.assign(here.fill, { x: 0, z: cam.z, i: (0.2 + 0.12 * T.dim) * (here.id === 'ger' && level() ? 2.4 : 1) }); if (two) { const o = S.other.P(uu, 0.16); Object.assign(S.lamp2, { x: o.x, z: o.z, y: 1.4, i: 1.9 * T.k * beat }); } if (here.floors) here.floors.forEach((it) => { if (T.mode !== 'sing') it.gain = 0.55 * mid(0.12, 1, T.dim); if (T.hide) it.gain *= E.mood.lamp; });
+      const off = S === here ? dist(cam, p.x, p.z) : Math.abs(lead); if (S === here) Object.assign(last, { x: p.x, z: p.z }); const pan = clamp(panOf(bearing(cam, last.x ?? cam.x, last.z ?? cam.z)), -0.8, 0.8); T.fall = Math.max(0, (T.fall || 0) - dt / 6); const gone = T.mode === 'away' ? (1 - clamp(L.s / L.end, 0, 1)) ** 1.5 : 1;
+      if (T.mode === 'hum' || T.mode === 'away') T.voices.forEach((v, n) => v.set(T.line.ear ? { v: mid(0.7, easy ? 0.85 : 1.15, T.fall), pan: mid(pan, T.side, T.fall) } : { v: Math.max(0.0001, clamp(1.15 - off * 0.1, 0.4, 1) * (n ? 0.62 : 0.8) * gone), pan: n ? -pan : pan }));
+      const share = clamp(me / (from(LAST) + LEN[LAST] - 1), 0, 1) * NOTES; notes.forEach((n, k) => { const yes = k < Math.round(share); if (n.on !== yes) { n.on = yes; n.className = yes ? 'on' : ''; } }); bar.hidden = ['last', 'sing', 'wait'].includes(T.mode) || (T.mode === 'walk' && T.idle <= 12);
+      finds(E, here, u, dt);
+      // The gaps are hardly any wider than she is, so she's helped into the middle of them.
+      const drag = (p2) => { if (p2 && Math.abs(cam.z - p2.z) < 0.6 && !p2.door && p2.w < 1) { if (Math.abs(Math.sin(p2.ry)) > 0.7) cam.z += (p2.z - cam.z) * Math.min(1, dt * 5) * (Math.abs(cam.x) > 0.3 && Math.sign(cam.x) === Math.sign(p2.x) ? 1 : 0); else cam.x += (p2.x - cam.x) * Math.min(1, dt * 4); } }; if (!T.hold) { drag(here.ports.out); if (i > 1 && here.ports.in.w < 1) drag(here.ports.in); }
     },
   });
+
+  // She's moved while it was quiet.
+  function caught(E, w, u) {
+    T.bad += 1; T.side = (Math.sign(panOf(bearing(E.cam, w.P(u).x, w.P(u).z))) || 1) * (easy ? 0.6 : 0.8); E.stop(); E.offer(null); counted(); T.off = 0; T.put = false; [...(T.voices || []), T.other].forEach((v) => v?.stop(0.2)); T.other = null; if (T.bad >= LIVES && !easy) { go('lost'); T.hide = [u, 9]; return; } if (T.bad >= SHUT && !easy) T.hard = HARD; go('caught');
+    tell(easy || T.bad < SHUT ? 'You moved. It’s coming to you.' : 'You moved again. If you do it once more, it keeps you.', 'bad'); E.W.say(['Shit. It heard me.', easy ? null : 'I can’t get back out.'][Math.min(1, T.bad - 1)]);
+  }
+  // It comes to her, and then it's all of them, and then everybody who's asleep in here bangs on the wall.
+  function lose(E, u) {
+    const t = T.t; G0.set(null); tell(t < 1.6 ? 'It’s right next to you.' : t < 3.2 ? 'All of them are humming.' : 'Everybody’s banging on the walls.', 'bad'); if (t < 1.2) { T.hide = [u, mid(9, 0.3, ease(t / 1.1))]; E.mood.lamp = 1 - 0.9 * ease(t / 1.1); } else T.hide = [u, mid(0.3, 14, ease((t - 1.6) / 4))]; if (t > 0.4 && T.off < 0.4) { T.off = 0.4; snd.knock(2, { v: 0.9, pan: T.side }); T.u = u; T.p = at(E); } if (t > 1.3 && !T.all) { T.all = sing('all', { v: 0.7, pan: T.side }); T.knock = 2.6; } if (T.all) T.all.set({ v: mid(0.7, 1.9, ease((t - 1.3) / 6)), pan: T.side * (1 - ease((t - 1.3) / 3)) }); if (t > 1.6) E.mood.lamp = mid(0.1, 1.3, ease((t - 1.6) / 4));
+    if (T.knock && t > T.knock && t < 8.2) { const k = clamp((t - 2.6) / 5, 0, 1); T.n = (T.n || 0) + 1; snd.knock(3, { hard: true, v: 0.6 + 0.9 * k, pan: [-0.9, 0.8, -0.3, 0.9, 0.2][T.n % 5] }); if (k > 0.35) snd.play(k > 0.7 ? 'slam' : 'thump', { v: 0.5 + 0.6 * k, pan: [0.8, -0.8, 0.4][T.n % 3] }); if (!E.calm) E.V.body.kick({ f: -0.05 * k, pitch: 0.05 * k, roll: 0.05 * k * (T.n % 2 ? 1 : -1) }); T.knock = t + mid(1.1, 0.34, k); }
+    if (t > 8.6) { snd.play('shut', { v: 1 }); E.root.classList.add('k3-now'); E.end({ how: 'lost', back: T.bad }, 1500); }
+  }
+  // Behind her own bed. There's nobody in it, and it's still been slept in.
+  function ending(E, S) {
+    if (T.mode === 'last') { tell(''); G0.set(null); if (T.t > 1.5) E.W.say('That’s my bed.'); if (T.t > 6) E.offer('HUM', () => { E.offer(null); go('sing'); T.voices = [sing('me', { v: 0.75 })]; T.pair = sing('choir', { v: 0.03 }); }); if (T.t > 20) E.W.say('I know how it goes. I’ve always known how it goes.'); return; }
+    // She hums the end of it, and behind her the lights go up, one floor after the other, and they all join in.
+    const t = T.t; S.floors.forEach((it, f) => { const g = ease((t - 0.8 - f * 0.26) / 1.2); it.gain = 0.07 + 1.4 * g; }); S.lights[2].i = 0.3 * mid(0.2, 3.2, ease(t / 7)); T.pair?.set({ v: mid(0.03, 1.1, ease((t - 0.8) / 6)) });
+    ENDING.forEach((l, n) => { if (t > 13 + 9 * n && !T[`g${n}`]) { T[`g${n}`] = true; E.S.say(l, { ms: 5200, cls: 'whisper.by-godolphin' }); io.record?.({ s: 'whisper', t: l }); } }); if (t > 29) E.end({ how: 'won', back: T.bad }, 1800);
+  }
+  // Three things that can be missed.
+  function finds(E, S, u, dt) {
+    if (T.mode === 'caught' || T.mode === 'lost') return; const see = (o, far = 1.1) => o && dist(E.cam, o.x, o.z) < far && Math.abs(bearing(E.cam, o.x, o.z)) < 0.7; const got = (k, t) => { recall.find('lullaby', k); T.seen += 1; E.W.say(t); T[`f_${k}`] = true; };
+    if (S.radio && !T.f_radio && see(S.radio)) got('radio', 'It’s a radio. There aren’t any batteries in it.'); if (S.sock && !T.f_sock && see(S.sock)) got('sock', 'That’s my other sock.');
+    const F = S.fish; if (!F || F.t < 0) return; const R = F.R; if (!F.t) { if (Math.abs(R.u - u) < 1.7 && see({ x: R.M[12] + R.M[0] * 0.8, z: R.M[14] + R.M[2] * 0.8 }, 2.4)) F.t = 0.001; return; }
+    F.t += dt; const k = F.t / 6.5; if (k >= 1) { for (const it of F.F.items) it.on = false; F.t = -1; return; } const c = mat4.mul(R.M, mat4.at(0.8 + mid(-1.35, 1.35, k), 1.4 + 0.05 * Math.sin(F.t * 1.3), -0.85 - 0.2 * Math.sin(k * 3))); const yaw = Math.atan2(R.M[0], -R.M[2]); F.F.to(c[12], c[13], c[14], yaw, E.calm ? 0 : Math.sin(F.t * 5) * 0.5, 1); for (const it of F.F.items) { it.on = true; it.gain = 0.75; } if (k > 0.45 && !T.f_fish) got('fish', 'That was a fish.');
+  }
+}
+// A small one, the kind with a strap. a along its front, and its back's at c = -0.045.
+function radio(m, P) {
+  const b = (mat, a0, a1, b0, b1, c, sh) => m.quad(mat, P(a0, b0, c), P(a1, b0, c), P(a1, b1, c), P(a0, b1, c), { sh }); const [w, h0, d] = [0.1, 0.13, 0.04]; b('leather', -w, w, 0, h0, d, 1.3); m.quad('leather', P(-w, h0, d), P(w, h0, d), P(w, h0, -d), P(-w, h0, -d), { sh: 1.6 }); for (const s of [-1, 1]) m.quad('leather', P(s * w, 0, d), P(s * w, 0, -d), P(s * w, h0, -d), P(s * w, h0, d), { sh: 1 });
+  for (let i = 0; i < 9; i++) b('black', -0.085, 0.015, 0.02 + i * 0.01, 0.024 + i * 0.01, d + 0.001, 1); b('white', 0.03, 0.088, 0.078, 0.112, d + 0.001, 1.1); b('black', 0.055, 0.0565, 0.078, 0.112, d + 0.002, 1); for (const a of [0.044, 0.074]) m.quad('chrome', P(a - 0.011, 0.034, d + 0.004), P(a + 0.011, 0.034, d + 0.004), P(a + 0.011, 0.056, d + 0.004), P(a - 0.011, 0.056, d + 0.004), { sh: 1.6 }); m.quad('leather', P(-0.08, h0, 0.008), P(0.08, h0, 0.008), P(0.07, h0 + 0.03, 0), P(-0.07, h0 + 0.03, 0), { sh: 1.1 });
+}
+// It hangs over a willow rod by its top. a along the wall, b down from there.
+function sock(m, P) {
+  const O = (a, b, c) => P(a, b, c); tubeOf(m, 'linen', O, [[0, 0.02, 0], [0, -0.05, 0], [0, -0.14, 0], [0.012, -0.19, 0], [0.05, -0.222, 0], [0.1, -0.23, 0], [0.135, -0.228, 0]], 0.036, { n: 8, sh: 1.5, taper: (t) => (t > 0.95 ? 0.35 : t > 0.8 ? 0.85 : 1) }); for (const b of [-0.005, -0.03]) tubeOf(m, 'black', O, [[0, b, 0], [0, b - 0.012, 0]], 0.0375, { n: 8 });
 }
 
-// ───────────────────────── in words ─────────────────────────
+// ───────────────────────── the same thing in words ─────────────────────────
+// The same way, in the same order, with the same things to find. It's quiet at the end of every part, and then there's something that she'd like to do about it. Twice wrong and the wall closes, and the third time it's lost.
 export function lullabyText(io, spec) {
   return new Promise((resolve) => {
-    const r = mulberry((spec.seed ?? 1) >>> 0); const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); const box = win('THE CORRIDOR', [say, acts]); root.append(box); const put = (lines, ...b) => { clear(say); clear(acts); say.append(...lines.map((l) => (typeof l === 'string' ? h('p', l) : l))); acts.append(...b.map(([t, f]) => btn(t, f, { cls: 'pixel' }))); };
-    const WHAT = ['The door of the linen cupboard comes open next to you, very slowly. There are only blankets in there.', 'A ball rolls up out of the dark, and it stops when it gets to your foot.', 'The payphone rings. It’s right next to your ear.', 'Something leans on the wall from the inside, and some of the plaster falls on the floor.'].map((t) => [r(), t]).sort((a, b) => a[0] - b[0]).map((v) => v[1]); const WAY = ['You follow it down the corridor with your hand on the wall.', 'It goes around the corner with you, into the old part. The floor’s made of boards here, and nobody’s changed the light bulbs.']; let i = 0; let back = 0;
-    const walk = () => put([WAY[i], 'Then it stops, and the light behind the crack burns down low.', WHAT[i]], ['STAND STILL', next], ['KEEP GOING', moved]);
-    const moved = () => { back += 1; snd.play('inwall', { v: 0.5 }); put(['You take one step. Something in the wall comes back along it, all the way to where you are, and it stays there.', flatWhisper('Shit. It heard me.'), 'After a while the humming starts again. It’s further back than it was, so you have to go and get it. Then it stops in the same place again.'], ['STAND STILL', next]); };
-    const next = () => { i += 1; put(['You count your own breaths. Then somebody breathes in on the other side of the plaster, and the humming goes on.'], ['FOLLOW IT', i < 2 ? walk : gapIn]); };
-    const gapIn = () => put(['The crack ends at a gap in the wall. It’s as tall as a door, and you have to turn sideways to get in.', 'You’re in between the walls. You can see the backs of all the rooms from in here, and each of them has a crack in it with the light on behind it. They go up, one on top of the other, and you put your head back, and they still go up.'], ['FOLLOW IT', () => put(['You walk along behind other people’s beds, until it stops.', 'There’s a hole in the plaster here, and you look through it. You can see a shelf and a rug, and a bed that’s right up against the wall.', flatWhisper('That’s my bed.')], ['HUM', () => { snd.play('humming', { v: 0.5 }); put(['You know how it goes, so you do it. You hum it from the start.', 'The lights behind the cracks get brighter, one floor after the other, for as far up as you can see.', h('p.whisper.by-godolphin', 'Thank you, dear. I can never remember how it ends.')], ['GO ON', () => { clear(io.stage); resolve({ back }); }]); }])]);
-    put(['There’s a crack in the plaster over your bed, and there’s some light going along behind it, where the humming is. It gets as far as the door, and it waits for you there.'], ['FOLLOW IT', walk]);
+    const r = mulberry((spec.seed ?? 1) >>> 0); r(); const PLACES = wayOf(r); const what = ['door', 'ball', 'phone', 'plaster'].map((w) => [r(), w]).sort((a, b) => a[0] - b[0])[0][1]; const easy = gentle(); let [i, bad, back, hard] = [0, 0, 0, 0]; const [first, second] = [PLACES[2].id, PLACES[3].id];
+    const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); const notes = Array.from({ length: NOTES }, () => h('i')); const goals = h('div'); const box = win('IN THE WALL', [goals, h('div.lullaby-bar.flat', { 'aria-hidden': 'true' }, h('span.lullaby-way', notes)), say, acts]); stage(io, 'room').append(box); drone.set(null, 2); const night = snd.loop('night', { v: 0.22 });
+    const put = (lines, ...b) => { clear(say); clear(acts); say.append(...lines.filter(Boolean).map((l) => (typeof l === 'string' ? h('p', l) : l))); acts.append(...b.map(([t, f]) => btn(t, f, { cls: 'pixel' }))); };
+    const THING = {
+      door: ['The door of the linen cupboard comes open next to you, very slowly. There are only blankets in there.', 'CLOSE THE DOOR'], ball: ['A ball rolls up out of the dark, and it stops when it gets to your foot.', 'PICK IT UP'],
+      phone: ['The payphone rings. It’s right next to your ear.', 'ANSWER IT'], plaster: ['There’s a thump in the wall, and some of the plaster falls on the floor.', 'STEP BACK'],
+    }[what];
+    const IN = { lath: 'There are laths on both sides of you, with the plaster squeezed through between them. They’re the backs of people’s walls.', pipes: 'There are pipes along the wall here, and you can hear the water in them.' };
+    const LOOK = { lath: ['fish', 'There’s a hole in the wall, with a room behind it. A fish goes by in there, over somebody’s bed, at about the height of your head.', 'That was a fish.'], pipes: ['radio', 'There’s a radio on a crosspiece next to you. You turn it around, and there aren’t any batteries in it.'] };
+    const TUNE = { lath: 'It’s a different tune now, and you don’t know that one.', pipes: 'There are two of them humming now, one a bit lower than the other, and there’s a light on both sides of you.' };
+    // go: following it. quiet: what's there once it's stopped. do: what she'd like to do. look: what she can find. walk: it's gone on ahead, and she can walk. ok: it hasn't stopped, so she can go on.
+    const ROUNDS = [
+      { song: 'room', free: true, go: ['Somebody knocks on the wall next to your bed, twice, and then the humming starts again. There’s some light behind the crack in the plaster. It goes toward the door, and you go after it.'], quiet: 'You can walk while it’s humming. When it’s stopped, stand still. This first time doesn’t count.', do: 'KEEP WALKING' },
+      { song: 'hall', go: ['You follow it down the corridor with your hand on the wall.'], quiet: THING[0], do: THING[1] },
+      { song: first, walk: true, go: ['It goes on ahead this time, and it doesn’t wait for you. The crack ends at a gap in the wall. It’s as tall as a door, and you have to turn sideways to get in.', flatWhisper(INSIDE)] },
+      { walk: true, go: ['You can’t hear it any more. The light’s still on, so you walk.', IN[first]], look: LOOK[first] },
+      { song: second, go: [IN[second], 'It knocks on the wall right next to you, and it starts to hum again.', TUNE[second]], quiet: 'You can hear the house. There’s nothing else.', do: 'GO ON ANYWAY', look: LOOK[second] },
+      { song: 'wool', go: ['There’s wool stuffed in between the posts from here on, and you can hardly hear it. Then you’re at a dead end.'], quiet: 'After a while somebody starts to hum behind the other wall. There isn’t any light with that one.', do: 'FOLLOW THAT ONE' },
+      { song: 'back', walk: true, go: ['It’s behind you now, so you turn around. Where you came in there’s felt on the walls, and willow rods that are tied together where they cross. They’re from home.', 'It goes on ahead until you can’t hear it any more, and you walk for a long time.'] },
+      { song: 'ger', ok: true, go: ['It knocks, and then it hums something that your grandmother used to hum. It gets to the end of the line, and it doesn’t stop.', flatWhisper('She never stopped until I was asleep.')] },
+      { song: 'ger', go: ['It does the whole thing twice.'], quiet: 'It stays quiet for so long that you count. You get to sixty.', do: 'GO ON WITHOUT IT', look: ['sock', 'There’s a sock hanging over one of the rods. It’s been washed.', 'That’s my other sock.'] },
+      { song: 'between', go: ['You’re in between the walls. You can see the backs of all the rooms from in here, and each of them has a crack in it with the light on behind it. They go up, one on top of the other, and you put your head back, and they still go up.'], quiet: 'Somebody starts to hum on the other side, a long way up. None of the lights come on with that one.', do: 'GO CLOSER TO THE EDGE' },
+    ];
+    const draw = () => { const share = i / ROUNDS.length * NOTES; notes.forEach((n, k) => { n.className = k < Math.round(share) ? 'on' : ''; }); goals.replaceChildren(...[flatGoal(GOAL)].filter(Boolean)); };
+    const next = () => { if (ROUNDS[i].quiet && hard && !(hard -= 1)) bad = SHUT - 1; i += 1; walk(); };
+    const walk = () => {
+      draw(); const q = ROUNDS[i]; walk.stop?.(); walk.stop = null; if (!q) { there(); return; } if (q.song) { const line = sing(SONGS[q.song][q.song === 'ger' && !q.ok ? 1 : 0].split('+')[0], { v: 0.5 }); walk.stop = () => line.stop(0.3); }
+      if (q.ok) { put(q.go, ['KEEP WALKING', next], ['STAND STILL', () => put(['You stand still for nothing. It’s still humming, and it’s a bit further away than it was.'], ['KEEP WALKING', next])]); return; } if (q.walk) { strolls(q); return; }
+      put([...q.go, ['The last few notes are a lot slower, and then it’s quiet.', 'The light gets darker, so the line’s nearly over. You stop when it does.'][i % 2], q.quiet], ...choices(q));
+    };
+    const seen = (q, more, b) => { recall.find('lullaby', q.look[0]); put([q.look[1], q.look[2] && flatWhisper(q.look[2]), more], ...b); };
+    const strolls = (q) => put(q.go, ['KEEP WALKING', next], ...(q.look ? [['LOOK AROUND', () => seen(q, null, [['KEEP WALKING', next]])]] : []));
+    const still = () => put([['You stand still. After a while it knocks on the wall, twice, and it goes on.', 'You wait, and you don’t even scratch your nose. It knocks, and it goes on.'][i % 2]], ['FOLLOW IT', next]);
+    const choices = (q, looked) => [['STAND STILL', still], q.look && !looked ? ['LOOK AROUND', () => seen(q, 'It’s still quiet.', choices(q, true))] : null, [q.do, () => moved(q)]].filter(Boolean);
+    const moved = (q) => {
+      walk.stop?.(); if (q.free) { put(['The light comes back along the wall to where you are, and it stays there for a while. Then it goes on.', 'Next time it won’t just do that.'], ['FOLLOW IT', next]); return; }
+      bad += 1; back += 1; if (bad >= LIVES && !easy) { over(); return; } const shut = bad >= SHUT && !easy; if (shut) hard = HARD; sing(['n1', 'n2'][bad % 2], { v: 0.8, pan: 0.7 });
+      put(['The lights in the wall go out, one after another, from the far end toward you. The last one’s right next to your face. Then somebody knocks next to your ear, and the next line’s hummed into it.', flatWhisper(shut ? 'I can’t get back out.' : 'Shit. It heard me.'), shut ? 'When the lights come back, there’s a wall behind you, where you came from. If you move once more, it keeps you.' : 'When the lights come back, you’re further back than you were, and you have to do that part again.'], ['FOLLOW IT', walk]);
+    };
+    const over = () => { put(['The lights go out all the way to you, and they don’t come back.', 'Then all of them are humming, in every wall, and none of it fits together. Everybody who’s asleep in there bangs on the wall at the same time.'], ['PUT YOUR HANDS OVER YOUR EARS', () => finish('lost')]); const l = sing('all', { v: 1 }); walk.stop = () => l.stop(0.3); };
+    const there = () => { sing('b3', { v: 0.5 }); put(['There’s a hole in the plaster here, and you look through it. You can see a shelf and a rug, and a bed that’s right up against the wall. The blanket’s been pushed back.', flatWhisper('That’s my bed.'), 'The humming stops in the middle of the line.'], ['HUM', () => { sing('me', { v: 0.7 }); sing('choir', { v: 0.6 }); put(['You know how it goes, so you do the rest of it.', 'The lights behind the cracks get brighter, one floor after the other, for as far up as you can see, and all of the walls hum it with you.', ...ENDING.map((t) => h('p.whisper.by-godolphin', t))], ['CLOSE YOUR EYES', () => finish('won')]); }]); };
+    const finish = (how) => { walk.stop?.(); night.stop(0.4); clear(io.stage); resolve({ how, back }); };
+    walk();
   });
 }
