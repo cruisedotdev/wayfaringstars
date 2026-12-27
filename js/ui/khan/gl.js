@@ -38,7 +38,7 @@
 // env.white: { at, half }, the light on the last night (tide.js, keep.js). Two Float32Arrays with six fours each: [x, y, z, how far it's come from there] and half of how big the opening is. Wherever it's gotten to is white (WHITE). An item with keep: true stays the way that it is, and with a number it holds out for that many meters longer. half's fourth number is 1 for a place in one of the walls at the side, and the last four are its time, how much longer the threads are, how much is left of things in there, and how far all of that's gone at the very end (0 to 1).
 // An item can have cast: false, and then it hasn't got a shadow. hand: { x, y, z, i, cast }: what she's carrying throws shadows if it's brighter than 0.7. env.dusk: how much of `amb` is left (0.5).
 
-import { NL, HEAD, LIT, GATE, gated, level, lighting } from './light.js';
+import { NL, HEAD, LIT, GATE, gated, level, lighting, parts } from './light.js';
 
 export const mat4 = {
   mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i] * b[j * 4 + k]; o[j * 4 + i] = s; } return o; },
@@ -334,16 +334,31 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
  float on=step(th,v);
  gl_FragColor=vec4(mix(vec3(0.),hue*.9,on),1.);}`;
 
+// It only starts here. Asking how it went waits until it's done, so nobody asks before `u` is needed, and the card can work on all of them at the same time. If it didn't work, `u` throws.
 function build(gl, vs, fs, attribs) {
-  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); return o; };
-  const p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const p = gl.createProgram(); const both = [sh(gl.VERTEX_SHADER, vs), sh(gl.FRAGMENT_SHADER, fs)]; for (const o of both) gl.attachShader(p, o);
   attribs.forEach((n, i) => gl.bindAttribLocation(p, i, n));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
-  const u = {};
-  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[a] = gl.getUniformLocation(p, a); }
-  return { p, u };
+  gl.linkProgram(p); let u = null;
+  return { p, get u() {
+    if (u) return u; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(both.map((o) => gl.getShaderInfoLog(o)).filter(Boolean).join('\n') || gl.getProgramInfoLog(p) || 'link');
+    u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[a] = gl.getUniformLocation(p, a); }
+    return u;
+  } };
+}
+
+// The big ones, for when it's lit properly.
+const lit = (gl, make) => [make(gl, VS, FSH, ['p', 'n', 'uv', 's', 'o']), make(gl, PV, `#define AIR\n${PF}`, ['p'])];
+// They take a second or two, so they're made once while she's still reading, on a canvas that nobody sees. Nothing waits for them, and the browser remembers them for the real one.
+let warmed = false;
+export function warm3d() {
+  if (warmed || !level() || keep.old) return; warmed = true;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl', OPTS); const ext = gl?.getExtension('KHR_parallel_shader_compile'); const end = () => gl?.getExtension('WEBGL_lose_context')?.loseContext(); if (!ext) { end(); return; }
+    const ask = (n) => gl.getExtension(n); ask('OES_standard_derivatives'); const all = lit(gl, build); ask('WEBGL_depth_texture'); ask('EXT_shader_texture_lod'); all.push(...parts(gl, build, VS), build(gl, SV, SF, ['p'])); // in the same order as below, or it isn't the same shader to the browser
+    gl.flush(); let n = 0;
+    const look = () => { if (gl.isContextLost()) return; if (n++ < 100 && !all.every((q) => gl.getProgramParameter(q.p, ext.COMPLETION_STATUS_KHR))) { setTimeout(look, 150); return; } if (n <= 100) for (const q of all) q.u; end(); }; setTimeout(look, 150); // it's only remembered once somebody's asked how it went
+  } catch (e) { console.warn('warm:', e); } // then they're made when they're needed
 }
 
 const ACROSS = 960; const AIRW = 480; // how many dots there are across the picture, and at most how many the light in the air has
@@ -356,12 +371,12 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   let gl;
   try { gl = canvas.getContext('webgl', OPTS); } catch { return null; }
   if (!gl) return null;
-  let main; let flakes; let post; const plain = () => { L = null; main = build(gl, VS, FS, ['p', 'n', 'uv', 's']); post = build(gl, PV, PF, ['p']); }; const tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  let main; let flakes; let post; const begun = []; const start = (...a) => { const q = build(...a); begun.push(q); return q; }; const plain = () => { L = null; main = start(gl, VS, FS, ['p', 'n', 'uv', 's']); post = start(gl, PV, PF, ['p']); }; const tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   // How it's lit (light.js), or null for the old way: that's what's on low, and what's left when the card can't do any better.
-  let L = null; if (fine && !keep.old) { try { gl.getExtension('OES_standard_derivatives'); main = build(gl, VS, FSH, ['p', 'n', 'uv', 's', 'o']); post = build(gl, PV, `#define AIR\n${PF}`, ['p']); L = lighting(gl, { build, VS, tri, shape: (...a) => shape(...a), material: (n) => material(n) }); L.fine = Math.min(fine, keep.fine); } catch (e) { console.warn('light:', e); L = null; } }
+  let L = null; if (fine && !keep.old) { try { gl.getExtension('OES_standard_derivatives'); [main, post] = lit(gl, start); L = lighting(gl, { build: start, VS, tri, shape: (...a) => shape(...a), material: (n) => material(n) }); L.fine = Math.min(fine, keep.fine); for (const q of begun) q.u; } catch (e) { console.warn('light:', e); L = null; } begun.length = 0; }
   try {
-    flakes = build(gl, SV, SF, ['p']);
-    if (!L) plain();
+    flakes = start(gl, SV, SF, ['p']);
+    if (!L) plain(); for (const q of begun) q.u; begun.length = 0;
   } catch (e) { console.warn('3D:', e); gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
 
   const FL = 5200; const fb0 = new Float32Array(FL * 4).map(() => Math.random());

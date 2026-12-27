@@ -11,7 +11,7 @@ import { h, clear, btn, modalOpen } from '../dom.js';
 import { snd } from './snd.js';
 import { drone } from './drone.js';
 import { still } from './shimmer.js';
-import { create3d, supported3d as can } from './gl.js';
+import { create3d, supported3d as can, warm3d } from './gl.js';
 import { textures, prepare } from './places.js';
 import { stuff } from './cloth.js';
 import { refusing } from './head.js';
@@ -33,7 +33,7 @@ export const supported3d = () => can(textures);
 // Called when a horror night starts, so that the first place comes up at once.
 // What cloth's made of comes after that, one at a time.
 const sew = (l) => { if (!l.length) return; stuff(l[0]); setTimeout(() => sew(l.slice(1)), 40); };
-export const ready3d = () => { if (supported3d()) { prepare(); setTimeout(() => sew(['cotton', 'blanket', 'ticking', 'wool', 'terry']), 200); } };
+export const ready3d = () => { if (supported3d()) { prepare(); warm3d(); setTimeout(() => sew(['cotton', 'blanket', 'ticking', 'wool', 'terry']), 200); } };
 
 // ───────────────────────── a view ─────────────────────────
 // A canvas filling its box, drawn every frame until it's taken off the page or closed.

@@ -155,6 +155,7 @@ const outof = (T, x, y, z) => (T ? [T[0] * x + T[8] * z + T[12], y + T[13], T[2]
 const turnedBy = (T, v) => (T ? [T[0] * v[0] + T[8] * v[2], v[1], T[2] * v[0] + T[10] * v[2]] : v);
 const back = (T) => new Float32Array([T[0], 0, T[8], 0, 0, 1, 0, 0, T[2], 0, T[10], 0, -(T[0] * T[12] + T[2] * T[14]), -T[13], -(T[8] * T[12] + T[10] * T[14]), 1]);
 
+export const parts = (gl, build, VS) => [build(gl, VS, BARE, ['p', 'n', 'uv', 's']), build(gl, PV, AIR, ['p']), build(gl, PV, BLUR, ['p'])];
 export function lighting(gl, { build, VS, shape, material, tri }) {
   const need = (n) => { if (!gl.getExtension(n)) throw new Error(n); }; need('WEBGL_depth_texture'); gl.getExtension('EXT_shader_texture_lod');
   const made = []; const texture = (w, h, f, type, smooth = false) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, f, type, null); const q = smooth ? gl.LINEAR : gl.NEAREST; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, q], [gl.TEXTURE_MAG_FILTER, q], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; };
@@ -163,7 +164,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
   const map = texture(SIZE, SIZE, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT); const none = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, none); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGB565, SIZE, SIZE);
   const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, none);
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no room for the shadows');
-  const bare = build(gl, VS, BARE, ['p', 'n', 'uv', 's']); const airP = build(gl, PV, AIR, ['p']); const blurP = build(gl, PV, BLUR, ['p']); let bothP = null;
+  const [bare, airP, blurP] = parts(gl, build, VS); let bothP = null;
 
   // ── who's got which cell ──
   const cells = Array.from({ length: GRID * GRID }, () => ({ of: null, face: 0, at: -1 })); let now = 0; const known = new Map(); // a lamp → what's been drawn for it
