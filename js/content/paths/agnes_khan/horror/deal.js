@@ -36,7 +36,7 @@ export const CARDS = {
 // Fifteen more (docs/khan/HORROR17.md §5; deck/).
 const MORE = {
   turf: N(2, 12, { long: true, by: 'darley', warn: 'Follow the rail. It goes through the school.' }),
-  fest: N(2, 13, { long: true, by: 'darley', warn: 'You have to win something before they’ll let you out. Pick the alarm clock.' }),
+  fest: N(2, 13, { long: true, by: 'darley', warn: 'Everything on the list is yours. Hang all five of them on the gate, and it opens.' }),
   chairs: N(4, 13, { by: 'darley', warn: 'When the music stops, sit down. There’s always one left, and it’s the one that doesn’t creak.' }),
   hunt: N(2, 12, { by: 'darley', warn: 'Look at the drawing, and then look at where you are.' }),
   story: N(5, 13, { read: true, by: 'darley', warn: 'You have to finish the last story. Give it a good ending.' }),
