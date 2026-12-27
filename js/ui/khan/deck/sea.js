@@ -5,7 +5,8 @@
 //   seaText(io, spec)     the same in words
 //
 // The pieces: her room, the corridor, two flights of stairs with water coming down them, the storage room with the ladder (sea_climb.js), the beach (sea_beach.js) with the rooms on it (sea_rooms.js), and her room again.
-// From the storage room to the beach and from the beach to her room there's a cut, and it's always in the middle of a ladder with boards all around it, so there's nothing that could give it away.
+// From the storage room to the beach and from the beach to her room there's a cut, and it's always in the middle of a ladder with boards all around it. The shaft that she's in belongs to the storage room or to her room, and that's drawn
+// under the beach (under, maze.js), from before she can see into it. So what's below her is the same thing before the cut and after it, and all that goes is the beach, when she isn't looking up.
 import { h, clear, btn, win } from '../../dom.js';
 import { snd } from '../snd.js';
 import { drone } from '../drone.js';
@@ -19,7 +20,7 @@ import { goal, flatGoal } from '../goal.js';
 import { pa, flatPa } from '../pa.js';
 import { recall } from '../recall.js';
 import { clamp, ease, bearing, dist, wrap } from '../view.js';
-import { fr, mix, st } from './tank_kit.js';
+import { mix, st } from './tank_kit.js';
 import { beach, places, run, soaked, wade, within } from './sea_beach.js';
 import { GAP, HH, drainway, hatchway, store } from './sea_climb.js';
 import { chairAt, herRoom, skyLamp, wrecks, BED } from './sea_rooms.js';
@@ -54,26 +55,30 @@ export function seaWidget(io, spec) {
         if (!at) { const by = dist(cam, fx, fz - 0.3) < 1.25 && Math.abs(bearing(cam, fx, fz - 0.6)) < 0.9; if (by && F.C.walk) once(F, 'CLIMB THE LADDER', () => { C.slow = 0; const a = pose(F); climb.p = 0; start(0.8, (k) => { climb.place(F, ease(k), a); cam.yaw = wrap(a.yaw + wrap(0 - a.yaw) * ease(k)); cam.pitch = mix(a.pitch, 0.2, ease(k)); }, () => { at = 'on'; }); }); else F.offer(null); return; }
         climb.go(F, dt, key(F)); climb.place(F); F.offer('CLIMB', () => {}); if (climb.p <= 0 && C.f < 0) { at = null; climb.let(); C.slow = 1; cam.roll = 0; const a = pose(F); start(0.5, (k) => go(F, a, { x: 0, y: 1.6, z: fz + 0.35 }, ease(k))); return; }
         // The top. It's the same shaft, and the same hatch over it, but now there's a beach on the other side.
-        if (climb.p >= climb.hi) { F.offer(null); const b = F.make('beach'); const y = cam.y - HH; b.top.climb.p = climb.p; cam.x -= fx; cam.z -= fz; cam.y = y + b.top.y; climb.let(); F.enter(b); }
+        if (climb.p >= climb.hi) { F.offer(null); const b = F.make('beach'); const y = cam.y - HH; b.top.climb.p = climb.p; cam.x -= fx; cam.z -= fz; cam.y = y + b.top.y; climb.let(); b.below = { seg: s, at: { x: -fx, y: b.top.y - HH, z: -fz, ry: 0 }, lamp: b.top.climb.lamp }; for (const it of s.cover.items) it.away = true; F.enter(b); }
       };
       s.leave = (F) => F.offer(null); return s;
     },
     beach(E) {
-      const { G } = E; const s = beach(G, P, seed); wrecks(G, s, P, look); s.todo.push(() => skyLamp(G, s), () => chairAt(G, s), () => { s.top = hatchway(G, s, 0, 0, { deep: HH - 2.5, seed, lit: true }); s.top.show(true); }, () => { s.home = hatchway(G, s, P.home.x, P.home.d, { deep: 4.4, seed: 4 }); s.home.show(false); s.walls.push(s.top.wall); }, () => drainway(G, s));
+      const { G } = E; const s = beach(G, P, seed); wrecks(G, s, P, look); s.todo.push(() => skyLamp(G, s), () => chairAt(G, s), () => { s.top = hatchway(G, s, 0, 0); s.top.show(true); }, () => { s.home = hatchway(G, s, P.home.x, P.home.d); s.home.show(false); s.walls.push(s.top.wall); }, () => drainway(G, s));
+      // What's under the sand: the storage room at first, and then her own room, under the drain or under the hatch. (x, y, z): the middle of the top of the shaft. ry: how it's turned.
+      let going = false; let air = null; const hers = (climb, [x, y, z], ry) => { const seg = L.down ||= E.make('down'); const [a, b, c] = seg.hole; const e = Math.cos(ry); const at = { x: x - e * a, y: y - b, z: z - e * c, ry }; climb.lo = (seg.climb.y0 + at.y - climb.y0) / GAP + seg.climb.lo; return { seg, at, lamp: climb.lamp }; };
+      // k: how much of the beach's own air there is, and the rest is from down there. By the time that she's in it nothing changes any more.
+      const thick = (k) => { air ||= { ...s.env }; for (const n of ['amb', 'fogK', 'fogC', 'fogS']) s.env[n] = mix(s.under.seg.env[n] ?? 0, air[n], k); if (k === 1) air = null; };
       let mode = 'walk'; let heaves = 0; let sat = 0; let seen = 0; let lost = 0; const { fresh } = s; const C = E.C;
       s.fresh = () => { fresh(); mode = 'walk'; heaves = 0; s.open = 1; s.top.show(true); s.top.cover.set(1); s.top.edge.on = false; s.home.show(false); s.home.cover.set(0); s.home.edge.on = false; for (const c of [s.top.climb, s.home.climb, s.lean0, s.fall0]) c.let(); };
       s.sound = (x, z) => { const q = within(P.lit, x, -z); return q.q < 0 && q.a * P.s > 0.25 ? 'floor' : -z < s.tide - 0.3 ? 'sand' : 'puddle'; };
       // The door of the one that's on its side is only as high as a door's wide.
       s.eye = (x, z) => { const q = within(P.side, x, -z); const e = Math.abs(q.c); return Math.abs(q.a) < 1.5 && e < 3.6 ? 1.5 - 0.78 * st(1.5, 2.25, e) * st(3.5, 2.85, e) : 1.5; };
       const out = (list) => { s.walls = s.walls.filter((w) => !list.includes(w)); E.rewall(); }; const back = (w) => { if (!s.walls.includes(w)) { s.walls = [...s.walls, w]; E.rewall(); } };
-      s.enter = (F) => { const { top } = s; if (F.d.up) return; F.d.up = true; mode = 'under'; s.open = 0; top.cover.set(0); top.climb.hi = top.climb.p; C.slow = 0; out([top.wall]); top.climb.place(F); };
+      s.enter = (F) => { const { top } = s; if (F.d.up) return; F.d.up = true; mode = 'under'; s.open = 0; s.under = s.below; thick(0); top.cover.set(0); top.climb.hi = top.climb.p; C.slow = 0; out([top.wall]); top.climb.place(F); };
       const { d: dd, r: DR } = P.drain;
       // ── the hatch ── It's got a beach on top of it, so it takes three goes.
       const heave = (F) => {
         const { top } = s; const { cover, climb } = top; const n = heaves++; F.offer(null); snd.play('seahatch', { v: 0.7, take: n }); snd.play('seasand', { v: n > 1 ? 0.75 : 0.4 }); cover.pour(); const p0 = F.cam.pitch; const from = cover.k; const [amp, rest] = [[0.03, 0.01], [0.065, 0.018], [1, 1]][n];
-        const lift = (k, b, w) => { climb.push(w, HH - 0.035 + 0.62 * Math.sin(Math.min(1.2, k * Math.PI))); climb.place(F); F.cam.y += 0.07 * b; if (!F.calm) F.cam.roll += 0.014 * Math.sin(b * 9); F.cam.pitch = mix(p0, Math.max(p0, 0.42), Math.min(1, w)); cover.set(k); s.open = st(0, 0.5, k); };
+        const lift = (k, b, w) => { climb.place(F); F.cam.y += 0.07 * b; if (!F.calm) F.cam.roll += 0.014 * Math.sin(b * 9); F.cam.pitch = mix(p0, Math.max(p0, 0.42), Math.min(1, w)); cover.set(k); s.open = st(0, 0.5, k); thick(s.open); };
         if (n < 2) start(1.15, (k) => { const b = Math.sin(Math.PI * k ** 0.7); lift(mix(from, rest, k) + (amp - rest * 0.5) * b, b, st(0, 0.2, k) * st(1, 0.8, k)); });
-        else start(2.3, (k, t) => { const b = st(0, 0.3, k) * st(0.75, 0.4, k); const e = t < 0.8 ? 0.11 * ease(t / 0.8) + from : t < 2 ? mix(0.11 + from, 1, ((t - 0.8) / 1.2) ** 2.1) : 1; lift(Math.min(1, e), b, st(0, 0.1, k) * st(0.5, 0.36, k)); if (t > 1.95 && !lost) { lost = 1; snd.play('thump', { v: 0.35, rate: 0.8 }); snd.play('sand', { v: 0.5 }); } }, () => { climb.push(0, 0); mode = 'rise'; climb.hi = (HH - 0.72) / GAP; });
+        else start(2.3, (k, t) => { const b = st(0, 0.3, k) * st(0.75, 0.4, k); const e = t < 0.8 ? 0.11 * ease(t / 0.8) + from : t < 2 ? mix(0.11 + from, 1, ((t - 0.8) / 1.2) ** 2.1) : 1; lift(Math.min(1, e), b, st(0, 0.1, k) * st(0.5, 0.36, k)); if (t > 1.95 && !lost) { lost = 1; snd.play('thump', { v: 0.35, rate: 0.8 }); snd.play('sand', { v: 0.5 }); } }, () => { mode = 'rise'; climb.hi = (HH - 0.72) / GAP; });
       };
       const rise = (F, dt) => {
         const { climb } = s.top; climb.go(F, dt, 1); climb.place(F); if (climb.p < climb.hi) return; const a = pose(F); mode = 'out'; snd.play('scrape', { v: 0.25, rate: 1.3 });
@@ -91,20 +96,23 @@ export function seaWidget(io, spec) {
       };
       // ── the plug ── It drags over the sand, a third of the way each time.
       const pull = (F) => { const n = L.pulls++; rest(F, 3, 10); C.slow = 0; mode = 'pull'; snd.play('chain', { v: 0.75 }); snd.play('scrape', { v: 0.6, rate: 0.45 }); const [a, b] = [[0, 0.3], [0.3, 0.63], [0.63, 1]][n]; const y0 = F.cam.pitch; start(3.1, (k) => { s.pull(mix(a, b, ease(k))); if (!F.calm) { F.cam.roll = 0.006 * Math.sin(k * Math.PI) * Math.sin(k * 28); F.cam.pitch = y0 - 0.05 * Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k); } }, () => { F.cam.roll = 0; C.slow = 1; mode = 'walk'; F.goal.got(); if (n < 2) return; res.way = 'plug'; snd.play('thump', { v: 0.55, rate: 0.5 }); s.streams.on = false; s.home.show(true); s.home.edge.on = true; back(s.home.wall); L.quiet = 0.001; L.free = 0; rest(F, 1, 10); }); };
-      const home = (F) => { const { cover, climb, edge, wall } = s.home; mode = 'open'; C.slow = 0; const a = pose(F); out([wall]); snd.play('seahatch', { v: 0.6, take: 1 }); start(1.5, (k) => { cover.set(ease(k)); edge.on = false; }, () => { snd.play('sand', { v: 0.4 }); L.free = 0; god(F, 'bye', true, 10); mount(F, climb, a, 1.7, 'home', 20.5); }); };
+      const home = (F) => { const { cover, climb, edge, wall } = s.home; s.under = hers(climb, [s.home.x, s.home.y, -s.home.d], Math.PI); going = true; mode = 'open'; C.slow = 0; const a = pose(F); out([wall]); snd.play('seahatch', { v: 0.6, take: 1 }); start(1.5, (k) => { cover.set(ease(k)); climb.lamp.i = 1.05 * ease(k); edge.on = false; }, () => { snd.play('sand', { v: 0.4 }); L.free = 0; god(F, 'bye', true, 10); mount(F, climb, a, 1.7, 'home', 20.5); }); };
       const mount = (F, climb, a, secs, next, p) => { climb.p = p ?? climb.hi; const yaw = climb === s.home.climb ? 0 : Math.PI; start(secs, (k) => { const e = ease(k); climb.place(F, e, a); F.cam.yaw = wrap(a.yaw + wrap(yaw - a.yaw) * e); F.cam.pitch = mix(a.pitch, -0.3, e); }, () => { mode = next; }); };
-      const ladder = (F) => { res.way = 'ladder'; mode = 'mount'; C.slow = 0; F.goal.set(GOAL[2]); L.free = 0; god(F, 'bye', true, 10); mount(F, s.lean0, pose(F), 2.2, 'lean'); };
+      const ladder = (F) => { res.way = 'ladder'; going = true; mode = 'mount'; C.slow = 0; F.goal.set(GOAL[2]); L.free = 0; god(F, 'bye', true, 10); mount(F, s.lean0, pose(F), 2.2, 'lean'); };
       const climbing = (F, dt) => {
-        const climb = { home: s.home.climb, lean: s.lean0, fall: s.fall0 }[mode]; climb.go(F, dt * (mode === 'lean' ? 1.5 : 1), down(F)); climb.place(F); F.offer('CLIMB DOWN', () => {}); if (climb.p > climb.lo) return;
-        if (mode === 'lean') { F.offer(null); climb.let(); mode = 'mount'; mount(F, s.fall0, pose(F), 1.3, 'fall'); return; }
-        // The same thing again: boards all around her, and then it's another shaft.
-        F.offer(null); const b = F.make('down'); const p = 13 + fr(climb.p); climb.let(); b.climb.p = p; F.cam.yaw = wrap(F.cam.yaw + (mode === 'home' ? Math.PI : 0)); mode = 'gone'; F.enter(b); b.climb.place(F);
+        const climb = { home: s.home.climb, lean: s.lean0, fall: s.fall0 }[mode]; climb.go(F, dt * (mode === 'lean' ? 1.5 : 1), down(F)); climb.place(F); F.offer('CLIMB DOWN', () => {});
+        if (mode === 'lean') { if (climb.p > climb.lo) return; F.offer(null); climb.let(); mode = 'mount'; mount(F, s.fall0, pose(F), 1.3, 'fall'); return; }
+        // There are boards all around her, and it's only the beach that's gone from now on.
+        const { seg: b, at: u } = s.under; if (u.y + b.hole[1] - F.cam.y < 2.4 || (F.cam.pitch > 0.45 && climb.p > climb.lo + 0.3)) return; F.offer(null); climb.let(); b.climb.p = (climb.y0 + climb.p * GAP - u.y - b.climb.y0) / GAP; b.climb.v = climb.v; b.climb.odd = Math.round(climb.p - b.climb.p); b.sky(s.day ? 1 : 0.3); F.cam.yaw = wrap(F.cam.yaw - u.ry); s.under = null; mode = 'gone'; F.enter(b); b.climb.place(F);
       };
 
       s.step = (F, dt) => {
-        const { cam } = F; const d = -cam.z; const { top } = s; top.step(dt, F); s.home.step(dt, F); s.rise?.(F.t, F.calm); s.steam?.(F.calm ? 0 : F.t); if (L.cord != null) { L.cord -= dt; if (L.cord <= 0) { L.cord = null; s.cord.pull(0); } }
+        const { cam } = F; const d = -cam.z; const { top } = s; top.step(dt); s.home.step(dt); s.rise?.(F.t, F.calm); s.steam?.(F.calm ? 0 : F.t); if (L.cord != null) { L.cord -= dt; if (L.cord <= 0) { L.cord = null; s.cord.pull(0); } }
         const hole = Math.hypot(cam.x - P.drain.x, d - dd); L.roar = res.way === 'plug' ? Math.max(0, L.roar - dt * 0.8) : st(70, 6, hole - DR) * (1 - 0.17 * L.pulls);
+        // Her lamp's in both of them, and on the way down the beach gets darker behind her.
+        const u = s.under; if (u) { const l = u.seg.climb.lamp; l.y = u.lamp.y - u.at.y; l.i = u.lamp.i; if (going) thick(s.open = 1 - st(-0.4, 1.8, u.at.y + u.seg.hole[1] - cam.y)); }
         if (work(F, dt)) return; if (mode === 'under') { C.slow = 0; top.climb.place(F); if (s.t > 0.6) { once(F, 'PUSH THE HATCH', () => heave(F)); if (C.f > 0 && s.t > 1.2) heave(F); } return; } if (mode === 'rise') { rise(F, dt); return; } if (mode === 'sit') { sitting(F, dt); return; } if (['home', 'lean', 'fall'].includes(mode)) { climbing(F, dt); return; } if (mode !== 'walk') return;
+        s.under = top.there && d < 60 ? s.below : res.way !== 'plug' && hole < DR + 8 ? s.drain ||= hers(s.fall0, s.mouth, 0) : null;
         // Once she's gone far enough and she isn't looking, there's only sand where the hatch was.
         if (top.there && d > 13 && Math.abs(bearing(cam, 0, 0)) > 1.4) { top.show(false); for (const it of top.cover.items) it.on = false; out([top.wall]); }
         // What there is, in the order that she comes to it. After the goal, and again after the radio and the windows, there's nothing but the water for a long time.

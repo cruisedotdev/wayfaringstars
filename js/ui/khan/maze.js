@@ -9,6 +9,8 @@
 // `ry` is how the next one's turned, and `slide` is for a door that goes into the wall. next: { port: id } says what's through it. E.swap(seg, port, id) puts something else
 // there. It can have a ground(x, z) for stairs, an eye(x, z) for how high her eyes are, and a twist(E) (gl.js).
 //
+// under: { seg, at: { x, y, z, ry } }: another one that's right under this one, for a hole in the floor (sea.js). It's drawn along with it, and with its own lamps.
+//
 // An item with `out` is outside a window (s.win: the windows, like ports, with y for the sill).
 //
 // All of them (M.all) are built before she can see anything, and used again when they come around again: fresh(E) puts
@@ -171,7 +173,7 @@ export function maze(io, spec, M) {
         for (const it of s.items) { if (it.on === false || it.away) continue; const D = it.leaf?.door; if (D) { if (D.drawn === E.t) continue; D.drawn = E.t; const on = deep || it.leaf === s.ports[came]; it.place(on ? D.k : 0, on ? D.turn : 0); }
           const c = it.out ? panes(s, T, clip, aspect) : clip; if (!c) continue; it.clip = T === HERE && !it.out ? null : c; it.twist = tw; items.push(it); if (it.hand) { it.hand.clip = it.clip; it.hand.twist = tw; items.push(it.hand); } }
         for (const p of s.people) { const q = join(T, { x: p.x, y: p.y || 0, z: p.z, ry: 0 }); p.it.face = [q.x, q.y, q.z]; p.it.clip = T === HERE ? null : clip; if (p.it.on !== false) items.push(p.it); }
-        lit(s, T, tw);
+        lit(s, T, tw); if (s.under) visit(s.under.seg, join(T, s.under.at), clip, 0, null);
         if (deep) for (const p in s.links) { if (p === came) continue; const a = s.ports[p]; if (a.door && a.door.k < 0.02) continue; const c = tw ? clip : seen(join(T, a)) && opening(eye, aspect, T, a, clip); if (c) { const { seg, port } = s.links[p]; visit(seg, join(T, against(a, seg.ports[port])), c, deep - 1, port, tw); } }
       };
       visit(cur, HERE, [0, 0, 1, 1], 3, null);
