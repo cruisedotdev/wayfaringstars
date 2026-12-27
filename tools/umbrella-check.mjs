@@ -4,7 +4,7 @@
 // that are asked, so when somebody moves something in there, this knows.
 const pixels = new Uint8ClampedArray(4 * 1024 * 512); const any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'dataset' ? {} : k === 'data' ? pixels : any()), apply: () => any(), set: () => true, construct: () => any() });
 Object.assign(globalThis, { document: any(), window: globalThis, addEventListener() {}, removeEventListener() {}, localStorage: any(), location: { search: '' }, matchMedia: () => ({ matches: false }) });
-const { hall, AISLE, LONG, RAILS, W, rowZ, bayX, doorAt, PILLARS } = await import('../js/ui/khan/deck/umbrella_hall.js'); const { aisles, DEPTH, N } = await import('../js/ui/khan/deck/umbrella_aisles.js'); const { slipOf, monthAt, kindOf, orderOf, tagsOf, MONTHS, ROWS } = await import('../js/ui/khan/deck/umbrella_words.js'); const { DW, DH } = await import('../js/ui/khan/halls.js'); const { free } = await import('../js/ui/khan/view.js');
+const { hall, AISLE, LONG, RAILS, W, rowZ, bayX, doorAt, PILLARS } = await import('../js/ui/khan/deck/umbrella_hall.js'); const { aisles, DEPTH, N } = await import('../js/ui/khan/deck/umbrella_aisles.js'); const { slipOf, kindOf, orderOf, tagsOf, ROWS } = await import('../js/ui/khan/deck/umbrella_words.js'); const { DW, DH } = await import('../js/ui/khan/halls.js'); const { free } = await import('../js/ui/khan/view.js');
 
 const G = { mesh: (m, o) => ({ made: m, ...o }), warm() {}, canvas: any() }; const ME = 0.24; const STEP = 0.2; let bad = 0; const no = (seed, what) => { bad += 1; if (bad < 20) console.log(`seed ${seed}: ${what}`); };
 // Everywhere that she can get to from x, z.
@@ -15,10 +15,10 @@ const through = (items, [x0, x1, y0, y1, z0, z1]) => { for (const it of items) {
 const seen = new Map(); let spots = 0;
 for (let seed = 1; seed <= 240; seed++) {
   // What's written down has to lead to where it is.
-  const year = 2004 + seed % 5; const slip = slipOf(seed, year); const kind = kindOf(seed); if (slip.years[slip.row] !== slip.year || new Set(slip.years).size !== ROWS || slip.years.some((y, i) => i && y >= slip.years[i - 1])) no(seed, `the years on the rows are wrong: ${slip.years}`); if (MONTHS[monthAt(slip, slip.side, slip.slot)] !== slip.month) no(seed, 'it’s under the wrong month');
+  const year = 2004 + seed % 5; const slip = slipOf(seed, year); const kind = kindOf(seed); if (slip.years[slip.row] !== slip.year || new Set(slip.years).size !== ROWS || slip.years.some((y, i) => i && y >= slip.years[i - 1])) no(seed, `the years on the rows are wrong: ${slip.years}`);
   // ── the hall ──
   const S = hall(G, { ...slip, kind, seed }); const Z = S.spot; if (!Number.isFinite(Z.x) || Z.hook == null) { no(seed, 'there’s no place for it on the rail'); continue; }
-  if (Z.y !== RAILS[0] || Z.z !== rowZ(slip.row)) no(seed, 'it isn’t on the rail of its row'); const ax = Math.abs(Z.x); if (ax < AISLE || ax > LONG || Math.sign(Z.x) !== slip.side) no(seed, 'it’s past the end of the rail'); if (Math.abs(ax - bayX(1, slip.slot)) > 1.5) no(seed, 'it’s under the wrong plate'); for (let p = AISLE; p <= LONG + 0.01; p += 4.5) if (Math.abs(ax - p) < 0.25) no(seed, 'it’s in a post');
+  if (Z.y !== RAILS[0] || Z.z !== rowZ(slip.row)) no(seed, 'it isn’t on the rail of its row'); const ax = Math.abs(Z.x); if (ax < AISLE || ax > LONG || Math.sign(Z.x) !== slip.side) no(seed, 'it’s past the end of the rail'); if (Math.abs(ax - bayX(1, slip.slot)) > 1.5) no(seed, 'it isn’t where the drops go'); for (let p = AISLE; p <= LONG + 0.01; p += 4.5) if (Math.abs(ax - p) < 0.25) no(seed, 'it’s in a post');
   const [d0, d1] = [Z.doorZ - DW / 2 - ME, Z.doorZ + DW / 2 + ME]; for (const p of PILLARS) if (p + 0.28 > d0 && p - 0.28 < d1) no(seed, 'there’s a pillar in the way out'); if (Z.doorZ !== doorAt(slip.row) || Z.doorX !== slip.side * W) no(seed, 'the way out isn’t at the end of her row'); for (const w of S.walls) if (w.hw > 0.1 && w.hw < W && Math.abs(Z.doorX - slip.side * 0.5 - w.x) < w.hw + 0.3 && Math.abs(Z.doorZ - w.z) < w.hd + DW / 2) no(seed, 'something’s standing in front of the way out');
   // The ones that look the same are only built and walked through the one time, because it takes a while.
   const key = `${slip.row} ${slip.side}`; const built = seen.has(key); if (!built) seen.set(key, reach(S.walls, 0, -0.6)); const to = seen.get(key); if (!to(Z.x, Z.z + 0.7, 0.3) || !to(Z.x, Z.z - 0.7, 0.3)) no(seed, 'she can’t get to it'); if (!to(Z.doorX - slip.side * 0.5, Z.doorZ, 0.25)) no(seed, 'she can’t get to the way out');
@@ -27,7 +27,7 @@ for (let seed = 1; seed <= 240; seed++) {
     if (Math.hypot(S.mine.m[12] - Z.x, S.mine.m[13] - Z.y, S.mine.m[14] - Z.z) > 1e-3) no(seed, 'it’s been put somewhere else'); if (S.own.some((q) => Math.abs(q.x - Z.x) < 0.85)) no(seed, 'there’s another one in the same place'); const front = through(S.items.filter((it) => it !== S.mine && it !== S.hat), [Z.x - 0.09, Z.x + 0.09, 1.3, 2.05, Z.z - 0.9, Z.z + 0.9]); if (front) no(seed, `there’s ${front} in front of it`);
   }
   // ── the shelves ──
-  const E0 = { G, calm: false, add: (Q, it) => Q.items.push(it), d: {} }; const T = aisles(E0, { seed, slip, kind, tags: tagsOf({ year, slip, kind }), order: orderOf(seed) }); const go = reach([...T.walls, { x: 0, z: -DEPTH - 0.4, hw: 3, hd: 0.2, ry: 0 }], 0, -0.4);
+  const E0 = { G, calm: false, add: (Q, it) => Q.items.push(it), d: {} }; const T = aisles(E0, { seed, slip, kind, tags: tagsOf({ slip, kind }), order: orderOf(seed) }); const go = reach([...T.walls, { x: 0, z: -DEPTH - 0.4, hw: 3, hd: 0.2, ry: 0 }], 0, -0.4);
   if (!go(0, -DEPTH + 0.3, 0.3)) no(seed, 'she can’t get to the end of the shelves'); if (new Set(T.K).size !== N) no(seed, 'one of the aisles is in there twice'); for (const p of T.pts) { spots += 1; if (!go(p.x, p.z, 1.3)) no(seed, `she can’t get to ${p.id}`); }
 }
 console.log(bad ? `${bad} things are wrong` : `OK: 240 seeds, ${seen.size} different halls, and ${spots} things on the shelves that she can get to`); process.exit(bad ? 1 : 0);
