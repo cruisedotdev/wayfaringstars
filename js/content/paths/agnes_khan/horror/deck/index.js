@@ -10,9 +10,9 @@ import ward from './ward.js';
 import lullaby from './lullaby.js';
 import exam from './exam.js';
 import drill from './drill.js';
-import wait from './wait.js';
+import trench from './trench.js';
 import stairs from './stairs.js';
 import umbrella from './umbrella.js';
 import fair from './fair.js';
 
-export const DECK = [turf, fest, chairs, hunt, story, tank, sea, ward, lullaby, exam, drill, wait, stairs, umbrella, fair];
+export const DECK = [turf, fest, chairs, hunt, story, tank, sea, ward, lullaby, exam, drill, trench, stairs, umbrella, fair];

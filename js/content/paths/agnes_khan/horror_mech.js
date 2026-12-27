@@ -47,6 +47,8 @@ export function hor(game) {
   k.hor.milk ||= { n: 0, of: 0 };
   k.hor.run ||= 1 + Math.floor(Math.random() * 0x7ffffffe);
   if (!k.hor.deal && k.hor.night) k.hor.deal = CLASSIC;
+  // The waiting room was a night until Dec 26 2026, and the trench is there instead of it.
+  if (k.hor.deal?.n.includes('wait')) { const D = k.hor.deal; const now = (id) => (id === 'wait' ? 'trench' : id); D.n = D.n.map(now); for (const s in D.notes) D.notes[s] = now(D.notes[s]); }
   return k.hor;
 }
 
