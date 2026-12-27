@@ -68,21 +68,21 @@ export function fairWidget(io, spec) {
     if (s.flats && k.no === s.loose) s.found = true; if (k.thing === 'door') tell(E, 'door'); if (k.end) tell(E, 'flat'); if (k.thing === 'stairs') tell(E, 'gone'); if (['bike', 'tree', 'sky'].includes(k.thing)) d.now = k.thing; if (k.thing === 'real') tell(E, 'wall'); if (k.thing === 'home') s.tried = true;
   }
   const pull = (E) => grab(E).pull; const ends = (E, s, what) => { s.walls = s.walls.filter((w) => w !== what.wall); s.knocks = s.knocks.filter((k) => k !== what.knock); E.rewall(); };
-  // The sound of paper coming off, for as long as it is. on: whether it's moving
-  const rip = (E, on) => { const { d } = E; if (on && !d.rip) d.rip = snd.loop('fairrip', { v: 0.001 }); if (d.rip) { d.ripv = (d.ripv || 0) + ((on ? 0.75 : 0) - (d.ripv || 0)) * 0.22; d.rip.set({ v: Math.max(0.001, d.ripv) }); } };
+  // The sound of paper coming off, for as long as it is. Whatever she's pulling on says so (d.tear) in every frame that it's moving in, and if nothing does, it stops, wherever she's gone and whatever she's looking at.
+  const rip = (E) => { const { d } = E; const on = d.tear; d.tear = false; if (on && !d.rip) { d.rip = snd.loop('fairrip', { v: 0.001 }); d.ripv = 0; } if (!d.rip) return; d.ripv += ((on ? 0.75 : 0) - d.ripv) * 0.22; if (!on && d.ripv < 0.02) { d.rip.stop(0.1); d.rip = null; d.ripv = 0; } else d.rip.set({ v: Math.max(0.001, d.ripv) }); };
 
   const STEP = {
     start(E, s) { if (s.t > 1.5) tell(E, 'start'); return false; },
     // The way out's been papered over. One strip comes off, and then the rest of it's only standing there.
     r0(E, s, dt) {
-      const c = s.cover; const { cam, d } = E; c.fx.step(dt); if (!c.state || c.state === 'read') { const got = c.S.step(dt, c.state ? 0 : d.pulling || 0, E.calm); d.pulling = 0; if (got === 'off') { c.state = 'read'; c.S.pose(); c.at = 0; snd.play('fairtear', { v: 0.8, take: 1 }); rip(E, false); busy(E, 1); } }
+      const c = s.cover; const { cam, d } = E; c.fx.step(dt); if (!c.state || c.state === 'read') { const got = c.S.step(dt, c.state ? 0 : d.pulling || 0, E.calm); d.pulling = 0; if (got === 'off') { c.state = 'read'; c.S.pose(); c.at = 0; snd.play('fairtear', { v: 0.8, take: 1 }); busy(E, 1); } }
       if (c.state === 'read') c.at += dt; if (d.ripv > 0.05) busy(E); if (c.state === 'fold') { busy(E);
         // The top half comes down in front of it, and then there's nothing holding the rest of it up. She gets out of the way.
         c.at += dt; if (c.at > 0.35 && !c.top.on) c.top.go(0.5); if (c.top.step(dt)) { snd.play('fairfall', { v: 0.6, take: 1 }); c.fx.puff(c.x, 0.3, c.z + 0.25, 1.4, 0.4, 0.5); } if (c.top.down && c.at > 1.6 && !c.all.on) { snd.play('woodcreak', { v: 0.4, take: 0 }); c.all.go(0.14); } const hit = c.all.step(dt); c.pose(E.calm); if (cam.z < c.z + 1.5) { cam.z += (c.z + 1.52 - cam.z) * (1 - Math.exp(-dt * 3.2)); }
         if (hit) { snd.play('fairfall', { v: 0.95, take: 3 }); snd.play('fairwhump', { v: 0.35 }); c.fx.puff(c.x, 0.02, c.z + 1.25, 1.6, 1.1, 1); if (!E.calm) E.V.body.kick({ pitch: 0.01, f: -0.01 }); c.state = 'down'; ends(E, s, c); E.go(); tell(E, 'down'); } return true;
       }
       if (c.state === 'down') return false;
-      if (!sees(cam, c.x, c.z, 1.55, 0.75)) return false; maybe(E, 'cover'); if (!c.state) { E.offer('HOLD TO PULL', () => {}, 'KNOCK', () => knock(E, s, c.knock)); const p = pull(E)(dt); d.pulling = p * 0.55; rip(E, p > 0); } else if (c.at > 1.6) E.offer('PUSH IT OVER', () => { c.state = 'fold'; c.at = 0; c.stuck.on = false; E.offer(null); E.stop(); snd.play('tape', { v: 0.8, take: 0 }); snd.play('tape', { v: 0.6, take: 1, at: 0.18 }); }, 'KNOCK', () => knock(E, s, c.knock)); else return false; return true;
+      if (!sees(cam, c.x, c.z, 1.55, 0.75)) return false; maybe(E, 'cover'); if (!c.state) { E.offer('HOLD TO PULL', () => {}, 'KNOCK', () => knock(E, s, c.knock)); const p = pull(E)(dt); d.pulling = p * 0.55; d.tear = p > 0; } else if (c.at > 1.6) E.offer('PUSH IT OVER', () => { c.state = 'fold'; c.at = 0; c.stuck.on = false; E.offer(null); E.stop(); snd.play('tape', { v: 0.8, take: 0 }); snd.play('tape', { v: 0.6, take: 1, at: 0.18 }); }, 'KNOCK', () => knock(E, s, c.knock)); else return false; return true;
     },
     r1() { return false; }, hall() { return false; },
     // It's where they're making all of it.
@@ -115,7 +115,7 @@ export function fairWidget(io, spec) {
       // Her own front door. It's the last one.
       if (!F.state) { if (!all || !sees(cam, F.x, F.z, 1.5, 0.8)) return false; if (!s.tried) E.offer('KNOCK', () => { knock(E, s, F.knock); }); else E.offer('OPEN THE DOOR', () => { F.pull(E); tell(E, 'knob'); E.offer(null); E.stop(); s.held = true; }, 'KNOCK', () => knock(E, s, F.knock)); return true; }
       if (F.state !== 'gone') { if (s.held && cam.x < F.x + 0.75) cam.x += dt * 0.5; return true; } if (s.held) { s.held = false; E.go(); }
-      if (L.left) { const at = s.wall; const near = sees(cam, at.x, at.z, 1.7, 0.8); let p = 0; if (sees(cam, at.x, at.z, 2.6, 0.8) && tell(E, 'paper')) d.goal.set(GOAL[spec.room === 'kitchen' ? 'kitchen' : 'room']); if (near) { E.offer('HOLD TO TEAR IT', () => {}, 'KNOCK', () => knock(E, s, s.knocks.find((k) => k.thing === 'last'))); p = pull(E)(dt); } rip(E, p > 0); const got = L.step(dt, p * 0.62, E.calm); if (got) { snd.play('fairtear', { v: 0.9 }); d.goal.got(); if (!E.calm) E.V.body.kick({ pitch: -0.02, f: 0.02 }); if (!L.left) { rip(E, false); s.open(); s.knocks = s.knocks.filter((k) => k.thing !== 'last'); E.rewall(); } } return near && !!L.left; }
+      if (L.left) { const at = s.wall; const near = sees(cam, at.x, at.z, 1.7, 0.8); let p = 0; if (sees(cam, at.x, at.z, 2.6, 0.8) && tell(E, 'paper')) d.goal.set(GOAL[spec.room === 'kitchen' ? 'kitchen' : 'room']); if (near) { E.offer('HOLD TO TEAR IT', () => {}, 'KNOCK', () => knock(E, s, s.knocks.find((k) => k.thing === 'last'))); p = pull(E)(dt); } d.tear = p > 0; const got = L.step(dt, p * 0.62, E.calm); if (got) { snd.play('fairtear', { v: 0.9 }); d.goal.got(); if (!E.calm) E.V.body.kick({ pitch: -0.02, f: 0.02 }); if (!L.left) { d.tear = false; s.open(); s.knocks = s.knocks.filter((k) => k.thing !== 'last'); E.rewall(); } } return near && !!L.left; }
       L.step(dt, 0, true); return false;
     },
     home(E, s) { const { cam, d } = E; const at = s.hook; d.goal.set(GOAL.hang); if (s.t > 1.5) tell(E, 'home'); const D = s.ports.in.door; if (D.stay && dist(cam, s.ports.in.x, s.ports.in.z) > 2) D.stay = false; if (!sees(cam, at.x, at.z, 1.7, 0.8)) return false; E.offer('HANG UP YOUR JACKET', () => { snd.play('book', { v: 0.4, rate: 0.7 }); E.end(null, 1300); }, 'KNOCK', () => { const k = facing(cam, s); if (k) knock(E, s, k); }); return true; },
@@ -136,8 +136,8 @@ export function fairWidget(io, spec) {
     },
     step(E, dt) {
       const s = E.cur; const { d } = E; d.goal.step(dt); talk(E); music(E); draft(E); for (const q of d.shaking) { q.t += dt; shake(q.it, q.t, E.calm); } d.shaking = d.shaking.filter((q) => q.t < 1.5); if (E.t > 1500 && !d.over) { d.over = true; E.end(null, 1300); return; }
-      if (s.id !== d.at) { d.at = s.id; d.goal.got(); rip(E, false); } if (s.say && s.t > 1.5 && E.cam.z > -6 && !once.has(s.id) && free(E)) { once.add(s.id); line.push({ at: E.t, t: `~${s.say}` }); }
-      if (STEP[s.id](E, s, dt)) return; const k = E.C.walk && facing(E.cam, s); if (k) E.offer('KNOCK', () => knock(E, s, k)); else E.offer(null);
+      if (s.id !== d.at) { d.at = s.id; d.goal.got(); } if (s.say && s.t > 1.5 && E.cam.z > -6 && !once.has(s.id) && free(E)) { once.add(s.id); line.push({ at: E.t, t: `~${s.say}` }); }
+      const did = STEP[s.id](E, s, dt); rip(E); if (did) return; const k = E.C.walk && facing(E.cam, s); if (k) E.offer('KNOCK', () => knock(E, s, k)); else E.offer(null);
     },
   }));
 }

@@ -103,7 +103,7 @@ export function strips(G, L, { at = mat4.at(), w, h, n = 5, tex, uv = null, seg 
   for (let s = 0; s < n; s++) {
     const parts = []; for (let j = 0; j < N; j++) { const m = make(); const K = kit(m, P); for (let e = 0; e < rows / N; e++) { const i = j * rows / N + e; const [y0, y1] = [h * i / rows, h * (i + 1) / rows]; const [a, b, c, d] = [cut[s][i], cut[s + 1][i], cut[s + 1][i + 1], cut[s][i + 1]]; const q = [[a, y0], [b, y0], [c, y1], [d, y1]]; const two = Math.max(1, Math.round((b - a) / 0.3)); for (let g = 0; g < two; g++) { const [f0, f1] = [g / two, (g + 1) / two]; const z = [[mix(a, b, f0), y0], [mix(a, b, f1), y0], [mix(d, c, f1), y1], [mix(d, c, f0), y1]]; K.face(tex, z.map(([u, v]) => [u, v, 0.0016]), [0, 0, 1], sh, z.map(([u, v]) => T(u, v))); K.face(back, z.map(([u, v]) => [u, v, -0.0016]), [0, 0, -1], bk); }
       // The paper's white where it's torn.
-      if (rows > N) for (const [u, x0, x1, g] of [[s, a, d, 1], [s + 1, b, c, -1]]) if (u && u < n) K.face('white', [[x0, y0, 0.0022], [x0 + g * (0.006 + 0.008 * r()), y0, 0.0022], [x1 + g * (0.006 + 0.008 * r()), y1, 0.0022], [x1, y1, 0.0022]], [0, 0, 1], 1.15); void q; }
+      if (rows > N) for (const [u, x0, x1, g] of [[s, a, d, 1], [s + 1, b, c, -1]]) if (u && u < n) K.face('white', [[x0, y0, 0.005], [x0 + g * (0.006 + 0.008 * r()), y0, 0.005], [x1 + g * (0.006 + 0.008 * r()), y1, 0.005], [x1, y1, 0.005]], [0, 0, 1], 1.15); void q; }
       parts.push({ it: G.mesh(bake(m, L)), y0: h * j / N, y1: h * (j + 1) / N }); }
     all.push({ parts, p: 0, off: 0, x: -w / 2 + w * (s + 0.5) / n, lag: 0, pile: 0.35 + 0.3 * r(), turn: (r() - 0.5) * 0.7, side: (r() - 0.5) * 0.3 });
   }
