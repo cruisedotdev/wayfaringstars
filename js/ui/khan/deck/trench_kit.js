@@ -117,7 +117,7 @@ export function dig(path, { h: tall = H, hw = HW, lean = LEAN, holes = [], groun
 // It's darkest right at the bottom, and there's a dark line under the edge.
 const nook = (y, h) => 1 - 0.42 * Math.exp(-y / 0.14) - 0.2 * Math.exp(-Math.max(0, h - y) / 0.12);
 export const bulge = (seed, k = 0.07) => (s, y) => k * 2 * (noise(s * 0.9 + 3, y * 1.4, seed) - 0.5) + k * 0.8 * (noise(s * 3.1, y * 3.7 + 9, seed + 5) - 0.5);
-export const earth = (m, D, side, range, [y0, y1], { seed = 1, k = 0.07, sh = 1 } = {}) => { const o = bulge(seed + side * 7, k); D.wall(m, 'tr-clay', side, range, [y0, y1], { du: fine() ? 0.3 : 0.55, dv: fine() ? 0.27 : 0.5, out: o, sh: (s, y) => sh * nook(y, D.h) * (0.78 + 0.5 * noise(s * 1.3, y * 2, seed + 3)) }); };
+export const earth = (m, D, side, range, [y0, y1], { seed = 1, k = 0.07, sh = 1 } = {}) => { const o = bulge(seed + side * 7, k); const near = D.holes.filter((q) => q.side === side && q.h < 90); const flat = (s) => near.reduce((v, q) => Math.min(v, 0.2 + Math.max(0, q.s0 - s, s - q.s1) * 1.6), 1); /* it's flat next to a hole, so that there's no gap between it and what's inside */ D.wall(m, 'tr-clay', side, range, [y0, y1], { du: fine() ? 0.3 : 0.55, dv: fine() ? 0.27 : 0.5, out: (s, y) => o(s, y) * flat(s), sh: (s, y) => sh * nook(y, D.h) * (0.78 + 0.5 * noise(s * 1.3, y * 2, seed + 3)) }); };
 export function bottom(m, D, { seed = 1, wet = 0.3, sh = 1 } = {}) {
   const w = D.hw + 0.05; const y = (s, q) => 0.05 * (noise(s * 1.7, q * 2.3, seed) - 0.5) + 0.05 * (Math.abs(q) / w) ** 3 - 0.02;
   D.strip(m, 'tr-mud', [0, D.total], [-w, w], y, { du: fine() ? 0.24 : 0.5, dq: fine() ? 0.17 : 0.33, sh: (s, q) => sh * (1 - 0.34 * (Math.abs(q) / w) ** 4) });

@@ -1,4 +1,4 @@
-// The message (Agnes Khan's horror; docs/khan/HORROR18.md §4). Byerley’s. She’s got something to take to an officer, and he’s at the other end of a trench (ui/khan/deck/trench.js). It can be lost, and then somebody else takes it the rest of the way.
+// The message (Agnes Khan's horror; docs/khan/HORROR18.md §4 and §8). Byerley’s. She’s got something to take to an officer, and he’s at the other end of a trench (ui/khan/deck/trench.js). It can be lost.
 import { night, home } from '../act1.js';
 import { seedOf } from '../../horror_mech.js';
 

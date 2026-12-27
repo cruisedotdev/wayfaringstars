@@ -2,15 +2,11 @@
 //
 //   bay(G, o)       an ordinary piece of it. o: { act: 1 to 4, seed, path or bend, kinds, holes, deco(K), lamps, name }     act: it's a racecourse in the first one, and it isn't any more in the last one
 //   fork(G, o)      the same, with another way that goes off to one side       blind(G, o)   one that ends
-//   gate(G, o)      where it starts: a stall, the grass, and a slope that goes down into the ground
-//   dugout(G, o)    where the officer is supposed to be                       ride(G, o)    a long straight piece, for being carried through (losing)
 //
 // K, for whatever goes into one: { G, m, D, L, S, r, seed }. m is what's painted once, L is its lamps, S is the seg (maze.js), and S.items can have more in it.
-import { make, dig, shine, ready, earth, bottom, brim, turf, bags, parapet, iron, stakes, stake, wattle, brush, planks, rails, duck, bag, piece, kit, at, tubeOf, dicer, noise, dice, mix, st, H, HW, LEAN, PORT, fine } from './trench_kit.js';
-import { board, cloth, plank, lampOn, lantern, wire, candle, mug, tin, jar, crate, chair, sign, cubby, FLAME } from './trench_props.js';
-import { skin } from '../shape.js';
+import { make, dig, shine, ready, earth, bottom, brim, turf, bags, parapet, iron, stakes, stake, wattle, brush, planks, rails, duck, bag, piece, at, dicer, noise, dice, H, HW, LEAN, PORT } from './trench_kit.js';
+import { board, cloth, plank, lampOn, wire, mug, tin } from './trench_props.js';
 import { lampsOf } from '../stands.js';
-import { mat4 } from '../gl.js';
 
 const PI = Math.PI;
 export const AIR = { amb: 0.05, fogK: 0.016, fogC: 0.018, fogS: 0.012, snow: 0, sky: true, curve: 0.8, lift: 0.85 };
@@ -75,7 +71,7 @@ export const put = {
   spill: (K, side, s, n = 5) => { const { m, D, r } = K; for (let i = 0; i < n; i++) { const F = { m, P: D.floor(s + (r() - 0.5) * 1.2, side * (D.hw - 0.12 - 0.1 * r())) }; bag(F, 0, 0.02 + (i > n - 3 ? 0.13 : 0), 0, r() * 3, { seed: i, sh: 0.8 + r() * 0.3, rz: (r() - 0.5) * 0.4, rx: (r() - 0.5) * 0.3 }); } },
 };
 // A stretcher: two poles and a sheet of canvas between them. It lies along c, with its middle at 0.
-export const stretcher = (k) => { for (const e of [-0.27, 0.27]) { k.rod('wood', [[e, 0, -1.08], [e, 0, 1.08]], 0.02, { sh: 1.1, n: 7 }); for (const z of [-0.62, 0.62]) k.rod('gray', [[e, -0.01, z], [e, -0.13, z], [e * 0.96, -0.13, z + 0.06]], 0.009, { sh: 0.9, n: 5 }); } k.sheet('linen', (u, v) => [(u - 0.5) * 0.55, 0.004 - 0.05 * Math.sin(u * PI) * (0.7 + 0.3 * Math.sin(v * PI)), (v - 0.5) * 1.84], 7, 14, { sh: (u, v) => 0.62 * (noise(u * 3 + 3, v * 7, 5) > 0.66 ? 0.5 : 1) }); };
+export const stretcher = (k) => { for (const e of [-0.27, 0.27]) { k.rod('wood', [[e, 0, -1.14], [e, 0, 1.14]], 0.027, { sh: 1.7, n: 7 }); for (const z of [-0.6, 0.6]) k.rod('gray', [[e, -0.01, z], [e, -0.13, z], [e * 0.96, -0.13, z + 0.06]], 0.009, { sh: 0.9, n: 5 }); } k.sheet('linen', (u, v) => [(u - 0.5) * 0.55, 0.004 - 0.09 * Math.sin(u * PI) * (0.7 + 0.3 * Math.sin(v * PI)), (v - 0.5) * 1.68], 7, 14, { sh: (u, v) => 0.62 * (noise(u * 3 + 3, v * 7, 5) > 0.66 ? 0.5 : 1) * (0.55 + 0.45 * Math.abs(2 * u - 1)) }); };
 
 // ───────────────────────── the ordinary ones ─────────────────────────
 export function bay(G, { act = 2, seed = 1, bend = 'bay', path = null, kinds = null, holes = [], deco = null, lamps = null, flip = null, wires = true, boards = [0, 99], ...o } = {}) {

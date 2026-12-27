@@ -1,20 +1,20 @@
 // The places in the trench that there's only one of (Agnes Khan's horror; docs/khan/HORROR18.md §4).
 //
 //   gate(G, o)      where it starts: a stall, the grass, and a slope that goes down into the ground
-//   kettle(G, o)    a roof, a fire in a bucket and a kettle on it. It's always just about to boil      signals(G, o)   a telephone, and an umbrella in the sandbags      lane(G, o)   where the stretcher comes past
+//   kettle(G, o)    a roof, a fire in a bucket and a kettle on it. It's always just about to boil      signals(G, o)   a telephone      brolly(G, o)   an umbrella in the sandbags      lane(G, o)   there's a stretcher across the way
 //   stalls(G, o)    a dead end: the paddock      cut(G, o)   a dead end with everybody's names in it      fell(G, o)   where it's come down behind her
 //   bunk(G, o)      somebody's made a bed in the wall, and it's hers      corner(G, o)    the same corner again, and it isn't in the same state      periscope(G, o) officer(G, o) ride(G, o)
-import { dig, make, shine, ready, bag, piece, tubeOf, at, noise, dice, dicer, mix, st, rails, earth, bottom, brim, duck, H, HW, LEAN, PORT, fine } from './trench_kit.js';
-import { bay, blind, open, close, lining, put, spot, stretcher, AIR, bends } from './trench_line.js';
-import { cubby, brazier, kettle as pot, mug, tin, jar, crate, chair, phone, candle, lantern, board, plank, sign, wire, horn, FLAME } from './trench_props.js';
-import { field, land } from './trench_field.js';
-import { mesh, person, textures } from '../places.js';
+import { dig, make, shine, ready, bag, piece, tubeOf, at, noise, dice, dicer, mix, st, rails, earth, bottom, brim, duck, H, HW, LEAN, PORT } from './trench_kit.js';
+import { bay, blind, open, close, lining, put, stretcher, AIR } from './trench_line.js';
+import { cubby, brazier, kettle as pot, mug, tin, jar, crate, chair, phone, candle, lantern, sign, wire } from './trench_props.js';
+import { field } from './trench_field.js';
+import { textures } from '../places.js';
 import { skin } from '../shape.js';
 import { lampsOf } from '../stands.js';
 import { mat4 } from '../gl.js';
 import { ease } from '../view.js';
 
-const PI = Math.PI; const TAU = PI * 2; const ident = { m: null };
+const PI = Math.PI; const TAU = PI * 2;
 export const loose = (K, build, o = {}) => { const m = make(); build({ m, P: (a, b, c) => [a, b, c] }); const amb = lampsOf(o.amb ?? 0.8); if (o.lamp) amb.push(o.lamp); shine(m, amb, { sky: () => 1, clear: () => 1 }); const it = K.G.mesh(m, o.item); K.S.items.push(it); return it; };
 
 // ───────────────────────── where it starts ─────────────────────────
@@ -40,32 +40,34 @@ export function gate(G, { seed = 1, num = 3 } = {}) {
   const shutWall = { x: 0, z: gz, hw: 0.5, hd: 0.06, ry: 0 }; D.walls.push(shutWall); S.gz = gz; S.swing = (t) => { for (const f of S.leaves) { const d = f.i ? 0.02 + 0.03 * Math.abs(f.i) : 0; const u = Math.max(0, t - d); const a = 1.45 * (1 - Math.exp(-u * 11) * Math.cos(u * 19)); f.it.m = mat4.at(f.x, 0, gz, f.e * a); } }; S.unbar = (E) => { shutWall.z = 60; E.rewall(); };
   S.fresh = (E) => { shutWall.z = gz; S.swing(0); };
   L.push({ x: -0.5, y: 2.2, z: gz - 0.1, i: 2.4, k: 0.5 }); lantern(F, { a: -0.5, b: 2.2, c: gz - 0.06 }); wire(m, D, to - 6, D.total, { seed }); tubeOf(m, 'linen', (...p) => p, [[-0.9, 2.2, gz], [-1.6, 1.4, gz - 1], [-1.4, 0.3, gz - 2.6], [-1.15, 0.02, gz - 4.4], [-0.8, -0.0, -7], [-0.78, g(-8.6) + 0.5, -8.6], [-0.7, g(-to + 6) + 0.92, -to + 6]], 0.009, { sh: 1, n: 4 });
-  duck(m, D, [from + 1.5, D.total], { seed }); put.board(K, 1, to - 2, ['HOME STRAIGHT']); put.lamp(K, -1, to - 1, {}); K.S.ports.out = D.port(); S.ports.in.z = 1.3; /* she starts in here, and where there's nothing behind the way in it's shut, so that's at the back of the stall */ S.ground = (x, z) => g(Math.max(-D.total, z)); S.env = { ...AIR, amb: 0.06, fogK: 0.012 }; S.steps = 0.8; S.sound = (x, z) => (z > -from ? 'trgrass' : 'trboard');
+  duck(m, D, [from + 1.5, D.total], { seed }); put.lamp(K, -1, to - 1, {}); K.S.ports.out = D.port(); S.ports.in.z = 1.3; /* she starts in here, and where there's nothing behind the way in it's shut, so that's at the back of the stall */ S.ground = (x, z) => g(Math.max(-D.total, z)); S.env = { ...AIR, amb: 0.06, fogK: 0.012 }; S.steps = 0.8; S.sound = (x, z) => (z > -from ? 'trgrass' : 'trboard');
   return close(K);
 }
 
 // ───────────────────────── somebody's got the kettle on ─────────────────────────
 // o.side: where it is. S.pot: where the kettle is, S.boil(t, k): its lid's moving, that much.
-export function kettle(G, { act = 2, seed = 1, side = 1, deco = null, name = 'COLD FEET', ...o } = {}) {
+export function kettle(G, { act = 2, seed = 1, side = 1, deco = null, ...o } = {}) {
   const hole = { side, s0: 3.1, s1: 5.1, h: 1.72, deep: 1.25, k: 0.35, sag: 0.05 }; const e = side; const S = bay(G, { act, seed, path: [[0, 0], [0, -6.4], [-e * 2.6, -6.4], [-e * 2.6, -9.2]], holes: [hole], lamps: [], deco: (K) => {
     const { m, D, L } = K; const C = cubby(m, D, hole, { seed }); const at1 = C.P(-0.48, 0, -0.42); brazier(C.F, { a: -0.48, c: -0.42, ry: 0.4 }); L.push({ x: at1[0], y: 0.26, z: at1[2], i: 2.6, k: 0.75 }, { x: at1[0], y: 0.75, z: at1[2], i: 1.0, k: 0.7 }); K.S.C = C; K.fire = at1;
-    board(C.F, ['TEA'], { w: 0.34, h: 0.16, b: 1.52, c: 0.02 - 1.25 }); piece(C.F, 'tr crate', crate(0.5, 0.4, 0.36), { a: 0.55, c: -0.3, ry: 0.2 }); piece(C.F, 'tr mug', mug, { a: 0.48, b: 0.41, c: -0.26, ry: 2 }); piece(C.F, 'tr mug', mug, { a: 0.62, b: 0.41, c: -0.36, ry: 4 }); piece(C.F, 'tr tin', tin, { a: 0.1, b: 0.44, c: -1.08, ry: 1 }); put.board(K, -side, 4.1, [name], { y: 1.6 });
-    // Broken boards for the fire, and some of them have still got letters on them.
-    for (let i = 0; i < 5; i++) { const w = 0.26 + 0.05 * i; const mat = sign([['UP', 'LAST B', 'TO T', 'WET S', 'OCK'][i]], { w: 256, h: 64 }); piece(C.F, null, (k) => { k.slab('wood', 0, 0.015, 0, w, 0.024, 0.13, { sh: 0.8 }); k.face(mat, [[-w / 2, 0.028, 0.06], [w / 2, 0.028, 0.06], [w / 2, 0.028, -0.06], [-w / 2, 0.028, -0.06]], [0, 1, 0], 0.9, [[0, 0], [1, 0], [1, 1], [0, 1]]); }, { a: 0.05 + 0.05 * (i % 2), b: i * 0.026, c: -0.62 - 0.03 * i, ry: 0.4 + i * 0.5 }); }
+    piece(C.F, 'tr crate', crate(0.5, 0.4, 0.36), { a: 0.55, c: -0.3, ry: 0.2 }); piece(C.F, 'tr mug', mug, { a: 0.48, b: 0.41, c: -0.26, ry: 2 }); piece(C.F, 'tr mug', mug, { a: 0.62, b: 0.41, c: -0.36, ry: 4 }); piece(C.F, 'tr tin', tin, { a: 0.1, b: 0.44, c: -1.08, ry: 1 });
+    // Broken boards for the fire.
+    for (let i = 0; i < 5; i++) { const w = 0.26 + 0.05 * i; piece(C.F, null, (k) => k.slab('wood', 0, 0.015, 0, w, 0.024, 0.13, { sh: 0.8 }), { a: 0.05 + 0.05 * (i % 2), b: i * 0.026, c: -0.62 - 0.03 * i, ry: 0.4 + i * 0.5 }); }
     const K2 = { G, S: K.S }; const [px, , pz] = at1; const base = [px, 0.408, pz]; const it = loose(K2, (F) => piece(F, 'tr kettle', pot), { amb: 0.5, lamp: { x: 0, y: -0.2, z: 0, i: 0.5, k: 4 } }); K.S.pot = { x: px, y: 0.5, z: pz }; const ry = 0.7; it.m = mat4.at(...base, ry);
     K.S.boil = (t, k) => { it.m = mat4.at(base[0], base[1] + 0.004 * k * Math.abs(Math.sin(t * 31)), base[2], ry + 0.01 * k * Math.sin(t * 23), 0.012 * k * Math.sin(t * 37)); }; K.S.lift = (on) => { it.m = on ? mat4.at(...C.P(0.2, 0, 0.1), ry) : mat4.at(...base, ry); }; deco?.(K);
   }, ...o }); const f = { ...S.pot, y: 0.35, i: 1.1, k: 0.6, far: 12, r: 0.12, on: 0.25 }; S.lights = [f]; const was = S.live; S.live = (E, dt, now) => { was?.(E, dt, now); f.i = 1.0 + (E.calm ? 0 : 0.16 * Math.sin(now / 210) + 0.1 * Math.sin(now / 87)); S.boil(E.t, S.hot ?? 0.3); }; const was2 = S.fresh; S.fresh = (E) => { S.hot = 0.3; S.boil(0, 0); was2?.(E); }; return S;
 }
 
-// ───────────────────────── the telephone, and the umbrella ─────────────────────────
-// It's been rolled up and tied, and somebody's pushed it in between two sandbags, next to a label from lost and found.
+// ───────────────────────── the umbrella, and the telephone ─────────────────────────
+// It's been rolled up and tied, and somebody's pushed it in between two sandbags. There's a label on a string next to it.
 export const umbrella = (k) => { k.rod('varnish', [[0, 0.92, 0], [0, 0.99, 0], [0.014, 1.035, 0], [0.05, 1.055, 0], [0.085, 1.03, 0], [0.092, 0.98, 0]], 0.011, { sh: 1.5, n: 8 }); k.rod('gray', [[0, 0.2, 0], [0, 0.93, 0]], 0.0055, { sh: 1.2, n: 6 }); k.hull('cloth', (u, v) => { const t = u * TAU; const w = (0.012 + 0.034 * Math.sin(Math.min(1, v * 1.25) * PI * 0.78 + 0.35)) * (1 + 0.24 * Math.sin(t * 4 + v * 7)); return [Math.cos(t) * w, 0.1 + v * 0.74, Math.sin(t) * w]; }, 20, 12, { round: true, sh: (u, v) => 0.8 + 0.5 * Math.sin(u * TAU * 4 + v * 7) }); k.strap('linen', Array.from({ length: 13 }, (_, i) => { const t = i / 12 * TAU; return [Math.cos(t) * 0.046, 0.5, Math.sin(t) * 0.046]; }), 0.022, 0.003, { up: [0, 1, 0], sh: 1 }); k.rod('gray', [[0, 0.0, 0], [0, 0.11, 0]], 0.004, { sh: 1.4, n: 5 }); };
+export const brolly = (G, { act = 3, seed = 1, side = 1, ...o } = {}) => bay(G, { act, seed, kinds: [['bags', 'bags'], ['wattle', 'planks'], ['planks', 'wattle']], lamps: [[-side, 2.4, { i: 1.9 }]], deco: ({ m, D, S }) => {
+  const F = { m, P: D.on(side, 1.5, { y: 0, out: 0.1 }) }; piece(F, 'tr umbrella', umbrella, { a: 0.05, b: 0.86, c: -0.1, rx: 0.62, rz: 0.12, k: 1.05, sh: 1.1 }); piece(F, null, (k) => { k.at(0.1, 1.42, 0.44, 0.15, 0.12, 0.1).sheet('paper', (u, v) => [(u - 0.5) * 0.12, (v - 0.5) * 0.13, 0], 2, 2, { sh: 1 }); k.rod('rope', [[0.1, 1.48, 0.44], [0.07, 1.58, 0.45], [0.05, 1.63, 0.44]], 0.0025, { sh: 1, n: 3 }); }); const p = F.P(0.05, 1.3, 0.4); S.umb = { x: p[0], y: p[1], z: p[2] };
+}, ...o });
 export function signals(G, { act = 2, seed = 1, side = 1, ...o } = {}) {
   const hole = { side, s0: 3.0, s1: 4.8, h: 1.78, deep: 1.15, k: 0.4 }; return bay(G, { act, seed, path: [[0, 0], [0, -6.2], [side * -2.4, -6.2], [side * -2.4, -8.8]], holes: [hole], kinds: [['bags', 'bags'], ['wattle', 'planks'], ['planks', 'wattle']], lamps: [[-side, 5.2, { i: 1.7 }]], deco: (K) => {
-    const { m, D, L } = K; const C = cubby(m, D, hole, { seed, seat: false }); K.S.C = C; piece(C.F, 'tr crate big', crate(0.74, 0.72, 0.46), { a: 0, c: -0.82 }); phone(C.F, { a: -0.1, b: 0.73, c: -0.98 }); candle(C.F, { a: 0.28, b: 0.73, c: -0.78, h: 0.06 }); const c = C.P(0.28, 0.83, -0.78); L.push({ x: c[0], y: c[1], z: c[2], i: 1.3, k: 1.3 }); K.S.phone = { x: C.P(-0.1, 0, -0.8)[0], z: C.P(-0.1, 0, -0.8)[2] }; put.board(K, side, 2.3, ['DON’T SHOUT.', 'IT CAN HEAR YOU.'], { w: 0.62, h: 0.26, y: 1.62 });
+    const { m, D, L } = K; const C = cubby(m, D, hole, { seed, seat: false }); K.S.C = C; piece(C.F, 'tr crate big', crate(0.74, 0.72, 0.46), { a: 0, c: -0.82 }); phone(C.F, { a: -0.1, b: 0.73, c: -0.98 }); candle(C.F, { a: 0.28, b: 0.73, c: -0.78, h: 0.06 }); const c = C.P(0.28, 0.83, -0.78); L.push({ x: c[0], y: c[1], z: c[2], i: 1.3, k: 1.3 }); K.S.phone = { x: C.P(-0.1, 0, -0.8)[0], z: C.P(-0.1, 0, -0.8)[2] };
     // The wire goes in there too.
     tubeOf(m, 'linen', C.P, [[-0.86, 0.92, 0.04], [-0.8, 1.02, -0.5], [-0.5, 0.95, -0.9], [-0.22, 0.84, -1.02]], 0.0085, { sh: 1, n: 4 });
-    const s = 1.5; const F = { m, P: D.on(-side, s, { y: 0, out: 0.1 }) }; piece(F, 'tr umbrella', umbrella, { a: 0.05, b: 0.86, c: -0.1, rx: 0.62, rz: 0.12, k: 1.05, sh: 1.1 }); piece(F, null, (k) => { const mat = sign(['LOST', 'PROPERTY'], { w: 128, h: 128, size: 40, worn: 0.3, paper: 215 }); const q = k.at(0.1, 1.42, 0.44, 0.15, 0.12, 0.1); q.sheet('paper', (u, v) => [(u - 0.5) * 0.12, (v - 0.5) * 0.13, 0], 2, 2, { sh: 1 }); q.face(mat, [[-0.055, -0.06, 0.002], [0.055, -0.06, 0.002], [0.055, 0.06, 0.002], [-0.055, 0.06, 0.002]], [0, 0, 1], 1, [[0, 0], [1, 0], [1, 1], [0, 1]]); k.rod('rope', [[0.1, 1.48, 0.44], [0.07, 1.58, 0.45], [0.05, 1.63, 0.44]], 0.0025, { sh: 1, n: 3 }); }); const p = F.P(0.05, 1.3, 0.4); K.S.umb = { x: p[0], y: p[1], z: p[2] };
   }, ...o });
 }
 
@@ -73,10 +75,10 @@ export function signals(G, { act = 2, seed = 1, side = 1, ...o } = {}) {
 // Her own bed's never been in there, but it's got her blanket on it, and somebody's put her slippers next to each other in front of it. S.bed: where the pillow is.
 export function bunk(G, { act = 2, seed = 1, side = 1, ...o } = {}) {
   const hole = { side, s0: 2.6, s1: 4.7, h: 1.5, deep: 1.05, k: 0.4 }; return bay(G, { act, seed, path: [[0, 0], [0, -6.4], [-side * 2.4, -6.4], [-side * 2.4, -8.9]], holes: [hole], kinds: [['wattle', 'planks'], ['planks', 'wattle'], ['planks', 'planks']], lamps: [[-side, 3.6, { i: 1.9 }]], deco: (K) => {
-    const { m, D, L } = K; const C = cubby(m, D, hole, { seed, seat: false }); const n = 14; const rise = (u, v) => 0.09 * Math.exp(-(((u - 0.52) / 0.2) ** 2)) * Math.sin(v * PI); piece(C.F, null, (k) => {
+    const { m, D, L } = K; const C = cubby(m, D, hole, { seed, seat: false }); const n = 14; piece(C.F, null, (k) => {
       for (const c of [-0.24, -0.98]) k.rod('wood', [[-1.0, 0.36, c], [1.0, 0.36, c]], 0.032, { sh: 1, n: 7 }); for (const a of [-0.93, 0.93]) for (const c of [-0.24, -0.98]) k.rod('wood', [[a, -0.02, c], [a, 0.42, c]], 0.034, { sh: 0.95, n: 7 }); k.block('linen', 0, 0.44, -0.61, 1.88, 0.12, 0.74, { sh: 0.75, r: 0.04 }); k.block('linen', -0.7, 0.545, -0.6, 0.4, 0.1, 0.56, { sh: 1.05, r: 0.045 });
-      // The blanket's been thrown back at the top, and whoever was in there has left a shape.
-      k.sheet('cloth', (u, v) => { const c = mix(-0.99, -0.13, v); const over = ease((v - 0.86) / 0.14); return [mix(-0.42, 0.95, u) + 0.12 * v * (1 - u), 0.51 + rise(u, v) + 0.012 * Math.sin(u * 23 + v * 9) - over * 0.22 * (0.8 + 0.2 * Math.sin(u * 14)), c + 0.05 * over]; }, n, 10, { sh: (u, v) => (Math.floor(u * 7) % 2 ? 1.5 : 0.95) * (1 - 0.3 * v) }); });
+      // The blanket's been thrown back at the top.
+      k.sheet('cloth', (u, v) => { const c = mix(-0.99, -0.13, v); const over = ease((v - 0.86) / 0.14); return [mix(-0.42, 0.95, u) + 0.12 * v * (1 - u), 0.51 + 0.012 * Math.sin(u * 23 + v * 9) - over * 0.22 * (0.8 + 0.2 * Math.sin(u * 14)), c + 0.05 * over]; }, n, 10, { sh: (u, v) => (Math.floor(u * 7) % 2 ? 1.5 : 0.95) * (1 - 0.3 * v) }); });
     for (const e of [-1, 1]) piece(C.F, 'tr slipper', (k) => { k.block('linen', 0, 0.012, 0, 0.085, 0.022, 0.23, { sh: 0.95, r: 0.02 }); k.sheet('cloth', (u, v) => { const a = u * PI; return [Math.cos(a) * 0.044, 0.022 + Math.sin(a) * (0.05 - 0.018 * v), -0.012 - 0.1 * v]; }, 8, 3, { sh: 1.3 }); }, { a: 0.18 + e * 0.055, c: 0.03, ry: e * 0.04 }); candle(C.F, { a: 0.72, b: 0.92, c: -0.96, h: 0.05 }); piece(C.F, null, (k) => k.box('plank', 0.72, 0.905, -0.97, 0.26, 0.02, 0.14, { sh: 1 })); const c = C.P(0.72, 1.02, -0.9); L.push({ x: c[0], y: c[1], z: c[2], i: 1.1, k: 1.3 }); const p = C.P(-0.6, 0, -0.1); K.S.bed = { x: p[0], z: p[2] };
   }, ...o });
 }
@@ -84,16 +86,14 @@ export function bunk(G, { act = 2, seed = 1, side = 1, ...o } = {}) {
 // ───────────────────────── the same corner ─────────────────────────
 // n: how many times she's been here. It's dug the same way each time, with the same board in the same place, and the rest of it has gone on without her.
 export function corner(G, { act = 1, seed = 1, n = 0, ...o } = {}) {
-  return bay(G, { act, seed, bend: 'bay', deco: (K) => { const at = K.D.S[1]; put.board(K, 1, 1.7, ['LAST BEND'], { rz: [0, -0.04, 0.2, 0.5][n] }); put.shelf(K, -1, at - 0.75, [[mug, jar, mug], [mug, tin], [tin], []][n]); if (n === 0) put.cloth(K, 1, at + 1.4, 4); if (n === 1) put.letters(K, 1, at + 1.4, 3); if (n === 2) { put.bandage(K, 1, at + 1.3); put.spill(K, -1, K.D.total - 1.5, 3); } if (n === 3) { put.spill(K, 1, at + 1.4, 6); put.ladder(K, -1, K.D.total - 1.5); } }, ...o });
+  return bay(G, { act, seed, bend: 'bay', deco: (K) => { const at = K.D.S[1]; put.board(K, 1, 1.7, ['LAST BEND'], { rz: [0, -0.04, 0.2, 0.5][n] }); put.shelf(K, -1, at - 0.75, [[mug, jar, mug], [mug, tin], [tin], []][n]); if (n === 1) put.letters(K, 1, at + 1.4, 3); if (n === 2) { put.bandage(K, 1, at + 1.3); put.spill(K, -1, K.D.total - 1.5, 3); } if (n === 3) { put.spill(K, 1, at + 1.4, 6); put.ladder(K, -1, K.D.total - 1.5); } }, ...o });
 }
 
-// ───────────────────────── somebody's coming the other way ─────────────────────────
-// There's a place to step into in the middle of it. The two who carry the stretcher, and what's between them.
-export function lane(G, { act = 3, seed = 1, side = 1, ...o } = {}) {
-  const hole = { side, s0: 4.4, s1: 6.0, h: 1.75, deep: 0.95, k: 0.45 }; let KK = null; const S = bay(G, { act, seed, path: [[0, 0], [0, -9.4], [-side * 2.5, -9.4], [-side * 2.5, -12]], holes: [hole], lamps: [[-side, 5.3, { i: 2 }]], deco: (K) => { KK = K; K.S.C = cubby(K.m, K.D, hole, { seed, seat: false }); put.bandage(K, side, 7.4); put.board(K, -side, 2.2, ['MAKE WAY'], { w: 0.6 }); }, ...o });
-  const it = loose({ G, S }, (F) => { piece(F, 'tr stretcher', stretcher, {}); const mat = sign(['KHAN'], { w: 128, h: 64, size: 50, worn: 0.2, paper: 215 }); piece(F, null, (k) => { k.rod('rope', [[-0.27, 0.0, 0.55], [-0.3, -0.05, 0.55]], 0.003, { sh: 1, n: 3 }); const q = k.at(-0.305, -0.1, 0.55, -PI / 2); q.sheet('paper', (u, v) => [(u - 0.5) * 0.16, (v - 0.5) * 0.09, 0], 2, 2, { sh: 1 }); for (const e of [-1, 1]) q.face(mat, [[-0.075 * e, -0.04, 0.002 * e], [0.075 * e, -0.04, 0.002 * e], [0.075 * e, 0.04, 0.002 * e], [-0.075 * e, 0.04, 0.002 * e]], [0, 0, e], 1, [[0, 0], [1, 0], [1, 1], [0, 1]]); }); }, { amb: 0.6 });
-  const two = [0, 1].map(() => { const p = { x: 0, y: 0, z: 0, it: person(G, { on: false }) }; S.people.push(p); return p; }); S.carry = { s: 11.9, on: false, t: 0 }; const D = S.D;
-  S.show = () => { const c = S.carry; it.on = c.on; const q = (s) => D.pos(Math.max(0, Math.min(D.total, s))); const [a, b] = [q(c.s - 1.3), q(c.s + 1.3)]; const mid = [(a[0] + b[0]) / 2, 0.82 + 0.01 * Math.sin(c.s * 4), (a[2] + b[2]) / 2]; it.m = mat4.at(...mid, Math.atan2(a[0] - b[0], a[2] - b[2])); [a, b].forEach((p, i) => { two[i].x = p[0]; two[i].z = p[2]; two[i].it.on = c.on; }); }; S.fresh = () => { S.carry = { s: 11.9, on: false, t: 0, gone: false }; S.show(); }; S.show(); return S;
+// ───────────────────────── a stretcher ─────────────────────────
+// It's empty, and it's lying across the way, so she has to walk over it. After the second thing that happens it's there again.
+export function lane(G, { act = 3, seed = 1, side = 1, deco = null, ...o } = {}) {
+  const at1 = 5; const S = bay(G, { act, seed, path: [[0, 0], [0, -8], [-side * 2.5, -8], [-side * 2.5, -10.6]], lamps: [[-side, at1 - 1.4, { i: 2 }]], deco: (K) => { piece({ m: K.m, P: K.D.floor(at1) }, 'tr stretcher', stretcher, { b: 0.2, ry: 0.42 * side }); put.bandage(K, side, 7); deco?.(K); }, ...o });
+  S.ground = (x, z) => 0.13 * ease((1 - Math.abs(-z - at1)) / 0.35) * (x * side > -1 ? 1 : 0); return S;
 }
 
 // ───────────────────────── where it doesn't go on ─────────────────────────
@@ -128,7 +128,7 @@ export function officer(G, { seed = 1 } = {}) {
   // The last bit of trench, and the doorway.
   const D = dig([[0, 0], [0, z1]], {}); D.sky = (x, y, z) => (z > z1 + 0.03 ? 0.6 + 0.4 * Math.min(1, y / H) : 0.05 + 0.3 * ease(1 + (z - z1) / 1.8)); D.clear = () => 1; D.y0 = 0; const T = { ...K, D }; for (const side of [-1, 1]) { earth(m, D, side, [0, -z1], [1.4, H], { seed }); D.wall(m, 'tr-bag', side, [0, -z1], [0, 1.4], {}); brim(m, D, side, [0, -z1], { seed, up: 0.3 }); } bottom(m, D, { seed, wet: 0.8 }); duck(m, D, [0, -z1 - 0.1], { seed }); wire(m, D, 0, -z1 - 0.1, { seed });
   D.cap(m, 'tr-clay', [1.86, H], { sh: 0.8 }); for (const e of [-1, 1]) skin(m, 'tr-clay', id, (u, v) => [e * mix(w + 0.05, HW + LEAN * 1.9 * v + 0.03, u), 1.9 * v, z1 + 0.02], 2, 5, { turn: e > 0 ? false : true, sh: 0.7 }); skin(m, 'tr-clay', id, (u, v) => [mix(-1.6, 1.6, u), H + 0.05 + 0.35 * Math.sin(v * PI) + 0.1 * (noise(u * 4, v * 3, 2) - 0.5), z1 - 1.6 * v], 8, 5, { sh: 0.9 });
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) bag(F, -0.72 + i * 0.48 + j * 0.2, 1.98 + j * 0.15, z1 + 0.02, 0.1 * (i - 1), { seed: i + j, sh: 0.8 }); piece(F, null, (k) => { for (const e of [-1, 1]) k.box('wood', e * (w + 0.03), 0.95, z1, 0.12, 1.9, 0.14, { sh: 1 }); k.box('wood', 0, 1.92, z1, 2 * w + 0.32, 0.13, 0.16, { sh: 1.05 }); }); board(F, ['THE OFFICER'], { b: 1.92, c: z1 + 0.08, w: 0.7, h: 0.11 });
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) bag(F, -0.72 + i * 0.48 + j * 0.2, 1.98 + j * 0.15, z1 + 0.02, 0.1 * (i - 1), { seed: i + j, sh: 0.8 }); piece(F, null, (k) => { for (const e of [-1, 1]) k.box('wood', e * (w + 0.03), 0.95, z1, 0.12, 1.9, 0.14, { sh: 1 }); k.box('wood', 0, 1.92, z1, 2 * w + 0.32, 0.13, 0.16, { sh: 1.05 }); });
   // Going down: boards on both sides and on the roof, and there's a frame for each two steps.
   const roof = (z) => (z > z1 ? 1.9 : mix(1.86, -down + tall, Math.min(1, (z1 - z) / (z1 - z2)))); const low = (z) => (z > z2 ? S.ground(0, z) : -down); for (const e of [-1, 1]) for (let j = 0; j < 9; j++) skin(m, 'plank', id, (u, v) => { const z = mix(z1, z2, u); const a = mix(low(z) - 0.1, roof(z), (j + v * 0.96) / 9); return [e * w, a, z]; }, 7, 1, { turn: e > 0, sh: (u) => 0.55 + 0.4 * dice(j, 2, seed), uv: (u, v) => [u * 3, j * 0.21 + v * 0.2] }); skin(m, 'plank', id, (u, v) => { const z = mix(z1, z2, u); return [mix(-w, w, v), roof(z), z]; }, 8, 4, { sh: 0.5, turn: true }); piece(F, null, (k) => { for (let i = 0; i < n; i++) { const [y, z] = [-(i + 1) * rise, z1 - i * run]; k.box('plank', 0, y - 0.02, z - run / 2, 2 * w, 0.04, run + 0.02, { sh: 1.1 }); k.box('plank', 0, y + rise / 2 - 0.02, z - 0.01, 2 * w, rise, 0.02, { sh: 0.6 }); if (i % 3 === 1) { const c = z - run / 2; for (const e of [-1, 1]) k.box('wood', e * (w - 0.04), (roof(c) + y) / 2, c, 0.08, roof(c) - y, 0.1, { sh: 1 }); k.box('wood', 0, roof(c) - 0.05, c, 2 * w, 0.1, 0.1, { sh: 1 }); } } });
   // The room.
@@ -160,7 +160,7 @@ export function letterIn(G, k) { const m = make(); const mat = envelope(k); cons
 function chart(seed) { const name = `tr-chart ${seed}`; const T = textures(name); if (T.own) return name; const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#aaa'; g.lineWidth = 1; for (let x = 0; x < 512; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); } for (let y = 0; y < 256; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); } const loop = (a, b, step, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 140; i++) { const t = i / 140 * TAU; const k = Math.floor(i / step) % 2 ? 7 : -7; const [q, p] = [Math.cos(t), Math.sin(t)]; const x = 256 + Math.sign(q) * Math.abs(q) ** 0.7 * (a + (step < 90 ? k : 0)); const y = 128 + Math.sign(p) * Math.abs(p) ** 0.8 * (b + (step < 90 ? k : 0)); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }; loop(212, 100, 2, 4, '#333'); loop(170, 74, 3, 3, '#555'); loop(126, 46, 2, 4, '#333'); for (let i = 0; i < 9; i++) { const t = i / 9 * TAU + 0.3; g.strokeStyle = '#555'; g.beginPath(); g.moveTo(256 + Math.cos(t) * 126, 128 + Math.sin(t) * 46); g.lineTo(256 + Math.cos(t + 0.1) * 206, 128 + Math.sin(t + 0.1) * 96); g.stroke(); } g.strokeStyle = '#111'; g.lineWidth = 6; g.beginPath(); g.moveTo(240, 128 - 46); g.lineTo(236, 28); g.stroke(); g.fillStyle = '#111'; g.font = 'bold 20px Impact, sans-serif'; g.fillText('START', 178, 22); g.fillText('FINISH', 246, 22); delete T.data; Object.assign(T, { canvas: cv, once: true, mode: 0, gain: 1, bump: 0, own: true, skin: [0, 0.03, 0.7] }); return name; }
 
 // ───────────────────────── being carried ─────────────────────────
-// She's on her back, and the boards go past the wrong way around: she's going back. o.names: what's on them, in the order that they come.
-export function ride(G, { seed = 9, names = ['LAST BEND', 'SUNDAY LANE', 'COLD FEET', 'HOME STRAIGHT'] } = {}) {
-  const path = [[0, 0]]; const r = dicer(seed); let [x, z] = [0, 0]; for (let i = 0; i < 7; i++) { z -= 5 + r() * 1.5; path.push([x, z]); x += (i % 2 ? -1 : 1) * (1.0 + r() * 0.7); z -= 1.6; path.push([x, z]); } const K = open(G, { act: 3, seed, path, amb: 1.1 }); const { m, D, S } = K; const kinds = [['wattle', 'planks'], ['mud', 'mud'], ['planks', 'mud'], ['iron', 'mud']]; lining(K, { boards: null, kinds: D.len.map((_, i) => kinds[i % 4]) }); wire(m, D, 0, D.total, { seed, side: 1 }); names.forEach((n, i) => put.board(K, i % 2 ? -1 : 1, D.total * (0.16 + 0.22 * i), [n], { y: 1.75 })); for (let i = 0; i < 5; i++) put.lamp(K, i % 2 ? 1 : -1, D.total * (0.08 + 0.2 * i), {}); S.D = D; S.ports.out = D.port(); return close(K);
+// She's on her back, and she's going back. S.bier: the stretcher that she's on.
+export function ride(G, { seed = 9 } = {}) {
+  const path = [[0, 0]]; const r = dicer(seed); let [x, z] = [0, 0]; for (let i = 0; i < 7; i++) { z -= 5 + r() * 1.5; path.push([x, z]); x += (i % 2 ? -1 : 1) * (1.0 + r() * 0.7); z -= 1.6; path.push([x, z]); } const K = open(G, { act: 3, seed, path, amb: 1.1 }); const { m, D, S } = K; const kinds = [['wattle', 'planks'], ['mud', 'mud'], ['planks', 'mud'], ['iron', 'mud']]; lining(K, { boards: null, kinds: D.len.map((_, i) => kinds[i % 4]) }); wire(m, D, 0, D.total, { seed, side: 1 }); put.board(K, 1, D.total * 0.3, ['LAST BEND'], { y: 1.75 }); for (let i = 0; i < 5; i++) put.lamp(K, i % 2 ? 1 : -1, D.total * (0.08 + 0.2 * i), {}); S.D = D; S.ports.out = D.port(); S.bier = loose(K, (F) => piece(F, 'tr stretcher', stretcher, {}), { amb: 0.6 }); return close(K);
 }

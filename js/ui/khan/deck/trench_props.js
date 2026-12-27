@@ -4,7 +4,7 @@
 //   board(F, text, o)   a notice board. hand: -1 or 1, there's a hand painted on it that points that way       cloth(F, n)   a number cloth, over the sandbags
 //   lamp(F)   lantern   wire(m, D, s0, s1)   the telephone wire, on the left wall and always at the same height       horn   gongOn · shellCase   phone   stall   cubby   …
 import { textures } from '../places.js';
-import { kit, piece, at, tubeOf, noise, dice, dicer, bag, mix, st, HW, LEAN, H, fine, wideAt } from './trench_kit.js';
+import { piece, at, tubeOf, noise, dicer, bag, mix, LEAN, fine } from './trench_kit.js';
 import { skin } from '../shape.js';
 
 const PI = Math.PI; const TAU = PI * 2;

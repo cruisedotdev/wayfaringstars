@@ -89,5 +89,6 @@ The night has no army. Everything in it is real, and it comes from at least four
 - **The slide.** The things that hold the walls up are what changes: running rails, then hurdles with the birch still in them, then hurdles, sandbags, iron, and in the end mud with nothing in it. No bay announces it.
 - **Two rules that are each other's opposite.** Under the guns she goes down, and in the gas she comes up. For a flare she stands still, and when the guns stop she'd better not.
 - **The wire** is on the left wall all the way to the officer. It's the one thing that's never wrong. Boards can be.
-- **Something ordinary:** a kettle in one of the first shelters, on a fire of old signboards. It's there again each time, and it's always just about to boil.
+- **Something ordinary:** a kettle in one of the first shelters, on a fire of old boards, and it's just about to boil. There's another one near the end.
 - **The silence** is the worst part and it gets the most time.
+- **Nobody's ever there.** Everything that somebody would be doing is done already: the fire's lit, the stretcher's been put down, the next message is on the desk.
