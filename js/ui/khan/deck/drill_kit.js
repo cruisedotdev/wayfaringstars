@@ -1,10 +1,9 @@
-// What the fire drill is made of (Agnes Khan's horror; docs/khan/HORROR18.md): the signs, the doors with a bar across them, the bells, the plans and the rules on the walls, and the paint on the ground where everybody has to stand.
+// What the fire drill is made of (Agnes Khan's horror; docs/khan/HORROR18.md): the signs, the doors with a bar across them, the bells, and the paint on the ground where everybody has to stand.
 //
-//   signs(G)                 → sign({ x, y, z, ry, man, to, how, drop, back }) → { items, lamps, set(man, to), at }     man: 0 to 7 (MEN), and 5's only the door. to: 'l' | 'r' | 'on' | 'down' | 'up' | 'none'
-//                              how: 'stem' and 'chain' hang from a ceiling that's `drop` meters over the middle of it, 'wall' is flat on one, and 'flag' sticks out of one (side: which side the wall's on)
+//   signs(G)                 → sign({ x, y, z, ry, man, to, how, drop, back, big }) → { items, lamps, show(on) }     man: 0 to 3 (MEN), and 3's only the door. to: 'l' | 'r' (that's where he's going), or nothing
+//                              how: 'stem' hangs from a ceiling that's `drop` meters over the middle of it, and 'wall' is flat on one
 //   pair(G, port, at)        two steel doors with a bar on each. They're one item, for maze.js
-//   gong(m, P)               a bell on a wall            plan(m, P, k)            where she is, and the way out. dot(G, S, P, spots) is where she is on it, and go(i) moves it
-//   rules(m, P, k)           what to do if there's a fire          board(m, P)     how many of them are still inside, and count(n) says it on every one of them
+//   gong(m, P)               a bell on a wall            plan(m, P), rules(m, P)            there's one of each, and they're for finding
 //   spare(G, L, o)           the lamps that come on when the others are out     lock(G, o)     the light over a door that says whether it'll open
 //   feet(m, P, num)          a place to stand. under(x, z) is a P that's lying on the floor          cardboard(G)          a door that somebody's painted for the fair
 //   plane(m, mat, P, u, v, n, o)     a floor that's cut up for the light, with its picture put wherever uv says
@@ -14,7 +13,7 @@ import { level } from '../light.js';
 import { make, bake, once, EVEN, SKIN } from '../stands.js';
 import { at as spot } from '../models.js';
 import { block, turned, tubeOf } from '../shape.js';
-import { fireDoor, chain, closer } from '../gear.js';
+import { fireDoor } from '../gear.js';
 import { join } from '../maze.js';
 
 export const GREEN = [0.16, 1, 0.4]; export const RED = [1, 0.16, 0.1]; const TAU = Math.PI * 2; const PI = Math.PI; const fr = (x) => x - Math.floor(x);
@@ -33,54 +32,45 @@ const put = (m, mat, P, a, b, c, w, hh, sh = 1) => m.quad(mat, P(a - w / 2, b - 
 const RUN = { head: [0.385, 0.165], neck: [0.29, 0.325], hips: [0.255, 0.5], arms: [[[0.425, 0.42], [0.58, 0.43]], [[0.135, 0.31], [0.055, 0.43]]], legs: [[[0.385, 0.66], [0.455, 0.84], [0.525, 0.845]], [[0.215, 0.69], [-0.02, 0.7], [-0.07, 0.665]]] };
 const MEN = [
   RUN,
-  { head: [0.32, 0.175], neck: [0.305, 0.325], hips: [0.295, 0.56], arms: [[[0.38, 0.44], [0.45, 0.53]], [[0.225, 0.44], [0.185, 0.56]]], legs: [[[0.375, 0.7], [0.405, 0.875], [0.465, 0.88]], [[0.25, 0.71], [0.155, 0.865], [0.205, 0.89]]] },
-  { head: [0.305, 0.175], neck: [0.3, 0.325], hips: [0.3, 0.57], arms: [[[0.315, 0.46], [0.335, 0.59]]], legs: [[[0.305, 0.73], [0.3, 0.885], [0.375, 0.885]]] },
-  { head: [0.3, 0.175], neck: [0.3, 0.335], hips: [0.3, 0.58], wide: 0.062, arms: [[[0.17, 0.46], [0.165, 0.6]], [[0.43, 0.46], [0.435, 0.6]]], legs: [[[0.245, 0.74], [0.24, 0.9]], [[0.355, 0.74], [0.36, 0.9]]] },
-  { head: [0.2, 0.49], neck: [0.15, 0.61], hips: [0.115, 0.845], arms: [[[0.25, 0.71], [0.36, 0.69]]], legs: [[[0.35, 0.67], [0.42, 0.885], [0.49, 0.885]]] },
-  null,
   // His legs are too far apart. It was one of the first ones that they drew, and nobody took it.
   { ...RUN, head: [0.36, 0.215], neck: [0.285, 0.37], hips: [0.25, 0.56], arms: [[[0.42, 0.45], [0.6, 0.4]], [[0.13, 0.36], [0.02, 0.45]]], legs: [[[0.46, 0.64], [0.74, 0.815], [0.82, 0.78]], [[0.05, 0.665], [-0.26, 0.8], [-0.33, 0.745]]] },
   // He's turned around, and he's coming out of it.
   { back: true, head: [0.165, 0.165], neck: [0.26, 0.325], hips: [0.295, 0.5], arms: [[[0.125, 0.42], [-0.03, 0.43]], [[0.415, 0.31], [0.495, 0.43]]], legs: [[[0.165, 0.66], [0.095, 0.84], [0.025, 0.845]], [[0.335, 0.69], [0.57, 0.7], [0.62, 0.665]]] },
+  // He's gone.
+  null,
 ];
 const DOOR = [0, 0.07, 0.6, 0.86]; // x, y, how wide and how high it is
 function him(g, k, H, x0, flip) {
   if (!MEN[k]) return; const M = MEN[k]; const X = (p) => [x0 + (flip ? DOOR[2] - p[0] : p[0]) * H, p[1] * H]; g.lineCap = g.lineJoin = 'round'; const line = (pts, w) => { g.lineWidth = w * H; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...X(p)) : g.moveTo(...X(p)))); g.stroke(); };
-  g.beginPath(); g.arc(...X(M.head), 0.08 * H, 0, TAU); g.fill(); if (M.wide) { line([[M.neck[0] - M.wide, M.neck[1] + 0.02], [M.hips[0] - M.wide * 0.6, M.hips[1]], [M.hips[0] + M.wide * 0.6, M.hips[1]], [M.neck[0] + M.wide, M.neck[1] + 0.02], [M.neck[0] - M.wide, M.neck[1] + 0.02]], 0.11); line([M.neck, M.hips], 0.12); } else line([M.neck, M.hips], 0.15);
+  g.beginPath(); g.arc(...X(M.head), 0.08 * H, 0, TAU); g.fill(); line([M.neck, M.hips], 0.15);
   for (const a of M.arms) line([M.neck, ...a], 0.074); for (const l of M.legs) line([M.hips, ...l], 0.092);
 }
-// Two layers: the panel's green all over, and what's white lies on top of it. The door's white, and he's what's been left out of it. A sign with an arrow's the other way around, white with a green arrow, and it's
-// got the door on a green field at one end. They're brightest in the middle, where the lamp's behind them.
+// Two layers: the panel's green all over, and what's white lies on top of it. The door's white, and he's what's been left out of it. If he's going to one side then the door's at that end of the sign, and he's running at it.
+// They're brightest in the middle, where the lamp's behind them.
 export const SIGN = [0.42, 0.21]; const [CWD, CHT] = [512, 256]; const ASP = 2;
 const fall = (g, k) => { const q = g.createRadialGradient(ASP * CHT / 2, CHT / 2, CHT * 0.2, ASP * CHT / 2, CHT / 2, CHT * 1.12); q.addColorStop(0, `rgba(0,0,0,0)`); q.addColorStop(1, `rgba(0,0,0,${k})`); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0, 0, CWD, CHT); };
 const behind = () => pic('dk-lit', CWD, CHT, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, CWD, CHT); fall(g, 0.5); }, { mode: 1, gain: 0.5 });
 function over(k, to) {
   return pic(`dk-white-${k}-${to}`, CWD, CHT, (g) => {
-    const H = CHT; const flip = to === 'l'; const arrow = { l: PI, r: 0, on: null, none: null, down: PI / 2, up: -PI / 2 }[to]; const own = arrow != null; const dx = !own ? 0.7 : flip ? 1.14 : 0.26; const ax = flip ? 0.44 : 1.56; g.fillStyle = g.strokeStyle = '#fff';
-    const point = () => { const s = H * 0.9; g.save(); g.translate(ax * H, 0.5 * H); g.rotate(arrow); g.beginPath(); for (const [i, [x, y]] of [[-0.36, -0.085], [0.0, -0.085], [-0.13, -0.27], [0.08, -0.27], [0.37, 0], [0.08, 0.27], [-0.13, 0.27], [0.0, 0.085], [-0.36, 0.085]].entries()) g[i ? 'lineTo' : 'moveTo'](x * s, y * s); g.closePath(); g.fill(); g.restore(); };
-    if (own) { g.fillRect(0, 0, CWD, CHT); g.globalCompositeOperation = 'destination-out'; point(); if (!MEN[k]) { g.lineWidth = 0.055 * H; g.lineCap = 'butt'; g.beginPath(); const [a, b] = [(dx - 0.03) * H, (dx + DOOR[2] + 0.03) * H]; g.moveTo(a, 0.95 * H); g.lineTo(a, 0.05 * H); g.lineTo(b, 0.05 * H); g.lineTo(b, 0.95 * H); g.stroke(); } } else { g.fillRect(dx * H, DOOR[1] * H, DOOR[2] * H, DOOR[3] * H); g.globalCompositeOperation = 'destination-out'; } him(g, k, H, dx * H, flip); fall(g, 0.28);
+    const H = CHT; const dx = { l: 0.2, r: 1.2 }[to] ?? 0.7; g.fillStyle = g.strokeStyle = '#fff'; g.fillRect(dx * H, DOOR[1] * H, DOOR[2] * H, DOOR[3] * H); g.globalCompositeOperation = 'destination-out'; him(g, k, H, dx * H, to === 'l'); fall(g, 0.28);
   }, { mode: 1, gain: 0.98 });
 }
 // A steel box with a panel sunk into the front of it, and its cord to try it out with. How it's held up depends on where it is.
 export function signs(G) {
-  const fine = level() > 1; const [w, hh] = SIGN; const Z = { wall: 0.056, flag: 0.036, stem: 0.036, chain: 0.036 };
-  const box = (how, drop, side) => once(G, `dk-box-${how}-${drop}-${side}-${fine}`, () => {
+  const fine = level() > 1; const [w, hh] = SIGN; const Z = { wall: 0.056, stem: 0.036 };
+  const box = (how, drop) => once(G, `dk-box-${how}-${drop}-${fine}`, () => {
     const m = make(); const I = spot(0, 0, 0); const flat = how === 'wall'; const d = flat ? 0.052 : 0.066; const c = flat ? 0.026 : 0; block(m, 'enamel', I, w + 0.036, hh + 0.036, d, { c, r: 0.008, sh: 0.62, skip: flat ? 'n' : '' });
     for (const e of flat ? [1] : [-1, 1]) { const q = c + e * (d / 2 + 0.003); for (const s of [-1, 1]) { block(m, 'enamel', I, w + 0.036, 0.016, 0.012, { b: s * (hh / 2 + 0.01), c: q, r: 0.003, sh: 0.8 }); block(m, 'enamel', I, 0.016, hh + 0.006, 0.012, { a: s * (w / 2 + 0.01), c: q, r: 0.003, sh: 0.8 }); } if (fine) for (const s of [-1, 1]) turned(m, 'iron', spot(s * (w / 2 + 0.01), hh / 2 + 0.01, q + e * 0.006, e < 0 ? PI : 0), [[0, 0.0045], [0.002, 0.004]], { axis: 'z', seg: 6, sh: 3, caps: '1' }); }
     if (fine) { tubeOf(m, 'cloth', I, [[w * 0.34, -hh / 2 - 0.018, c], [w * 0.34, -hh / 2 - 0.085, c]], 0.0016, { sh: 1.5, n: 4 }); turned(m, 'white', spot(w * 0.34, -hh / 2 - 0.098, c), [[0, 0.003], [0.004, 0.0065], [0.012, 0.005], [0.015, 0.001]], { seg: 7, sh: 0.9 }); }
     if (how === 'stem') for (const s of [-1, 1]) { tubeOf(m, 'enamel', I, [[s * w * 0.3, hh / 2 + 0.014, 0], [s * w * 0.3, drop, 0]], 0.0085, { sh: 0.8, n: fine ? 8 : 5 }); turned(m, 'enamel', spot(s * w * 0.3, drop, 0), [[-0.03, 0.01], [-0.026, 0.026], [-0.001, 0.034]], { sh: 0.75, seg: fine ? 12 : 7 }); turned(m, 'enamel', spot(s * w * 0.3, hh / 2 + 0.018, 0), [[0, 0.02], [0.008, 0.018], [0.012, 0.009]], { sh: 0.75, seg: fine ? 10 : 6 }); }
-    if (how === 'chain') for (const s of [-1, 1]) { const l = drop - hh / 2 - 0.045; if (fine) chain(m, spot(s * w * 0.4, drop - 0.02, 0), l); else tubeOf(m, 'iron', I, [[s * w * 0.4, hh / 2 + 0.03, 0], [s * w * 0.4, drop, 0]], 0.004, { sh: 2, n: 4 }); tubeOf(m, 'iron', I, [[s * w * 0.4, hh / 2 + 0.014, 0], [s * w * 0.4, hh / 2 + 0.034, 0]], 0.006, { sh: 2.2, n: 6 }); turned(m, 'iron', spot(s * w * 0.4, drop, 0), [[-0.026, 0.006], [-0.02, 0.009], [-0.008, 0.012], [-0.001, 0.026]], { sh: 2, seg: 8 }); }
-    if (how === 'flag') { const x = side * (w / 2 + 0.075); block(m, 'iron', I, 0.008, hh * 0.9, 0.1, { a: side * (w / 2 + 0.116), r: 0.002, sh: 2 }); for (const b of [-0.055, 0.055]) block(m, 'iron', I, 0.1, 0.02, 0.02, { a: x, b, r: 0.003, sh: 2.2 }); if (fine) for (const b of [-0.08, 0.08]) for (const e of [-1, 1]) turned(m, 'iron', spot(side * (w / 2 + 0.112), b, e * 0.036, -side * PI / 2), [[0, 0.007], [0.005, 0.006]], { axis: 'z', seg: 6, sh: 3, caps: '1' }); }
     return G.mesh(bake(m, EVEN()));
   });
   const face = (mat, z, tint) => once(G, `${mat} face`, () => { const m = mesh(); put(m, mat, spot(0, 0, 0), 0, 0, z, w, hh); return G.mesh(m, tint ? { tint } : {}); }); const base = () => face(behind(), 0, GREEN); const top = (k, to) => face(over(k, to), 0.0015);
-  return ({ x = 0, y, z, ry = 0, man = 0, to = 'on', how = 'wall', drop = 0.3, side = 1, back = how !== 'wall', dim = 1, tone = 1 }) => {
-    drop = Math.round(drop * 100) / 100; const M = (e, off) => { const q = join({ x, z, ry }, { x: 0, z: e * off, ry: e < 0 ? PI : 0 }); return mat4.at(q.x, y, q.z, q.ry); }; const d = Z[how]; const items = [{ ...box(how, drop, side), m: M(1, 0), tint: [tone, tone, tone] }]; const tops = []; const swap = { l: 'r', r: 'l' };
-    for (const e of back ? [1, -1] : [1]) { items.push({ ...base(), m: M(e, d) }); const t = { ...top(man, e < 0 ? swap[to] || to : to), m: M(e, d), e }; tops.push(t); items.push(t); }
-    // What's on it can be something else the next time she looks. Nothing's built for that, it's only another picture.
-    const set = (k, way) => { for (const t of tops) { const { m, on, tint, seg, ...g } = top(k, t.e < 0 ? swap[way] || way : way); Object.assign(t, g); } S.man = k; S.to = way; };
+  return ({ x = 0, y, z, ry = 0, man = 0, to, how = 'wall', drop = 0.3, back = how !== 'wall', dim = 1, tone = 1, big = 1 }) => {
+    drop = Math.round(drop * 100) / 100; const M = (e, off) => { const q = join({ x, z, ry }, { x: 0, z: e * off * big, ry: e < 0 ? PI : 0 }); return mat4.at(q.x, y, q.z, q.ry, 0, 0, big); }; const d = Z[how]; const items = [{ ...box(how, drop), m: M(1, 0), tint: [tone, tone, tone] }];
+    for (const e of back ? [1, -1] : [1]) items.push({ ...base(), m: M(e, d) }, { ...top(man, to), m: M(e, d) });
     const q = join({ x, z, ry }, { x: 0, z: how === 'wall' ? 0.2 : 0.12, ry: 0 }); const lamp = { x: q.x, y: y - 0.02, z: q.z, i: 0.26 * dim, k: 2.4, c: GREEN, on: 1, far: 11, pri: 1.5, cast: false, air: 0.8, glow: 0.7, bounce: 0.15 }; const lamps = [lamp];
-    const S = { items, lamps, set, man, to, x, y, z, ry, lamp, power(k) { for (const it of items.slice(1)) it.gain = k; lamp.i = 0.26 * dim * k; } }; return S;
+    return { items, lamps, x, z, show(on) { for (const it of items) it.on = on; lamp.i = on ? 0.26 * dim : 0; } };
   };
 }
 
@@ -110,32 +100,12 @@ export function gong(m, P, H = 0.5) {
 // Something printed behind glass, in a steel frame with a screw in each corner.
 const framed = (m, P, w, hh, mat, sh = 1.05) => { put(m, mat, P, 0, 0, 0.012, w, hh, sh); for (const s of [-1, 1]) { block(m, 'iron', P, w + 0.05, 0.026, 0.024, { b: s * hh / 2, c: 0.012, r: 0.004, sh: 1.6, skip: 'n' }); block(m, 'iron', P, 0.026, hh, 0.024, { a: s * w / 2, c: 0.012, r: 0.004, sh: 1.6, skip: 'n' }); } if (level() > 1) for (const s of [-1, 1]) for (const e of [-1, 1]) turned(m, 'chrome', (a, b, c) => P(s * w / 2 + a, e * hh / 2 + b, 0.024 + c), [[0, 0.006], [0.003, 0.005]], { axis: 'z', seg: 6, sh: 1.4, caps: '1' }); };
 const type = (g, t, x, y, px, { align = 'left', max } = {}) => { g.font = `bold ${px}px monospace`; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
-// A plan of the floor. k: how far along she is. There's less on every one of them, and the way out gets longer.
-const PLANS = [
-  { rooms: [[24, 40, 464, 130], ...Array.from({ length: 6 }, (_, i) => [24 + i * 66, 40, 66, 48]), ...Array.from({ length: 6 }, (_, i) => [90 + i * 66, 118, 66, 52])], way: [[56, 103], [470, 103], [470, 62]] },
-  { rooms: [[24, 80, 340, 40], [24, 28, 96, 52], [250, 120, 114, 58], [364, 92, 124, 28]], way: [[70, 100], [400, 100], [400, 106], [476, 106]] },
-  { rooms: [[24, 88, 210, 22], [234, 40, 24, 118], [258, 40, 160, 20], [258, 138, 90, 20], [258, 88, 230, 22]], way: [[60, 99], [246, 99], [246, 50], [410, 50]] },
-  { rooms: [[18, 94, 330, 12], [348, 20, 150, 160]], way: [[30, 100], [420, 100]] },
-  { rooms: [[18, 20, 480, 160]], way: [] },
-];
-export const plan = (m, P, k = 0) => framed(m, P, 0.84, 0.46, pic(`dk-plan-${k}`, 512, 280, (g) => {
-  const { rooms, way } = PLANS[k]; g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, 512, 280); g.strokeStyle = '#1c1c1c'; g.lineWidth = 5; g.lineJoin = 'round'; for (const r of rooms) g.strokeRect(...r); g.strokeStyle = '#4a4a4a'; g.setLineDash([12, 9]); g.lineWidth = 6; g.beginPath(); way.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.stroke(); g.setLineDash([]);
-  if (way.length) { const [x, y] = way[way.length - 1]; g.fillStyle = '#222'; g.beginPath(); g.moveTo(x + 14, y); g.lineTo(x - 8, y - 14); g.lineTo(x - 8, y + 14); g.fill(); } g.fillStyle = '#151515'; g.beginPath(); g.arc(44, 228, 15, 0, TAU); g.fill(); type(g, k > 3 ? 'YOU WERE HERE' : 'YOU ARE HERE', 74, 230, 50, { max: 420 });
-}));
-// The dot. spots: where on the plan it can be, in the plan's own dots.
-export function dot(G, P, spots) { const one = once(G, 'dk-dot', () => { const m = mesh(); turned(m, 'glow', spot(0, 0, 0), [[0, 0.021], [0.003, 0.019], [0.004, 0.001]], { axis: 'z', seg: 16 }); return G.mesh(m, { tint: RED, gain: 0.55 }); }); const it = { ...one }; const o = P(0, 0, 0); const n = P(0, 0, 1); const ry = Math.atan2(n[0] - o[0], n[2] - o[2]); it.go = (i) => { const [u, v] = spots[i]; it.i = i; const q = P((u / 512 - 0.5) * 0.84, (0.5 - v / 280) * 0.46, 0.0135); it.m = mat4.at(...q, ry); }; it.go(0); return it; }
-// What to do. The first one's the way it was printed. Somebody's been at the second one, and nobody can have printed the third one.
-export const rules = (m, P, k = 0) => framed(m, P, 0.6, 0.72, rulesPic(k)); const LINES = [['1 STAY CALM', '2 DON’T RUN', '3 LEAVE YOUR', '  THINGS', '4 FOLLOW', '  THE SIGNS'], ['1 STAY CALM', '2 DON’T RUN', '3 LEAVE YOUR', '  THINGS', '4 FOLLOW', '  THE SIGNS'], ['1 RUN', '2 RUN', '3 RUN', '4 RUN', '5 RUN', '6 RUN']];
-export const rulesPic = (k) => pic(`dk-rules-${k}`, 384, 460, (g) => { g.fillStyle = '#d2d2d2'; g.fillRect(0, 0, 384, 460); g.fillStyle = '#161616'; g.fillRect(14, 14, 356, 74); g.fillStyle = '#e8e8e8'; type(g, 'IN A FIRE', 192, 53, 56, { align: 'center' }); g.fillStyle = '#161616'; LINES[k].forEach((t, i) => type(g, t, 24, 124 + i * 58, 46, { max: 340 })); if (k === 1) { g.strokeStyle = '#111'; g.lineWidth = 9; g.beginPath(); g.moveTo(66, 178); g.lineTo(200, 186); g.moveTo(64, 188); g.lineTo(204, 176); g.stroke(); } });
+// A plan of the floor. There's a room on it, and nothing else.
+export const plan = (m, P) => framed(m, P, 0.84, 0.46, pic('dk-plan', 512, 280, (g) => { g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, 512, 280); g.strokeStyle = '#1c1c1c'; g.lineWidth = 5; g.strokeRect(18, 20, 480, 160); g.fillStyle = '#151515'; g.beginPath(); g.arc(44, 228, 15, 0, TAU); g.fill(); type(g, 'YOU WERE HERE', 74, 230, 50, { max: 420 }); }));
+// What to do. Nobody can have printed this.
+export const rules = (m, P) => framed(m, P, 0.6, 0.72, pic('dk-rules', 384, 460, (g) => { g.fillStyle = '#d2d2d2'; g.fillRect(0, 0, 384, 460); g.fillStyle = '#161616'; g.fillRect(14, 14, 356, 74); g.fillStyle = '#e8e8e8'; type(g, 'IN A FIRE', 192, 53, 56, { align: 'center' }); g.fillStyle = '#161616'; for (let i = 0; i < 6; i++) type(g, `${i + 1} RUN`, 24, 124 + i * 58, 46, { max: 340 }); }));
 // The list, when it's too late. There aren't any names on it, only numbers.
 export const listPic = (num) => pic(`dk-list-${num}`, 300, 420, (g) => { g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, 300, 420); g.fillStyle = '#161616'; type(g, 'ROLL CALL', 150, 34, 44, { align: 'center', max: 270 }); for (let i = 0; i < 7; i++) { const n = num - 4 + i; const y = 88 + i * 50; g.strokeStyle = '#666'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, y + 24); g.lineTo(284, y + 24); g.stroke(); type(g, String(Math.max(1, n)), 22, y, 42); if (n === num) { type(g, 'MISSING', 96, y, 46, { max: 190 }); g.lineWidth = 5; g.strokeStyle = '#111'; g.strokeRect(10, y - 25, 280, 48); } else { g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(140, y); g.lineTo(154, y + 14); g.lineTo(184, y - 16); g.stroke(); } } });
-// How many of them haven't come out yet. They're all counting the same thing, so there's only one picture of the number.
-const showing = { n: null }; export function count(n) { n = Math.max(0, Math.round(n)); if (showing.n === n) return; showing.n = n; const t = textures('dk-count'); const c = draw(256, 128, (g) => { g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; const s = String(n).padStart(3, ' '); for (let i = 0; i < 3; i++) { g.fillStyle = '#1b1b1b'; g.fillRect(6 + i * 83, 6, 78, 116); g.fillStyle = '#fff'; g.font = 'bold 122px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s[i], 45 + i * 83, 70); g.fillStyle = '#0a0a0a'; g.fillRect(6 + i * 83, 62, 78, 4); } }); Object.assign(t, { canvas: c, data: undefined, mode: 1, gain: 0.85, once: true, bump: 0, own: true }); mesh().scale['dk-count'] = 1; }
-export function board(G, x, y, z, ry) {
-  count(showing.n ?? 312); const it = once(G, `dk-board-${level() > 1}`, () => { const m = make(); const P = spot(0, 0, 0); block(m, 'enamel', P, 0.72, 0.6, 0.06, { c: 0.03, r: 0.01, sh: 0.5, skip: 'n' }); put(m, pic('dk-inside', 384, 160, (g) => { g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, 384, 160); g.fillStyle = '#141414'; type(g, 'STILL', 192, 44, 80, { align: 'center' }); type(g, 'INSIDE', 192, 116, 80, { align: 'center' }); }), P, 0, 0.145, 0.0625, 0.64, 0.25, 1.05);
-    for (const s of [-1, 1]) { block(m, 'iron', P, 0.66, 0.014, 0.014, { b: -0.125 + s * 0.135, c: 0.064, r: 0.003, sh: 1.9 }); block(m, 'iron', P, 0.014, 0.27, 0.014, { a: s * 0.33, b: -0.125, c: 0.064, r: 0.003, sh: 1.9 }); if (level() > 1) for (const e of [-1, 1]) turned(m, 'iron', (a, b, c) => P(s * 0.34 + a, e * 0.28 + b, 0.06 + c), [[0, 0.007], [0.003, 0.006]], { axis: 'z', seg: 6, sh: 3, caps: '1' }); } tubeOf(m, 'iron', P, [[0.2, 0.3, 0.02], [0.2, 0.9, 0.02]], 0.011, { sh: 1.6, n: 7 }); return G.mesh(bake(m, EVEN())); });
-  const f = once(G, 'dk-count face', () => { const m = mesh(); put(m, 'dk-count', spot(0, 0, 0), 0, -0.125, 0.0625, 0.64, 0.25); return G.mesh(m, { tint: [1, 0.86, 0.6] }); }); const M = mat4.at(x, y, z, ry); return [{ ...it, m: M }, { ...f, m: M }];
-}
 // The lamps that come on when the others go out: a box with a battery in it, and two of them on top that somebody's turned the right way.
 export function spare(G, { x, y, z, ry = 0 }) {
   const heads = (f) => { for (const s of [-1, 1]) { const P = spot(s * 0.085, 0.1, 0.05, s * 0.42, 0.34); f(P); } };

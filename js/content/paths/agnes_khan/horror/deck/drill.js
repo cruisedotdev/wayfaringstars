@@ -4,14 +4,14 @@ import { seedOf } from '../../horror_mech.js';
 
 export default {
   id: 'khan.hor.drill', title: 'TONIGHT', sub: '{date}', card: true,
-  finds: { plan: 'A plan of the building, on a wall behind a door. “You were here.”', flat: 'A cardboard door from the school fair, leaning under an exit sign. It had a wooden brace on its back.', rules: 'The rules for a fire drill. There were six of them, and they all said RUN.' },
+  finds: { plan: 'A plan of the building, on a wall behind a door. “You were here.”', flat: 'A cardboard door from the school fair, leaning on a wall where a door should’ve been. It had a wooden brace on its back.', rules: 'The rules for a fire drill. There were six of them, and they all said RUN.' },
   beats: (ctx) => { const H = home(ctx); const dorm = H.room === 'dorm'; return [
     ...night(ctx, 'One is missing'),
     'You’re asleep for once, and then a bell goes off right over your head.',
     'It’s the fire bell. You’ve got your coat on before you’re awake, and you put the back of your hand on the door like they taught you to. It’s cold.',
     'player: Oh, fuck off. It’s ten past three!',
     dorm ? 'You can’t smell any smoke. You open the door anyway, because you’re a good girl, and because somebody’s going to be standing out there with a list.' : 'There isn’t a fire bell here. You open the kitchen door, and it’s the corridor in the dormitory, with all of the lights on.',
-    { widget: 'drill', spec: { seed: seedOf(ctx.game, 'drill'), bot: (r) => { const there = r() < 0.72; return { how: there ? 'there' : 'lost', quick: Math.floor(r() * 5), of: 6, stood: there }; } },
+    { widget: 'drill', spec: { seed: seedOf(ctx.game, 'drill'), bot: (r) => { const there = r() < 0.72; return { how: there ? 'there' : 'lost', quick: Math.floor(r() * 5), of: 5, stood: there }; } },
       done: (c, res) => (res?.how === 'lost' ? [
         { fx: 'silence' },
         'You find your own door on the first try, and you’re back in bed before you’ve got your coat off.',
