@@ -220,3 +220,34 @@ A night puts its own finds in its content file: `finds: { key: 'What it was.' }`
 3. **Far fewer signs.** Only what somebody needs to find their way or to know what to do, and where the place itself can show it, there's no sign. No signs for a joke or for the story, no labels on things, and never two that say the same.
 4. **No silhouettes and no fake people.** No figures, shapes under blankets, dummies, shadows of somebody, people who stand or walk or sit somewhere, legs, hands or faces, not in 3D and not in the words version. The one that stays is Khan walking up to her own bed in the ward after she's lain down, because that was the good one. Somebody can still be heard, now and then.
 5. **The exam:** the board's gone. The exam is a real sheet of paper on the desk. You look down at it, and it zooms in on the sheet, and only then can you read the questions and answer them. When you look up again, there's only the hall.
+
+## 9. Soup's notes after playing all of them (Dec 26 2026, late). They win over everything above
+
+Word for word:
+
+- **trench**: a lot of gaps in the trenches that generate, that let me see into black. Railings don't connect. The grass texture also clips into part of the walls and holes in the trenches. The blend into the trenches should be much more gradual, and also be from your room into the halls, then slowly into the trenches. A note from the counselor's turns into the officer's. More trench variation, maybe room sections, unsure. Pulling the gas mask onto your face, and the gas mask texture should be higher quality. Shell impact and artillery should be more violent. More scary things that go on too. Needs a way to be tied back into the main game's lore/story. I love the trenches and they shouldn't be removed, but it needs to make sense for Khan, not just Byerley Turk.
+- **turf**: you should be just a tad faster. At the starting gate Turk makes you wait in, make it so that you are forced to not look behind you, and have it more foreboding.
+- **tank**: the spiral staircase's model meshes horribly with other halls, the floor you can see into the world, etc. Also, you can often see fish disappear into nothing. Add leakage to the tank filling up in your exhibit, and glass cracks, and slow suspense.
+- **story**: chairs on the tables are floating. It also is unclear when or how to start your turn after all 4 girls. At the end, add one more question, even creepier than the last, like the door opening behind you, as if the girls force you to keep telling.
+- **sea**: should have no arms on the ladder. Same animations though. On the last ladder, I can see things load below me.
+- **ward**: no edits, but bravo.
+- **lullaby**: remove that top text thing and the white border when you need to stand still. I also keep getting shoved back in that big part? Can't finish, don't know how.
+- **drill**: with the music and slow lighting degradation, it was HORRIFYING, even as the dev knowing what's happening. Only complaint: some lighting weirdness with liminal hallways combining in junctions, and that fake roll call in the gymnasium or whatever (with like, 12 spots) throws me off too much, remove.
+- **stairs**: the cross outside the window thing looks odd, remove. Some of the railings aren't fully connected too, and the footstep thing happens at odd times, like "it's coming up the stairs"... 4 steps from the bottom.
+- **umbrella**: a little scarier, with more eerie things going on, and a bit longer.
+- **fair**: in between the houses, I can see out of the map geometry. The cardboard rip sound plays infinitely. That part in the window where you see the cardboard lockers fall, the room is smaller than the windows, and I can see out of them. The tree falls through the houses. Houses fall through the backdrop. Z-fighting with images on surfaces and walls, and falling on surfaces and walls.
+
+### 9.1 The trench's story now (Soup picked "the warning that came too late")
+
+**Soup's OK for this one night:** the raid may come up in the trench. The old rule (only in the snow nights and in the church) still holds everywhere else. New scares that Soup picked: buried in a dugout, over the top, boots behind her. Not picked: the field telephone with Khan's own voice on it.
+
+Khan was six, and she was fast already. When the three trucks came she was told to stay in the box, and nobody sent her to the church to warn them. So this is the message that nobody carried, and Byerley makes her carry it now, every night, and every night it's forty minutes late.
+
+1. **Her room.** Ms. Sakuma, the counselor, has pushed a note and an envelope under the door: could Khan drop this off at the office tonight. It's an ordinary errand for a real, kind person. The envelope says THE OFFICE.
+2. **The halls.** It's her own corridor, then one that's a bit too long. Nothing's wrong at first. Then the plaster's got clay behind it, the floorboards have gaps with water under them, a stretch of wall is held up with planks, the lamps hang from nails, the ceiling's boards with earth coming through, then it's sky in between the boards, and after that it's a trench. There's no single spot where it changes. When she looks at the envelope again it says THE OFFICER, and it's a different handwriting.
+3. **The trench**, with Byerley over the loudspeakers and in the notes. There are rooms in it now: dugouts, a kitchen, a place where people slept, a store. Three things happen out of six (flares, barrage, gallery, gas, buried, over the top), and in one of the quiet stretches there are boots behind her.
+4. **The officer's dugout** is Ms. Sakuma's office, dug into the clay: her desk, her knitting, the burned toast, the stopped watch. Nobody's there. The tray's full of the same message, dozens of them, in Khan's handwriting, from a six-year-old's up to now, and all of them are stamped RECEIVED, forty minutes late. She can read hers before she puts it down: three trucks on the north road, no lights, get everybody out of the church.
+5. **The way out** goes up some steps, and it's snowing. It's the steppe at night. Three sets of tire tracks go past the top of the steps toward a village, and they're half snowed over already. There's a small church a long way off with a light in the window, and nothing's wrong with it. She can run for it. It doesn't get closer. No fire, no trucks, nobody, nothing about her mother, nothing that takes away from the church night (14).
+6. **After it** she's in bed. Losing works like before: the third hit, and the message is gone.
+
+Never: a figure, a body, fire, what Eejee is.
