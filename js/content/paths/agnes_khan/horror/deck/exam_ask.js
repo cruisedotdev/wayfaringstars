@@ -28,7 +28,7 @@ const PLAIN = (n) => n && !/·/.test(n);
 export const DID = {
   n1: 'You watched the first tape.', n2: 'You watched the second tape.', n3: 'You watched the third tape.', n4: 'You were the girl who had Room 214 before you.', n5: 'You woke up, and the school was empty.', n6: 'You ran a race that nobody else was in.', n11: 'You walked down the corridor with one boot on.',
   turf: 'You ran a race that went through the school.', fest: 'You went to a festival.', chairs: 'You played musical chairs.', hunt: 'You went on a treasure hunt.', story: 'You told a ghost story.', tank: 'You went to an aquarium.', sea: 'You found a beach upstairs.', ward: 'You woke up in a hospital bed.',
-  lullaby: 'You followed somebody who was humming.', exam: 'You took an exam that was all about you.', drill: 'You did a fire drill.', trench: 'You carried a message through a trench.', stairs: 'You went down a lot of stairs.', umbrella: 'You went to get your umbrella.', fair: 'You got lost in a school fair.',
+  lullaby: 'You followed somebody who was humming.', exam: 'You took an exam that was all about you.', drill: 'You did a fire drill.', trench: 'You carried a message through a trench.', stairs: 'You went down a lot of stairs.', umbrella: 'You went to get your umbrella.', fair: 'You went back to the school for your jacket.',
 };
 
 const Q = {
