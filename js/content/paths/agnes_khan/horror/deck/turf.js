@@ -11,11 +11,11 @@ export default {
     ...night(ctx, 'They’re all away but one'),
     'There’s a trial race tonight. It’s only twelve girls on the academy’s own course, on the grass, with the lights on, but there’s a list for it, and your name’s been on that for two weeks.',
     'You’re almost happy about it. A race is a race, and you know what to do in one.',
-    'You’re in the first stall, next to the rail. The others have gone in already. You say good evening to the girl in number two, and she doesn’t answer.',
+    'You’re in the first stall, next to the rail. The others have gone in already, and you can’t see any of them from in here. You say good evening to number two, and you don’t get an answer.',
     'There’s a 1 on the stall over your head. There’s supposed to be one on your shirt, too, and they’ve forgotten to give it to you.',
     'player: Hey! I haven’t got a number!',
     'The loudspeaker on the stand crackles.',
-    { widget: 'turf', spec: { seed: seedOf(ctx.game, 'turf'), own: home(ctx).room === 'dorm', bot: (r) => (r() < 0.72 ? { how: 'won', by: 3 + Math.floor(r() * 8), wrong: 1, obeyed: 28, took: 400 } : { how: 'lost', by: 0, wrong: 2, obeyed: 14, took: 230, at: Object.keys(AT)[Math.floor(r() * 9)] }) },
+    { widget: 'turf', spec: { seed: seedOf(ctx.game, 'turf'), own: home(ctx).room === 'dorm', bot: (r) => (r() < 0.72 ? { how: 'won', by: 3 + Math.floor(r() * 8), wrong: 1, obeyed: 16, took: 480 } : { how: 'lost', by: 0, wrong: 2, obeyed: 6, took: 320, at: Object.keys(AT)[Math.floor(r() * 9)] }) },
       done: (c, res) => { const own = home(c).room === 'dorm'; const by = res?.by || 1; return res?.how === 'lost' ? [
         { fx: 'silence' },
         'You wake up in your bed. You’re lying on your front, and you’ve got both hands on the back of your head.',
