@@ -283,7 +283,7 @@ const skirt = (m, x, z, ry, l, sh = 0.9) => I.skirt(m, at(x, 0, z, ry), l, sh);
 // A dormitory door on a wall. ry: the way it faces.
 // handle: false, if it's one that's going to move (halls.js).
 export function dormDoor(m, x, z, ry, o) { roomDoor(m, at(x, 0, z, ry), o); }
-export const shoes = (m, x, z, ry, sh = 0.5) => pair(m, shoe, x, 0, z, ry, { sh: 0.6 + sh, splay: 0.09, less: true });
+export const shoes = (m, x, z, ry, sh = 0.5, y = 0) => pair(m, shoe, x, y, z, ry, { sh: 0.6 + sh, splay: 0.09, less: true });
 // A television on a trolley with a tape machine under it.
 const TVL = 3; // how much light there is when all of the screen's white
 // plug: where its wire goes along the floor, up to where it's plugged in, in the room.

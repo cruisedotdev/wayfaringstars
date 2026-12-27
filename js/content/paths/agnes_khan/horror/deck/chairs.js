@@ -1,9 +1,10 @@
-// Musical chairs (Agnes Khan's horror; docs/khan/HORROR17.md). Darley’s.
+// Musical chairs (Agnes Khan's horror; docs/khan/HORROR17.md, HORROR18.md). Darley’s.
 import { night, home } from '../act1.js';
 import { seedOf, had } from '../../horror_mech.js';
 
 export default {
   id: 'khan.hor.chairs', title: 'TONIGHT', sub: 'The assembly hall', card: true,
+  finds: { line: 'A white line and the number 27, painted on the floor under the chairs.', plug: 'The loudspeaker’s plug, lying on the floor.' },
   beats: (ctx) => {
     const away = home(ctx).room === 'kitchen'; const f = ctx.game.state.flags;
     return [
