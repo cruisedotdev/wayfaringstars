@@ -28,11 +28,10 @@ export function plan(seed) {
   const [first, deep] = [pick(r, FIRST), pick(r, DEEP)]; const num = { [-4]: 4, [-2]: 3, 0: 2, 2: 1, 4: first[0], 6: first[1], 8: first[2], [END]: 1 }; deep.forEach((v, k) => { num[18 + k * 2] = v; }); num[30] = 2; const turned = 18 + 2 * Math.floor(r() * 3);
   // What's behind the glass on the half landings of the big one. It's an ordinary night on the last ones.
   const sky = mix(r, ['up', 'rain', 'buried']); sky.splice(1, 0, 'sun'); const panes = { 1: 'snow', 3: 'snow', 19: sky[0], 21: sky[1], 23: sky[2], 25: sky[3], 27: 'snow', 29: 'snow' };
-  const phone = pick(r, [5, 7]); const man = pick(r, [6, 20, 24]); const radio = pick(r, [18, 22]); const rug = phone;
+  const phone = 9; const brick = pick(r, [6, 20, 24]); const rug = phone; // brick: there's a door that isn't locked, and that's what's behind it
   // The other ones that don't belong where they are: a flight with somebody else's banister on it.
-  const other = pick(r, [3, 4]); const props = mix(r, ['bins', 'folded', 'crates', 'heater', 'bench', 'mop', 'plant', 'chairs2', 'cartons', 'sack']); const walls = mix(r, ['tray', 'pipes', 'poster', 'patch', 'breaker', 'crack', 'cork', 'tally']);
-  const said = { hand: pick(r, ['breath', 'tap']), near: pick(r, ['hum', 'knock']) };
-  return { seed, y, act, n, num, turned, panes, phone, rug, man, radio, other, props, walls, said, side: r() < 0.5 ? 1 : -1, r, sign: { 10: 4, 12: 3, 14: 2, 16: 1 } };
+  const other = pick(r, [3, 4]); const props = mix(r, ['bins', 'folded', 'crates', 'heater', 'bench', 'mop', 'plant', 'chairs2', 'cartons', 'sack']); const walls = mix(r, ['tray', 'pipes', 'patch', 'breaker', 'crack']);
+  return { seed, y, act, n, num, turned, panes, phone, rug, brick, other, props, walls, left: { 10: 4, 12: 3, 14: 2, 16: 1 } }; // left: how many floors there are to go on the narrow one
 }
 export const actOf = (R, i) => (i <= LAMP ? 0 : i < HALL ? 1 : 2); // whose landing it is
 // How many floors it is to the bottom of the one that she's on, from the landing or the flight that's called i.

@@ -4,7 +4,7 @@ import { seedOf } from '../../horror_mech.js';
 
 export default {
   id: 'khan.hor.stairs', title: 'TONIGHT', sub: 'Dorm B, the stairs', card: true,
-  finds: { man: 'The running man from the emergency exits, over a door with bricks behind it.', phone: 'A telephone on the stairs. Somebody barefoot was on the other end.', bag: 'Six mandarins and a carton of milk in a net, coming down on a rope.' },
+  finds: { brick: 'A door on the stairs with bricks behind it.', phone: 'A telephone on the stairs. Somebody barefoot was on the other end.', bag: 'Six mandarins and a carton of milk in a net, on a rope.' },
   beats: (ctx) => {
     const seed = seedOf(ctx.game, 'stairs'); const why = seed % 2 ? 'water' : 'carton'; const H = home(ctx);
     return [
