@@ -1355,3 +1355,136 @@ body.calm .tape-crest.sag { animation: none; }
 .k3-pa p.gone { opacity: 0; }
 .k3-black .k3-goal, .k3-black .k3-pa { visibility: hidden; }
 @media (max-width: 700px) { .k3-goal { top: 52px; font-size: 18px; } }
+
+/* Khan's horror: musical chairs. The notes that say the music's playing go under what she's here to do, for as long as that's up. */
+.chairs-note { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: #000; color: #fff; padding: 2px 12px; font-size: 19px; letter-spacing: .3em; pointer-events: none; z-index: 3; }
+.k3-goal:not([hidden]) ~ .chairs-note { top: 58px; }
+@media (max-width: 700px) { .chairs-note { top: 52px; } .k3-goal:not([hidden]) ~ .chairs-note { top: 98px; } }
+/* Agnes Khan's horror: the exam (ui/khan/deck/exam.js). The paper, the strip that's left of it while she's looking around, and where the boots are. */
+.exam-paper { position: absolute; z-index: 5; left: 14px; top: 52px; width: min(47%, 590px); perspective: 1300px; transform-origin: 50% 100%; transition: transform .28s ease-in, opacity .2s; user-select: none; }
+.exam-paper.away { transform: translateY(70vh); opacity: 0; pointer-events: none; } .exam-paper.down { transform: translateY(40vh); opacity: 0; transition: transform .7s ease-in, opacity .7s; }
+.exam-sheet { position: relative; display: grid; gap: 12px; align-content: start; box-sizing: border-box; min-height: 330px; max-height: calc(100vh - 190px); overflow: auto; padding: 16px 20px 18px; background: #dcdcdc; color: #0b0b0b; font-family: var(--pixel); font-size: 21px; line-height: 1.15; box-shadow: 2px 3px 0 -1px #8d8d8d; }
+.exam-paper[data-thick="1"] .exam-sheet { box-shadow: 2px 2px 0 #7a7a7a, 4px 4px 0 #d0d0d0, 6px 6px 0 #6d6d6d; } .exam-paper[data-thick="2"] .exam-sheet { box-shadow: 2px 2px 0 #7a7a7a, 4px 4px 0 #d0d0d0, 6px 6px 0 #6d6d6d, 8px 8px 0 #cacaca, 10px 10px 0 #666, 12px 12px 0 #c4c4c4, 14px 14px 0 #5c5c5c; }
+.exam-sheet.over { position: absolute; inset: 0; max-height: none; overflow: hidden; transform-origin: 50% 0; backface-visibility: hidden; animation: exam-over .5s ease-in forwards; pointer-events: none; }
+@keyframes exam-over { 40% { background: #e6e6e6; } to { transform: rotateX(104deg); background: #9a9a9a; } }
+.exam-top { display: flex; justify-content: space-between; gap: 12px; } .exam-line { border-top: 2px solid #0b0b0b; padding-top: 10px; } .exam-head { display: grid; gap: 8px; } .exam-her { display: grid; gap: 4px; border: 1px solid #0b0b0b; padding: 7px 11px 8px; } .exam-q { font-size: 24px; line-height: 1.1; } .exam-empty { min-height: 190px; display: grid; place-items: center; }
+.exam-opts { display: grid; gap: 6px; }
+.exam-opt { display: grid; grid-template-columns: 1.7em 1fr auto; gap: 8px; align-items: baseline; font: inherit; text-align: left; background: transparent; color: #0b0b0b; border: 1px solid #0b0b0b; padding: 6px 11px 7px; cursor: pointer; } .exam-opt:disabled { cursor: default; } .exam-opt:not(:disabled):hover, .exam-opt:focus-visible { background: #bcbcbc; outline-color: #0b0b0b; } .exam-opt.dim { color: #6a6a6a; border-color: #8a8a8a; }
+.exam-no { position: relative; text-align: center; } .exam-opt.mine .exam-no::after { content: ''; position: absolute; inset: -4px -1px -5px 0; border: 3px solid #0b0b0b; border-radius: 52% 48% 55% 45%; transform: rotate(-9deg); } .exam-opt.was:not(.mine) .exam-no::before { content: ''; position: absolute; inset: -4px -3px; background: repeating-linear-gradient(-28deg, rgba(0, 0, 0, .3) 0 2px, transparent 2px 5px); }
+.exam-sures { display: grid; gap: 4px; justify-items: start; } .exam-sure { background: #0b0b0b; padding: 3px 12px 5px; } .exam-pen { font: 25px/.95 'Reenie Beanie', 'Segoe Print', cursive; }
+.exam-paper.shade::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .42) 0 46%, rgba(0, 0, 0, 0) 74%); pointer-events: none; }
+.exam-paper.flat { position: relative; left: 0; top: 0; width: min(100%, 640px); margin: 12px 0 18px; } .exam-paper.flat .exam-sheet { max-height: none; }
+.exam-strip { position: absolute; left: 14px; bottom: 14px; z-index: 3; max-width: min(46%, 560px); padding: 4px 12px 5px; background: #dcdcdc; color: #0b0b0b; font: 20px/1.15 var(--pixel); opacity: 0; transition: opacity .2s; pointer-events: none; } .exam-strip.on { opacity: 1; } .exam-strip[hidden] { display: none; }
+.exam-boots { position: absolute; left: var(--at, 50%); bottom: 58px; z-index: 3; transform: translateX(-50%); padding: 2px 10px 3px; background: #000; color: #a9a9a9; font: 19px/1.15 var(--pixel); white-space: nowrap; opacity: 0; transition: opacity .3s, left .3s; pointer-events: none; } .exam-boots.on { opacity: 1; } @media (min-width: 761px) { .k3w:has(.exam-paper:not(.away)) .k3-pa { left: calc(min(47%, 590px) + 34px); } .k3w:has(.exam-paper:not(.away)) .k3-say { left: calc(50% + min(23.5%, 295px) + 10px); width: calc(100% - min(47%, 590px) - 60px); } } .k3w:has(.exam-paper) .k3-say { bottom: 100px; }
+.k3-black .exam-boots, .k3-black .exam-strip, .k3-black .exam-paper { visibility: hidden; }
+@media (max-width: 760px) { .exam-paper { left: 10px; right: 10px; top: auto; bottom: 98px; width: auto; } .exam-sheet { min-height: 0; max-height: 52vh; font-size: 18px; padding: 10px 14px 12px; gap: 8px; } .exam-q { font-size: 20px; } .exam-strip { max-width: calc(100% - 28px); bottom: 98px; } .exam-boots { bottom: auto; top: 172px; } }
+@media (max-height: 520px) and (min-width: 761px) { .exam-paper { top: 8px; } .exam-sheet { min-height: 0; max-height: calc(100vh - 20px); font-size: 18px; padding: 8px 14px 9px; gap: 6px; } .exam-opts { gap: 4px; } .exam-opt { padding: 3px 9px 4px; } .exam-line { padding-top: 6px; } .exam-q { font-size: 19px; } .exam-boots { left: max(var(--at, 50%), 64%); bottom: 96px; } .k3w:has(.exam-paper) .k3-say { bottom: 126px; } }
+@media (pointer: coarse) { .k3w:has(.exam-paper) .k3-pad { display: none; } }
+@media (prefers-reduced-motion: reduce) { .exam-paper, .exam-paper.down { transition: none; } } body.calm .exam-paper, body.calm .exam-paper.down { transition: none; }
+/* The race that goes indoors (js/ui/khan/deck/turf.js): how far ahead she is. */
+.turf-lead { position: absolute; left: 14px; top: 50px; margin: 0; padding: 3px 12px 4px; background: #000; color: #e6e6e6; font-family: var(--pixel); font-size: 21px; pointer-events: none; z-index: 3; }
+.turf-lead[hidden], .k3-black .turf-lead { display: none; }
+.turf-lead.close { background: #e6e6e6; color: #000; }
+.turf-lead.flat { position: static; display: inline-block; margin: 0 0 8px; }
+.turf-lead.flat[hidden] { display: none; }
+@media (max-width: 700px) { .turf-lead { top: 92px; font-size: 18px; } }
+
+/* Lost and found (js/ui/khan/deck/umbrella.js): a tag, and what's been written on it. */
+.umbrella-cards { position: absolute; left: clamp(14px, 4vw, 60px); top: 20%; width: min(300px, 40vw); z-index: 4; pointer-events: none; }
+.umbrella-card { position: relative; box-sizing: border-box; max-width: 320px; padding: 34px 18px 14px; background: #dcdcdc; color: #0b0b0b; font: 25px/.96 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%, 0 22px); }
+.umbrella-card::before { content: ''; position: absolute; left: 50%; top: 11px; width: 9px; height: 9px; margin-left: -6px; border: 2px solid #0b0b0b; border-radius: 50%; background: #000; }
+.umbrella-card p { margin: 0 0 8px; }
+.umbrella-card p.umbrella-what { font-size: 29px; }
+.umbrella-card b { font: 16px/1 var(--pixel); letter-spacing: .06em; margin-right: 3px; }
+.umbrella-card.plain { padding-top: 16px; clip-path: none; }
+.umbrella-card.plain::before { display: none; }
+.umbrella-drawn { display: block; width: 84px; margin: 2px 0 8px; }
+.umbrella-drawn svg { display: block; width: 100%; height: auto; }
+.kh-say .umbrella-card { margin: 4px 0 12px; }
+.k3-black .umbrella-cards { visibility: hidden; }
+@media (max-width: 760px) { .umbrella-cards { top: 84px; width: min(260px, 62vw); } .umbrella-card { font-size: 21px; padding-top: 28px; } .umbrella-card p.umbrella-what { font-size: 24px; } .umbrella-drawn { width: 56px; } }
+
+/* fest: the festival (js/ui/khan/deck/fest.js). Her list, and what she aims the cork gun with. */
+.fest-list { position: absolute; left: 26px; top: 50%; min-width: 236px; z-index: 3; padding: 14px 20px 18px; background: #dcdcdc; color: #0b0b0b; font-family: 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; font-size: 31px; line-height: 1; transform: translateY(-50%) rotate(-2.2deg); pointer-events: none; transition: transform .35s ease-out, opacity .35s; }
+.fest-list.away { transform: translate(-320px, -40%) rotate(-9deg); opacity: 0; }
+.fest-list .fest-top { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 2px solid #0b0b0b; font-size: 27px; white-space: nowrap; }
+.fest-list ol { margin: 0; padding: 0; list-style: none; }
+.fest-list li { position: relative; display: table; margin: 5px 0; padding-right: 6px; }
+.fest-list li::after { content: ''; position: absolute; left: -4px; top: 52%; width: 0; height: 3px; background: #0b0b0b; transform: rotate(-1.6deg); transition: width .5s .35s; }
+.fest-list li.got::after { width: calc(100% + 6px); }
+.fest-list li.up::before { content: ''; position: absolute; left: calc(100% + 8px); top: 8px; width: 7px; height: 14px; border: solid #0b0b0b; border-width: 0 3px 3px 0; transform: rotate(38deg); }
+.fest-dot { position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -8px 0 0 -8px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000; pointer-events: none; z-index: 3; }
+@media (pointer: coarse), (max-width: 760px) { .fest-list { left: 12px; top: 36%; min-width: 190px; font-size: 25px; padding: 10px 14px 12px; } .fest-list .fest-top { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .fest-list, .fest-list li::after { transition: none; } }
+body.calm .fest-list, body.calm .fest-list li::after { transition: none; }
+
+/* ghost stories (js/ui/khan/deck/story.js): what's said is over the bed that it comes from, and what Khan can answer is under that */
+.story-talk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; font-size: var(--story-fs); }
+.story-line { position: absolute; left: 0; top: 0; width: max-content; max-width: min(400px, 64vw); margin: 0; padding: 4px 13px 6px; background: #000; color: #fff; line-height: 1.32; text-align: left; pointer-events: auto; cursor: pointer; transition: opacity .3s; animation: story-in .25s; }
+.story-line.old { color: #9a9a9a; }
+.story-line.aside { color: #d2d2d2; font-size: .92em; }
+.story-line.gone { opacity: 0; }
+.story-line[data-way="l"]::before { content: '◂ '; }
+.story-line[data-way="r"]::after { content: ' ▸'; }
+.story-hint { display: block; margin-top: 2px; font-family: var(--pixel); font-size: 16px; color: #8f8f8f; }
+.story-line.old .story-hint { display: none; }
+.story-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.story-ask { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: calc(100% - 32px); z-index: 5; }
+.story-ask.wide { flex-direction: column; width: min(460px, calc(100% - 32px)); }
+.story-ask .btn { background: #000; }
+.story-ask .btn:hover, .story-ask .btn:focus-visible { background: var(--fg); color: var(--bg); }
+.story-head { align-self: center; padding: 2px 12px; background: #000; color: #cfcfcf; font-family: var(--pixel); font-size: 19px; }
+.story-who { color: #9a9a9a; }
+.story-who::after { content: ':'; }
+@keyframes story-in { from { opacity: 0; } }
+@media (pointer: coarse) { .story-ask { bottom: 206px; } }
+@media (pointer: coarse) and (max-height: 480px) { .story-ask, .story-ask.wide { left: 214px; right: 140px; bottom: 14px; width: auto; max-width: none; transform: none; } }
+@media (max-width: 760px) { .story-line { max-width: 76vw; padding: 3px 10px 5px; } }
+@media (prefers-reduced-motion: reduce) { .story-line { animation: none; transition: none; } }
+body.calm .story-line { animation: none; transition: none; }
+
+/* Agnes Khan's horror: the aquarium (js/ui/khan/deck/tank.js). What a sign says, when she's close enough to read it. */
+.tank-sign { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); width: min(400px, 44%); max-height: calc(100% - 240px); overflow: auto; background: #000; border: 2px solid #fff; padding: 12px 18px 14px; font-family: var(--pixel); font-size: 22px; line-height: 1.12; color: #fff; z-index: 3; animation: k3in .25s; }
+.tank-sign[hidden] { display: none; }
+.tank-sign b { display: block; font-size: 30px; font-weight: normal; border-bottom: 2px solid #fff; padding-bottom: 6px; margin-bottom: 8px; }
+.tank-sign i { display: block; margin: -4px 0 8px; color: #9fd4ff; font-style: italic; }
+.tank-sign p { margin: 0 0 7px; }
+.tank-sign u { display: block; margin-top: 10px; padding: 2px 8px 3px; background: #fff; color: #000; text-decoration: none; text-align: center; }
+.tank-sign.flat { position: static; transform: none; width: auto; max-width: 440px; max-height: none; }
+.k3-black .tank-sign { visibility: hidden; }
+@media (max-width: 700px) { .tank-sign:not(.flat) { left: 10px; right: 10px; top: 96px; transform: none; width: auto; max-height: 40%; font-size: 19px; } .tank-sign:not(.flat) b { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .tank-sign { animation: none; } }
+body.calm .tank-sign { animation: none; }
+
+/* Agnes Khan's horror: the humming (js/ui/khan/deck/lullaby.js). How far she's come, what it's doing right now, how much of the line is left, and how often she's moved. */
+.lullaby-bar { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 330px; max-width: calc(100% - 40px); box-sizing: border-box; padding: 6px 16px 8px; background: #000; border: 2px solid #777; color: #fff; font-family: var(--pixel); font-size: 22px; line-height: 1.1; text-align: center; pointer-events: none; z-index: 3; }
+.lullaby-bar[hidden], .k3-black .lullaby-bar, .k3-black .lullaby-edge { display: none; }
+.k3-goal:not([hidden]) ~ .lullaby-bar { top: 58px; }
+.lullaby-bar b { font-weight: normal; }
+.lullaby-way { display: flex; gap: 7px; height: 20px; align-items: flex-end; }
+.lullaby-way i { position: relative; width: 9px; height: 7px; border: 1px solid #888; border-radius: 50%; transform: rotate(-20deg); }
+.lullaby-way i::after { content: ''; position: absolute; right: -1px; bottom: 4px; width: 1px; height: 13px; background: #888; transform: rotate(20deg); transform-origin: bottom; }
+.lullaby-way i.on, .lullaby-way i.on::after { background: #fff; border-color: #fff; }
+.lullaby-left { width: 100%; height: 5px; background: #333; }
+.lullaby-left i { display: block; height: 100%; width: 100%; margin: 0 auto; background: #fff; }
+.lullaby-bar[data-now='slow'] { border-color: #fff; }
+.lullaby-bar[data-now='still'] { background: #fff; color: #000; border-color: #000; box-shadow: 0 0 0 3px #fff; font-size: 26px; }
+.lullaby-bar[data-now='still'] .lullaby-way i, .lullaby-bar[data-now='still'] .lullaby-way i::after { border-color: #000; }
+.lullaby-bar[data-now='still'] .lullaby-way i.on, .lullaby-bar[data-now='still'] .lullaby-way i::after { background: #000; }
+.lullaby-bar[data-now='still'] .lullaby-left, .lullaby-bar[data-now='bad'] .lullaby-left { visibility: hidden; }
+.lullaby-bad { display: flex; gap: 6px; }
+.lullaby-bad i { width: 10px; height: 10px; border: 1px solid #888; box-sizing: border-box; }
+.lullaby-bad i.on { background: currentColor; border-color: currentColor; }
+.lullaby-edge { position: absolute; inset: 0; border: 5px solid #fff; opacity: 0; pointer-events: none; z-index: 2; }
+.lullaby-edge.on { opacity: 1; }
+.lullaby-bar.flat { position: static; transform: none; margin: 0 0 12px; padding: 0; border: 0; align-items: flex-start; }
+@media (max-width: 700px) { .lullaby-bar { top: 52px; font-size: 19px; min-width: 260px; } .k3-goal:not([hidden]) ~ .lullaby-bar { top: 92px; } .lullaby-bar[data-now='still'] { font-size: 21px; } }
+
+/* Agnes Khan's horror: the trench (js/ui/khan/deck/trench_paper.js). What can be heard is above what she whispers, the mask is over the picture and under everything that's written, and the letter and the postcard are on top of all of it. */
+.k3-say.trench-hear { bottom: 148px; } .trench-hear p { color: #fff; }
+.trench-mask { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.trench-slit { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(#000 0 0) top / 100% calc(var(--k) * 27%) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(var(--k) * 27%) no-repeat, linear-gradient(#000 0 0) left / calc(var(--k) * 23%) 100% no-repeat, linear-gradient(#000 0 0) right / calc(var(--k) * 23%) 100% no-repeat; } .trench-slit[hidden] { display: none; }
+.trench-sheet { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; padding: 20px; box-sizing: border-box; overflow: auto; background: rgb(0 0 0 / .82); }
+.trench-letter { box-sizing: border-box; width: min(560px, 100%); padding: 24px 32px 26px; background: #dcdcdc; color: #0b0b0b; font: 29px/1 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; transform: rotate(-.8deg); clip-path: polygon(0 1%, 34% 0, 70% 1%, 100% 0, 99.4% 48%, 100% 93%, 90% 100%, 52% 99%, 18% 100%, 0 98.6%, .7% 50%); } .trench-letter p { margin: 0 0 13px; } .trench-letter p:last-child { margin: 0; text-align: right; } .trench-letter s, .trench-card s { text-decoration-thickness: 3px; }
+.trench-card { box-sizing: border-box; width: min(560px, 100%); padding: 22px 28px; background: #d2d2d2; color: #0b0b0b; border: 2px solid #0b0b0b; outline: 6px solid #d2d2d2; font-size: 21px; transform: rotate(.9deg); } .trench-card p { margin: 0 0 9px; } .trench-card .small { font-size: 15px; border-bottom: 1px solid #0b0b0b; padding-bottom: 9px; } .trench-card .name { margin: 16px 0 0; font: 34px/1 'Reenie Beanie', 'Segoe Print', 'Bradley Hand', cursive; text-align: right; }
+@media (max-width: 760px) { .k3-say.trench-hear { bottom: 270px; } .trench-letter { font-size: 25px; padding: 18px 20px; } .trench-card { font-size: 18px; } }

@@ -1,8 +1,10 @@
-// The questions in the exam (Agnes Khan's horror; docs/khan/HORROR17.md). They're all about her, and they come out of the save.
+// The questions in the exam (Agnes Khan's horror; docs/khan/HORROR18.md §4). The ones about her come out of the save, and the ones about right now are checked against what's really in the hall when she answers them.
 //
-//   paper(ctx, rand) → [{ id, kind, q, right, opts: [4], her, why }]     twelve of them. her: what somebody at the door says, for the ones about the rules. why: what it says next to a wrong answer to one of those
+//   paper(ctx, rand) → everything that's on it, in order: { n, of, id, kind, q, right, opts: [4], her, why }     n of of: what it says at the top. her: what somebody at the door says, for the ones about the rules. why: what it says next to a wrong answer to one of those
+//                       { n, of, now: 'lamps', sure }     one about right now. sure: it asks her if she's sure, once she's got it right (exam.js)     { n, of, empty: true }     there's nothing on that page
+//   now(id, S, rand) → { q, right, opts }     S: what's there. { lamps, clock: 'on' | 'back' | 'stopped', behind, board: a number in BOARD, door: 'open' | 'half' | 'shut' | 'none', boots: 'left' | 'right' | 'front' | 'behind', blank }
 //
-// Three are about the rules at the door (ask.js), with something that somebody who isn't real would say. The other nine are about her races, her people, these nights, and where she comes from.
+// Three are about the rules at the door (ask.js), with something that somebody who isn't real would say. The other seven are about her races, her people, these nights, and where she comes from.
 // Each question gives back { q, right, wrong } or null, if there isn't enough in this save to ask it. None of the wrong answers can ever be right, too.
 import { hor, THINGS } from '../../horror_mech.js';
 import { ASK, RULES } from '../ask.js';
@@ -26,7 +28,7 @@ const PLAIN = (n) => n && !/·/.test(n);
 export const DID = {
   n1: 'You watched the first tape.', n2: 'You watched the second tape.', n3: 'You watched the third tape.', n4: 'You were the girl who had Room 214 before you.', n5: 'You woke up, and the school was empty.', n6: 'You ran a race that nobody else was in.', n11: 'You walked down the corridor with one boot on.',
   turf: 'You ran a race that went through the school.', fest: 'You went to a festival.', chairs: 'You played musical chairs.', hunt: 'You went on a treasure hunt.', story: 'You told a ghost story.', tank: 'You went to an aquarium.', sea: 'You found a beach upstairs.', ward: 'You woke up in a hospital bed.',
-  lullaby: 'You followed somebody who was humming.', drill: 'You did a fire drill.', wait: 'You took a number and waited.', stairs: 'You went down a lot of stairs.', umbrella: 'You went to get your umbrella.', fair: 'You got lost in a school fair.',
+  lullaby: 'You followed somebody who was humming.', exam: 'You took an exam that was all about you.', drill: 'You did a fire drill.', trench: 'You carried a message through a trench.', stairs: 'You went down a lot of stairs.', umbrella: 'You went to get your umbrella.', fair: 'You got lost in a school fair.',
 };
 
 const Q = {
@@ -73,11 +75,32 @@ export function doors(c, r) {
 export function asked(c, id, r) { const o = Q[id].f(c, r); if (!o || new Set([o.right, ...o.wrong]).size < 4) return null; return { id, kind: Q[id].kind, q: o.q, right: o.right, opts: o.wrong }; }
 export const IDS = Object.keys(Q);
 
+// Numbers go in order, and everything else is mixed up.
+const val = (t) => { const i = NUM.indexOf(t); return i >= 0 ? i : NTH.indexOf(t); };
+export const laid = (l, r) => (l.every((t) => val(t) >= 0) ? [...l].sort((a, b) => val(a) - val(b)) : shuffled(l, r));
+
+// ── right now ──
+export const BOARD = ['SIT UP', 'SHUT UP', 'GET UP', 'HURRY UP'];
+const count = (q, n, r, max = 99) => ({ q, right: word(n), opts: laid([n, ...near(n, r, { max, by: [1, 2, 3] })].map(word), r) }); const list = (q, L, k, r) => ({ q, right: L[k], opts: shuffled(Object.values(L), r) });
+export const NOW = {
+  lamps: (S, r) => count('How many lamps are on? Count yours, too.', S.lamps, r),
+  behind: (S, r) => count('How many desks are right behind yours?', S.behind, r),
+  clock: (S, r) => list('Which way is the clock going?', { on: 'Forward', back: 'Backward', stopped: 'It’s stopped.', none: 'There isn’t a clock.' }, S.clock, r),
+  board: (S, r) => list('What does it say on the board?', BOARD, S.board, r),
+  door: (S, r) => list('Is the door still open?', { open: 'Yes', half: 'Only one half of it', shut: 'No, it’s shut.', none: 'There isn’t a door.' }, S.door, r),
+  boots: (S, r) => list('Where am I?', { left: 'On your left', right: 'On your right', front: 'In front of you', behind: 'Behind you' }, S.boots, r),
+  blank: (S, r) => count('How many of the questions have you left blank?', S.blank, r),
+  // All of them are right. She still can't be sure.
+  name: () => ({ q: 'What’s your name?', right: 'Agnes Khan', opts: Array(4).fill('Agnes Khan') }),
+};
+export const now = (id, S, r) => NOW[id](S, r);
+
+// It says that there are twelve. After that it's 14 of 20, and nobody knows what thirteen was, and then it's 31 of 200. She only ever has to do two of the ones that are left by then.
 export function paper(c, r) {
-  const all = shuffled(IDS, r).map((id) => asked(c, id, r)).filter(Boolean); const of = (k) => all.filter((x) => x.kind === k); const got = [...of('night').slice(0, 2), ...of('people').slice(0, 2), ...of('race').slice(0, 4)];
-  for (const x of [...of('home'), ...all]) if (got.length < 9 && !got.includes(x)) got.push(x);
-  // Numbers go in order, and everything else is mixed up.
-  const val = (t) => { const i = NUM.indexOf(t); return i >= 0 ? i : NTH.indexOf(t); }; const lay = (x) => { const l = [x.right, ...x.opts]; return { ...x, opts: l.every((t) => val(t) >= 0) ? l.sort((a, b) => val(a) - val(b)) : shuffled(l, r) }; };
-  // The easy ones about racing are first. The ones about the door are the fourth, the seventh and the eleventh.
-  const mine = shuffled(got, r).map(lay); const i = mine.findIndex((x) => x.kind === 'race'); if (i > 0) mine.unshift(...mine.splice(i, 1)); const D = doors(c, r); mine.splice(3, 0, D[0]); mine.splice(6, 0, D[1]); mine.splice(10, 0, D[2]); return mine;
+  const all = shuffled(IDS, r).map((id) => asked(c, id, r)).filter(Boolean); const of = (k) => all.filter((x) => x.kind === k); const got = [...of('night').slice(0, 2), ...of('people').slice(0, 1), ...of('race').slice(0, 3)];
+  for (const x of [...of('home'), ...all]) if (got.length < 7 && !got.includes(x)) got.push(x);
+  const mine = shuffled(got, r).map((x) => ({ ...x, opts: laid([x.right, ...x.opts], r) })); const i = mine.findIndex((x) => x.kind === 'race'); if (i > 0) mine.unshift(...mine.splice(i, 1)); const D = doors(c, r); const [a, b] = shuffled(['clock', 'board'], r); const at = (n, of, x) => ({ n, of, ...x }); const [q, w] = [(n) => at(n, 12, mine.shift()), (n, id, o) => at(n, 12, { now: id, ...o })];
+  return [q(1), q(2), w(3, 'behind'), at(4, 12, D[0]), w(5, 'lamps', { sure: true }), q(6), q(7), w(8, a), q(9), at(10, 12, D[1]), w(11, b), q(12),
+    at(14, 20, { now: 'door' }), at(15, 20, mine.shift()), at(16, 20, { now: 'behind' }), at(17, 20, { now: 'boots' }), ...[18, 19, 20].map((n) => at(n, 20, { empty: true })),
+    at(31, 200, { now: 'blank' }), at(32, 200, D[2]), at(33, 200, { now: 'name', sure: true })];
 }
