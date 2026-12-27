@@ -166,14 +166,14 @@ export function drips(G, S, list, seed = 1) {
 }
 
 // ───────────────────────── the fish know first ─────────────────────────
-// S.fear: { k: how much, 0 to 1, way: which way they're all looking (the same as cam.yaw), gone: 0 to 1 }. It's always a few seconds before anything happens, and it never happens without it.
+// S.fear: { k: how much, 0 to 1, way: which way they're all looking (the same as cam.yaw), leave: they're swimming away }. It's always a few seconds before anything happens, and it never happens without it.
 // o: { when(E, S), way, leave, lead: how long before (4), last: how long after (5), do(E, S), then(E, S): when they've gone back to what they were doing }
-export function omen(S, o) { S.fear ||= { k: 0, way: 0, gone: 0 }; (S.omens ||= []).push({ lead: 4, last: 5, ...o }); }
+export function omen(S, o) { S.fear ||= { k: 0, way: 0, leave: false }; (S.omens ||= []).push({ lead: 4, last: 5, ...o }); }
 export function omens(E, S, dt) {
   const F = S.fear; if (!F) return; let on = null; for (const o of S.omens) { if (o.t == null) { if (!S.omens.some((q) => q.t != null && !q.over) && o.when(E, S)) { o.t = 0; F.way = typeof o.way === 'function' ? o.way(E, S) : o.way || 0; o.sign?.(E, S); } else continue; } if (o.over) continue; o.t += dt; on = o; if (!o.did && o.t > o.lead) { o.did = true; o.do(E, S); } if (o.t > o.lead + o.last) { o.over = true; on = null; o.then?.(E, S); } }
-  const go = 1 - Math.exp(-dt * (still() ? 60 : 2.2)); F.k += ((on ? 1 : 0) - F.k) * go; F.gone += ((on?.leave ? 1 : 0) - F.gone) * (1 - Math.exp(-dt * (on ? 0.9 : 0.35)));
+  const go = 1 - Math.exp(-dt * (still() ? 60 : 2.2)); F.k += ((on ? 1 : 0) - F.k) * go; F.leave = !!on?.leave;
 }
-export const calmAgain = (S) => { if (S.fear) Object.assign(S.fear, { k: 0, gone: 0 }); for (const o of S.omens || []) { o.t = null; o.did = o.over = false; } };
+export const calmAgain = (S) => { if (S.fear) Object.assign(S.fear, { k: 0, leave: false }); for (const o of S.omens || []) { o.t = null; o.did = o.over = false; } };
 
 // ───────────────────────── small things ─────────────────────────
 // A label next to a window: what's in there, and that it's being fed.
