@@ -105,22 +105,22 @@ function stairwell(E, spec) {
   const beat = () => { const dp = me.p - (me.at ?? me.p); me.at = me.p; if (Math.abs(dp) < 0.25) return; if (T.mode === 'echo' || T.mode === 'above') { T.owes = T.mode === 'above'; const q = clamp((pos() - 1) / 4, 0, 1); T.next.push({ at: 0.05 + 0.33 * q, dp }); } };
   const together = (dt) => { for (const q of T.next) q.at -= dt; while (T.next.length && T.next[0].at <= 0) { const q = T.next.shift(); tread(q.dp, T.mode === 'echo' ? 0.3 + 0.12 * pos() : 0.95); } if (me.still > 0.45 && T.owes) { T.owes = false; T.next.push({ at: 0.35, dp: 1 }); if (T.since > 5) say('stop'); } };
   const mode = (m, more) => { Object.assign(T, { mode: m, since: 0, owes: false, dir: 1, side: 0 }, more); T.next.length = 0; };
-  // They start two floors farther down than she does, and they come down with her for two flights. If she stops and listens, or after a while, they come on down by themselves.
+  // They start two flights above her, and they come down with her for two more. If she stops and listens, or after a while, they come on down by themselves. When it starts there's got to be so much left below her that they can still go on down for a flight or two after they're past her.
   const above = (q) => {
-    if (T.mode === 'echo' && q > 3.4 && me.moved) { if (q > 7) mode('none'); else if (quiet(20)) mode('above', { p: me.p - 22 }); }
+    if (T.mode === 'echo' && q > 3.4 && me.moved) { if (q > 7) mode('none'); else if (quiet(20) && P.start(LAMP) - me.p > 62) mode('above', { p: me.p - 22 }); }
     if (T.mode === 'above') { if (T.since > 2.5) say('first'); if (T.since > 11 || (T.since > 7 && me.still > 2.4)) pass(T.p, 1, { end: () => pos() > LAMP - 1.3, past: () => say('by'), after: 18 }); }
   };
 
   // ── and past her ──
   // She has to stand still for it, and for as long as she doesn't, they don't either. After a while they've had enough, and then they go past her on their way. dir: 1 down, -1 up.
   // stay: how long they stop next to her.   by: they're past her.   after: how many more steps there are after that.
-  const pass = (p, dir, o) => { came += 1; mode('pass', { p, dir, step: 0.8, late: false, by: false, hold: 0, stay: 0, held: 0, after: 12, begun: E.t, ...o }); };
+  const BOTTOM = P.start(END) + 2; const pass = (p, dir, o) => { came += 1; mode('pass', { p, dir, step: 0.8, late: false, by: false, hold: 0, stay: 0, held: 0, after: 12, begun: E.t, ...o }); };
   const passing = (dt) => {
-    const d = (me.p - T.p) * T.dir; if (!T.by) { if (!T.late && (E.t - T.begun > (soft ? 24 : 32) || T.end?.())) { T.late = true; T.hold = T.held = 0; T.after = Math.min(T.after, 4); if (d > 7) T.p = me.p - 7 * T.dir; } if (!T.late && me.moved > 0.35) { if (!T.hold && d > 3 && T.since > 4) say('wait'); T.hold = 1.1; } }
+    if (T.dir > 0 && !T.by && pos() > LAMP + 0.5) { mode('none'); return; } /* she's run away from them, and further down there's nothing for them to go on down to */ const d = (me.p - T.p) * T.dir; if (!T.by) { if (!T.late && (E.t - T.begun > (soft ? 24 : 32) || T.end?.())) { T.late = true; T.hold = T.held = 0; T.after = Math.min(T.after, 4); if (d > 7) T.p = Math.min(BOTTOM, me.p - 7 * T.dir); } if (!T.late && me.moved > 0.35) { if (!T.hold && d > 3 && T.since > 4) say('wait'); T.hold = 1.1; } }
     if (T.hold > 0) { if (me.still > 0.2) T.hold -= dt; return; } if (T.held > 0) { T.held -= dt; if (T.held <= 0) snd.play('stairsrustle', { v: 0.6, pan: 0.5 }); return; }
     if (d < 4) T.side = Math.abs(cam.x) > P.lane(cur.i) ? -0.4 : 0.4; T.step -= dt; if (T.step > 0) return;
     if (T.stay && d > 0 && d <= 2 && !T.late) { T.held = T.stay; T.stay = 0; say('next'); snd.play('stairsbag', { v: soft ? 0.6 : 0.85, take: 0, pan: 0.5 }); return; }
-    const near = Math.abs(d) < 9; T.step = T.late ? 0.2 : near ? 0.5 : 0.44; tread(T.dir * (near || T.late ? 1 : 2), near ? 1 : 0.95);
+    const near = Math.abs(d) < 9; T.step = T.late ? 0.2 : near ? 0.5 : 0.44; tread(T.dir * (near || T.late ? 1 : 2), (near ? 1 : 0.95) * (T.by ? clamp(T.after / 8, 0.15, 1) : 1));
     if (!T.by && (me.p - T.p) * T.dir < 0) { T.by = true; if (!T.late) stood += 1; if (!calm) E.V.body.kick({ roll: 0.05, pitch: 0.03 }); T.past?.(); } else if (T.by && --T.after <= 0) mode('none');
   };
   // ── the telephone ──
@@ -139,16 +139,17 @@ function stairwell(E, spec) {
   // It comes down past her, and at the end it's next to the kitchen's door. If there wasn't any time for it, it's only there at the end.
   const N = { y: TOP - 0.7, v: 0, state: 'wait' }; const FLOOR = R.y[END] + SACK; const bag = (dt, q) => {
     if (N.state === 'there') { look('bag', dt, 0, Y0 + N.y - 0.3, MID, 3.4, 0.9, () => recall.find('stairs', 'bag')); return; } const eye = cam.y - Y0 - 0.45;
-    if (N.state === 'wait') { if (inside !== 'after') return; if (q > 21.6 && q < 25 && quiet(40)) { N.state = 'down'; N.y = Math.min(N.y, eye + 4.5); N.loop = snd.loop('stairspulley', { v: 0 }); say('rope'); } else if (q > 25.5) N.y = FLOOR; else return; net.on = rope.on = true; }
+    if (N.state === 'wait') { if (inside !== 'after') return; if (q > 21.6 && q < 23.6 && quiet(40)) { N.state = 'down'; N.y = Math.min(N.y, eye + 4.5); N.loop = snd.loop('stairspulley', { v: 0 }); say('rope'); } else if (q > 24) N.y = FLOOR; else return; net.on = rope.on = true; }
     const by = N.y < eye - 5; if (!by) over(); N.v += ((by ? -2.4 : -0.9) - N.v) * (1 - Math.exp(-dt * 1.2)); N.y = Math.max(FLOOR, N.y + N.v * dt); N.loop?.set({ v: clamp(0.4 / (1 + Math.abs(N.y - eye) * 0.35), 0, 0.4), rate: 0.7 - N.v * 0.25 }); if (N.y <= FLOOR) { N.state = 'there'; N.loop?.stop(0.8); }
     const there = N.state === 'there'; const s = calm || there ? 0 : 0.035 * Math.sin(E.t * 1.7); net.m = mat4.at(s, Y0 + N.y, MID, there ? 0.4 : 0.4 + 0.5 * Math.sin(E.t * 0.4)); const l = TOP + 0.1 - N.y; rope.m = new Float32Array([1, 0, 0, 0, -s / l, l, 0, 0, 0, 0, 1, 0, s, Y0 + N.y + 0.04, MID, 1]);
     look('bag', dt, 0, Y0 + N.y - 0.3, MID, 3.4, 0.9, () => recall.find('stairs', 'bag'));
   };
   // ── the lamps go out, and somebody comes up ──
+  // They come from the bottom landing, so it only starts while there are more than three flights left below her. She can go on walking while the lamps go out, and if there are fewer than two left by then, nobody comes, and the lamps come back on.
   const X3 = { t: null, n: 0 }; const worst = (dt, q) => {
-    if (X3.t == null) { if (q > 28.55 && q < 30.3 && quiet(10)) { X3.t = 0; X3.next = END; } else return; } if (X3.up) return; over(); X3.t += dt; const here = Math.round(q);
+    if (X3.t == null) { if (q > 27.3 && BOTTOM - me.p > 46 && quiet(10)) { X3.t = 0; X3.next = END; } else return; } if (X3.up) return; over(); X3.t += dt; const here = Math.round(q);
     if (X3.next != null && X3.t > (X3.n + 1) * 1.15) { const i = X3.next; X3.n += 1; const last = i <= here; off[i] = last ? (soft ? 0.7 : 0.5) : DARK * 0.8; X3.next = last ? null : i - 1; const d = Math.abs(i - q); snd.play('wallswitch', { v: clamp(0.9 / (1 + d * 0.5), 0.2, 0.7), rate: 0.8, far: d > 1.5 ? 2200 : false }); if (last) { for (let j = here - 1; j > here - 5; j--) off[j] = DARK * 0.8; X3.at = X3.t; } }
-    if (X3.at && X3.t > X3.at + 2.5) { X3.up = true; say('rise'); pass(P.start(END) + 2, -1, { stay: soft ? 3.4 : 5, after: 14, step: 1, end: () => pos() > 30.7, past: () => { X3.on = -4; } }); }
+    if (X3.at && X3.t > X3.at + 2.5) { X3.up = true; if (BOTTOM - me.p < 25) { X3.on = -2; return; } say('rise'); pass(BOTTOM, -1, { stay: soft ? 3.4 : 5, after: 14, step: 1, end: () => pos() > 30.7, past: () => { X3.on = -4; } }); }
   };
   const back2 = (dt) => { if (X3.on == null) return; over(); X3.on += dt; if (X3.on < 0) return; const i = END - Math.floor(X3.on / 0.5); if (off[i] != null) { delete off[i]; snd.play('wallswitch', { v: 0.3, far: 2600 }); } if (i < 24) { X3.on = null; for (const k in off) delete off[k]; } };
   const S = {

@@ -23,7 +23,7 @@ export const GOALS = {
 };
 
 // ───────────────────────── in words ─────────────────────────
-const SKY = { up: 'There’s a window, and it’s snowing out there. The snow’s going up.', sun: 'There’s a window, and the sun’s shining in. There’s a clothesline out there. It’s a quarter past two at night.', rain: 'There’s a window, and it’s pouring. It was twenty below when you went to bed.', buried: 'There’s a window, and there’s snow behind it almost all the way up.' };
+const SKY = { up: 'There’s a window, and it’s snowing out there. The snow’s going up.', sun: 'There’s a window, and the sun’s shining in. It’s a quarter past two at night.', rain: 'There’s a window, and it’s pouring. It was twenty below when you went to bed.', buried: 'There’s a window, and there’s snow behind it almost all the way up.' };
 export function stairsText(io, spec = {}) {
   return new Promise((resolve) => {
     const R = plan(spec.seed || 1); const why = spec.why === 'carton' ? 'carton' : 'water'; const root = stage(io, 'room'); const top = h('div'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); root.append(top, win('THE STAIRS', [say, acts])); const res = { still: false, tried: 0 }; let stood = 0;
