@@ -1,11 +1,11 @@
 // The school that's on the other side of the doors on the eleventh night (docs/khan/HORROR9.md). They're pieces for maze.js, the
 // same as the ones in halls.js and odd.js. She's only ever walked through them in the daytime.
 //
-//   passage(G, o)     the long one with the windows down one side and the classrooms down the other. o: { len, lit, sink }
+//   passage(G, o)     the long one with the windows down one side and the classrooms down the other. o: { len, lit, sink, signs }
 //   classroom(G, o)   o.what: 'scrape' | 'up' | 'them' | 'drawn', for what's wrong in it
 //   nurse(G, o)       two beds, and there's a curtain around one of them
 //   science(G, o)     there's something under a sheet
-//   music(G, o)       a piano, and pictures of people. o.prop: its lid and the stick are by themselves, in s.lid (slam.js)
+//   music(G, o)       a piano, and pictures of people. o.prop: its lid and the stick are by themselves, in s.lid (slam.js). o.faces: false, and the frames are empty
 //   library(G, o)     a book falls down behind her
 //   lockers(G, o)     where everybody leaves their shoes. o.loose: [[x of the row, which side, which one], …], for the ones that haven't got a door, and slam.js puts one there
 //   gym(G, o)         a ball
@@ -57,13 +57,13 @@ const jamb = (x, z, w0, w1) => [block(w0, x - DW / 2 - 0.03, z - 0.07, z + 0.07)
 const put = (E, name, x, z, o = {}) => { const d = dist(E.cam, x, z); snd.play(name, { pan: panOf(bearing(E.cam, x, z)), ...o, v: (o.v ?? 0.8) * clamp(1.9 / (1 + d * 0.22), 0.25, 1) }); };
 
 // ───────────────────────── the corridor ─────────────────────────
-export function passage(G, { len = 17, lit = [1, 0, 0], sink = true, din = 'door', dout = 'slide', seed = 1 } = {}) {
+export function passage(G, { len = 17, lit = [1, 0, 0], sink = true, din = 'door', dout = 'slide', seed = 1, signs = true } = {}) {
   const m = mesh(); const l = mesh(); const items = []; const [W, H, N] = [1.35, 2.8, -len]; const r = seeded(seed * 131 + 7); floorOf(m, -W, W, 0, N, H, 'lino'); const zo = N + 1.3; const from = 1.4;
   // Windows, with a sink under one pair of them. A room every eight meters or so, with a door at each end of it.
   const wins = []; for (let z = -from; z - 2.0 > N; z -= 2.35) wins.push({ z: z - 1.0, w: 1.95, lo: 0.95, hi: 2.3 }); const mid = Math.floor(wins.length * 0.45); const two = sink && wins.length > 4 ? [mid, mid + 1] : []; for (const i of two) wins[i].lo = 1.52; const at = two.length ? (wins[two[0]].z + wins[two[1]].z) / 2 : 0;
   wall(m, [-W, 0], [-W, N], H, { low: ['wood', 0.95], holes: wins.map((w) => ({ from: -w.z - w.w / 2, to: -w.z + w.w / 2, lo: w.lo, hi: w.hi })) }); for (const w of wins) { sash(m, -W - 0.03, w.lo, w.z, Math.PI / 2, w.w, w.hi - w.lo, { cols: 2 }); moon(l, (u, o) => [-W + 0.35 + o, 0.004, w.z - u], -w.w / 2, w.w / 2, 0, 1.25); } const doors = []; for (let z = zo; z < -1.6; z += z === zo || doors.length % 2 === 0 ? 5.6 : 2.4) doors.push(z);
   const rooms = []; for (let i = 0; i + 1 < doors.length; i += 2) rooms.push([doors[i + 1] - DW / 2 - 0.35, doors[i] + DW / 2 + 0.35]); wall(m, [W, 0], [W, N], H, { low: ['wood', 0.95], holes: doors.map((z) => DOOR(-z)) });
-  const p = mesh(); slider(p); const one = G.mesh(p); for (const z of doors) { const mine = z === zo; doorway(m, W, z, -Math.PI / 2, { w: DW, h: DH }); signAt(m, spot(W, 2.42, z + 0.62)); if (!mine) { items.push({ ...one, m: mat4.at(W + 0.03, 0, z - 0.46, -Math.PI / 2) }); } }
+  const p = mesh(); slider(p); const one = G.mesh(p); for (const z of doors) { const mine = z === zo; doorway(m, W, z, -Math.PI / 2, { w: DW, h: DH }); if (signs) signAt(m, spot(W, 2.42, z + 0.62)); if (!mine) { items.push({ ...one, m: mat4.at(W + 0.03, 0, z - 0.46, -Math.PI / 2) }); } }
   for (const [a, b] of rooms) if (a - b > 1) { const n = Math.max(2, Math.round((a - b) / 0.95)); m.box('frost', W - 0.004, 1.62, (a + b) / 2, 0.004, 0.94, a - b, { faces: 'w', sh: 0.8 }); const Q = spot(W, 1.62, (a + b) / 2, -Math.PI / 2); for (let i = 0; i <= n; i++) board(m, 'wood', Q, 0.045, 0.94, 0.042, { a: (i / n - 0.5) * (a - b), c: 0.0215, r: 0.006, sh: 1.7, skip: 'ntb', along: 'y' }); for (const y of [-0.49, 0.49]) board(m, 'wood', Q, a - b + 0.05, 0.05, y < 0 ? 0.062 : 0.046, { b: y, c: y < 0 ? 0.031 : 0.023, r: 0.006, sh: 1.7, skip: 'n', worn: y < 0 ? 0.8 : 0 }); }
   // The end of it, and what's on the walls.
   wall(m, [-W, N], [W, N], H, { low: ['wood', 0.95] }); corkAt(m, spot(0, 1.55, N), 1.5, 0.9); for (let i = 0; i < 9; i++) sheetAt(m, spot(-0.55 + (i % 5) * 0.27, 1.75 - Math.floor(i / 5) * 0.4 + (r() - 0.5) * 0.06, N + 0.0145, 0, 0, (r() - 0.5) * 0.12), 0.2, 0.28, { kind: i * 3 + 1 }); wall(m, [-W, -0.06], [W, -0.06], H, { low: ['wood', 0.95], holes: [DOOR(W)] }); const gin = way(G, m, 0, 0, 0, din, { out: false }); lining(m);
@@ -171,7 +171,7 @@ export function music(G, o = {}) {
   // A row of people who wrote music, over the board.
   slate(m, -2.15, 0.95, N, 0, { w: 2.2, h: 1.1 }); for (let j = 0; j < 5; j++) for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) if (i < 1) m.box('white', -2.15, 1.1 + j * 0.2 + k * 0.022, N + 0.0245, 2.0, 0.0025, 0.002, { faces: 's', sh: 0.5 }); const frames = []; const face = mesh(); face.quad('black', [-0.1, -0.2, 0], [0.1, -0.2, 0], [0.1, 0.1, 0], [-0.1, 0.1, 0]); const FC = G.mesh(face); for (const [s, i] of [[-1, 0], [-1, 1], [-1, 2], [-1, 3], [1, 0], [1, 1], [1, 2], [1, 3]]) { const z = -1.4 - i * 1.75; const ry = -s * Math.PI / 2; const Q = spot(s * W, 2.42, z, ry, 0.1); portraitAt(m, Q); const q = { ...FC, m: mat4.mul(mat4.at(...Q(0, 0, 0.052), ry, 0.1), mat4.at(0, 0, 0)) }; items.push(q); frames.push(q); }
   tube(m, 0.2, H - 0.075, -2.4, { on: false }); tube(m, 0.2, H - 0.075, -6.0, { on: true }); items.push(...E0.leaves, G.mesh(m));
-  const S = { items, walls, ports: E0.ports, people: [], lights: [{ x: 0.2, y: H - 0.3, z: -6.0, i: 1.9, tube: true }], env: { ...INDOORS }, sound: 'bare', hand: 0.14, lid, way: () => [[0.1, -1.4], [0.15, -7.4], [0, N - 0.8]], fresh() { S.n = 0; for (const q of frames) q.on = true; },
+  const S = { items, walls, ports: E0.ports, people: [], lights: [{ x: 0.2, y: H - 0.3, z: -6.0, i: 1.9, tube: true }], env: { ...INDOORS }, sound: 'bare', hand: 0.14, lid, way: () => [[0.1, -1.4], [0.15, -7.4], [0, N - 0.8]], fresh() { S.n = 0; for (const q of frames) q.on = o.faces !== false; },
     // Somebody plays a chord. All of the pictures are empty after that.
     step(E) { if (!S.n && E.cam.z < pz - 0.9 && behind(E, px, pz, 0.2)) { S.n = 1; for (const q of frames) q.on = false; put(E, 'piano', px, pz, { v: 1.1, take: 1 }); } } }; S.fresh(); return S;
 }

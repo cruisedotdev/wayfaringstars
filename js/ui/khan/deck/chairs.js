@@ -41,15 +41,13 @@ const LOOK = { line: 'There’s a number painted under the chairs. Is that where
 const DARLEY = {
   sit: ['Sit down, little lamb!', 'The music’s stopped, little lamb! Sit down!', 'Quick, little lamb! There’s one left!'],
   slow: ['Too slow, little lamb! We’ll go again!', 'Oh, you nearly had it! Go around again, little lamb!', 'Somebody got there before you! I’ll give you longer this time!', 'Little lamb, you’re supposed to sit down when it stops! Again!', 'All full! That’s all right, little lamb, I’ll play it again!'],
-  less: ['I’ve taken one away!', 'I’ve taken another one away, little lamb!', 'Three left! You’re good at this!'],
+  less: ['I’ve taken one away!', null, 'Three left! You’re good at this!'],
   last: ['That one’s yours, little lamb!', 'You won, little lamb! Up you go!', 'Only you left! Go on, little lamb, sit down!'],
 };
 const KHAN = {
   lure: ['Who leaves that on all night?', 'I hate this fucking song.', 'It’s only the loudspeaker.'],
-  stop: ['I didn’t touch it.', 'I hadn’t even switched it off yet.', 'Good. Thank you.'],
   who: ['Who else is playing?', 'There’s five of them sitting there, and I can’t see one.', 'I heard that one sit down.'],
   warm: ['It’s warm.', 'Somebody’s been sitting here.', 'This seat’s warm.'],
-  warm2: ['This one’s warm as well.', 'It was somebody else’s. It’s still warm.', 'Warm again. That’s disgusting.'],
   feet: ['My feet don’t reach the floor.', 'I’ve got my feet hanging down like I’m four.', 'I’m short, but I’m not this short.'],
   slow: ['That was mine.', 'Fuck off. I was nearly there.', 'I hope your ass gets cold.'],
   big: ['They weren’t this big before.', 'These aren’t the same chairs.', 'I had to hop for that one.'],
@@ -103,7 +101,7 @@ export function chairsWidget(io, spec) {
   // The jingle, and the light on the loudspeaker that says the same thing.
   const play = (S, on) => { if (on === !!T.tag) return; S.light(on); note.hidden = !on; if (!on) { voice.fade(0.04, T.tag); T.tag = null; snd.play('paclick', { v: 0.5 }); return; } T.tag = {}; T.jt = 0; snd.play('paclick', { v: 0.4 }); };
   const jingle = (E, dt) => { if (!T.tag) return; T.jt -= dt; if (T.jt > 0) return; T.jt = 11.2; voice.jingle(3, { tag: T.tag, secs: 11, v: 0.4, pan: panOf(bearing(E.cam, 0, MID)) * 0.6 }); };
-  const go = (phase) => { T.phase = phase; T.t = 0; T.said = 0; };
+  const go = (phase) => { T.phase = phase; T.t = 0; T.said = T.heard = T.sat = 0; };
   const angle = (E) => Math.atan2(E.cam.x, E.cam.z - MID); const apart = (a, b) => Math.abs(wrap(a - b));
   // Which one's left. It's never one that she's standing next to, and it's never behind the whole ring from her in the first round.
   const choose = (E, S) => { const me = angle(E); if (T.no === 3) return S.list.filter((c) => c.k === ROUNDS[3].k).sort((a, b) => apart(a.a, Math.PI) - apart(b.a, Math.PI))[0]; const l = S.list.filter((c) => c.k === ROUNDS[T.no].k); const ok = l.filter((c) => apart(c.a, me) > 0.95 && (T.no || apart(c.a, me) < 2.3)); return ok.length ? ok[Math.floor(r() * ok.length)] : l.sort((a, b) => apart(b.a, me) - apart(a.a, me))[0]; };
@@ -152,8 +150,9 @@ export function chairsWidget(io, spec) {
   const seated = (E, S, dt) => {
     const g = T.g; const { cam } = E; g.hold += dt; const wide = Math.atan(Math.tan(cam.fov / 2) * E.V.cv.width / Math.max(1, E.V.cv.height)); const most = clamp(1.78 - wide, 0.35, 1.1); const off = wrap(cam.yaw - g.face); if (Math.abs(off) > most) cam.yaw = wrap(g.face + Math.sign(off) * most); if (g.off) { rising(E, S, dt); return; }
     cam.x = g.sx; cam.z = g.sz; cam.y = g.y + bounce(E, g, dt);
-    if (T.said < 1 && g.hold > 0.5) { T.said = 1; E.W.say([lines.warm, lines.warm2, lines.feet, null][T.no]); } if (!g.took && g.hold > 1.7) { g.took = true; take(E, S, off); } if (T.said < 2 && g.hold > 3) { T.said = 2; change(E, S); says(E, T.no === 4 ? dar.last[0] : DARLEY.less[T.no - 1]); }
-    if (T.said < 3 && g.hold > 5.2) { T.said = 3; play(S, true); } if (T.said === 3 && g.hold > 5.8) { E.offer('GET UP', () => { E.offer(null); E.C.look = false; getUp(E); }); if (g.hold > 17) E.W.say('It’s started again. I’ve got to get up.'); }
+    // One after the other: what she thinks of it, then a chair's dragged away, then Darley, and then the music.
+    if (T.said < 1 && g.hold > 0.5) { T.said = 1; g.line = [lines.warm, null, lines.feet, null][T.no]; if (g.line) E.W.say(g.line); } if (!g.took && g.hold > (g.line ? 4.4 : 1.7)) { g.took = g.hold; take(E, S, off); } if (T.said < 2 && g.took && g.hold > g.took + 1.3) { T.said = 2; change(E, S); } if (T.said === 2 && !g.gone && !S.tow) { g.gone = g.hold; g.dar = T.no === 4 ? dar.last[0] : DARLEY.less[T.no - 1]; } if (g.dar && g.hold > g.gone + 1.2) { says(E, g.dar); g.dar = null; g.gone += 5; }
+    if (T.said < 3 && g.gone && !g.dar && g.hold > g.gone + 1.3) { T.said = 3; play(S, true); g.on2 = g.hold; } if (T.said === 3 && g.hold > g.on2 + 0.6) { E.offer('GET UP', () => { E.offer(null); E.C.look = false; getUp(E); }); if (g.hold > g.on2 + 12) E.W.say('It’s started again. I’ve got to get up.'); }
   };
   // Up again. She leans forward until she's over her feet. If they don't reach the floor she shuffles to the edge first, pushes off, and drops.
   const getUp = (E) => {
@@ -170,7 +169,7 @@ export function chairsWidget(io, spec) {
     if (u.end ? t < u.end : !g.down || t < g.down + 0.55) return; if (u.end) snd.play('floor', { v: 0.3, rate: 0.9 }); cam.y = 1.5; cam.roll = 0; S.old = c; S.hers = null; S.solid(); E.C.look = true; E.go(); T.walked = 0; T.was = angle(E); go('walk');
   };
   // The one that she's just got up from goes when she's turned her back on it, and she can hear that.
-  const clean = (E, S) => { const c = S.old; if (!c) return; const d = dist(E.cam, c.x, c.z); if (d > 0.5 + c.k * 0.5 && hid(E, c)) { snd.play('chairsdrag', { v: 0.6 * clamp(1.6 / (0.9 + d * 0.3), 0.2, 1) * (gentle() ? 0.6 : 1), pan: panOf(bearing(E.cam, c.x, c.z)), rate: 1 / c.k ** 0.22 }); S.drop(c); S.old = null; S.solid(); } };
+  const clean = (E, S) => { const c = S.old; if (!c) return; const d = dist(E.cam, c.x, c.z); if (d > 0.5 + c.k * 0.5 && hid(E, c)) { if (T.phase === 'walk') snd.play('chairsdrag', { v: 0.6 * clamp(1.6 / (0.9 + d * 0.3), 0.2, 1) * (gentle() ? 0.6 : 1), pan: panOf(bearing(E.cam, c.x, c.z)), rate: 1 / c.k ** 0.22 }); S.drop(c); S.old = null; S.solid(); T.heard = T.t; } };
   // Which one she's in front of.
   const nearest = (E, S) => { let best = null; for (const c of S.list) { const d = dist(E.cam, c.x, c.z); if (d < 0.5 * c.k + 0.95 && Math.abs(bearing(E.cam, c.x, c.z)) < 1.15 && (!best || d < best[1])) best = [c, d]; } return best && best[0]; };
   const outside = (E, c) => (E.cam.x - c.x) * Math.sin(c.a) + (E.cam.z - c.z) * Math.cos(c.a) > -0.1 * c.k || c.k < 1.2;
@@ -191,30 +190,31 @@ export function chairsWidget(io, spec) {
   const segs = {
     way: (E) => ({ ...hall(E.G, { len: 6.5, end: 'door', mouth: 'door', doors: 1, lit: [1], seed: 5 + (spec.seed || 0) % 9, shoes: 'in' }), next: { out: 'room' } }),
     room: (E) => {
-      const S = room(E, r, kind); for (let i = 0; i < 6; i++) S.put(turnBy + i / 6 * TAU, ROUNDS[0].at, 1); S.solid(); S.see(0); E.d.room = S; S.enter = (_, from) => { if (from) E.W.say(lines.lure); }; let off = 0; const found = {};
+      const S = room(E, r, kind); for (let i = 0; i < 6; i++) S.put(turnBy + i / 6 * TAU, ROUNDS[0].at, 1); S.solid(); S.see(0); E.d.room = S; let off = 0; const found = {};
       S.step = (_, dt) => {
         const { cam } = E; T.t += dt; if (E.over) return;
         // Whoever's sitting down, and getting up again.
         for (const c of S.list) { if (c.at != null && T.phase !== 'walk' && T.t >= c.at) { c.at = null; c.to = 1; c.secs = 0.42; S.M.sit(c); creak(E, c, 0.7, 0.17); T.taken = (T.taken || 0) + 1; } c.t = c.to > c.t ? Math.min(c.to, c.t + dt / c.secs) : Math.max(c.to, c.t - dt / c.secs); if (c.k < 6) S.M.step(c, dt); }
         swap(E, S); if (S.tow?.(dt)) { S.items = S.items.filter((it) => !S.towed.it.includes(it)); S.tow = null; }
         // The two things here that aren't in the game. She has to look at them for a moment.
-        for (const [k, p, far] of [['line', S.line, 2.3], ['plug', S.plug, 1.9]]) { found[k] = !found[k] ? (looksAt(E, ...p, far) && !S.list.some((c) => k === 'line' && dist(c, p[0], p[2]) < 0.24 * c.k) ? 0.01 : 0) : found[k] === true ? true : looksAt(E, ...p, far, 0.32) ? found[k] + dt : 0; if (found[k] !== true && found[k] > 0.7) { found[k] = true; recall.find('chairs', k); E.W.say(LOOK[k]); } }
+        for (const [k, p, far] of [['line', S.line, 2.3], ['plug', S.plug, 1.9]]) { found[k] = !found[k] ? (looksAt(E, ...p, far) && !S.list.some((c) => k === 'line' && dist(c, p[0], p[2]) < 0.24 * c.k) ? 0.01 : 0) : found[k] === true ? true : looksAt(E, ...p, far, 0.32) ? found[k] + dt : 0; if (found[k] !== true && found[k] > 0.7) { found[k] = true; recall.find('chairs', k); if (!E.W.busy && !S.tow && T.phase !== 'stop' && T.phase !== 'lost') E.W.say(LOOK[k]); } }
         clean(E, S); const near = nearest(E, S);
         if (T.phase === 'lure') { const d = dist(cam, 0, MID); if (d < 3.4) { T.wait = (T.wait || 0) + dt; if (d < 2.9 || T.wait > 4) { S.ports.in.door.locked = true; E.shut(S.ports.in.door); halt(E, S); } } else if (T.t > 26) E.W.say('It’s the loudspeaker. I only have to switch it off.'); return; }
         if (T.phase === 'stop') {
-          if (!T.no && T.said < 1 && T.t > 0.5) { T.said = 1; E.W.say(lines.stop); } if ((T.no ? T.t > 0.9 : T.t > 4.2) && T.said < 2 && (!T.no || T.slow)) { T.said = 2; says(E, dar.sit[T.no % 3]); } if (!T.no && T.said === 2 && T.t > 8.5) { T.said = 3; E.W.say(lines.who); }
+          // They all sit down first. After that it's Khan in the first round, or Darley if she's been too slow already.
+          if (S.list.some((c) => c.at != null)) T.sat = T.t; else if (T.said < 1 && T.t > T.sat + 1.6) { T.said = 1; if (T.slow) says(E, dar.sit[T.no % 3]); else if (!T.no) E.W.say(lines.who); }
           const c = S.free; if (T.t > T.limit - 1.9 && c.to === 0) { c.to = 1; c.secs = 1.9; c.slow = true; }
           if (c.t >= 1) { E.offer(null); S.M.sit(c, 0.8, 0); creak(E, c, 1); T.slow += 1; go('lost'); return; }
-          if (near === c && outside(E, c)) E.offer(ASK[T.no], () => { c.to = c.t = 0; c.slow = false; T.slow = 0; sitOn(E, S, c); }); else { E.offer(null); if (near && near.to) E.W.say(near.k > 1.2 ? 'This one’s gone too.' : 'There’s somebody in this one.'); }
+          if (near === c && outside(E, c)) E.offer(ASK[T.no], () => { c.to = c.t = 0; c.slow = false; T.slow = 0; sitOn(E, S, c); }); else { E.offer(null); if (near && near.to && T.t > T.sat + 1.6) E.W.say('There’s somebody in this one.'); }
           return;
         }
-        if (T.phase === 'lost') { if (T.t > 0.7 && !T.said) { T.said = 1; says(E, dar.slow[(T.slow - 1 + T.no) % 5]); } if (T.t > 3.4 && T.said === 1) { T.said = 2; E.W.say(lines.slow); S.list.forEach((c, i) => { c.up = 0.3 * i; }); } if (T.said === 2) { for (const c of S.list) if (c.up != null && T.t > 3.6 + c.up) { c.up = null; c.to = 0; c.secs = 0.45; S.M.up(c); creak(E, c, 0.35); } if (T.t > 5.6) { play(S, true); T.walked = 0; T.was = angle(E); go('walk'); } } return; }
+        if (T.phase === 'lost') { if (T.t > 0.7 && !T.said) { T.said = 1; says(E, dar.slow[(T.slow - 1 + T.no) % 5]); } if (T.t > 5.1 && T.said === 1) { T.said = 2; S.list.forEach((c, i) => { c.up = 0.3 * i; }); } if (T.said === 2) { for (const c of S.list) if (c.up != null && T.t > 5.2 + c.up) { c.up = null; c.to = 0; c.secs = 0.45; S.M.up(c); creak(E, c, 0.35); } if (T.t > 7.4) { play(S, true); T.walked = 0; T.was = angle(E); go('walk'); } } return; }
         if (T.phase === 'sit') { if (!T.g.done) sitting(E, S, dt); else seated(E, S, dt); return; }
         if (T.phase === 'walk') {
           E.offer(null); const a = angle(E); T.walked += Math.abs(wrap(a - T.was)); T.was = a;
           if (T.no === 4) { const c = S.last; if (T.said < 1 && T.t > 2.5 && Math.abs(bearing(cam, 0, c.z)) < 0.6) { T.said = 1; } if (T.t > 5 && cam.z < c.front && dist(cam, 0, c.front) < 5.5 && Math.abs(bearing(cam, 0, c.z)) < 0.9) { play(S, false); go('last'); } else if (T.t > 30) E.W.say('There’s only one, and I’m not even going to say it.'); return; }
-          if (T.said < 1 && T.t > 1.6) { T.said = 1; E.W.say(T.slow ? 'All right. Around again.' : T.no === 1 ? 'You go around until it stops. All right.' : T.no === 2 ? lines.big : null); } if (T.said === 1 && T.no === 1 && T.t > 5) { T.said = 2; E.W.say(lines.tow); } if (T.t > 9 && T.walked < 0.7) E.W.say('I’ve got to walk around them.');
-          const want = long[T.no] + (T.slow ? 0.5 : 0); if (T.t > want && !(S.old && T.t < want + 9) && (T.walked > 1.1 || T.t > want + 14) && dist(cam, 0, MID) < 7.4) halt(E, S); return;
+          if (T.said < 1 && !S.old && T.t > T.heard + 1.6) { T.said = 1; E.W.say(T.slow ? lines.slow : T.no === 1 ? lines.tow : T.no === 2 ? lines.big : null); } if (T.t > 9 && T.walked < 0.7) E.W.say('I’ve got to walk around them.');
+          const want = long[T.no] + (T.slow ? 0.5 : 0); if (T.t > want && !E.W.busy && !(S.old && T.t < want + 9) && (T.walked > 1.1 || T.t > want + 14) && dist(cam, 0, MID) < 7.4) halt(E, S); return;
         }
         if (T.phase === 'last') { const c = S.last; const d = dist(cam, clamp(cam.x, -1.8, 1.8), c.front); if (cam.z < c.front + 0.3 && d < 1.5 && Math.abs(cam.x) < 2.4 && Math.abs(bearing(cam, cam.x * 0.5, c.z)) < 1.2) E.offer('CLIMB UP', () => climb(E, S)); else { E.offer(null); if (T.t > 9) E.W.say('It’s got rungs. Of course it’s got rungs.'); } return; }
         if (T.phase === 'climb') { climbing(E, S, dt); S.see(ease((cam.y - 4.3) / 1.9)); return; }
@@ -228,7 +228,7 @@ export function chairsWidget(io, spec) {
   return maze(io, spec, {
     label: 'An assembly hall at night. There’s a ring of chairs under a lamp.', start: spec.start || 'way', speed: 1.85, barefoot: true, segs, from: { x: 0, z: -0.9 },
     begin(E) { drone.set(null, 2); const bed = snd.loop('empty', { v: 0.45 }); snd.ready('sit', 'woodcreak', 'paclick', 'bare', 'floor', 'chairsdrag', 'chairsskid'); E.goal = goal(E); T.tag = {}; T.jt = 0; note.hidden = false; E.root.append(note); E.V.onEnd(() => { bed?.stop(0.4); if (T.tag) voice.fade(0.4, T.tag); }); },
-    step(E, dt) { const S = E.d.room; E.goal.set(T.phase === 'top' || T.phase === 'climb' ? null : T.phase === 'lure' ? GOAL[0] : T.no === 4 ? GOAL[2] : GOAL[1]); E.goal.step(dt); if (S && T.tag && T.phase === 'lure') { S.light(true); if (E.cur !== S) jingle(E, dt); } if (window.WFS?.test) window.WFS.chairs = { T, S }; },
+    step(E, dt) { const S = E.d.room; if (T.phase === 'lure' && E.t > 1) E.W.say(lines.lure); E.goal.set(T.phase === 'top' || T.phase === 'climb' ? null : T.phase === 'lure' ? GOAL[0] : T.no === 4 ? GOAL[2] : GOAL[1]); E.goal.step(dt); if (S && T.tag && T.phase === 'lure') { S.light(true); if (E.cur !== S) jingle(E, dt); } if (window.WFS?.test) window.WFS.chairs = { T, S }; },
   });
 }
 
@@ -245,7 +245,7 @@ export function chairsText(io, spec = {}) {
   const r = mulberry((spec.seed ?? 1) >>> 0); const pick = (l) => l[Math.floor(r() * l.length)];
   return new Promise((resolve) => {
     const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); let n = 0; root.append(win('THE ASSEMBLY HALL', [say, acts])); const slow = Math.floor(r() * 2) + 1; let missed = false;
-    const show = (first = null) => { clear(say); clear(acts); const goal = flatGoal(GOAL[n === 4 ? 2 : n ? 1 : 0]); say.append(...(goal ? [goal] : []), ...(first ? [h('p', first)] : []), h('p', SEATS[n][0])); if (n && n < 4) say.append(h('p.whisper.by-darley', DARLEY.less[n - 1])); if (n === 4) say.append(h('p.whisper.by-darley', pick(DARLEY.last)));
+    const show = (first = null) => { clear(say); clear(acts); const goal = flatGoal(GOAL[n === 4 ? 2 : n ? 1 : 0]); say.append(...(goal ? [goal] : []), ...(first ? [h('p', first)] : []), h('p', SEATS[n][0])); if (n && DARLEY.less[n - 1]) say.append(h('p.whisper.by-darley', DARLEY.less[n - 1])); if (n === 4) say.append(h('p.whisper.by-darley', pick(DARLEY.last)));
       acts.append(btn(SEATS[n][1], () => { snd.play('woodcreak', { v: 0.6, rate: 1 - n * 0.09 }); if (n === slow && !missed) { missed = true; clear(say); clear(acts); say.append(h('p', 'You’re too slow. The last one creaks when you’ve got your hand on it, so all of them are taken.'), h('p.whisper.by-darley', pick(DARLEY.slow)), flatWhisper(pick(KHAN.slow))); acts.append(btn('GO AROUND AGAIN', () => { clear(say); clear(acts); say.append(h('p', 'It plays for longer this time. It stops, and you’re standing right in front of the empty one.')); acts.append(btn(SEATS[n][1], next, { cls: 'pixel' })); }, { cls: 'pixel' })); return; } next(); }, { cls: 'pixel' })); const see = SEATS[n][3]; if (see) { const b = btn(see[0], () => { b.remove(); say.append(h('p', see[1]), flatWhisper(LOOK[see[2]])); recall.find('chairs', see[2]); }, { cls: 'pixel' }); acts.append(b); } };
     const next = () => { const t = SEATS[n][2]; n += 1; if (n < 5) { show(t); return; } clear(say); clear(acts); say.append(h('p', 'You go up it a rung at a time, past the lamp, and you sit down on the edge.'), h('p', 'You can see over the lamp from here. The floor goes on a long way out, and it’s full of chairs. They’re as high as this one, and they’re standing in rings around you, one ring behind the other, until it’s too dark. They’ve all got their backs to you.')); acts.append(btn('SHUT YOUR EYES', () => { clear(io.stage); resolve(null); }, { cls: 'pixel' })); };
     show();

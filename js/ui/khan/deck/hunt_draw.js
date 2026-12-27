@@ -86,7 +86,6 @@ const THING = {
   window(g, x, y, k = 1) { const s = 17 * k; blank(g, quad(x - s, y - s * 2, x + s, y)); rub(g, [x - s, y - s * 2, x + s, y], { gap: 4.4, w: 3.4, v: 0.04, seed: Math.round(y) }); box(g, x - s, y - s * 2, x + s, y, 3.6); line(g, [x, y - s * 2], [x, y], 3, 0.6, 1); line(g, [x - s, y - s], [x + s, y - s], 3, 0.6, 1); },
   board(g, x, y, k = 1) { const w = 66 * k; blank(g, quad(x - w, y - 44, x + w, y)); rub(g, [x - w, y - 44, x + w, y], { gap: 4, w: 4, v: 0.05 }); box(g, x - w, y - 44, x + w, y, 4.4); },
   notes(g, x, y) { THING.board(g, x, y, 0.62); for (let i = 0; i < 3; i++) line(g, [x - 34, y - 34 + i * 12], [x + 34, y - 35 + i * 12], 2, 0.7, 1); },
-  face(g, x, y) { blank(g, quad(x - 9, y - 24, x + 9, y)); box(g, x - 9, y - 24, x + 9, y, 3); wax(g, oval(x, y - 12, 5, 7, 0, TAU, 11), 2.2, 0.04, 1); for (const e of [-1, 1]) line(g, [x + e * 2.2, y - 14], [x + e * 2.2, y - 12.5], 2.6, 0, 1); },
   basket(g, x, y) { box(g, x - 26, y - 34, x + 26, y, 4.4); wax(g, oval(x, y + 4, 13, 5), 4); for (let i = -2; i < 3; i++) line(g, [x + i * 5, y + 6], [x + i * 3.2, y + 24], 2, 0.06, 1); },
   leaf: (g, x, y) => door(g, x, y, 0.62, 'shut'),
   // Every one of the shoe lockers, in a wall that's lying down. open: all of the little doors
@@ -102,14 +101,14 @@ export const cross = (g, x, y, s = 17, w = 9, v = 0) => { line(g, [x - s, y - s]
 const SEATS = [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3].map((j) => ['desk', 0.2 + j * 1.25, -1.6 - i * 1.15]));
 export const PLANS = {
   shoes: { room: [-2.9, 2.9, -9.6, 0], up: 0, at: [], over(g, at, { open }) { for (const x of [-2.55, 0, 2.55]) THING.lockers(g, at(x, 0)[0], at(0, -1.6)[1], at(0, -8.4)[1], open); } },
-  hall: { room: [-1.35, 1.35, -17, 0], up: 0, at: [...[-2.4, -4.8, -9.6, -12, -14.4].map((z) => ['window', -2.0, z, 0.8]), ['sink', -1.75, -7.4], ...[-2.1, -7.7, -10.1].map((z) => ['leaf', 1.72, z])] },
+  hall: { room: [-1.35, 1.35, -32, -15], up: 0, at: [...[-18.85, -21.2, -23.55, -25.9, -28.25].map((z) => ['window', -2.0, z, 0.8]), ...[-17.1, -22.7, -25.1].map((z) => ['leaf', 1.72, z])] }, // only the part of it that's in front of her
   classroom: { room: [-1.5, 7.9, -7.1, 0], up: Math.PI / 2, at: [['board', 8.0, -3.75], ...[0, 2.2, 4.4, 6.4].map((x) => ['window', x, -7.55, 0.8]), ...SEATS] },
-  music: { room: [-3.7, 3.7, -8.4, 0], up: 0, at: [['notes', -2.15, -8.5], ...[-1.4, -3.2, -4.9, -6.6].flatMap((z) => [['face', -4.05, z], ['face', 4.05, z]]), ['piano', -1.95, -5.3], ['chair', 1.5, -5.6, 0.62], ['stand', 0.9, -5.2], ['chair', 2.5, -4.2, 0.62], ['stand', 1.9, -3.9], ['chair', 2.6, -6.6, 0.62]] },
+  music: { room: [-3.7, 3.7, -8.4, 0], up: 0, at: [['notes', -2.15, -8.5], ['piano', -1.95, -5.3], ['chair', 1.5, -5.6, 0.62], ['stand', 0.9, -5.2], ['chair', 2.5, -4.2, 0.62], ['stand', 1.9, -3.9], ['chair', 2.6, -6.6, 0.62]] },
   library: { room: [-5.2, 5.2, -13.2, 0], up: 0, at: [-1.9, -4.1, -6.3, -8.5, -10.7].flatMap((z) => [['shelf', -2.85, z], ['shelf', 2.85, z]]) },
   nurse: { room: [-3.4, 2.8, -6.6, 0], up: 0, at: [['bed', -2.3, -1.95], ['bed', -2.3, -4.75], ['curtain', -2.2, -3.1], ['lamp', 2.3, -3.3], ['sink', 2.5, -1.35], ['window', 2.4, -6.7, 0.7]] },
   bed: { room: [-2.15, 2.15, -5.2, 0], up: 0, at: [['window', 0.9, -5.35, 1.2]], over(g, at) { const [x0, y0] = at(-2.1, -0.25); const [x1, y1] = at(-1.1, -2.35); blank(g, quad(x0, y1, x1, y0)); rub(g, [x0 + 4, y1 + 4, x1 - 4, y0 - 44], { gap: 9, w: 3.6, v: 0.12 }); box(g, x0, y1, x1, y0, 5); line(g, [x0, y0 - 42], [x1, y0 - 44], 4); wax(g, oval((x0 + x1) / 2, y0 - 20, 23, 13), 4, 0.04); } },
 };
-const DOORS = { shoes: [0, -9.6], hall: [1.35, -15.7], classroom: [6.3, 0], music: [0, -8.4], library: [0, -13.2], nurse: [1.55, -6.6], bed: [0, -5.2] };
+const DOORS = { shoes: [0, -9.6], hall: [1.35, -30.7], classroom: [6.3, 0], music: [0, -8.4], library: [0, -13.2], nurse: [1.55, -6.6], bed: [0, -5.2] };
 
 const sheet = () => { const N = level() > 1 ? 1024 : 512; const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = gray(PAPER); g.fillRect(0, 0, N, N); g.scale(N / PW, N / PW); return [c, g, N]; };
 // The paper's rough, so the crayon isn't on all of it, and less of it is where nobody's pressed very hard. It's been folded twice.
