@@ -1,102 +1,186 @@
-// The stairwell for the staircase (Agnes Khan's horror; docs/khan/HORROR17.md): one floor of it, that's put on top of itself as often as it takes.
+// What the three staircases are built out of (Agnes Khan's horror, the staircase; docs/khan/HORROR18.md). How they go is in stairs_plan.js, and what's standing and hanging in them is in stairs_dress.js.
 //
-//   well(G) → { floor, far, rail, farRail, glows, front, exit, number(n), L, clear }    items to copy (gl.js). A floor's landing is at y = 0, and it goes down from there to the landing of the next one, at -H
-//   where(x, z, lap) → how high the floor is · along(x, z, lap) → how many steps down that is, PER to a floor · spot(p, lane) → { x, y, z, yaw } the other way around, on a tread
+//   well(G, R, dress) → { parts, lamps, build(ms, put) → done?, light(i, x, y, z, k), clear, around(i) }
+//     parts[i] = { l: landing i, f: flight i, r: the rail that goes around the gap there and down with the flight }    items (gl.js) of their own, because a lamp can go out over one of them
+//     lamps: { i: whose landing it hangs over, x, y, z, i0, k }
 //
-// She comes out of the left flight onto a landing (z from 0 to -D1, and the door's in the wall at z = 0), and she goes on down the right one. The gap's in the middle.
+// It's all lit while it's being built, from every lamp that's near enough, and each corner knows how light it'd be if nothing was in the way (m.lux, the same as in town.js). So wherever
+// she is, the five lamps next to her throw real shadows (light.js), and the ones that are further down still have theirs painted on.
 import { at as put, cord } from '../models.js';
-import { make, wall, grid, frame, lining, SKIN } from '../stands.js';
-import { caged, bracket, foot } from '../gear.js';
+import { make, grid, frame, look6, another } from '../stands.js';
+import { caged, foot } from '../gear.js';
+import { bulbAt, hoodAt, roundLight, handrail, nosing } from '../fittings.js';
+import { turned, tubeOf } from '../shape.js';
+import { textures } from '../places.js';
 import { DW, DH } from '../halls.js';
+import { level } from '../light.js';
+import { LUX } from '../gl.js';
 import { clamp } from '../view.js';
-import { paint, digits } from './stairs_kit.js';
+import { ACTS, D1, RUN, FAR, ZL, T, LOW, LAMP, UP, HALL, END, right, actOf } from './stairs_plan.js';
 
-export const H = 3; export const X = 2.15; export const GAP = 0.78; export const D1 = 1.5; export const RUN = 2.52; const D2 = 1.5; export const FAR = D1 + RUN; export const ZL = FAR + D2; const T = 0.24; const N = 9; const RISE = H / 2 / N; const E = RUN / N; const K = 0.05;
-export const PER = 26; const LANE = (GAP + X) / 2;
+const KERB = 0.2; const LIP = 0.1; const W = 0.07; // how high the edge along the gap is on a flight and on a landing, and how wide it is
+const AMB = 0.045; const BACK = 0.13; // how light it is without a lamp, and how much of a lamp's light comes back off the walls
+// What's on the walls, from the floor up: [material, from, to, how light the paint is].
+const SKINS = [[['block', 0, 1.1, 0.4], ['white', 1.1, 1.15, 0.8], ['plaster', 1.15, 99, 1.2]], [['wood', 0, 0.86, 0.8], ['wood', 0.86, 0.94, 1.9], ['stpaper', 0.94, 99, 1.1]], [['concrete', 0, 0.98, 0.42], ['white', 0.98, 1.03, 0.7], ['concrete', 1.03, 99, 1.12]]];
+const TREAD = ['stterrazzo', 'wood', 'screed']; const UNDER = ['plaster', 'plaster', 'concrete'];
 
-// ── where she is ──
-const ramp = (z) => clamp((-z - D1) / RUN, 0, 1);
-export const part = (x, z) => (z > -D1 ? 'landing' : z < -FAR ? 'half' : x > 0 ? 'down' : 'on');
-export const where = (x, z, lap) => { const w = part(x, z); return -lap * H - (w === 'landing' ? 0 : w === 'half' ? H / 2 : w === 'down' ? ramp(z) * H / 2 : H - ramp(z) * H / 2); };
-export const along = (x, z, lap) => { const w = part(x, z); const s = clamp(x / LANE, -1, 1); return lap * PER + (w === 'landing' ? 2 * s : w === 'down' ? 2 + N * ramp(z) : w === 'half' ? 13 - 2 * s : 24 - N * ramp(z)); };
-export function spot(p, lane = LANE) {
-  const k = Math.floor((p + 2) / PER); const q = p - k * PER; const y = -k * H; const turn = (a) => [Math.sin(a), Math.cos(a)];
-  if (q < 2) { const [s, c] = turn(q / 2 * Math.PI / 2); return { x: lane * s, y, z: -D1 + 0.8 * c, yaw: Math.PI / 2 + q / 2 * -Math.PI / 2 }; }
-  if (q < 11) { const i = Math.floor(q - 2); return { x: lane, y: y - i * RISE, z: -D1 - (i + 0.5) * E, yaw: 0 }; }
-  if (q < 15) { const u = (q - 13) / 2; const [s, c] = turn(u * Math.PI / 2); return { x: -lane * s, y: y - H / 2, z: -FAR - 0.8 * c, yaw: -Math.PI / 2 - u * Math.PI / 2 }; }
-  const i = Math.floor(q - 15); return { x: -lane, y: y - H / 2 - i * RISE, z: -FAR + (i + 0.5) * E, yaw: Math.PI };
-}
-
-// ── the light ──
-// Four lamps to a floor: over the door, on the wall of the half landing, and two in the gap, on the edges of the landings. They shine through the gap, and not through the stairs.
-const lampsAt = (k) => [{ x: 0, y: k * H + 2.36, z: -0.2, i: 1.45, k: 0.62 }, { x: 0, y: k * H - H / 2 + 2.22, z: -ZL + 0.2, i: 1.3, k: 0.62 }, { x: 0, y: k * H - 0.1, z: -D1 - 0.2, i: 0.75, k: 0.7 }, { x: 0, y: k * H - H / 2 - 0.1, z: -FAR + 0.2, i: 0.75, k: 0.7 }];
-export const LAMPS = Object.assign([-1, 0, 1].flatMap(lampsAt), { amb: 0.02 });
-function clear(l, x, y, z) {
-  const [ax, ay, az] = [l.x, l.y, l.z]; const [dx, dy, dz] = [x - ax, y - ay, z - az]; const hit = (t, x0, x1, z0, z1) => { if (t <= 0.001 || t >= 0.999) return false; const [px, pz] = [ax + dx * t, az + dz * t]; return px > x0 && px < x1 && pz > z0 && pz < z1; };
-  for (let k = -2; k <= 2; k++) {
-    if (dy) { const b = k * H - 0.12; if (hit((b - ay) / dy, -9, 9, -D1, 9)) return 0; if (hit((b - H / 2 - ay) / dy, -9, 9, -99, -FAR)) return 0; }
-    // The two flights: y + s z = c, a bit under the edges of the steps.
-    const s = -H / 2 / RUN; { const c = k * H - 0.2 + s * -D1; const f0 = ay + s * az - c; const f1 = f0 + dy + s * dz; if (f0 * f1 < 0 && hit(f0 / (f0 - f1), GAP, 9, -FAR, -D1)) return 0; } { const c = k * H - H / 2 - 0.2 + s * FAR; const f0 = ay - s * az - c; const f1 = f0 + dy - s * dz; if (f0 * f1 < 0 && hit(f0 / (f0 - f1), -9, -GAP, -FAR, -D1)) return 0; }
-  }
-  // What's behind the door only gets what comes through it.
-  if (z > 0.02 && dz > 0) { const t = -az / dz; const [px, py] = [ax + dx * t, ay + dy * t]; if (Math.abs(px) > DW / 2 || py < 0 || py > DH) return 0; }
-  return 1;
-}
-
-// ── one floor of it ──
-const plain = { step: 0.45 };
-function floor(lod) {
-  const m = make(); const g = (o = {}) => ({ ...plain, ...(lod ? { step: 1.5 } : {}), ...o }); const Hc = H - T; const A = (z) => -ramp(z) * H / 2; const B = (z) => -H + ramp(z) * H / 2; const F = -H / 2; const flat = (mat, x0, x1, z0, z1, y, up, o = {}) => grid(m, mat, (u, v) => [u, y, -v], [x0, x1], [-z0, -z1], [0, up, 0], g(o));
-  // The walls, all the way around.
-  if (!lod) {
-    const side = (x, f, u0, u1) => wall(m, (u, h) => [x, f(-u) + h, -u], [u0, u1], Hc, [-Math.sign(x), 0, 0], { g: f }); side(X, () => 0, 0, D1); side(-X, () => 0, 0, D1); side(X, A, D1, FAR); side(-X, B, D1, FAR); side(X, () => F, FAR, ZL); side(-X, () => F, FAR, ZL);
-    wall(m, (u, h) => [u, F + h, -ZL], [-X, X], Hc, [0, 0, 1], {}); wall(m, (u, h) => [u, h, 0], [-X, X], Hc, [0, 0, -1], { holes: [[-DW / 2, DW / 2, 0, DH]] });
-  } else for (const x of [-X, X]) grid(m, 'concrete', (u, v) => [x, v, -u], [0, ZL], [-H / 2, H / 2], [-Math.sign(x), 0, 0], g({ sh: 0.8 }));
-  if (lod) { grid(m, 'concrete', (u, v) => [u, F + v, -ZL], [-X, X], [0, Hc], [0, 0, 1], g({ sh: 0.8 })); grid(m, 'concrete', (u, v) => [u, v, 0], [-X, X], [0, Hc], [0, 0, -1], g({ sh: 0.8 })); }
-  // The two landings, and what's over them.
-  const dim = (u, v) => 1 - 0.3 * Math.exp(-(X - Math.abs(u)) / 0.12); flat('screed', -X, X, 0, -D1, 0, 1, { sh: dim }); flat('screed', -X, X, -FAR, -ZL, F, 1, { sh: dim }); flat('concrete', -X, X, 0, -D1, Hc, -1, { sh: 0.8 }); flat('concrete', -X, X, -FAR, -ZL, F + Hc, -1, { sh: 0.8 });
-  const s = H / 2 / RUN; const q = Math.hypot(1, s); for (const [x0, x1, f, e] of [[GAP, X, A, 1], [-X, -GAP, B, -1]]) grid(m, 'concrete', (u, v) => [u, f(-v) + Hc, -v], [x0, x1], [D1, FAR], [0, -1 / q, e * s / q], g({ sh: 0.8 }));
-  // The edge along the gap: a strip of concrete that's a bit higher than the steps.
-  const kerb = (P, u0, u1, n) => { grid(m, 'concrete', (u, h) => P(u, h, 0), [u0, u1], [-T, K], n, g({ sh: 1.05 })); if (!lod) { grid(m, 'concrete', (u, h) => P(u, h, K), [u0, u1], [-0.2, K], n.map((v) => -v), g({ sh: 0.8 })); grid(m, 'concrete', (u, c) => P(u, K, c), [u0, u1], [0, K], [0, 1, 0], g({ sh: 1.15 })); } };
-  kerb((u, h, c) => [GAP + c, A(-u) + h, -u], D1, FAR, [-1, 0, 0]); kerb((u, h, c) => [-GAP - c, B(-u) + h, -u], D1, FAR, [1, 0, 0]); kerb((u, h, c) => [u, h, -D1 + c], -GAP, GAP, [0, 0, -1]); kerb((u, h, c) => [u, F + h, -FAR - c], -GAP, GAP, [0, 0, 1]);
-  // The steps, with a steel edge and a strip of rubber in it.
-  if (lod) for (const [x0, x1, f, e] of [[GAP, X, A, 1], [-X, -GAP, B, -1]]) grid(m, 'screed', (u, v) => [u, f(-v), -v], [x0, x1], [D1, FAR], [0, 1 / q, -e * s / q], g());
-  else for (const [x0, x1, y0, z0, e] of [[GAP + K, X, 0, -D1, -1], [-X, -GAP - K, F, -FAR, 1]]) for (let i = 0; i < N; i++) {
-    const [a, b, y] = [z0 + e * i * E, z0 + e * (i + 1) * E, y0 - i * RISE]; grid(m, 'screed', (u, v) => [u, y, a + (b - a) * v], [x0, x1], [0, 1], [0, 1, 0], { step: 0.7, sh: (u, v) => 0.82 + 0.26 * v }); grid(m, 'concrete', (u, v) => [u, y - RISE + v, b], [x0, x1], [0, RISE], [0, 0, e], { step: 0.7, sh: (u, v) => 0.5 + 0.9 * v });
-    const c = (x0 + x1) / 2; m.box('iron', c, y - 0.007, b - e * 0.02, x1 - x0, 0.02, 0.045, { sh: 3, faces: e > 0 ? 'st' : 'nt' }); m.box('dark', c, y + 0.0045, b - e * 0.022, x1 - x0 - 0.03, 0.002, 0.02, { sh: 5, faces: 't' });
-  }
-  // The lamps. Far down they're only something light, and that's its own item (glows()).
-  const lamp = (x, y, z, ry) => (lod ? null : caged(m, put(x, y, z, ry), true)); lamp(0, 2.36, 0, Math.PI); lamp(0, F + 2.22, -ZL, 0); lamp(0, -0.1, -D1, Math.PI); lamp(0, F - 0.1, -FAR, 0);
-  if (!lod) {
-    // Where the number goes, the frame of the door, and a pipe in the corner that goes all the way down.
-    m.quad('white', [1.68, 1.2, -0.004], [0.74, 1.2, -0.004], [0.74, 2.08, -0.004], [1.68, 2.08, -0.004], { sh: 0.62 }); frame(m, 0, 0, 0, Math.PI); m.tube('iron', -X + 0.16, F, -ZL + 0.16, 0.055, H, { sh: 2, cap: false, seg: 10 }); m.tube('iron', -X + 0.3, F, -ZL + 0.1, 0.024, H, { sh: 2.2, cap: false, seg: 7 }); for (const y of [-H + 0.4, -0.5]) { m.tube('iron', -X + 0.16, y, -ZL + 0.16, 0.067, 0.06, { sh: 2.4, seg: 10 }); m.box('iron', -X + 0.08, y, -ZL + 0.16, 0.16, 0.03, 0.03, { sh: 2 }); }
-    // Something to hold on to along the wall.
-    for (const [x, f, e] of [[X, A, -1], [-X, B, 1]]) { const pts = [[x + e * 0.005, f(-D1) + 0.9, -D1 + 0.24], [x + e * 0.075, f(-D1) + 0.9, -D1 + 0.2]]; for (let i = 0; i <= 6; i++) { const z = -D1 - RUN * i / 6; pts.push([x + e * 0.075, f(z) + 0.9, z]); } pts.push([x + e * 0.075, f(-FAR) + 0.9, -FAR - 0.2], [x + e * 0.005, f(-FAR) + 0.9, -FAR - 0.24]); cord(m, 'iron', pts, 0.02, { sh: 2.6, n: 7 }); for (const k of [0.12, 0.5, 0.88]) { const z = -D1 - RUN * k; bracket(m, put(x, f(z) + 0.9, z, e * Math.PI / 2), 0.075); } }
+// ───────────────────────── the light ─────────────────────────
+const lit = (name) => { const t = textures(`${name}~`); if (!t.lit) Object.assign(t, textures(name), { mode: 1, gain: 1, bump: 0, lit: true }); return `${name}~`; };
+const A2 = new Float32Array(8192); const B2 = new Float32Array(8192); // for look6: with what's in the way, and without it
+export function paint(m, L, clear) {
+  const two = new Map(); for (const [l, a, b] of m.two || []) { if (!two.has(l)) two.set(l, []); two.get(l).push([a, b]); } const id = another(); m.lux = new Map(); const q = 65535 / LUX; const w = (v) => Math.max(1, Math.min(65535, Math.round(v * q)));
+  for (const [mat, l] of [...m.parts]) {
+    if (textures(mat).mode) continue; const t = two.get(l) || []; let k = 0; const lux = new Uint16Array(l.length / 9 * 2); let at = 0;
+    for (let i = 0; i < l.length; i += 9, at += 2) {
+      while (k < t.length && i >= t[k][1]) k += 1; const both = k < t.length && i >= t[k][0]; let n = look6(l, i, both ? id + 1 : id);
+      if (n >= 0) {
+        let [a, b, c] = [l[i + 3], l[i + 4], l[i + 5]]; const e = 1 / (Math.sqrt(a * a + b * b + c * c) || 1); a *= e; b *= e; c *= e; const o = both ? 0 : 0.02; const [x, y, z] = [l[i] + a * o, l[i + 1] + b * o, l[i + 2] + c * o]; let s = AMB * (0.7 + 0.3 * b); let u = s;
+        for (const p of L) {
+          const dx = p.x - x; const dy = p.y - y; const dz = p.z - z; const r2 = dx * dx + dy * dy + dz * dz; if (r2 > p.far2) continue; const f = p.i0 * (1 / (1 + p.k * r2)) ** 1.35; if (f < 0.003) continue; let d = (a * dx + b * dy + c * dz) / Math.sqrt(r2 + 1e-6); if (both) d = Math.abs(d);
+          const v = clear(p, x, y, z) ? 1 : 0; const g = f * Math.max(0, d); s += (g + f * BACK) * v; u += (p.sun ? g * v : g) + f * BACK * v;
+        }
+        A2[n] = s; B2[n] = u;
+      } else n = ~n;
+      l[i + 8] *= A2[n]; lux[at] = w(A2[n]); lux[at + 1] = w(B2[n]);
+    }
+    m.parts.delete(mat); const name = lit(mat); m.parts.set(name, l); m.lux.set(name, lux);
   }
   return m;
 }
-function glows() { const m = make(); for (const [y, z, e] of [[2.36, 0, -1], [-H / 2 + 2.22, -ZL, 1], [-0.1, -D1, -1], [-H / 2 - 0.1, -FAR, 1]]) m.box('glow', 0, y, z + e * 0.09, 0.46, 0.13, 0.18, { faces: 'nsewtb' }); return m; }
-// The rail around the gap: a steel handrail, a flat bar under it, and bars that stand 12 centimeters apart. It goes from this landing to the next one, all in one piece.
-function rail(lod) {
-  const m = make(); const y = 0.96; const line = []; const c = 0.035; const [a, b] = [GAP + c, D1 - c]; const f = FAR + c;
-  const legs = [[[-a, 0, -b], [a, 0, -b]], [[a, 0, -b], [a, -H / 2, -f]], [[a, -H / 2, -f], [-a, -H / 2, -f]], [[-a, -H / 2, -f], [-a, -H, -b]]];
-  legs.forEach(([p, q], j) => { const d = q.map((v, i) => v - p[i]); const l = Math.hypot(d[0], d[2]); const n = Math.round(l / 0.125); for (let i = 0; i <= n; i++) { const t = i / n; if (i === n && j < 3) continue; const big = i === 0; const [x, h, z] = p.map((v, k) => v + d[k] * t); if (lod) { const w = big ? 0.02 : 0.009; const [wx, wz] = [d[0] / l * w, d[2] / l * w]; m.quad('iron', [x - wx, h, z - wz], [x + wx, h, z + wz], [x + wx, h + y, z + wz], [x - wx, h + y, z - wz], { sh: 2.6 }); } else if (big) { m.tube('iron', x, h + y / 2, z, 0.021, y, { sh: 2.4, seg: 7, cap: false }); foot(m, put(x, h + K * (j % 2 ? 0 : 0) + 0.002, z)); } else m.box('iron', x, h + 0.06 + (y - 0.09) / 2, z, d[0] ? 0.009 : 0.022, y - 0.09, d[0] ? 0.022 : 0.009, { sh: 2.6, faces: 'nsew' }); }
-    // It goes around the corners in a bend.
-    const r = 0.09; const at = (t) => p.map((v, k) => v + d[k] * t); const k0 = r / l; for (const t of [j ? k0 : 0, 0.33, 0.67, 1 - k0]) { const w = at(t); line.push([w[0], w[1] + y, w[2]]); } const nx = legs[(j + 1) % 4]; if (j < 3) { const e = nx[1].map((v, k) => v - nx[0][k]); const l2 = Math.hypot(e[0], e[2]); const s = at(1); line.push([s[0] - d[0] / l * r * 0.3 + e[0] / l2 * r * 0.3, s[1] + y, s[2] - d[2] / l * r * 0.3 + e[2] / l2 * r * 0.3]); } else line.push([q[0], q[1] + y, q[2]]);
-    if (!lod) { const u = [p, q].map((v) => [v[0], v[1] + 0.07 + (j % 2 ? 0.02 : 0), v[2]]); cord(m, 'iron', u, 0.011, { sh: 2.3, n: 4 }); } });
-  cord(m, lod ? 'iron' : 'varnish', line, lod ? 0.024 : 0.026, { sh: lod ? 2.4 : 1.6, n: lod ? 3 : 8 }); return m;
-}
-// What's behind a door. On most of the floors it's a meter of nothing, and then it's bricks. exit: it's a corridor with the light on.
-function behind(exit) {
-  const m = make(); const w = DW / 2 + 0.02; const d = exit ? 3.2 : 1.02; const L = exit ? Object.assign([{ x: 0, y: 2.0, z: 1.5, i: 1.5, k: 0.2, long: 1.2 }], { amb: 0.12 }) : LAMPS; const mat = exit ? 'plaster' : 'brick'; const o = { step: 0.4, sh: exit ? 1 : 1.5 };
-  for (const s of [-1, 1]) grid(m, mat, (u, h) => [s * w, h, u], [0, d], [0, DH + 0.1], [-s, 0, 0], o); grid(m, mat, (u, h) => [u, h, d], [-w, w], [0, DH + 0.1], [0, 0, -1], o); grid(m, exit ? 'lino' : 'screed', (u, v) => [u, 0, v], [-w, w], [0, d], [0, 1, 0], { step: 0.4 }); grid(m, 'concrete', (u, v) => [u, DH + 0.1, v], [-w, w], [0, d], [0, -1, 0], { step: 0.4 });
-  if (exit) { m.box('glow', 0, DH + 0.07, 1.5, 0.12, 0.05, 1.1, { faces: 'nsewb' }); m.box('wood', 0, 0.95, d - 0.02, 2 * w, 0.09, 0.03, { sh: 1.5 }); }
-  return paint(m, L, exit ? null : clear);
-}
 
-export function well(G) {
-  const it = (m) => G.mesh(m, { cast: false }); const numbers = new Map();
-  return { floor: it(paint(floor(false), LAMPS, clear)), far: it(paint(floor(true), LAMPS, clear)), rail: it(paint(rail(false), LAMPS, clear)), farRail: it(paint(rail(true), LAMPS, clear)), glows: it(glows()), front: it(behind(false)), exit: it(behind(true)), L: LAMPS, clear,
-    number(n) { if (!numbers.has(n)) { const m = make(); digits(m, put(1.21, 1.64, -0.012, Math.PI), n, { h: 0.66 }); numbers.set(n, it(paint(m, LAMPS, clear))); } return numbers.get(n); } };
+export function well(G, R, dress) {
+  const { y, n } = R; const fine = level() > 0; const s1 = fine ? 0.34 : 0.8; const s2 = fine ? 0.26 : 0.75; const o1 = { step: s1 }; const lamps = []; const parts = {}; const at = (i, t) => y[i] + (y[i + 1] - y[i]) * t; const TOP = [y[LOW] + 2.9, 0, y[HALL] + 3];
+  const zt = (i, z) => clamp(i % 2 === 0 ? (-z - D1) / RUN : (z + FAR) / RUN, 0, 1); const dims = (i) => ACTS[R.act[i]];
+  // How high the ceiling is over landing i, and over flight i, t of the way down.
+  const ceil = (i) => (i < LOW + 2 ? TOP[0] : i === HALL ? y[i] + 2.45 : i === HALL + 1 ? TOP[2] : y[i - 2] - T); const over = (i, t) => (i < LOW + 2 ? TOP[0] : i === UP ? at(i, t) + 2.2 : i === HALL || i === HALL + 1 ? TOP[2] : at(i - 2, t) - T);
+  const isA = (i) => i % 2 === 0; const wallZ = (i) => (isA(i) ? 0 : -ZL); const edgeZ = (i) => (isA(i) ? -D1 : -FAR); const face = (i) => (isA(i) ? -1 : 1);
+
+  // ── the lamps ──
+  const hang = (i, x, yy, z, i0, k, more) => { const l = { i, x, y: yy, z, i0, k, far2: (i0 / 0.01 - 1) / k, ...more }; l.far2 = Math.min(l.far2, 130); lamps.push(l); return l; };
+  for (let i = LOW; i <= END; i++) {
+    const a = actOf(R, i); const [z, f] = [wallZ(i), face(i)]; const win = R.panes[i];
+    if (i === HALL) hang(i, -0.2, y[i] + 1.95, -FAR - 0.75, 1.2, 0.5, { kind: 'shade' }); else if (a === 1) hang(i, 0, Math.min(ceil(i) - 0.5, y[i] + 2.3), z + f * 0.7, 1.3, 0.48, { kind: 'bulb' });
+    else if (i === END) hang(i, 0, y[i] + 2.42, -0.2, 2, 0.22, { kind: 'cage' }); else if (win) hang(i, right(i) * 0.4, ceil(i) - 0.16, z + f * 0.72, 1.15, 0.42, { kind: 'round' }); else hang(i, 0, y[i] + 2.42, z + f * 0.17, 1.3, a === 2 ? 0.34 : 0.4, { kind: 'cage' });
+    if (win === 'sun') hang(i, 1.5, y[i] + 4.4, -ZL - 3.1, 5.2, 0.012, { sun: true, far2: 90 });
+  }
+  hang(LAMP, 0.15, y[LAMP] + 0.86, -2.46, 1.1, 0.6, { kind: 'desk' }); // the one that somebody left on at the bottom
+  hang(END, 0, y[END] + 1.5, -0.35, 1.1, 0.34, { kind: 'pane' }); // what comes through the glass in the kitchen's door
+
+  // ── what's in the way of them ──
+  // Each lamp gets a list of what's around it: floors, flights, the wall in the middle of the narrow one, and walls with a hole in them.
+  const hole = (i) => R.panes[i] && { x0: -0.62, x1: 0.62, y0: y[i] + 0.95, y1: y[i] + 2.15 };
+  const block = (l) => {
+    const out = []; const a = l.i <= LAMP ? 0 : l.i < HALL ? 1 : 2; const same = (j) => (a === 2) === (j >= HALL);
+    for (let j = l.i - 4; j <= l.i + 4; j++) { if (j < LOW || j > END || !same(j)) continue; const A = isA(j); const all = j === LAMP ? ACTS[0].G : j === END ? 9 : 0; out.push([0, y[j] - 0.12, -9, 9, A ? -D1 : -99, A ? 9 : -FAR]); if (all) out.push([0, y[j] - 0.12, -all, all, -FAR, -D1]); if (j < END && R.act[j] != null && same(j) && !(j === UP && l.i < UP - 1)) { const { X, G: g } = dims(j); const [z0, z1] = A ? [-D1, -FAR] : [-FAR, -D1]; const s = (y[j + 1] - y[j]) / (z1 - z0); out.push([1, y[j] - 0.13 - s * z0, s, right(j) > 0 ? g : -X, right(j) > 0 ? X : -g, -FAR, -D1]); } }
+    if (a === 1 || l.i === LAMP) out.push([2, ACTS[1].G, a === 1 ? 99 : y[LAMP] - 0.1], [2, -ACTS[1].G, a === 1 ? 99 : y[LAMP] - 0.1]);
+    if (l.i >= LAMP - 1 && l.i <= LAMP + 2) out.push([3, -D1, [1.0, 1.94, y[LAMP], y[LAMP] + DH], [ACTS[0].G, 9, y[LAMP] - 0.1, y[LAMP] + 2.8]]); if (l.i >= UP - 1 && l.i <= HALL + 2) out.push([3, -FAR, [0, 0, 0, 0], [-9, 9, y[HALL] - 0.1, TOP[2]]]);
+    if (l.sun) { const h = hole(l.i); const [mx, my] = [(h.x0 + h.x1) / 2, h.y0 + 0.74]; out.length = 0; out.push([4, -ZL - 0.04, h, mx, my]); for (const j of [l.i, l.i - 2]) if (j >= HALL) out.push([0, y[j] - 0.12, -9, 9, -ZL, -FAR]); }
+    return out;
+  };
+  for (const l of lamps) l.block = block(l);
+  const clear = (l, x, yy, z) => {
+    const { x: ax, y: ay, z: az } = l; const dx = x - ax; const dy = yy - ay; const dz = z - az;
+    for (const b of l.block) {
+      const k = b[0]; let t; if (k === 0) { if (!dy) continue; t = (b[1] - ay) / dy; } else if (k === 1) { const f0 = ay - b[2] * az - b[1]; const f1 = f0 + dy - b[2] * dz; if (f0 * f1 >= 0) continue; t = f0 / (f0 - f1); } else if (k === 2) { if (!dx) continue; t = (b[1] - ax) / dx; } else { if (!dz) continue; t = (b[1] - az) / dz; }
+      if (t <= 0.002 || t >= 0.998) continue; const px = ax + dx * t; const py = ay + dy * t; const pz = az + dz * t;
+      if (k === 0) { if (px > b[2] && px < b[3] && pz > b[4] && pz < b[5]) return false; } else if (k === 1) { if (px > b[3] && px < b[4] && pz > b[5] && pz < b[6]) return false; } else if (k === 2) { if (pz > -FAR && pz < -D1 && py < b[2]) return false; } else if (k === 3) { const [h, w] = [b[2], b[3]]; if (px > w[0] && px < w[1] && py > w[2] && py < w[3] && !(px > h[0] && px < h[1] && py > h[2] && py < h[3])) return false; } else { const h = b[2]; if (px < h.x0 + 0.05 || px > h.x1 - 0.05 || py < h.y0 + 0.05 || py > h.y1 - 0.05 || Math.abs(px - b[3]) < 0.035 || Math.abs(py - b[4]) < 0.03) return false; }
+    }
+    return true;
+  };
+  const around = (i) => lamps.filter((l) => Math.abs(l.i - i) <= 3 && (l.i >= HALL) === (i >= HALL) && !(i < UP && l.i > UP)); const done = (m, i, cast = true) => G.mesh(paint(m, around(i), clear), { cast });
+
+  // ── walls ──
+  // A wall between two lines that needn't be level: lo(u) and hi(u), u along it. P(u, h): where that is, h over its foot.
+  const side = (m, act, P, u, lo, hi, nrm, { holes = [], step = s1, k = 1 } = {}) => { const H = Math.max(hi(u[0]) - lo(u[0]), hi(u[1]) - lo(u[1])); for (const [mat, a, b, sh] of SKINS[act]) { const top = Math.min(b, H); if (top <= a) continue; grid(m, mat, (q, h) => P(q, lo(q) + Math.min(h, Math.max(0, hi(q) - lo(q)))), u, [a, top], nrm, { holes, step, vs: [0.1, 0.3, H - 0.25], sh: (q, h) => k * sh * (1 - 0.34 * Math.exp(-h / 0.12) - 0.22 * Math.exp(-Math.max(0, hi(q) - lo(q) - h) / 0.16)) }); } };
+  const flat = (m, mat, x0, x1, z0, z1, yy, up, o = {}) => grid(m, mat, (u, v) => [u, yy, -v], [x0, x1], [-Math.max(z0, z1), -Math.min(z0, z1)], [0, up, 0], { step: s2, ...o });
+
+  // ── a landing ──
+  function landing(i) {
+    const m = make(); const act = actOf(R, i); const { X, G: g, shut } = ACTS[act]; const [zw, ze, f, c, Y] = [wallZ(i), edgeZ(i), face(i), ceil(i), y[i]]; const floor = i === HALL ? 'floor' : i === END ? 'tile' : TREAD[act]; const win = hole(i); const ry = f < 0 ? Math.PI : 0;
+    if (i === HALL) return { m: hallway(m), i };
+    // The floor has a dark edge along the walls, and it's worn in the middle, where everybody walks.
+    const worn = (u, v) => { const e = Math.min(X - Math.abs(u), Math.abs(-v - zw)); return (e < 0.13 ? 0.5 : 1) * (0.86 + 0.2 * Math.exp(-(((-v - (zw + f * 0.8)) / 0.4) ** 2))); };
+    flat(m, floor, -X, X, zw, ze, Y, 1, { sh: act === 0 ? worn : 1, us: act === 0 ? [-X + 0.129, -X + 0.131, X - 0.131, X - 0.129] : [], vs: act === 0 ? [Math.min(-zw + 0.129, -zw - 0.129 * f), -zw - 0.131 * f].filter((v) => v > 0) : [], step: R.panes[i] === 'sun' && fine ? 0.09 : s2 }); flat(m, UNDER[act], -X, X, zw, ze, Y - T, -1, { sh: 0.85 });
+    if (i < LOW + 2 || i === HALL + 1) flat(m, UNDER[act], -X, X, i === HALL + 1 ? 0 : zw, i === HALL + 1 ? -FAR : ze, c, -1, { sh: 0.8 }); if (i === LOW) flat(m, UNDER[act], -X, X, -D1, -FAR, c, -1, { sh: 0.8 });
+    const doorway = isA(i) && act !== 1; side(m, act, (u, h) => [u, h, zw], [-X, X], () => Y, () => c, [0, 0, f], { holes: doorway ? [[-DW / 2, DW / 2, 0, DH]] : win ? [[win.x0, win.x1, win.y0 - Y, win.y1 - Y]] : [], step: R.panes[i] === 'sun' && fine ? 0.2 : s1 });
+    for (const s of [-1, 1]) side(m, act, (u, h) => [s * X, h, -u], [-Math.max(zw, ze), -Math.min(zw, ze)], () => Y, () => c, [-s, 0, 0], { step: R.panes[i] === 'sun' && fine ? 0.16 : s1 });
+    if (shut) side(m, act, (u, h) => [u, h, ze], [-g - 0.1, g + 0.1], () => Y, () => c, [0, 0, -f], {}); // the end of the wall that's in the middle
+    else if (i !== LAMP && i !== END) { const z = ze - f * W; grid(m, UNDER[act], (u, h) => [u, Y + h, ze], [-g, g], [-T, LIP], [0, 0, f], { step: s1, sh: 1.05 }); grid(m, UNDER[act], (u, h) => [u, Y + h, z], [-g - W, g + W], [0, LIP], [0, 0, -f], { step: s1, sh: 0.9 }); flat(m, UNDER[act], -g - W, g + W, z, ze, Y + LIP, 1, { sh: 1.25 }); }
+    if (doorway) frame(m, 0, Y, zw, ry);
+    if (i === LAMP) pocket(m); if (i === END) bottom(m);
+    for (const l of lamps) if (l.i === i) fixture(m, l, c, zw, ry); dress.landing(m, i, { P: put(0, Y, zw, ry), X, g, Y, c, zw, ze, f, ry, act, win, fine }); return { m, i };
+  }
+  const drops = (x, yy, z) => (a, b, c) => [x + a, yy - c, z + b]; // something that's fixed to a ceiling
+  function fixture(m, l, c, zw, ry) {
+    if (l.kind === 'cage') caged(m, put(l.x, l.y, zw, ry), true); else if (l.kind === 'round') roundLight(m, drops(l.x, c, l.z), 0.14); else if (l.kind === 'bulb' || l.kind === 'shade') { const d = c - l.y - 0.05; bulbAt(m, put(l.x, c, l.z), { l: Math.max(0.05, d - 0.02), r: 0.034, on: true }); if (l.kind === 'shade') { const S = put(l.x, l.y + 0.12, l.z); m.loft?.('linen', [[0, 0.09], [-0.19, 0.17]].map(([h, r]) => Array.from({ length: 15 }, (_, k) => { const a = k / 14 * Math.PI * 2; return S(Math.cos(a) * r, h, Math.sin(a) * r); })), { sh: 1.5 }); } else hoodAt(m, put(l.x, l.y + 0.08, l.z), { r: 0.13, h: 0.07 }); }
+  }
+  // The bottom of the first one: a floor where the gap was, and the way on has a doorway around it.
+  function pocket(m) {
+    const { X, G: g } = ACTS[0]; const Y = y[LAMP]; const [L8, L9] = [(z) => at(LAMP - 2, zt(LAMP - 2, z)) - T, (z) => at(LAMP - 1, zt(LAMP - 1, z)) - T]; flat(m, 'stterrazzo', -g, g, -D1, -FAR, Y, 1, { sh: 0.95 }); side(m, 0, (u, h) => [-g, h, -u], [D1, FAR], () => Y, (u) => Math.max(Y, L9(-u)), [1, 0, 0]); side(m, 0, (u, h) => [g, h, -u], [D1, FAR], () => Y, (u) => L8(-u), [-1, 0, 0]);
+    side(m, 0, (u, h) => [u, h, -FAR + 0.1], [-g, g], () => Y, () => y[LAMP - 1] - T, [0, 0, 1]); side(m, 0, (u, h) => [u, h, -D1], [g, X], () => Y, () => ceil(LAMP), [0, 0, 1], { holes: [[1.0, 1.94, 0, DH]] }); for (const [x, s] of [[1.0, 1], [1.94, -1]]) grid(m, 'plaster', (u, h) => [x, Y + h, -D1 - u], [0, 0.12], [0, DH], [s, 0, 0], { step: s1, sh: 0.9 }); frame(m, 1.47, Y, -D1, 0, { w: 0.94 });
+  }
+  // And the real one.
+  function bottom(m) { const { X } = ACTS[2]; const Y = y[END]; flat(m, 'tile', -X, X, -D1, -FAR, Y, 1); side(m, 2, (u, h) => [u, h, -FAR], [-X, X], () => Y, () => y[END - 1] - T, [0, 0, 1]); for (const [s, j] of [[-1, END - 1], [1, END - 2]]) side(m, 2, (u, h) => [s * X, h, -u], [D1, FAR], () => Y, (u) => Math.max(Y, at(j, zt(j, -u)) - T), [-s, 0, 0]); }
+  // Somebody's hallway: it's a box, with one door that she comes in by and one that she goes out by.
+  function hallway(m) {
+    const i = HALL; const Y = y[i]; const c = ceil(i); const [x0, x1] = [-2.85, 2.15]; const d1 = 1.465; const d2 = -2.275; const act = 1; const hs = [[d1 - DW / 2, d1 + DW / 2, 0, DH], [d2 - DW / 2, d2 + DW / 2, 0, DH]];
+    flat(m, 'floor', x0, x1, -FAR, -ZL, Y, 1); flat(m, 'plaster', x0, x1, -FAR, -ZL, c, -1, { sh: 1.1 }); side(m, act, (u, h) => [u, h, -ZL], [x0, x1], () => Y, () => c, [0, 0, 1]); side(m, act, (u, h) => [u, h, -FAR - 0.1], [x0, x1], () => Y, () => c, [0, 0, -1], { holes: hs }); for (const [x, s] of [[x0, 1], [x1, -1]]) side(m, act, (u, h) => [x, h, -u], [FAR, ZL], () => Y, () => c, [s, 0, 0]);
+    for (const x of [d1, d2]) { for (const s of [-1, 1]) grid(m, 'wood', (u, h) => [x + s * DW / 2, Y + h, -FAR - u], [0, 0.1], [0, DH], [-s, 0, 0], { step: s1, sh: 1.4 }); grid(m, 'wood', (u, v) => [u, Y + DH, -FAR - v], [x - DW / 2, x + DW / 2], [0, 0.1], [0, -1, 0], { sh: 1.2 }); frame(m, x, Y, -FAR - 0.1, Math.PI, { sh: 1.1 }); }
+    for (const l of lamps) if (l.i === i) fixture(m, l, c, -ZL, 0); dress.hallway(m, { Y, c, x0, x1, d1, d2, fine }); return m;
+  }
+  // The side of its wall that looks into the big one, with only the second door in it, and the floor of it from underneath.
+  function front(m) { const Y = y[HALL]; const d = -2.275; const { X } = ACTS[2]; flat(m, 'concrete', -X, X, -FAR, -ZL, Y - T, -1, { sh: 0.85 }); side(m, 2, (u, h) => [u, h, -FAR], [-X, X], () => Y - T, () => TOP[2], [0, 0, 1], { holes: [[d - DW / 2, d + DW / 2, T, T + DH]] }); frame(m, d, Y, -FAR, 0); for (const s of [-1, 1]) grid(m, 'concrete', (u, h) => [d + s * DW / 2, Y + h, -FAR - u], [0, 0.09], [0, DH], [-s, 0, 0], { step: s1 }); }
+
+  // ── a flight ──
+  function flight(i) {
+    const m = make(); const act = R.act[i]; const { X, G: g, shut } = ACTS[act]; const s = right(i); const e = isA(i) ? -1 : 1; const z0 = isA(i) ? -D1 : -FAR; const N = n[i]; const E = RUN / N; const D = y[i] - y[i + 1]; const rise = Math.abs(D) / N; const up = D < 0; const [xa, xb] = s > 0 ? [g, X] : [-X, -g]; const inner = shut || i === LAMP; const [x0, x1] = inner ? [xa, xb] : s > 0 ? [xa + W, xb] : [xa, xb - W]; const cx = (x0 + x1) / 2; const w = x1 - x0; const mat = TREAD[act]; const run = act === 1 && [LAMP + 2, LAMP + 3].includes(i);
+    const lo = (u) => at(i, zt(i, -u)); const hi = (u) => over(i, zt(i, -u)); const q = Math.hypot(1, D / RUN);
+    for (let k = 0; k < N; k++) {
+      const [a, b] = [z0 + e * k * E, z0 + e * (k + 1) * E]; const lv = up ? y[i] + (k + 1) * rise : y[i] - k * rise; const r = up ? a : b; const P = put(cx, lv, r, (up ? -e : e) > 0 ? 0 : Math.PI);
+      grid(m, mat, (u, v) => [u, lv, a + (b - a) * v], [x0, x1], [0, 1], [0, 1, 0], { step: fine ? 0.45 : 0.7, us: act === 0 ? [xb * (s > 0 ? 1 : 0) + xa * (s > 0 ? 0 : 1) - s * 0.1] : [], du: k * 0.37, sh: (u, v) => (act === 0 && X - Math.abs(u) < 0.09 ? 0.5 : act === 1 ? 1.75 : 1) * (0.8 + 0.28 * (up ? 1 - v : v)) });
+      grid(m, act === 1 ? 'wood' : mat, (u, v) => [u, lv - rise + v, r], [x0, x1], [0, rise], [0, 0, up ? -e : e], { step: fine ? 0.45 : 0.7, du: k * 0.21, sh: (u, v) => (act === 1 ? 0.7 : 0.42) + 0.5 * v / rise });
+      // What's on the edge of it, so that she can see where it stops: two strips of rubber in steel, a round lip on the wooden ones, and an iron angle on the big one.
+      if (act === 0) { m.box('steel', cx, lv + 0.001, r - (up ? -e : e) * 0.026, w - 0.02, 0.006, 0.056, { sh: 2, faces: 'nst' }); for (const d of [0.016, 0.037]) m.box('rubber', cx, lv + 0.0045, r - (up ? -e : e) * d, w - 0.05, 0.004, 0.012, { sh: 1.5, faces: 't' }); } else if (act === 1) { m.tube('wood', cx, lv - 0.014, r + (up ? -e : e) * 0.014, 0.017, w, { axis: 'x', seg: fine ? 8 : 5, sh: 3.1, cap: false }); } else if (fine) nosing(m, P, w - 0.03); else m.box('brass', cx, lv - 0.001, r - (up ? -e : e) * 0.02, w - 0.03, 0.01, 0.044, { sh: 1.7, faces: 'nst' });
+      // A carpet down the middle, and a rod at the back of each step.
+      if (run) { grid(m, 'felt', (u, v) => [u, lv + 0.008, a + (b - a) * v], [cx - 0.4, cx + 0.4], [0, 1], [0, 1, 0], { step: 0.4, us: [cx - 0.345, cx - 0.33, cx + 0.33, cx + 0.345], sh: (u) => (Math.abs(Math.abs(u - cx) - 0.3375) < 0.009 ? 2.2 : 0.75) }); grid(m, 'felt', (u, v) => [u, lv - rise + v, r + e * 0.034], [cx - 0.4, cx + 0.4], [0, rise + 0.008], [0, 0, e], { step: 0.4, us: [cx - 0.345, cx - 0.33, cx + 0.33, cx + 0.345], sh: (u) => (Math.abs(Math.abs(u - cx) - 0.3375) < 0.009 ? 1.8 : 0.5) }); if (k) { m.tube('brass', cx, lv + 0.017, a + e * 0.012, 0.007, 0.9, { axis: 'x', seg: 6, sh: 2.2 }); } }
+    }
+    // Under it, along the wall and along the gap, or the wall in the middle.
+    if (i !== UP) grid(m, UNDER[act], (u, v) => [u, lo(v) - T, -v], [xa, xb], [D1, FAR], [0, -1 / q, -(y[i + 1] - y[i]) / RUN * -e / q], { step: s1, sh: 0.85 });
+    side(m, act, (u, h) => [s * X, h, -u], [D1, FAR], lo, hi, [-s, 0, 0]);
+    // It's 10 cm thicker than the gap was, or it'd be in exactly the same place as the walls of the floor with the lamp on it.
+    if (inner) side(m, act, (u, h) => [s * (g + 0.1), h, -u], [D1, FAR], lo, hi, [s, 0, 0]);
+    else { const K = (h) => (u) => lo(u) + h; const strip = (x, a, b, nx, sh) => grid(m, UNDER[act], (u, v) => [x, lo(u) + v, -u], [D1, FAR], [a, b], [nx, 0, 0], { step: s1, sh }); strip(s * g, -T, KERB, -s, 1.05); strip(s * (g + W), 0, KERB, s, 0.8); grid(m, UNDER[act], (u, v) => [s * (g + v), K(KERB)(u), -u], [D1, FAR], [0, W], [0, 1, 0], { step: s1, sh: 1.25 }); }
+    if (i === LAMP) side(m, 1, (u, h) => [u, h, -D1 - 0.12], [g, X], () => y[i], () => ceil(i), [0, 0, -1], { holes: [[1.0, 1.94, 0, DH]] });
+    if (i === UP) { grid(m, 'plaster', (u, v) => [u, hi(v), -v], [xa, xb], [D1, FAR], [0, -1, 0], { step: s1, sh: 0.9 }); side(m, 1, (u, h) => [u, h, -D1], [xa, xb], () => over(i, 0), () => ceil(i), [0, 0, 1]); side(m, 1, (u, h) => [u, h, -FAR], [xa, xb], () => y[HALL], () => over(i, 1), [0, 0, 1], { holes: [[1.465 - DW / 2, 1.465 + DW / 2, 0, DH]] }); frame(m, 1.465, y[HALL], -FAR, 0, { sh: 1.1 }); }
+    if (i === HALL) front(m);
+    // Something to hold on to along the wall of the narrow one, and on some of the others.
+    if (act === 1 || (i * 5 + R.seed) % 3 === 0) { const x = s * (X - 0.07); handrail(m, [x, lo(D1 + 0.12) + 0.92, -D1 - 0.12], [x, lo(FAR - 0.12) + 0.92, -FAR + 0.12], { at: [0.06, 0.5, 0.94], wall: s * 0.07 }); }
+    dress.flight(m, i, { s, X, g, lo, hi, act, fine }); return { m, i };
+  }
+
+  // ── the rail ──
+  // Around the gap on landing i, and down along flight i. It's in one piece, so that it shakes in one piece.
+  function rail(i) {
+    if (R.act[i] === 1 || i === LAMP || i >= END || i === HALL) { if (i !== HALL) return null; } const act = R.act[i]; const { G: g } = ACTS[act]; const m = make(); const s = right(i); const e = isA(i) ? -1 : 1; const a = g + W / 2; const z0 = edgeZ(i) + e * W / 2 * -1; const z1 = edgeZ(i + 1) + e * W / 2; const kind = i === R.other ? 'wood' : act === 2 ? 'flat' : 'bars'; const top = 0.98; const legs = [];
+    if (i !== HALL) legs.push([[-s * a, y[i] + LIP, z0], [s * a, y[i] + LIP, z0], top - LIP]); legs.push([[s * a, y[i] + KERB, z0], [s * a, y[i + 1] + KERB, z1], top - KERB]);
+    legs.forEach(([p, q, h]) => {
+      const d = q.map((v, k) => v - p[k]); const l = Math.hypot(d[0], d[2]); const gap = kind === 'flat' ? 0.86 : kind === 'wood' ? 0.15 : 0.118; const c = Math.max(1, Math.round(l / gap)); const B = (t) => p.map((v, k) => v + d[k] * t); const flatX = Math.abs(d[0]) > 0.1;
+      for (let j = 0; j <= c; j++) {
+        const [x, yy, z] = B(j / c); const big = j === 0 || j === c;
+        if (kind === 'flat') { m.box('iron', x, yy + h / 2, z, flatX ? 0.05 : 0.012, h, flatX ? 0.012 : 0.05, { sh: 2.6, faces: 'nsew' }); if (fine) foot(m, put(x, yy + 0.001, z), 0.024); } else if (big) { const r = kind === 'wood' ? 0.045 : 0.021; if (kind === 'wood') { m.box('varnish', x, yy + h / 2 + 0.02, z, 0.09, h + 0.08, 0.09, { sh: 1.7 }); turned(m, 'varnish', put(x, yy + h + 0.06, z), [[0, 0.03], [0.02, 0.036], [0.03, 0.026], [0.05, 0.046], [0.085, 0.058], [0.12, 0.046], [0.14, 0.012]], { seg: fine ? 12 : 7, sh: 2, caps: '1' }); } else { m.tube('iron', x, yy + h / 2, z, r, h, { sh: 2.4, seg: 7, cap: false }); if (fine) foot(m, put(x, yy + 0.001, z)); } }
+        else if (kind === 'wood') turned(m, 'varnish', put(x, yy, z), fine ? [[0, 0.024], [0.09, 0.024], [0.1, 0.014], [0.14, 0.02], [0.24, 0.031], [0.33, 0.024], [0.44, 0.013], [0.56, 0.016], [0.6, 0.024], [0.62, 0.014], [h - 0.02, 0.016]] : [[0, 0.022], [0.25, 0.03], [0.5, 0.014], [h - 0.02, 0.016]], { seg: fine ? 8 : 5, sh: 1.8 }); else m.box('iron', x, yy + 0.05 + (h - 0.07) / 2, z, flatX ? 0.009 : 0.022, h - 0.07, flatX ? 0.022 : 0.009, { sh: 2.6, faces: 'nsew' });
+      }
+      if (kind === 'bars') cord(m, 'iron', [B(0), B(1)].map(([x, yy, z]) => [x, yy + 0.05, z]), 0.011, { sh: 2.3, n: 4 }); else if (kind === 'flat') for (const f of [0.16, 0.36, 0.56]) { const [P0, P1] = [B(0), B(1)]; const hh = 0.03; for (const o of [-1, 1]) { const off = flatX ? [0, 0, o * 0.008] : [o * 0.008, 0, 0]; const v = (P, dy) => [P[0] + off[0], P[1] + f * h + dy, P[2] + off[2]]; m.quad('iron', v(P0, 0), v(P1, 0), v(P1, hh), v(P0, hh), { sh: 2.4 }); } }
+    });
+    // What she'd have her hand on. It goes around the corner in a bend.
+    const pts = []; const r = 0.1; const L = legs.map(([p, q, h]) => [p, q].map((v) => [v[0], v[1] + h, v[2]])); if (L.length > 1) { const [[p, c], [c2, q]] = L; const k = r / Math.hypot(c[0] - p[0], c[2] - p[2]); const j = r / Math.hypot(q[0] - c2[0], q[2] - c2[2]); const lerp = (u, v, t) => u.map((o, b) => o + (v[b] - o) * t); pts.push(lerp(p, c, k), lerp(p, c, 0.5), lerp(p, c, 1 - k)); const [b0, b1] = [lerp(p, c, 1 - k), lerp(c2, q, j)]; for (const t of [0.25, 0.5, 0.75]) pts.push(b0.map((v, o) => (1 - t) ** 2 * v + 2 * t * (1 - t) * c[o] + t * t * b1[o])); pts.push(b1, lerp(c2, q, 0.5), lerp(c2, q, 1 - j)); } else pts.push(L[0][0], L[0][1]);
+    tubeOf(m, act === 2 ? 'chrome' : 'varnish', (x, yy, z) => [x, yy, z], pts, act === 2 ? 0.024 : kind === 'wood' ? 0.036 : 0.028, { sh: act === 2 ? 1.5 : 1.9, n: fine ? 9 : 6 }); return { m, i };
+  }
+
+  // ── building it ──
+  // One piece after the other, for as long as there's time, so that the page never hangs.
+  const todo = []; for (let i = LOW; i <= END; i++) { todo.push(['l', i]); if (i < END) { todo.push(['f', i]); if (R.act[i] !== 1) todo.push(['r', i]); } }
+  const build = (ms, put2) => { const t0 = performance.now(); while (todo.length && performance.now() - t0 < ms) { const [k, i] = todo.shift(); const o = k === 'l' ? landing(i) : k === 'f' ? flight(i) : rail(i); if (!o) continue; const p = parts[i] ||= {}; p[k] = done(o.m, i); put2(p[k], k, i); } return !todo.length; };
+  const light = (i, x, yy, z, k = 1) => { let s = AMB * 1.6; for (const l of around(i)) { const [dx, dy, dz] = [l.x - x, l.y - yy, l.z - z]; const r2 = dx * dx + dy * dy + dz * dz; if (r2 < l.far2 && clear(l, x, yy, z)) s += l.i0 * (1 / (1 + l.k * r2)) ** 1.35 * 0.75; } const v = clamp(s * k, 0.05, 2.4); return [v, v, v]; };
+  return { parts, lamps, build, light, clear, around };
 }
-export { lining, SKIN };
