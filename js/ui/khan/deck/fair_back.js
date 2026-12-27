@@ -56,7 +56,7 @@ export function street(G, { seed = 1, room = null } = {}) {
   const lampsAt = (x, ...more) => LAMPS.filter((q) => Math.abs(q - x) < 40).reduce((q, v) => (q.push({ x: v, y: 4.0, z: LAMP.z - 0.75, i: 0.62, k: 0.055 }), q), Object.assign(lampsOf(0.02), more)); let L = lampsAt(0, { x: 0, y: 2.7, z: -0.7, i: 0.26, k: 0.14 }); const add = (m, o) => { const it = G.mesh(bake(m, L), o); items.push(it); return it; };
   // Everything that's been added since the last time belongs between x0 and x1. when: only then is it there at all.
   const bits = []; let from = 0; const part = (x0, x1, when = null) => { for (; from < items.length; from++) bits.push({ it: items[from], x0, x1, when }); }; const VIEW = poor() ? 36 : 48; const open = {};
-  const place = (x) => { const far = open.all ? 110 : VIEW; for (const b of bits) b.it.away = b.x1 < x - far || b.x0 > x + (open.all ? far : VIEW + 6) || (b.when != null && !open[b.when]); };
+  const place = (x) => { const far = open.all ? 110 : VIEW; for (const b of bits) b.it.away = b.x1 < x - far || b.x0 > x + (open.all && !poor() ? far : VIEW + 6) || (b.when != null && !open[b.when]); };
   // ── the ground, and the lamps ──
   // What's in one bit of it is lit by its own lamp and the ones next to it, so all of the bits are the same.
   L = Object.assign(lampsOf(0.02), [3.6, -20.4, -44.4].map((x) => ({ x, y: 4.0, z: LAMP.z - 0.75, i: 0.62, k: 0.055 }))); { const F = world(makes()); const K = kit(F.m); const step = poor() ? 1.5 : 0.9; ground(K, -M, 0, -1.7, -6.9, { mat: 'asphalt', step, sh: 1.25 }); for (const [a, b] of [[0, -1.7], [-6.9, FAR]]) ground(K, -M, 0, a, b, { mat: 'concrete', y: 0.05, step, sh: 0.95 });
