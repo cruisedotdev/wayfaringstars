@@ -23,7 +23,7 @@ export default {
       'You got lost at that station when you were four. You and your mother were on your way up to the farm in Chitose, and you had a day in Tokyo first. A man in a cap sat you up on the counter and gave you a caramel, and then your mother came and got you.',
       'player: If they’ve still got caramels, I’m taking two.',
       'It’s twenty to twelve when you get there. The gates are open, and the man who should be sitting next to them isn’t there.',
-      { widget: 'umbrella', spec: { seed, year, bot: (r) => ({ found: true, kind, date, year: 1989, called: r() < 0.5, back: r() < 0.3, bag: r() < 0.5 }) },
+      { widget: 'umbrella', spec: { seed, year, bot: (r) => ({ found: true, kind, date, year: 1989, called: r() < 0.5, back: r() < 0.3, bag: r() < 0.5, me: r() < 0.5 }) },
         done: (c, res) => [
           { fx: 'silence' },
           ...(res?.found !== false ? [
@@ -36,6 +36,7 @@ export default {
             'It’s raining outside, and you’re wet to the skin by the time you’re home.',
           ]),
           'You hang your coat over the radiator, and you listen to it drip until you fall asleep.',
+          ...(res?.me ? ['There’s a tag pinned to the collar of your coat in the morning. It says that somebody’s collected you, and it doesn’t say who.'] : []),
           ...(res?.found === false ? [] : res?.called || res?.back ? [
             `There’s a child’s straw hat hanging on ${H.door} in the morning. The tag says that she was collected last night, at four minutes past twelve.`,
           ] : [

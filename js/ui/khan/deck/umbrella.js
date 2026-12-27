@@ -1,7 +1,7 @@
-// Lost and found (Agnes Khan's horror; docs/khan/HORROR18.md). She left her umbrella on the train. There's nobody at the counter, and the slip's been filled in already, with a date from when she was four. Then there are ten aisles with what other people have lost, and behind
+// Lost and found (Agnes Khan's horror; docs/khan/HORROR18.md). She left her umbrella on the train. There's nobody at the counter, and the slip's been filled in already, with a date from when she was four. Then there are sixteen aisles with what other people have lost, and behind
 // them there's a hall with a row for every year.
 //
-//   umbrellaWidget(io, spec) → { found, kind, date, year, called, back, bag }     spec: { seed, year, kind, fallback }. year: what year it is. called: she's told them where she is. back: she's gone out past the counter. bag: she's read the tag on the school bag
+//   umbrellaWidget(io, spec) → { found, kind, date, year, called, back, bag, me }     spec: { seed, year, kind, fallback }. year: what year it is. called: she's told them where she is. back: she's gone out past the counter. bag: she's read the tag on the school bag. me: and the one on the bed that's as long as she is
 //   umbrellaText(io, spec)   the same thing in words
 //
 // Somebody else has signed in before her, and they've lost something on the same day. It's a girl who's four, in a straw hat, and her name's Agnes. umbrella_words.js has everything that's written down, umbrella_aisles.js
@@ -22,7 +22,7 @@ import { clamp, ease, bearing, dist, panOf, gentle } from '../view.js';
 import { ready, aside, paint } from './stairs_kit.js';
 import { hall, mine_, peekAt, AISLE, LONG } from './umbrella_hall.js';
 import { aisles } from './umbrella_aisles.js';
-import { dice, slipOf, kindOf, orderOf, tagsOf, goalOf, HERS, SAYS, PA, HEARD, TOUCHED, DARK, HUSH, HOME, END, BAGS, LIGHT, ROWS } from './umbrella_words.js';
+import { dice, slipOf, kindOf, orderOf, tagsOf, goalOf, HERS, SAYS, PA, HEARD, TOUCHED, DARK, HUSH, HOME, END, BAGS, AHEAD, MID, LIGHT, GONE, WET, WARM, PHONE, CLOCKS, BEHIND, AGAIN, ROWS } from './umbrella_words.js';
 
 snd.add({
   umbHang: { file: 'umbrella18', v: 0.8, takes: [[0.1, 1], [1.22, 0.8], [2.14, 0.7], [2.96, 0.55], [3.63, 0.55], [4.3, 0.92]] },
@@ -71,7 +71,7 @@ function counter(G, R) {
       // Whichever of the three she's looking at.
       let b = null; for (const [x, id] of see) { const a = Math.abs(bearing(cam, x, z + 0.1)); if (dist(cam, x, z) < 1.75 && a < 0.7 && (id !== 'slip' || !E.d.slip) && (id !== 'bell' || rang < 2) && (!b || a < b.a)) b = { a, id }; }
       if (!b) { E.offer(E.d.slip ? 'READ THE SLIP' : null, () => E.d.slipCard()); return; }
-      if (b.id === 'slip') E.offer('TAKE THE SLIP', () => took(E)); else if (b.id === 'ledger') E.offer('READ THE LEDGER', () => { snd.play('pageturn', { v: 0.25, take: 1 }); E.d.card(signed ? 'signed' : 'ledger'); }); else E.offer('RING THE BELL', () => { rang += 1; snd.play('deskbell', { v: 0.55, take: 0, pan: panOf(bearing(cam, -0.55, z)) }); E.d.A.tell('Nobody comes.'); });
+      if (b.id === 'slip') E.offer('TAKE THE SLIP', () => took(E)); else if (b.id === 'ledger') E.offer('READ THE LEDGER', () => { snd.play('pageturn', { v: 0.25, take: 1 }); if (E.d.again) R.tags.signed.n = AGAIN; E.d.card(signed ? 'signed' : E.d.again ? 'again' : 'ledger'); }); else E.offer('RING THE BELL', () => { rang += 1; snd.play('deskbell', { v: 0.55, take: 0, pan: panOf(bearing(cam, -0.55, z)) }); E.d.A.tell('Nobody comes.'); });
     }, leave(E) { E.offer(null); if (E.cam.z < z) took(E); } });
 }
 
@@ -138,28 +138,29 @@ export function umbrellaWidget(io, spec) {
       desk: (E) => counter(E.G, R), shelves: (E) => aisles(E, R), hall: (E) => place(E, R),
     }, all: ['pass', 'one', 'mid', 'two', 'desk', 'shelves', 'hall'],
     begin(E) {
-      drone.set(null, 2); E.d.A = aside(E.W, E.S); E.d.goal = goal(E); E.d.goal.set('Find the lost and found.'); const C = cards(E, R); E.d.card = (id) => { E.d.bag ||= id === 'mine'; C.show(id); }; E.d.slipCard = () => { snd.play('pageturn', { v: 0.18, take: 2 }); C.show('slip', R.kind); }; E.d.result = (o) => ({ kind: R.kind, date: R.slip.date, year: R.slip.year, bag: !!E.d.bag, ...o }); E.d.clock = 0; let bell = 0; let ding = 0; let paged = false; const above = ['pass', 'one', 'mid', 'two'];
+      drone.set(null, 2); E.d.A = aside(E.W, E.S); E.d.goal = goal(E); E.d.goal.set('Find the lost and found.'); const C = cards(E, R); E.d.card = (id) => { E.d.bag ||= id === 'mine'; E.d.me ||= id === 'me'; C.show(id); }; E.d.slipCard = () => { snd.play('pageturn', { v: 0.18, take: 2 }); C.show('slip', R.kind); }; E.d.result = (o) => ({ kind: R.kind, date: R.slip.date, year: R.slip.year, bag: !!E.d.bag, me: !!E.d.me, ...o }); E.d.clock = 0; let bell = 0; let ding = 0; let paged = false; const above = ['pass', 'one', 'mid', 'two'];
       // How long there hasn't been anything to hear, to read or to look at. Nothing starts on its own before that's been long enough.
       E.d.still = 0; E.d.rest = (s) => E.d.still >= s; E.d.say = (t) => { E.W.say(t); E.d.still = -3; };
       // What goes on wherever she is: the goal, the tag that she's reading, and the bell at the counter.
       E.d.tick = (dt) => { E.d.clock += dt; E.d.goal.step(dt); C.step(dt); E.d.still = E.d.A.busy || C.up ? Math.min(0, E.d.still + dt) : E.d.still + dt; if (!paged && above.includes(E.cur.id) && E.d.rest(8)) { paged = true; snd.play('pachime', { v: 0.35, take: 0, far: 2400 }); snd.play('pavoice', { v: 0.35, take: 1, far: 2400, at: 4.6 }); E.d.A.tell(PA.found); E.d.still = -11; } if (E.d.ringing && (bell -= dt) <= 0) { ding += 1; bell = ding % 3 ? 0.9 : 12; const hall1 = E.cur.id === 'hall'; snd.play('deskbell', { v: (gentle() ? 0.6 : 1) * (hall1 ? 0.2 : 0.42), take: Math.random() < 0.5 ? 0 : 1, far: hall1 ? 1500 : 2600, pan: panOf(bearing(E.cam, 0, 6)) }); } };
-      E.d.bed = snd.loop('inside', { v: 0.4 }); snd.ready('overhead', 'unfold', 'umbshut', 'deskbell', 'drip', 'pageturn', 'tile', 'open', 'handle', 'pachime', 'pavoice', 'umbHang', 'umbShoe', 'umbSlide', 'umbBuckle', 'umbCord', 'umbRun', 'umbStep', 'umbSigh'); E.V.onEnd(() => E.d.bed?.stop(0.5));
+      E.d.bed = snd.loop('inside', { v: 0.4 }); snd.ready('overhead', 'unfold', 'umbshut', 'deskbell', 'drip', 'pageturn', 'tile', 'open', 'handle', 'pachime', 'pavoice', 'umbHang', 'umbShoe', 'umbSlide', 'umbBuckle', 'umbCord', 'umbRun', 'umbStep', 'umbSigh', 'phone', 'press', 'tick', 'handset'); E.V.onEnd(() => E.d.bed?.stop(0.5));
     },
   });
 }
 
 // ───────────────────────── in words ─────────────────────────
 // What there is in each of the aisles, and which tag she can read in there.
-const READS = { coats: ['raincoat', 'READ THE SMALL COAT’S TAG'], bags: ['mine', 'READ THE TAG'], letters: ['form', 'READ THE TOP ONE'] };
+const READS = { coats: ['raincoat', 'READ THE SMALL COAT’S TAG'], bags: ['mine', 'READ THE TAG'], gone: ['gone', 'READ ONE OF THE TAGS'], letters: ['form', 'READ THE TOP ONE'], places: ['me', 'READ THE TAG ON THE LONG BED'] };
 const SEEN = {
   coats: 'It’s coats, on two rails. The low one’s only got small coats on it.', shoes: 'It’s shoes, and there’s only one of each. They go down to the ones that are for a baby.', boxes: 'It’s cardboard boxes, up to the ceiling.', phones: 'It’s telephones, standing up in rows.',
-  glasses: 'It’s glasses, hundreds of them, with their arms open.', bags: 'It’s school bags on hooks, with names on the inside.', teeth: 'It’s false teeth, in cups with water in them.', canes: 'It’s canes and crutches.', letters: 'It’s letters that have never been mailed. On the bottom shelf it’s all the same form, filled in by hand.', places: 'It’s beds. They’re made up on the shelves, and they’re all for children.',
+  glasses: 'It’s glasses, hundreds of them, with their arms open.', bags: 'It’s school bags on hooks, with names on the inside.', teeth: 'It’s false teeth, in cups with water in them.', canes: 'It’s canes and crutches.', letters: 'It’s letters that have never been mailed. On the bottom shelf it’s all the same form, filled in by hand.', places: 'It’s beds. They’re made up on the shelves, and they’re all for children, except for the last one. That one’s as long as you are, and somebody’s turned the blanket down.',
+  cases: 'It’s suitcases, and they’re all shut.', books: 'It’s books, and there’s a ribbon in each of them, where somebody’s stopped reading.', keys: 'It’s keys on hooks, hundreds of them.', clocks: 'It’s alarm clocks, and all of them say four minutes past twelve.', gloves: 'It’s gloves, pinned to lines, and there’s only one of each. Half of them are gone, and there’s only a tag on the line there.', gone: 'There’s nothing on the shelves in this one. There are only the tags.',
 };
 export function umbrellaText(io, spec = {}) {
   return new Promise((resolve) => {
     const R = setup(spec); const { seed, slip, kind, tags, order } = R; const r = dice(seed + 9); const root = stage(io, 'room'); const say = h('div.kh-say', { 'aria-live': 'polite' }); const acts = h('div.actions'); root.append(win('LOST PROPERTY', [say, acts])); let aim = 'Find the lost and found.'; const W2 = flatWhisper; const did = new Set();
     const show = (lines, list) => { clear(say); clear(acts); say.append(...[flatGoal(aim), ...lines].filter(Boolean).map((l) => (typeof l === 'string' ? h('p', l) : l))); acts.append(...list.filter(Boolean).map(([t, f]) => btn(t, f, { cls: 'pixel' }))); };
-    const finish = (o) => { clear(io.stage); resolve({ kind, date: slip.date, year: slip.year, bag: did.has('mine'), ...o }); }; const tag = (id) => [inWords(tags[id], id === 'slip' ? kind : null), tags[id].says ? W2(tags[id].says) : null];
+    const finish = (o) => { clear(io.stage); resolve({ kind, date: slip.date, year: slip.year, bag: did.has('mine'), me: did.has('me'), ...o }); }; const tag = (id) => [inWords(tags[id], id === 'slip' ? kind : null), tags[id].says ? W2(tags[id].says) : null];
     const start = () => show(['The stairs go down behind the ticket gates.'], [['GO DOWN', () => { snd.play('tile', { v: 0.5 }); snd.play('pachime', { v: 0.3, take: 0, far: 2400 }); show(['There’s a hallway, and then there are more stairs. A chime plays somewhere further down.', PA.found], [['GO DOWN', () => desk()]]); }]]);
     const desk = (more) => show(more || ['There’s a counter with a lamp, a bell and a ledger on it. The flap’s up. There’s a slip of paper, and it’s been filled in already.', 'There are drops of water on the floor, and they go around the counter and in.'], [!did.has('bell') && ['RING THE BELL', () => { did.add('bell'); snd.play('deskbell', { v: 0.55, take: 0 }); desk(['Nobody comes.']); }], !did.has('ledger') && ['READ THE LEDGER', () => { did.add('ledger'); desk(tag('ledger')); }], ['TAKE THE SLIP', () => { snd.play('unfold', { v: 0.4, take: 1 }); aim = goalOf(kind); show(tag('slip'), [['GO IN', () => aisle(0)]]); }]]);
     // ── the shelves ──
@@ -167,9 +168,10 @@ export function umbrellaText(io, spec = {}) {
     const aisle = (i, more = null) => {
       const k = order[i]; const [id, what] = READS[k] || (i === maskIn ? ['mask', 'READ THE CANVAS BAG’S TAG'] : []);
       if (i === LIGHT && !did.has('light')) { show([DARK, 'There’s a cord hanging down.'], [['PULL THE CORD', () => { did.add('light'); snd.play('umbCord', { v: 0.6 }); aisle(i); }]]); return; }
-      const list = [id && !did.has(id) && [what, () => { did.add(id); snd.play('pageturn', { v: 0.2, take: 2 }); const f = { mine: 'bag', mask: 'mask' }[id]; if (f) recall.find('umbrella', f); aisle(i, tag(id)); }], k === 'places' && !did.has('caramel') && ['TAKE THE CARAMEL', () => { did.add('caramel'); aisle(i, [W2(SAYS.caramel)]); }], noise(i) && !did.has('called') && ['CALL OUT', () => { did.add('called'); aisle(i, [W2(SAYS.hello), HUSH]); }], i === order.length - 1 ? ['GO THROUGH', () => years()] : ['GO ON', () => aisle(i + 1)]];
-      if (!more && noise(i)) snd.play('umbSlide', { v: 0.35 });
-      show(more || [SEEN[k], i === maskIn ? 'There’s a canvas bag on a shelf at the end.' : null, i === BAGS ? TOUCHED : null, k === 'places' ? 'The blanket on one of the low ones has been pushed back, and there’s a caramel on the pillow.' : null, noise(i)], list);
+      const list = [id && !did.has(id) && [what, () => { did.add(id); snd.play('pageturn', { v: 0.2, take: 2 }); const f = { mine: 'bag', mask: 'mask' }[id]; if (f) recall.find('umbrella', f); aisle(i, tag(id)); }], k === 'places' && !did.has('caramel') && ['TAKE THE CARAMEL', () => { did.add('caramel'); aisle(i, [W2(SAYS.caramel)]); }], noise(i) && !did.has('called') && ['CALL OUT', () => { did.add('called'); aisle(i, [W2(SAYS.hello), HUSH]); }], AHEAD.includes(i) && !did.has('warm') && ['TOUCH THE UMBRELLA', () => { did.add('warm'); aisle(i, [WARM]); }],
+        i === MID && k === 'phones' && !did.has('phone') && ['ANSWER IT', () => { did.add('phone'); snd.play('deskbell', { v: 0.3, take: 1, far: 1600 }); aisle(i, [W2(SAYS.phone), PHONE.on]); }], i === order.length - 1 ? ['GO THROUGH', () => years()] : ['GO ON', () => aisle(i + 1)]];
+      if (!more && noise(i)) snd.play('umbSlide', { v: 0.35 }); if (!more && i === MID && k === 'phones') snd.play('phone', { v: 0.5, take: 0, rate: 1.4 }); if (!more && AHEAD.includes(i)) snd.play('drip', { v: 0.4 }); const mid = i === MID + 1 ? order[MID] : null; if (!more && mid === 'phones' && !did.has('phone')) snd.play('deskbell', { v: 0.3, take: 1, far: 1600 });
+      show(more || [mid === 'phones' && !did.has('phone') ? PHONE.off : mid === 'clocks' ? CLOCKS.stop : null, SEEN[k], i !== MID ? null : k === 'phones' ? PHONE.ring : CLOCKS.tick, i === GONE ? BEHIND : i === GONE + 2 ? 'It’s dark behind you now, all the way back.' : null, AHEAD.includes(i) ? WET[AHEAD.indexOf(i)] : null, i === maskIn ? 'There’s a canvas bag on a shelf at the end.' : null, i === BAGS ? TOUCHED : null, k === 'places' ? 'The blanket on one of the low ones has been pushed back, and there’s a caramel on the pillow.' : null, noise(i)], list);
     };
     // ── the hall ──
     const near = [slip.row - 4 - Math.floor(r() * 3), slip.row, slip.row + 2 + Math.floor(r() * 2)].map((i) => clamp(i, 0, ROWS - 1)).filter((i, n, l) => l.indexOf(i) === n);
@@ -177,7 +179,7 @@ export function umbrellaText(io, spec = {}) {
     const middle = () => { snd.play('overhead', { v: 0.5 }); show(['On the way there you have to go around the handle of an umbrella. It’s as thick as a tree, and the ceiling’s the rest of it.', 'A train goes over, and all of the umbrellas swing a little.'], [['GO ON', () => find()]]); };
     const find = () => { snd.play('drip', { v: 0.5 }); show([`Something’s dripping. It’s your umbrella, ${HERS[kind]}. It’s got a piece of the rail to itself.`], [['TAKE YOUR UMBRELLA', () => { snd.play('umbshut', { v: 0.3, take: 0 }); aim = null; show([W2(SAYS.wet), 'There’s a child’s straw hat next to it, with a tag of its own.'], [['READ THE TAG', () => { recall.find('umbrella', 'hat'); show(tag('hat'), [['PUT IT BACK', () => girl()]]); }], ['LEAVE IT', () => girl()]]); }]]); };
     const girl = () => { snd.play('pachime', { v: 0.35, take: 1, far: 2400 }); show([PA.girl], [['WAIT', () => { snd.play('umbStep', { v: 0.3 }); show([END.run], [['CALL OUT', () => { snd.play('umbHang', { v: 0.3 }); show([W2(SAYS.here), END.hat, W2(SAYS.up), END.on], [['WAIT', () => ringing(true)]]); }], ['LET THEM GO BY', () => ringing(false)]]); }]]); };
-    const ringing = (told) => { snd.play('deskbell', { v: 0.3, take: 0, far: 1500 }); aim = HOME; show([END.bell], [['GO UP', () => finish({ found: true, called: told })], ['GO BACK TO THE COUNTER', () => { snd.play('pageturn', { v: 0.25, take: 1 }); show([END.done, ...tag('signed')], [['GO UP', () => finish({ found: true, called: told, back: true })]]); }]]); };
+    const ringing = (told) => { snd.play('deskbell', { v: 0.3, take: 0, far: 1500 }); aim = HOME; show([END.bell], [['GO UP', () => finish({ found: true, called: told })], ['GO BACK TO THE COUNTER', () => { snd.play('pageturn', { v: 0.25, take: 1 }); if (order[MID] === 'phones') tags.signed.n = AGAIN; show([END.done, ...tag('signed')], [['GO UP', () => finish({ found: true, called: told, back: true })]]); }]]); };
     start();
   });
 }

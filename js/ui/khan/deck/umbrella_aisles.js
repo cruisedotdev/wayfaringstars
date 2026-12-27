@@ -1,25 +1,26 @@
-// The shelves in the lost and found (Agnes Khan's horror; docs/khan/HORROR18.md): ten aisles that go back and forth, with everything that isn't an umbrella, and now and then somebody one aisle ahead of her.
+// The shelves in the lost and found (Agnes Khan's horror; docs/khan/HORROR18.md): sixteen aisles that go back and forth, with everything that isn't an umbrella, and now and then somebody one aisle ahead of her.
 //
 //   aisles(E, R) → seg for maze.js. She comes in at 0, 0, and the way out's at 0, -DEPTH. R: { seed, slip, tags, order }
 //   plan(seed) → { F, walls, bays, ends, lamps }     where everything is, for tools/umbrella-check.mjs as well. F: -1 is the other way around
 //
 // Aisle i goes along x between X0 and X1, and its middle's at aisleZ(i). Rack j is between aisle j and the next one, and it's got a gap at one end, so there's only the one way to go.
 //
-// In most of them there's nothing except for what people have lost. Something happens in four of them at most, and only when it's been quiet for 20 seconds (E.d.rest): somebody's heard in the next one, the bags are still
-// swinging, or the light goes off. If she runs through here, it's skipped. Nobody's ever drawn, because there's nobody there to see.
+// In most of them there's nothing except for what people have lost. When something happens, it's been quiet for a while before that (E.d.rest), and if she runs through here, it's skipped. What there is, and why, is in umbrella_words.js.
+// Nobody's ever drawn, because there's nobody there to see.
 import { snd } from '../snd.js';
 import { mat4 } from '../gl.js';
 import { at as put, cord } from '../models.js';
 import { turned, block, bar } from '../shape.js';
 import { make, grid, wall } from '../stands.js';
 import { level } from '../light.js';
-import { clamp, bearing, dist, panOf, gentle } from '../view.js';
+import { clamp, ease, bearing, dist, panOf, gentle } from '../view.js';
 import { recall } from '../recall.js';
 import { ready, paint } from './stairs_kit.js';
-import { dice, HEARD, TOUCHED, DARK, HUSH, SAYS, BAGS, LIGHT, LETTERS } from './umbrella_words.js';
-import { BW, TALL, SHELF, LOOSE, bay, one, label, form, move } from './umbrella_things.js';
+import { hung } from './umbrella_hall.js';
+import { dice, HEARD, TOUCHED, DARK, HUSH, SAYS, BAGS, AHEAD, MID, LIGHT, GONE, LETTERS, WET, WARM, PHONE, CLOCKS, BEHIND } from './umbrella_words.js';
+import { BW, TALL, SHELF, LOOSE, bay, one, label, form, phone, move } from './umbrella_things.js';
 
-export const N = 10; const AP = 2.5; export const DEPTH = N * AP; const BAYS = 7; const X0 = -1.3; const GAP = 1.5; const LONG = BW * BAYS + 0.2; const X1 = X0 + LONG + GAP; const H = 3.1; const TAU = Math.PI * 2;
+export const N = 16; /* it has to be an even number, or the way out's at the wrong end */ const AP = 2.5; export const DEPTH = N * AP; const BAYS = 7; const X0 = -1.3; const GAP = 1.5; const LONG = BW * BAYS + 0.2; const X1 = X0 + LONG + GAP; const H = 3.1; const TAU = Math.PI * 2;
 export const aisleZ = (i) => -AP * (i + 0.5); const rackZ = (j) => -AP * (j + 1); const MIDDLE = (X0 + X1) / 2;
 export function plan(seed) {
   const r = dice(seed + 41); r(); const F = r() < 0.5 ? 1 : -1; const bays = []; const ends = []; const box = (x0, x1, z0, z1) => ({ x: F * (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: Math.abs(z1 - z0) / 2, ry: 0 }); const T = 0.2;
@@ -65,7 +66,8 @@ export function aisles(E0, R) {
   const mine = K.map((_, a) => bays.filter((b) => b.a === a).sort((p, q) => way(a) * F * (p.x - q.x))); const meshes = {}; const stock = (k, v) => (meshes[`${k}${v}`] ||= G.mesh(bay(k, v, { hole: v === 2 ? [SHELF.places[0], -1, 1] : null }), { cast: false })); // the third one of the beds has room for the one that somebody's been in
   // Where there's something to read, or something that's been touched: in the first or the second bay on the left or on the right, so that she sees it as soon as she's around the corner.
   const spot = K.map((k, a) => { const l = mine[a].filter((b) => { const d = Math.abs(b.x - F * entry(a)); return d > 1.6 && d < 4.4; }); return l[Math.floor(r() * l.length)]; });
-  K.forEach((k, a) => todo.push(() => { mine[a].forEach((b, i) => { const v = b === spot[a] && k === 'places' ? 2 : i % 2; add(a, { ...stock(k, v), m: mat4.at(b.x, 0, b.z, b.ry) }, bright(b.x)); }); }));
+  const last = mine[N - 1].filter((b) => Math.abs(b.z + DEPTH) < 0.1).at(-1); // the bed that's as long as she is, right before the way out
+  K.forEach((k, a) => todo.push(() => { mine[a].forEach((b, i) => { const v = b === spot[a] && k === 'places' ? 2 : i % 2; add(a, { ...(b === last ? stock('hers', 0) : stock(k, v)), m: mat4.at(b.x, 0, b.z, b.ry) }, bright(b.x)); }); }));
   const inBay = (b, x, y, c) => { const s = Math.cos(b.ry); return [b.x + s * x, y, b.z + s * c]; };
   // What hangs, one at a time.
   const bags = []; const ones = {}; const single = (k, v, big) => (ones[`${k}${v}${big}`] ||= G.mesh(one(k, v, big), { cast: false }));
@@ -79,27 +81,36 @@ export function aisles(E0, R) {
   { const a = LETTERS; const b = spot[a]; todo.push(() => { solo(a, (m) => { m.box('gray', 0, 0.112, 0.47, BW - 0.02, 0.012, 0.18, { sh: 1.3, faces: 'nsewtb' }); m.box('gray', 0, 0.112, 0.557, BW - 0.02, 0.03, 0.005, { sh: 1.6 }); form(m, put(0.2, 0.12, 0.47, 0.3), 3); form(m, put(-0.3, 0.12, 0.47, -0.2), 2); const Q = put(0.02, 0.1225, 0.5, 0.9); m.tube('varnish', ...Q(0, 0, 0), 0.004, 0.13, { axis: 'z', seg: 6, sh: 2.4, ry: 0.9 }); }, 0.35, 1.1).m = mat4.at(b.x, 0, b.z, b.ry); }); point(a, inBay(b, 0.2, 0.2, 0.44), 'form'); }
   // One of the beds. The blanket's been pushed back, and there's a caramel on it.
   { const a = aOf('places'); const b = spot[a]; const at = mat4.at(...inBay(b, 0, SHELF.places[0], 0.21), b.ry); todo.push(() => { solo(a, (m) => bedOf(m, P0), 0.3).m = at; S0.caramel = solo(a, (m) => caramel(m, P0), 0.3); S0.caramel.m = at; }); point(a, inBay(b, -0.3, 0.4, 0.5), 'caramel'); }
+  point(N - 1, inBay(last, -0.3, 0.5, 0.45), 'me'); point(GONE, inBay(spot[GONE], 0, 0.9, 0.42), 'gone');
   point(maskAt + 1, [maskEnd.x + out1 * 0.15, 1.1, maskEnd.z], 'mask', { find: 'mask', end: true });
+
+  // The one that somebody's put down at the end of the aisle, on a hook. There's a hook and a puddle at each of the ends that it's going to be at.
+  const hooks = AHEAD.map((j) => { const e = ends.find((q) => q.j === j && !!q.far === (j % 2 === 0)); const s = Math.sign(e.x - F * MIDDLE); return { j, x: e.x + s * 0.15, z: e.z, s }; }); let wet = null;
+  todo.push(() => { const L = Object.assign([{ x: 1.2, y: 1.4, z: 0.8, i: 1.5, k: 0.25 }, { x: -1.2, y: 1.4, z: -0.8, i: 1.5, k: 0.25 }], { amb: 0.2 }); const q = make(); q.tube('iron', 0, 0, 0, 0.0085, 0.18, { axis: 'x', seg: 7, sh: 2.6 }); const peg = G.mesh(paint(q, L), { cast: false }); for (const o of hooks) add(o.j, { ...peg, m: mat4.at(o.x - o.s * 0.055, 1.62, o.z) }, 1, always); const m = make(); hung(m, 0, 0, 0, 'paper', { tag: false, turn: 0.3 }); wet = G.mesh(paint(m, L), { cast: false, on: false }); items.push(wet); });
+  // The telephone that rings. Its screen's on whenever it does.
+  const calling = K[MID] === 'phones' ? mine[MID].filter((b) => { const d = Math.abs(b.x - F * entry(MID)); return d > 6.5 && d < 9.5; })[Math.floor(r() * 2)] : null; const ring = { st: 0, n: 0, t: 0, x: 0, z: 0 };
+  if (calling) { const o = inBay(calling, 0.1, SHELF.phones[3], 0.37); [ring.x, , ring.z] = o; todo.push(() => { const at = mat4.at(...o, calling.ry); solo(MID, (m) => phone(m, P0), 0.3).m = at; const m = make(); const Q = move(P0, 0, 0, -0.03, 0, -0.32); m.quad('glow', Q(-0.017, 0.085, 0.0124), Q(0.017, 0.085, 0.0124), Q(0.017, 0.115, 0.0124), Q(-0.017, 0.115, 0.0124), {}); S0.screen = G.mesh(m, { cast: false, on: false, m: at }); items.push(S0.screen); }); }
 
   const drops = [];
   // The water that goes ahead of her. Somebody carried it through here before anybody thought of putting it on a rail.
-  todo.push(() => { for (let a = 0; a < N; a++) { const m = make(); const h = X1 - X0; let d = a ? 0.8 : 1.4; while (d < h - 0.6) { const w = 0.012 + r() ** 3 * 0.05; const x = along(a, d); const z = aisleZ(a) + (r() - 0.5) * 0.3 + (d < 1.4 && a ? AP / 2 * (1.4 - d) : 0) - (d > h - 1.5 ? AP / 2 * (d - h + 1.5) : 0); drop(m, x, 0.003, z, w); if (w > 0.03) for (let i = 0; i < 3; i++) drop(m, x + (r() - 0.5) * w * 4, 0.003, z + (r() - 0.5) * w * 4, 0.009); d += 0.22 + r() * 0.5; } const it = G.mesh(m, { decal: true }); items.push(it); drops[a] = it; } });
+  todo.push(() => { for (let a = 0; a < N; a++) { const m = make(); const h = X1 - X0; let d = a ? 0.8 : 1.4; while (d < h - 0.6) { const w = 0.012 + r() ** 3 * 0.05; const x = along(a, d); const z = aisleZ(a) + (r() - 0.5) * 0.3 + (d < 1.4 && a ? AP / 2 * (1.4 - d) : 0) - (d > h - 1.5 ? AP / 2 * (d - h + 1.5) : 0); drop(m, x, 0.003, z, w); if (w > 0.03) for (let i = 0; i < 3; i++) drop(m, x + (r() - 0.5) * w * 4, 0.003, z + (r() - 0.5) * w * 4, 0.009); d += 0.22 + r() * 0.5; } for (const o of hooks) if (o.j === a) { drop(m, o.x, 0.003, o.z, 0.15); for (let i = 0; i < 7; i++) drop(m, o.x + (r() - 0.5) * 0.5, 0.003, o.z + (r() - 0.5) * 0.6, 0.012 + r() * 0.03); } const it = G.mesh(m, { decal: true }); items.push(it); drops[a] = it; } });
 
   // ── what happens in here ──
-  let at = -1; let end = 0; let most = -1; let t = 0; let dark = 0; let swung = -99; let calls = 0; let hush = 0; let asked = false; let heard = false;
+  let at = -1; let end = 0; let most = -1; let t = 0; let dark = 0; let swung = -99; let calls = 0; let hush = 0; let asked = false; let heard = false; let ahead = 0; let drip = 1; let behind = false; let ticks = null; let ticking = K[MID] === 'clocks';
   const where = (a, d) => [along(a, d), aisleZ(a)]; const hear = (E, x, z, v) => ({ v: v * (soft ? 0.6 : 1) * clamp(2.4 / (1 + dist(E.cam, x, z) * 0.6), 0.12, 1), pan: panOf(bearing(E.cam, x, z)), far: 2600 });
   // Only the aisle that she's in, and the next one or the last one when she's close enough to that end to see around the corner (e: 1 or -1). The shelves have backs, so there's nothing to see through them.
   const show = (i, e) => { group.forEach((g, a) => { const on = a === i || a === i + e; for (const q of g) q.it.on = on; drops[a].on = on; for (const b of bulbs[a]) b.on = on && to[a] > 0.5; }); if (S0.took) S0.caramel.on = false; };
   const lamp = (E, a, on) => { to[a] = on ? 1 : 0.06; cords[a].t = t; for (const b of bulbs[a]) b.on = on; snd.play('umbCord', hear(E, cords[a].x, cords[a].z, 0.55)); };
+  const bell = (E) => { E.d.again = true; snd.play('deskbell', { v: soft ? 0.2 : 0.34, take: 1, far: 1600, pan: panOf(bearing(E.cam, 0, 5)), at: 0.2 }); }; const hush1 = () => { ticks?.forEach((q) => q.stop(0.03)); ticks = null; ticking = false; };
   const S = {
     items, walls, people: [], sound: 'tile', env: { amb: 0.05, fogK: 0.014, fogC: 0.03, fogS: 0.01, snow: 0 }, lights: [0, 1].map(() => ({ x: 0, y: 2.6, z: 0, i: 0.9, k: 0.4, far: 9, cast: false })),
-    ports: { in: { x: 0, z: 0, ry: Math.PI, w: 2.2, h: 2.4 }, out: { x: 0, z: -DEPTH, ry: 0, w: 2.2, h: 2.4 } }, next: { out: 'hall' }, K, plan: { F, walls, bays, ends, box }, pts, spot, along, state: () => ({ at, lv: [...lv], dark, heard, t }),
+    ports: { in: { x: 0, z: 0, ry: Math.PI, w: 2.2, h: 2.4 }, out: { x: 0, z: -DEPTH, ry: 0, w: 2.2, h: 2.4 } }, next: { out: 'hall' }, K, plan: { F, walls, bays, ends, box }, pts, spot, along, state: () => ({ at, lv: [...lv], dark, heard, t, ahead, behind, ticking, ring }),
     more: null, fresh() { at = -1; },
   };
   // It's all built a bit at a time, and whatever's new belongs to this place from then on.
   { let known = 0; S.more = (ms) => { const s = performance.now(); while (todo.length && performance.now() - s < ms) { todo.shift()(); const l = S.items.splice(known); for (const it of l) E0.add(S, it); known = S.items.length; } if (!todo.length && !S.done) { S.done = true; for (let a = 0; a < N; a++) { cords[a].it.m = mat4.at(cords[a].x, 2.76, cords[a].z); glow(a); } show(-1, 1); } return !todo.length; }; }
 
-  S.leave = (E) => { E.offer(null); };
+  S.leave = (E) => { E.offer(null); ticks?.forEach((q) => q.stop(0.3)); ticks = null; if (behind && !E.d.has && E.cam.z < -DEPTH / 2) { lamp(E, N - 1, false); lv[N - 1] = to[N - 1]; glow(N - 1); } };
   S.step = (E, dt) => {
     const { cam } = E; const A = E.d.A; A.step(); E.d.tick(dt); t += dt; const x = F * cam.x; const i = clamp(Math.floor(-cam.z / AP), 0, N - 1); const d = way(i) > 0 ? x - X0 : X1 - x; const p = d / (X1 - X0); const rest = !E.d.has && E.d.rest(20);
     const e = d > X1 - X0 - 3.5 ? 1 : d < 3.5 ? -1 : 0; if (i !== at || e !== end) show(i, end = e);
@@ -108,13 +119,25 @@ export function aisles(E0, R) {
     const next = K[i + 1];
     if (i < BAGS && !heard && d > 2 && p < 0.8 && rest) { heard = true; const o = hear(E, ...where(i + 1, 5), 0.62); snd.play(NOISE[next], o); snd.play(NOISE[next], { ...o, at: 3.4 }); A.tell(HEARD[next]); calls = 14; }
     else if (i === BAGS && swung < 0 && d < 3.5 && rest) { swung = t; snd.play('umbBuckle', { v: 0.25 * (soft ? 0.6 : 1), pan: panOf(bearing(cam, spot[i].x, spot[i].z)), take: 1 }); A.tell(TOUCHED); }
-    else if (i === LIGHT - 1 && !dark && p > 0.72 && rest && E.d.rest(40)) { dark = 1; lamp(E, LIGHT, false); A.tell(DARK); }
+    else if (i === LIGHT - 1 && !dark && p > 0.72 && rest) { dark = 1; lamp(E, LIGHT, false); A.tell(DARK); }
     if (calls > 0) calls -= dt; if (hush > 0 && (hush -= dt) <= 0) A.tell(HUSH); if (swung > 0 && t - swung < 24) for (const q of bags) if (q.near || q.d < 5) hang(q, calm ? 0 : (q.near ? 0.22 : 0.09) * Math.exp((swung - t) / 3.6) * Math.sin((t - swung) * 3.9 + q.ph * 0.3));
+    // ── the umbrella that's ahead of her ──
+    // It's only ever moved once she's far enough into the next aisle that she can't see the end of this rack any more.
+    if (E.d.has) wet.on = false; else { let o = hooks[ahead]; if (o && (i > o.j + 1 || (i === o.j + 1 && d > 4.5))) o = hooks[++ahead]; wet.on = !!o && (i === o.j || i === o.j + 1); if (wet.on) { const k = 2.6 * Math.max(lv[o.j], lv[o.j + 1]); wet.tint = [k, k, k]; wet.m = mat4.at(o.x, 1.62, o.z); drip -= dt; if (drip <= 0 && dist(cam, o.x, o.z) < 7) { drip = 2.8; snd.play('drip', hear(E, o.x, o.z, 0.55)); } if (i === o.j && X1 - X0 - d < 3.4 && ahead < 2 && E.d.rest(8)) A.tell(WET[ahead]); } }
+    // ── the telephone, or the clocks ──
+    const wait = !E.d.has && E.d.rest(12); if (calling) { const at1 = { ...hear(E, ring.x, ring.z, 0.7), far: i === MID ? false : 2200 }; ring.t += dt; if (!ring.st && i === MID && d > 1 && d < 6 && wait) { ring.st = 1; ring.t = 9; A.tell(PHONE.ring); }
+      if (ring.st === 1 && ring.t > 3.2) { ring.t = 0; ring.n += 1; if (ring.n > 7) ring.st = 3; else snd.play('phone', { ...at1, take: 0, rate: 1.4 }); } else if (ring.st === 2 && ring.t > 3.6) { ring.st = 4; ring.t = 0; snd.play('deskbell', { v: 0.12, take: 1, far: 1200 }); bell(E); A.tell(PHONE.on); } else if (ring.st === 3 && ring.t > 4) { ring.st = 5; bell(E); A.tell(PHONE.off); } else if (ring.st === 4 && ring.t > 4.5) { ring.st = 5; snd.play('handset', { ...at1, take: 1, v: 0.4 }); }
+      S0.screen.on = i === MID && ((ring.st === 1 && ring.t < 1.7) || ring.st === 2 || ring.st === 4); }
+    if (ticking && i > MID + 1) hush1(); else if (ticking) { const k = i === MID ? ease((d + 3) / 5) : i === MID - 1 ? 0.6 * ease((d - 8) / 6) : i === MID + 1 ? 0.6 * ease((7 - d) / 6) : 0; if (k && !ticks) ticks = [1, 1.13].map(() => snd.loop('tick', { v: 0 })); ticks?.forEach((q, n) => q.set({ v: (soft ? 0.4 : 0.6) * k, rate: n ? 1.13 : 1 })); if (i === MID && p > 0.45 && wait) { hush1(); A.tell(CLOCKS.stop); } }
     // ── the light ──
+    // From GONE on, somebody's doing the lamps behind her. It never gets to the one that she's in. Once she's got what she came for, they're all back on.
+    if (!E.d.has && i >= GONE && d > 4.5 && to[i - 1] > 0.5 && (behind || E.d.rest(5))) { behind = true; lamp(E, i - 1, false); A.tell(BEHIND); } if (behind && E.d.has) { behind = false; to.fill(1); show(i, end); }
     for (let a = 0; a < N; a++) if (Math.abs(lv[a] - to[a]) > 0.004) { lv[a] = calm ? to[a] : lv[a] + (to[a] - lv[a]) * Math.min(1, dt * 14); if (Math.abs(lv[a] - to[a]) <= 0.004) lv[a] = to[a]; for (const b of [a - 1, a, a + 1]) if (b >= 0 && b < N) glow(b); }
     S.lights.forEach((l) => { l.i = 0.9 * lv[i]; }); for (const a of [i, i + 1]) if (a < N) { const c = cords[a]; const u = t - c.t; const s = calm ? 0 : 0.2 * Math.exp(-u / 3) * Math.sin(u * 4.2); if (s || c.k) { c.k = Math.abs(s) < 0.001 ? 0 : s; c.it.m = mat4.at(c.x, 2.76, c.z, 0, c.k, c.k * 0.7); } }
     // ── what she can do ──
-    const cd = cords[i]; if (dark === 1 && i === LIGHT && dist(cam, cd.x, cd.z) < 1.5) { E.offer('PULL THE CORD', () => { dark = 2; lamp(E, LIGHT, true); }); return; }
+    const cd = cords[i]; if (to[i] < 0.5 && dist(cam, cd.x, cd.z) < 1.5) { E.offer('PULL THE CORD', () => lamp(E, i, true)); return; }
+    if (ring.st === 1 && i === MID && dist(cam, ring.x, ring.z) < 1.5 && Math.abs(bearing(cam, ring.x, ring.z)) < 0.7) { E.offer('ANSWER IT', () => { ring.st = 2; ring.t = 0; snd.play('press', { v: 0.6 }); E.d.say(SAYS.phone); }); return; }
+    { const o = hooks[ahead]; if (wet.on && !A.has(WARM) && (cam.x - o.x) * o.s > -0.1 && dist(cam, o.x, o.z) < 1.3 && Math.abs(bearing(cam, o.x, o.z)) < 0.6) { E.offer('TOUCH IT', () => A.tell(WARM)); return; } }
     let b = null; for (const q of pts) { if (q.a !== i && !(q.end && (q.a - 1 === i))) continue; if (q.id === 'caramel' && S0.took) continue; const l = dist(cam, q.x, q.z); if (l > 1.55 || Math.abs(bearing(cam, q.x, q.z)) > 0.62) continue; const low = q.y < 0.6 ? 0.25 : 0; if (!b || l + low < b.l) b = { q, l: l + low }; }
     if (b?.q.id === 'caramel') { E.offer('TAKE THE CARAMEL', () => { S0.took = true; S0.caramel.on = false; snd.play('pageturn', { v: 0.12, take: 1, rate: 1.7 }); E.d.say(SAYS.caramel); }); return; }
     if (b) { const { q } = b; E.offer(q.id === 'form' ? 'READ IT' : 'READ THE TAG', () => { snd.play('pageturn', { v: 0.2, take: 2 }); E.d.card(q.id); if (q.find) recall.find('umbrella', q.find); }); return; }

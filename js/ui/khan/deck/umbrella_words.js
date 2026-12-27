@@ -24,17 +24,22 @@ export const LOOKS = { plastic: 'Umbrella, clear. There’s a name on the handle
 export const goalOf = (kind) => `Find your umbrella. It’s ${HERS[kind]}, and it’s still wet.`;
 
 // ── the aisles ──
-// Something happens in four of them at most: somebody's heard from one of the first three, the bags have been touched, the light goes off at LIGHT, and there's a caramel in the last one. There's nothing in the others except for
-// what people have lost, and that's a long way between the bags and the light. How long it's been quiet decides whether it happens at all (E.d.rest in umbrella.js).
-export const BAGS = 3; export const LIGHT = 7; export const LETTERS = 8;
-export const orderOf = (seed) => { const r = dice(seed + 77); r(); return ['coats', ...mix(r, ['shoes', 'boxes']), 'bags', ...mix(r, ['phones', 'glasses']), ...mix(r, ['teeth', 'canes']), 'letters', 'places']; };
+// What's in here is waiting for somebody, and tonight they're all coming to get it. In the first half that's only somebody who's heard from one of the first three, and bags that have been touched. Whoever's one aisle ahead of her
+// has got a wet umbrella, and puts it down at the end of each aisle to have both hands free (AHEAD). At MID it's telephones or clocks, and only the ones that are there do anything: one of them rings, and somebody's at the counter,
+// or they all stop. The light goes off at LIGHT. After that half of the gloves have been collected, and then everything (GONE), and from there on the lamps go out behind her. The last bed's as long as she is, and it's got a tag on it.
+// How long it's been quiet decides whether it happens at all (E.d.rest in umbrella.js).
+export const BAGS = 3; export const AHEAD = [4, 5, 12]; export const MID = 8; export const LIGHT = 11; export const GONE = 13; export const LETTERS = 14;
+export const orderOf = (seed) => { const r = dice(seed + 77); r(); return ['coats', ...mix(r, ['shoes', 'boxes']), 'bags', ...mix(r, ['cases', 'books']), ...mix(r, ['glasses', 'keys']), ...mix(r, ['phones', 'clocks']), ...mix(r, ['teeth', 'canes']), 'gloves', 'gone', 'letters', 'places']; };
 // What there is to hear when somebody's in that one and she's in the one before it.
 export const HEARD = {
   shoes: 'Somebody picks up a shoe in the next aisle, and puts it down again.', boxes: 'A cardboard box scrapes along a shelf in the next aisle.', bags: 'Buckles are being undone in the next aisle.',
 };
 export const TOUCHED = 'The bags on the low hooks are still swinging, and one of them’s open.'; export const DARK = 'The light goes off in the next aisle.'; export const HUSH = 'It goes quiet in the next aisle.';
+export const WET = ['There’s a wet umbrella hanging at the end of this aisle. It hasn’t got a tag.', 'It’s hanging at the end of this one now.', 'The wet umbrella’s at the end of this one, too.']; export const WARM = 'The handle’s still warm.';
+export const PHONE = { ring: 'One of the phones is ringing.', on: 'There’s nobody there. Then somebody rings a bell on the other end, and you can hear it ring at the counter, too.', off: 'The phone stops ringing, and somebody rings the bell at the counter.' };
+export const CLOCKS = { tick: 'You can hear all of them ticking.', stop: 'All of the clocks stop.' }; export const BEHIND = 'The light goes off in the aisle that you’ve just come out of.';
 export const SAYS = {
-  slip: 'I lost it two weeks ago. I was four in 1989!', hello: 'Hey! Do you work here?', caramel: 'They gave me one of these.', wet: 'It’s still wet.', back: 'I’m not leaving without it.', here: 'Hey! I’m over here!', up: 'I’m up here.',
+  slip: 'I lost it two weeks ago. I was four in 1989!', hello: 'Hey! Do you work here?', caramel: 'They gave me one of these.', wet: 'It’s still wet.', back: 'I’m not leaving without it.', here: 'Hey! I’m over here!', up: 'I’m up here.', phone: 'Hello? This isn’t my phone!',
 };
 export const PA = { found: '“An umbrella has been handed in. Would its owner please come to the counter?”', girl: '“We’ve got a little girl here. She’s about four, she’s wearing a straw hat, and she says that her name’s Agnes. Would her mother please come to the counter?”' };
 export const HOME = 'Go home. There’s a door at the end of the row for 1989.';
@@ -43,10 +48,15 @@ export const END = {
   bell: 'Somebody’s ringing the bell at the counter, again and again.', done: 'The bell stops when you come in. There’s another line in the ledger.',
 };
 
+export const AGAIN = '11:46. The same girl. Tonight.';
 export const tagsOf = ({ slip, kind }) => ({
   slip: { t: LOOKS[kind], when: slip.date, where: 'On a train', n: 'Still wet.', says: SAYS.slip },
   ledger: { t: 'What they’ve lost, and when', when: '11:02. One glove, last week.', where: '11:17. A trumpet, on Sunday.', n: `11:31. ${slip.date}. The rest of that line’s wet, and it can’t be read. They haven’t signed out.`, plain: true },
   signed: { t: 'The last two lines', when: `11:31. A girl, four. ${slip.date}.`, where: 'Collected at 12:04.', n: '', plain: true, says: 'Good. Go home, then.' },
+  // The bell's been rung while she was between the shelves, and there's one more line. It's also what's under the last two when she goes home (umbrella.js).
+  again: { t: 'The last two lines', when: `11:31. ${slip.date}. The rest of that line’s wet.`, where: AGAIN, n: 'They haven’t signed out.', plain: true, says: 'There was nobody here!' },
+  gone: { t: 'Hat, felt, for a man', when: 'March 3, 1962', where: 'Platform 2', n: 'Collected tonight, at 11:49.', says: 'Who comes back for a hat after forty years?' },
+  me: { t: 'A girl. It says Agnes Khan on the inside of her coat.', when: 'Tonight', where: 'Between the shelves', n: 'Somebody’s coming for her.', says: 'I’m not lost! I came here by myself!' },
   raincoat: { t: 'Raincoat, yellow, for a child', when: slip.date, where: 'Platform 1', n: '' },
   mine: { t: 'School bag. It says Agnes Khan on the inside.', when: 'Tomorrow, at twenty past seven in the morning', where: 'On the crossing in front of the station', n: '', says: 'My bag’s in my room. I saw it when I left.' },
   mask: { t: 'Bag, with a gas mask in it', when: 'October 26, 1917', where: 'In a ditch on the road to Ypres', n: 'The mask’s been used.', says: 'That’s not even the same railway.' },
