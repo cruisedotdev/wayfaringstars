@@ -2,6 +2,7 @@
 //
 // Khan goes to tell four girls to shut up, and they've got a bed for her. They each tell a story, and a good while after it something out of it is in the room, and it stays. When a
 // girl's told hers her candle goes out, and there's never been anybody in that bed. In the end it's Khan's turn, there's nobody left to tell it to, and what she says happens.
+// When she's finished they won't let her be: the door behind her opens, and she has to tell them who it is.
 //
 // Why it works: the first half of it's the nicest night that she's had in months. They kept a bed for her. So when they start to go she's the only one who knows that they were ever
 // there. (Nothing in here says that out loud.) And there's a lot of time in between, with nothing but a clock, where she can look at an empty bed.
@@ -32,8 +33,8 @@ snd.add({
   storytune: { file: 'story18', v: 0.7, takes: [[38.405, 4.84], [43.385, 6.44]] }, // 0: up to the note that's wrong. 1: all of it
 });
 const NOTES = [32, 31, 32, 31, 32, 29, 31, 30, 28]; const BEAT = 0.36; // which of the white keys go down in that tune, and how fast
-// How many seconds nothing happens for, after each of the four stories: until what it's left is there, and then until the next one. Two of them are long, and one of those is right before hers.
-const GAP = [[20, 20], [42, 20], [12, 12], [42, 10]];
+// How many seconds nothing happens for, after each of the four stories: until what it's left is there, and then until the next one. Two of them are long, and one of those is right before hers (it starts again after AGAIN).
+const GAP = [[20, 20], [42, 20], [12, 12], [20, 10]]; const AGAIN = 18; // and how long it is until one of them tells Khan again that it's her turn
 // What's said in story i, without whoever isn't there any more. Only the first and the third one ask Khan something.
 const heard = (t, here, i) => t.filter((q) => (Array.isArray(q) ? q.every(([who]) => here.includes(who)) : !q.q || i % 2 === 0));
 const calls = (nick) => (t) => t.replaceAll('{n}', nick);
@@ -71,7 +72,7 @@ export function storyWidget(io, spec) {
     (B) => { S.dip(() => gone(B), 2.6); K.run([{ wait: 2.7 }], after); },
     (B) => { T.miss = { B, t: 0 }; }, // it's when she looks away, or everything goes dark for a moment and it's then (see step)
     (B, g) => { K.run([[g, nick(X.night[g])], { do: () => { snd.play('storycover', { v: 0.3, take: 0, pan: S.pan(B) }); T.flat = { B, t: 0 }; } }, { wait: 4.8 }], after); },
-    (B, g) => { if (g === 'flash') S.torch(false); K.run([[g, X.called[g]], asks(X.name2, (i) => K.cut(i === 0 ? [['khan', X.name2.a[0][1]], { wait: 0.7 }, { do: () => { K.aside(g, X.name2.a[0][2]); gone(B); } }, { wait: 2.5 }] : [...(i < 0 ? [] : [['khan', X.name2.a[1][1]]]), [g, nick(i < 0 ? X.name2.no : X.name2.a[1][2])], { wait: 1.2 }, { do: () => gone(B) }, { wait: 1 }]))], after); },
+    (B, g) => { if (g === 'flash') S.torch(false); K.run([[g, nick(X.turn[g])], [g, X.called[g]], asks(X.name2, (i) => K.cut(i === 0 ? [['khan', X.name2.a[0][1]], { wait: 0.7 }, { do: () => { K.aside(g, X.name2.a[0][2]); gone(B); } }, { wait: 2.5 }] : [...(i < 0 ? [] : [['khan', X.name2.a[1][1]]]), [g, nick(i < 0 ? X.name2.no : X.name2.a[1][2])], { wait: 1.2 }, { do: () => gone(B) }, { wait: 1 }]))], after); },
   ];
 
   // ───────────────────────── what they leave behind ─────────────────────────
@@ -91,7 +92,14 @@ export function storyWidget(io, spec) {
   const choose = (k) => {
     go('pick'); const l = spec.mine.picks[k]; if (k === 2) goals.got(); T.nag = 0;
     K.run([asks({ head: spec.mine.ask, wide: true, a: l.map((o) => [o.b]) }, (i) => {
-      const o = l[i]; T.picks.push(o.id); go('after'); if (k < 2) K.cut([['khan', o.t], { wait: 0.8 }, { do: () => { K.quiet(); if (T.mute === o.id) T.mute = null; DO[o.id](o); } }, { wait: o.id === 'piano' ? 9 : 7 }, then(T.from[k + 1], 0.34), { wait: 1.2 }, { do: () => choose(k + 1) }]); else { T.res = o.id; K.cut([['khan', o.t], { wait: 0.8 }, { do: () => { K.quiet(); go('end'); END[o.id](); } }]); }
+      const o = l[i]; T.picks.push(o.id); go('after'); if (k < 2) K.cut([['khan', o.t], { wait: 0.8 }, { do: () => { K.quiet(); if (T.mute === o.id) T.mute = null; DO[o.id](o); } }, { wait: o.id === 'piano' ? 9 : 7 }, then(T.from[k + 1], 0.34), { wait: 1.2 }, { do: () => choose(k + 1) }]); else { T.res = o.id; K.cut([['khan', o.t], { wait: 2.5 }, { do: last }]); }
+    }, { for: Infinity })]);
+  };
+  // She hasn't got anything left to tell, and they don't let her stop. The door opens while they're asking. She can turn around, and there's nobody there. She has to answer.
+  const last = () => {
+    go('door'); T.nag = 0; const Q = spec.mine.door; const D = S.ports.in.door;
+    K.cut([then('ear', 0.34), ['khan', Q.done], { wait: 0.6 }, ...lines(Q.no), { wait: 1.2 }, { do: () => { K.quiet(); A.ask(D, 1.6); } }, { wait: 2.8 }, { do: () => { Object.assign(D, { secs: 3.5, stay: true }); A.unlatch(D, 1, 0.6, true); S.dip(null, 2.6); S.her.to = 0.4; /* there's a draft */ see(Q.opens, 3600); } }, { wait: 5.5 }, ...lines([Q.ask]), asks({ head: Q.head, wide: true, a: Q.a.map((o) => [o.b]) }, (i) => {
+      const o = Q.a[i]; K.cut([['khan', o.t], { wait: 1 }, ...lines((T.looked && o.saw) || o.re), { wait: 3 }, { do: () => { K.quiet(); D.stay = false; A.shut(D, { secs: 1.6, v: 0.5 }); S.her.to = 1; see(Q.shuts, 2600); } }, { wait: 4 }, { do: () => { go('end'); END[T.res](); } }]);
     }, { for: Infinity })]);
   };
   const DO = {
@@ -102,7 +110,7 @@ export function storyWidget(io, spec) {
   const END = {
     blow() { snd.play('blowout', { v: 0.6 }); S.her.to = 0; A.mood.amb = 0.25; A.C.look = !A.calm; K.run([{ wait: 5 }, then('ear', 0.4), { wait: 0.6 }], done); },
     // They're lit before she's turned around, so she can tell that there's a light behind her.
-    turn() { S.four(); A.C.look = false; T.spin = { t: 0, y: A.cam.yaw, p: A.cam.pitch }; K.run([{ wait: 6 }, then([0, 0.75, -0.75]), { wait: 1 }], done); },
+    turn() { if (Math.abs(A.cam.yaw) > 1) S.dip(S.four, 1.6); else S.four(); A.C.look = false; T.spin = { t: 0, y: A.cam.yaw, p: A.cam.pitch }; K.run([{ wait: 6 }, then([0, 0.75, -0.75]), { wait: 1 }], done); },
     sleep() { A.C.look = false; T.lie = { t: 0, y: A.cam.yaw, p: A.cam.pitch }; snd.play('storycover', { v: 0.35, take: 0 }); S.empty = 0; for (const B of S.beds) B.to = 1; const g = plan[3].girl; const off = (l) => ({ do: () => { snd.play('blowout', { v: 0.25 }); for (const B of l) B.to = 0; } }); K.run([{ wait: 4.4 }, [g, nick(X.bye[g])], { wait: 0.6 }, off(S.beds.slice(1)), { wait: 1.6 }, off([S.her]), { wait: 1.2 }], done); },
   };
   const done = () => { if (T.over) return; T.over = true; A.end({ end: T.res, picks: T.picks }, 1600); };
@@ -121,7 +129,7 @@ export function storyWidget(io, spec) {
       // What there is to do from where she's standing, and the closest one of them's what she gets. On her bed it's getting up, and once it's been quiet for a bit it's the next story.
       const offers = () => {
         const { cam } = E; if (K.asking || T.sit?.move) { E.offer(null); return; } if (T.phase === 'yell') { E.offer(X.yell[0], yell); return; } if (!['sit', 'tale', 'gap', 'last', 'alone'].includes(T.phase)) { E.offer(null); return; }
-        if (seated()) { if (T.phase === 'last' && T.q > 8) E.offer('TELL YOURS', mine); else if ((T.phase === 'sit' && T.q > 2) || (T.phase === 'gap' && T.q > 8)) E.offer('LISTEN', tale); else E.offer(T.phase === 'alone' ? null : 'GET UP', stand); return; }
+        if (seated()) { if (T.phase === 'last' || T.phase === 'alone') E.offer('TELL YOUR STORY', mine, T.phase === 'last' ? 'GET UP' : null, stand); else if ((T.phase === 'sit' && T.q > 2) || (T.phase === 'gap' && T.q > 8)) E.offer('LISTEN', tale); else E.offer('GET UP', stand); return; }
         const l = []; const idle = between() && !busy(); const add = (d, label, fn) => { if (d) l.push([d, label, fn]); };
         if (idle) {
           for (const id of T.there) { const w = S.where[id]; const label = X.look[id][0]; if (id === 'ring' || T.used.has(id) || (id === 'doll' && T.used.has(`hair ${T.hair.k}`)) || (id === 'slippers' && T.count === T.gone)) continue; if (id === 'corners') { if (cam.pitch < -0.35 && cam.x > 2.4) add(1, label, () => check(id)); continue; } if (id === 'window') { if (cam.z < N + 1.9 && Math.abs(wrap(cam.yaw)) < 0.8) add(1.2, label, () => check(id)); continue; } add(facing(w.x, w.y, w.z, id === 'blankets' ? 1.7 : 1.35, 0.6), label, () => check(id)); }
@@ -141,7 +149,9 @@ export function storyWidget(io, spec) {
         // She's in the door, and she isn't saying anything.
         if (T.phase === 'yell' && !K.busy) { if (T.q > 20 && !T.used.has('slow')) { T.used.add('slow'); K.run([X.slow]); } else if (T.q > 25) yell(); }
         // When the next thing's allowed to happen. If she's up it waits a bit longer, and if she keeps on doing things it only waits half as long.
-        const less = T.t > 110 ? 0.5 : 1; if (T.phase === 'sit' && T.q > (seated() ? 20 : 35)) tale(); else if (between()) { const [a, b] = GAP[T.i]; if (T.place) { if (T.q > a * less) leave(); } else if (T.phase === 'last' ? T.q > b : T.q > (seated() ? b : b + 15) * less) { if (T.phase === 'gap') tale(); else { go('alone'); goals.set('Finish your story.'); T.cap = 4.8; E.S.say(X.darley, { ms: 4800, cls: 'whisper.by-darley' }); io.record?.({ s: 'whisper', t: X.darley }); } } } else if (T.phase === 'alone' && seated() && T.q > 5) mine();
+        const less = T.t > 110 ? 0.5 : 1; if (T.phase === 'sit' && T.q > (seated() ? 20 : 35)) tale(); else if (between()) { const [a, b] = GAP[T.i]; if (T.place) { if (T.q > a * less) leave(); } else if (T.phase === 'last' ? T.q > b : T.q > (seated() ? b : b + 15) * less) { if (T.phase === 'gap') tale(); else { go('alone'); T.cap = 4.8; E.S.say(X.darley, { ms: 4800, cls: 'whisper.by-darley' }); io.record?.({ s: 'whisper', t: X.darley }); } } } else if (T.phase === 'alone' && seated() && T.q > 5) mine();
+        // It's Khan's turn, and it says so for as long as she hasn't started.
+        if (T.phase === 'last' || T.phase === 'alone') { goals.set(T.sit?.on ? 'Tell your story.' : 'Sit down on your bed and tell your story.'); const w = plan[3].girl; if (T.phase === 'last' && T.t > AGAIN && !busy() && !T.used.has('again')) { T.used.add('again'); K.run([[w, nick(X.again[w])]]); } }
         if (T.mute && T.phase !== 'end' && S.hidden(T.mute)) { arrive(T.mute); if (T.mute === 'corners') S.show.corners(0); T.mute = null; }
         if (T.phase === 'gap' && !seated() && !g?.move) { for (const B of S.beds) if (B.girl && !B.gone && dist(cam, B.hx, B.hz) < 1.2 && Math.abs(bearing(cam, B.hx, B.hz)) < 0.8) notice('bed', B.girl); if (cam.z < N + 1.6 && Math.abs(wrap(cam.yaw)) < 0.9 && !T.there.includes('window')) notice('curtain'); if (T.shut && dist(cam, 0, 0) < 1.2 && Math.abs(bearing(cam, 0, 0)) < 0.7) notice('door'); }
         // The second one's gone as soon as Khan isn't looking at her.
@@ -150,12 +160,13 @@ export function storyWidget(io, spec) {
         // When she stops walking there's one more step. It's three times at the most.
         if (T.steps && !g?.move) { const P = T.steps; const d = dist(cam, P.x, P.z); P.x = cam.x; P.z = cam.z; if (d > 0.3 * dt) { P.go += dt; P.still = 0; } else { P.still += dt; if (P.go > 1.2 && P.still > 0.55 && P.n < 3 && T.q > 8 && between()) { P.n += 1; snd.play('bare', { v: 0.4, ...loud(cam.x - Math.sin(cam.yaw) * 0.8, cam.z + Math.cos(cam.yaw) * 0.8) }); if (P.n === 1) see(X.look.ring[1], 3800); else T.cap = 1; } if (P.still > 0.55) P.go = 0; } }
         if (T.phase === 'pick' && (T.nag += dt) > 25 && T.nag < 1e3) { T.nag = 1e3; const p = T.from[T.picks.length]; at.then = p; snd.play('storysheet', { v: 0.2, ...loud(p[0], p[2]) }); K.aside('then', X.then); }
+        if (T.phase === 'door') { if (D().k > 0.4 && Math.abs(cam.yaw) > 2.2) T.looked = true; if (K.asking && (T.nag += dt) > 25 && spec.mine.door.nag[T.nags || 0]) { T.nag = 0; const [w, t] = spec.mine.door.nag[T.nags || 0]; T.nags = (T.nags || 0) + 1; K.aside(w, t); } }
         if (T.spin) { const s = T.spin; s.t += dt; const u = E.calm ? (s.t > 1.6 ? 1 : 0) : ease((s.t - 1.4) / 2.6); cam.yaw = wrap(s.y + wrap(Math.PI - s.y) * u); cam.pitch = s.p + (-0.42 - s.p) * u; cam.z = S.sat[1] - 0.12 * u; }
         if (T.lie) { const s = T.lie; s.t += dt * (E.calm ? 4 : 1); const u = ease(s.t / 2.4); cam.y = 1.22 - 0.4 * u; cam.z = S.sat[1] + 0.16 * u; cam.yaw = wrap(s.y + wrap(0 - s.y) * u); cam.pitch = s.p + (0.02 - s.p) * u; S.pull(clamp((s.t - 1.4) / 2.2, 0, 1)); }
         offers();
       };
       S.live = (_, dt) => {
-        S.tick(dt); const { cam } = E; if (E.over || !A) return; const w = S.where;
+        S.tick(dt); S.hall.i = S.hall.full * D().k; const { cam } = E; if (E.over || !A) return; const w = S.where;
         // Whoever's at the piano plays it once, up to the note that's wrong. If Khan shuts the lid, then it's open again once she hasn't been looking.
         if (T.tune > 0 && (T.tune -= dt) <= 0) play(0, clamp(0.55 - 0.03 * dist(cam, w.piano.x, w.piano.z), 0.25, 0.5)); if (T.closed2 != null) { T.closed2 += dt; if (T.closed2 > 25 && between() && S.hidden('piano')) { T.closed2 = null; S.lid(true); } }
         if (T.keys) { T.keys.t += dt; const i = Math.floor(T.keys.t / BEAT); const n = i < NOTES.length + 3 ? NOTES[Math.min(i, 8)] : null; if (n !== T.keys.n) { T.keys.n = n; S.key(n); } if (n == null) T.keys = null; }
@@ -192,8 +203,8 @@ export function storyText(io, spec) {
     const rules = (l) => { want = 'Listen until it’s your turn.'; put([...all([...l, ...X.rules]), 'There’s a tray of mandarins in the middle, and there are five pairs of slippers by the door. There’s a balloon up against the ceiling, with its string hanging down.'], ['SIT DOWN', tale]); };
     const tale = () => { const q = plan[i]; const l = heard(q.t, here(), i); const cut = l.findIndex((x) => x.q); const flat = (x) => (Array.isArray(x) ? all(x) : [line([q.girl, x])]); const rest = (re) => put([...all(re), ...l.slice(cut + 1).flatMap(flat)], ['GO ON', () => ended(q.girl)]); if (cut < 0) rest([]); else put([...l.slice(0, cut).flatMap(flat), line([q.girl, l[cut].q])], ...l[cut].a.map(([b, t, re]) => [b, () => rest([['khan', t], [q.girl, re]])]), ['SAY NOTHING', () => rest([[q.girl, l[cut].no]])]); };
     const ended = (g) => {
-      const off = (l) => { snd.play('blowout', { v: 0.45 }); gone = i + 1; put([...all(l), X.ends[i]], ['WAIT', () => (GAP[i][0] > 40 ? put(['You can hear the clock, and that’s all.'], ['WAIT', room]) : room())]); };
-      if (i < 3) off(i === 2 ? [[g, X.night[g]]] : []); else put(all([[g, X.called[g]]]), ...X.name2.a.map(([b, t, re]) => [b, () => off([['khan', t], [g, re]])]), ['SAY NOTHING', () => off([[g, X.name2.no]])]);
+      const off = (l) => { snd.play('blowout', { v: 0.45 }); gone = i + 1; if (i === 3) { want = 'Tell your story.'; put([...all(l), X.ends[3], 'There’s one candle left, and it’s yours.'], ['TELL YOUR STORY', hers], ['WAIT', () => room([X.seen[plan[3].id], line([g, X.again[g]]), h('p.whisper.by-darley', X.darley)])]); return; } put([...all(l), X.ends[i]], ['WAIT', () => (GAP[i][0] > 40 ? put(['You can hear the clock, and that’s all.'], ['WAIT', room]) : room())]); };
+      if (i < 3) off(i === 2 ? [[g, X.night[g]]] : []); else put(all([[g, X.turn[g]], [g, X.called[g]]]), ...X.name2.a.map(([b, t, re]) => [b, () => off([['khan', t], [g, re]])]), ['SAY NOTHING', () => off([[g, X.name2.no]])]);
     };
     // Between two of them she can have a look around.
     const room = (extra = null) => {
@@ -201,10 +212,13 @@ export function storyText(io, spec) {
       for (const { id } of plan.slice(0, i + 1)) { const [label, seen, said] = X.look[id]; if (id === 'slippers') add(`slippers ${gone}`, label, () => flatWhisper(`${X.count[gone - 1]} ${X.tiny[gone - 1]}`)); else if (id === 'doll') add(`doll ${hair}`, label, () => { const t = X.hair[hair]; hair = Math.min(3, hair + 1); return t; }); else add(id, label, () => { if (id === 'coat') recall.find('story', 'glove'); return id === 'blankets' ? [seen, ...X.brothers.map((t) => `“${t}”`)] : seen || flatWhisper(said); }); }
       const was = plan[gone - 1].girl; if (g.length) add(`where ${was}`, 'ASK WHERE SHE IS', () => { const t = X.who[g[0]][asked === g[0] ? 1 : 0]; asked = g[0]; return all([['khan', X.where[was]], [g[0], t]]); }); add(`cold ${gone}`, 'FEEL THE BED', () => { recall.find('story', 'bed'); return flatWhisper(X.cold[felt++]); });
       add('balloon', X.string[0], () => { recall.find('story', 'balloon'); return flatWhisper(X.string[1]); }); if (eaten < 5) b.push([X.eat[0], () => { eaten += 1; room([X.eat[1]]); }]);
-      put(first ? [X.seen[plan[i].id]] : extra, ...b, i < 3 ? [first ? 'LISTEN' : 'SIT DOWN', () => { i += 1; put(all([next(X, plan, i, g)]), ['LISTEN', tale]); }] : ['SIT DOWN', () => { want = 'Finish your story.'; put(['There’s one candle left, and it’s yours.', h('p.whisper.by-darley', X.darley)], ['TELL IT', hers]); }]);
+      put(first ? [X.seen[plan[i].id]] : extra, ...b, i < 3 ? [first ? 'LISTEN' : 'SIT DOWN', () => { i += 1; put(all([next(X, plan, i, g)]), ['LISTEN', tale]); }] : ['TELL YOUR STORY', hers]);
     };
-    const hers = () => put([...spec.mine.start.map((t) => line(['khan', t])), `“${X.then}”`, 'It came from one of the empty beds.', line(['khan', spec.mine.who])], ...spec.mine.picks[0].map((o) => [o.b, () => took(o)]));
-    const took = (o) => { picks.push(o.id); snd.play({ blow: 'blowout', piano: 'storytune', coat: 'storyhanger' }[o.id] || 'storysheet', { v: 0.45, ...(o.id === 'piano' ? { take: 1 } : {}) }); const n = picks.length; if (n < 3) put([line(['khan', o.t]), o.see, `“${X.then}”`], ...spec.mine.picks[n].map((q) => [q.b, () => took(q)])); else { const g = plan[3].girl; put([line(['khan', o.t]), ...spec.mine.see[o.id], ...(o.id === 'sleep' ? all([[g, X.bye[g]]]) : [])], ['GO ON', () => { clear(io.stage); resolve({ end: o.id, picks }); }]); } };
+    const hers = () => { want = 'Finish your story.'; put([...spec.mine.start.map((t) => line(['khan', t])), `“${X.then}”`, 'It came from one of the empty beds.', line(['khan', spec.mine.who])], ...spec.mine.picks[0].map((o) => [o.b, () => took(o)])); };
+    const took = (o) => { picks.push(o.id); snd.play({ blow: 'blowout', piano: 'storytune', coat: 'storyhanger' }[o.id] || 'storysheet', { v: 0.45, ...(o.id === 'piano' ? { take: 1 } : {}) }); const n = picks.length; if (n < 3) put([line(['khan', o.t]), o.see, `“${X.then}”`], ...spec.mine.picks[n].map((q) => [q.b, () => took(q)])); else put([line(['khan', o.t]), `“${X.then}”`], [Q.end, () => put(all([['khan', Q.done], ...Q.no]), ['WAIT', () => { snd.play('open', { v: 0.5 }); who(Q.see); }])]); };
+    // The door's open, and she has to say who it is before they'll let her stop.
+    const Q = spec.mine.door; const who = (t, saw = false) => put([t, line(Q.ask)], ...Q.a.map((a) => [a.b, () => put(all([['khan', a.t], ...((saw && a.saw) || a.re)]), ['WAIT', () => { snd.play('shut', { v: 0.5 }); shut(picks[2]); }])]), saw ? null : [Q.back[0], () => who(Q.back[1], true)]);
+    const shut = (id) => { const g = plan[3].girl; put([Q.shuts, ...spec.mine.see[id], ...(id === 'sleep' ? all([[g, X.bye[g]]]) : [])], ['GO ON', () => { clear(io.stage); resolve({ end: id, picks }); }]); };
     start();
   });
 }

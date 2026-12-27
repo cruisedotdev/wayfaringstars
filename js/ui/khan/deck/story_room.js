@@ -4,7 +4,7 @@
 //     S.strip(B)               there's nobody in it, and there never was          S.stir(B) S.torch(on)
 //     S.dip(fn)                all of the candles burn down to almost nothing and come back, and fn's what happens in the middle of that
 //     S.show[id](k) S.where    what a story leaves behind, by the story's name. k: how far along it is, and 'hers' is what it does in Khan's story. where: a box around it, and where she goes to look at it
-//     S.four S.pull            the two endings that need something
+//     S.four S.pull            the two endings that need something          S.hall   the light from the corridor, once the door behind her is open
 //
 // Nobody's ever in here to look at (HORROR18.md §8). The girls are voices, and lumps in four blankets that don't move unless one of them's talking. If somebody's missing or there's one too many, it's a bed,
 // a candle or a pair of slippers that shows it.
@@ -19,7 +19,7 @@ import { wall } from '../school.js';
 import { mesh, bedFrame, chair } from '../places.js';
 import { at as spot, pillow, mattress, coat } from '../models.js';
 import { cover, curtain, folded, stuff } from '../cloth.js';
-import { block, turned, tubeOf, skin, both, rumple, dice, Mesh } from '../shape.js';
+import { block, turned, tubeOf, skin, both, rumple, dice, stamp, Mesh } from '../shape.js';
 import { corkAt, clockAt } from '../fittings.js';
 import * as I from '../indoors.js';
 import { TAU, clamp, ease, bearing, panOf } from '../view.js';
@@ -90,7 +90,8 @@ export function common(E, r, spec) {
   for (const x of WIN) { for (const s of [-1, 1]) m.quad('wood', [x + s * 1.15, 0.98, N], [x + s * 1.15, 0.98, N - 0.16], [x + s * 1.15, 2.62, N - 0.16], [x + s * 1.15, 2.62, N], { sh: 0.9 }); m.quad('wood', [x - 1.15, 0.98, N], [x + 1.15, 0.98, N], [x + 1.15, 0.98, N - 0.16], [x - 1.15, 0.98, N - 0.16], { sh: 1.2 }); I.hallWindow(m, spot(x, 1.8, N - 0.06), 2.3, 1.64); I.heater(m, spot(x, 0, N + 0.13)); I.rod(m, spot(x, 2.74, N + 0.15), 2.9); }
   // Everything that's usually in the middle has been pushed up against the walls: the tables, the chairs on top of them, and the carpet's rolled up.
   I.mealTable(m, spot(-W + 0.5, 0, -2.6, Math.PI / 2)); I.mealTable(m, spot(W - 0.5, 0, -7.4, Math.PI / 2)); const walls = [{ x: -W + 0.45, z: -2.6, hw: 0.5, hd: 1, ry: 0 }, { x: W - 0.45, z: -7.4, hw: 0.5, hd: 1, ry: 0 }];
-  for (const [x, z, a] of [[-W + 0.5, -2.1, 1.4], [-W + 0.52, -2.75, 1.75], [W - 0.5, -7, -1.5], [W - 0.5, -7.7, -1.9]]) chair(m, x, 1.2, z, a, 1, 'wood', 1.1); I.rolled(m, spot(W - 0.22, 0, -5, Math.PI / 2), 2.4); walls.push({ x: W - 0.2, z: -5, hw: 0.2, hd: 1.25, ry: 0 });
+  // The chairs are upside down with their seats on the table top (0.766), and the backs hang down over the edge.
+  for (const [s, z, a] of [[-1, -2.1, 0.03], [-1, -2.75, -0.05], [1, -7, -0.03], [1, -7.7, 0.05]]) stamp(m, 'story chair', spot(s * (W - 0.777), 0.766 + 0.46, z, -s * Math.PI / 2 + a, Math.PI), (q) => chair(q, 0, 0, 0, 0), { sh: 1.1 }); I.rolled(m, spot(W - 0.22, 0, -5, Math.PI / 2), 2.4); walls.push({ x: W - 0.2, z: -5, hw: 0.2, hd: 1.25, ry: 0 });
   // The board, and there's nothing on it. The shelf, with a gap in the books. The hooks by the door, and there's nothing on them.
   corkAt(m, spot(-W, 1.62, -5.3, Math.PI / 2), 1.5, 0.95, {}); { const z0 = -2.45; I.shelf(m, spot(W, 1.4, z0, -Math.PI / 2), 1.8, 0.27, 0.035, [-0.75, 0, 0.75]); let z = z0 - 0.86; for (let i = 0; z < z0 + 0.8; i++) { const w = 0.022 + r() * 0.03; const hh = 0.17 + r() * 0.08; if (Math.abs(z - z0) < 0.2) { z = z0 + 0.2; continue; } I.book(m, spot(W - 0.12, 1.42, z + w / 2, -Math.PI / 2), w, hh, 0.14, { mat: ['cloth', 'leather', 'card'][Math.floor(r() * 3)], sh: 0.9 + r() * 1.1, kind: i }); z += w + 0.002; } }
   const HOOKS = [-1.18, -1.48, -1.78, -2.08, -2.38]; I.pegs(m, spot(-1.78, 1.62, -0.072, Math.PI), 1.5, HOOKS.map((x) => -(x + 1.78)), { sh: 2.2 }); clockAt(m, spot(1.6, 2.2, -0.066, Math.PI), { h: 1, min: 20 }); I.plate(m, spot(0.74, 1.22, -0.06, Math.PI), { up: 1.6 });
@@ -115,7 +116,7 @@ export function common(E, r, spec) {
       B.own.push(B.plain, ...Object.values(B.parts).flat()); } else { const c = mesh(); cover(c, spot(0, T, 0), { slept: true, w: 0.93, sh: 1.1, mat: QUILT }); B.slept = G.mesh(c); B.own.push(B.plain, B.slept); }
     items.push(B.all, B.bare, ...B.own, B.stool, B.wax, B.cold, B.warm, B.flame); lights.push(B.light); return B;
   });
-  const her = beds[0]; const S = { beds, her, walls: [], people: [], lights, sound: 'floor', bounds: [-W + 0.25, W - 0.25, N + 0.42, -0.2], ports: { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH, door: { k: 0, open: false, secs: 1.2 } } }, win: WIN.map((x) => ({ x, y: 0.98, z: N - 0.02, ry: 0, w: 2.2, h: 1.6 })), env: { amb: 0.05, fogK: 0.004, fogC: 0.01, fogS: 0.012, snow: 0 }, show: {}, where: {}, t: 0 };
+  const hall = { full: lv ? 40 : 4, /* on Low nothing's in its way, so it'd light up all of the room */ x: 0, y: 1.6, z: 6, i: 0, k: 0.2, far: 30, r: 0.05, air: 0, key: 'hall' }; lights.push(hall); const her = beds[0]; const S = { beds, her, hall, walls: [], people: [], lights, sound: 'floor', bounds: [-W + 0.25, W - 0.25, N + 0.42, -0.2], ports: { in: { x: 0, z: 0, ry: Math.PI, w: DW, h: DH, door: { k: 0, open: false, secs: 1.2 } } }, win: WIN.map((x) => ({ x, y: 0.98, z: N - 0.02, ry: 0, w: 2.2, h: 1.6 })), env: { amb: 0.05, fogK: 0.004, fogC: 0.01, fogS: 0.012, snow: 0 }, show: {}, where: {}, t: 0 };
   // Where a bed is, and everything that's on it. up: how much of her there is under the blanket.
   S.put = (B) => {
     const d = NEAR + 1; B.x = Math.sin(B.a) * d; B.z = MID + Math.cos(B.a) * d; B.hx = Math.sin(B.a) * (d + 0.62); B.hz = MID + Math.cos(B.a) * (d + 0.62); const M = B.M = mat4.at(B.x, 0, B.z, B.a + Math.PI); B.all.m = B.plain.m = B.bare.m = M; if (B.slept) B.slept.m = M; const q = NEAR - 0.42; [B.cx, B.cz] = [Math.sin(B.a) * q, MID + Math.cos(B.a) * q]; B.high = UP; B.stool.m  = mat4.at(B.cx, 0, B.cz, B.a); B.wax.m = B.cold.m = B.warm.m = mat4.at(B.cx, UP, B.cz, B.a); B.light.x = B.cx; B.light.z = B.cz; if (B.girl) pose(B);

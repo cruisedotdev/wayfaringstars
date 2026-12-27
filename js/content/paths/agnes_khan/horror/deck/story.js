@@ -11,6 +11,7 @@
 //
 //   a story: { girl, t: [a line, or [[who, line], …] for when the others say something, which is only there if all of them still are], or { q, a: [[button, what Khan says, what she gets back]], no } for something that she asks Khan, and it's only used in the first and the third story of a run, so the rest has to work without it. no: Khan didn't say anything }
 //   mine: the things in Khan's own story. b: the button. t: what she says. see: what happens, for the version in words
+//   mine.door: she's finished, and they won't let her be. The door behind her opens, and she has to say who it is. re: what she gets back. saw: the same, if she's turned around and had a look
 // {n} is what they call her.
 import { night, home } from '../act1.js';
 import { seedOf, dice, hor, had, honest } from '../../horror_mech.js';
@@ -116,6 +117,9 @@ const says = (away) => ({
   night: { flash: 'Okay, I’m going to sleep! Wake me up for hers!', swear: 'I’m done. Wake me up if anybody dies.', polite: 'I’ll say good night, then. Thank you for having me.', cough: 'I’m really tired. Good night.' },
   called: { flash: 'My flashlight’s dead. You know you never asked us what we’re called?', swear: 'I’m not scared or anything. You never even asked us what we’re called, you know.', polite: 'I don’t like being the last one. You haven’t asked what any of us are called.', cough: 'You can look at me now, if you want. You never asked us what we’re called.' },
   name2: { a: [['WHAT’S YOUR NAME?', 'So what’s your name?', 'It’s'], ['I ONLY WANTED TO SLEEP', 'I only wanted to sleep!', 'Okay. Good night, {n}.']], no: 'Good night, {n}.' },
+  // The fourth one's done, so it's Khan's turn. again: it's been a while, and it comes out of the empty bed.
+  turn: { flash: 'Okay, that’s mine! It’s your turn now! You have to tell one!', swear: 'So that’s mine. It’s your turn now, and you’re not getting out of it.', polite: 'That’s mine finished. It’s your turn now, {n}. You will tell one, won’t you?', cough: 'That’s… that’s all of mine. So it’s your turn now, okay?' },
+  again: { flash: 'Hey! It’s your turn!', swear: 'Come on. It’s your turn.', polite: 'It’s your turn, {n}. We’re waiting.', cough: 'It’s… it’s your turn, {n}.' },
   darley: 'It’s your turn, little lamb! Give it a good ending!',
   // What they notice, and only in between two stories.
   up: { flash: 'Where are you going?!', swear: 'Where the hell are you going?', polite: 'Do sit down again.', cough: 'Don’t… don’t walk around, okay?' },
@@ -175,6 +179,23 @@ const THINGS = {
   doll: { b: 'THE HAIR GOT TO HER BED', t: 'And then the hair got to her bed. It only wanted to sleep next to somebody.', see: 'It’s come all the way across the floor and up the side of your bed, and it’s lying on the blanket next to your hand.' },
   ring: { b: 'SOMEBODY WHISPERED A NAME', t: 'And then the one behind her whispered her name, so that she could guess.', see: '“Agnes Khan.” It’s right by your ear, and she says it as if it’s hers.', say: 'Agnes Khan.' },
 };
+// Who's at the door. Two of them are always there, and the other two only if they're true.
+function door(game) {
+  const friend = (hor(game).given || []).find((id) => !GAVE[id]); const name = friend && game.name(friend);
+  return {
+    done: 'What do you mean, and then? That’s the end! I’m done!',
+    no: [['swear', 'No, it isn’t.'], ['flash', 'You can’t stop in the middle! I told you!'], ['polite', 'You’ve left out the part with the door.']],
+    opens: 'The door behind you opens.', ask: ['cough', 'Somebody opened it. Who… who was it, {n}?'], head: 'WHO WAS IT', nag: [['swear', 'Come on. Who was it?'], ['flash', 'You have to say it!']], shuts: 'The door shuts again.',
+    a: [
+      name ? { b: name.toUpperCase(), t: `It was ${name}. She wanted to know why she’d given her away.`, re: [['swear', 'So why did you?'], ['khan', 'I don’t know!'], ['flash', 'She says you do!']] } : null,
+      had(game, 'n4') ? { b: 'THE GIRL WHO HAD HER ROOM', t: 'It was the girl who had the room before her. She wanted it back.', re: [['swear', 'She doesn’t want it back. She says you can fucking keep it.'], ['cough', 'She says that… that she opened the door, too.']] } : null,
+      { b: 'HER MOM', t: 'It was… It was her mom. She wanted her to come to church.', re: [['polite', 'And did she go?'], ['khan', 'No!'], ['cough', 'She’s still waiting, {n}.']] },
+      { b: 'NOBODY', t: 'Nobody! There’s nobody there!', re: [['flash', 'So why won’t you turn around?!'], ['polite', 'Don’t be rude. She can hear you.']], saw: [['flash', 'So who were you looking at?!'], ['polite', 'Don’t be rude. She can hear you.']] },
+    ].filter(Boolean),
+    // in words
+    end: 'THAT’S THE END', see: 'The handle goes down, slowly, and then the door behind you opens. There’s light on the wall in front of you.', back: ['TURN AROUND', 'The door’s wide open, and the light’s on in the corridor. There’s nobody there.'],
+  };
+}
 export function mine(ctx, ids = told(dice(ctx.game, 'story who'))) {
   const { game } = ctx; const r = dice(game, 'story mine'); const F = facts(game); const some = (l) => (l.length ? l.splice(Math.floor(r() * l.length), 1)[0] : null);
   const one = some([...F.did, ...F.saw]) || some(F.ran); const pick = (l) => l.map((id) => ({ id, ...THINGS[id] }));
@@ -182,8 +203,8 @@ export function mine(ctx, ids = told(dice(ctx.game, 'story who'))) {
     start: ['There was this girl in Room 214. She was small and she was loud, and she couldn’t sleep.', ...(one ? [one] : []), 'One night she heard four girls telling ghost stories, so she went to tell them to shut up. They were kind of nice. And when it was her turn there wasn’t anybody left.'],
     who: 'Who said that?', picks: [pick(ids.slice(0, 2)), pick(ids.slice(2)), [
       { id: 'blow', b: 'SHE BLEW OUT HER CANDLE', t: 'And then she got sick of it, and she blew out her candle. The end.' }, { id: 'turn', b: 'SHE TURNED AROUND', t: 'And then she turned around.' }, { id: 'sleep', b: 'SHE LAY DOWN', t: 'And then she lay down, because she had to be up at five. And they all said good night.' }]],
-    ask: 'AND THEN',
-    see: { blow: ['It’s completely dark.', '“And then?” It’s right by your ear.'], turn: ['There are four candles on the floor behind your bed, and they’re all lit.', '“And then?”'], sleep: ['The blanket comes up to your chin all by itself.'] },
+    ask: 'AND THEN', door: door(game),
+    see: { blow: ['Your candle goes out, and it’s completely dark.', '“And then?” It’s right by your ear.'], turn: ['There are four candles on the floor behind your bed, and they’re all lit.', '“And then?”'], sleep: ['The blanket comes up to your chin all by itself.'] },
   };
 }
 
