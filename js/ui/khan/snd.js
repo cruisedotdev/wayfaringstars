@@ -288,12 +288,9 @@ const RECORDED = {
   crayon: { file: 'deck_hunt', v: 0.8, takes: [[0.1, 1.25], [1.47, 1.1], [2.69, 1.15]] },
   unfold: { file: 'deck_hunt', v: 0.8, takes: [[3.96, 1.5], [5.58, 1.35], [7.05, 1.35]] },
   windowopen: { file: 'deck_hunt', v: 0.8, takes: [[8.52, 1.45]] },
-  // wait: the number going up, her paper number, the sign flipping, the bell on the counter, the shutter.
-  chime2: { file: 'deck_wait', v: 0.8, takes: [[0.1, 3.6]] },
-  ticket: { file: 'deck_wait', v: 0.8, takes: [[3.82, 2.42]] },
+  // From the old waiting room: a sign flipping over (turf), and the bell on the counter (umbrella).
   flap: { file: 'deck_wait', v: 0.8, takes: [[6.36, 4.7]], loop: [6.46, 10.96] },
   deskbell: { file: 'deck_wait', v: 0.8, takes: [[11.18, 2.4], [13.7, 2.4]] },
-  shutterup: { file: 'deck_wait', v: 0.8, takes: [[16.22, 4.65]] },
 };
 const SCREAMS = { church: 0, track: 1 }; const HUNG = 2;
 function load(name) {

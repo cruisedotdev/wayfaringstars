@@ -149,6 +149,12 @@ Not every run has all of them, so ask `had()` first. Nobody can be seen in any o
   - Then the loudspeaker calls for the girl's mother, and somebody comes running. She can call out, and they stop, the hat's picked up with nobody holding it, there's a sigh, and they go on to the counter. Or she can let them go by. The bell rings until she's gone, unless she goes back to the counter, and then there's a new line in the ledger: "Collected at 12:04."
   - True afterwards: she's got her umbrella back, and its tag has a date from the summer of 1989 on it. If she called out or went back, there's a child's straw hat on her door in the morning. If she did neither, the station phones and asks whether she's lost a child ("No! I lost an umbrella!").
   - If she read the tag on the school bag (found tomorrow at twenty past seven, on the crossing in front of the station, with her name in it), she leaves later the next morning, and there's glass all over that crossing.
+- **The day before the fair** (`fair`): she goes back for her jacket at almost ten. Two classrooms out of five (ship, jungle, moon, café, haunted house), a corridor with a painted door and a painted window, the art room, a corridor that's a picture, stairs that turn into a picture once she's down, the entrance hall, and then the street, which is about 420 meters long now. In this order it all goes down: the bicycle, the shoe lockers behind a window of the school, a classroom behind another one, the whole school, a tree, the building across the street (over her), all of the houses, and the sky. Behind the sky there's a long hall with lamps in it, and her house is at the other end.
+  - Her own front door is cardboard. The brick wall behind it is real, and so is her room, behind a painting of itself that she tears down. It's the room that she's living in (`home(ctx)`), so it's the priestess's kitchen if she's moved or been expelled.
+  - The school band that she hears is a tape. She can turn it off.
+  - An entrance exam with her name on it and 31 out of 200 is pinned to the back of the painted corridor (§5).
+  - She comes home with gray paint on her knuckles, and she'd been painting with blue.
+  - What's still written anywhere: SCHOOL FAIR TOMORROW on one poster at the start, the sign over the art room's door, and the exam.
 ## The church in Fuchū
 - Nine old women, a stove, a card table, a priestess who's had it since 1981. Expelled Khan lives there. Three steps down to the road.
 ## Zange

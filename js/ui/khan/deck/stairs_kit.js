@@ -1,4 +1,4 @@
-// What the staircase, the waiting room and lost and found have in common (Agnes Khan's horror; docs/khan/HORROR17.md): light that's painted on with the shadows in it, and numbers.
+// What the staircase and lost and found have in common (Agnes Khan's horror; docs/khan/HORROR17.md): light that's painted on with the shadows in it, and numbers.
 //
 //   dice(seed)               → () => 0…1, the same ones every time       pick(r, list)   mix(r, list)
 //   ready(G)                 the materials from under the stands (stands.js): concrete, screed, vinyl, block, steel. Before anything's made out of them
