@@ -12,7 +12,7 @@ export default {
     season(ctx) === 'summer' ? 'You’re at the gate when it starts to rain. Your jacket’s still upstairs, in the art room.' : 'You’re at the gate when you notice how cold you are. Your jacket’s still upstairs, in the art room.',
     'They’ve joined all of the classrooms together for tomorrow, so you have to go through the others to get to it.',
     'player: The lights are still on. It’s only a jacket.',
-    { widget: 'fair', spec: { seed: seedOf(ctx.game, 'fair'), room: at.room, look: { otherBed: (hor(ctx.game).given || []).includes('luft') || !at.mine ? 'stripped' : 'made' }, bot: () => null }, done: at.room === 'kitchen' ? [
+    { widget: 'fair', spec: { seed: seedOf(ctx.game, 'fair'), room: at.room, look: { otherBed: (hor(ctx.game).given || []).includes('luft') || !at.mine ? 'stripped' : 'made' }, bot: () => null }, done: () => (at.room === 'kitchen' ? [
       'You sit down on the bench by the stove. There’s gray paint on your knuckles.',
       'player: I was painting with blue.',
       { prompt: 'There’s a wall behind the bench.', choice: [
@@ -26,7 +26,7 @@ export default {
         { text: 'KNOCK ON IT', then: [{ fx: 'snd', name: 'knock', v: 0.5, rate: 0.72 }, 'It’s a wall. You knock on it again, higher up, and then next to the window, and then on the floor.', { fx: 'snd', name: 'thump', v: 0.7 }, 'Somebody hits it from the other side, twice, and yells at you to shut the fuck up.', 'player: You shut up! I’m checking if you’re real!', 'You get told where you can put your checking. It takes her a while, and you listen to all of it with your ear on the wall.'] },
         { text: 'GO TO SLEEP', then: ['You lie down with your back against it. It’s cold, and it doesn’t move.', 'You leave the light on.'] },
       ] },
-    ] },
+    ]) },
     { fx: 'silence' },
   ]; },
 };
