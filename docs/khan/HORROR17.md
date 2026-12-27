@@ -20,7 +20,7 @@ After the first whole playthrough by a player who wasn't one of Soup's testers. 
 | # | Question | Answer |
 |---|---|---|
 | 5 | Big ideas | One goddess runs it. Nights from a deck. It remembers your last run. Not picked: one twist for the whole run (mirrored, six years old, water, snow indoors). |
-| 6 | The first run | Shuffled from the start, too. |
+| 6 | The first run | The fifteen nights of old in their old order, and no goddess. (Changed on Dec 27 2026. It was "shuffled from the start, too".) |
 | 7 | In every run | The first tape, the hallway, the church. And the last night: the same night with new details. |
 | 8 | The four rules | They stay the same four. What you can ask and what she answers is new each time. |
 | 9 | How it remembers | They bring it up. Somebody was here (notes in your own handwriting from the last run, about things that are really coming). They cheat a little (the friend you let in last time is the first one they pretend to be). Not picked: your last Khan on the tapes. |
@@ -64,8 +64,8 @@ Everything here is Claude's own call where §2 doesn't say it.
 - `content/…/horror/deal.js` deals a run on its first night, out of `kh.hor.run`, and it stays in the save (`kh.hor.deal`). Still fifteen nights. The first tape is always first, the church is always fourteenth, the last night is last, and the hallway is somewhere from the sixth to the eleventh.
 - **An id like `n5` is the name of a night, and not its place in the run.** The titles, how wrong the interface is (`wrong.js`, `lost.js`, `page.js`) and what's in the bowl go by the place. What happens goes by the id. `nightOf`, `had`, `has` and `cardAt` in `horror_mech.js` tell them apart.
 - What depends on something else is written next to each night (`after`, `need`, `next`, `lo`, `hi`): the tapes stay in order, the empty academy starts with the night where everybody's gone, the ninth and tenth nights of old stay together, race day stays on the day of the race alone, the big doors are always in winter. There are never three nights in a row that are mostly reading.
-- The tapes are how you learn the rules, so all three are in somebody's first run. Later on the second and third can be missing, and then the paper that's in the box with the first tape has all four rules on it.
-- With the new nights in the deck, some of the old ones are left out of a run. Her own house is always in somebody's first one, or the church wouldn't mean much, and the seventh and ninth nights of old only come along with the empty academy (`n5`). With all fifteen in, two runs in a row share about 5 nights out of 15, and 4 of those are the ones that are always there.
+- **The first run isn't dealt.** Until a run has been finished in this browser (`mem.last`), it's `CLASSIC`: `n1` to `n15` in that order, nobody's, and nothing from the deck. So all three tapes are in it, and they're how you learn the rules. Later on the second and third can be missing, and then the paper that's in the box with the first tape has all four rules on it.
+- With the new nights in the deck, some of the old ones are left out of a run. Her own house can be, too. The seventh and ninth nights of old only come along with the empty academy (`n5`). With all fifteen in, two runs in a row share about 5 nights out of 15, and 4 of those are the ones that are always there.
 - The blizzard and the house used to count down to the church. When they come earlier than that the chalk says SOON.
 - In the last night the counselor, the correction on the third tape, and the girl who had the room are only brought up if they were in this run.
 - **Whose run it is.** The titles of the nights are in her color. Five or so nights begin with a line in that color and no name on it, and Khan doesn't answer. On the last night she's the first one in, and she's the one who talks while you're keeping the light out. The goddesses take turns: it's never the same one twice in a row.

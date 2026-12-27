@@ -4,11 +4,12 @@
 //   dealOut({ at, rand, mem, who, by }) → deal      at: the half-month of each night (horror_mech.js) · rand: () => 0…1 · by: a goddess, for the test saves
 //                                                    mem: what's kept from the runs before this one (ui/khan/recall.js), or null · who(id): her name
 //   deal  { by, n: [15 ids], x: { night: [ids] }, e: { night: look }, say: { night: text }, notes: { night: id }, first }
-//     by     the goddess whose run it is, or null (a save from before there was a deck)
+//     by     the goddess whose run it is, or null (the first run, or a save from before there was a deck)
 //     n      what each night is · x   what comes before it on the same day · e   what's different about her room that evening (evenings.js)
 //     say    something that the goddess says to her when it begins · notes   a page in her own handwriting, about something that's coming
 //     first  who they pretend to be when they knock for the first time on the last night
 //
+// The first run is always CLASSIC, and it's nobody's. It's shuffled once a run has been finished in this browser (mem.last).
 // The first tape, the hallway, the church and the last night are in every run. What hasn't been seen yet is dealt first.
 export const NIGHTS = 15;
 export const GODS = ['darley', 'godolphin', 'byerley'];
@@ -63,8 +64,8 @@ const SOLO = ['n1', 'n10', 'n14', 'n15', 'late', 'd3']; // the ones that aren't 
 export const ALL = [...SOLO, ...Object.keys(CARDS), ...Object.keys(DAYS)];
 export const warnOf = (id) => (CARDS[id] || DAYS[id] || LAST[id])?.warn || null;
 
-// A save from before there was a deck goes on in the order that it's always been in.
-// (One that's from before race day was moved still has it before the eleventh.)
+// The first run, and a save from before there was a deck: the order that it's always been in.
+// (A save that's from before race day was moved still has it before the eleventh.)
 export const CLASSIC = {
   by: null, n: Array.from({ length: NIGHTS }, (_, i) => `n${i + 1}`), x: { 4: ['d1'], 6: ['late'], 7: ['form'], 8: ['bend'], 9: ['d2', 'milk'], 11: ['late'], 12: ['d4'], 13: ['big'] },
   e: { 4: 'bed', 5: 'marks', 6: 'down', 7: 'four', 8: 'small', 9: 'mirror', 10: 'long', 11: 'one', 12: 'blind', 13: 'box', 14: 'two' }, say: {}, notes: {}, first: null,
@@ -75,16 +76,17 @@ const shuffled = (l, r) => l.map((x) => [r(), x]).sort((a, b) => a[0] - b[0]).ma
 export const isWinter = (abs) => abs % 24 >= 22 || abs % 24 < 4;
 
 export function dealOut({ at, rand: r, mem = null, who = (id) => id, by = null }) {
+  if (!mem?.last && !by) return CLASSIC;
   const seen = (id) => mem?.seen?.[id] || 0; const last = mem?.last || null; const had = new Set(last?.nights || []); const again = !!last;
   // Whoever's had the fewest goes next, and it's never the same one twice in a row.
   if (!by) { const l = shuffled(GODS.filter((g) => g !== last?.by), r); by = l.sort((a, b) => (mem?.by?.[a] || 0) - (mem?.by?.[b] || 0))[0]; }
   const rank = (list) => Object.keys(list).filter((id) => !list[id].by || list[id].by === by).map((id) => ({ id, k: r() + 1.2 * Math.min(3, seen(id)) + (had.has(id) ? 1 : 0) - (list[id].by ? 0.7 : 0) })).sort((a, b) => a.k - b.k).map((o) => o.id);
 
-  // Which of them: twelve nights, and one of those is the hallway. The first time, all three of the tapes are in it, because they're how you learn the rules, and so is her own house, because of what's in the church.
+  // Which of them: twelve nights, and one of those is the hallway.
   const size = (id) => (CARDS[id].next ? 2 : 1); const deps = (id) => [...CARDS[id].need.flatMap(deps), id];
   const choose = () => {
     const got = new Set(['n11']); let left = NIGHTS - 4; const take = (id) => { const l = deps(id).filter((x) => !got.has(x)); const c = l.reduce((a, x) => a + size(x), 0); if (!l.length || c > left || [...got, ...l].filter((x) => CARDS[x]?.long).length > LONG) return; l.forEach((x) => got.add(x)); left -= c; };
-    if (!again) { take('n3'); take('n13'); } rank(CARDS).forEach(take); return left ? null : [...got];
+    rank(CARDS).forEach(take); return left ? null : [...got];
   };
   // And in what order.
   const place = (ids) => {
