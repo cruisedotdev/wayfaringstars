@@ -3,8 +3,10 @@
 import { mat4 } from '../gl.js';
 import { mesh, textures } from '../places.js';
 import { at } from '../models.js';
-import { skin, tubeOf, noise } from '../shape.js';
+import { skin, tubeOf } from '../shape.js';
 import { TAU, fr, mix, st, h2, nz, stuff, dicer } from './tank_kit.js';
+import { still } from '../shimmer.js';
+import { level } from '../light.js';
 
 // l: how long it is without its tail · up, down, wide: how far it is from the middle to its back, its belly and its sides · p: where it's at its fattest (the smaller, the closer to its nose) · thin: how thick it is where the tail starts
 // back, under: the long fins, [from, to, how high, how far they lean back] · tail: [how long, how high, how deep it's cut] · eye: [how far along, how high] · coat: what's painted on it
@@ -47,6 +49,34 @@ export function fish(G, name, tint) {
   const [A, B] = once(G, name, () => { const [a, b] = [mesh(), mesh()]; body(a, at(0, 0, 0), name); tail(b, at(0, 0, 0), name); return [G.mesh(a), G.mesh(b)]; }); const [a, b] = [{ ...A, tint }, { ...B, tint }]; const K = KIND[name];
   return { items: [a, b], to(x, y, z, yaw, wag = 0, k = 1, rx = 0) { a.m = mat4.at(x, y, z, -yaw + wag * 0.12, rx, 0, k); b.m = mat4.mul(a.m, mat4.at(0, 0, K.l / 2 - 0.002, wag * 0.75)); } };
 }
+// From one way of looking to another one, the short way around.
+export const toward = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
+// The same, all in one piece, for when there are a lot of them.
+function whole(G, name, tint) { const A = once(G, `${name} whole`, () => { const m = mesh(); const P = at(0, 0, 0); body(m, P, name, { fine: level() > 1 ? 0.8 : 0.6 }); tail(m, (a, b, c) => P(a, b, c + KIND[name].l / 2), name); return G.mesh(m); }); const it = { ...A, tint, cast: false }; return { items: [it], to(x, y, z, yaw, wag = 0, k = 1, rx = 0) { it.m = mat4.at(x, y, z, -yaw + wag * 0.2, rx, 0, k); } }; }
+// A school. All of them go along the same line, way(s) → [x, y, z] with s in meters, and each one's a little earlier or later on it than the next one and a little to the side. So when the line bends,
+// the bend goes through the whole school from the front to the back, and they flash while they're turning. o: { n, way, long, wide, high, v: meters a second, k: how big, air }
+// F: the hall's fear (tank_set.js). They stop and turn to look the same way, the nearest ones first, or they swim off in that direction and they're gone.
+export function school(G, name, { n = 40, way, long = 3, wide = 1, high = 0.7, v = 0.7, k = 1, tint = [0.55, 0.83, 1], seed = 1, air = null, far = 13, from = null, bright = 1 }) {
+  const d = dicer(seed + 900); const all = Array.from({ length: n }, () => { const f = whole(G, name, tint); if (air) f.items[0].air = air; const q = () => { let a, b, c; do { [a, b, c] = [d() * 2 - 1, d() * 2 - 1, d() * 2 - 1]; } while (a * a + b * b + c * c > 1); return [a, b, c]; }; const [a, b, c] = q(); return { f, a, b, c, p: d() * TAU, k: k * (0.86 + 0.28 * d()), yaw: null, hot: 0 }; }); let run = from ?? seed * 1.7;
+  return { items: all.flatMap((q) => q.f.items), step(t, dt, F) {
+    const [f, g] = [F?.k || 0, F?.gone || 0]; if (!still() || v.call) run += dt * (v.call ? v(run) : v) * (1 - f * 0.94); /* v can be worked out from where they are */ const T = still() ? 0 : t;
+    for (const q of all) {
+      const s = run + q.c * long / 2; const e = 0.12; const [p, p0, p1] = [way(s), way(s - e), way(s + e)]; const [dx, dy, dz] = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]]; const l = Math.hypot(dx, dz) || 1; const w = wide / 2 * (1 + 0.22 * Math.sin(T * 0.31 + q.c * 2)); const own = q.a * w + 0.05 * Math.sin(T * 1.1 + q.p); let yaw = Math.atan2(dx, -dz) + 0.1 * Math.sin(T * 0.7 + q.p);
+      const now = st(0.3 * (q.c * 0.5 + 0.5), 0.3 * (q.c * 0.5 + 0.5) + 0.6, f); if (now) yaw = toward(yaw, F.way, now); const out = g * g * far * (0.8 + 0.4 * (q.a * 0.5 + 0.5)); const it = q.f.items[0]; it.on = g < 0.94;
+      if (q.yaw != null && dt > 0) { let turn = Math.abs(yaw - q.yaw); if (turn > Math.PI) turn = TAU - turn; q.hot += (Math.min(1, turn / dt * 0.7) - q.hot) * (1 - Math.exp(-dt * 5)); } q.yaw = yaw; it.gain = bright * (0.78 + 0.75 * q.hot);
+      q.f.to(p[0] - dz / l * own + Math.sin(F?.way || 0) * out, p[1] + q.b * high / 2 + 0.03 * Math.sin(T * 0.9 + q.p), p[2] + dx / l * own - Math.cos(F?.way || 0) * out, yaw, still() ? 0 : Math.sin(t * (6 + g * 9) + q.p) * (0.7 - 0.45 * f + g * 0.5), q.k, Math.atan2(dy, l) * (1 - now)); } } };
+}
+// A sunfish. It looks like the front half of a fish that somebody's cut off. It rows itself along with the two long fins, and both of them go to the same side at the same time.
+export function mola(G, tint) {
+  stuff('tk-mola', { n: 128, once: true, mode: 1, f(u, v) { const e = Math.hypot((u - 0.2) * 1, (v - 0.6) * 0.95); if (e < 0.017) return 0.02; if (e < 0.03) return 0.95; if (u < 0.035 && Math.abs(v - 0.52) < 0.022) return 0.04; let a = 0.66 + 0.5 * (nz(u * 2, v * 2) - 0.5) + 0.35 * (nz(u * 6, v * 6) - 0.5); if (nz(u * 4 + 0.3, v * 4) > 0.62) a += 0.2; if (Math.hypot((u - 0.33) * 2.4, v - 0.52) < 0.045) a *= 0.3; if (u > 0.93) a *= 0.72 + 0.25 * Math.sin(v * 60); return a * (0.82 + 0.3 * (1 - v)); } });
+  const [A, B, C] = once(G, 'mola', () => {
+    const [a, b, c] = [mesh(), mesh(), mesh()]; const P = at(0, 0, 0); const H = (t) => 0.45 * Math.sin(Math.PI * Math.min(1, 0.04 + t * 0.72)) ** 0.62 * (1 - 0.12 * t); const W = (t) => 0.115 * Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.6)) ** 0.7 * (1 - 0.72 * t * t);
+    skin(a, 'tk-mola', P, (u, v) => { const t = v; const [co, si] = [Math.cos(u * TAU), Math.sin(u * TAU)]; const edge = v > 0.9 ? 0.025 * Math.sin(co * 11) * (v - 0.9) * 10 : 0; return [si * W(t) * (1 - 0.35 * Math.abs(co)), co * H(t), (t - 0.5) * 1.0 + edge]; }, 24, 18, { round: true, uv: (u, v) => [v, (Math.cos(u * TAU) + 1) / 2], sh: (u) => above(Math.cos(u * TAU)) });
+    for (const [m, s] of [[b, 1], [c, -1]]) skin(m, 'tk-fin', P, (u, v) => { const w = 0.2 * (1 - 0.72 * v ** 1.4); return [0.02 * (1 - v) * Math.sin(u * TAU), s * v * 0.56, (u - 0.5) * w + 0.17 * v * v]; }, 6, 7, { round: true, uv: (u, v) => [u, v], sh: s > 0 ? 0.95 : 0.55 });
+    return [G.mesh(a), G.mesh(b), G.mesh(c)];
+  }); const [a, b, c] = [A, B, C].map((q) => ({ ...q, tint, cast: false }));
+  return { items: [a, b, c], to(x, y, z, yaw, beat, k = 1, roll = 0) { const M = mat4.at(x, y, z, -yaw, 0, roll, k); a.m = M; b.m = mat4.mul(M, mat4.at(0, 0.36, 0.24, 0, 0, beat * 0.55)); c.m = mat4.mul(M, mat4.at(0, -0.36, 0.24, 0, 0, -beat * 0.55)); } };
+}
 // Many of them, all the way around a circle that's r wide, going the same way. It's one thing, and it turns around its middle.
 export function shoal(m, { n = 60, r = 5, wide = 1.4, high = 0.8, seed = 1, name = 'sardine', k = 1.3, arc = TAU } = {}) {
   const d = dicer(seed); for (let i = 0; i < n; i++) { const a = arc * (i + d() * 0.9) / n; const q = r + (d() - 0.5) * wide * Math.sin(a * 1.5 + 1) + (d() - 0.5) * 0.5; const P = at(Math.sin(a) * q, (d() - 0.5) * high + 0.25 * Math.sin(a * 2), Math.cos(a) * q, a - Math.PI / 2 + (d() - 0.5) * 0.14, 0, 0, k * (0.85 + 0.3 * d())); body(m, P, name, { fine: 0.6 }); tail(m, (x, y, z) => P(x, y, z + KIND[name].l / 2), name); }
@@ -84,6 +114,17 @@ export function ray(G, tint) {
 export const rayStuff = () => stuff('tk-ray', { n: 64, once: true, mode: 1, f: (u, v) => { const g = v < 0.34 && u > 0.2 && u < 0.52 && Math.abs(fr((u - 0.2) * 16) - 0.5) < 0.17 && v > 0.12 ? 0.35 : 1; return (0.86 - 0.35 * st(0.82, 1, v) + 0.2 * (nz(u, v) - 0.5)) * g; } });
 
 // ───────────────────────── the one that isn't there ─────────────────────────
+// The part of it that goes over the tunnel. It's seen from underneath: a long belly with grooves in it, and two flaps that it steers with. There isn't an end of it that anybody would call its head. LONG meters.
+export const HULL = 21;
+export function hull(G, tint, air) {
+  const [A, B] = once(G, 'hull', () => {
+    const [a, b] = [mesh(), mesh()]; const P = at(0, 0, 0); const R = (t) => Math.sin(Math.PI * Math.min(1, 0.02 + 0.98 * t) ** 0.72) ** 0.62; const k = level();
+    skin(a, 'tk-hide', P, (u, v) => { const t = (u - 0.5) * Math.PI * 1.25; const [c, s] = [Math.cos(t), Math.sin(t)]; const q = R(v); const groove = 0.075 * q * (1 - Math.abs(Math.sin(t * 9)) ** 0.5) * st(1.25, 0.8, Math.abs(t)); return [s * 2.35 * q + 0.25 * Math.sin(v * 5), -(c * 1.45 - 0) * q + groove, (v - 0.5) * HULL]; }, k ? 54 : 26, k ? 44 : 20, { uv: (u, v) => [v * HULL / 6, u * 1.2], sh: (u, v) => { const t = Math.abs(u - 0.5) * 2; const g = 1 - Math.abs(Math.sin((u - 0.5) * Math.PI * 1.25 * 9)) ** 0.5; return (0.07 + 0.5 * t ** 2.6) * (1 - 0.55 * g * st(1, 0.6, t)) * (0.55 + 0.45 * R(v)); } });
+    skin(b, 'tk-hide', P, (u, v) => [v * 3.4, -0.5 * v * v - 0.1 * (1 - v), (u - 0.5) * 2.3 * (1 - 0.6 * v ** 1.5) + 1.5 * v * v], 8, 10, { uv: (u, v) => [u * 0.4, v * 0.6], sh: (u, v) => 0.12 + 0.3 * v }); return [G.mesh(a), G.mesh(b)];
+  }); const [a, l, r] = [{ ...A }, { ...B }, { ...B }].map((q) => Object.assign(q, { tint, air, cast: false, on: false })); const flip = mat4.at(); flip[0] = -1;
+  // z: where its middle is. It goes toward -z. on: it's there at all.
+  return { items: [a, l, r], to(on, x, y, z, beat) { for (const it of [a, l, r]) it.on = on; if (!on) return; const M = mat4.at(x, y, z, 0.03 * Math.sin(z * 0.2)); a.m = M; r.m = mat4.mul(M, mat4.at(1.75, -0.4, -4.2, 0, 0, beat * 0.3)); l.m = mat4.mul(mat4.mul(M, flip), mat4.at(1.75, -0.4, -4.2, 0, 0, beat * 0.3)); } };
+}
 // Its skin goes around in a circle with the tank. BIG: how far out its middle is, how high it reaches. It's worked out in angles, so it can be turned a little at a time and it's always right (tank.js).
 // How far it sticks out is relief(b, y): b is how far along it, in meters. What there is on it, in order, is in parts: [what, from, to].
 export function hideStuff(gain = 1) {
