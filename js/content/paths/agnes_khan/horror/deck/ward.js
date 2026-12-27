@@ -30,7 +30,7 @@ const CHART = {
   milk: ['Went out for milk. It’s two streets away, and she was gone for ages.', 'She’ll go out for milk. Don’t wait up.'],
   big: ['Says that the door handles were too high for her.', 'She’ll say that the door handles are getting higher. They are.'],
   turf: ['Ran in the corridors. There’s grass in her bed.', 'She’ll run in the corridors. Leave the doors open for her.'],
-  fest: ['Went to a festival. Came home with a prize.', 'There’s a festival. She can go home when she’s won something.'],
+  fest: ['Went to a festival. Hung everything up on the gate, like the list said.', 'There’s a festival. She can go home when all five of her things are hanging on the gate.'],
   chairs: ['Played musical chairs.', 'Musical chairs. When the music stops she should sit down.'],
   hunt: ['Up all night looking for drawings. The last one was in her bed.', 'Treasure hunt. Please don’t tidy up before she’s finished.'],
   story: ['Couldn’t sleep. Told a story in the common room.', 'Ghost stories in the common room. She goes last.'],
@@ -57,7 +57,7 @@ export function wardChart(game) {
 
 export default {
   id: 'khan.hor.ward', title: 'THE WRONG BED', sub: 'It’s past midnight', card: true,
-  finds: { drawing: 'A crayon drawing over one of the cots. Somebody with really big ears is asleep in a bed in it.', call: 'A board with a light for every bed. The one for 214 was on.', tea: 'A cup of tea with salt in it, on a trolley that came by itself.' },
+  finds: { drawing: 'A crayon drawing of a bed over one of the cots. It’s got 214 written under it.', tea: 'A cup of tea with salt in it, on a trolley that came by itself.' },
   beats: (ctx) => {
     const dorm = home(ctx).room === 'dorm';
     return [
@@ -65,7 +65,7 @@ export default {
       'You can’t remember when you last slept for more than two hours. Your hands have started to shake when you hold a cup.',
       'godolphin: Go to bed early tonight, dear. Somebody’s going to look after you.',
       'You don’t even take your socks off. When you wake up your feet are bare, and the sheet’s been tucked in so tightly that you can’t move your legs.',
-      { widget: 'ward', spec: { seed: seedOf(ctx.game, 'ward'), ...wardChart(ctx.game), bot: (r) => ({ way: r() < 0.5 ? 'sit' : 'lie', took: r() < 0.5, slip: r() < 0.5, tea: r() < 0.5, bell: true, umbrella: r() < 0.5 }) }, done: (c, res) => [
+      { widget: 'ward', spec: { seed: seedOf(ctx.game, 'ward'), ...wardChart(ctx.game), bot: (r) => ({ way: r() < 0.5 ? 'sit' : 'lie', took: r() < 0.5, slip: r() < 0.5, tea: r() < 0.5, umbrella: r() < 0.5 }) }, done: (c, res) => [
         { fx: 'silence' },
         res?.way !== 'sit' ? (dorm ? 'You wake up in your own bed, and it’s still dark.' : 'You wake up on the bench next to the stove, and it’s still dark.') : dorm ? 'You wake up on the chair next to your own bed, and it’s still dark. There’s a blanket around your shoulders.' : 'You wake up on a stool next to the stove, and it’s still dark. There’s a blanket around your shoulders.',
         res?.way !== 'sit' ? 'Somebody’s tucked your blanket in on both sides. You have to kick it loose.' : dorm ? 'The bed’s been made. When you put your hand on it, the sheet’s warm.' : 'Somebody’s made up the bench for you. When you put your hand on it, the blanket’s warm.',

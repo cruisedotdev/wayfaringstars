@@ -8,15 +8,15 @@
 //   bay(G, kind, i)            the floor, both walls, the ceiling and the windows      ends(m, R, …)   the wall with the way in, and the one with the way out
 //   bed(G, kind, o)            { near, far }, standing on 0 with its foot to +z       plate(G, n, k)   its number      board(m, P)   the chart on the end of it
 //   wings(G, port, at)         a pair of swing doors with round windows
-//   the rest                   what's standing around: locker, tableOver, drip, trolleyAt, chairAt, lampOn, slippers, note, frieze, mobile …
+//   the rest                   the one sign, and what's standing around: locker, tableOver, drip, trolleyAt, chairAt, lampOn, slippers, note, mobile …
 import { mat4 } from '../gl.js';
 import { mesh, textures, chair, doorway } from '../places.js';
-import { at, cord, coat } from '../models.js';
+import { at, cord } from '../models.js';
 import { skin, block as bevel, turned, tubeOf, noise, cushion } from '../shape.js';
 import { make, caster, chairOpen, molded, flat, on } from '../gear.js';
 import { curtain, cover, stuff as cloth } from '../cloth.js';
 import { ironBed, ticked } from '../beds.js';
-import { tumbler, mug, heater, casement, stove, pendant, kettle, book, sub } from '../indoors.js';
+import { tumbler, mug, heater, stove, pendant, kettle, book } from '../indoors.js';
 import { lining } from '../halls.js';
 import { join } from '../maze.js';
 import { level } from '../light.js';
@@ -42,7 +42,7 @@ export const melt = (G, l) => { const o = mesh(); for (const it of l) { const M 
 
 // ── what it's made of ──
 const drawn = (name, w, h, draw, o = {}) => { const t = textures(name); if (t.own) return name; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); draw(g, w, h); Object.assign(t, { canvas: c, data: undefined, mode: 0, gain: 1, once: true, bump: 0, own: true, ...o }); mesh().scale[name] = 1; return name; };
-const SANS = '"Arial Narrow","Helvetica Neue",Arial,sans-serif'; const SERIF = '"Times New Roman",Times,serif';
+const SANS = '"Arial Narrow","Helvetica Neue",Arial,sans-serif';
 // Another one that looks the same, and shines more.
 const waxed = (name, from, skinOf, gain = 1) => { const t = textures(name); if (t.own) return; const f = textures(from); Object.assign(t, { ...f, skin: skinOf, gain: (f.gain ?? 1) * gain, own: true }); mesh().scale[name] = mesh().scale[from] || 1; };
 export function materials() {
@@ -56,19 +56,13 @@ export function materials() {
   // A sheet of paper with somebody's writing on it, as bars.
   stuff('wd-chart', { m: 1, n: 128, skin: [0, 0.03, 0.6], f: (u, v) => { const q = 1 - v; if (q < 0.1) return 0.95; if (q < 0.19) return q > 0.12 && u > 0.1 && u < 0.62 ? 0.1 : 0.95; const r = Math.floor((q - 0.24) / 0.075); const b = fr((q - 0.24) / 0.075); return r >= 0 && r < 9 && b > 0.3 && b < 0.72 && u > 0.1 && u < 0.5 + 0.4 * h2(r, 3, 5) && h2(Math.floor(u * 17), r, 8) > 0.2 ? 0.3 : 0.95; } });
   drawn('wd-digits', 1024, 128, (g) => { g.fillStyle = '#eee'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#080808'; g.font = `700 132px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 10; i++) { g.save(); g.translate(i * 102.4 + 51.2, 70); g.scale(1.22, 1); g.fillText(i, 0, 0); g.restore(); } }, { skin: [0.0006, 0.3, 0.3] });
-  drawn('wd-frieze', 512, 128, frieze); drawn('wd-drawing', 256, 256, drawing); drawn('wd-label', 128, 64, (g) => { g.fillStyle = '#eee'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#080808'; g.font = `700 62px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('214', 64, 35); });
+  drawn('wd-frieze', 512, 128, frieze); drawn('wd-drawing', 256, 256, drawing); stuff('wd-lit', { m: 1, n: 64, mode: 1, f: (u, v) => 0.6 + 0.12 * (nz(u, v) - 0.5) });
 }
-// A sign with words on it. style: lit (a box with a lamp in it) · plate (enamel) · wood (painted by hand). lines: what's on it, and an arrow's drawn wherever there's a ^
+// The one sign that there is: a box with a lamp in it. An arrow's drawn after the words, and it points straight on
 const arrow = (g, x, y, h) => { g.beginPath(); g.moveTo(x, y - h * 0.44); g.lineTo(x + h * 0.36, y - h * 0.02); g.lineTo(x + h * 0.13, y - h * 0.02); g.lineTo(x + h * 0.13, y + h * 0.4); g.lineTo(x - h * 0.13, y + h * 0.4); g.lineTo(x - h * 0.13, y - h * 0.02); g.lineTo(x - h * 0.36, y - h * 0.02); g.closePath(); g.fill(); };
-export function sign(G, lines, { style = 'plate', w = 1.7, h = 0.44, hang = 0.4, sh = 1.1 } = {}) {
-  const [cw, ch] = [1024, h / w > 0.36 ? 512 : 256]; const name = `wd-s-${style}-${lines.join('-')}`; const dark = style === 'wood';
-  drawn(name, cw, ch, (g) => {
-    g.fillStyle = dark ? '#1c1c1c' : '#f2f2f2'; g.fillRect(0, 0, cw, ch); g.strokeStyle = g.fillStyle = dark ? '#ececec' : '#0a0a0a'; if (style === 'plate') { g.lineWidth = 12; g.strokeRect(20, 20, cw - 40, ch - 40); } const n = lines.length; const lh = (ch - 50) / n;
-    lines.forEach((l, i) => { const up = l.includes('^'); const t = l.replace('^', '').trim(); let size = lh * 0.86; const font = () => { g.font = `700 ${size}px ${style === 'lit' ? SANS : SERIF}`; }; font(); const room = cw - 110 - (up ? lh * 0.95 : 0); while (g.measureText(t).width > room && size > 20) { size *= 0.95; font(); } g.textAlign = 'left'; g.textBaseline = 'middle'; const tw = g.measureText(t).width; const all = tw + (up ? lh * 0.95 : 0); const x = (cw - all) / 2; const y = 25 + lh * (i + 0.5); g.fillText(t, x, y + lh * 0.05); if (up) arrow(g, x + tw + lh * 0.55, y, lh * 0.92); });
-  }, style === 'lit' ? { mode: 1 } : { skin: [0.001, dark ? 0 : 0.3, 0.35] });
-  const m = make(); const P = at(0, 0, 0); const t = style === 'lit' ? 0.07 : 0.018; const back = style === 'lit' ? 'iron' : dark ? 'wood' : 'enamel'; block(m, back, P, w + 0.03, h + 0.03, t, { c: 0, r: 0.004, sh: 1.2 }); for (const s of [1, -1]) m.quad(name, P(-w / 2 * s, -h / 2, s * (t / 2 + 0.002)), P(w / 2 * s, -h / 2, s * (t / 2 + 0.002)), P(w / 2 * s, h / 2, s * (t / 2 + 0.002)), P(-w / 2 * s, h / 2, s * (t / 2 + 0.002)), { uv: [0, 0, 1, 1], sh: style === 'lit' ? 0.9 : sh });
-  if (hang) for (const s of [-1, 1]) { tubeOf(m, 'iron', P, [[s * w * 0.38, h / 2 + hang, 0], [s * w * 0.38, h / 2 + 0.012, 0]], 0.005, { n: 5, sh: 2 }); turned(m, 'iron', P, [[h / 2 + hang - 0.012, 0.03], [h / 2 + hang, 0.03]], { a: s * w * 0.38, seg: 8, sh: 1.6, caps: '0' }); }
-  return G.mesh(m);
+export function sign(G, text, w = 1.9, h = 0.38) {
+  const name = drawn(`wd-s-${text}`, 1024, 256, (g) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#0a0a0a'; let size = 177; const font = () => { g.font = `700 ${size}px ${SANS}`; }; font(); while (g.measureText(text).width > 718 && size > 20) { size *= 0.95; font(); } g.textAlign = 'left'; g.textBaseline = 'middle'; const tw = g.measureText(text).width; const x = (1024 - tw - 196) / 2; g.fillText(text, x, 138); arrow(g, x + tw + 113, 128, 190); }, { mode: 1 });
+  const m = make(); const P = at(0, 0, 0); block(m, 'iron', P, w + 0.03, h + 0.03, 0.07, { r: 0.004, sh: 1.2 }); m.quad(name, P(-w / 2, -h / 2, 0.037), P(w / 2, -h / 2, 0.037), P(w / 2, h / 2, 0.037), P(-w / 2, h / 2, 0.037), { uv: [0, 0, 1, 1], sh: 0.9 }); return G.mesh(m);
 }
 // The number over a bed, in enamel: black on white, with a rim and two screws.
 export function plate(G, n, k = 1) {
@@ -205,15 +199,12 @@ export function railAt(m, R, s, z, { shut = false } = {}) {
   const [x0, x1, Y] = [s * (R.half - 0.02), s * (R.half - 2.4), 2.36]; const B = R.pitch / 2 - 0.02; const pts = [[x0, Y, z + B], [x1 + s * 0.25, Y, z + B], [x1 + s * 0.07, Y, z + B - 0.07], [x1, Y, z + B - 0.25], [x1, Y, z - B + 0.25], [x1 + s * 0.07, Y, z - B + 0.07], [x1 + s * 0.25, Y, z - B], [x0, Y, z - B]]; cord(m, 'enamel', pts, 0.011, { n: 5, sh: 1.1 }); for (const [x, zz] of [[x1, z + B - 0.3], [x1, z - B + 0.3], [(x0 + x1) / 2, z - B]]) cord(m, 'enamel', [[x, Y, zz], [x, R.high, zz]], 0.005, { n: 4, sh: 1 });
   const w = HI() ? 8 : 5; if (!shut && LO()) skin(m, 'cotton', at(0, 0, 0), (u, v) => [mix(x0, x0 - s * 0.42, u), mix(Y - 0.02, 0.32, v), z - B + 0.05 * Math.sin(u * 20)], 12, 1, { sh: (u) => 0.65 + 0.2 * Math.sin(u * 20) }); else if (!shut) curtain(m, [x0, z - B], [x0 - s * 0.42, z - B], 0.32, Y - 0.02, { waves: w, deep: 0.075, sh: 0.8, mat: 'cotton', seed: Math.round(z * 3) });
 }
-// Drawn all the way along the foot of a bed and back to the wall on both sides. lit: 0 (it's dark in there) or the name of a picture with the light on it from behind
-export function drawnAt(G, R, s, z, { lit = null, sides = true, n = 26 } = {}) {
-  const m = make(); const X = s * (R.half - 2.4); const B = R.pitch / 2 - 0.02; const [y0, y1] = [0.32, 2.34]; const mat = lit || 'cotton'; if (LO()) n = 12; const nu = HI() ? n * 4 : n * 2; const wave = (u, v) => 0.05 * (0.5 + 0.5 * v) * Math.cos(u * n * TAU) + 0.02 * Math.sin(u * TAU * 3 + 1.2) * v;
-  skin(m, mat, at(0, 0, 0), (u, v) => [X + wave(u, v), mix(y1, y0, v), z + mix(B, -B, s > 0 ? 1 - u : u)], nu, 5, { sh: (u) => (lit ? 0.95 : 0.85) * (0.78 + 0.22 * Math.cos(u * n * TAU) * -s), uv: lit ? (u, v) => [s > 0 ? 1 - u : u, 1 - v] : null });
-  if (sides) for (const e of [-1, 1]) skin(m, lit ? 'wd-lit' : 'cotton', at(0, 0, 0), (u, v) => [mix(X + s * 0.1, s * R.half, u), mix(y1, y0, v), z + e * B + wave(u * 0.8, v) * 0.8], Math.round(nu * 0.8), 4, { sh: (u) => (lit ? 0.8 - 0.3 * u : 0.8) * (0.8 + 0.2 * Math.cos(u * n * 0.8 * TAU)) }); return G.mesh(m);
+// Drawn all the way along the foot of a bed and back to the wall on both sides
+export function drawnAt(G, R, s, z, n = LO() ? 12 : 26) {
+  const m = make(); const X = s * (R.half - 2.4); const B = R.pitch / 2 - 0.02; const [y0, y1] = [0.32, 2.34]; const nu = HI() ? n * 4 : n * 2; const wave = (u, v) => 0.05 * (0.5 + 0.5 * v) * Math.cos(u * n * TAU) + 0.02 * Math.sin(u * TAU * 3 + 1.2) * v;
+  skin(m, 'cotton', at(0, 0, 0), (u, v) => [X + wave(u, v), mix(y1, y0, v), z + mix(B, -B, s > 0 ? 1 - u : u)], nu, 5, { sh: (u) => 0.85 * (0.78 + 0.22 * Math.cos(u * n * TAU) * -s) });
+  for (const e of [-1, 1]) skin(m, 'cotton', at(0, 0, 0), (u, v) => [mix(X + s * 0.1, s * R.half, u), mix(y1, y0, v), z + e * B + wave(u * 0.8, v) * 0.8], Math.round(nu * 0.8), 4, { sh: (u) => 0.8 * (0.8 + 0.2 * Math.cos(u * n * 0.8 * TAU)) }); return G.mesh(m);
 }
-// A cloth with a lamp behind it, and somebody's coat on a chair in there: it looks like somebody sitting. x goes from the left as she sees it.
-export const litCloth = () => { stuff('wd-lit', { m: 1, n: 64, mode: 1, f: (u, v) => 0.6 + 0.12 * (nz(u, v) - 0.5) }); return drawn('wd-sitting', 256, 256, (g) => { const r = g.createRadialGradient(150, 110, 10, 140, 130, 190); r.addColorStop(0, '#fff'); r.addColorStop(0.35, '#bdbdbd'); r.addColorStop(1, '#4a4a4a'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(88, 190, 88, 66); g.translate(-58, 0); for (const [b, a] of [[9, 0.25], [5, 0.35], [0, 0.85]]) { g.strokeStyle = g.fillStyle = `rgba(0,0,0,${a})`; g.lineWidth = b * 2; g.beginPath(); g.moveTo(66, 256); g.lineTo(64, 160); g.quadraticCurveTo(66, 118, 88, 112); g.quadraticCurveTo(84, 84, 106, 82); g.quadraticCurveTo(128, 84, 124, 112); g.quadraticCurveTo(146, 118, 148, 166); g.lineTo(174, 178); g.lineTo(176, 256); g.closePath(); g.fill(); if (b) g.stroke(); } }, { mode: 1 }); };
-export const coatOn = (m, x, z, ry) => coat(m, x - Math.sin(ry) * 0.23, 0.9, z - Math.cos(ry) * 0.23, ry + Math.PI, { sh: 0.55, k: 0.72 }); // over the back of a chair
 // A lamp on a bedside table: a foot, a stem, and a shade that's lit or isn't.
 export function lampOn(G, lit, k = 1) { const m = make(); const P = at(0, 0, 0, 0, 0, 0, k); turned(m, 'enamel', P, [[0, 0.07], [0.012, 0.07], [0.02, 0.05], [0.028, 0.012], [0.16, 0.01]], { seg: 14, sh: 1, caps: '0' }); turned(m, lit ? 'wd-glow' : 'enamel', P, [[0.15, 0.1], [0.25, 0.062]], { seg: 16, sh: lit ? 0.92 : 0.9 }); turned(m, lit ? 'wd-glow' : 'black', P, [[0.151, 0.098], [0.151, 0.001]], { seg: 16, sh: 1 }); return G.mesh(m, lit ? { cast: false } : {}); }
 export const pend = (G, lit, o) => { const m = make(); pendant(m, at(0, 0, 0), { bulb: lit ? 'glow' : 'gray', ...o }); return G.mesh(m, { cast: false }); };
@@ -236,28 +227,28 @@ export function trolleyAt(G) {
   for (const y of [0.3, 0.8]) { block(m, 'enamel', P, 0.5, 0.014, 0.84, { b: y, r: 0.003, sh: 1.1 }); for (const s of [-1, 1]) block(m, 'enamel', P, 0.008, 0.045, 0.84, { a: s * 0.246, b: y + 0.022, r: 0.002, sh: 1 }); for (const e of [-1, 1]) block(m, 'enamel', P, 0.5, 0.045, 0.008, { b: y + 0.022, c: e * 0.416, r: 0.002, sh: 1 }); }
   kettle(m, at(-0.08, 0.807, -0.24, 0.5)); for (let i = 0; i < 4; i++) mug(m, at(-0.13 + (i % 2) * 0.12, 0.807, 0.3 - Math.floor(i / 2) * 0.12 + 0.02, i * 2)); for (let i = 0; i < 4; i++) m.pad('cotton', 0, 0.33 + i * 0.045, -0.1 + 0.004 * i, 0.38 - i * 0.004, 0.04, 0.46, { r: 0.018, sh: 1.05 }); return G.mesh(m);
 }
-export const cupOf = (G) => { const m = make(); mug(m, at(0, 0, 0, 0.8), { full: 0.86 }); m.quad('white', [-0.055, 0.004, 0.06], [0.055, 0.004, 0.06], [0.055, 0.05, 0.052], [-0.055, 0.05, 0.052], { sh: 1.3 }); m.quad('wd-label', [-0.05, 0.007, 0.0605], [0.05, 0.007, 0.0605], [0.05, 0.047, 0.0535], [-0.05, 0.047, 0.0535], { uv: [0, 0, 1, 1], sh: 1.3 }); return G.mesh(m); };
+export const cupOf = (G) => { const m = make(); mug(m, at(0, 0, 0, 0.8), { full: 0.86 }); return G.mesh(m); };
 // A mobile: a wire cross, and rabbits and stars on strings. It hangs from 0 and turns around its own middle.
 export function mobile(G) { const m = make(); const P = at(0, 0, 0); cord(m, 'iron', [[0, 0, 0], [0, -0.26, 0]], 0.0022, { n: 4, sh: 2 }); turned(m, 'wood', P, [[-0.26, 0.004], [-0.265, 0.03], [-0.285, 0.03], [-0.29, 0.004]], { seg: 10, sh: 1.6 }); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const [c, s] = [Math.cos(a), Math.sin(a)]; const l = 0.2; const d = -0.48 - 0.05 * (i % 2); cord(m, 'wood', [[0, -0.275, 0], [c * l, -0.265, s * l]], 0.005, { n: 5, sh: 1.6 }); cord(m, 'white', [[c * l, -0.265, s * l], [c * l, d + 0.06, s * l]], 0.0014, { n: 3, sh: 1 }); const Q = on(P, c * l, d, s * l, -a); const flatOf = (pts, mat = 'white') => { for (const e of [-1, 1]) for (let k = 0; k < pts.length; k++) { const [p, q] = [pts[k], pts[(k + 1) % pts.length]]; const v = [[0, 0], p, q].map(([x, y]) => Q(x, y, e * 0.004)); m.tri(mat, ...v, [0, 0], [0.01, 0], [0, 0.01], 1.2, null); } }; const poly = (n, f) => Array.from({ length: n }, (_, k) => { const t = k / n * TAU; const r = f(k, t); return [Math.sin(t) * r, Math.cos(t) * r]; }); if (i % 2) flatOf(poly(10, (k) => (k % 2 ? 0.024 : 0.056))); else { flatOf(poly(14, (k, t) => 0.042 + 0.045 * Math.exp(-(((Math.abs(t > Math.PI ? t - TAU : t) - 0.42) / 0.2) ** 2)))); } } return G.mesh(m, { cast: false }); }
-export { stove, casement, heater, sub, lining, doorway, drawn };
+export { stove, lining, doorway };
 
 // ── what's been drawn ──
-// Animals that go around the room with the cots: a duck, a bear, a rabbit, an elephant. Two of them in each bay.
+// What goes around the room with the cots: a duck, a boat, a rabbit, an elephant. Two of them in each bay.
 function frieze(g, W, H) {
   g.fillStyle = '#cfcfcf'; g.fillRect(0, 0, W, H); g.fillStyle = '#8a8a8a'; g.fillRect(0, H - 18, W, 18); const E = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); }; g.fillStyle = '#141414';
   E(64, 78, 34, 22); E(94, 48, 15, 14); g.beginPath(); g.moveTo(106, 46); g.lineTo(124, 52); g.lineTo(106, 56); g.fill(); g.beginPath(); g.moveTo(34, 70); g.lineTo(18, 52); g.lineTo(46, 64); g.fill(); g.fillRect(56, 96, 5, 14); g.fillRect(72, 96, 5, 14);
-  E(192, 76, 24, 28); E(192, 38, 18, 17); E(178, 24, 7, 7); E(206, 24, 7, 7); E(180, 104, 9, 7); E(204, 104, 9, 7); E(166, 68, 7, 16, 0.5); E(218, 68, 7, 16, -0.5);
+  for (const p of [[[154, 84], [230, 84], [214, 106], [168, 106]], [[189, 14], [189, 78], [156, 78]], [[196, 26], [196, 78], [224, 78]]]) { g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.fill(); }
   E(320, 82, 24, 24); E(326, 50, 15, 14); E(318, 24, 5, 18, -0.1); E(333, 24, 5, 18, 0.12); E(296, 90, 8, 8); E(334, 104, 12, 6);
   E(446, 66, 38, 26); E(486, 54, 18, 18); E(474, 52, 12, 17); g.lineWidth = 9; g.strokeStyle = '#141414'; g.beginPath(); g.moveTo(498, 58); g.quadraticCurveTo(508, 80, 500, 96); g.stroke(); for (const x of [416, 434, 456, 472]) g.fillRect(x, 82, 11, 28);
-  g.fillStyle = '#eee'; for (const [x, y] of [[98, 45], [186, 36], [198, 36], [331, 47], [490, 50]]) E(x, y, 2.4, 2.4);
+  g.fillStyle = '#eee'; for (const [x, y] of [[98, 45], [331, 47], [490, 50]]) E(x, y, 2.4, 2.4);
 }
-// The one with the big ears, in bed (somebody who's about five drew it with a crayon). It's like the ones in the treasure hunt, and the bed's got her number on it.
+// Her bed (somebody who's about five drew it with a crayon). It's like the ones in the treasure hunt, and it's got her number on it.
 function drawing(g, W, H) {
   g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, W, H); const wob = (x, y, t) => [x + 5 * (nz(x / 90 + t, y / 70) - 0.5) + 2, y + 5 * (nz(y / 90, x / 80 + t) - 0.5)]; g.lineCap = g.lineJoin = 'round';
   const wax = (pts, w = 5, v = 12) => { for (let t = 0; t < 2; t++) { g.strokeStyle = `rgba(${v},${v},${v},${t ? 0.55 : 0.95})`; g.lineWidth = w * (t ? 0.7 : 1); g.beginPath(); for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k <= 6; k++) { const [x, y] = wob(mix(pts[i][0], pts[i + 1][0], k / 6) + t * 1.7, mix(pts[i][1], pts[i + 1][1], k / 6) - t, t * 0.13); if (i || k) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); } }; const oval = (x, y, a, b, f = 0, e = TAU * 1.05) => Array.from({ length: 19 }, (_, i) => [x + a * Math.cos(f + (e - f) * i / 18), y + b * Math.sin(f + (e - f) * i / 18)]);
-  // The bed, from the side, with somebody in it. The blanket's been gone over again and again.
+  // The bed, from the side. There isn't anybody in it: there's a pillow, and the blanket's been turned back. It's been gone over again and again.
   wax([[30, 108], [30, 214]], 7); wax([[226, 140], [226, 214]], 7); wax([[30, 178], [226, 178]], 7); wax([[84, 134], [226, 142]], 6); const s = []; for (let i = 0; i < 24; i++) s.push([88 + i * 5.8, i % 2 ? 174 : 142 + (i % 4)]); wax(s, 5, 60); wax(oval(52, 156, 22, 13), 4);
-  wax(oval(62, 134, 22, 20), 5); wax([[48, 118], [40, 84], [54, 70], [62, 92], [58, 114]], 5); wax([[72, 116], [84, 82], [98, 82], [92, 106], [78, 122]], 5); for (const x of [54, 70]) wax(oval(x, 132, 5, 4, 0.2, Math.PI - 0.2), 4); wax(oval(62, 143, 5, 3, 0.2, Math.PI - 0.2), 4);
+  wax([[84, 140], [70, 122], [104, 118], [122, 138]], 5);
   g.fillStyle = '#d8d8d8'; g.fillRect(166, 186, 56, 30); g.fillStyle = 'rgba(12,12,12,.95)'; wax([[132, 192], [146, 190], [144, 202], [132, 214], [148, 214]], 5); wax([[160, 190], [161, 215]], 5); wax([[176, 190], [174, 204], [192, 204]], 5); wax([[188, 192], [188, 216]], 5);
   wax(oval(206, 40, 17, 17), 5); for (let i = 0; i < 9; i++) wax([[20 + i * 17, 22 + (i * 37) % 40], [17 + i * 17, 32 + (i * 37) % 40]], 3, 40); wax([[8, 216], [248, 217]], 5);
 }
