@@ -6,7 +6,6 @@
 //   rig(parts)                  something that folds. Every part's an item of its own, built where it is while it's standing, and it turns on a crease of the part that it hangs on
 //   loose(o)                    how something tall and light goes over. dust(G): what comes out from under it
 //   strips(G, L, o)             paper on a wall that comes off in strips. grab(E): how much she's pulling, with F or with a hand
-//   mark(name, lines, w, h)     somebody's pencil
 import { mat4 } from '../gl.js';
 import { level } from '../light.js';
 import { textures } from '../places.js';
@@ -68,16 +67,6 @@ export const bag = (k) => {
 const weigh = (F, at, k = 1) => { if (poor()) piece(F, 'fair weight 0', bag, { ...at, k }); else { piece(F, `fair weight ${level()}`, bag, { ...at, k: 0.9 * k }); if (rich()) piece(F, `fair weight ${level()}`, bag, { ...at, a: at.a + 0.02, b: (at.b || 0) + 0.115, ry: (at.ry || 0) + 1.9, k: 0.8 * k }); } };
 // A few of those along the bottom of something. at: where they stand along it. F: { m, P }, and it's facing +c in there.
 export const shored = (F, at, h, deep = 0.55, ry = 0) => { for (const [a, c] of at) { const [s, q] = [Math.sin(ry), Math.cos(ry)]; piece(F, `fair prop ${level()} ${h.toFixed(2)} ${deep}`, prop(h, deep), { a, c, ry }); weigh(F, { a: a - s * deep * 0.8, b: poor() ? 0.026 : 0.034, c: c - q * deep * 0.8, ry: a * 7 }); } };
-
-// Somebody's pencil, on cardboard. lines: what it says, or (g, W, H) → draws it. It's got to be big, or nobody can read it in here.
-export function mark(name, lines, w, h, { size = 0.16, v = 0.03, thick = 0.07 } = {}) {
-  const n = `fair:mark ${name}`; const t = textures(n); if (t.said !== String(lines)) { const c = document.createElement('canvas'); const px = Math.min(512, 2 ** Math.ceil(Math.log2(w * 220))); c.width = px; c.height = 2 ** Math.round(Math.log2(Math.max(32, px * h / w))); const g = c.getContext('2d'); const ky = c.height / h; g.save(); g.scale(px / w / ky, 1); g.fillStyle = g.strokeStyle = `rgb(${[0, 0, 0].map(() => Math.round(v * 255))})`; g.lineJoin = g.lineCap = 'round';
-    if (typeof lines === 'function') lines(g, w * ky, c.height, ky); else { g.font = `${size * ky * 1.25}px "Reenie Beanie", "Segoe Print", cursive`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = size * ky * thick; lines.forEach((s, i) => { const y = c.height * (i + 0.5) / lines.length; g.save(); g.translate(w * ky / 2, y); g.rotate(-0.015 + 0.02 * Math.sin(i * 4 + s.length)); const k = Math.min(1, w * ky * 0.96 / g.measureText(s).width); g.scale(k, 1); g.fillText(s, 0, 0); g.strokeText(s, 0, 0); g.restore(); }); }
-    g.restore(); Object.assign(t, { canvas: c, once: true, mode: 0, gain: 1, bump: 0, said: String(lines) }); }
-  return n;
-}
-// It goes on something that's facing +c in K.
-export const write = (K, name, a, b, c, w, h, rz = 0, sh = 1) => { const q = K.at(a, b, c, 0, 0, rz); q.face(name, [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], [0, 0, 1], sh, [[0, 0], [1, 0], [1, 1], [0, 1]]); };
 
 // ───────────────────────── folding ─────────────────────────
 export const about = ([a, b, c], [x, y, z], t) => { const [s, k] = [Math.sin(t), Math.cos(t)]; const u = 1 - k; const R = [[u * x * x + k, u * x * y - s * z, u * x * z + s * y], [u * x * y + s * z, u * y * y + k, u * y * z - s * x], [u * x * z - s * y, u * y * z + s * x, u * z * z + k]]; const p = R.map((r, i) => [a, b, c][i] - r[0] * a - r[1] * b - r[2] * c); return new Float32Array([R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, ...p, 1]); };

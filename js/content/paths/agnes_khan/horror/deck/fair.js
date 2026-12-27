@@ -5,7 +5,7 @@ import { seedOf, hor } from '../../horror_mech.js';
 
 export default {
   id: 'khan.hor.fair', title: 'TONIGHT', sub: '{date}', card: true,
-  finds: { paper: 'An entrance exam with your name on it, pinned to the back of a set. 31 out of 200.', tape: 'The school band, on a tape. It always stops in the same place.', model: 'The school, made out of shoeboxes, and a little cardboard girl who’s going home.' },
+  finds: { paper: 'An entrance exam with your name on it, pinned to the back of a set. 31 out of 200.', tape: 'The school band, on a tape. It always stops in the same place.', model: 'The school, made out of shoeboxes. You can see into all of the rooms.' },
   beats: (ctx) => { const at = home(ctx); const { expelled } = ctx.game.state.flags; return [
     ...night(ctx, 'Tonight'),
     expelled ? 'Tomorrow’s the school fair. You’ve been expelled, but they needed people who can paint, and they haven’t said anything about it. You’ve been painting since three, and it’s almost ten now, and you’re the last one out.' : 'Tomorrow’s the school fair. You’ve been painting since three, and it’s almost ten now, and you’re the last one out.',
