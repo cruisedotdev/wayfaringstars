@@ -174,7 +174,7 @@ Soup's favorite. The world folds into something fake around her.
 
 ## 5. Nights that point at nights
 
-Each night has one thing in it that belongs to another one. Nobody explains it.
+Each night has one thing in it that belongs to another one. Nobody explains it. The staircase hasn't got one any more: it was a sign, and it went out with the others (§8).
 
 | In | There's |
 |---|---|
@@ -190,7 +190,6 @@ Each night has one thing in it that belongs to another one. Nobody explains it.
 | exam | sand from the beach, under her desk |
 | drill | a flat of painted cardboard from the fair, leaning against a wall |
 | trench | an umbrella from lost and found, stuck in the sandbags |
-| stairs | the man from the exit signs in the drill, over the wrong door |
 | umbrella | a gas mask bag from the trench, on a shelf, with a tag on it |
 | fair | an exam paper with 31 out of 200 on it, pinned to the back of a set |
 

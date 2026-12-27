@@ -77,6 +77,8 @@ Everything here is Claude's own call where §2 doesn't say it.
 - A save from the middle of the old order keeps the old order (`CLASSIC`). The test saves for single nights use it as well. 40 to 42 are a run of each goddess, and 43 is a second run.
 
 ## 5. The fifteen new nights, designed
+**All fifteen were rebuilt in the eighteenth pass (HORROR18.md), and the waiting room's a trench now.** This is how they started out. How they are now is in FACTS.md.
+
 Soup picked these from two sentences each (§2). Everything past those two sentences is Claude's call. Each night has a content file (`content/…/horror/deck/<id>.js`) and a place in 3D with the same thing in words (`ui/khan/deck/<id>.js`). All fifteen are dealt (`MORE` in `horror/deal.js`), and there are five days and strange places in a run now, and not six, so that it hasn't gotten longer.
 
 **What they've got in common.** Soup loved the milk run and the way under the stands: an ordinary errand, in an ordinary place, that goes on for too long. So each of these starts out ordinary, and it's got a reason to be there, something to do, one thing about it that's wrong, one huge thing that nobody mentions, and an end that puts her back in her room. It's 3 to 5 minutes for somebody who doesn't stop to look around. Two or three things in each are picked by `spec.seed`, so that it isn't the same on a second run. Nobody explains it afterwards.
@@ -112,6 +114,8 @@ Soup picked these from two sentences each (§2). Everything past those two sente
 **fair, the day before the fair** (nobody's). It's late, everybody's gone home, and she only came back for her jacket. The classrooms are full of cardboard: a pirate ship, a jungle, the moon, a café, a haunted house that isn't scary, with tape and struts and paint on newspaper. One of them's a corridor, painted very well: doors, a fire extinguisher, a window with the evening in it. The floor sounds hollow in there. She gets out at the back, between the struts, and she's in the corridor, and she goes home, and somewhere along the way the floor sounds hollow. She can knock on things (F), and that's how she tells. Some doors are painted and some aren't. The huge thing: a gap between two flats, and behind it the back of everything. The school, four floors high, held up by struts, and behind that the street, and the town, all of it from behind, with the lamps on. She goes around it and in at the front. *By seed:* the classrooms, the order, and which things are painted. After it: her own room, and she knocks on the wall next to her bed, and the player finds out what that sounds like. There's gray paint on her knuckles.
 
 ## 6. The fifteen new nights, as built
+**This is from before the eighteenth pass, too.** Times, numbers and endings in here have changed, and so has what's in the rooms.
+
 What's different from §5, and what else there is to know. All of it's Claude's own call.
 - **Test saves** 44 to 58 (`tools/saves/khan/`), one for each, in the place of the seventh night.
 - **Twelve of them end by themselves** after about eight minutes, wherever she is, and in most of those the text after it's different when she didn't finish. The other three don't have a timer: story goes on when it's told to, and chairs and lullaby get easier every time that something goes wrong.
