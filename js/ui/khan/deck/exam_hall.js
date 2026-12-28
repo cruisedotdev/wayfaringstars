@@ -12,7 +12,7 @@
 // There's nothing further away than 130 m in here (gl.js), so a lamp that's further off than NEAR is a dot at that distance, right where it'd be if you were sitting on the chair.
 import { mat4 } from '../gl.js';
 import { mesh, textures } from '../places.js';
-import { make, bake, once, materials, frame, clockAt } from '../stands.js';
+import { make, bake, once, materials, frame, clockAt, shadow } from '../stands.js';
 import { at as spot } from '../models.js';
 import { block as solid, skin, bar, tubeOf, dice, noise } from '../shape.js';
 import { deskAt, seatAt, speakerAt } from '../fittings.js';
@@ -108,6 +108,8 @@ export function hall(G, { seed = 1, num = 0 } = {}) {
   const row = (s, n, fine, skip = []) => { const m = make(); for (let i = 0; i < COLS; i++) { if (skip.includes(i)) continue; const P = spot(s * (X0 + i * PX) + (dice(i, n, 3 + s) - 0.5) * 0.03, 0, (dice(i, n, 6 + s) - 0.5) * 0.03, (dice(i, n, 9 + s) - 0.5) * 0.04); if (i === 0 && fine > 1) { deskAt(m, P); seatAt(m, (a, b, c) => P(a, b, c + 0.5)); } else plain(m, P, fine > 0 && i < (fine > 1 ? 4 : 2)); } return G.mesh(bake(m, DIM)); };
   const shade = (j, s) => { const u = ((3.2 + j * PZ) % B) / B; const w = Math.max(0, 1 - Math.abs(u - 0.5) / 0.3); const v = 0.85 + (s < 0 ? 1.5 : 0.55) * w; return [v, v, v]; };
   for (let j = 0; j < ROWS; j++) for (const s of [-1, 1]) { const skip = gaps.get(`${s} ${j}`); const fine = lv && j <= MINE + 6 ? (lv > 1 ? 2 : 1) : 0; const n = (j + (s > 0 ? 1 : 0)) % 3; const it = skip ? row(s, n, fine, skip) : once(G, `dx-row-${s}-${n}-${fine}`, () => row(s, n, fine)); items.push({ ...it, m: mat4.at(0, 0, Z(j)), tint: shade(j, s) }); }
+  // Their legs are too thin for the dark corners (light.js) to find them, so there's a soft shadow under each of them, or they'd float. All of them are one mesh.
+  if (lv) items.push(once(G, 'dx-under', () => { const m = mesh(); const under = (x, z) => { shadow(m, x, z - 0.02, 0.86, 0.66, { y: 0.006, k: 0.85 }); shadow(m, x, z + 0.5, 0.6, 0.6, { y: 0.007, k: 0.8 }); }; for (let j = 0; j <= MINE + 6; j++) for (const s of [-1, 1]) for (let i = 0; i < COLS; i++) under(s * (X0 + i * PX), Z(j)); under(0, mz); return G.mesh(m, { decal: true }); }));
   for (const s of [-1, 1]) walls.push(box(s * (X0 - 0.33), s * (W + 2), -2.4, Z(ROWS)), box(s * (PW / 2 + 0.02), s * (W + 2), -0.05, 0.3), box(s * (W - 0.4), s * (W + 2), 0, -3)); walls.push(box(-X0, X0, mz + 0.28, mz - 1.2));
 
   // ── the ones with a lamp ──

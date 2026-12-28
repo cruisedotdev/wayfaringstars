@@ -85,7 +85,7 @@ const PV = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=ve
 // The light in the air, and how dark it is in the corners. One of these for every dot on the screen. There's an exact answer for how much light there is along a line past a lamp if nothing's in the way (the atan), so the only
 // thing that's looked up in steps is what's in the way, and there's never a stripe where there isn't a shadow.
 const AIR = `${HEAD}
-varying vec2 u;uniform sampler2D z,nz;uniform vec2 px,wide;uniform vec3 eye,look,rt,up,hand;uniform float t,lamp,fogK,fogC,fogS,dark,steps,ao,high;uniform vec2 gale;
+varying vec2 u;uniform sampler2D z,nz;uniform vec2 px,wide;uniform vec3 eye,look,rt,up,hand;uniform float t,lamp,fogK,fogC,fogS,dark,steps,ao,tight,high;uniform vec2 gale;
 uniform vec4 L[${NL}];uniform vec4 K[${NL}];uniform vec4 D[${NL}];uniform vec4 A[${NL}];uniform vec4 G[${NL}];uniform vec4 O[${NL}];uniform vec4 R[${NL}];uniform vec4 V4[${NL}];uniform vec4 W[${NG}];uniform vec4 H[${NG}];uniform vec4 J[${NG}];uniform vec2 M[${NG}];uniform float held;
 ${SEEN}${DEPTH}
 vec3 at(vec2 q){return look+rt*(wide.x*(q.x*2.-1.))+up*(wide.y*(q.y*2.-1.));}
@@ -100,11 +100,14 @@ vec2 two(float d){float a=floor(d*255.);return vec2(a/255.,d*255.-a);}
 void main(){
  float dz=far(u);vec3 ray=at(u);float rl=length(ray);vec3 V=ray/rl;float d=min(dz*rl,129.);float j=grid4(gl_FragCoord.xy);
  // Corners: what's sticking up around it, in front of the way that it's facing.
- float o=1.;if(ao>0.&&dz<34.){vec3 p=ray*dz;vec2 qx=vec2(px.x,0.),qy=vec2(0.,px.y);
+ // Two sizes: a big one for corners (ao), and a small one for where something's standing on something else, or everything floats (tight).
+ float o=1.;if(ao+tight>0.&&dz<34.){vec3 p=ray*dz;vec2 qx=vec2(px.x,0.),qy=vec2(0.,px.y);
   vec3 a=at(u+qx)*far(u+qx)-p,b=p-at(u-qx)*far(u-qx);vec3 hx=dot(a,a)<dot(b,b)?a:b;a=at(u+qy)*far(u+qy)-p;b=p-at(u-qy)*far(u-qy);vec3 hy=dot(a,a)<dot(b,b)?a:b;
-  vec3 n=normalize(cross(hx,hy));if(dot(n,V)>0.)n=-n;vec2 rs=min(vec2(.42/dz)/wide*.5,vec2(.11,.17));float s=0.,th=j*6.2832;mat2 m=mat2(cos(th),sin(th),-sin(th),cos(th));
-  for(int i=0;i<6;i++){float f=(float(i)+.5+j*.4)/6.4;float an=float(i)*2.399963;vec2 q=u+m*vec2(cos(an),sin(an))*f*rs;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;vec3 v=at(q)*far(q)-p;float vv=dot(v,v);s+=max(dot(v,n)-.012-.004*dz,0.)*max(0.,1.-vv/.3)/(vv+.012);}
-  o=clamp(1.-s*.069,0.,1.);o=mix(1.,o,ao*(1.-smoothstep(16.,34.,dz)));}
+  vec3 n=normalize(cross(hx,hy));if(dot(n,V)>0.)n=-n;float s=0.,th=j*6.2832;mat2 m=mat2(cos(th),sin(th),-sin(th),cos(th));
+  if(ao>0.){vec2 rs=min(vec2(.75/dz)/wide*.5,vec2(.16,.24));for(int i=0;i<8;i++){float f=(float(i)+.5+j*.4)/8.4;float an=float(i)*2.399963;vec2 q=u+m*vec2(cos(an),sin(an))*f*rs;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;vec3 v=at(q)*far(q)-p;float vv=dot(v,v);s+=max(dot(v,n)-.012-.004*dz,0.)*max(0.,1.-vv/.7)/(vv+.012);}
+   o=clamp(1.-s*.07,0.,1.);o=mix(1.,o*o,ao*(1.-smoothstep(16.,34.,dz)));}
+  if(tight>0.&&dz<11.){s=0.;vec2 rs=max(vec2(.15/dz)/wide*.5,px*1.5);for(int i=0;i<5;i++){float f=(float(i)+.6+j*.4)/5.;float an=float(i)*2.399963+1.;vec2 q=u+m*vec2(cos(an),sin(an))*f*rs;vec3 v=at(q)*far(q)-p;float vv=dot(v,v);s+=max(dot(v,n)-.004-.003*dz,0.)*max(0.,1.-vv/.05)/(vv+.0016);}
+   o*=mix(1.,clamp(1.-s*.05,.2,1.),tight*(1.-smoothstep(6.,11.,dz)));}}
  // The haze that's everywhere.
  float f1=texture2D(nz,(eye.xz+V.xz*min(d,5.))*.031+vec2(t*.010,t*.006)-gale*.031).r;
  float f2=texture2D(nz,(eye.xz+V.xz*min(d,15.))*.017-vec2(t*.007,t*.011)-gale*.017+V.y*.2).r;
@@ -201,7 +204,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
   const ways = (from, to) => { if (!from?.links) return null; const wide = (s, p) => { const D = s.ports[p]?.door; return !D || D.k > 0.02; }; for (const p in from.links) if (from.links[p].seg === to) return wide(from, p) ? [[from, p]] : null; for (const p in from.links) { const m = from.links[p].seg; if (!wide(from, p) || !m.links) continue; for (const q in m.links) if (m.links[q].seg === to && wide(m, q)) return [[from, p], [m, q]]; } return null; };
   const opening = ([s, p], o, r, i, flip) => { const a = s.ports[p]; const [x, y, z] = outof(s.T, a.x, a.y || 0, a.z); const c = Math.cos(a.ry); const n = Math.sin(a.ry); const [nx, , nz] = turnedBy(s.T, [n, 0, c]); o.set([x, z, nz, nx], i * 4); r.set([a.w / 2 + 0.02, y, y + a.h + 0.02, 0], i * 4); };
   const L = {
-    drawn: 0, fine: 2, map,
+    get list() { return list; }, drawn: 0, fine: 2, map,
     // Works out who's shining, and draws whatever has changed in what they can see.
     frame(sc, view, hand) {
       now += 1; L.drawn = 0; sets = new Map(); list = (sc.lights || []).filter((l) => l.i > 0); here = null;
@@ -258,7 +261,7 @@ export function lighting(gl, { build, VS, shape, material, tri }) {
     air(T, buf, view, sc, hand, t, noise) {
       const { p, u } = airP; const { env } = sc; const [w, h] = [buf.w, buf.h]; gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, buf.a.fb); gl.viewport(0, 0, w, h); gl.useProgram(p);
       gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform2f(u.wide, view.wide[0], view.wide[1]); gl.uniform3fv(u.eye, view.e); gl.uniform3fv(u.look, view.look); gl.uniform3fv(u.rt, view.r); gl.uniform3fv(u.up, view.up); gl.uniform3f(u.hand, hand.x, hand.y, hand.z); gl.uniform1f(u.lamp, hand.i); gl.uniform1f(u.t, t);
-      gl.uniform1f(u.fogK, env.fogK * (hand.flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.high, env.high || 0); gl.uniform2f(u.gale, env.blow ? env.blow[0] : 0, env.blow ? env.blow[2] : 0); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.steps, L.fine > 1 ? 5 : 3); { const to = L.fine > 1 ? 1 : 0; dark = dark == null ? to : Math.abs(to - dark) < 0.02 ? to : dark + Math.sign(to - dark) * 0.015; } gl.uniform1f(u.ao, dark); gl.uniform1f(u.held, held);
+      gl.uniform1f(u.fogK, env.fogK * (hand.flash ? 0.55 : 1)); gl.uniform1f(u.fogC, env.fogC); gl.uniform1f(u.high, env.high || 0); gl.uniform2f(u.gale, env.blow ? env.blow[0] : 0, env.blow ? env.blow[2] : 0); gl.uniform1f(u.fogS, env.fogS ?? 0.05); gl.uniform1f(u.dark, env.dark || 0); gl.uniform1f(u.steps, L.fine > 1 ? 5 : 3); { const to = L.fine > 1 ? 1 : 0; dark = dark == null ? to : Math.abs(to - dark) < 0.02 ? to : dark + Math.sign(to - dark) * 0.015; } gl.uniform1f(u.ao, dark); gl.uniform1f(u.tight, 1); gl.uniform1f(u.held, held);
       for (const [k, f] of [['L', 'uniform4fv'], ['K', 'uniform4fv'], ['D', 'uniform4fv'], ['A', 'uniform4fv'], ['G', 'uniform4fv'], ['O', 'uniform4fv'], ['R', 'uniform4fv'], ['V4', 'uniform4fv'], ['F', 'uniform4fv'], ['Z', 'uniform2fv'], ['W', 'uniform4fv'], ['H', 'uniform4fv'], ['J', 'uniform4fv'], ['M', 'uniform2fv']]) gl[f](u[k], k === 'L' ? X.Lb : k === 'K' ? X.Ka : X[k]);
       gl.uniform1i(u.z, 0); gl.uniform1i(u.nz, 1); gl.uniform1i(u.sm, 2); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, map); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, noise); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.z);
       gl.enableVertexAttribArray(0); for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);

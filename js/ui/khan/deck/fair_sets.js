@@ -5,7 +5,7 @@
 //   start(G) room(G, kind, o) hall(G, o) art(G, o) painted(G, o) stairs(G) foyer(G) home(G, o)      pieces for maze.js
 import { mat4 } from '../gl.js';
 import { kit, piece } from '../curb.js';
-import { bake, lampsOf } from '../stands.js';
+import { bake, lampsOf, shadow } from '../stands.js';
 import { carton } from '../gear.js';
 import { tube } from '../odd.js';
 import { desk, seat, extinguisher, cubby } from '../fixtures.js';
@@ -133,6 +133,8 @@ export function room(G, kind, { seed = 1, shut = false } = {}) {
   if (S.vines) for (let i = 0; i < 9; i++) { const [x, z] = [-3 + (i * 2.7) % 6, -1.4 - (i * 1.9) % 6.2]; const l = 0.6 + r() * 0.6; K.strap('fair-crepe', Array.from({ length: 7 }, (_, j) => [x + 0.05 * Math.sin(j * 1.7 + i), H - j / 6 * l, z + 0.03 * Math.cos(j * 2 + i)]), 0.05, 0.003, { sh: 0.6 }); }
   for (const [x, z] of S.tables || []) { for (const e of [-1, 1]) desk(F.m, x + e * 0.33, z, 0, { kind: 1 }); K.sheet('linen', (u, v) => { const [a, c] = [(u - 0.5) * 1.66, (v - 0.5) * 0.86]; const o = Math.max(0, Math.abs(a) - 0.68, Math.abs(c) - 0.28); return [x + a * (o ? 0.99 : 1), 0.735 - (o ? 0.01 + o * 0.95 + 0.012 * Math.sin(a * 19 + c * 23) : 0), z + c]; }, 18, 10, { sh: 1 }); for (const e of [-1, 1]) seat(F.m, x + e * 0.36, z + 0.62, PI + 0.2 * e, { kind: 0 }); const f = flat(G, L, 'cake', { x: x + 0.1, y: 0.735, z, ry: 0.4 * Math.sin(x * 5), k: 0.5, props: [], solid: false }); items.push(f.it); walls.push(box(x - 0.75, x + 0.75, z - 0.32, z + 0.32)); }
   if (kind !== 'haunted') { flags(K, [-W, H - 0.2, -0.8], [W, H - 0.2, -1.6], 17); flags(K, [-W, H - 0.2, N + 1.6], [W, H - 0.2, N + 0.7], 17); streamer(K, [-W, H - 0.1, -2.6], [0, H - 0.14, -4.2], { sag: 0.2 }); streamer(K, [W, H - 0.1, -3.4], [0, H - 0.14, -4.2], { sag: 0.24, sh: 0.55 }); }
+  // What's under the tables and the chairs. Their legs are too thin to darken the floor by themselves.
+  if (S.tables) { const m = mesh(); for (const [x, z] of S.tables) { shadow(m, x, z, 2.0, 1.15, { k: 0.7 }); for (const e of [-1, 1]) shadow(m, x + e * 0.36, z + 0.64, 0.62, 0.6, { y: 0.004, k: 0.75 }); } items.push(G.mesh(m, { decal: true })); }
   const s = { items: [G.mesh(bake(F.m, L)), ...items], walls: [...walls, ...solid], lights: lights(L, kind === 'haunted' ? 0.7 : 0.8), env: { ...ENV }, even: true, sound: 'floor', ports: { in: port(0, PI), out: port(N) }, next: {}, knocks, kind, say: S.say };
   if (shut) { const c = s.cover = cover(G, L, { x: 0, z: N + 0.075, seed }); s.items.push(...c.items); const all = s.walls; s.fresh = () => { c.fresh(); c.state = null; s.walls = [...all, c.wall]; s.knocks = [c.knock, ...knocks]; }; }
   return s;

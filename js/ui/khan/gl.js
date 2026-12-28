@@ -6,7 +6,7 @@
 //   G.prints(max) → { add(x, y, z, yaw, w, l, kind), clear() }     marks in the snow, added as you go
 //   G.frame(scene, now)                 scene: { items, lights, env, cam, hand }
 //   G.shot(scene, w, h) → Float32Array  the same view, read back, for a photograph
-//   G.fx                                { sick, wobble, dim, bulge }: how it breaks. sick: what virus.js does, a little of it, for as long as somebody's near
+//   G.fx                                { bloom, wet }: how much of what after.js does there is. { sick, wobble, dim, bulge }: how it breaks. sick: what virus.js does, a little of it, for as long as somebody's near
 //   G.dispose()
 //
 // Two things can bend whatever's drawn, in the vertex shader, so that nothing has to be built again while it changes:
@@ -39,6 +39,8 @@
 // An item can have cast: false, and then it hasn't got a shadow. hand: { x, y, z, i, cast }: what she's carrying throws shadows if it's brighter than 0.7. env.dusk: how much of `amb` is left (0.5).
 
 import { NL, HEAD, LIT, GATE, gated, level, lighting, parts } from './light.js';
+import { after, parts as afterParts } from './after.js';
+import { still } from './shimmer.js';
 
 export const mat4 = {
   mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + i] * b[j * 4 + k]; o[j * 4 + i] = s; } return o; },
@@ -243,7 +245,7 @@ void main(){
 // The same thing, lit the way light.js does it. The haze isn't in it: that's drawn for itself, and put on top at the very end.
 const FSH = `${HEAD}
 varying vec3 w,N,P,PN;varying vec2 q,oo;varying float sh;
-uniform sampler2D tex,nz;uniform float soft;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted;uniform vec3 skin;
+uniform sampler2D tex,nz;uniform float soft;uniform vec3 eye,hand,look,tint;uniform float t,lamp,amb,fogK,mode,gain,decal,mid,bump,gone,cut,dark,base,lone,painted,wet;uniform vec3 skin;
 ${GATE('eye')}
 ${LIT}
 ${WHITE}
@@ -290,7 +292,9 @@ void main(){
  vec3 fN=normalize(N);float id=fract(mid*.137+(dot(N,N)>2.4?.5:dot(floor(fN*1.6+.5),vec3(.231,.377,.531))));
  float out1=1.;if(dark>0.)out1=1.-smoothstep(dark*.62,dark,d);
  c*=vis*out1;if(base>0.&&mode<3.5)c=max(c,vec3(faint(d)));
- gl_FragColor=vec4(c,vis>.34&&out1>.3&&mode<3.5?.1+id*.8:0.);}`;
+ if(mode<.5||painted>.5)c=min(c,vec3(1.)); // only what's a light itself can be brighter than white, or whatever's right next to a lamp glows, too (after.js)
+ c=floor(clamp(c,0.,8.)*255.+.5)/255.; // in steps, even where there's room for less than one: what's nearly black has to be black, or there are thin lines in the dark
+ gl_FragColor=vec4(c,vis>.34&&out1>.3&&mode<3.5?.1+id*.8+(fN.y>.97&&w.y<eye.y?wet:0.):0.);}`;
 // Snow in the air: every flake falls in a box that goes along with her.
 const SV = `attribute vec4 p;uniform mat4 vp;uniform vec3 eye,blow;uniform vec4 box;uniform vec2 half2;uniform float t,px;varying float d;
 void main(){vec3 b=vec3(15.,7.,15.);vec3 q=p.xyz*b+blow*(.8+.4*p.w);q.y-=t*(.5+p.w*.55);q.x+=t*.35+sin(t*.7+p.w*40.)*.35;q.z+=t*.12+cos(t*.5+p.w*70.)*.3;q=mod(q-eye+b*.5,b)-b*.5+eye;d=length(q-eye);gl_Position=vp*vec4(q,1.);
@@ -305,8 +309,9 @@ float vn(vec2 p){vec2 i=floor(p);vec2 f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bay(vec2 a){return b2(.25*a)*.0625+b2(.5*a)*.25+b2(a);}
 #ifdef AIR
+uniform sampler2D bl,we;uniform vec3 more;
 // The light in the air has fewer dots than the picture has (AIRW). It's soft anyway, and what counts are the ones that are as far away as this one, so that nothing's got a hem around it.
-vec4 airAt(vec2 q){vec2 p=q*ars-.5,f=fract(p);p=floor(p)+.5;if(hasz<.5)return texture2D(ar,(p+floor(f+.5))/ars);float d=min(far(q)/130.,.9999),n=0.;vec4 a=vec4(0.);
+vec4 airAt(vec2 q){vec2 p=q*ars-.5,f=fract(p);p=floor(p)+.5;if(hasz<.5)return texture2D(ar,(p+floor(f+.5))/ars);float d=min(far(q)/260.,.9999),n=0.;vec4 a=vec4(0.);
  for(int i=0;i<4;i++){vec2 k=i==0?vec2(0.):i==1?vec2(1.,0.):i==2?vec2(0.,1.):vec2(1.);vec4 e=texture2D(ar,(p+k)/ars);vec2 m=mix(1.-f,f,k);float w=(m.x*m.y+.002)*max(.0005,1.-abs(e.z+e.w/255.-d)/(d*.05+.0006));a+=e*w;n+=w;}return a/n;}
 #endif
 void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c,c));if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}float row=floor(q.y*r.y);
@@ -317,14 +322,16 @@ void main(){vec2 q=u;if(bulge>0.){vec2 c=u*2.-1.;q=.5+.5*c*(1.-bulge+bulge*dot(c
  vec4 px=texture2D(s,q);vec3 c=px.rgb;
 #ifdef AIR
  // Where there's nothing but the light in the air, it's either enough for every 16th dot, or there isn't any. Otherwise there'd be single dots in a black sky.
- {least=.066*(1.-smoothstep(.004,.03,max(c.r,max(c.g,c.b))));vec4 a=airAt(q);float k=step(.012,px.a)*step(px.a,.04);c=c*mix(1.,a.y,.85*(1.-smoothstep(.5,1.,max(c.r,max(c.g,c.b)))))+airC*a.x*a.x*2.*(1.-k);}
+ {least=.066*(1.-smoothstep(.004,.03,max(c.r,max(c.g,c.b))));vec4 a=airAt(q);float k=step(.012,px.a)*step(px.a,.04);
+  if(more.y>0.&&px.a>1.){vec4 m=texture2D(we,q)*more.y;c=c*(1.-m.a)+m.rgb;}
+  c=c*mix(1.,a.y,.9*(1.-.7*smoothstep(.5,1.3,max(c.r,max(c.g,c.b)))))+airC*a.x*a.x*2.*(1.-k);if(more.x>0.)c+=texture2D(bl,q).rgb*more.x*(1.-k);c=min(c*more.z,1.);}
 #endif
  float v=max(c.r,max(c.g,c.b));float sat=v>.004?(v-min(c.r,min(c.g,c.b)))/v:0.;
  float mn=min(c.r,min(c.g,c.b))*.9;vec3 hue=mix(vec3(1.),(c-mn)/max(v-mn,.004),smoothstep(.16,.32,sat));
  v=1.-exp(-3.*max(0.,v-.006)*lift);v=mix(v,v*v*(3.-2.*min(v,1.)),curve);
  float near=hasz>.5?1.-smoothstep(.8,2.3,far(q)):0.;float away=hasz>.5?smoothstep(5.,16.,far(q)):0.;
  if(ink>0.&&px.a>.05){vec2 o=1./r;float e=0.;
-  for(int i=0;i<2;i++){vec2 k=i==0?vec2(o.x,0.):vec2(0.,o.y);float a1=texture2D(s,q+k).a;if(a1>.05&&abs(a1-px.a)>.02)e=1.;
+  for(int i=0;i<2;i++){vec2 k=i==0?vec2(o.x,0.):vec2(0.,o.y);float a1=texture2D(s,q+k).a;if(a1>.05&&abs(fract(a1)-fract(px.a))>.02)e=1.;
    if(hasz>.5){float d0=far(q);float d1=far(q+k);float d2=far(q-k);if(abs(d1+d2-2.*d0)>.035*d0+.02&&d0<min(d1,d2)+.02)e=1.;}}
   if(e>0.)v=v>.3?v*(1.-ink):v+ink*(.13+v*.5)*max(smoothstep(.055,.15,v),near);}
  v=max(0.,v-(.052*(1.-.7*near)+.06*away)*(1.-smoothstep(.05,.22+.1*away,v)));
@@ -355,7 +362,7 @@ export function warm3d() {
   if (warmed || !level() || keep.old) return; warmed = true;
   try {
     const gl = document.createElement('canvas').getContext('webgl', OPTS); const ext = gl?.getExtension('KHR_parallel_shader_compile'); const end = () => gl?.getExtension('WEBGL_lose_context')?.loseContext(); if (!ext) { end(); return; }
-    const ask = (n) => gl.getExtension(n); ask('OES_standard_derivatives'); const all = lit(gl, build); ask('WEBGL_depth_texture'); ask('EXT_shader_texture_lod'); all.push(...parts(gl, build, VS), build(gl, SV, SF, ['p'])); // in the same order as below, or it isn't the same shader to the browser
+    const ask = (n) => gl.getExtension(n); ask('OES_standard_derivatives'); const all = lit(gl, build); ask('WEBGL_depth_texture'); ask('EXT_shader_texture_lod'); all.push(...parts(gl, build, VS)); if (level() > 1) all.push(...afterParts(gl, build)); all.push(build(gl, SV, SF, ['p'])); // in the same order as below, or it isn't the same shader to the browser
     gl.flush(); let n = 0;
     const look = () => { if (gl.isContextLost()) return; if (n++ < 100 && !all.every((q) => gl.getProgramParameter(q.p, ext.COMPLETION_STATUS_KHR))) { setTimeout(look, 150); return; } if (n <= 100) for (const q of all) q.u; end(); }; setTimeout(look, 150); // it's only remembered once somebody's asked how it went
   } catch (e) { console.warn('warm:', e); } // then they're made when they're needed
@@ -374,6 +381,8 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   let main; let flakes; let post; const begun = []; const start = (...a) => { const q = build(...a); begun.push(q); return q; }; const plain = () => { L = null; main = start(gl, VS, FS, ['p', 'n', 'uv', 's']); post = start(gl, PV, PF, ['p']); }; const tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   // How it's lit (light.js), or null for the old way: that's what's on low, and what's left when the card can't do any better.
   let L = null; if (fine && !keep.old) { try { gl.getExtension('OES_standard_derivatives'); [main, post] = lit(gl, start); L = lighting(gl, { build: start, VS, tri, shape: (...a) => shape(...a), material: (n) => material(n) }); L.fine = Math.min(fine, keep.fine); for (const q of begun) q.u; } catch (e) { console.warn('light:', e); L = null; } begun.length = 0; }
+  // What's done with it afterward (after.js), on High, if the card can. more: how much bloom, how much of the reflections, and how wide open her eyes are.
+  let A = null; if (L && L.fine > 1) try { A = after(gl, { build: start, tri }); for (const q of begun) q.u; } catch (e) { console.warn('after:', e); A = null; } begun.length = 0;
   try {
     flakes = start(gl, SV, SF, ['p']);
     if (!L) plain(); for (const q of begun) q.u; begun.length = 0;
@@ -406,11 +415,11 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   // ── the buffer it's drawn into ──
   const zext = gl.getExtension('WEBGL_depth_texture');
   const target = () => ({ w: 0, h: 0, fb: gl.createFramebuffer(), tex: gl.createTexture(), rb: gl.createRenderbuffer(), z: zext ? gl.createTexture() : null });
-  const size = (T, w, h) => {
-    if (T.w === w && T.h === h) return;
-    T.w = w; T.h = h;
+  const size = (T, w, h, hdr = false) => { // hdr: it can be brighter than white
+    if (T.w === w && T.h === h && T.hdr === hdr) return;
+    T.w = w; T.h = h; T.hdr = hdr;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, hdr ? A.HALF : gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (T.z) {
@@ -493,7 +502,7 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
       G.count.all += 1; if (!it.vb || (!it.twist && !inView(it, ps))) return; G.count.drawn += 1; shape(it, u, main); if (L) L.place(u, it);
       const q = clipped(it);
       gl.uniformMatrix4fv(u.m, false, it.m || IDENT); gl.uniform3fv(u.tint, it.tint || [1, 1, 1]); gl.uniform1f(u.decal, decal); gl.uniform1f(u.gone, it.gone || 0); if ((it.air || env) !== thick) { thick = it.air || env; gl.uniform1f(u.fogK, thick.fogK * (flash ? 0.55 : 1)); gl.uniform1f(u.dark, thick.dark || 0); } gl.uniform1f(u.cut, it.cut ?? -1e6); gl.uniform1f(u.lone, it.lone ? 1 : 0); gl.uniform1f(u.blank, white && !decal && it.keep !== true ? 1 + (it.keep || 0) : 0); gated(gl, u, it);
-      for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); if (L) gl.uniform3fv(u.skin, M.skin); gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
+      for (let n = it.batches.length - 1; n >= 0; n--) { const b = it.batches[L ? n : it.batches.length - 1 - n]; if (!b.count) continue; const M = material(b.mat); if (tex !== M.tex) { gl.bindTexture(gl.TEXTURE_2D, M.tex); tex = M.tex; } G.count.tris += b.count / 3; gl.uniform1f(u.mode, it.flat ? 3 : M.mode); if (L) gl.uniform1f(u.painted, M.painted); gl.uniform1f(u.mid, M.id); gl.uniform1f(u.bump, M.bump); if (L) { gl.uniform3fv(u.skin, M.skin); const s = T.hdr && !decal && !it.flat ? smooth(M) : 0; gl.uniform1f(u.wet, s); if (s) G.floors = true; } gl.uniform1f(u.gain, M.gain * (it.gain ?? 1)); gl.drawArrays(gl.TRIANGLES, b.first, b.count); }
       if (q) gl.disable(gl.SCISSOR_TEST);
     };
     if (env.sky) { sky.m = mat4.at(e[0], e[1], e[2]); pass(sky, 0); }
@@ -519,11 +528,25 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
   // If that isn't enough, the next place is lit the old way. Every place starts from what the last one got to.
   const less = () => { if (ss > 1.5) ss = keep.ss = 1.5; else if (ss > 1) ss = keep.ss = 1; else if (L && L.fine > 1) L.fine = keep.fine = 1; else keep.old = true; seen = 0; slow = 16; };
   let sky = null;
+  // How much of what's standing on it shows in a floor made of this: 0, or 1 to 3. By how much it shines and how rough it is.
+  const smooth = (M) => (M.mode && !M.painted ? 0 : M.skin[2] > 0.36 || M.skin[1] < 0.15 ? 0 : M.skin[1] < 0.3 ? 1 : M.skin[1] < 0.6 ? 2 : 3);
+  // Her eyes. Coming out of the dark everything's too bright for a second or two, and going into it there's less to see than there will be. If she stays where she is it's always 1, so every place is as bright as whoever built it wanted it.
+  // It goes by the lamps that are near and not by the picture, and a lamp that's gone out still counts for a few seconds: nothing that flickers or flashes gets through to the whole screen.
+  const eyes = { now: 0, used: 0, at: null, held: new Map() }; // held: every lamp that she's seen lately
+  const pupil = (cam, dt) => {
+    if (!L || still()) return 1; let sum = 0; const look = [Math.sin(cam.yaw), -Math.cos(cam.yaw)];
+    for (const q of eyes.held.values()) { q.i *= Math.exp(-dt / 4); q.t += dt; }
+    for (const l of L.list) { const key = l.key || l; const i = Math.max(l.i, eyes.held.get(key)?.i || 0); eyes.held.set(key, { x: l.x, y: l.y, z: l.z, k: l.k || 0.5, i, t: 0 }); }
+    for (const [key, q] of eyes.held) { if (q.t > 6) { eyes.held.delete(key); continue; } const [x, y, z] = [q.x - cam.x, q.y - cam.y, q.z - cam.z]; const d2 = x * x + y * y + z * z; sum += q.i * (0.65 + 0.35 * (x * look[0] + z * look[1]) / Math.sqrt(d2 + 0.1)) / (1 + q.k * d2); }
+    const jumped = !eyes.at || dt > 0.5 || Math.hypot(cam.x - eyes.at[0], cam.z - eyes.at[1]) > 2; eyes.at = [cam.x, cam.z]; if (jumped) { eyes.held.clear(); eyes.now = eyes.used = sum; return 1; }
+    eyes.now += (sum - eyes.now) * (1 - Math.exp(-dt / 0.45)); eyes.used += (eyes.now - eyes.used) * (1 - Math.exp(-dt / (eyes.now > eyes.used ? 1.6 : 3.5)));
+    return Math.max(0.8, Math.min(1.3, ((eyes.now + 0.12) / (eyes.used + 0.12)) ** 0.4));
+  };
   let ss = L ? Math.min(keep.ss, 1.25) : Math.min(keep.ss, 1.5); let slow = 16; // the dots are so small that nobody can tell it from twice as many, and with the new light every one of them takes a while
   let last = 0; let seen = 0;
   const G = {
     gl, canvas, box: null, busy: -1e4, js: 0, // busy: when something was last being built. js: how long everything besides the picture took, the last time. Those frames are slow, and it isn't the card
-    fx: { sick: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7 },
+    fx: { sick: 0, wobble: 0, dim: 1, lift: 1, ink: 0.7, bloom: 1.4, wet: 1 },
     set across(v) { across = v; dot = 0; },
     get size() { return { w: cw, h: ch, ss }; }, get fine() { return L ? L.fine : 0; },
     mesh(m, extra = {}) {
@@ -557,11 +580,12 @@ export function create3d(canvas, textures, { fine = level() } = {}) {
       fit();
       const dt = now - last; last = now;
       if (++seen > 12 && (ss > 1 || (L && !keep.old)) && dt < 60 && G.js < 9 && now - G.busy > 250) { slow += (dt - slow) * 0.02; if (seen > 90 && slow > 20.5) less(); }
-      size(view, Math.round(cw * ss), Math.round(ch * ss));
+      const rich = !!(A && L && L.fine > 1); size(view, Math.round(cw * ss), Math.round(ch * ss), rich); G.floors = false;
       const t = (now / 1000) % 7200; const F = G.fx;
       const D = draw(sc, view, t); if (L) { const a = Math.min(1, AIRW / cw); airV = L.buffers(airV, Math.round(cw * a), Math.round(ch * a)); L.air(view, airV, D.C, sc, D.hand, t, material('fog').tex); }
+      const wide = L ? pupil(sc.cam, dt / 1000) : 1; const quarter = [Math.ceil(cw / 4), Math.ceil(ch / 4)]; const bl = rich ? A.bloom(view, ...quarter) : null; const we = rich && G.floors ? A.wet(view, D.C, airV.w, airV.h) : null;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(post.p); if (L) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, airV.a.tex); gl.uniform1i(post.u.ar, 2); gl.uniform2f(post.u.ars, airV.w, airV.h); gl.uniform3fv(post.u.airC, L.airC); } if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
+      gl.useProgram(post.p); if (L) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, airV.a.tex); gl.uniform1i(post.u.ar, 2); gl.uniform2f(post.u.ars, airV.w, airV.h); gl.uniform3fv(post.u.airC, L.airC); for (const [n, t2, name] of [[3, bl, 'bl'], [4, we, 'we']]) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t2 || airV.a.tex); gl.uniform1i(post.u[name], n); } gl.uniform3f(post.u.more, bl ? G.fx.bloom : 0, we ? G.fx.wet : 0, wide); G.wide = wide; } if (view.z) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, view.z); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, view.tex);
       gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       const { u } = post; gl.uniform1i(u.s, 0); gl.uniform1i(u.z, 1); gl.uniform1f(u.hasz, view.z ? 1 : 0); gl.uniform1f(u.ink, F.ink); gl.uniform1f(u.curve, sc.env.curve ?? 0.5); gl.uniform1f(u.bulge, F.bulge || 0); gl.uniform2f(u.r, cw, ch); gl.uniform1f(u.t, t % 97); gl.uniform1f(u.sick, F.sick); gl.uniform1f(u.wobble, F.wobble); gl.uniform1f(u.dim, F.dim); gl.uniform1f(u.lift, F.lift * (sc.env.lift ?? 1));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
